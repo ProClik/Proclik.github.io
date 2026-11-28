@@ -232,7 +232,7 @@
     var sel=acc._fr!=null&&acc._fr<F.length?acc._fr:Math.min(ici,F.length-1);
     var frise='<ol class="fr" aria-label="Votre journée">'+F.map(function(x,q){return '<li class="fr-e '+x.cl+(q<ici?" fait":q===ici?" ici":"")+(q===sel?" sel":"")+'"><button type="button" class="fr-b" data-fr="'+q+'" aria-pressed="'+(q===sel)+'"><span class="fr-i">'+x.ic+"</span><small>"+x.h+"</small>"+(q===ici&&!soir?'<i class="fr-now">'+(x.e&&hm(x.e.s)<=n?"en cours":"à venir")+"</i>":"")+"<span class=\"fr-t\"><b>"+esc(x.t)+"</b>"+(x.w?"<em>"+esc(x.w)+"</em>":"")+"</span></button></li>"}).join("")+"</ol>";
     var GO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L20 4l-7.5 16-2-6.5z"/></svg>',OUV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-    var X=F[sel],e=X.e,foc="",jlab=soir?(iso(jr)===iso(new Date(AUJ().getTime()+864e5))?"Demain":jr.toLocaleDateString("fr-FR",{weekday:"long"}).replace(/^./,function(c){return c.toUpperCase()})):"";
+    var X=F[sel],e=X.e,foc="",jlab=soir&&jr?(iso(jr)===iso(new Date(AUJ().getTime()+864e5))?"Demain":jr.toLocaleDateString("fr-FR",{weekday:"long"}).replace(/^./,function(c){return c.toUpperCase()})):"";
     function ligne(ic,tx){return '<li><span class="fo-li">'+ic+"</span><span>"+tx+"</span></li>"}
     if(e){var enc=!soir&&hm(e.s)<=n&&hm(e.e||e.s)>n,passe=!soir&&hm(e.e||e.s)<=n,lab=soir?jlab+" · "+hTxt(e.s)+(e.e?" → "+hTxt(e.e):""):enc?"En ce moment · jusqu'à "+hTxt(e.e):passe?"Fait · "+hTxt(e.s)+" → "+hTxt(e.e):(hm(e.s)>n?"À "+hTxt(e.s)+" · dans "+duree(hm(e.s)-n):hTxt(e.s));
       var CHs=(window.PCX&&PCX.CH)||{},c=null;Object.keys(CHs).forEach(function(k){var y=CHs[k];if(!c&&y&&(y.id===(e.x&&e.x.ch)||y.n===e.t||(y.n&&e.t.indexOf(y.n)>=0)))c=y});
