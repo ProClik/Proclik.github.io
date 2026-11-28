@@ -54,7 +54,7 @@ function recevoir(m){var st={};try{st=JSON.parse(m.s||'{}')||{}}catch(e){}
 function planOuvrir(id,nd,qui){var pov=$('#pcov'),pf=$('#pcov-f'),pb=$('#pcov-b'),pt=$('#pcov-t');if(!pov||!pf)return;
  if(pt){pt.firstChild.nodeValue='📐 Plan'+(qui?' · '+qui:'');var sm=$('small',pt);if(sm)sm.textContent='Préparé avec la demande · gardé sur cet appareil'}
  if(pb)pb.hidden=true;pf.hidden=false;
- pf.setAttribute('src','plan.html?embed=1&new=1&chantier=nd-'+id+'&nd='+encodeURIComponent(JSON.stringify(nd))+'&v=82');
+ pf.setAttribute('src','plan.html?embed=1&new=1&chantier=nd-'+id+'&nd='+encodeURIComponent(JSON.stringify(nd))+'&v=83');
  pov.hidden=false;d.body.style.overflow='hidden'}
 
 addEventListener('message',function(e){if(e.source!==fr.contentWindow)return;var m=e.data||{};
