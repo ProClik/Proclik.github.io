@@ -51,13 +51,18 @@ function choisir(id){var C=clients(),filtre='';
   '<button class="btn" type="button" data-pllater="'+esc(id||'')+'">Plus tard</button>',lier);
  function lier(){var q=$('#pl-q');if(!q)return;q.addEventListener('input',function(){filtre=q.value.trim().toLowerCase();var pos=q.selectionStart;$('#x-in').innerHTML=corps();lier();var n=$('#pl-q');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}})}}
 function pour(id,cli){var p=id&&un(id);if(!p){p={id:'pl'+Date.now().toString(36),cree:Date.now(),plan:null};}
- p.cli=cli||null;var c=client(cli);if(c)p.nom=c.n;garder(p);if(c&&c.vrai&&p.plan)versPreDevis(p);ouvrirPlan(p.id)}
+ p.cli=cli||null;var c=client(cli);if(c)p.nom=c.n;garder(p);if(c&&c.vrai&&p.plan)versPreDevis(p);
+ /* Cyril 28/11 (maquette) : plan NEUF = d'abord le formulaire court (comme « Demande »), puis le plan préparé avec ces réponses.
+    Ce qu'on sait déjà du client (nom, commune, code postal) est déjà rempli. « Passer au plan » en haut pour dessiner tout de suite. */
+ if(!p.plan&&!p.nd&&window.PCND){var nm=c?String(c.n).replace(/^(M\.? et Mme|Mme|M\.|Monsieur|Madame)\s+/i,''):'',cp=c&&/\b(\d{5})\b/.exec(c.adr||'');
+  PCND.ouvrir({pre:c?{nom:nm,commune:c.v||'',cp:cp?cp[1]:''}:null,fin:function(r){var q=un(p.id)||p;q.nd=r.nd||{};if(r.lab&&r.lab.length)q.trav=r.lab;garder(q);ouvrirPlan(q.id)}});return}
+ ouvrirPlan(p.id)}
 
 /* le plan lui-même */
 var COUR=null;
 function ouvrirPlan(id,photo){var p=un(id);if(!p)return;COUR=id;var c=client(p.cli),M=manque(p).filter(function(x){return x!=='le dessin'});
  X.xopen('📐 '+(c?c.n:'Plan sans client'),M.length?'Manque '+M.join(', ')+' : vous pourrez compléter plus tard':(c&&c.adr)||'',
-  '<iframe id="pl-frame" title="Plan" allow="microphone" style="display:block;width:100%;height:calc(100vh - 210px);min-height:420px;border:0;border-radius:14px;background:var(--card)" src="plan.html?embed=1&attendre=1&v=82&chantier='+encodeURIComponent(p.id)+(c?'&cn='+encodeURIComponent(c.n):'')+(p.rel?'&rel='+encodeURIComponent(p.rel):'')+(photo?'&photo=1':'')+'"></iframe>',
+  '<iframe id="pl-frame" title="Plan" allow="microphone" style="display:block;width:100%;height:calc(100vh - 210px);min-height:420px;border:0;border-radius:14px;background:var(--card)" src="plan.html?embed=1&attendre=1&v=82&chantier='+encodeURIComponent(p.id)+(c?'&cn='+encodeURIComponent(c.n):'')+(p.rel?'&rel='+encodeURIComponent(p.rel):'')+(photo?'&photo=1':'')+(p.nd&&!p.plan?'&nd='+encodeURIComponent(JSON.stringify(p.nd)):'')+'"></iframe>',
   '<button class="btn" type="button" data-pllist>← Mes plans</button>'+(p.cli?'':'<button class="btn go" type="button" data-plcomp="'+esc(p.id)+'">Choisir le client</button>')+'<button class="btn pl-supb" type="button" data-plsup="'+esc(p.id)+'" aria-label="Supprimer ce plan">'+ICSUP+'<span>Supprimer</span></button>',null);}
 addEventListener('message',function(e){var f=d.getElementById('pl-frame');if(!f||e.source!==f.contentWindow||!COUR)return;var m=e.data||{},p=un(COUR);if(!p)return;
  if(m.type==='proclik-plan-ready'){var c=client(p.cli);f.contentWindow.postMessage({type:'proclik-plan-load',plan:p.plan||null,nouveau:true,prenom:''},'*')}

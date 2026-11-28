@@ -32,7 +32,11 @@ ov.innerHTML='<div class="ndov-h"><button type="button" class="x" data-nd-x aria
  '<iframe title="Nouvelle demande" allow="camera; microphone"></iframe>';
 d.body.appendChild(ov);var fr=$('iframe',ov),attente=0;
 
-function ouvrir(){if(!fr.getAttribute('src')||fr.getAttribute('src')==='about:blank')fr.setAttribute('src','../devis/index.html?pro=1&neuf=1&v='+V);ov.hidden=false;d.body.style.overflow='hidden'}
+/* o (facultatif) : {pre:{prenom,nom,cp,commune} déjà connus du client, fin:function(r){…}} = appelé à la place du plan (Mes plans) */
+var FIN=null;
+function ouvrir(o){o=o||{};var neuf=!!(o.pre||o.fin)||FIN;FIN=o.fin||null;
+ if(neuf||!fr.getAttribute('src')||fr.getAttribute('src')==='about:blank')fr.setAttribute('src','../devis/index.html?pro=1&neuf=1&v='+V+(o.pre?'&pre='+encodeURIComponent(JSON.stringify(o.pre)):''));
+ ov.hidden=false;d.body.style.overflow='hidden'}
 function fermer(){ov.hidden=true;d.body.style.overflow=''}
 
 function nomClient(c){c=c||{};var n=[c.prenom,c.nom].map(function(x){return String(x||'').trim()}).filter(Boolean).join(' ');return n}
@@ -44,8 +48,8 @@ function recevoir(m){var st={};try{st=JSON.parse(m.s||'{}')||{}}catch(e){}
  var dem={id:id,t:Date.now(),client:nom,commune:L.commune||'',cp:L.cp||'',travaux:m.lab||st.travaux||[],fini:!!m.fin,reponses:m.payload||null};
  var all=lsG('pc-nd',[]);if(!Array.isArray(all))all=[];all.unshift(dem);lsS('pc-nd',all.slice(0,30));
  var nd={n:nom||'',ou:Array.isArray(L.ou)?L.ou:[],type:L.type||'',h:hsp(L.hsp),trav:st.travaux||[]};
- if(m.fin)fr.setAttribute('src','about:blank');
- fermer();planOuvrir(id,nd,nom||L.commune||'')}
+ if(m.fin||FIN)fr.setAttribute('src','about:blank');
+ fermer();if(FIN){var f=FIN;FIN=null;return f({nd:nd,lab:m.lab||[],demande:dem})}planOuvrir(id,nd,nom||L.commune||'')}
 
 function planOuvrir(id,nd,qui){var pov=$('#pcov'),pf=$('#pcov-f'),pb=$('#pcov-b'),pt=$('#pcov-t');if(!pov||!pf)return;
  if(pt){pt.firstChild.nodeValue='📐 Plan'+(qui?' · '+qui:'');var sm=$('small',pt);if(sm)sm.textContent='Préparé avec la demande · gardé sur cet appareil'}
@@ -61,7 +65,7 @@ ov.addEventListener('click',function(e){
  if(e.target.closest('[data-nd-plan]')){
   /* on demande au formulaire ce qui est déjà coché ; s'il ne répond pas, le plan s'ouvre quand même */
   try{fr.contentWindow.postMessage({type:'proclik-pro-get'},'*')}catch(x){}
-  clearTimeout(attente);attente=setTimeout(function(){fermer();planOuvrir(Date.now().toString(36),{},'')},800)}});
+  clearTimeout(attente);attente=setTimeout(function(){fermer();if(FIN){var f=FIN;FIN=null;return f({nd:{},lab:[]})}planOuvrir(Date.now().toString(36),{},'')},800)}});
 d.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)fermer()});
 
 window.PCND={ouvrir:ouvrir,liste:function(){return lsG('pc-nd',[])}};
