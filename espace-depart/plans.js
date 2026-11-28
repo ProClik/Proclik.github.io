@@ -60,11 +60,29 @@ function pour(id,cli){var p=id&&un(id);if(!p){p={id:'pl'+Date.now().toString(36)
 
 /* le plan lui-même */
 var COUR=null;
-function ouvrirPlan(id,photo){var p=un(id);if(!p)return;COUR=id;var c=client(p.cli),M=manque(p).filter(function(x){return x!=='le dessin'});
- X.xopen('📐 '+(c?c.n:'Plan sans client'),M.length?'Manque '+M.join(', ')+' : vous pourrez compléter plus tard':(c&&c.adr)||'',
-  '<iframe id="pl-frame" title="Plan" allow="microphone" style="display:block;width:100%;height:calc(100vh - 210px);min-height:420px;border:0;border-radius:14px;background:var(--card)" src="plan.html?embed=1&attendre=1&v=82&chantier='+encodeURIComponent(p.id)+(c?'&cn='+encodeURIComponent(c.n):'')+(p.rel?'&rel='+encodeURIComponent(p.rel):'')+(photo?'&photo=1':'')+(p.nd&&!p.plan?'&nd='+encodeURIComponent(JSON.stringify(p.nd)):'')+'"></iframe>',
+/* Cyril 28/11 (maquette) : plan fait avec le formulaire court = le MÊME plan guidé que celui du formulaire client
+   (devis/plan.html?client=1 : étapes, une consigne, un gros bouton), et les outils complets de l'Espace rangés dans un coin (« Outils »). */
+function guide(p){return !!(p&&p.nd&&!p.outils)}
+var ICOUT='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.7-.7-2.3z"/></svg>';
+function ouvrirPlan(id,photo){var p=un(id);if(!p)return;if(guide(p))return ouvrirGuide(p);COUR=id;var c=client(p.cli),M=manque(p).filter(function(x){return x!=='le dessin'});
+ X.xopen('📐 '+(c?c.n:(p.nom||'Plan sans client')),M.length?'Manque '+M.join(', ')+' : vous pourrez compléter plus tard':(c&&c.adr)||'',
+  (p.nd?'<div class="pl-coin"><button type="button" class="pl-out" data-plguide="'+esc(p.id)+'">'+ICO+'<span>Plan guidé</span></button></div>':'')+'<iframe id="pl-frame" title="Plan" allow="microphone" style="display:block;width:100%;height:calc(100vh - 210px);min-height:420px;border:0;border-radius:14px;background:var(--card)" src="plan.html?embed=1&attendre=1&v=82&chantier='+encodeURIComponent(p.id)+(c?'&cn='+encodeURIComponent(c.n):'')+(p.rel?'&rel='+encodeURIComponent(p.rel):'')+(photo?'&photo=1':'')+(p.nd&&!p.plan?'&nd='+encodeURIComponent(JSON.stringify(p.nd)):'')+'"></iframe>',
   '<button class="btn" type="button" data-pllist>← Mes plans</button>'+(p.cli?'':'<button class="btn go" type="button" data-plcomp="'+esc(p.id)+'">Choisir le client</button>')+'<button class="btn pl-supb" type="button" data-plsup="'+esc(p.id)+'" aria-label="Supprimer ce plan">'+ICSUP+'<span>Supprimer</span></button>',null);}
+/* plein écran, le plan le plus grand possible ; en haut : retour, nom, et « Outils » dans le coin */
+var GOV=null;
+function ouvrirGuide(p){COUR=p.id;var c=client(p.cli);try{X.xclose&&X.xclose()}catch(e){}
+ if(!GOV){GOV=d.createElement('div');GOV.className='plg';GOV.setAttribute('role','dialog');GOV.setAttribute('aria-label','Plan');d.body.appendChild(GOV)}
+ GOV.innerHTML='<div class="plg-h"><button type="button" class="pl-out" data-plgx>'+'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Mes plans</span></button>'+
+  '<b>'+esc(c?c.n:(p.nom||'Nouveau plan'))+'</b><button type="button" class="pl-out" data-ploutils="'+esc(p.id)+'">'+ICOUT+'<span>Outils</span></button></div>'+
+  '<iframe id="pl-frame" title="Plan" allow="microphone" src="../devis/plan.html?client=1&embed=1&v=82&pro=1"></iframe>';
+ GOV.hidden=false;d.body.style.overflow='hidden'}
+function fermerGuide(){if(!GOV)return;GOV.hidden=true;GOV.innerHTML='';d.body.style.overflow=''}
 addEventListener('message',function(e){var f=d.getElementById('pl-frame');if(!f||e.source!==f.contentWindow||!COUR)return;var m=e.data||{},p=un(COUR);if(!p)return;
+ if(guide(p)){var nd=p.nd||{};
+  if(m.type==='proclik-plan-ready')f.contentWindow.postMessage({type:'proclik-plan-load',plan:p.plan||null,travaux:nd.trav||[],prenom:'',ou:nd.ou||[],ltype:nd.type||'',hsp:nd.hs||'',pcs:[],nch:0,rep:{},esc:[],toit:null},'*');
+  if(m.type==='proclik-plan'&&m.plan){p.plan=m.plan;p.maj=Date.now();garder(p);versPreDevis(p)}
+  if(m.type==='proclik-plan-finish'){fermerGuide();X.toast&&X.toast('Plan terminé','Il est rangé dans Mes plans. « Outils » pour le retoucher en détail.');liste()}
+  return}
  if(m.type==='proclik-plan-ready'){var c=client(p.cli);f.contentWindow.postMessage({type:'proclik-plan-load',plan:p.plan||null,nouveau:true,prenom:''},'*')}
  if(m.type==='proclik-plan-modifie'&&m.plan){p.plan=m.plan;p.maj=Date.now();garder(p);versPreDevis(p)}});
 /* vrai client : le pré-devis de sa demande reprend ce plan au prochain « Recalculer » (même clé que vrai.js) */
@@ -87,8 +105,10 @@ function supprimer(id){var p=un(id);ecrire(lire().filter(function(x){return x.id
 function nouveauClient(id){if(!(X.cf&&X.cf.nouveauClient)){X.toast('Ajoutez le client dans Clients','Puis revenez choisir son nom ici.');return}
  X.cf.nouveauClient(function(k){if(k){if(X.cf.chargerVrais)X.cf.chargerVrais();setTimeout(function(){pour(id,k)},50)}else choisir(id)})}
 
-d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-plsup],[data-plsupok],[data-plsupnon],[data-plnew],[data-plphoto],[data-plo],[data-plcli],[data-plnc],[data-pllater],[data-pllist],[data-plcomp]');if(!b)return;e.preventDefault();
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-plgx],[data-ploutils],[data-plguide],[data-plsup],[data-plsupok],[data-plsupnon],[data-plnew],[data-plphoto],[data-plo],[data-plcli],[data-plnc],[data-pllater],[data-pllist],[data-plcomp]');if(!b)return;e.preventDefault();
  var a=function(n){return b.getAttribute(n)};
+ if(b.hasAttribute('data-plgx')){fermerGuide();liste();return}
+ if(b.hasAttribute('data-ploutils')||b.hasAttribute('data-plguide')){var q=un(a('data-ploutils')||a('data-plguide'));if(q){q.outils=b.hasAttribute('data-ploutils');garder(q);fermerGuide();ouvrirPlan(q.id)}return}
  if(b.hasAttribute('data-plsup')){e.stopPropagation();demanderSup(a('data-plsup'));return}
  if(b.hasAttribute('data-plsupok')){supprimer(a('data-plsupok'));return}
  if(b.hasAttribute('data-plsupnon')){var r=a('data-plsupnon');if(r&&un(r))ouvrirPlan(r);else liste();return}
@@ -106,7 +126,7 @@ function entree(){var nav=$('nav.nav');if(!nav||$('#nb-plans'))return;var b=d.cr
  b.innerHTML='<span class="ico" aria-hidden="true">'+ICO+'</span>Plans<span class="badge" hidden></span>';b.addEventListener('click',function(){liste()});nav.appendChild(b);
  majBadge();if(window.PCBarre&&PCBarre.applique)PCBarre.applique()}
 function majBadge(){var g=$('#nb-plans .badge');if(!g)return;var n=lire().filter(function(p){return !p.cli}).length;g.textContent=n;g.hidden=!n}
-var css=d.createElement('style');css.textContent='.pl-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.pl-2 .pl-new{margin:0;min-height:64px}.pl-ph span{display:grid;text-align:left;line-height:1.15}.pl-ph small{font-weight:600;font-size:12.5px;opacity:.8}@media (max-width:380px){.pl-2{grid-template-columns:1fr}}.pl-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 14px}.pl-new svg,.pl-nc svg{width:20px;height:20px}.pl-nc{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0}.pl-q{display:grid;gap:6px}.pl-q span{font-weight:700;font-size:14px}.pl-q input{width:100%}.cf-li .pl-sup{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-right:-4px;border-radius:50%;color:var(--muted);cursor:pointer}.cf-li .pl-sup svg{width:19px;height:19px}.cf-li .pl-sup:hover,.cf-li .pl-sup:focus-visible{color:#C2413B;background:rgba(194,65,59,.08)}.pl-supb{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#C2413B!important}.pl-supb svg{width:17px;height:17px}:root[data-theme="dark"] .pl-supb{color:#FF8A80!important}.pl-manque{display:inline-block;margin-top:3px;color:var(--n1-laiton,#A8823F)!important;font-weight:700}';
+var css=d.createElement('style');css.textContent='.plg{position:fixed;inset:0;z-index:9997;background:var(--n1-bg,var(--bg));display:flex;flex-direction:column}.plg[hidden]{display:none!important}.plg-h{display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));padding-top:calc(8px + env(safe-area-inset-top,0px))}.plg-h b{flex:1;min-width:0;text-align:center;font:800 15px var(--f,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plg iframe{flex:1 1 0;min-height:0;width:100%;border:0;background:var(--n1-bg,var(--bg))}.pl-coin{display:flex;justify-content:flex-end;margin:-6px 0 6px}.pl-out{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:0;border-radius:12px;background:var(--n1-calme,var(--card));color:inherit;font:700 13.5px var(--f,inherit);box-shadow:var(--n1-pk);cursor:pointer}.pl-out svg{width:17px;height:17px}.pl-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.pl-2 .pl-new{margin:0;min-height:64px}.pl-ph span{display:grid;text-align:left;line-height:1.15}.pl-ph small{font-weight:600;font-size:12.5px;opacity:.8}@media (max-width:380px){.pl-2{grid-template-columns:1fr}}.pl-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 14px}.pl-new svg,.pl-nc svg{width:20px;height:20px}.pl-nc{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0}.pl-q{display:grid;gap:6px}.pl-q span{font-weight:700;font-size:14px}.pl-q input{width:100%}.cf-li .pl-sup{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-right:-4px;border-radius:50%;color:var(--muted);cursor:pointer}.cf-li .pl-sup svg{width:19px;height:19px}.cf-li .pl-sup:hover,.cf-li .pl-sup:focus-visible{color:#C2413B;background:rgba(194,65,59,.08)}.pl-supb{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#C2413B!important}.pl-supb svg{width:17px;height:17px}:root[data-theme="dark"] .pl-supb{color:#FF8A80!important}.pl-manque{display:inline-block;margin-top:3px;color:var(--n1-laiton,#A8823F)!important;font-weight:700}';
 d.head.appendChild(css);
 entree();
 /* depuis un chantier : le plan de ce client (le sien s'il existe, sinon une copie du plan de sa demande à retoucher) */
@@ -125,5 +145,6 @@ function depuisCotes(rel,chantier){var n=nrmN(String(chantier||'').split(' · ')
    qui gardait l'ancien plan et ses fenêtres). Le fichier déjà choisi est lu tout de suite par Cliky. */
 function photo(f){var np={id:'pl'+Date.now().toString(36),cree:Date.now(),cli:null,plan:null};garder(np);if(f)window.PC_PLAN_PHOTO=f;ouvrirPlan(np.id,f?0:1);
  if(f)setTimeout(function(){var fr=d.getElementById('pl-frame');try{if(fr&&fr.contentWindow)fr.contentWindow.postMessage({pcPlanPhoto:1},'*')}catch(e){}},700)}
-window.PCPLANS={liste:liste,nouveau:function(){choisir('')},photo:photo,ouvrirPour:ouvrirPour,depuisCotes:depuisCotes};
+function depuisDemande(nd,nom,lab){var np={id:'pl'+Date.now().toString(36),cree:Date.now(),cli:null,nom:nom||'Nouveau plan',nd:nd||{},trav:lab||[],plan:null};garder(np);ouvrirPlan(np.id)}
+window.PCPLANS={liste:liste,depuisDemande:depuisDemande,nouveau:function(){choisir('')},photo:photo,ouvrirPour:ouvrirPour,depuisCotes:depuisCotes};
 })();
