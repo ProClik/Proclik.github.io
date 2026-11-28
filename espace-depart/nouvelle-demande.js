@@ -3,7 +3,7 @@
    (../devis/index.html?pro=1 : pas d'accueil, pas de photos ni de calendrier, coordonnées facultatives),
    puis le plan s'ouvre déjà préparé avec ces réponses (niveaux, hauteur) : rien n'est demandé deux fois.
    « Passer au plan » reste toujours visible en haut : on peut quitter les questions à tout moment.
-   Les demandes sont gardées sur l'appareil (localStorage « pc-nd »). */
+   Les réponses sont rangées avec le plan dans « Mes plans » (tiroir pc-plans, gardé dans le compte quand l'artisan est connecté, sync.js) ; copie locale « pc-nd ». */
 (function(){
 "use strict";
 var d=document,$=function(s,r){return (r||d).querySelector(s)};
@@ -49,7 +49,7 @@ function recevoir(m){var st={};try{st=JSON.parse(m.s||'{}')||{}}catch(e){}
  var all=lsG('pc-nd',[]);if(!Array.isArray(all))all=[];all.unshift(dem);lsS('pc-nd',all.slice(0,30));
  var nd={n:nom||'',ou:Array.isArray(L.ou)?L.ou:[],type:L.type||'',h:hsp(L.hsp),hs:L.hsp||'',trav:st.travaux||[]};
  if(m.fin||FIN)fr.setAttribute('src','about:blank');
- fermer();if(FIN){var f=FIN;FIN=null;return f({nd:nd,lab:m.lab||[],demande:dem})}if(window.PCPLANS&&PCPLANS.depuisDemande)return PCPLANS.depuisDemande(nd,nom||L.commune||'',m.lab||[]);planOuvrir(id,nd,nom||L.commune||'')}
+ fermer();if(FIN){var f=FIN;FIN=null;return f({nd:nd,lab:m.lab||[],demande:dem})}if(window.PCPLANS&&PCPLANS.depuisDemande)return PCPLANS.depuisDemande(nd,nom||L.commune||'',m.lab||[],dem);planOuvrir(id,nd,nom||L.commune||'')}
 
 function planOuvrir(id,nd,qui){var pov=$('#pcov'),pf=$('#pcov-f'),pb=$('#pcov-b'),pt=$('#pcov-t');if(!pov||!pf)return;
  if(pt){pt.firstChild.nodeValue='📐 Plan'+(qui?' · '+qui:'');var sm=$('small',pt);if(sm)sm.textContent='Préparé avec la demande · gardé sur cet appareil'}

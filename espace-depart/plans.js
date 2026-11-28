@@ -55,7 +55,7 @@ function pour(id,cli){var p=id&&un(id);if(!p){p={id:'pl'+Date.now().toString(36)
  /* Cyril 28/11 (maquette) : plan NEUF = d'abord le formulaire court (comme « Demande »), puis le plan préparé avec ces réponses.
     Ce qu'on sait déjà du client (nom, commune, code postal) est déjà rempli. « Passer au plan » en haut pour dessiner tout de suite. */
  if(!p.plan&&!p.nd&&window.PCND){var nm=c?String(c.n).replace(/^(M\.? et Mme|Mme|M\.|Monsieur|Madame)\s+/i,''):'',cp=c&&/\b(\d{5})\b/.exec(c.adr||'');
-  PCND.ouvrir({pre:c?{nom:nm,commune:c.v||'',cp:cp?cp[1]:''}:null,fin:function(r){var q=un(p.id)||p;q.nd=r.nd||{};if(r.lab&&r.lab.length)q.trav=r.lab;garder(q);ouvrirPlan(q.id)}});return}
+  PCND.ouvrir({pre:c?{nom:nm,commune:c.v||'',cp:cp?cp[1]:''}:null,fin:function(r){var q=un(p.id)||p;q.nd=r.nd||{};if(r.lab&&r.lab.length)q.trav=r.lab;if(r.demande)q.demande=r.demande;garder(q);ouvrirPlan(q.id)}});return}
  ouvrirPlan(p.id)}
 
 /* le plan lui-même */
@@ -81,7 +81,9 @@ addEventListener('message',function(e){var f=d.getElementById('pl-frame');if(!f|
  if(guide(p)){var nd=p.nd||{};
   if(m.type==='proclik-plan-ready')f.contentWindow.postMessage({type:'proclik-plan-load',plan:p.plan||null,travaux:nd.trav||[],prenom:'',ou:nd.ou||[],ltype:nd.type||'',hsp:nd.hs||'',pcs:[],nch:0,rep:{},esc:[],toit:null},'*');
   if(m.type==='proclik-plan'&&m.plan){p.plan=m.plan;p.maj=Date.now();garder(p);versPreDevis(p)}
-  if(m.type==='proclik-plan-finish'){fermerGuide();X.toast&&X.toast('Plan terminé','Il est rangé dans Mes plans. « Outils » pour le retoucher en détail.');liste()}
+  /* Cyril 28/11 : après « Fini », on tombe directement sur le pré-devis (onglet Pré-devis du plan complet) */
+  if(m.type==='proclik-plan-finish'){fermerGuide();p.outils=true;p.fini=Date.now();garder(p);ouvrirPlan(p.id);var n=0;(function pv(){var f2=d.getElementById('pl-frame'),b2=null;try{b2=f2&&f2.contentDocument&&f2.contentDocument.querySelector('[data-vue="devis"]')}catch(x){}
+    if(b2&&f2.contentWindow.READY!==false&&n>3){b2.click();X.toast&&X.toast('Plan terminé','Voici le pré-devis. « Plan guidé » en haut pour revenir au plan.');return}if(++n<40)setTimeout(pv,250)})()}
   return}
  if(m.type==='proclik-plan-ready'){var c=client(p.cli);f.contentWindow.postMessage({type:'proclik-plan-load',plan:p.plan||null,nouveau:true,prenom:''},'*')}
  if(m.type==='proclik-plan-modifie'&&m.plan){p.plan=m.plan;p.maj=Date.now();garder(p);versPreDevis(p)}});
@@ -145,6 +147,6 @@ function depuisCotes(rel,chantier){var n=nrmN(String(chantier||'').split(' · ')
    qui gardait l'ancien plan et ses fenêtres). Le fichier déjà choisi est lu tout de suite par Cliky. */
 function photo(f){var np={id:'pl'+Date.now().toString(36),cree:Date.now(),cli:null,plan:null};garder(np);if(f)window.PC_PLAN_PHOTO=f;ouvrirPlan(np.id,f?0:1);
  if(f)setTimeout(function(){var fr=d.getElementById('pl-frame');try{if(fr&&fr.contentWindow)fr.contentWindow.postMessage({pcPlanPhoto:1},'*')}catch(e){}},700)}
-function depuisDemande(nd,nom,lab){var np={id:'pl'+Date.now().toString(36),cree:Date.now(),cli:null,nom:nom||'Nouveau plan',nd:nd||{},trav:lab||[],plan:null};garder(np);ouvrirPlan(np.id)}
+function depuisDemande(nd,nom,lab,dem){var np={id:'pl'+Date.now().toString(36),cree:Date.now(),cli:null,nom:nom||'Nouveau plan',nd:nd||{},trav:lab||[],demande:dem||null,plan:null};garder(np);ouvrirPlan(np.id)}
 window.PCPLANS={liste:liste,depuisDemande:depuisDemande,nouveau:function(){choisir('')},photo:photo,ouvrirPour:ouvrirPour,depuisCotes:depuisCotes};
 })();
