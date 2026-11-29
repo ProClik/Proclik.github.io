@@ -72,7 +72,11 @@ function quiVoit(){
       X.toast(DROITS.filter(function(x){return x[0]===k})[0][1],(v?'Accès donné':'Accès retiré')+' : '+COLS.filter(function(x){return x[0]===c})[0][1])}});
     $$('#x-in [data-qacc]').forEach(function(b){b.onclick=function(){X.xclose();setTimeout(function(){accesPerso(b.dataset.qacc)},250)}});
     if(SERVICE&&jeton())api('/espace/equipe-acces').then(function(x){var M={};(x.membres||[]).forEach(function(m){if(!m.kind)M[m.n]=m.etat});$$('#x-in [data-qet]').forEach(function(s){var e=M[s.dataset.qet]||'aucun';s.textContent=e==='aucun'?'pas encore envoyé':e==='actif'?'accès ouvert':e})},function(){});
-    var tv=$('#x-in [data-qvt]');if(tv)tv.onclick=function(){TOUT=!TOUT;$('#x-in').innerHTML=corps();lie()};
+    /* 29/11 (signalements 143-144) : noms collés en haut quand on fait défiler ; « Voir tous les réglages » montre les lignes ajoutées */
+    var ac=$('#x-in .rl-acc'),xs=$('#xsheet');if(ac&&xs)ac.style.setProperty('--rl-bg',getComputedStyle(xs).backgroundColor);
+    var tv=$('#x-in [data-qvt]');if(tv)tv.onclick=function(){TOUT=!TOUT;var xi=$('#x-in'),av=TOUT?[].map.call(xi.querySelectorAll('tbody th'),function(t){return t.textContent}):null;xi.innerHTML=corps();lie();
+      if(TOUT){var nv=[].filter.call(xi.querySelectorAll('tbody tr'),function(r){return av.indexOf(r.querySelector('th').textContent)<0});nv.forEach(function(r){r.classList.add('rl-nv')});var tb=xi.querySelector('.rl-acc thead');if(nv[0])xi.scrollTo({top:Math.max(0,xi.scrollTop+nv[0].getBoundingClientRect().top-xi.getBoundingClientRect().top-(tb?tb.offsetHeight:0)-8),behavior:'smooth'})}
+      else{var t=xi.querySelector('.rl-acc');if(t)xi.scrollTo({top:Math.max(0,xi.scrollTop+t.getBoundingClientRect().top-xi.getBoundingClientRect().top-60),behavior:'smooth'})}};
     var r=$('#x-in [data-qvd]');if(r)r.onclick=function(){DR={};lss('pc-droits',DR);applique();$('#x-in').innerHTML=corps();lie();X.toast('Réglages de départ remis','')}})}
 
 /* ---------- choisir la personne (démo) ---------- */
@@ -426,7 +430,7 @@ st.textContent=
  '.rl-p{display:flex;flex-wrap:wrap;gap:8px}.rl-p button{display:flex;flex-direction:column;align-items:flex-start;min-height:48px;padding:6px 16px;border-radius:16px;background:var(--bg);box-shadow:var(--n1-pk);color:var(--fg);font:800 15px var(--f,inherit);text-align:left}.rl-p button small{font-size:11.5px;font-weight:600;color:var(--muted)}'+
  '.rl-p button[aria-pressed="true"]{background:var(--n1-nuit,#1B2440);color:#fff;box-shadow:none}.rl-p button[aria-pressed="true"] small{color:rgba(255,255,255,.75)}.rl-pp{margin:0 0 12px}'+
  '.rl-acc{margin:0 -4px}.rl-acc table{border-collapse:separate;border-spacing:0 4px;width:100%}.rl-acc th,.rl-acc td{padding:4px;font-size:13.5px;text-align:center}.rl-acc tbody th{text-align:left;font-weight:700;min-width:130px}'+
- '.rl-acc thead th{font-size:13px;vertical-align:bottom}.rl-acc thead th small{display:block;font-size:11px;color:var(--muted);font-weight:600}.rl-acc .dir{color:var(--muted)}.rl-acc td.dir span{font-weight:800}'+
+ '.rl-acc thead th{font-size:13px;vertical-align:bottom;position:sticky;top:-1px;z-index:2;background:var(--rl-bg,var(--bg));padding-top:8px;padding-bottom:6px;box-shadow:0 -24px 0 0 var(--rl-bg,var(--bg)),0 6px 6px -6px rgba(20,24,36,.18)}.rl-acc thead th small{display:block;font-size:11px;color:var(--muted);font-weight:600}.rl-acc .dir{color:var(--muted)}.rl-acc tr.rl-nv th{animation:rlNv 1.6s ease-out}@keyframes rlNv{0%{color:var(--n1-laiton,#B08D57)}100%{color:inherit}}.rl-acc td.dir span{font-weight:800}'+
  '.rl-acc td button{width:44px;height:38px;min-height:0;padding:0;border-radius:12px;background:var(--bg);box-shadow:var(--n1-pk);color:var(--muted);font:800 16px var(--f,inherit)}.rl-acc td button[aria-pressed="true"]{background:var(--n1-nuit,#1B2440);color:#fff;box-shadow:none}'+
  '.rl-fi .rl-l{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.rl-fi .rl-l>span{flex:none;width:90px;color:var(--muted);font-size:13.5px}.rl-fi .rl-l small{color:var(--muted);font-weight:600}'+
  '.rl-fb{display:flex;gap:8px;margin-top:14px}.rl-fb .btn{flex:1;justify-content:center}'+
