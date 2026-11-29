@@ -418,7 +418,10 @@ function ficheRendre(nv){var v=F,el=v.type==='elec',P=personnes();
    if(s.fvok!=null){garder();if(!F.nom){X.toast('Donnez-lui un nom','Par exemple « le Trafic ».');$('#fv-n').focus();return}if(!vehPret(F)){X.toast('Il manque le carburant ou la consommation','La consommation est sur votre tableau de bord.');return}
     var i=VEHS().map(function(x){return x.id}).indexOf(F.id);if(i<0)VEHS().push(F);else VEHS()[i]=F;save();X.toast('Véhicule enregistré',F.nom+' · '+carbNom(F.type)+' · '+fr2(F.conso,1)+' '+uniteV(F)+'/100 km');return mesVehicules()}})};
  if(sur){var tmp=document.createElement('div');tmp.innerHTML=h;sur.replaceWith(tmp.firstChild);brancher()}
- else X.xopen(nv?'Nouveau véhicule':(v.nom||'Véhicule'),'Réglé une fois','<div>'+h+'</div>','',brancher)}
+ else X.xopen(nv?'Nouveau véhicule':(v.nom||'Véhicule'),'Réglé une fois','<div>'+h+'</div>','',brancher,dansVeh())}
+/* 29/11 (signalement 157 : « la croix de Nouveau véhicule ramène à l'Accueil ») : ouverte depuis Mes véhicules
+   (ou le suivi d'un véhicule), la fiche s'empile ; la croix revient à l'écran d'avant. */
+function dansVeh(){var x=document.getElementById('xsheet');return !!(x&&x.classList.contains('on')&&$('#jr-mv,#jr-sv'))}
 var FSUR=false;
 function suiviVeh(id){var v=vehDe(id);if(!v)return mesVehicules();var m=jourIso(0).slice(0,7),s=statsVeh(id,m),T=statsVeh(id,null),E=echeances(v);
  var parCh={},parC={};s.L.forEach(function(x){var a=parCh[x.ch]=parCh[x.ch]||{km:0,eur:0,j:0};a.km+=x.km||0;a.eur+=x.eur||0;a.j++;var c=x.cond||'?',b=parC[c]=parC[c]||{km:0,j:0};b.km+=x.km||0;b.j++});
@@ -431,7 +434,7 @@ function suiviVeh(id){var v=vehDe(id);if(!v)return mesVehicules();var m=jourIso(
   (T.L.length?'<div class="vh-sec"><b>Historique</b>'+T.L.slice(0,12).map(function(x){return '<span class="vh-r"><em>'+esc(new Date(x.d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'numeric'}))+' · '+esc(CH[x.ch]?CH[x.ch].n:x.ch)+(x.cond?' · '+esc(nomP(x.cond)):'')+'</em><b>'+fr2(x.km,0)+' km · '+fr2(x.eur)+' €</b></span>'}).join('')+'</div>':'')+
   '<div class="jr-ok"><button type="button" class="btn" data-svb>‹ Mes véhicules</button><button type="button" class="btn go" data-sve>Modifier</button></div></div>';
  X.xopen(v.nom,'Suivi du véhicule','<div>'+h+'</div>','',function(){$('#jr-sv').addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;
-  if(t.dataset.svb!=null)return mesVehicules();if(t.dataset.sve!=null)return ficheVeh(id)})})}
+  if(t.dataset.svb!=null)return mesVehicules();if(t.dataset.sve!=null)return ficheVeh(id)})},dansVeh())}
 /* échéances proches dans le fil */
 function filEcheances(){var h='';VEHS().forEach(function(v){echeances(v).filter(function(e){return e.n<=30}).forEach(function(e){
  h+='<button type="button" class="card jr-c" data-vhs2="'+v.id+'" style="text-align:left;width:100%"><div class="jr-h"><span class="jr-ic">'+IV.cal+'</span><span><b>'+esc(e.nom)+' · '+esc(v.nom)+'</b><small>'+(e.n<0?'Date dépassée':e.n===0?'C\'est aujourd\'hui':'Dans '+e.n+' jour'+(e.n>1?'s':''))+' ('+new Date(e.d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+') ›</small></span></div></button>'})});return h}

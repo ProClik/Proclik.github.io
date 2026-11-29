@@ -1,0 +1,60 @@
+/* 29/11 (Cyril) : choix en PASTILLES plates + page plus nette (champs blancs à bord net, textes plus foncés, plus de relief).
+   Toutes les fenêtres de l'Espace d'essai. Les véhicules gardent leur liste (style C). */
+html.f2on{--zc-fld:#fff;--zc-bd:rgba(23,24,29,.14);--zc-aide:#5F626B;--zc-ph:#9A9DA6;--zc-sw:#E2E3E6}
+html.f2on[data-theme="dark"]{--zc-fld:#262A35;--zc-bd:rgba(255,255,255,.14);--zc-aide:#A9ADB8;--zc-ph:#7D818C;--zc-sw:#3A3F4C}
+@media (prefers-color-scheme:dark){html.f2on:not([data-theme="light"]){--zc-fld:#262A35;--zc-bd:rgba(255,255,255,.14);--zc-aide:#A9ADB8;--zc-ph:#7D818C;--zc-sw:#3A3F4C}}
+/* pastilles */
+html.f2on body:not(#z) #xsheet :is(div,span,p):has(>button[aria-pressed]+button[aria-pressed],>button[aria-checked]:not([role=switch])+button[aria-checked]:not([role=switch])):not(.vh-ch,.seg,[role=tablist],.f2pl,.ce-r,.fc-g,.kc-g,.rg-grille,.pr-ig):not(:has(>button[style*="--c"])):not(#z){display:flex!important;flex-wrap:wrap!important;flex-direction:row!important;gap:8px!important;grid-template-columns:none!important;background:none!important;box-shadow:none!important;padding:0!important}
+html.f2on body:not(#z) #xsheet :is(div,span,p):has(>button[aria-pressed]+button[aria-pressed],>button[aria-checked]:not([role=switch])+button[aria-checked]:not([role=switch])):not(.vh-ch,.seg,[role=tablist],.f2pl,.ce-r,.fc-g,.kc-g,.rg-grille,.pr-ig):not(:has(>button[style*="--c"]))>button:not(#z){display:inline-flex!important;flex:0 1 auto!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:auto!important;min-width:0!important;min-height:40px;padding:8px 14px!important;margin:0!important;border:1px solid var(--zc-bd)!important;border-radius:999px!important;background:var(--zc-fld)!important;box-shadow:none!important;color:var(--z-fg)!important;font:600 14px var(--f,inherit)!important;text-align:left!important;transform:none!important;line-height:1.2}
+html.f2on body:not(#z) #xsheet :is(div,span,p):has(>button[aria-pressed]+button[aria-pressed],>button[aria-checked]:not([role=switch])+button[aria-checked]:not([role=switch])):not(.vh-ch,.seg,[role=tablist],.f2pl,.ce-r,.fc-g,.kc-g,.rg-grille,.pr-ig):not(:has(>button[style*="--c"]))>button:has(small):not(#z){border-radius:16px!important;justify-content:flex-start!important}
+html.f2on body:not(#z) #xsheet :is(div,span,p):has(>button[aria-pressed]+button[aria-pressed],>button[aria-checked]:not([role=switch])+button[aria-checked]:not([role=switch])):not(.vh-ch,.seg,[role=tablist],.f2pl,.ce-r,.fc-g,.kc-g,.rg-grille,.pr-ig):not(:has(>button[style*="--c"]))>button:has(small)>:is(b,span){display:block}
+html.f2on body:not(#z) #xsheet :is(div,span,p):has(>button[aria-pressed]+button[aria-pressed],>button[aria-checked]:not([role=switch])+button[aria-checked]:not([role=switch])):not(.vh-ch,.seg,[role=tablist],.f2pl,.ce-r,.fc-g,.kc-g,.rg-grille,.pr-ig):not(:has(>button[style*="--c"]))>button small{display:block;font-size:12px!important;font-weight:500!important;color:var(--zc-aide)!important}
+html.f2on body:not(#z) #xsheet :is(div,span,p):has(>button[aria-pressed]+button[aria-pressed],>button[aria-checked]:not([role=switch])+button[aria-checked]:not([role=switch])):not(.vh-ch,.seg,[role=tablist],.f2pl,.ce-r,.fc-g,.kc-g,.rg-grille,.pr-ig):not(:has(>button[style*="--c"]))>button:is([aria-pressed="true"],[aria-checked="true"]):not(#z){background:var(--z-nuit)!important;border-color:var(--z-nuit)!important;color:var(--z-sur)!important;opacity:1!important;filter:none!important}
+html.f2on body:not(#z) #xsheet :is(div,span,p):has(>button[aria-pressed]+button[aria-pressed],>button[aria-checked]:not([role=switch])+button[aria-checked]:not([role=switch])):not(.vh-ch,.seg,[role=tablist],.f2pl,.ce-r,.fc-g,.kc-g,.rg-grille,.pr-ig):not(:has(>button[style*="--c"]))>button:is([aria-pressed="true"],[aria-checked="true"]) :is(svg,small,b,span){color:var(--z-sur)!important}
+html.f2on body:not(#z) #xsheet :is(div,span,p):has(>button[aria-pressed]+button[aria-pressed],>button[aria-checked]:not([role=switch])+button[aria-checked]:not([role=switch])):not(.vh-ch,.seg,[role=tablist],.f2pl,.ce-r,.fc-g,.kc-g,.rg-grille,.pr-ig):not(:has(>button[style*="--c"]))>button::after{display:none!important}
+html.f2on body:not(#z) #xsheet :is(div,span,p):has(>button[aria-pressed]+button[aria-pressed],>button[aria-checked]:not([role=switch])+button[aria-checked]:not([role=switch])):not(.vh-ch,.seg,[role=tablist],.f2pl,.ce-r,.fc-g,.kc-g,.rg-grille,.pr-ig):not(:has(>button[style*="--c"]))>button:not(.cl-x)::before{display:none}
+html.f2on body:not(#z) #xsheet :is(div,span,p):has(>button[aria-pressed]+button[aria-pressed],>button[aria-checked]:not([role=switch])+button[aria-checked]:not([role=switch])):not(.vh-ch,.seg,[role=tablist],.f2pl,.ce-r,.fc-g,.kc-g,.rg-grille,.pr-ig):not(:has(>button[style*="--c"]))>button svg{order:-1;flex:none;width:18px!important;height:18px!important;stroke-width:1.5!important}
+html.f2on body:not(#z) #xsheet :is(div,span,p):has(>button[aria-pressed]+button[aria-pressed],>button[aria-checked]:not([role=switch])+button[aria-checked]:not([role=switch])):not(.vh-ch,.seg,[role=tablist],.f2pl,.ce-r,.fc-g,.kc-g,.rg-grille,.pr-ig):not(:has(>button[style*="--c"]))>button>i{order:-1;flex:none;width:9px!important;height:9px!important}
+html.f2on body:not(#z) #xsheet :is(div,span,p):has(>button[aria-pressed]+button[aria-pressed],>button[aria-checked]:not([role=switch])+button[aria-checked]:not([role=switch])):not(.vh-ch,.seg,[role=tablist],.f2pl,.ce-r,.fc-g,.kc-g,.rg-grille,.pr-ig):not(:has(>button[style*="--c"]))>button span{white-space:normal!important;overflow:visible!important;max-width:none!important}
+/* Particulier / Professionnel : petite icône, sans sous-titre */
+html.f2on body:not(#z) #xsheet .cl-type .cl-case,html.f2on body:not(#z) #xsheet .cl-type small{display:none!important}
+html.f2on body:not(#z) #xsheet .cl-type b{font-weight:inherit!important;font-size:14px!important}
+html.f2on body:not(#z) #xsheet .cl-type>button::before{display:block!important;content:""!important;order:-1;flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;position:static!important;box-shadow:none!important;border:0!important}
+html.f2on body:not(#z) #xsheet .cl-type>button[data-ctype="part"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M5 20a7 7 0 0 1 14 0'/%3E%3C/svg%3E")}
+html.f2on body:not(#z) #xsheet .cl-type>button[data-ctype="pro"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V6.5L11 4v16M11 9h9v11M2.5 20h19M7 8.5v.01M7 12v.01M7 15.5v.01M14.5 12.5h2M14.5 16h2'/%3E%3C/svg%3E")}
+/* page plus nette */
+html.f2on body:not(#z) #xsheet #x-in :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),select,textarea):not(#z){background:var(--zc-fld)!important;border:1px solid var(--zc-bd)!important;box-shadow:none!important;border-radius:14px!important;color:var(--z-fg)!important}
+html.f2on body:not(#z) #xsheet #x-in :is(input,textarea)::placeholder{color:var(--zc-ph)!important}
+html.f2on body:not(#z) #xsheet #x-in :is(input,select,textarea):focus:not(#z){outline:none!important;border-color:var(--z-nuit)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--z-nuit) 16%,transparent)!important}
+html.f2on body:not(#z) #xsheet #x-in .hint{color:var(--zc-aide)!important}
+html.f2on body:not(#z) #xsheet #x-in label small{color:var(--zc-aide)!important}
+html.f2on body:not(#z) #xsheet #x-in .sw:not(#z){box-shadow:none!important;background:var(--zc-sw)!important}
+html.f2on body:not(#z) #xsheet #x-in .sw.on:not(#z){background:var(--z-nuit)!important}
+html.f2on body:not(#z) #xsheet .sheet-foot .btn:not(.go):not(#z){background:var(--zc-fld)!important;border:1px solid var(--zc-bd)!important;box-shadow:none!important}
+html.f2on body:not(#z) #xsheet .sheet-foot .btn.go:not(#z){box-shadow:none!important}
+html.f2on body:not(#z) #xsheet #x-close:not(#z){background:var(--zc-fld)!important;box-shadow:none!important;border:1px solid var(--zc-bd)!important}
+/* Créer un produit (Cyril : « beaucoup trop pâle ») : choix de l'icône net, sans relief */
+html.f2on body:not(#z) #xsheet .pr-icone:not(#z){background:var(--zc-fld)!important;border:1px solid var(--zc-bd)!important;box-shadow:none!important}
+html.f2on body:not(#z) #xsheet .pr-icone .tx small{color:var(--zc-aide)!important}
+html.f2on body:not(#z) #xsheet .pr-pick:not(#z){background:var(--zc-fld)!important;border:1px solid var(--zc-bd)!important;box-shadow:none!important}
+html.f2on body:not(#z) #xsheet .pr-q:not(#z){background:var(--zc-fld)!important;border:1px solid var(--zc-bd)!important;box-shadow:none!important}
+html.f2on body:not(#z) #xsheet #x-in .pr-q input:not(#z):not(#y){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html.f2on body:not(#z) #xsheet .pr-q svg{stroke:var(--z-fg)!important}
+html.f2on body:not(#z) #xsheet .pr-pl{color:var(--zc-aide)!important}
+html.f2on body:not(#z) #xsheet .pr-ii:not(#z){background:var(--zc-fld)!important;border:1px solid var(--zc-bd)!important;box-shadow:none!important;color:var(--z-nuit)!important}
+html.f2on body:not(#z) #xsheet .pr-ib:not(#z){color:var(--z-fg)!important;font-weight:600!important}
+html.f2on body:not(#z) #xsheet .pr-ib .pr-ii svg{stroke-width:1.5!important}
+html.f2on body:not(#z) #xsheet .pr-ib[aria-pressed="true"] .pr-ii:not(#z){background:var(--z-nuit)!important;border-color:var(--z-nuit)!important;color:var(--z-sur)!important}
+/* 29/11 20h42 (Cyril : « d'accord pour le 2 et 3 ») */
+html.f2on{--zc-laiton:#A8823F;--zc-vert:#2E8B57;--zc-ambre:#D08A1E;--zc-rouge:#E26D6D;--zc-gris:#A9ABB2}
+html.f2on[data-theme="dark"]{--zc-laiton:#D4B483;--zc-vert:#6FCF97;--zc-ambre:#F0B45A;--zc-rouge:#F09A9A;--zc-gris:#666B78}
+@media (prefers-color-scheme:dark){html.f2on:not([data-theme="light"]){--zc-laiton:#D4B483;--zc-vert:#6FCF97;--zc-ambre:#F0B45A;--zc-rouge:#F09A9A;--zc-gris:#666B78}}
+/* 2 · petit trait laiton sous le titre de chaque fenêtre et de chaque écran */
+html.f2on body:not(#z) #xsheet .xhead #x-t::after,html.f2on body:not(#z) :is(h2.tecr-h,.row:is(.cf-top,.fl-a)>h2)::after{content:"";display:block;width:28px;height:3px;border-radius:2px;background:var(--zc-laiton);margin-top:7px}
+/* 3 · point de couleur devant l'état (payé vert, à faire ambre, alerte rouge doux), texte foncé */
+html.f2on body:not(#z):not(#y):not(#w) .pill:is(.ok,.todo,.warn,.rouge,.grey):not(#z){background:none!important;box-shadow:none!important;border:0!important;padding:0!important;display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;font-weight:600!important;color:var(--z-fg)!important}
+html.f2on body:not(#z):not(#y):not(#w) .pill:is(.ok,.todo,.warn,.rouge,.grey)::before{content:"";width:8px;height:8px;border-radius:50%;flex:none;background:var(--d)}
+html.f2on body .pill.ok{--d:var(--zc-vert)}
+html.f2on body .pill.todo{--d:var(--zc-ambre)}
+html.f2on body .pill:is(.warn,.rouge){--d:var(--zc-rouge)}
+html.f2on body .pill.grey{--d:var(--zc-gris)}
