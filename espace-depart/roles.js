@@ -70,7 +70,7 @@ function quiVoit(){
   X.xopen('Qui voit quoi','Réservé à la Direction',corps(),'',function lie(){
     $$('#x-in [data-dc]').forEach(function(b){b.onclick=function(){var c=b.dataset.dc,k=b.dataset.dk,v=!droitC(c,k);(DR[c]=DR[c]||{})[k]=v?1:0;lss('pc-droits',DR);applique();$('#x-in').innerHTML=corps();lie();
       X.toast(DROITS.filter(function(x){return x[0]===k})[0][1],(v?'Accès donné':'Accès retiré')+' : '+COLS.filter(function(x){return x[0]===c})[0][1])}});
-    $$('#x-in [data-qacc]').forEach(function(b){b.onclick=function(){X.xclose();setTimeout(function(){accesPerso(b.dataset.qacc)},250)}});
+    $$('#x-in [data-qacc]').forEach(function(b){b.onclick=function(){accesPerso(b.dataset.qacc)}});
     if(SERVICE&&jeton())api('/espace/equipe-acces').then(function(x){var M={};(x.membres||[]).forEach(function(m){if(!m.kind)M[m.n]=m.etat});$$('#x-in [data-qet]').forEach(function(s){var e=M[s.dataset.qet]||'aucun';s.textContent=e==='aucun'?'pas encore envoyé':e==='actif'?'accès ouvert':e})},function(){});
     /* 29/11 (signalements 143-144) : noms collés en haut quand on fait défiler ; « Voir tous les réglages » montre les lignes ajoutées */
     var ac=$('#x-in .rl-acc'),xs=$('#xsheet');if(ac&&xs)ac.style.setProperty('--rl-bg',getComputedStyle(xs).backgroundColor);
@@ -125,7 +125,7 @@ function fiche(n){var p=pers(n),o=Q.ouSuis(n),T=Q.iso(Q.auj()),v=Q.pGet(T,n),c=(
     '<div class="rl-fb"><button type="button" class="btn go" data-fa="Appel">Appeler</button><button type="button" class="btn" data-fa="SMS">SMS</button><button type="button" class="btn" data-fa="Message">Message</button></div>'+
     (!MB&&moi().g==='dir'&&p.g!=='dir'?'<button type="button" class="rl-acc-b" data-facc><span class="av">'+ic('cle')+'</span><span class="tx"><b>Envoyer son accès</b><small>Un lien pour son téléphone + un code par SMS</small></span><span class="go">›</span></button>':''),'',function(){
     if(!MB&&moi().g==='dir'&&p.g!=='dir')codeDansFiche(n);
-    var fa=$('#x-in [data-facc]');if(fa)fa.onclick=function(){X.xclose();setTimeout(function(){accesPerso(n)},250)};
+    var fa=$('#x-in [data-facc]');if(fa)fa.onclick=function(){accesPerso(n)};
     lierCh(n);
     var fph=$('#x-in [data-fph]');if(fph)fph.onclick=function(){Q.fenPhoto(n,n===moi().n)};
     $$('#x-in [data-fa]').forEach(function(b){b.onclick=function(){X.toast(b.dataset.fa+' à '+n,'(démo : numéro d\'exemple)')}})})}
@@ -356,9 +356,9 @@ d.addEventListener('click',function(e){var b=e.target.closest('[data-v],[data-pb
 var GARDER=['rl-m','rl-qv','m-simple','rg-aides','rg-barre','m-net','m-welcome','m-inst','rg-help','rg-pb'];
 function filtreMenu(){var c=$('#x-in .card.menu');if(!c)return;
   if(!MB&&!$('#rl-m')){var b=d.createElement('button');b.id='rl-m';b.type='button';b.innerHTML='<span class="av">'+ic('gens')+'</span><span class="tx"><b>Voir l\'Espace comme…</b><small>Démo : un patron, le bureau ou un salarié · maintenant : '+moi().n+'</small></span><span class="go">›</span>';
-    c.insertBefore(b,c.firstChild);b.onclick=function(){X.xclose();setTimeout(choisir,250)}}
+    c.insertBefore(b,c.firstChild);b.onclick=function(){choisir()}}
   if(!MB&&moi().g==='dir'&&!$('#rl-qv')){var q=d.createElement('button');q.id='rl-qv';q.type='button';q.innerHTML='<span class="av">'+ic('cle')+'</span><span class="tx"><b>Qui voit quoi</b><small>Vous décidez ce que voient le bureau et chaque salarié</small></span><span class="go">›</span>';
-    c.insertBefore(q,($('#rl-m')||c.firstChild).nextSibling);q.onclick=function(){X.xclose();setTimeout(quiVoit,250)}}
+    c.insertBefore(q,($('#rl-m')||c.firstChild).nextSibling);q.onclick=function(){quiVoit()}}
   if(!peut('reglages')){$$('#x-in .card.menu > *').forEach(function(x){if(GARDER.indexOf(x.id)<0)x.hidden=true});$$('#x-in .xsec, #x-in .rg-beta ~ .card:not(.menu)').forEach(function(s){s.hidden=true});
     if(!$('#rl-note')){var n=d.createElement('p');n.id='rl-note';n.className='hint';n.style.margin='10px 2px 0';n.textContent='Les réglages et les options de l\'entreprise sont réservés à la Direction.';c.after(n)}}}
 var menu=$('#menu');
