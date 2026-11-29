@@ -68,7 +68,7 @@
     var old=v.querySelector(":scope .tb");if(!L){if(old)old.remove();return}
     var h=tuiles(id,L);if(old&&old._h===h&&old.isConnected)return;
     var t=document.createElement("div");t.innerHTML=h;t=t.firstChild;t._h=h;
-    var ref=(vrai()&&v.querySelector("#vd .vh"))||v.querySelector(".cf-top")||v.querySelector(":scope>.row")||v.querySelector(".dp-mois");
+    var ref=(vrai()&&v.querySelector("#vd .cf-top"))||v.querySelector(".cf-top")||v.querySelector(":scope>.row")||v.querySelector(".dp-mois");
     if(old)old.replaceWith(t);else if(ref&&ref.parentNode)ref.parentNode.insertBefore(t,ref.nextSibling);else v.insertBefore(t,v.firstChild)}
 
   /* Dépenses et Chantiers n'avaient pas de titre : chaque onglet commence par son nom */
