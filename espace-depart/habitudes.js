@@ -245,8 +245,11 @@ function poser(){
   b.innerHTML='<span class="av hb-av">'+IC.tete+'</span><span class="tx"><b>Mes habitudes de chantier</b><small>160 mm aux murs, rampants croisés… le pré-devis fait comme vous</small></span><span class="go">›</span>';
   /* réservé à l'option Cliky (décision de Cyril, 18/11) : sans elle, le pré-devis n'est pas automatique, la ligne mène à « Mes options » */
   var cl=window.PCOPT?PCOPT.actif('cliky'):true;
-  if(window.PCTAG)b.querySelector('.tx').insertAdjacentHTML('afterbegin',PCTAG('cliky'));
-  if(!cl)b.querySelector('.tx small').textContent='Avec l\'option Cliky : le pré-devis se calcule comme vous faites';
+  /* 29/11 (Cyril : « l'icône de Cliky n'est pas bien placée ») : le robot Cliky prend la place de l'icône ronde, comme les autres lignes,
+     et l'état de l'option passe en petite étiquette sous le texte (plus de bandeau au-dessus du titre). */
+  var O=window.PCOPT&&PCOPT.liste&&PCOPT.liste.cliky;if(O&&O.i)b.querySelector('.hb-av').innerHTML=O.i;
+  b.querySelector('.tx').insertAdjacentHTML('beforeend','<span class="hb-opt'+(cl?' on':'')+'">'+(cl?'Option Cliky active':'Option Cliky · à ajouter')+'</span>');
+  if(!cl)b.querySelector('.tx small').textContent='Le pré-devis se calcule comme vous faites';
   b.addEventListener('click',function(){X.xclose();setTimeout(cl||!window.PCMesOptions?ouvrir:PCMesOptions.ouvrir,0)});
   var mo=$('#mo-opt',c);c.insertBefore(b,mo?mo.nextSibling:c.firstChild);
 }
@@ -256,6 +259,7 @@ if(/[#&]habitudes\b/.test(location.hash))setTimeout(ouvrir,600);
 var st=d.createElement('style');
 st.textContent=
  '#hb-ligne .hb-av{color:var(--accx,#A8823F)}#hb-ligne .hb-av svg{width:20px;height:20px}'+
+ '#hb-ligne .hb-opt{display:inline-block;margin-top:5px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--accx,#A8823F);border:1px solid color-mix(in srgb,var(--accx,#A8823F) 45%,transparent)}#hb-ligne .hb-opt.on{background:color-mix(in srgb,var(--accx,#A8823F) 14%,transparent)}'+
  '.hb-intro{margin:0 2px 4px;line-height:1.45}.hb-demo{margin:0 2px 8px;font-size:12.5px;color:var(--muted)}'+
  '.hb-l{display:flex;flex-direction:column;gap:10px}'+
  '.hb-g{background:var(--card);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}'+
