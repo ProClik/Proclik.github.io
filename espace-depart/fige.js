@@ -26,11 +26,14 @@ new MutationObserver(verifie).observe(b,{subtree:true,attributes:true,attributeF
 new MutationObserver(verifie).observe(root,{attributes:true,attributeFilter:['class']});
 /* iPhone : un glissé sur une partie de la fenêtre qui ne défile pas (titre, boutons, fond grisé) faisait bouger tout l'écran.
    Tant qu'une fenêtre est ouverte, on n'autorise le glissé que dans une zone qui peut vraiment défiler dans ce sens. */
-var y0=0;
-d.addEventListener('touchstart',function(e){if(e.touches.length===1)y0=e.touches[0].clientY},{passive:true});
+var y0=0,x0=0;
+d.addEventListener('touchstart',function(e){if(e.touches.length===1){y0=e.touches[0].clientY;x0=e.touches[0].clientX}},{passive:true});
 d.addEventListener('touchmove',function(e){
   if(!fige||e.touches.length!==1)return;
   var dy=e.touches[0].clientY-y0,n=e.target;
+  /* 29/11 (signalements 142, 145) : sur iPhone, bloquer le moindre petit tremblement du doigt annulait le toucher → le bouton ne réagissait pas.
+     On laisse passer les petits mouvements (un toucher), on ne bloque qu'un vrai glissé. */
+  if(Math.abs(dy)<10&&Math.abs(e.touches[0].clientX-x0)<10)return;
   for(;n&&n!==b&&n.nodeType===1;n=n.parentNode){
     var s=getComputedStyle(n);
     if(/(auto|scroll)/.test(s.overflowY)&&n.scrollHeight>n.clientHeight+1){
