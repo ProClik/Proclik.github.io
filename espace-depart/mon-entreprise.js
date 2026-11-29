@@ -54,13 +54,24 @@ function ranger(){
     [].forEach.call(d.querySelectorAll('#x-in .xsec'),function(sx){var h=sx.querySelector('h3');if(h&&/^(Mes réglages|À venir)$/.test(h.textContent.trim()))sx.hidden=true});
   }finally{setTimeout(function(){occupe=false},0)}
 }
-var att=null;function plus_tard(){clearTimeout(att);att=setTimeout(ranger,30)}
+/* 29/11 (Cyril : « bug d'affichage quand on clique sur un menu, avant qu'il arrive ») : les lignes arrivent en plusieurs fois
+   (chaque module pose la sienne juste après l'ouverture) et on les rangeait 30 ms plus tard → on voyait la liste en vrac puis sauter.
+   Maintenant : rangement tout de suite (avant l'affichage), et les Réglages restent invisibles le temps que toutes les lignes soient posées. */
+var att=null,vu=null;
+function plus_tard(){ranger();
+  var xi=$('#x-in');if(!xi||!reglages())return;
+  if(!xi.classList.contains('rg-pret')&&!vu){xi.classList.add('rg-cache');clearTimeout(att);
+    att=setTimeout(function(){ranger();xi.classList.remove('rg-cache');xi.classList.add('rg-pret');vu=1;setTimeout(function(){vu=null},400)},90)}}
+function remet(){var xi=$('#x-in');if(xi&&!reglages()){xi.classList.remove('rg-cache','rg-pret')}}
 function brancher(){var xi=$('#x-in');if(!xi){setTimeout(brancher,500);return}
-  new MutationObserver(function(){if(!occupe)plus_tard()}).observe(xi,{childList:true,subtree:true});
+  new MutationObserver(function(R){if(occupe)return;
+    /* nouvelle fiche affichée (contenu remplacé) : on repart de zéro */
+    if(R.some(function(r){return r.target===xi&&r.removedNodes.length}))xi.classList.remove('rg-cache','rg-pret');
+    remet();plus_tard()}).observe(xi,{childList:true,subtree:true});
   var t=$('#x-t');if(t)new MutationObserver(plus_tard).observe(t,{childList:true,characterData:true,subtree:true})}
 brancher();
 var st=d.createElement('style');
-st.textContent='#xsheet .card.menu[hidden],#xsheet .card.menu>[hidden],#xsheet .rg-tt[hidden],#xsheet .rg-gr[hidden],#xsheet .xsec[hidden]{display:none!important}#xsheet .rg-tt{margin:18px 2px 8px}#xsheet #rg-moi-t{margin-top:10px}'+
+st.textContent='#x-in.rg-cache{opacity:0!important}#x-in.rg-pret{animation:rgVenue .18s ease-out}@keyframes rgVenue{from{opacity:0}to{opacity:1}}'+'#xsheet .card.menu[hidden],#xsheet .card.menu>[hidden],#xsheet .rg-tt[hidden],#xsheet .rg-gr[hidden],#xsheet .xsec[hidden]{display:none!important}#xsheet .rg-tt{margin:18px 2px 8px}#xsheet #rg-moi-t{margin-top:10px}'+
  '#xsheet .rg-gr>button,#xsheet .rg-gr>div{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line);text-align:left;width:100%}'+
  '#xsheet .rg-gr>*:last-child{border-bottom:0}#xsheet .rg-gr .tx{flex:1}#xsheet .rg-gr small{display:block;color:var(--muted);font-size:12.5px}'+
  'html.f2on.f2pg body #xsheet .rg-gr>button{border-bottom:1px solid var(--z-line)!important;background:transparent!important;box-shadow:none!important}html.f2on.f2pg body #xsheet .rg-gr>button:last-child{border-bottom:0!important}';
