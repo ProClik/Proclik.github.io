@@ -391,17 +391,23 @@ function ficheRendre(nv){var v=F,el=v.type==='elec',P=personnes();
   '<div class="vh-f"><span class="vh-lab">Qui l\'utilise ?<small>Touchez pour attribuer. Plusieurs personnes possibles.</small></span><div class="vh-ch">'+P.map(function(s){return '<button type="button" class="vh-o" data-fva="'+s.id+'" aria-pressed="'+((v.ass||[]).indexOf(s.id)>=0)+'"><span>'+IV.gens+'</span>'+esc(s.p)+'</button>'}).join('')+'</div></div>'+
   '<div class="vh-f"><span class="vh-lab">Échéances <small>(facultatif) Cliky vous prévient 30 jours avant.</small></span>'+[['ct','Contrôle technique'],['ent','Prochain entretien'],['assu','Assurance']].map(function(e){return '<label class="vh-d">'+e[1]+'<input type="date" data-fvd="'+e[0]+'" value="'+esc(v[e[0]]||'')+'"></label>'}).join('')+'</div>'+
   '<div class="jr-ok">'+(nv?'<button type="button" class="btn" data-fvx>Annuler</button>':'<button type="button" class="btn" data-fvdel>Retirer</button>')+'<button type="button" class="btn go" data-fvok>Enregistrer</button></div></div>';
- X.xopen(nv?'Nouveau véhicule':(v.nom||'Véhicule'),'Réglé une fois','<div>'+h+'</div>','',function(){var b=$('#jr-fv');
+ /* 29/11 (signalement 153 : « après le défilement, toucher un bouton fait revenir en haut ») : un choix dans la fiche
+    (modèle, carburant, qui l'utilise) ne rouvre plus toute la fenêtre, on remplace la fiche sur place : la page reste où elle est. */
+ var sur=FSUR&&$('#jr-fv');FSUR=false;
+ var brancher=function(){var b=$('#jr-fv');
   var garder=function(){var n=function(id){var x=$(id);return x?parseFloat(x.value.replace(',','.').replace(/[^\d.]/g,'')):NaN};F.nom=$('#fv-n').value.trim();F.plaque=$('#fv-p').value.trim().toUpperCase();
    var c=n('#fv-c'),p=n('#fv-x');if(isFinite(c)&&c>0&&c<60)F.conso=c;if(isFinite(p)&&p>0&&p<10)F.prix=p;$$('#jr-fv [data-fvd]').forEach(function(x){F[x.dataset.fvd]=x.value||''})};
   b.addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;var s=t.dataset;
-   if(s.fvm){garder();F.mod=s.fvm;return ficheRendre(nv)}
-   if(s.fvt){garder();if(F.type!==s.fvt){F.type=s.fvt;delete F.conso;delete F.prix}return ficheRendre(nv)}
-   if(s.fva){garder();F.ass=F.ass||[];var i=F.ass.indexOf(s.fva);if(i<0)F.ass.push(s.fva);else F.ass.splice(i,1);return ficheRendre(nv)}
+   if(s.fvm){garder();F.mod=s.fvm;FSUR=true;return ficheRendre(nv)}
+   if(s.fvt){garder();if(F.type!==s.fvt){F.type=s.fvt;delete F.conso;delete F.prix}FSUR=true;return ficheRendre(nv)}
+   if(s.fva){garder();F.ass=F.ass||[];var i=F.ass.indexOf(s.fva);if(i<0)F.ass.push(s.fva);else F.ass.splice(i,1);FSUR=true;return ficheRendre(nv)}
    if(s.fvx!=null)return mesVehicules();
    if(s.fvdel!=null){if(t.dataset.arm){REG.vehs=VEHS().filter(function(x){return x.id!==F.id});save();X.toast('Véhicule retiré','Ses trajets passés restent dans les chantiers.');return mesVehicules()}t.dataset.arm=1;t.textContent='Touchez encore pour retirer';return}
    if(s.fvok!=null){garder();if(!F.nom){X.toast('Donnez-lui un nom','Par exemple « le Trafic ».');$('#fv-n').focus();return}if(!vehPret(F)){X.toast('Il manque le carburant ou la consommation','La consommation est sur votre tableau de bord.');return}
-    var i=VEHS().map(function(x){return x.id}).indexOf(F.id);if(i<0)VEHS().push(F);else VEHS()[i]=F;save();X.toast('Véhicule enregistré',F.nom+' · '+carbNom(F.type)+' · '+fr2(F.conso,1)+' '+uniteV(F)+'/100 km');return mesVehicules()}})})}
+    var i=VEHS().map(function(x){return x.id}).indexOf(F.id);if(i<0)VEHS().push(F);else VEHS()[i]=F;save();X.toast('Véhicule enregistré',F.nom+' · '+carbNom(F.type)+' · '+fr2(F.conso,1)+' '+uniteV(F)+'/100 km');return mesVehicules()}})};
+ if(sur){var tmp=document.createElement('div');tmp.innerHTML=h;sur.replaceWith(tmp.firstChild);brancher()}
+ else X.xopen(nv?'Nouveau véhicule':(v.nom||'Véhicule'),'Réglé une fois','<div>'+h+'</div>','',brancher)}
+var FSUR=false;
 function suiviVeh(id){var v=vehDe(id);if(!v)return mesVehicules();var m=jourIso(0).slice(0,7),s=statsVeh(id,m),T=statsVeh(id,null),E=echeances(v);
  var parCh={},parC={};s.L.forEach(function(x){var a=parCh[x.ch]=parCh[x.ch]||{km:0,eur:0,j:0};a.km+=x.km||0;a.eur+=x.eur||0;a.j++;var c=x.cond||'?',b=parC[c]=parC[c]||{km:0,j:0};b.km+=x.km||0;b.j++});
  var h='<div id="jr-sv" class="vh"><div class="vh-hd"><span class="vh-i lg">'+vIcone(v.mod)+'</span><div><b>'+esc(v.nom)+(v.plaque?' <em>'+esc(v.plaque)+'</em>':'')+'</b><small>'+carbNom(v.type)+' · '+fr2(v.conso,1)+' '+uniteV(v)+'/100 km</small>'+
