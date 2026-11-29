@@ -87,7 +87,7 @@ function ouvrir(){
   x.classList.remove('joue');void x.offsetWidth;x.classList.add('joue')},4500);
  setTimeout(function(){if(pan){var x=pan.querySelector('.mo-ic');if(x)x.classList.add('joue')}},700);
 }
-function fermer(){clearInterval(tic);if(!pan)return;var p=pan;pan=null;bt.setAttribute('aria-pressed','false');p.classList.remove('on');setTimeout(function(){p.remove()},220)}
+function fermer(){clearInterval(tic);if(!pan)return;var p=pan;pan=null;bt.setAttribute('aria-pressed','false');p.classList.remove('on');setTimeout(function(){p.remove()},220);/* 29/11 : ouvert depuis Réglages → on y revient */if(p._par&&X.xrouvre&&!fermer.sansRetour)X.xrouvre(p._par)}
 d.addEventListener('keydown',function(e){if(e.key==='Escape'&&pan)fermer()});
 window.PCMesOptions={ouvrir:ouvrir,fermer:fermer};
 
@@ -98,14 +98,15 @@ function poser(){
  var c=$('#x-in .card.menu');if(!c)return;var n=nbOn();
  var b=d.createElement('button');b.type='button';b.id='mo-opt';
  b.innerHTML='<span class="av mo-i">'+IC_OPT+'</span><span class="tx"><b>Mes options</b><small>'+(n?n+' branchée'+(n>1?'s':'')+' · voir toutes les options':'Voir toutes les options')+'</small></span><span class="go">›</span>';
- b.addEventListener('click',function(){X.xclose();ouvrir()});
+ b.addEventListener('click',function(){var par=X.xparent&&X.xparent(1);X.xclose();ouvrir();if(pan&&par)pan._par=par});
  c.insertBefore(b,c.firstChild);
 }
 if(menu)menu.addEventListener('click',function(){setTimeout(poser,0)});
 window.PCMesOptions.poser=poser;
 
 /* ---------- la fiche d'une option : elle seule, avec son explication ---------- */
-function detail(k){var o=info(k),t=TXT[k];if(!o||!t)return;var e=etat(k),on=e===true;fermer();
+function detail(k){var o=info(k),t=TXT[k];if(!o||!t)return;var e=etat(k),on=e===true;var par=pan&&pan._par;fermer.sansRetour=1;fermer();fermer.sansRetour=0;
+ function retPan(){ouvrir();if(pan&&par)pan._par=par}
  var NG=k==='lien'&&window.PCNEG&&PCNEG.reel();if(NG)on=true;var titre=k==='lien'?(NG?'Relier votre Espace à vos négoces':'Bientôt : relier votre Espace à vos négoces'):k==='conversation'?(on?'La conversation de chantier est branchée sur votre Espace':'En option pour PRO, déjà dans TEAM et ARCHI'):on?o.n+' est branché sur votre Espace':o.n+' n\'est pas encore dans votre abonnement';
  var h='<div class="card mo-tete'+(on?' on':'')+'"><span class="mo-gal">'+o.i+'</span><div><b>'+esc(titre)+'</b><small>'+esc(t.court)+'</small></div></div>'+
   '<div class="xsec"><h3>'+(on?'Ce qu\'elle fait pour vous':'Avec '+esc(o.n))+'</h3><div class="card"><ul class="mo-ul">'+t.avec.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div></div>'+
@@ -114,7 +115,7 @@ function detail(k){var o=info(k),t=TXT[k];if(!o||!t)return;var e=etat(k),on=e===
    (k==='lien'&&!NG?'<p class="mo-p mo-cy"><a class="btn" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;height:auto;padding-top:0;padding-bottom:0;text-decoration:none" href="/demo-vx-9m2t/espace.html?r=relie" target="_blank" rel="noopener">Voir comment ça marche ›</a></p><p class="mo-p mo-cy">Exemple avec un négoce fictif. <b>Ça vous intéresse ? Dites-le à Cyril.</b></p>':'<p class="mo-p mo-cy"><b>Pour l\'ajouter, dites-le simplement à Cyril.</b> Il s\'occupe de tout.</p>'));
  X.xopen(o.n,on?'Option branchée':'Option à découvrir',h,
   '<button class="btn" id="mo-ret">‹ Mes options</button>'+(on?'':'<button class="btn go" id="mo-dem">Demander à Cyril</button>'),function(){
-   $('#mo-ret').addEventListener('click',function(){X.xclose();ouvrir()});if(NG)PCNEG.lierOption();
+   $('#mo-ret').addEventListener('click',function(){X.xclose();retPan()});if(X.xsur)X.xsur(retPan);if(NG)PCNEG.lierOption();
    var b=$('#mo-dem');if(b)b.addEventListener('click',function(){
     var msg='Bonjour Cyril, je voudrais en savoir plus sur l\'option « '+o.n+' » pour mon Espace.';
     if(window.PCREG&&window.PCREG.ecrire)window.PCREG.ecrire(msg);else X.toast&&X.toast('Écrivez à Cyril','Menu ☰, « Écrire à Cyril ».')});
