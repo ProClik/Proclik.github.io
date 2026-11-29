@@ -239,3 +239,8 @@ html.f2on.f2pg body #xsheet .vh .vh-o[aria-pressed="true"]>span{color:var(--z-su
 html.f2on.f2pg body #xsheet .vh .vh-m .vh-o>span svg{width:54px!important;height:36px!important}
 html.f2on.f2pg body:not(#z) #xsheet .vh .vh-ch:not(.vh-m) .vh-o:not(#z){flex-direction:row!important;justify-content:center;min-height:52px;padding:12px!important;font-size:14px!important}
 html.f2on.f2pg body #xsheet .vh .vh-ch:not(.vh-m) .vh-o>span svg{width:20px!important;height:20px!important;stroke-width:1.7!important}
+/* 29/11 (signalement 155 « on a l'impression qu'il faut défiler ») : Mes véhicules tient sur un écran de téléphone */
+html.f2on.f2pg body #xsheet #jr-mv .vh-g{gap:14px!important}
+html.f2on.f2pg body #xsheet #jr-mv .vh-g label,html.f2on.f2pg body #xsheet #jr-mv .vh-lab{gap:4px!important}
+html.f2on.f2pg body #xsheet #jr-mv .vh-g input{min-height:46px!important}
+html.f2on.f2pg body #xsheet :is(#jr-mv,#jr-fv,#jr-sv,#cad-f,#cad-m).vh{display:grid!important;grid-template-columns:minmax(0,1fr)!important}html.f2on.f2pg body #xsheet :is(#jr-mv,#jr-fv,#jr-sv,#cad-f,#cad-m).vh>*{width:auto!important;max-width:none!important;justify-self:stretch!important}
