@@ -195,7 +195,17 @@ html.f2on body:not(#z) #v-chantiers:not(#z) #chx .ch-menu.ch-mini>button i{posit
 
 /* 29/11 : une page plein écran s'ouvre en fondu avec une petite montée (comme une appli), au lieu de glisser du bas
    comme une fenêtre vide ; elle se ferme en fondu. ecrans-forme.js garde html.f2pg pendant la fermeture. */
-html.f2on.f2pg body #xsheet.sheet.on{transform:none!important;transition:none!important;opacity:1;animation:f2pgIn .4s cubic-bezier(.22,.7,.2,1)}
+/* 29/11 (vidéo de Cyril, ouverture des Réglages) : le fond de la page est là dès la 1re image (avant : la page entière
+   arrivait en transparence, on voyait l'écran d'avant et « Tout l'Espace » à travers le titre). Seul son contenu fait le fondu,
+   titre et lignes ensemble : tant que les Réglages se rangent (rg-cache), le fondu attend. */
+html.f2on.f2pg body #xsheet.sheet.on{transform:none!important;transition:none!important;opacity:1;animation:none}
+html.f2on.f2pg body #xsheet.sheet.on>.xhead,html.f2on.f2pg body #xsheet.sheet.on>#x-in{animation:f2pgC .36s cubic-bezier(.22,.7,.2,1) both!important}
+html.f2on.f2pg body #xsheet.sheet.on>.sheet-foot{animation:f2pgF .36s ease-out both}
+html.f2on.f2pg body #xsheet.sheet.on:has(#x-in.rg-cache)>*{animation-play-state:paused!important}
+@keyframes f2pgC{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes f2pgF{from{opacity:0}to{opacity:1}}
+/* le panneau « Tout l'Espace » disparaît d'un coup sous une page qui s'ouvre (plus de fantôme qui s'efface par-dessus) */
+html.f2pg .f2.f2m:not(.in),html.f2pg .f2.f2ms:not(.in),html.f2pg .f2.f2mic:not(.in){display:none!important}
 html.f2on.f2pg body #xsheet.sheet:not(.on){transform:none!important;opacity:0;pointer-events:none;transition:opacity .32s ease!important}
 @keyframes f2pgIn{from{opacity:0;transform:translateY(16px)}60%{opacity:1}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){html.f2on.f2pg body #xsheet.sheet.on{animation:none}}
+@media (prefers-reduced-motion:reduce){html.f2on.f2pg body #xsheet.sheet.on>*{animation:none!important}}
