@@ -232,6 +232,8 @@ function prepare(){
 }
 /* juste avant de se ranger, on vise le P du bouton en haut de l'Espace (la page a fini de se mettre en place) */
 function vise(){
+ /* Cyril 29/11 (« ça ne fait pas professionnel ») : dans l'Espace, le petit logo ne vole plus jusqu'en haut ; l'ouverture s'efface en douceur, le logo de l'en-tête est déjà à sa place */
+ if(!site&&!vitrine){fin();return}
  /* si l'artisan a mis son logo, le P se pose à sa place puis s'efface devant lui */
  var cible=d.querySelector(CIB),pb=o.querySelector('.pbox'),svg=o.querySelector('.ouvp');
  if(!cible){fin();return}
