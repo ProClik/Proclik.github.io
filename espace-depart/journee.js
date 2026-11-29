@@ -92,9 +92,21 @@ var VMOD=[
  ['benne','Camion benne','<path class="vk-c" d="M30 22.5V9.3c0-1.3 1.1-2.3 2.3-2.3h4.2c.9 0 1.7.5 2.1 1.3l3.7 7.2 1.6.8c.9.4 1.4 1.3 1.4 2.3v4"/><path class="vk-g" d="M33 10h3.1c.4 0 .8.2 1 .6l2.3 4.4H33z"/><path class="vk-c" d="M2.5 18.5h26.5M4 18.5L2.5 9.5h25l1.5 9"/><path class="vk-c" d="M6 13.5h20" opacity=".55"/><path class="vk-c" d="M10.5 23h3.5M22 23h9.7M38.3 23H44M2.5 23h1.5V18.5"/>',[7.3,18,35]],
  ['plateau','Plateau','<path class="vk-c" d="M30 22.5V9.3c0-1.3 1.1-2.3 2.3-2.3h4.2c.9 0 1.7.5 2.1 1.3l3.7 7.2 1.6.8c.9.4 1.4 1.3 1.4 2.3v4"/><path class="vk-g" d="M33 10h3.1c.4 0 .8.2 1 .6l2.3 4.4H33z"/><path class="vk-c" d="M2 18.5h27.5M2 18.5v-2.5M29.5 18.5v-3"/><path class="vk-c" d="M10.5 23h3.5M22 23h9.7M38.3 23H44M3 23h1"/>',[7.3,18,35]],
  ['pickup','Pick-up','<path class="vk-c" d="M3.5 22.5v-6.3h20V9.4c0-1.3 1.1-2.4 2.4-2.4h7.5c1 0 1.9.5 2.4 1.3l4.3 6.7 2.6.7c1.3.4 2.3 1.6 2.3 3v3.8"/><path class="vk-g" d="M26.5 10h6.3c.5 0 .9.2 1.1.6l3 4.4H26.5z"/><path class="vk-c" d="M3.5 16.2v-2.7"/><path class="vk-c" d="M10.5 23h7.5M30.5 23h7M3.5 23h3M41.5 23h3"/>',[14.3,34.3]]];
-function vIcone(mod,cls){var m=VMOD.filter(function(x){return x[0]===mod})[0]||VMOD[3];
- return '<svg class="vk'+(cls?' '+cls:'')+'" viewBox="0 0 48 32" aria-hidden="true">'+m[2]+m[3].map(function(x){return '<circle class="vk-w" cx="'+x+'" cy="23.2" r="3.4"/><circle class="vk-h" cx="'+x+'" cy="23.2" r="1.15"/>'}).join('')+'<path class="vk-s" d="M2 29.5h44"/></svg>'}
-var VCSS='.vk{width:100%;height:100%;overflow:visible}.vk .vk-c,.vk .vk-w{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}'+
+/* 29/11 (Cyril, planche « Styles de boutons », icônes n°4 « deux tons », trait plus fin) : dessin d'appli d'aujourd'hui,
+   formes géométriques arrondies, carrosserie légèrement teintée. Mêmes clés de modèle qu'avant. */
+var MV2={
+ berline:{t:'M3 17V13.6c0-1 .7-1.8 1.6-2l4.6-1 3.4-3.7c.4-.5 1-.7 1.6-.7h5.6c.6 0 1.2.3 1.6.7l3.6 3.7 2.4.5c.9.2 1.6 1 1.6 2V17',d:['M9.4 10.6h15.8'],w:[9.5,22.5],x0:3,x1:29},
+ suv:{t:'M3 17v-4.4c0-.9.6-1.7 1.5-1.9L8 9.8l2.4-3.8c.4-.6 1-.9 1.7-.9h9.3c.6 0 1.2.3 1.6.8l3.2 4 2.2.5c.9.2 1.6 1 1.6 1.9V17',d:['M8 9.8h18.2','M12 3h8.5'],w:[9.5,22.5],x0:3,x1:29},
+ fourgonnette:{t:'M3 17V7.5C3 6.1 4.1 5 5.5 5h13.3c.7 0 1.3.3 1.8.8l4.4 5 2.6.5c1 .2 1.7 1.1 1.7 2.1V17',d:['M19 5.6v5.2h5.6'],w:[8.5,23],x0:3,x1:29.3},
+ fourgon:{t:'M2.5 17V5.5C2.5 4.1 3.6 3 5 3h16.6c.8 0 1.5.4 1.9 1.1l3.2 5.6 1.9.6c.9.3 1.5 1.1 1.5 2.1V17',d:['M21.6 3.4v6.3h5'],w:[8,24],x0:2.5,x1:29.6},
+ benne:{t:'M20.5 17V7.2c0-1.2 1-2.2 2.2-2.2h2.6c.8 0 1.5.4 1.9 1.1l2 3.6c.2.4.3.8.3 1.2V17',d:['M23.4 5.4v4.6h5.4','M2.5 6.5h15.8l-1.1 6.6H3.6z','M2.5 15.8v-2.7h18'],w:[6,12,24.5],x0:2.5,x1:29.5,f:['M2.5 6.5h15.8l-1.1 6.6H3.6z']},
+ plateau:{t:'M20.5 17V7.2c0-1.2 1-2.2 2.2-2.2h2.6c.8 0 1.5.4 1.9 1.1l2 3.6c.2.4.3.8.3 1.2V17',d:['M23.4 5.4v4.6h5.4','M2 11.4h18.5','M2 11.4v-2.6','M2 14h18.5'],w:[6,12,24.5],x0:2,x1:29.5},
+ pickup:{t:'M3 17v-5h10V7.3C13 6 14 5 15.3 5h5c.7 0 1.4.4 1.8 1l3 4.7 2.4.6c.9.2 1.5 1 1.5 2V17',d:['M15.4 5.5v5.3h8.4','M3 12V9.8'],w:[8.5,23],x0:3,x1:29}};
+function vIcone(mod,cls){var v=MV2[mod]||MV2.fourgon,b='M'+v.x0+' 17';v.w.forEach(function(w){b+='H'+(w-3.3)+'M'+(w+3.3)+' 17'});b+='H'+v.x1;
+ return '<svg class="vk2'+(cls?' '+cls:'')+'" viewBox="0 0 32 22" aria-hidden="true">'+(v.f||[]).concat([v.t+'H'+v.x0+'Z']).map(function(d){return '<path class="vf" d="'+d+'"/>'}).join('')+
+  '<path d="'+v.t+'"/><path d="'+b+'"/>'+v.d.map(function(d){return '<path d="'+d+'"/>'}).join('')+v.w.map(function(x){return '<circle class="vw" cx="'+x+'" cy="17" r="2.5"/>'}).join('')+'</svg>'}
+var VCSS='.vk2{width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}.vk2 .vf{fill:color-mix(in srgb,currentColor 11%,transparent);stroke:none}.vk2 .vw{fill:var(--z-tile,var(--card,#fff))}'+
+ '.vk{width:100%;height:100%;overflow:visible}.vk .vk-c,.vk .vk-w{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}'+
  '.vk .vk-g{fill:color-mix(in srgb,currentColor 9%,transparent);stroke:currentColor;stroke-width:1.1;stroke-linejoin:round;opacity:.75}'+
  '.vk .vk-h{fill:var(--n1-laiton,#A8823F)}.vk .vk-s{stroke:currentColor;stroke-width:1;stroke-linecap:round;opacity:.18}';
 var css='.jr-c{display:grid;gap:10px}.jr-c .jr-h{display:flex;align-items:center;gap:10px}.jr-c .jr-h b{font-size:16px}.jr-c .jr-h small{display:block;color:var(--muted);font-size:13px;font-weight:600}'+
@@ -365,10 +377,10 @@ function carteVeh(v){var s=statsVeh(v.id,jourIso(0).slice(0,7)),E=echeances(v).f
   '<small>'+(vehPret(v)?carbNom(v.type)+' · '+fr2(v.conso,1)+' '+uniteV(v)+'/100 km':'À régler')+' · '+((v.ass||[]).length?(v.ass||[]).map(nomP).join(', '):'personne d\'attribué')+'</small>'+
   (s.j?'<small class="vh-m">Ce mois : '+fr2(s.km,0)+' km · '+fr2(s.eur)+' €</small>':'')+(E.length?'<span class="vh-bs">'+E.map(badgeEch).join('')+'</span>':'')+'</span><span class="go">›</span></button>'}
 function mesVehicules(retour){MV.retour=retour||MV.retour;var V=VEHS();
- var h='<div id="jr-mv" class="vh"><p class="jr-sub">'+(V.length?'Touchez un véhicule pour voir son suivi.':'Ajoutez le véhicule qui va sur vos chantiers. Il sert au coût des trajets.')+'</p>'+
+ var h='<div id="jr-mv" class="vh">'+(V.length?'':'<p class="jr-sub">Ajoutez le véhicule qui va sur vos chantiers. Il sert au coût des trajets.</p>')+''+
   '<div class="vh-l">'+V.map(carteVeh).join('')+'</div><button type="button" class="vh-add" data-vhn><span>+</span>Ajouter un véhicule</button>'+
-  '<div class="vh-g"><b>Pour tous les véhicules</b><label>Adresse du dépôt<small>D\'où partent les camions le matin : sert à calculer le vrai trajet jusqu\'au chantier.</small><input id="jr-vdep" value="'+esc(REG.depot||'')+'" placeholder="N°, rue, code postal, commune" autocomplete="off"></label><label>Code postal du dépôt<small>Pour le prix du jour des stations autour de chez vous.</small><input id="jr-vcp" inputmode="numeric" maxlength="5" value="'+esc(REG.cp||'')+'"></label>'+
-  '<div><span class="vh-lab">Détour pour passer chez le fournisseur<small>Seulement pour un fournisseur sans adresse. Avec son adresse (Produits › Mes fournisseurs), le vrai détour est calculé.</small></span><div class="jr-row">'+[0,5,10,15,20].map(function(n){return '<button type="button" class="btn" data-vhd="'+n+'" aria-pressed="'+((REG.detour||0)===n)+'">'+(n?n+' km':'Aucun')+'</button>'}).join('')+'</div></div></div>'+
+  '<div class="vh-g"><b>Pour tous les véhicules</b><label>Adresse du dépôt<small>D\'où partent les trajets vers les chantiers.</small><input id="jr-vdep" value="'+esc(REG.depot||'')+'" placeholder="N°, rue, code postal, commune" autocomplete="off"></label><label>Code postal du dépôt<small>Pour le prix du carburant près de chez vous.</small><input id="jr-vcp" inputmode="numeric" maxlength="5" value="'+esc(REG.cp||'')+'"></label>'+
+  '<div><span class="vh-lab">Détour pour passer chez le fournisseur<small>Pour un fournisseur sans adresse enregistrée.</small></span><div class="jr-row">'+[0,5,10,15,20].map(function(n){return '<button type="button" class="btn" data-vhd="'+n+'" aria-pressed="'+((REG.detour||0)===n)+'">'+(n?n+' km':'Aucun')+'</button>'}).join('')+'</div></div></div>'+
   (MV.retour?'<div class="jr-ok"><button type="button" class="btn go" data-vhfin>C\'est bon</button></div>':'')+'</div>';
  X.xopen('Mes véhicules',V.length?V.length+' véhicule'+(V.length>1?'s':''):'','<div>'+h+'</div>','',function(){var b=$('#jr-mv');
   var dp=$('#jr-vdep');if(dp)dp.addEventListener('change',function(){REG.depot=dp.value.trim().slice(0,160);save()});var cp=$('#jr-vcp');cp.addEventListener('change',function(){if(/^\d{5}$/.test(cp.value.trim())){REG.cp=cp.value.trim();save()}});
@@ -391,17 +403,23 @@ function ficheRendre(nv){var v=F,el=v.type==='elec',P=personnes();
   '<div class="vh-f"><span class="vh-lab">Qui l\'utilise ?<small>Touchez pour attribuer. Plusieurs personnes possibles.</small></span><div class="vh-ch">'+P.map(function(s){return '<button type="button" class="vh-o" data-fva="'+s.id+'" aria-pressed="'+((v.ass||[]).indexOf(s.id)>=0)+'"><span>'+IV.gens+'</span>'+esc(s.p)+'</button>'}).join('')+'</div></div>'+
   '<div class="vh-f"><span class="vh-lab">Échéances <small>(facultatif) Cliky vous prévient 30 jours avant.</small></span>'+[['ct','Contrôle technique'],['ent','Prochain entretien'],['assu','Assurance']].map(function(e){return '<label class="vh-d">'+e[1]+'<input type="date" data-fvd="'+e[0]+'" value="'+esc(v[e[0]]||'')+'"></label>'}).join('')+'</div>'+
   '<div class="jr-ok">'+(nv?'<button type="button" class="btn" data-fvx>Annuler</button>':'<button type="button" class="btn" data-fvdel>Retirer</button>')+'<button type="button" class="btn go" data-fvok>Enregistrer</button></div></div>';
- X.xopen(nv?'Nouveau véhicule':(v.nom||'Véhicule'),'Réglé une fois','<div>'+h+'</div>','',function(){var b=$('#jr-fv');
+ /* 29/11 (signalement 153 : « après le défilement, toucher un bouton fait revenir en haut ») : un choix dans la fiche
+    (modèle, carburant, qui l'utilise) ne rouvre plus toute la fenêtre, on remplace la fiche sur place : la page reste où elle est. */
+ var sur=FSUR&&$('#jr-fv');FSUR=false;
+ var brancher=function(){var b=$('#jr-fv');
   var garder=function(){var n=function(id){var x=$(id);return x?parseFloat(x.value.replace(',','.').replace(/[^\d.]/g,'')):NaN};F.nom=$('#fv-n').value.trim();F.plaque=$('#fv-p').value.trim().toUpperCase();
    var c=n('#fv-c'),p=n('#fv-x');if(isFinite(c)&&c>0&&c<60)F.conso=c;if(isFinite(p)&&p>0&&p<10)F.prix=p;$$('#jr-fv [data-fvd]').forEach(function(x){F[x.dataset.fvd]=x.value||''})};
   b.addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;var s=t.dataset;
-   if(s.fvm){garder();F.mod=s.fvm;return ficheRendre(nv)}
-   if(s.fvt){garder();if(F.type!==s.fvt){F.type=s.fvt;delete F.conso;delete F.prix}return ficheRendre(nv)}
-   if(s.fva){garder();F.ass=F.ass||[];var i=F.ass.indexOf(s.fva);if(i<0)F.ass.push(s.fva);else F.ass.splice(i,1);return ficheRendre(nv)}
+   if(s.fvm){garder();F.mod=s.fvm;FSUR=true;return ficheRendre(nv)}
+   if(s.fvt){garder();if(F.type!==s.fvt){F.type=s.fvt;delete F.conso;delete F.prix}FSUR=true;return ficheRendre(nv)}
+   if(s.fva){garder();F.ass=F.ass||[];var i=F.ass.indexOf(s.fva);if(i<0)F.ass.push(s.fva);else F.ass.splice(i,1);FSUR=true;return ficheRendre(nv)}
    if(s.fvx!=null)return mesVehicules();
    if(s.fvdel!=null){if(t.dataset.arm){REG.vehs=VEHS().filter(function(x){return x.id!==F.id});save();X.toast('Véhicule retiré','Ses trajets passés restent dans les chantiers.');return mesVehicules()}t.dataset.arm=1;t.textContent='Touchez encore pour retirer';return}
    if(s.fvok!=null){garder();if(!F.nom){X.toast('Donnez-lui un nom','Par exemple « le Trafic ».');$('#fv-n').focus();return}if(!vehPret(F)){X.toast('Il manque le carburant ou la consommation','La consommation est sur votre tableau de bord.');return}
-    var i=VEHS().map(function(x){return x.id}).indexOf(F.id);if(i<0)VEHS().push(F);else VEHS()[i]=F;save();X.toast('Véhicule enregistré',F.nom+' · '+carbNom(F.type)+' · '+fr2(F.conso,1)+' '+uniteV(F)+'/100 km');return mesVehicules()}})})}
+    var i=VEHS().map(function(x){return x.id}).indexOf(F.id);if(i<0)VEHS().push(F);else VEHS()[i]=F;save();X.toast('Véhicule enregistré',F.nom+' · '+carbNom(F.type)+' · '+fr2(F.conso,1)+' '+uniteV(F)+'/100 km');return mesVehicules()}})};
+ if(sur){var tmp=document.createElement('div');tmp.innerHTML=h;sur.replaceWith(tmp.firstChild);brancher()}
+ else X.xopen(nv?'Nouveau véhicule':(v.nom||'Véhicule'),'Réglé une fois','<div>'+h+'</div>','',brancher)}
+var FSUR=false;
 function suiviVeh(id){var v=vehDe(id);if(!v)return mesVehicules();var m=jourIso(0).slice(0,7),s=statsVeh(id,m),T=statsVeh(id,null),E=echeances(v);
  var parCh={},parC={};s.L.forEach(function(x){var a=parCh[x.ch]=parCh[x.ch]||{km:0,eur:0,j:0};a.km+=x.km||0;a.eur+=x.eur||0;a.j++;var c=x.cond||'?',b=parC[c]=parC[c]||{km:0,j:0};b.km+=x.km||0;b.j++});
  var h='<div id="jr-sv" class="vh"><div class="vh-hd"><span class="vh-i lg">'+vIcone(v.mod)+'</span><div><b>'+esc(v.nom)+(v.plaque?' <em>'+esc(v.plaque)+'</em>':'')+'</b><small>'+carbNom(v.type)+' · '+fr2(v.conso,1)+' '+uniteV(v)+'/100 km</small>'+

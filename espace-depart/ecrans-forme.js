@@ -27,11 +27,12 @@ var PLEIN=false;
 function pied(fi){var f=$("#x-foot");if(f){var B=$$("button",f).filter(function(b){return !b.hasAttribute("data-pllist")});
       B.forEach(function(b){b.classList.toggle("f2x",fi&&(b.hasAttribute("data-xclose")||/^(Fermer|C.est bon)$/i.test(b.textContent.trim())))});
       f.classList.toggle("f2fin",!B.length||B.every(function(b){return b.hasAttribute("data-xclose")||/^(Fermer|C.est bon)\b/i.test(b.textContent.trim())}))}}
-var FT=null;
+var FT=null,FIN=false;
 function page(){var x=$("#xsheet"),t=$("#x-t"),s=$("#x-s"),ouv=!!(x&&x.classList.contains("on"));
   /* 29/11 (Cyril : « le bug à l'ouverture est de partout ») : une page plein écran qui se ferme garde son allure
      pendant son fondu (avant : elle redevenait d'un coup une petite fenêtre, titre d'origine compris, en glissant vers le bas) */
-  if(!ouv&&root.classList.contains("f2pg")){if(!FT)FT=setTimeout(function(){FT=null;var x2=$("#xsheet");if(x2&&!x2.classList.contains("on")){x2.style.transition="none";page();void x2.offsetWidth;x2.style.transition=""}},340);return}
+  /* 29/11 (signalement 156) : FIN = la vraie fin de fermeture ; avant, cet appel retombait ici en boucle et la page ne se terminait jamais (fenêtre suivante ouverte en plein écran sans croix ni barre) */
+  if(!ouv&&!FIN&&root.classList.contains("f2pg")){if(!FT)FT=setTimeout(function(){FT=null;var x2=$("#xsheet");if(x2&&!x2.classList.contains("on")){x2.style.transition="none";FIN=true;try{page()}finally{FIN=false}void x2.offsetWidth;x2.style.transition=""}},340);return}
   if(ouv&&FT){clearTimeout(FT);FT=null}
   if(!ouv)FI=null;
   if(t&&t.dataset.f2t&&t.textContent!==t.dataset.f2n){delete t.dataset.f2t;delete t.dataset.f2n;var pr0=$("#x-s .f2pre");if(pr0)pr0.parentNode.removeChild(pr0)}
@@ -52,7 +53,10 @@ function page(){var x=$("#xsheet"),t=$("#x-t"),s=$("#x-s"),ouv=!!(x&&x.classList
     if(!lab&&bk)bk.parentNode.removeChild(bk)}
   else{if(t&&t.dataset.f2t&&!ouv){t.textContent=t.dataset.f2t;delete t.dataset.f2t;delete t.dataset.f2n}var pr=$("#x-s .f2pre");if(pr&&!ouv)pr.parentNode.removeChild(pr);var b2=$("#f2bk");if(b2)b2.parentNode.removeChild(b2);root.classList.remove("f2nb");root.classList.remove("f2fi")}
   /* fiche gardée en plein écran : bouton d'action en bas à la place de la barre, « Fermer » seul caché (la croix et « Retour » sont là) */
-  if(garde){pied(true);root.classList.add("f2nb")}
+  /* 29/11 (signalement 154 « on ne peut pas sortir d'ici, pas de barre en bas ») : la croix reste toujours là sur une fiche gardée,
+     et la barre du bas n'est cachée que s'il y a vraiment des boutons d'action à mettre à sa place */
+  if(garde){pied(true);var fg=$("#x-foot");root.classList.toggle("f2nb",!!(fg&&!fg.classList.contains("f2fin")&&fg.querySelector("button")))}
+  root.classList.toggle("f2gd",garde);
   root.classList.toggle("f2pg",on||garde)}
 var xs=$("#xsheet");if(xs){new MutationObserver(page).observe(xs,{attributes:true,attributeFilter:["class"],childList:true,subtree:true,characterData:true})}
 /* toucher la barre du bas ferme la page ouverte par-dessus */
