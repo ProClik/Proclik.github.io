@@ -223,3 +223,6 @@ html.f2on.f2pg body #xsheet .vh :is(label,.vh-lab){color:var(--z-fg)!important;f
 html.f2on.f2pg body #xsheet .vh :is(label,.vh-lab) small{color:var(--z-mut)!important;font-weight:500!important;font-size:13px!important}
 html.f2on.f2pg body #xsheet .vh .jr-row .btn{min-height:44px!important;border-radius:22px!important;background:var(--z-tile2)!important;box-shadow:none!important;border:0!important;color:var(--z-fg)!important;font-weight:600!important}
 html.f2on.f2pg body #xsheet .vh .jr-row .btn[aria-pressed="true"]{background:var(--z-nuit)!important;color:var(--z-sur)!important}
+
+/* 29/11 (signalement 154) : sur une fiche ouverte depuis une page plein écran, la croix reste visible pour pouvoir sortir */
+html.f2on.f2nb.f2gd #xsheet #x-close{display:grid!important;place-items:center}

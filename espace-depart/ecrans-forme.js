@@ -52,7 +52,10 @@ function page(){var x=$("#xsheet"),t=$("#x-t"),s=$("#x-s"),ouv=!!(x&&x.classList
     if(!lab&&bk)bk.parentNode.removeChild(bk)}
   else{if(t&&t.dataset.f2t&&!ouv){t.textContent=t.dataset.f2t;delete t.dataset.f2t;delete t.dataset.f2n}var pr=$("#x-s .f2pre");if(pr&&!ouv)pr.parentNode.removeChild(pr);var b2=$("#f2bk");if(b2)b2.parentNode.removeChild(b2);root.classList.remove("f2nb");root.classList.remove("f2fi")}
   /* fiche gardée en plein écran : bouton d'action en bas à la place de la barre, « Fermer » seul caché (la croix et « Retour » sont là) */
-  if(garde){pied(true);root.classList.add("f2nb")}
+  /* 29/11 (signalement 154 « on ne peut pas sortir d'ici, pas de barre en bas ») : la croix reste toujours là sur une fiche gardée,
+     et la barre du bas n'est cachée que s'il y a vraiment des boutons d'action à mettre à sa place */
+  if(garde){pied(true);var fg=$("#x-foot");root.classList.toggle("f2nb",!!(fg&&!fg.classList.contains("f2fin")&&fg.querySelector("button")))}
+  root.classList.toggle("f2gd",garde);
   root.classList.toggle("f2pg",on||garde)}
 var xs=$("#xsheet");if(xs){new MutationObserver(page).observe(xs,{attributes:true,attributeFilter:["class"],childList:true,subtree:true,characterData:true})}
 /* toucher la barre du bas ferme la page ouverte par-dessus */
