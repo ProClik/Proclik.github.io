@@ -45,3 +45,16 @@ html.f2on body:not(#z) #xsheet .pr-ii:not(#z){background:var(--zc-fld)!important
 html.f2on body:not(#z) #xsheet .pr-ib:not(#z){color:var(--z-fg)!important;font-weight:600!important}
 html.f2on body:not(#z) #xsheet .pr-ib .pr-ii svg{stroke-width:1.5!important}
 html.f2on body:not(#z) #xsheet .pr-ib[aria-pressed="true"] .pr-ii:not(#z){background:var(--z-nuit)!important;border-color:var(--z-nuit)!important;color:var(--z-sur)!important}
+/* 29/11 20h42 (Cyril : « d'accord pour le 2 et 3 ») */
+html.f2on{--zc-laiton:#A8823F;--zc-vert:#2E8B57;--zc-ambre:#D08A1E;--zc-rouge:#E26D6D;--zc-gris:#A9ABB2}
+html.f2on[data-theme="dark"]{--zc-laiton:#D4B483;--zc-vert:#6FCF97;--zc-ambre:#F0B45A;--zc-rouge:#F09A9A;--zc-gris:#666B78}
+@media (prefers-color-scheme:dark){html.f2on:not([data-theme="light"]){--zc-laiton:#D4B483;--zc-vert:#6FCF97;--zc-ambre:#F0B45A;--zc-rouge:#F09A9A;--zc-gris:#666B78}}
+/* 2 · petit trait laiton sous le titre de chaque fenêtre et de chaque écran */
+html.f2on body:not(#z) #xsheet .xhead #x-t::after,html.f2on body:not(#z) :is(h2.tecr-h,.row:is(.cf-top,.fl-a)>h2)::after{content:"";display:block;width:28px;height:3px;border-radius:2px;background:var(--zc-laiton);margin-top:7px}
+/* 3 · point de couleur devant l'état (payé vert, à faire ambre, alerte rouge doux), texte foncé */
+html.f2on body:not(#z):not(#y):not(#w) .pill:is(.ok,.todo,.warn,.rouge,.grey):not(#z){background:none!important;box-shadow:none!important;border:0!important;padding:0!important;display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;font-weight:600!important;color:var(--z-fg)!important}
+html.f2on body:not(#z):not(#y):not(#w) .pill:is(.ok,.todo,.warn,.rouge,.grey)::before{content:"";width:8px;height:8px;border-radius:50%;flex:none;background:var(--d)}
+html.f2on body .pill.ok{--d:var(--zc-vert)}
+html.f2on body .pill.todo{--d:var(--zc-ambre)}
+html.f2on body .pill:is(.warn,.rouge){--d:var(--zc-rouge)}
+html.f2on body .pill.grey{--d:var(--zc-gris)}
