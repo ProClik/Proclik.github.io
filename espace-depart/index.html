@@ -425,7 +425,7 @@ mark.ai{background:rgba(176,138,72,.32);color:inherit;border-radius:3px;padding:
 .field textarea{min-height:84px;resize:vertical}
 .idg{display:flex;flex-direction:column;gap:12px}.idg .field input{font-size:16px}.idcp{display:grid;grid-template-columns:1fr 2fr;gap:10px}
 /* panneau générique */
-#xsheet{z-index:35}#x-in.xfondu{animation:xFondu .22s ease-out}@keyframes xFondu{from{opacity:0}to{opacity:1}}
+#xsheet{z-index:35}#x-in.xfondu{animation:xFondu .22s ease-out}@keyframes xFondu{from{opacity:.25}to{opacity:1}}
 #xscrim{z-index:34}
 #xsheet .xhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:4px max(16px,env(safe-area-inset-left,0px)) 6px}
 #xsheet .xhead h2{font-size:19px}#xsheet .xhead small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
@@ -1267,7 +1267,7 @@ function xopen(title,sub,html,foot,after,keep){if(!keep){xonret=null;var pp=xpar
 /* 29/11 (Cyril : « fluide, digne d'une grande appli ») : en passant d'une fiche à l'autre, la fenêtre ne saute plus de taille :
    sa hauteur glisse doucement de l'ancienne à la nouvelle, et le contenu arrive en fondu. */
 function xglisse(r0){var sh=$('#xsheet');if(!r0||!sh.classList.contains('on'))return;var r1=sh.getBoundingClientRect();
- var xi=$('#x-in');xi.classList.remove('xfondu');void xi.offsetWidth;xi.classList.add('xfondu');
+ var xi=$('#x-in'),now=Date.now();/* 29/11 : un 2e affichage tout de suite après ne relance pas le fondu (contenu vide plus longtemps) */if(!(xi._fd&&now-xi._fd<180)){xi._fd=now;xi.classList.remove('xfondu');void xi.offsetWidth;xi.classList.add('xfondu')}
  if(Math.abs(r1.height-r0.height)<3||window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  clearTimeout(sh._gl);sh.style.transition='none';sh.style.height=r0.height+'px';void sh.offsetHeight;
  sh.style.transition='height .3s cubic-bezier(.2,.8,.2,1)';sh.style.height=r1.height+'px';
@@ -1792,18 +1792,18 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <link rel="stylesheet" href="reglages.css?v=4">
 <script src="reglages.js?v=7"></script>
 <script src="couleur-formulaire.js?v=3"></script><script src="tva-formulaire.js?v=2"></script>
-<script src="mes-options.js?v=13"></script><script src="negoce.js?v=2"></script>
-<script src="habitudes.js?v=22"></script><script src="mon-entreprise.js?v=5"></script>
+<script src="mes-options.js?v=14"></script><script src="negoce.js?v=2"></script>
+<script src="habitudes.js?v=23"></script><script src="mon-entreprise.js?v=7"></script>
 <script src="fige.js?v=4"></script><script src="toucher-sur.js?v=1"></script>
 <link rel="stylesheet" href="poussoir.css?v=1">
 <script src="poussoir.js?v=2"></script>
 <script src="titres.js?v=3"></script>
 <link rel="stylesheet" href="blocs.css?v=5"><script src="blocs.js?v=8"></script>
-<link rel="stylesheet" href="../n1.css?v=2"><link rel="stylesheet" href="style-n1.css?v=48"><script src="couleurs.js?v=3"></script>
+<link rel="stylesheet" href="../n1.css?v=2"><link rel="stylesheet" href="style-n1.css?v=49"><script src="couleurs.js?v=3"></script>
 <link rel="stylesheet" href="accueil-forme.css?v=21"><script src="accueil-forme.js?v=28"></script><script src="couleur-espace.js?v=3"></script>
-<link rel="stylesheet" href="barre-forme.css?v=11"><script src="barre-forme.js?v=5"></script>
-<link rel="stylesheet" href="ecrans-forme.css?v=4"><script src="ecrans-forme.js?v=9"></script>
+<link rel="stylesheet" href="barre-forme.css?v=11"><script src="barre-forme.js?v=6"></script>
+<link rel="stylesheet" href="ecrans-forme.css?v=4"><script src="ecrans-forme.js?v=10"></script>
 <link rel="stylesheet" href="achats-forme.css?v=5"><script src="achats-forme.js?v=2"></script><link rel="stylesheet" href="produits-forme.css?v=2"><script src="produits-forme.js?v=2"></script><link rel="stylesheet" href="parler-forme.css?v=2"><script src="parler-forme.js?v=1"></script><script src="presentation-forme.js?v=2"></script>
-<link rel="stylesheet" href="pages-forme.css?v=13"><script src="roles.js?v=25"></script>
+<link rel="stylesheet" href="pages-forme.css?v=14"><script src="roles.js?v=25"></script>
 
 <script>/* 26/11 (Cyril) : copie de l'Espace sur l'appareil (sw.js), pour qu'il se rouvre tout de suite */if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){setTimeout(function(){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}},1500)});</script>

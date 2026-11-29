@@ -16,7 +16,8 @@ var GROUPES=[['rg-moi','Mon entreprise',['m-id','rg-ftva','rg-coul']],
  ['rg-aide','Aide',['rg-help']]];
 var CACHES=['rg-beta','m-net','rl-m','rg-ecoul','rg-fcoul'];
 var ORDRE=[];GROUPES.forEach(function(g){ORDRE=ORDRE.concat(g[2])});
-function reglages(){var t=$('#x-t'),x=$('#xsheet');return !!(t&&x&&x.classList.contains('on')&&(t.dataset.f2t||t.textContent)==='Votre espace')}
+/* 29/11 : le titre affiché doit encore être celui des Réglages (f2n) ; sinon « Mes couleurs » ouverte juste après recevait les lignes des Réglages */
+function reglages(){var t=$('#x-t'),x=$('#xsheet');if(!t||!x||!x.classList.contains('on'))return false;var tx=t.textContent;return tx==='Votre espace'||(t.dataset.f2t==='Votre espace'&&tx===t.dataset.f2n)}
 var occupe=false;
 function ligneCouleurs(){
   var b=$('#x-in #rg-coul');if(b)return b;if(!$('#x-in #rg-ecoul')&&!$('#x-in #rg-fcoul'))return null;
@@ -60,17 +61,18 @@ function ranger(){
    (chaque module pose la sienne juste après l'ouverture) et on les rangeait 30 ms plus tard → on voyait la liste en vrac puis sauter.
    Maintenant : rangement tout de suite (avant l'affichage), et les Réglages restent invisibles le temps que toutes les lignes soient posées. */
 var att=null,vu=null;
-function plus_tard(){ranger();
-  var xi=$('#x-in');if(!xi||!reglages())return;
+function plus_tard(){var deja=!!$('#x-in #rg-moi');ranger();
+  var xi=$('#x-in');if(!xi||!reglages()||!xi.querySelector('.card.menu'))return;
+  /* retour aux Réglages déjà rangés (fiche gardée) : rien à cacher */if(deja&&!xi.classList.contains('rg-cache'))return;/* 29/11 : pas quand on quitte les Réglages pour une autre fiche (son contenu restait caché 0,1 s) */
   if(!xi.classList.contains('rg-pret')&&!vu){xi.classList.add('rg-cache');clearTimeout(att);
     att=setTimeout(function(){ranger();xi.classList.remove('rg-cache');xi.classList.add('rg-pret');vu=1;setTimeout(function(){vu=null},400)},90)}}
-function remet(){var xi=$('#x-in');if(xi&&!reglages()){xi.classList.remove('rg-cache','rg-pret')}}
+function remet(){var xi=$('#x-in');if(xi&&!reglages()){clearTimeout(att);xi.classList.remove('rg-cache','rg-pret')}}
 function brancher(){var xi=$('#x-in');if(!xi){setTimeout(brancher,500);return}
   new MutationObserver(function(R){if(occupe)return;
     /* nouvelle fiche affichée (contenu remplacé) : on repart de zéro */
     if(R.some(function(r){return r.target===xi&&r.removedNodes.length}))xi.classList.remove('rg-cache','rg-pret');
     remet();plus_tard()}).observe(xi,{childList:true,subtree:true});
-  var t=$('#x-t');if(t)new MutationObserver(plus_tard).observe(t,{childList:true,characterData:true,subtree:true})}
+  var t=$('#x-t');if(t)new MutationObserver(function(){remet();plus_tard()}).observe(t,{childList:true,characterData:true,subtree:true})}
 brancher();
 var st=d.createElement('style');
 st.textContent='#x-in.rg-cache{opacity:0!important}#x-in.rg-pret{animation:rgVenue .18s ease-out}@keyframes rgVenue{from{opacity:0}to{opacity:1}}'+'#xsheet .card.menu[hidden],#xsheet .card.menu>[hidden],#xsheet .rg-gr>[hidden],#xsheet .rg-tt[hidden],#xsheet .rg-gr[hidden],#xsheet .xsec[hidden]{display:none!important}#xsheet .rg-tt{margin:18px 2px 8px}#xsheet #rg-moi-t{margin-top:10px}'+

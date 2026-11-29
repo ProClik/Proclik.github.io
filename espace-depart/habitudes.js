@@ -239,7 +239,7 @@ if(enDirect())setTimeout(function(){appel().then(function(){}).catch(function(){
 /* ---------- la ligne dans les Réglages, juste après « Mes options » ---------- */
 var menu=$('#menu');
 function poser(){
-  var tt=$('#x-t')||{dataset:{}};if((tt.dataset.f2t||tt.textContent)!=='Votre espace'||$('#hb-ligne'))return;
+  var tt=$('#x-t')||{dataset:{}},tx=tt.textContent;if(!(tx==='Votre espace'||(tt.dataset.f2t==='Votre espace'&&tx===tt.dataset.f2n))||$('#hb-ligne'))return;
   var c=$('#x-in .card.menu');if(!c)return;
   var b=d.createElement('button');b.type='button';b.id='hb-ligne';
   b.innerHTML='<span class="av hb-av">'+IC.tete+'</span><span class="tx"><b>Mes habitudes de chantier</b><small>160 mm aux murs, rampants croisés… le pré-devis fait comme vous</small></span><span class="go">›</span>';

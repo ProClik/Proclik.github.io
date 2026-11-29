@@ -98,7 +98,7 @@ function dictee(mic,inp){var SR=window.SpeechRecognition||window.webkitSpeechRec
     ec.onresult=function(ev){var t="";for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;inp.value=t.replace(/[.?!]$/,"");filtre(inp.value);
       if(ev.results[ev.results.length-1].isFinal){var v=$$(".defile [data-f2m]:not([hidden])",pan);if(v.length===1){setTimeout(function(){ferme();agit(v[0].dataset.f2m)},350)}}};
     ec.onend=ec.onerror=function(){mic.classList.remove("on");ec=null};try{ec.start()}catch(_){ec=null;mic.classList.remove("on")}})}
-pan.addEventListener("click",function(e){var b=e.target.closest("[data-f2m]");if(!b)return;var v=b.dataset.f2m;ferme();if(v!=="x")setTimeout(function(){agit(v)},120)});
+pan.addEventListener("click",function(e){var b=e.target.closest("[data-f2m]");if(!b)return;var v=b.dataset.f2m;ferme();/* 29/11 : l'écran choisi s'ouvre tout de suite sous le panneau qui s'efface (avant : 0,12 s d'Accueil entre les deux) */if(v!=="x")agit(v)});
 scrim.addEventListener("click",ferme);
 d.addEventListener("keydown",function(e){if(e.key==="Escape"&&ouvert)ferme()});
 
