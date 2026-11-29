@@ -30,16 +30,24 @@ function manque(p){var c=client(p.cli),M=[];if(!p.cli)M.push('le client');else i
 function quand(t){var x=new Date(t);return isNaN(x)?'':x.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
 
 /* la liste */
-function liste(){var L=lire();
+/* Cyril 29/11 : « tous les plans au même endroit, bien classés par genre » : pour un pré-devis, chez vos clients,
+   sans client (photo, prise de cotes, « plus tard »), et ceux dessinés par vos clients avec leur demande (lecture du service). */
+function ligne(p){var c=client(p.cli),M=manque(p),o=p.rel?'depuis une prise de cotes':p.ph?'depuis une photo':'';
+ return '<button class="cf-li" type="button" data-plo="'+esc(p.id)+'"><span class="cf-av cf-doc">'+ICO+'</span><span class="tx"><b>'+esc(c?c.n:(p.nom||'Plan sans client'))+'</b><small>'+esc([c&&c.v,o,p.maj?'modifié le '+quand(p.maj):'créé le '+quand(p.cree)].filter(Boolean).join(' · '))+'</small>'+
+  (M.length?'<small class="pl-manque">Manque '+esc(M.join(', '))+'</small>':'')+'</span><span class="pl-sup" role="button" tabindex="0" data-plsup="'+esc(p.id)+'" aria-label="Supprimer ce plan" title="Supprimer ce plan">'+ICSUP+'</span><span class="go">›</span></button>'}
+function deClients(){var D=[];try{D=window.PCV&&PCV.demandes?PCV.demandes():[]}catch(e){}
+ return D.filter(function(x){return x&&x.plan_client&&x.contact})}
+function liste(){var L=lire(),pd=function(p){return !!(p.nd||p.demande||p.ghl)};
+ var G=[['Pour un pré-devis','faits avec les questions',L.filter(pd)],['Chez vos clients','',L.filter(function(p){return !pd(p)&&p.cli})],['Sans client','à ranger',L.filter(function(p){return !pd(p)&&!p.cli})]],DC=deClients();
+ var grp=function(g){return g[2].length?'<div class="pl-gt"><b>'+esc(g[0])+'</b><span>'+g[2].length+(g[1]?' · '+esc(g[1]):'')+'</span></div><div class="card lst cf-l">'+g[2].map(ligne).join('')+'</div>':''};
  /* Cyril 22/11 : « Photo d'un plan » aussi gros et visible que « Nouveau plan » : un seul toucher, Cliky dessine (client choisi après) */
  var h='<div class="pl-2"><button type="button" class="btn go pl-new" data-plnew>'+ICPLUS+'<span>Dessiner un plan</span></button>'+
   '<button type="button" class="btn go pl-new pl-ph" data-plphoto>'+ICPH+'<span>Photo d\'un plan<small>Cliky le dessine pour vous</small></span></button></div>'+
-  (L.length?'<div class="card lst cf-l">'+L.map(function(p){var c=client(p.cli),M=manque(p);
-   return '<button class="cf-li" type="button" data-plo="'+esc(p.id)+'"><span class="cf-av cf-doc">'+ICO+'</span><span class="tx"><b>'+esc(c?c.n:(p.nom||'Plan sans client'))+'</b><small>'+esc([c&&c.v,p.maj?'modifié le '+quand(p.maj):'créé le '+quand(p.cree)].filter(Boolean).join(' · '))+'</small>'+
-    (M.length?'<small class="pl-manque">Manque '+esc(M.join(', '))+'</small>':'')+'</span><span class="pl-sup" role="button" tabindex="0" data-plsup="'+esc(p.id)+'" aria-label="Supprimer ce plan" title="Supprimer ce plan">'+ICSUP+'</span><span class="go">›</span></button>'}).join('')+'</div>':
-   '<div class="card cf-rien"><b>Pas encore de plan</b><span>Pendant une visite : « Dessiner un plan ». Vous avez un plan sur papier ? « Photo d\'un plan » : Cliky le dessine.</span></div>')+
-  '<p class="hint">Les plans dessinés par vos clients avec leur demande sont dans la demande, bouton « Plan ».</p>';
- X.xopen('Mes plans','Dessinés par vous',h,'',null);}
+  (L.length||DC.length?G.map(grp).join('')+
+   (DC.length?'<div class="pl-gt"><b>Dessinés par vos clients</b><span>'+DC.length+' · avec leur demande</span></div><div class="card lst cf-l">'+DC.map(function(x){
+    return '<button class="cf-li" type="button" data-plcl="'+esc(x.contact)+'"><span class="cf-av cf-doc">'+ICO+'</span><span class="tx"><b>'+esc(x.client||'Client')+'</b><small>'+esc([x.ville,x.resume||x.titre].filter(Boolean).join(' · '))+'</small><span class="pl-cli-t">Dessiné par le client</span></span><span class="go">›</span></button>'}).join('')+'</div>':''):
+   '<div class="card cf-rien"><b>Pas encore de plan</b><span>Pendant une visite : « Dessiner un plan ». Vous avez un plan sur papier ? « Photo d\'un plan » : Cliky le dessine.</span></div>');
+ X.xopen('Mes plans','Tous vos plans, rangés par genre',h,'',null);}
 
 /* « Pour quel client ? » juste après « Nouveau plan » (ou pour compléter un plan « plus tard ») */
 function choisir(id){var C=clients(),filtre='';
@@ -138,7 +146,7 @@ function supprimer(id){var p=un(id);ecrire(lire().filter(function(x){return x.id
 function nouveauClient(id){if(!(X.cf&&X.cf.nouveauClient)){X.toast('Ajoutez le client dans Clients','Puis revenez choisir son nom ici.');return}
  X.cf.nouveauClient(function(k){if(k){if(X.cf.chargerVrais)X.cf.chargerVrais();setTimeout(function(){pour(id,k)},50)}else choisir(id)})}
 
-d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-plgx],[data-ploutils],[data-plguide],[data-plsup],[data-plsupok],[data-plsupnon],[data-plnew],[data-plphoto],[data-plo],[data-plcli],[data-plnc],[data-pllater],[data-pllist],[data-plcomp],[data-plcree],[data-plodem]');if(!b)return;e.preventDefault();
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-plgx],[data-ploutils],[data-plguide],[data-plsup],[data-plsupok],[data-plsupnon],[data-plnew],[data-plphoto],[data-plo],[data-plcl],[data-plcli],[data-plnc],[data-pllater],[data-pllist],[data-plcomp],[data-plcree],[data-plodem]');if(!b)return;e.preventDefault();
  var a=function(n){return b.getAttribute(n)};
  if(b.hasAttribute('data-plcree')){creerDemande(a('data-plcree'),b);return}
  if(b.hasAttribute('data-plodem')){try{X.xclose&&X.xclose()}catch(x){}if(window.PCV&&PCV.ouvrirDemande)PCV.ouvrirDemande(a('data-plodem'));return}
@@ -150,6 +158,7 @@ d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(
  if(b.hasAttribute('data-plnew'))choisir('');
  else if(b.hasAttribute('data-plphoto'))photo()
  else if(b.hasAttribute('data-plo'))ouvrirPlan(a('data-plo'));
+ else if(b.hasAttribute('data-plcl')){var cc=a('data-plcl');X.xclose();if(window.PCV&&PCV.planClient)PCV.planClient(cc);}
  else if(b.hasAttribute('data-plcli'))pour(a('data-plid'),a('data-plcli'));
  else if(b.hasAttribute('data-plnc'))nouveauClient(a('data-plnc'));
  else if(b.hasAttribute('data-pllater')){pour(a('data-pllater'),null);X.toast&&X.toast('Plan gardé sans client','Il est dans Mes plans, avec la mention « Manque le client ».')}
@@ -178,7 +187,7 @@ function depuisCotes(rel,chantier){var n=nrmN(String(chantier||'').split(' · ')
  ouvrirPlan(p.id)}
 /* photo d'un plan (Scanner, Mes plans) : toujours un plan NEUF rangé dans Mes plans (avant : un brouillon partagé « Nouveau relevé »
    qui gardait l'ancien plan et ses fenêtres). Le fichier déjà choisi est lu tout de suite par Cliky. */
-function photo(f){var np={id:'pl'+Date.now().toString(36),cree:Date.now(),cli:null,plan:null};garder(np);if(f)window.PC_PLAN_PHOTO=f;ouvrirPlan(np.id,f?0:1);
+function photo(f){var np={id:'pl'+Date.now().toString(36),cree:Date.now(),cli:null,ph:1,plan:null};garder(np);if(f)window.PC_PLAN_PHOTO=f;ouvrirPlan(np.id,f?0:1);
  if(f)setTimeout(function(){var fr=d.getElementById('pl-frame');try{if(fr&&fr.contentWindow)fr.contentWindow.postMessage({pcPlanPhoto:1},'*')}catch(e){}},700)}
 function depuisDemande(nd,nom,lab,dem){var np={id:'pl'+Date.now().toString(36),cree:Date.now(),cli:null,nom:nom||'Nouveau plan',nd:nd||{},trav:lab||[],demande:dem||null,plan:null};garder(np);ouvrirPlan(np.id)}
 window.PCPLANS={liste:liste,depuisDemande:depuisDemande,nouveau:function(){choisir('')},photo:photo,ouvrirPour:ouvrirPour,depuisCotes:depuisCotes};

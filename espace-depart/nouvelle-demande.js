@@ -25,11 +25,11 @@ var css=d.createElement('style');css.textContent=[
 ].join('');d.head.appendChild(css);
 
 var S=function(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'};
-var ov=d.createElement('div');ov.className='ndov';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Nouvelle demande');
+var ov=d.createElement('div');ov.className='ndov';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Nouveau pré-devis');
 ov.innerHTML='<div class="ndov-h"><button type="button" class="x" data-nd-x aria-label="Fermer">'+S('<path d="M6 6l12 12M18 6 6 18"/>')+'</button>'+
- '<div class="t">Nouvelle demande<small>Cochez les réponses avec le client, le plan suit</small></div>'+
+ '<div class="t">Nouveau pré-devis<small>Cochez les réponses avec le client, le plan suit</small></div>'+
  '<button type="button" class="pl" data-nd-plan>'+S('<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 12h9V4M12 16v4"/>')+'<span>Passer au plan</span></button></div>'+
- '<iframe title="Nouvelle demande" allow="camera; microphone"></iframe>';
+ '<iframe title="Nouveau pré-devis" allow="camera; microphone"></iframe>';
 d.body.appendChild(ov);var fr=$('iframe',ov),attente=0;
 
 /* o (facultatif) : {pre:{prenom,nom,cp,commune} déjà connus du client, fin:function(r){…}} = appelé à la place du plan (Mes plans) */

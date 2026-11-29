@@ -19,7 +19,7 @@ var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){r
 var sa=function(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()};
 
 /* familles du panneau (mêmes que la maquette) ; ce qui est dans la barre n'y est pas répété */
-var FAM=[{t:"Devis et factures",v:["devis","factures","cadences"]},
+var FAM=[{t:"Devis et factures",v:["predevis","devis","factures","cadences"]},
   {t:"Et aussi",v:["accueil","clients","reseaux","options","reglages"]},
   {t:"Chantiers",v:["chantiers","planning","plans","cotes","vehicules","monequipe"]},
   {t:"Achats",v:["prix","produits","depenses"]}];

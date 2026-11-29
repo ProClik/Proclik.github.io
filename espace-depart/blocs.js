@@ -30,8 +30,9 @@
   function aEnv(n){return n?"préparée"+(n>1?"s":"")+" pour vous":"rien à envoyer"}
   var TU={
     devis:function(){
-      if(vrai()){var R=window.PCVD;if(!R)return [["doc","À valider","—","chargement…"],["camion","Fournisseur","—",""],["ok","Validés","—",""]];
-        return [["doc","À valider",R.a,R.a?"à vérifier ce soir":"rien ce soir"],["camion","Fournisseur",R.f,R.f?"prix attendus":"aucun en attente"],["ok","Validés",R.v,"et suivantes"]]}
+      /* 29/11 : l'écran Devis montre les vrais devis (les pré-devis ont leur écran) */
+      if(vrai()){var R=window.PCVD;if(!R||R.de==null)return [["doc","À envoyer","—","chargement…"],["horloge","Envoyés","—",""],["ok","Acceptés","—",""]];
+        return [["doc","À envoyer",R.de,R.de?"prêts à partir":"rien à envoyer"],["horloge","Envoyés",R.ds,R.ds?"en attente de réponse":"aucun"],["ok","Acceptés",R.da,R.da?"signés":"pas encore"]]}
       var D=P.D||[],f=function(s){return D.filter(function(d){return d.statut===s})};
       var a=f("todo"),w=f("warn"),na=Math.max(a.length,badge("#badge")),s=f("sent"),g=f("signed");
       return [["doc","À valider",na,na?eur0(somme(a))+" HT":"rien ce soir"],["camion","Prix fournisseur",w.length,w.length?"a changé":"à jour"],
@@ -82,6 +83,7 @@
   function rang(el,id){var c=el.classList;
     if(c.contains("vexemple"))return id==="factures"?42:0;
     if(c.contains("cf-top")||c.contains("dp-titre")||el.tagName==="H2"||(c.contains("vh")&&!el.previousElementSibling))return 10;
+    if(c.contains("pdv-big"))return 15;if(c.contains("pdv-lien"))return 16;
     if(c.contains("tb"))return 20;
     if(c.contains("fa-aide")||c.contains("dp-aide"))return 31;
     if((c.contains("cf-main")&&!c.contains("dp-bas"))||c.contains("cf-go")||el.id==="ev-add")return 30;
@@ -117,7 +119,7 @@
   if(essai)document.documentElement.setAttribute("data-tu","menu");
   var TM={
     devis:function(v){var c=$(vrai()?"#vd":".cf.dv",v),bs=c?$$(".dv-seg button",c).slice(0,3):[];if(bs.length<3)return null;var N,S;
-      if(vrai()){var R=window.PCVD||{a:0,f:0,v:0};N=[R.a,R.f,R.v];S=[R.a?"à vérifier ce soir":"rien ce soir",R.f?"prix attendus":"aucun en attente","et suivantes"]}
+      if(vrai()){var R=window.PCVD||{};N=[R.de||0,R.ds||0,R.da||0];S=[N[0]?"prêts à partir":"rien à envoyer",N[1]?"en attente de réponse":"aucun",N[2]?"signés":"pas encore"]}
       else{var D=P.D||[],f=function(s){return D.filter(function(d){return d.statut===s})},a=f("todo"),w=f("warn");
         N=[Math.max(a.length,badge("#badge")),w.length,f("sent").length+f("signed").length];S=[N[0]?eur0(somme(a))+" HT":"rien ce soir",N[1]?"prix changé":"à jour","envoyés"]}
       return {b:bs,N:N,S:S,T:[N[0]?"chaud":"",N[1]?"chaud":"",""]}},

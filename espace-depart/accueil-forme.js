@@ -185,7 +185,7 @@ function rendre(){var D=A.donnees(),J=jour(),C0=conf(),B=C0.on,h="",H={};
     if(!D.demo){var V=null;try{V=JSON.parse(localStorage.getItem("pc-vrai-liste")||"null")}catch(e){}
       ((V&&V.demandes)||[]).filter(function(x){return /valider/i.test(x.etape||"")}).slice(1,3).forEach(function(x){var n=String(x.client||"?"),ini=n.replace(/^(M\.|Mme|Mlle)\s*/,"").split(/\s+/).map(function(m){return m.charAt(0)}).join("").slice(0,2).toUpperCase();
         rows.push('<button type="button" data-vc="'+esc(x.contact||"")+'"><span class="ini">'+esc(ini)+'</span><span class="x"><b>'+esc(n)+"</b><span>"+esc(["Nouvelle demande",x.resume||x.titre||"",x.ville||""].filter(Boolean).join(" · "))+'</span></span><span class="tag">'+(window.PCNotif&&PCNotif.estNouveau(x.contact)?"Nouveau":"Pré-devis prêt")+'</span></button>')})}
-    else if(pd&&pd[0]>1)rows.push('<button type="button" data-accv="devis"><span class="rond">'+ic("doc")+'</span><span class="x"><b>'+(pd[0]-1)+" autre"+(pd[0]>2?"s":"")+" pré-devis à valider</b></span><span class=\"vb\">Vérifier</span></button>");
+    else if(pd&&pd[0]>1)rows.push('<button type="button" data-accv="'+vuePd()+'"><span class="rond">'+ic("doc")+'</span><span class="x"><b>'+(pd[0]-1)+" autre"+(pd[0]>2?"s":"")+" pré-devis à valider</b></span><span class=\"vb\">Vérifier</span></button>");
     /* 24/11 (Cyril : « qu'on sache d'un coup d'œil ce qu'on doit faire ») : chaque ligne finit par le VERBE de l'action, en petit bouton */
     var VB={valider:"Vérifier",envoyer:"Envoyer",ranger:"Ranger",suivre:"Voir"};
     reste.forEach(function(x){rows.push('<button type="button" data-accv="'+x[5]+'"><span class="rond">'+ic(AIC[x[1]]||"doc")+'</span><span class="x"><b>'+esc(ligneAF(x))+"</b>"+(x[6]?"<span>"+esc(x[6])+"</span>":"")+'</span><span class="vb">'+(VB[x[4]]||"Voir")+"</span></button>")});
@@ -221,9 +221,13 @@ function rendre(){var D=A.donnees(),J=jour(),C0=conf(),B=C0.on,h="",H={};
           (et[c.id]?'<span class="f2et'+(et[c.id][1]?" f2pb":"")+'">'+(et[c.id][1]?'<i class="pt3"></i>':"")+esc(et[c.id][0])+"</span>":"")+"</span>"+ic("d")+"</button>"}).join("")+"</div>"}
 
   /* 5. créer : 5 ronds */
-  H.creer='<div class="sec"><h2>Créer</h2></div><div class="ronds r5">'+
-    [["predevis","plan","Demande"],["facture","facture","Facture"],["depense","photo","Dépense"],["client","user","Client"],["rdv","cal","RDV"]].map(function(x){
-      return '<button type="button" data-f2cree="'+x[0]+'"><span>'+ic(x[1])+"</span>"+x[2]+"</button>"}).join("")+"</div>";
+  /* 29/11 (Cyril) : pré-devis et devis bien séparés. Avec Cliky : « Pré-devis » (questions, plan, prix) puis « Devis » (à la main).
+     Sans Cliky : « Devis » d'abord, « Pré-devis » grisé avec la petite marque Cliky (un toucher = l'option expliquée). */
+  var CR=clikyOn()?[["predevis","plan","Pré-devis"],["devis","doc","Devis"]]:[["devis","doc","Devis"],["predevis","plan","Pré-devis",1]];
+  CR=CR.concat([["facture","facture","Facture"],["depense","photo","Dépense"],["client","user","Client"],["rdv","cal","RDV"]]);
+  H.creer='<div class="sec"><h2>Créer</h2></div><div class="ronds r5 r6">'+
+    CR.map(function(x){
+      return '<button type="button" data-f2cree="'+x[0]+'"'+(x[3]?' class="f2off" aria-label="Pré-devis, option Cliky à ajouter"':"")+'><span>'+ic(x[1])+(x[3]&&window.PCOPT&&PCOPT.liste&&PCOPT.liste.cliky?'<i class="f2optm" aria-hidden="true">'+PCOPT.liste.cliky.i+"</i>":"")+"</span>"+x[2]+"</button>"}).join("")+"</div>";
   /* blocs venus d'autres pages (cachés au départ, à ajouter dans « Personnaliser ») */
   if(B.semaine)H.semaine=blocSemaine(J);
   if(B.encaisser)H.encaisser=blocEncaisser();
@@ -262,10 +266,13 @@ function blocDepenses(){var L=(window.PCDEP&&PCDEP.liste())||[],n=A.AUJ(),m=n.ge
 
 
 /* ---------- les appuis ---------- */
+function vuePd(){var b=$("#nb-predevis");return b&&!b.hidden?"predevis":"devis"}
 function nav(v){var n=$("#nb-"+v)||$("#tt-"+v);if(n)n.click()}
 /* 29/11 (fluidité) : la fiche s'ouvre tout de suite, dans la même image que le changement d'onglet (avant : 160 ms plus tard, on voyait l'onglet puis la fiche) */
 function apres(fn,sel){var n=0;(function go(){if(!sel||$(sel)||n++>12){fn();return}requestAnimationFrame(go)})()}
 function cree(k){
+  if(k==="predevis"&&!clikyOn()){if(window.PCMesOptions)PCMesOptions.ouvrir();return}
+  if(k==="devis"){nav("devis");apres(function(){var b=$("#vd [data-vnd]");if(b)b.click()},"#vd [data-vnd]");return}
   if(k==="predevis"&&window.PCND){PCND.ouvrir();return}
   if(k==="predevis"){var q=$$(".pcq button")[0];if(q)q.click();return}
   if(k==="facture"){nav("factures");apres(function(){if(X.nouveauDoc)X.nouveauDoc("facture")});return}
