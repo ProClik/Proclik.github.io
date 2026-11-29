@@ -58,3 +58,13 @@ html.f2on body .pill.ok{--d:var(--zc-vert)}
 html.f2on body .pill.todo{--d:var(--zc-ambre)}
 html.f2on body .pill:is(.warn,.rouge){--d:var(--zc-rouge)}
 html.f2on body .pill.grey{--d:var(--zc-gris)}
+
+/* Signalement 158 (Cyril 29/11) : dans Devis, la colonne poubelle s'étirait sur toute la hauteur
+   de la carte et le bouton « Corbeille des pré-devis » avait un grand halo flou.
+   → poubelle = petit rond centré à côté de la carte ; corbeille = bouton net, sans halo. */
+html.f2on body:not(#z) .vcw{align-items:center!important}
+html.f2on body:not(#z):not(#y) .vcw>.vcsup{width:40px!important;height:40px!important;min-height:0!important;border-radius:999px!important;border:1px solid var(--zc-bd)!important;background:var(--zc-fld)!important;box-shadow:none!important;align-self:center!important}
+html.f2on body:not(#z):not(#y) .vcw>.vcsup svg{width:18px;height:18px}
+html.f2on body:not(#z):not(#y) button.vcorb2{min-height:42px!important;padding:0 18px!important;border:1px solid var(--zc-bd)!important;background:var(--zc-fld)!important;box-shadow:none!important;filter:none!important;font-size:14px!important;transform:none!important}
+html.f2on body:not(#z):not(#y) button.vcorb2::before,html.f2on body:not(#z):not(#y) button.vcorb2::after{display:none!important}
+html.f2on body:not(#z):not(#y) button.vcorb2.plein{border-color:#C2413B!important}
