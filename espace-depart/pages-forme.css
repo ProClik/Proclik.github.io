@@ -209,3 +209,17 @@ html.f2pg .f2.f2m:not(.in),html.f2pg .f2.f2ms:not(.in),html.f2pg .f2.f2mic:not(.
 html.f2on.f2pg body #xsheet.sheet:not(.on){transform:none!important;opacity:0;pointer-events:none;transition:opacity .32s ease!important}
 @keyframes f2pgIn{from{opacity:0;transform:translateY(16px)}60%{opacity:1}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){html.f2on.f2pg body #xsheet.sheet.on>*{animation:none!important}}
+
+/* 29/11 (signalement 152, Mes véhicules « visuellement pas terrible ») : l'écran entier était pris pour une carte (classe .vh),
+   d'où un grand cadre derrière tout, avec les cartes véhicule et « Ajouter » dedans. Maintenant : page nue, cartes au même dessin que les Réglages. */
+html.f2on.f2pg body #xsheet :is(#jr-mv,#jr-fv,#jr-sv,#cad-f,#cad-m).vh{background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;gap:14px}
+html.f2on.f2pg body #xsheet .vh .jr-sub{margin:0 2px!important}
+html.f2on.f2pg body #xsheet .vh :is(.vh-c,.vh-g,.vh-f){background:var(--z-tile)!important;border-radius:22px!important;box-shadow:var(--z-ombre)!important;padding:16px!important}
+html.f2on[data-theme="dark"].f2pg body #xsheet .vh :is(.vh-c,.vh-g,.vh-f){box-shadow:none!important}
+html.f2on.f2pg body #xsheet .vh .vh-i{background:var(--z-tile2)!important;border-radius:50%!important}
+html.f2on.f2pg body #xsheet .vh .vh-add{border-radius:22px!important;border:1.5px dashed var(--z-faint)!important;color:var(--z-nuit)!important;font-weight:700!important}
+html.f2on.f2pg body #xsheet .vh .vh-g>b{font-size:19px!important;font-weight:700!important;letter-spacing:-.02em;color:var(--z-fg)!important}
+html.f2on.f2pg body #xsheet .vh :is(label,.vh-lab){color:var(--z-fg)!important;font-weight:700!important;font-size:15px!important}
+html.f2on.f2pg body #xsheet .vh :is(label,.vh-lab) small{color:var(--z-mut)!important;font-weight:500!important;font-size:13px!important}
+html.f2on.f2pg body #xsheet .vh .jr-row .btn{min-height:44px!important;border-radius:22px!important;background:var(--z-tile2)!important;box-shadow:none!important;border:0!important;color:var(--z-fg)!important;font-weight:600!important}
+html.f2on.f2pg body #xsheet .vh .jr-row .btn[aria-pressed="true"]{background:var(--z-nuit)!important;color:var(--z-sur)!important}
