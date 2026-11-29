@@ -1718,6 +1718,8 @@ html body #app .q .chips .chip:not(.dkl):not(.pic),html body #app .chips .chip:n
 html body #app .q .chips .chip.dk:not(.dkl),html body[data-cur] #app .q .chips .chip.dk:not(.dkl){border-style:dashed!important}
 html body #app .lq .chips.fseg.fseg.fseg.fseg,html body #app .q .chips.fseg.fseg{background:transparent!important;padding:0!important;gap:8px!important}
 html body #app .q .chips .chip[aria-pressed="true"]:not(.dkl):not(.pic),html body[data-cur] #app .q .chips:not(.pics) .chip[aria-pressed="true"]:not(.pic):not(.dkl){background:var(--pc-btn-on)!important;border-color:transparent!important;box-shadow:inset 0 0 0 2px var(--n1-nuit,#1B2440)!important;color:var(--n1-fg,#1B2440)!important}
+/* 29/11 (Cyril : « on ne voit pas que les icônes sont cliquables ») : les grands dessins à choisir (forme du toit…) ont la même case blanche bordée que les autres réponses */
+html body #app .q .chips.pics .chip.pic:not([aria-pressed="true"]){background:var(--pc-btn)!important;border:1.3px solid var(--pc-btn-l)!important;box-shadow:0 1px 3px rgba(27,36,64,.08)!important}
 /* Signalement 135 : la marge par défaut du navigateur (8 px) faisait défiler la page de 8 px */
 html body{margin:0!important}
 /* Quand une réponse manque sur un petit écran : on cache le dessin et la petite aide pour que tout tienne sans défiler */
