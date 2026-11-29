@@ -252,7 +252,7 @@ function poser(){
   b.querySelector('.tx').insertAdjacentHTML('beforeend','<span class="hb-opt'+(cl?' on':'')+'">'+(O&&O.i?'<i>'+O.i+'</i>':'')+(cl?'Option Cliky active':'Option Cliky · à ajouter')+'</span>');
   if(!cl)b.querySelector('.tx small').textContent='Le pré-devis se calcule comme vous faites';
   b.addEventListener('click',function(){X.xclose();setTimeout(cl||!window.PCMesOptions?ouvrir:PCMesOptions.ouvrir,0)});
-  var mo=$('#mo-opt',c);c.insertBefore(b,mo?mo.nextSibling:c.firstChild);
+  var mo=$('#mo-opt',c);if(mo&&mo.parentNode)mo.parentNode.insertBefore(b,mo.nextSibling);else c.insertBefore(b,c.firstChild);
 }
 if(menu)menu.addEventListener('click',function(){setTimeout(poser,10)});
 if(/[#&]habitudes\b/.test(location.hash))setTimeout(ouvrir,600);
