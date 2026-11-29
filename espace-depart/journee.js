@@ -92,9 +92,21 @@ var VMOD=[
  ['benne','Camion benne','<path class="vk-c" d="M30 22.5V9.3c0-1.3 1.1-2.3 2.3-2.3h4.2c.9 0 1.7.5 2.1 1.3l3.7 7.2 1.6.8c.9.4 1.4 1.3 1.4 2.3v4"/><path class="vk-g" d="M33 10h3.1c.4 0 .8.2 1 .6l2.3 4.4H33z"/><path class="vk-c" d="M2.5 18.5h26.5M4 18.5L2.5 9.5h25l1.5 9"/><path class="vk-c" d="M6 13.5h20" opacity=".55"/><path class="vk-c" d="M10.5 23h3.5M22 23h9.7M38.3 23H44M2.5 23h1.5V18.5"/>',[7.3,18,35]],
  ['plateau','Plateau','<path class="vk-c" d="M30 22.5V9.3c0-1.3 1.1-2.3 2.3-2.3h4.2c.9 0 1.7.5 2.1 1.3l3.7 7.2 1.6.8c.9.4 1.4 1.3 1.4 2.3v4"/><path class="vk-g" d="M33 10h3.1c.4 0 .8.2 1 .6l2.3 4.4H33z"/><path class="vk-c" d="M2 18.5h27.5M2 18.5v-2.5M29.5 18.5v-3"/><path class="vk-c" d="M10.5 23h3.5M22 23h9.7M38.3 23H44M3 23h1"/>',[7.3,18,35]],
  ['pickup','Pick-up','<path class="vk-c" d="M3.5 22.5v-6.3h20V9.4c0-1.3 1.1-2.4 2.4-2.4h7.5c1 0 1.9.5 2.4 1.3l4.3 6.7 2.6.7c1.3.4 2.3 1.6 2.3 3v3.8"/><path class="vk-g" d="M26.5 10h6.3c.5 0 .9.2 1.1.6l3 4.4H26.5z"/><path class="vk-c" d="M3.5 16.2v-2.7"/><path class="vk-c" d="M10.5 23h7.5M30.5 23h7M3.5 23h3M41.5 23h3"/>',[14.3,34.3]]];
-function vIcone(mod,cls){var m=VMOD.filter(function(x){return x[0]===mod})[0]||VMOD[3];
- return '<svg class="vk'+(cls?' '+cls:'')+'" viewBox="0 0 48 32" aria-hidden="true">'+m[2]+m[3].map(function(x){return '<circle class="vk-w" cx="'+x+'" cy="23.2" r="3.4"/><circle class="vk-h" cx="'+x+'" cy="23.2" r="1.15"/>'}).join('')+'<path class="vk-s" d="M2 29.5h44"/></svg>'}
-var VCSS='.vk{width:100%;height:100%;overflow:visible}.vk .vk-c,.vk .vk-w{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}'+
+/* 29/11 (Cyril, planche « Styles de boutons », icônes n°4 « deux tons », trait plus fin) : dessin d'appli d'aujourd'hui,
+   formes géométriques arrondies, carrosserie légèrement teintée. Mêmes clés de modèle qu'avant. */
+var MV2={
+ berline:{t:'M3 17V13.6c0-1 .7-1.8 1.6-2l4.6-1 3.4-3.7c.4-.5 1-.7 1.6-.7h5.6c.6 0 1.2.3 1.6.7l3.6 3.7 2.4.5c.9.2 1.6 1 1.6 2V17',d:['M9.4 10.6h15.8'],w:[9.5,22.5],x0:3,x1:29},
+ suv:{t:'M3 17v-4.4c0-.9.6-1.7 1.5-1.9L8 9.8l2.4-3.8c.4-.6 1-.9 1.7-.9h9.3c.6 0 1.2.3 1.6.8l3.2 4 2.2.5c.9.2 1.6 1 1.6 1.9V17',d:['M8 9.8h18.2','M12 3h8.5'],w:[9.5,22.5],x0:3,x1:29},
+ fourgonnette:{t:'M3 17V7.5C3 6.1 4.1 5 5.5 5h13.3c.7 0 1.3.3 1.8.8l4.4 5 2.6.5c1 .2 1.7 1.1 1.7 2.1V17',d:['M19 5.6v5.2h5.6'],w:[8.5,23],x0:3,x1:29.3},
+ fourgon:{t:'M2.5 17V5.5C2.5 4.1 3.6 3 5 3h16.6c.8 0 1.5.4 1.9 1.1l3.2 5.6 1.9.6c.9.3 1.5 1.1 1.5 2.1V17',d:['M21.6 3.4v6.3h5'],w:[8,24],x0:2.5,x1:29.6},
+ benne:{t:'M20.5 17V7.2c0-1.2 1-2.2 2.2-2.2h2.6c.8 0 1.5.4 1.9 1.1l2 3.6c.2.4.3.8.3 1.2V17',d:['M23.4 5.4v4.6h5.4','M2.5 6.5h15.8l-1.1 6.6H3.6z','M2.5 15.8v-2.7h18'],w:[6,12,24.5],x0:2.5,x1:29.5,f:['M2.5 6.5h15.8l-1.1 6.6H3.6z']},
+ plateau:{t:'M20.5 17V7.2c0-1.2 1-2.2 2.2-2.2h2.6c.8 0 1.5.4 1.9 1.1l2 3.6c.2.4.3.8.3 1.2V17',d:['M23.4 5.4v4.6h5.4','M2 11.4h18.5','M2 11.4v-2.6','M2 14h18.5'],w:[6,12,24.5],x0:2,x1:29.5},
+ pickup:{t:'M3 17v-5h10V7.3C13 6 14 5 15.3 5h5c.7 0 1.4.4 1.8 1l3 4.7 2.4.6c.9.2 1.5 1 1.5 2V17',d:['M15.4 5.5v5.3h8.4','M3 12V9.8'],w:[8.5,23],x0:3,x1:29}};
+function vIcone(mod,cls){var v=MV2[mod]||MV2.fourgon,b='M'+v.x0+' 17';v.w.forEach(function(w){b+='H'+(w-3.3)+'M'+(w+3.3)+' 17'});b+='H'+v.x1;
+ return '<svg class="vk2'+(cls?' '+cls:'')+'" viewBox="0 0 32 22" aria-hidden="true">'+(v.f||[]).concat([v.t+'H'+v.x0+'Z']).map(function(d){return '<path class="vf" d="'+d+'"/>'}).join('')+
+  '<path d="'+v.t+'"/><path d="'+b+'"/>'+v.d.map(function(d){return '<path d="'+d+'"/>'}).join('')+v.w.map(function(x){return '<circle class="vw" cx="'+x+'" cy="17" r="2.5"/>'}).join('')+'</svg>'}
+var VCSS='.vk2{width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}.vk2 .vf{fill:color-mix(in srgb,currentColor 11%,transparent);stroke:none}.vk2 .vw{fill:var(--z-tile,var(--card,#fff))}'+
+ '.vk{width:100%;height:100%;overflow:visible}.vk .vk-c,.vk .vk-w{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}'+
  '.vk .vk-g{fill:color-mix(in srgb,currentColor 9%,transparent);stroke:currentColor;stroke-width:1.1;stroke-linejoin:round;opacity:.75}'+
  '.vk .vk-h{fill:var(--n1-laiton,#A8823F)}.vk .vk-s{stroke:currentColor;stroke-width:1;stroke-linecap:round;opacity:.18}';
 var css='.jr-c{display:grid;gap:10px}.jr-c .jr-h{display:flex;align-items:center;gap:10px}.jr-c .jr-h b{font-size:16px}.jr-c .jr-h small{display:block;color:var(--muted);font-size:13px;font-weight:600}'+
