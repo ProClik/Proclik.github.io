@@ -105,7 +105,7 @@ var MV2={
 function vIcone(mod,cls){var v=MV2[mod]||MV2.fourgon,b='M'+v.x0+' 17';v.w.forEach(function(w){b+='H'+(w-3.3)+'M'+(w+3.3)+' 17'});b+='H'+v.x1;
  return '<svg class="vk2'+(cls?' '+cls:'')+'" viewBox="0 0 32 22" aria-hidden="true">'+(v.f||[]).concat([v.t+'H'+v.x0+'Z']).map(function(d){return '<path class="vf" d="'+d+'"/>'}).join('')+
   '<path d="'+v.t+'"/><path d="'+b+'"/>'+v.d.map(function(d){return '<path d="'+d+'"/>'}).join('')+v.w.map(function(x){return '<circle class="vw" cx="'+x+'" cy="17" r="2.5"/>'}).join('')+'</svg>'}
-var VCSS='.vk2{width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}.vk2 .vf{fill:color-mix(in srgb,currentColor 11%,transparent);stroke:none}.vk2 .vw{fill:var(--z-tile,var(--card,#fff))}'+
+var VCSS='.vk2{width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}.vk2 .vf{fill:color-mix(in srgb,currentColor 11%,transparent);stroke:none}.vk2 .vw{fill:var(--z-tile,var(--card,#fff))}'+
  '.vk{width:100%;height:100%;overflow:visible}.vk .vk-c,.vk .vk-w{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}'+
  '.vk .vk-g{fill:color-mix(in srgb,currentColor 9%,transparent);stroke:currentColor;stroke-width:1.1;stroke-linejoin:round;opacity:.75}'+
  '.vk .vk-h{fill:var(--n1-laiton,#A8823F)}.vk .vk-s{stroke:currentColor;stroke-width:1;stroke-linecap:round;opacity:.18}';
