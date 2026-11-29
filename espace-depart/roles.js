@@ -337,7 +337,7 @@ tr.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||
 Q.ecoute(function(){if(!tr.hidden)rendTer();rendOuA()});d.addEventListener('pc-menus',function(){rendOuA();if(window.PCF2Rendre)PCF2Rendre()});
 
 /* ---------- appliquer : qui je suis, ce que je vois ---------- */
-var VUE_DROIT={devis:'prix',produits:'prix',factures:'fact',depenses:'achats',prix:'achats',clients:'clients',reseaux:'reglages'};
+var VUE_DROIT={devis:'prix',predevis:'prix',produits:'prix',factures:'fact',depenses:'achats',prix:'achats',clients:'clients',reseaux:'reglages'};
 function interdit(v){var k=VUE_DROIT[v];return k&&!peut(k)}
 function applique(){var p=moi(),ter=p.g==='ter'&&!R.full;
   html.classList.toggle('role-ter',ter);html.classList.toggle('role-lim',p.g!=='dir');
@@ -367,7 +367,7 @@ if(menu)menu.addEventListener('click',function(){[0,120,400].forEach(function(t)
 var st=d.createElement('style');
 st.textContent=
  'html.role-ter{overflow:hidden}html.role-ter body>*:not(#terrain):not(#rl-code):not(#xscrim):not(#xsheet):not(#toast):not(#vscrim):not(#vsheet):not(script):not(style):not(link):not(svg){display:none!important}'+
- 'html.no-prix [data-v="devis"],html.no-prix [data-pb="devis"],html.no-prix [data-v="produits"],html.no-prix [data-pb="produits"],html.no-fact [data-v="factures"],html.no-fact [data-pb="factures"],'+
+ 'html.no-prix [data-v="devis"],html.no-prix [data-pb="devis"],html.no-prix [data-v="predevis"],html.no-prix [data-pb="predevis"],html.no-prix [data-v="produits"],html.no-prix [data-pb="produits"],html.no-fact [data-v="factures"],html.no-fact [data-pb="factures"],'+
  'html.no-achats [data-v="depenses"],html.no-achats [data-pb="depenses"],html.no-achats [data-v="prix"],html.no-achats [data-pb="prix"],html.no-clients [data-v="clients"],html.no-clients [data-pb="clients"],html.no-reglages [data-pb="reglages"],html.no-reglages [data-v="reseaux"]{display:none!important}'+
  '#terrain{position:fixed;inset:0;z-index:33;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--fg)}'+
  'svg.tri{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}'+

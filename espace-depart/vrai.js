@@ -226,11 +226,12 @@ var ICV={plan:'<path d="M4 4h16v16H4z"/><path d="M4 12h7v8M11 4v5M15 12h5"/>',
  alerte:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>'};
 function icv(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em;flex:none;vertical-align:-.22em;margin-right:.35em;fill:none;color:inherit!important;stroke:currentColor">'+ICV[n]+'</svg>'}
 /* Onglet Devis : le même petit menu à icônes que la démo (Pré-devis · Fournisseur · Validés) */
-var VSEG=null,FOURN=function(e){return /fournisseur/i.test(e||'')};
+var VSEG=null,DSEG=null,DVD=null,DVERR='',FOURN=function(e){return /fournisseur/i.test(e||'')};
 var ICS={pre:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 21H6V3h8l4 4v4"/><path d="M14 3v4h4M9 9h4M9 13h3"/><path d="M19.5 13.5l-5.5 5.5-.6 2.6 2.6-.6 5.5-5.5z"/></svg>',
  four:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>',
  val:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 14l2 2 3.5-3.5"/></svg>',
  plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+ mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
  mat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4 9 4-9 4z"/><path d="M3 8v8l9 4 9-4V8"/><path d="M12 12v8"/></svg>',
  mo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5l3-3a4 4 0 0 1-3 3z"/></svg>',
  lig:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
@@ -240,12 +241,34 @@ var ICS={pre:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 21H6V3h8l
 function rendre(){var L=(LISTE&&LISTE.demandes)||[],a=L.filter(function(d){return valider(d.etape)}),o=L.filter(function(d){return !valider(d.etape)});
  window.PCVD=LISTE?{a:a.length,f:o.filter(function(d){return FOURN(d.etape)}).length,v:o.filter(function(d){return !FOURN(d.etape)}).length}:null;
  var art=lsG(KA)||{},etat=LISTE?(LISTE._cache?'Hors connexion · liste du '+esc(quand(LISTE._le)):'À jour · '+esc(quand(LISTE._le))):'Chargement…';
- var f=o.filter(function(d){return FOURN(d.etape)}),v=o.filter(function(d){return !FOURN(d.etape)});if(!VSEG&&LISTE)VSEG=a.length?'pre':f.length?'four':'val';
- var G={pre:[a,'Pré-devis à valider','Rien à valider pour l\'instant. Le café peut rester chaud.'],four:[f,'En attente du fournisseur','Aucune demande n\'attend un fournisseur.'],val:[v,'Validés et suivantes','Aucune autre demande en cours.']}[VSEG||'pre'];
- var h='<div class="cf"><div class="vh"><h2>Devis</h2><span>'+etat+'</span></div><button class="btn go cf-go vnew" type="button" data-vnd><span class="lab"><span class="ic">'+ICS.plus+'</span><span>Créer un devis</span></span></button>'+
-  '<div class="seg cf-seg dv-seg" role="tablist" aria-label="Devis">'+[['pre','Pré-devis',a.length],['four','Fournisseur',f.length],['val','Validés',0]].map(function(x){return '<button role="tab" type="button" data-vseg="'+x[0]+'" aria-selected="'+((VSEG||'pre')===x[0])+'">'+ICS[x[0]]+'<span>'+x[1]+'</span>'+(x[2]?'<i>'+x[2]+'</i>':'')+'</button>'}).join('')+'</div></div>'+
-  '<div class="vh" style="margin-top:14px"><h2>'+G[1]+'</h2><span>'+G[0].length+'</span></div>'+(G[0].length?'<div class="vl">'+G[0].map(carte).join('')+'</div>':'<p class="vst">'+(LISTE?G[2]:'…')+'</p>')+
+ var f=o.filter(function(d){return FOURN(d.etape)}),v=o.filter(function(d){return !FOURN(d.etape)});if(VSEG!=='four')VSEG='pre';
+ /* Cyril 29/11 : les pré-devis ont leur propre écran (option Cliky), bien séparé des devis. Pré-devis = ce que Cliky prépare
+    et que l'artisan vérifie ; Devis = ce que le client reçoit. Sans Cliky : pas d'écran Pré-devis, les demandes reçues
+    restent dans Devis (« Demandes à chiffrer »). */
+ var CK=!!(window.PCOPT&&PCOPT.cliky),cartes=function(L,vide){return L.length?'<div class="vl">'+L.map(carte).join('')+'</div>':'<p class="vst">'+(LISTE?vide:'…')+'</p>'};
+ var G={pre:[a,'À valider','Rien à valider pour l\'instant. Le café peut rester chaud.'],four:[f,'En attente du fournisseur','Aucune demande n\'attend un fournisseur.']}[VSEG];
+ var hp='<div class="cf pdv"><div class="vh"><h2>Pré-devis</h2><span>'+etat+'</span></div>'+(window.PCTAG?PCTAG('cliky','Préparés par Cliky, vérifiés par vous'):'')+
+  '<button class="btn go pdv-big" type="button" data-vpdnew><span class="pdv-p" aria-hidden="true">'+ICS.plus+'</span><span class="pdv-t"><b>Nouveau pré-devis</b><small>Avec le client, sur place ou au téléphone</small></span></button>'+
+  '<div class="pdv-et" aria-hidden="true"><i>1</i>Les questions<span>›</span><i>2</i>Le plan<span>›</span><i>3</i>Le prix</div>'+
+  '<div class="pdv-pills" role="group" aria-label="Pré-devis">'+[['pre','À valider',a.length],['four','Attente fournisseur',f.length]].map(function(x){return '<button type="button" data-vseg="'+x[0]+'" aria-pressed="'+(VSEG===x[0])+'">'+x[1]+(x[2]?' <em>'+x[2]+'</em>':'')+'</button>'}).join('')+'</div></div>'+
+  cartes(G[0],G[2])+
   (LISTE&&!AP?'<button type="button" class="vcorb2'+(CORB&&CORB.length?' plein':'')+'" data-vcorb>'+ICPB+'<span>Corbeille des pré-devis</span>'+(CORB&&CORB.length?'<i>'+CORB.length+'</i>':'')+'</button>':'');
+ var vpd=$('#vpd');if(vpd)vpd.innerHTML=hp;
+ var bp=$('#badge-pd');if(bp){bp.textContent=a.length;bp.hidden=!a.length}
+ /* l'écran Devis : les vrais devis (documents), rangés par où ils en sont */
+ var DV=DVD||[],DS={env:DV.filter(function(d){return d.statut==='issued'||d.statut==='created'}),sent:DV.filter(function(d){return d.statut==='sent'}),acc:DV.filter(function(d){return d.statut==='accepted'}),ref:DV.filter(function(d){return d.statut==='rejected'})};
+ if(window.PCVD&&DVD){PCVD.de=DS.env.length;PCVD.ds=DS.sent.length;PCVD.da=DS.acc.length}
+ if(!DSEG||(DSEG==='ref'&&!DS.ref.length))DSEG=DS.env.length?'env':DS.sent.length?'sent':DS.acc.length?'acc':'env';
+ var DG={env:['À envoyer','Aucun devis à envoyer.'],sent:['Envoyés','Aucun devis en attente de réponse.'],acc:['Acceptés','Pas encore de devis accepté.'],ref:['Refusés','']}[DSEG];
+ var li=function(d){return ligneDoc(d).replace('<span>','<span>'+esc(d.client)+' · ')};
+ var h='<div class="cf"><div class="vh"><h2>Devis</h2><span>'+(DVD?'Ce que vos clients reçoivent':DVERR?esc(DVERR):'Chargement…')+'</span></div>'+
+  '<button class="btn go pdv-big" type="button" data-vnd><span class="pdv-p" aria-hidden="true">'+ICS.plus+'</span><span class="pdv-t"><b>Créer un devis</b><small>Vous l\'écrivez vous-même, ligne par ligne</small></span></button>'+
+  (CK&&a.length?'<button type="button" class="pdv-lien" data-vpdgo><span class="pdv-rob" aria-hidden="true">'+((window.PCOPT&&PCOPT.liste&&PCOPT.liste.cliky&&PCOPT.liste.cliky.i)||'')+'</span><span><b>'+(a.length===1?'1 pré-devis attend votre vérification':a.length+' pré-devis attendent votre vérification')+'</b><small>Une fois validé, il arrive ici tout seul</small></span><span class="go" aria-hidden="true">›</span></button>':'')+
+  '<div class="seg cf-seg dv-seg" role="tablist" aria-label="Devis">'+[['env','À envoyer',DS.env.length],['sent','Envoyés',DS.sent.length],['acc','Acceptés',DS.acc.length]].concat(DS.ref.length?[['ref','Refusés',DS.ref.length]]:[]).map(function(x){return '<button role="tab" type="button" data-vdseg="'+x[0]+'" aria-selected="'+(DSEG===x[0])+'">'+(ICS[{env:'pre',sent:'mail',acc:'val',ref:'pre'}[x[0]]]||'')+'<span>'+x[1]+'</span>'+(x[2]?'<i>'+x[2]+'</i>':'')+'</button>'}).join('')+'</div></div>'+
+  (DVD?(DS[DSEG].length?'<div class="card vsec pdv-docs">'+DS[DSEG].map(li).join('')+'</div>':'<p class="vst">'+DG[1]+'</p>'):'<p class="vst">…</p>')+
+  /* sans Cliky : les demandes reçues de vos clients, à chiffrer à la main */
+  (!CK&&(a.length||f.length)?'<div class="pdv-gt"><b>Demandes à chiffrer</b><span>'+(a.length+f.length)+'</span></div>'+cartes(a.concat(f),''):'')+
+  (v.length?'<div class="pdv-gt"><b>Demandes en cours</b><span>'+v.length+' · devis validés et suivantes</span></div>'+cartes(v,''):'');
  var vd=$('#vd');if(vd)vd.innerHTML=h;
  /* Cyril 27/11 (signalement n°86) : bouton de la corbeille trop discret → vrai bouton bordé, avec le nombre de pré-devis dedans
     (lu une fois à chaque nouvelle liste) */
@@ -255,9 +278,11 @@ function rendre(){var L=(LISTE&&LISTE.demandes)||[],a=L.filter(function(d){retur
  if(art.prenom){var hl=$('#hello');if(hl)hl.textContent='Bonjour '+art.prenom+'.';var ph=$('#phrase');if(ph)ph.textContent=a.length?(a.length===1?'Une demande attend votre validation. Le calcul est fait, il ne manque que votre œil.':a.length+' demandes attendent votre validation. Les calculs sont faits.'):'Aucune demande en attente : tout est à jour.'}
 }
 function charger(){if(!lsG(KJ))return;charge=Date.now();
- api('/espace/demandes').then(function(x){x._le=new Date().toISOString();LISTE=x;if(x.artisan&&x.artisan.options){var ka=lsG(KA)||{},av=JSON.stringify(ka.menus||{});ka.options=x.artisan.options;if(x.artisan.menus)ka.menus=x.artisan.menus;if(x.artisan.effectif!==undefined)ka.effectif=x.artisan.effectif;if(x.artisan.activite!==undefined)ka.activite=x.artisan.activite;if(x.artisan.profil!==undefined)ka.profil=x.artisan.profil;lsS(KA,ka);if(window.PCProfil)PCProfil.pose(ka);if(av!==JSON.stringify(ka.menus)&&window.PCMenus)window.PCMenus.applique()}ETAPES=x.etapes||[];lsS(KL,x);rendre()},
+ api('/espace/demandes').then(function(x){x._le=new Date().toISOString();LISTE=x;if(x.artisan&&x.artisan.options){var ka=lsG(KA)||{},av=JSON.stringify(ka.menus||{});ka.options=x.artisan.options;if(x.artisan.menus)ka.menus=x.artisan.menus;if(x.artisan.effectif!==undefined)ka.effectif=x.artisan.effectif;if(x.artisan.activite!==undefined)ka.activite=x.artisan.activite;if(x.artisan.profil!==undefined)ka.profil=x.artisan.profil;lsS(KA,ka);if(window.PCProfil)PCProfil.pose(ka);if(av!==JSON.stringify(ka.menus)&&window.PCMenus)window.PCMenus.applique()}ETAPES=x.etapes||[];lsS(KL,x);rendre();chargerDv()},
   function(e){var c=lsG(KL);if(c){c._cache=true;LISTE=c;ETAPES=c.etapes||[]}rendre();var vd=$('#vd');if(vd&&lsG(KJ))vd.insertAdjacentHTML('afterbegin','<div class="verr" style="margin-bottom:10px">'+esc(e.message)+'</div>')})}
 
+/* les vrais devis (documents VosFactures) pour l'écran Devis (Cyril 29/11) */
+function chargerDv(){if(!lsG(KJ))return;api('/espace/documents').then(function(x){DVD=(x.documents||[]).filter(function(d){return d.type==='devis'});DVERR='';rendre()},function(e){DVERR=/pas encore branché/i.test(e.message)?'Bientôt ici : vos devis (branchement en cours).':e.message;if(!DVD)DVD=[];rendre()})}
 /* ---------- une demande ---------- */
 function lignes(L,vide){return L&&L.length?L.map(function(l){return '<div class="vli'+(l.a_verifier?' vv':'')+'"><span>'+esc(l.libelle)+'</span><span class="x">'+eur(l.total)+'</span><small>'+qte(l.quantite)+' '+esc(l.unite)+' × '+eur(l.pu,4)+(l.a_verifier?' · '+icv('alerte')+'à vérifier':'')+'</small></div>'}).join(''):'<p class="vst">'+vide+'</p>'}
 /* ---------- liste du matériel du chantier (promesse du site, 17/11) : tirée du pré-devis, à cocher, à envoyer au fournisseur ---------- */
@@ -806,7 +831,7 @@ function ndOk(b){if(!ND)return;if(!ND.contact){toastV('Pour qui ?','Choisissez l
  if(!ND.arme){ND.arme=1;rendreND();return}
  b.disabled=true;b.textContent='En cours…';var c2=ND.contact,nom=(clientsListe().filter(function(x){return x.id===c2})[0]||{}).n||'';
  api('/espace/devis',{method:'POST',body:{contact:c2,main:true,titre:ND.titre,lignes:{materiaux:[],main_oeuvre:ND.main_oeuvre.map(function(l){return {libelle:l.libelle,quantite:l.quantite,unite:l.unite,total:l.total}})}}}).then(function(x){
-  ND=null;MODE='pre';fermer();toastV('Devis'+(x.devis&&x.devis.numero?' n° '+x.devis.numero:'')+' créé',nom+' · il vous attend dans ses documents, envoyez-le quand vous voulez.');VSEG='val';charger();chargerFa()},
+  ND=null;MODE='pre';fermer();toastV('Devis'+(x.devis&&x.devis.numero?' n° '+x.devis.numero:'')+' créé',nom+' · il vous attend dans ses documents, envoyez-le quand vous voulez.');DSEG='env';charger();chargerFa()},
   function(err){ND.arme=0;rendreND();toastV('Pas fait',err.message)})}
 /* L'étape suit les validations : on range la demande dans l'étape qui porte le bon nom, si elle existe */
 var AVANCE={creer:/devis.*(cr[ée]|pr[eê]t|à envoyer)/i,envoyer:/devis.*envoy/i,accepted:/(accept|gagn|sign)/i,rejected:/(refus|perdu)/i,paid:/(pay|termin)/i,acompte:/chantier/i};
@@ -919,7 +944,7 @@ function chargerFa(){var v=$('#v-factures');if(!v)return;var z=$('#vfa');if(!z){
   function(err){z.innerHTML='<h3>Vos vraies factures</h3><p class="vst" style="padding:0">'+esc(/pas encore branché/i.test(err.message)?'Bientôt ici : vos vraies factures (branchement en cours).':err.message)+'</p>'})}
 
 /* ---------- clics ---------- */
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vc],[data-vrcq],[data-vrcg],[data-vfermer],[data-vetapes],[data-vset],[data-vretour],[data-vplan],[data-vnoplan],[data-vplannew],[data-vrefresh],[data-vout],[data-vtab],[data-vlogin],[data-vdoc],[data-vseg],[data-vlg],[data-vlok],[data-vlsup],[data-vtabd],[data-vsug],[data-vsugnew],[data-vsugre],[data-vnd],[data-vndok],[data-vrecalc],[data-vrecalcok],[data-vcad],[data-vcadl]');if(!b)return;e.preventDefault();e.stopPropagation();
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vc],[data-vrcq],[data-vrcg],[data-vfermer],[data-vetapes],[data-vset],[data-vretour],[data-vplan],[data-vnoplan],[data-vplannew],[data-vrefresh],[data-vout],[data-vtab],[data-vlogin],[data-vdoc],[data-vseg],[data-vdseg],[data-vpdnew],[data-vpdgo],[data-vlg],[data-vlok],[data-vlsup],[data-vtabd],[data-vsug],[data-vsugnew],[data-vsugre],[data-vnd],[data-vndok],[data-vrecalc],[data-vrecalcok],[data-vcad],[data-vcadl]');if(!b)return;e.preventDefault();e.stopPropagation();
  if(b.hasAttribute('data-vc'))ouvrirDemande(b.getAttribute('data-vc'));
  else if(b.hasAttribute('data-vfermer'))fermer();
  else if(b.hasAttribute('data-vetapes'))etapes();
@@ -940,6 +965,9 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  else if(b.hasAttribute('data-vlogin'))connexion();
  else if(b.hasAttribute('data-vdoc'))actionDoc(b.getAttribute('data-vdoc'),b.getAttribute('data-id'));
  else if(b.hasAttribute('data-vseg')){VSEG=b.getAttribute('data-vseg');rendre();}
+ else if(b.hasAttribute('data-vdseg')){DSEG=b.getAttribute('data-vdseg');rendre();}
+ else if(b.hasAttribute('data-vpdnew')){if(window.PCND)PCND.ouvrir();}
+ else if(b.hasAttribute('data-vpdgo')){var np=$('#nb-predevis');if(np)np.click();}
  else if(b.hasAttribute('data-vlg'))ligneV(b.getAttribute('data-vlg'));
  else if(b.hasAttribute('data-vlok'))ligneVok(b.getAttribute('data-vlok'));
  else if(b.hasAttribute('data-vlsup'))ligneVsup(b);
@@ -973,7 +1001,8 @@ function lienDirect(){var h=location.hash;try{h=decodeURIComponent(h)}catch(e){}
 if(!SERVICE){if(lienDirect())setTimeout(function(){ouvrir('Espace pas encore branché','<div class="card"><p style="margin:0">Ce lien ouvre une vraie demande, mais l\'adresse du service ProClik n\'est pas encore réglée dans l\'Espace. Prévenez Cyril : c\'est une ligne à ajouter.</p></div>','<button class="vbtn" type="button" data-vfermer>Fermer</button>')},1500);return}
 /* Pour l'onglet Clients (clients.js) : appels au service, ouverture d'une demande, PDF d'un document */
 (function(){var c=document.createElement('style');c.textContent='.vcad h3{margin:0 0 4px}.vcad-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vcad-2>div{border-radius:14px;padding:10px 12px;background:var(--soft,#EEF1F6);display:grid;gap:2px}.vcad-2 span{font-size:12.5px;font-weight:700;color:var(--muted)}.vcad-2 b{font-size:20px}.vcad-2 small{font-size:12.5px;color:var(--muted);font-weight:600}.vcad-2 .on{background:var(--n1-nuit,#1B2440);color:var(--n1-nuit-fg,#fff)}.vcad-2 .on span,.vcad-2 .on small{color:inherit;opacity:.8}.vcad-l{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.vcad-q{margin:12px 0 0;font-size:13px;font-weight:800;color:var(--muted)}.vcad-l li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;border-top:1px solid var(--line);padding-top:8px}.vcad-l small{display:block;color:var(--muted);font-size:12.5px}.vcad-l li>span:first-child b{display:block;margin-top:2px}.vcad-l s{color:var(--muted);font-weight:600}.vcad-l li.non>span:first-child{opacity:.75}.vcad-on{flex:none;display:inline-flex;padding:3px;border-radius:999px;background:var(--soft,#EEF1F6)}.vcad-on button{appearance:none;border:0;background:none;font:800 13.5px var(--f,inherit);color:var(--muted);min-width:48px;min-height:38px;border-radius:999px;cursor:pointer}.vcad-on button[aria-pressed=true]{background:var(--card,#fff);color:var(--fg);box-shadow:0 1px 3px rgba(14,19,34,.18)}.vcad-on button[data-vcadl$="|1"][aria-pressed=true]{background:var(--n1-nuit,#1B2440);color:var(--n1-nuit-fg,#fff)}.vcad-b{margin-top:12px}.vcad-b .vbtn{flex:1 1 150px}.vcad.ok{border-left:4px solid var(--n1-laiton,#A8823F)}';document.head.appendChild(c)})();
-window.PCV={nouveauDevis:function(k,t){nouveauDevis(k,t)},clients:function(){return clientsListe()},apresDevis:function(){VSEG='val';charger();chargerFa()},api:function(c,o){return SERVICE?api(c,o):Promise.reject(new Error('Service ProClik pas encore réglé.'))},ouvrirDemande:ouvrirDemande,pdf:pdfDoc,
+window.PCV={nouveauDevis:function(k,t){nouveauDevis(k,t)},clients:function(){return clientsListe()},apresDevis:function(){DSEG='env';charger();chargerFa()},api:function(c,o){return SERVICE?api(c,o):Promise.reject(new Error('Service ProClik pas encore réglé.'))},ouvrirDemande:ouvrirDemande,pdf:pdfDoc,
+ planClient:function(c){if(!c)return;if(!lsG(KJ)){connexion();return}ouvrir(icv('plan')+'Plan du client<small>Chargement…</small>','<p class="vst">Lecture du plan dessiné par le client…</p>');api('/espace/demande?c='+encodeURIComponent(c)).then(function(x){afficher(x.demande);voirPlan()},function(e){ouvrir('Plan du client<small>Impossible de l\'ouvrir</small>','<div class="verr">'+esc(e.message)+'</div>','<button class="vbtn" type="button" data-vfermer>Fermer</button>')})},
  demandes:function(){return (LISTE&&LISTE.demandes)||[]},cour:function(){return COUR},recalc:function(){recalc()},toast:function(a,b){toastV(a,b)},
  questionsClient:function(p){var ok=lsG(vokCle(p))||[];return (p.a_verifier||[]).map(vcourt).map(function(x,i){return [x,i]}).filter(function(z){return z[0].g==='cli'&&ok.indexOf(z[1])<0}).map(function(z){return z[0].q})},artisan:function(){return lsG(KA)||{}},
  prendre:function(np){if(!ED||!COUR||!np)return;var c=function(L){return (L||[]).map(function(l){var o={libelle:l.libelle,quantite:l.quantite,unite:l.unite,pu:l.pu,total:l.total,a_verifier:l.a_verifier};if(l.groupe)o.groupe=l.groupe;if(l.m2)o.m2=l.m2;return o})};ED.materiaux=c(np.materiaux);ED.main_oeuvre=c(np.main_oeuvre);garderEd();afficher(COUR)}};
