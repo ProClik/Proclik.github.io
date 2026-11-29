@@ -40,6 +40,10 @@ function ouvrir(o){o=o||{};var neuf=!!(o.pre||o.fin)||FIN;FIN=o.fin||null;
 function fermer(){ov.hidden=true;d.body.style.overflow=''}
 
 function nomClient(c){c=c||{};var n=[c.prenom,c.nom].map(function(x){return String(x||'').trim()}).filter(Boolean).join(' ');return n}
+function pn(v){if(v==null||v==='')return null;var n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null}
+function escD(st){var T=st.travaux||[];return T.indexOf('escalier')>=0?(((st.escalier||{}).items)||[]).map(function(it){return {travail:it.travail||'',forme:it.forme||'',vers:it.vers||''}}):[]}
+function toitD(st){var T=st.travaux||[];if(T.indexOf('rampants')<0)return null;var R=st.rampants||{},cm=function(k){return R[k+'_dk']?null:pn(R[k])};
+ return {forme:R.forme==='Pentes + plafond plat'?'2 pentes':(R.forme||null),hf:cm('hfait'),m1:cm('hmur1'),m2:R.forme==='1 pente'?null:cm('hmur2'),ft:R.ft||null,ftc:R.ftc||null,ftsz:R.ftsz||null,ftetat:R.ftetat||null}}
 function hsp(v){var n=parseFloat(String(v||'').replace(',','.'));return n>1.8&&n<6?n:null}
 
 /* les réponses arrivent : on garde la demande, puis le plan s'ouvre préparé */
@@ -47,7 +51,10 @@ function recevoir(m){var st={};try{st=JSON.parse(m.s||'{}')||{}}catch(e){}
  var L=st.logement||{},nom=nomClient(st.contact),id=Date.now().toString(36);
  var dem={id:id,t:Date.now(),client:nom,commune:L.commune||'',cp:L.cp||'',travaux:m.lab||st.travaux||[],fini:!!m.fin,reponses:m.payload||null};
  var all=lsG('pc-nd',[]);if(!Array.isArray(all))all=[];all.unshift(dem);lsS('pc-nd',all.slice(0,30));
- var nd={n:nom||'',ou:Array.isArray(L.ou)?L.ou:[],type:L.type||'',h:hsp(L.hsp),hs:L.hsp||'',trav:st.travaux||[]};
+ var nd={n:nom||'',ou:Array.isArray(L.ou)?L.ou:[],type:L.type||'',h:hsp(L.hsp),hs:L.hsp||'',trav:st.travaux||[],
+  /* 30/11 (Cyril : « il n'affiche pas les fenêtres de toit, et pas d'étape escalier, trappe ou trémie ») : le plan reçoit, comme dans le formulaire du client,
+     le toit (forme, hauteurs, fenêtres de toit), l'escalier et le logement */
+  pcs:L.pcs||[],nch:L.nch||0,rep:{elec:L.elec||'',plomb:L.plomb||'',sdb:L.sdb||'',cuis:L.cuis||''},esc:escD(st),toit:toitD(st)};
  if(m.fin||FIN)fr.setAttribute('src','about:blank');
  fermer();if(FIN){var f=FIN;FIN=null;return f({nd:nd,lab:m.lab||[],demande:dem})}if(window.PCPLANS&&PCPLANS.depuisDemande)return PCPLANS.depuisDemande(nd,nom||L.commune||'',m.lab||[],dem);planOuvrir(id,nd,nom||L.commune||'')}
 
