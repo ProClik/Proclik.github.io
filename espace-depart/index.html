@@ -1254,10 +1254,16 @@ var xstack=[];
    La fiche d'avant est notée au moment du toucher : ça marche aussi quand la ligne ferme d'abord la fiche puis en ouvre une autre. */
 var xpar=null;
 function xnav(b){return !!(b&&(b.querySelector('.go,.chev,.pl-go')||/›\s*$/.test(b.textContent||'')))}
+function xgarde(e){/* on garde la fiche d'avant telle quelle (lignes ajoutées, boutons branchés, défilement) pour y revenir */
+ if(!e||e.dom)return;var i=$('#x-in'),f=$('#x-foot'),a=document.createDocumentFragment(),b=document.createDocumentFragment(),sc=i.scrollTop;
+ while(i.firstChild)a.appendChild(i.firstChild);while(f.firstChild)b.appendChild(f.firstChild);e.dom={i:a,f:b,sc:sc}}
 function xparent(prend){var r=xpar&&Date.now()-xpar.t<1500?xpar.s.slice():null;if(prend)xpar=null;return r}
-function xopen(title,sub,html,foot,after,keep){if(!keep){xonret=null;var pp=xparent();xstack=pp||[];xpar=null}xstack.push([title,sub,html,foot,after]);xrender();}
+function xopen(title,sub,html,foot,after,keep){if(!keep){xonret=null;var pp=xparent();if(pp)xgarde(pp[pp.length-1]);xstack=pp||[];xpar=null}xstack.push([title,sub,html,foot,after]);xrender();}
 function xrender(){var t=xstack[xstack.length-1];if(!t)return;
  $('#x-t').textContent=t[0];$('#x-s').textContent=t[1]||'';$('#x-back').hidden=xstack.length<2;
+ var g=t.dom;t.dom=null;
+ if(g){$('#x-in').innerHTML='';$('#x-in').appendChild(g.i);$('#x-foot').innerHTML='';$('#x-foot').appendChild(g.f);$('#x-foot').hidden=!t[3];
+  $('#xsheet').classList.add('on');$('#xscrim').classList.add('on');$('#x-in').scrollTop=g.sc;return}
  $('#x-in').innerHTML=t[2];$('#x-foot').innerHTML=t[3]||'';$('#x-foot').hidden=!t[3];
  $('#xsheet').classList.add('on');$('#xscrim').classList.add('on');$('#x-in').scrollTop=0;if(t[4])t[4]();}
 function xclose(){$('#xsheet').classList.remove('on');$('#xscrim').classList.remove('on');xstack=[];xonret=null;}
@@ -1611,7 +1617,7 @@ $$('.tip[data-tip]').forEach(function(t){if(tipsOff[t.dataset.tip])t.hidden=true
 /* ---------- démarrage du module ---------- */
 renderFour();renderChList();relUI();renderList();
 /* Clients et Factures (clients.js) se servent des mêmes données et du même panneau */
-window.PCX={xopen:xopen,xclose:xclose,xretour:xretour,xparent:xparent,xsur:function(f){xonret=f},xrouvre:function(st){if(st&&st.length){xstack=st.slice();xrender()}},go:go,toast:toast,eur:eur,r2:r2,esc:esc2,find:find,tot:tot,D:D,DOS:DOS,CH:CH,openDossier:openDossier,pdfDevis:pdfDevis,cfin:cfin,lsGet:lsGet,lsSet:lsSet,saveD:save,renderList:renderList,SUP:SUP,curCh:function(){return curCh},saveCH:saveCH,showCh:showCh,VX:VX,EV:EV,DP:DP,wk:function(){return calWk}};
+window.PCX={xopen:xopen,xclose:xclose,xretour:xretour,xparent:xparent,xgarde:xgarde,xsur:function(f){xonret=f},xrouvre:function(st){if(st&&st.length){xstack=st.slice();xrender()}},go:go,toast:toast,eur:eur,r2:r2,esc:esc2,find:find,tot:tot,D:D,DOS:DOS,CH:CH,openDossier:openDossier,pdfDevis:pdfDevis,cfin:cfin,lsGet:lsGet,lsSet:lsSet,saveD:save,renderList:renderList,SUP:SUP,curCh:function(){return curCh},saveCH:saveCH,showCh:showCh,VX:VX,EV:EV,DP:DP,wk:function(){return calWk}};
 Object.assign(window.PCX,{avc:avc,fourHTML:fourHTML,coutHTML:coutHTML,openFact:openFact,updPin:updPin,online:online,attente:function(t){Q.push({t:t});save();netUI();},renderFour:renderFour,renderTodo:renderTodo,dicter:function(n){vsel=n;listen();},SOON:SOON,CX:CX,FST:FST,CATA:CATA,DP:DP,saveDP:saveDP,openDoc:openDoc,DOCS:DOCS,pdfAcompte:pdfAcompte,setCurCh:function(v){curCh=v},EV:EV,CK:CK,calKey:calKey,renderCalWeek:renderCalWeek,renderCalMonth:renderCalMonth,calWeek:function(d){if(d)calWk=monday(d);return calWk},TODAY:TODAY,iso:iso,evDetail:evDetail,PINS:typeof PINS!=='undefined'?PINS:null});
 /* présentation : seulement au tout premier lancement d'un visiteur pas encore connecté ; un artisan connecté ne la revoit que depuis le menu (Cyril, 4/11) */
 if(lsGet('pc-vrai-jeton',null))lsSet('pc-welcome',1);
@@ -1750,8 +1756,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <script src="familles.js?v=7"></script>
 <link rel="stylesheet" href="reglages.css?v=4">
 <script src="reglages.js?v=7"></script>
-<script src="couleur-formulaire.js?v=3"></script><script src="tva-formulaire.js?v=1"></script>
-<script src="mes-options.js?v=11"></script><script src="negoce.js?v=2"></script>
+<script src="couleur-formulaire.js?v=3"></script><script src="tva-formulaire.js?v=2"></script>
+<script src="mes-options.js?v=12"></script><script src="negoce.js?v=2"></script>
 <script src="habitudes.js?v=19"></script><script src="mon-entreprise.js?v=2"></script>
 <script src="fige.js?v=3"></script>
 <link rel="stylesheet" href="poussoir.css?v=1">
@@ -1763,6 +1769,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <link rel="stylesheet" href="barre-forme.css?v=11"><script src="barre-forme.js?v=4"></script>
 <link rel="stylesheet" href="ecrans-forme.css?v=4"><script src="ecrans-forme.js?v=7"></script>
 <link rel="stylesheet" href="achats-forme.css?v=5"><script src="achats-forme.js?v=2"></script><link rel="stylesheet" href="produits-forme.css?v=2"><script src="produits-forme.js?v=2"></script><link rel="stylesheet" href="parler-forme.css?v=2"><script src="parler-forme.js?v=1"></script><script src="presentation-forme.js?v=2"></script>
-<link rel="stylesheet" href="pages-forme.css?v=13"><script src="roles.js?v=22"></script>
+<link rel="stylesheet" href="pages-forme.css?v=13"><script src="roles.js?v=23"></script>
 
 <script>/* 26/11 (Cyril) : copie de l'Espace sur l'appareil (sw.js), pour qu'il se rouvre tout de suite */if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){setTimeout(function(){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}},1500)});</script>

@@ -98,7 +98,7 @@ function poser(){
  var c=$('#x-in .card.menu');if(!c)return;var n=nbOn();
  var b=d.createElement('button');b.type='button';b.id='mo-opt';
  b.innerHTML='<span class="av mo-i">'+IC_OPT+'</span><span class="tx"><b>Mes options</b><small>'+(n?n+' branchée'+(n>1?'s':'')+' · voir toutes les options':'Voir toutes les options')+'</small></span><span class="go">›</span>';
- b.addEventListener('click',function(){var par=X.xparent&&X.xparent(1);X.xclose();ouvrir();if(pan&&par)pan._par=par});
+ b.addEventListener('click',function(){var par=X.xparent&&X.xparent(1);if(par&&X.xgarde)X.xgarde(par[par.length-1]);X.xclose();ouvrir();if(pan&&par)pan._par=par});
  c.insertBefore(b,c.firstChild);
 }
 if(menu)menu.addEventListener('click',function(){setTimeout(poser,0)});

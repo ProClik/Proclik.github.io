@@ -35,7 +35,9 @@ function ouvrir(){
   $$('[data-ftva]').forEach(function(b){b.addEventListener('click',function(){t=b.getAttribute('data-ftva');rend()})});
   $('#ftva-ok').addEventListener('click',function(){if(!t)return;
     lsS('pc-form-tva',t);majLigne();
-    envoyer(t).then(function(ok){X.xclose();toast('C\'est noté',ok?(t==='non'?'Vos clients n\'auront plus la question sur la TVA à 10 %.':'Vos clients ont la question sur la TVA à 10 %.'):'Gardé sur cet appareil : il partira quand l\'Espace sera connecté.')});
+    /* 29/11 (signalement 142) : la fiche se ferme tout de suite, l'envoi se fait derrière */
+    if(X.xretour)X.xretour();else X.xclose();majLigne();
+    envoyer(t).then(function(ok){toast('C\'est noté',ok?(t==='non'?'Vos clients n\'auront plus la question sur la TVA à 10 %.':'Vos clients ont la question sur la TVA à 10 %.'):'Gardé sur cet appareil : il partira quand l\'Espace sera connecté.')});
   });
 }
 function majLigne(){var s=$('#rg-ftva small');if(!s)return;var t=lsG('pc-form-tva',null);s.textContent=t==='non'?'Je ne facture pas la TVA (auto-entrepreneur)':t==='oui'?'Je facture la TVA':'À choisir'}
