@@ -135,8 +135,8 @@ html body .ring{background:conic-gradient(var(--n1-nuit) calc(var(--p)*1%),color
 html body .ring::before{background:var(--n1-calme)}
 /* changement d'onglet : l'écran arrive en fondu doux (pas de mouvement) */
 /* 29/11 (Cyril : « bug à l'ouverture ») : l'écran partait de transparent → une image presque blanche entre deux écrans ; il part maintenant à moitié visible (pas de transform : les boutons fixes de l écran ne bougeraient plus à leur place) */
-@media (prefers-reduced-motion:no-preference){html body .view:not([hidden]){animation:pcVue .24s cubic-bezier(.2,.8,.2,1) both}}
-@keyframes pcVue{from{opacity:.4}to{opacity:1}}
+@media (prefers-reduced-motion:no-preference){html body .view:not([hidden]){animation:pcVue .34s ease-out both}}
+@keyframes pcVue{from{opacity:.2}to{opacity:1}}
 /* Planning sur téléphone : Jour, Semaine, Mois, Carte et Équipe tiennent sur une ligne */
 @media (max-width:899px){
   html body #v-planning .seg.oi-a{display:flex;width:100%}

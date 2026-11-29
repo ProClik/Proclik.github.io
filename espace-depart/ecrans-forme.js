@@ -31,7 +31,7 @@ var FT=null;
 function page(){var x=$("#xsheet"),t=$("#x-t"),s=$("#x-s"),ouv=!!(x&&x.classList.contains("on"));
   /* 29/11 (Cyril : « le bug à l'ouverture est de partout ») : une page plein écran qui se ferme garde son allure
      pendant son fondu (avant : elle redevenait d'un coup une petite fenêtre, titre d'origine compris, en glissant vers le bas) */
-  if(!ouv&&root.classList.contains("f2pg")){if(!FT)FT=setTimeout(function(){FT=null;var x2=$("#xsheet");if(x2&&!x2.classList.contains("on")){x2.style.transition="none";page();void x2.offsetWidth;x2.style.transition=""}},240);return}
+  if(!ouv&&root.classList.contains("f2pg")){if(!FT)FT=setTimeout(function(){FT=null;var x2=$("#xsheet");if(x2&&!x2.classList.contains("on")){x2.style.transition="none";page();void x2.offsetWidth;x2.style.transition=""}},340);return}
   if(ouv&&FT){clearTimeout(FT);FT=null}
   if(!ouv)FI=null;
   if(t&&t.dataset.f2t&&t.textContent!==t.dataset.f2n){delete t.dataset.f2t;delete t.dataset.f2n;var pr0=$("#x-s .f2pre");if(pr0)pr0.parentNode.removeChild(pr0)}
