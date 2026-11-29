@@ -195,7 +195,7 @@ html.f2on body:not(#z) #v-chantiers:not(#z) #chx .ch-menu.ch-mini>button i{posit
 
 /* 29/11 : une page plein écran s'ouvre en fondu avec une petite montée (comme une appli), au lieu de glisser du bas
    comme une fenêtre vide ; elle se ferme en fondu. ecrans-forme.js garde html.f2pg pendant la fermeture. */
-html.f2on.f2pg body #xsheet.sheet.on{transform:none!important;transition:none!important;opacity:1;animation:f2pgIn .26s cubic-bezier(.2,.8,.2,1)}
-html.f2on.f2pg body #xsheet.sheet:not(.on){transform:none!important;opacity:0;pointer-events:none;transition:opacity .2s ease!important}
-@keyframes f2pgIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+html.f2on.f2pg body #xsheet.sheet.on{transform:none!important;transition:none!important;opacity:1;animation:f2pgIn .4s cubic-bezier(.22,.7,.2,1)}
+html.f2on.f2pg body #xsheet.sheet:not(.on){transform:none!important;opacity:0;pointer-events:none;transition:opacity .32s ease!important}
+@keyframes f2pgIn{from{opacity:0;transform:translateY(16px)}60%{opacity:1}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){html.f2on.f2pg body #xsheet.sheet.on{animation:none}}
