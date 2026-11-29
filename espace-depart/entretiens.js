@@ -306,7 +306,7 @@ if(menu)menu.addEventListener('click',function(){setTimeout(function(){
  var c=$('#x-in .card.menu');if(!c||c.querySelector('#rg-ent'))return;
  var b=d.createElement('button');b.id='rg-ent';b.type='button';
  b.innerHTML='<span class="av">'+IC.clim+'</span><span class="tx"><b>Contrats d\'entretien</b><small>Clim, pompe à chaleur : rappels d\'entretien à vos clients</small></span><span class="sw'+(on()?' on':'')+'" role="switch" aria-checked="'+on()+'"></span>';
- var ap=$('#rg-aides',c);c.insertBefore(b,ap?ap.nextSibling:c.firstChild);
+ var ap=$('#rg-aides',c);if(ap&&ap.parentNode)ap.parentNode.insertBefore(b,ap.nextSibling);else c.insertBefore(b,c.firstChild);
  b.addEventListener('click',function(){var v=!on();lsS('pc-ent-on',v);var w=b.querySelector('.sw');w.classList.toggle('on',v);w.setAttribute('aria-checked',String(v));majPlanning();signaler();
   X.toast(v?'Contrats d\'entretien affichés':'Contrats d\'entretien cachés',v?'Dans Clients, menu « Entretiens », et dans chaque fiche client.':'Vos contrats restent gardés. Rallumez ici à tout moment.')});
 },0)});

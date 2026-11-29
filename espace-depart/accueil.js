@@ -361,7 +361,7 @@
       (reste.length?'<div class="tdb-fl">'+reste.map(function(k){var w=W[k];return '<button type="button" class="tdb-fb" data-fajout="'+k+'"><span class="w-ic">'+IC[w.ic]+"</span><span><b>"+esc(w.n)+(w.opt?' <span class="opt-mini">Option</span>':"")+"</b><small>"+esc(w.d)+'</small></span><span class="pl">'+IC.plus+"</span></button>"}).join("")+"</div>":'<p class="vide">Tous les blocs sont déjà sur votre accueil.</p>')+
       '<div class="tdb-fh2"><b>Ou une disposition toute prête</b><small>Elle remplace la vôtre</small></div><div class="tdb-fp">'+Object.keys(PRESETS).map(function(k){var p=PRESETS[k];
         return '<button type="button" class="tdb-pp'+(etat.p===k?" on":"")+'" data-fpreset="'+k+'">'+mini(p.L)+"<b>"+esc(p.n)+"</b><small>"+esc(p.d)+"</small></button>"}).join("")+"</div></div>";
-    feuille.hidden=false;requestAnimationFrame(function(){feuille.classList.add("ouv")})}
+    feuille.hidden=false;void feuille.offsetWidth;requestAnimationFrame(function(){feuille.classList.add("ouv")})}
   function fermeFeuille(){feuille.classList.remove("ouv");setTimeout(function(){feuille.hidden=true},300)}
   feuille.addEventListener("click",function(e){
     if(e.target===feuille||e.target.closest("[data-ffin]"))return fermeFeuille();

@@ -180,7 +180,7 @@ function majReglage(){var b=d.getElementById('pcn-reg');if(!b)return;var m=MOT[e
 var menu=d.getElementById('menu');
 if(menu)menu.addEventListener('click',function(){setTimeout(function(){if(!vrai())return;var c=d.querySelector('#x-in .card.menu');if(!c||d.getElementById('pcn-reg'))return;
   var b=d.createElement('button');b.id='pcn-reg';b.innerHTML='<span class="av">'+ICT.cloche+'</span><span class="tx"><b>Notifications</b><small></small></span><span class="sw" role="switch" aria-hidden="true"><i></i></span>';
-  var a=d.getElementById('rg-aides');c.insertBefore(b,a||c.firstChild);majReglage();
+  var a=d.getElementById('rg-aides');/* 29/11 : les Réglages sont rangés en groupes, « Aides » n'est plus directement dans la carte */if(a&&a.parentNode)a.parentNode.insertBefore(b,a);else c.insertBefore(b,c.firstChild);majReglage();
   b.addEventListener('click',function(){var e=etatPush();if(e==='on'){api('/espace/push/essai',{method:'POST',body:{}}).then(function(){toast('Essai envoyé','Il arrive sur vos appareils dans un instant.')},function(x){toast('Pas pu envoyer',x.message)});return}activer()})},60)});
 
 /* ---------- styles (pastille Nouveau + bandeau du haut) ---------- */

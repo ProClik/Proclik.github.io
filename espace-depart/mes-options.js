@@ -81,7 +81,7 @@ function ouvrir(){
    return '<button type="button" class="mo-g'+(on?' on':'')+'" data-mo="'+k+'" style="--j:'+j+'"><span class="mo-r"><span class="mo-ic" data-g="'+(GESTE[k]||'mo-salut')+'">'+o.i+'</span>'+(on?'':'<i class="mo-plus" aria-hidden="true">+</i>')+'</span><b>'+esc(o.n)+'</b><small>'+(on?'Branchée':k==='lien'?'Nouveau · bientôt':'À découvrir')+'</small></button>'}).join('')+
   '</div></div>';
  d.body.appendChild(pan);bt.setAttribute('aria-pressed','true');try{localStorage.setItem('pc-mo-lien-vu','1')}catch(e){}majBt();
- requestAnimationFrame(function(){pan.classList.add('on')});
+ void pan.offsetWidth;requestAnimationFrame(function(){pan.classList.add('on')});
  /* toutes les 4,5 s, une icône à la fois fait son petit geste */
  var n=0;tic=setInterval(function(){if(!pan)return;var I=pan.querySelectorAll('.mo-ic');if(!I.length)return;var x=I[n++%I.length];
   x.classList.remove('joue');void x.offsetWidth;x.classList.add('joue')},4500);
@@ -94,7 +94,7 @@ window.PCMesOptions={ouvrir:ouvrir,fermer:fermer};
 /* ---------- dans les Réglages : une ligne qui ouvre le même panneau ---------- */
 var menu=$('#menu');
 function poser(){
- var tt=$('#x-t');if(!tt||(tt.dataset.f2t||tt.textContent)!=='Votre espace'||$('#mo-opt'))return;
+ var tt=$('#x-t');if(!tt||!(tt.textContent==='Votre espace'||(tt.dataset.f2t==='Votre espace'&&tt.textContent===tt.dataset.f2n))||$('#mo-opt'))return;
  var c=$('#x-in .card.menu');if(!c)return;var n=nbOn();
  var b=d.createElement('button');b.type='button';b.id='mo-opt';
  b.innerHTML='<span class="av mo-i">'+IC_OPT+'</span><span class="tx"><b>Mes options</b><small>'+(n?n+' branchée'+(n>1?'s':'')+' · voir toutes les options':'Voir toutes les options')+'</small></span><span class="go">›</span>';

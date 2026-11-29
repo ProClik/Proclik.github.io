@@ -37,6 +37,6 @@ if(menu&&X)menu.addEventListener("click",function(){setTimeout(function(){
   var c=$("#x-in .card.menu");if(!c||c.querySelector("#rg-ecoul"))return;
   var b=d.createElement("button");b.id="rg-ecoul";b.type="button";
   b.innerHTML='<span class="av"><span class="ce-pt" style="background:'+info(cle())[3]+'"></span></span><span class="tx"><b>Couleur de l\'Espace</b><small>'+info(cle())[1]+'</small></span><span class="go">›</span>';
-  var f=$("#rg-fcoul",c);if(f)c.insertBefore(b,f);else c.appendChild(b);
+  var f=$("#rg-fcoul",c);if(f&&f.parentNode)f.parentNode.insertBefore(b,f);else c.appendChild(b);
   b.addEventListener("click",ouvre)},0)});
 })();

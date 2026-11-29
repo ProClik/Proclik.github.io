@@ -423,8 +423,9 @@ mark.ai{background:rgba(176,138,72,.32);color:inherit;border-radius:3px;padding:
 .field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
 .field select,.field input,.field textarea{font:inherit;font-size:15px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
 .field textarea{min-height:84px;resize:vertical}
+.idg{display:flex;flex-direction:column;gap:12px}.idg .field input{font-size:16px}.idcp{display:grid;grid-template-columns:1fr 2fr;gap:10px}
 /* panneau générique */
-#xsheet{z-index:35}#x-in.xfondu{animation:xFondu .22s ease-out}@keyframes xFondu{from{opacity:0}to{opacity:1}}
+#xsheet{z-index:35}#x-in.xfondu{animation:xFondu .22s ease-out}@keyframes xFondu{from{opacity:.25}to{opacity:1}}
 #xscrim{z-index:34}
 #xsheet .xhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:4px max(16px,env(safe-area-inset-left,0px)) 6px}
 #xsheet .xhead h2{font-size:19px}#xsheet .xhead small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
@@ -747,6 +748,10 @@ window.PCID=(function(){
  var o={_st:'absent',_raw:0,_lu:0},el=document.getElementById('pc-id');
  if(el){o._st='ok';Array.prototype.forEach.call(el.querySelectorAll('[data-k]'),function(s){var v=(s.textContent||'').trim(),k=s.getAttribute('data-k');if(v.indexOf('{{')>=0){o._raw++;v=''}else if(v)o._lu++;o[k]=v;});}
  if(o._raw)o._st='brut';
+ /* 29/11 : l'identité réglée par l'artisan (Réglages › Identité, ou l'Admin) passe devant la fiche du bloc */
+ try{var LS=function(k){return JSON.parse(localStorage.getItem(k))},J=LS('pc-vrai-jeton'),A=J?((LS('pc-vrai-artisan')||{}).identite||{}):(LS('pc-identite')||{});
+  if(A.raison)o.entreprise=A.raison;if(A.tel)o.telephone=A.tel;if(A.siret)o.siret=A.siret;if(A.tva)o.tva=A.tva;
+  if(A.adresse)o.adresse=A.adresse+((A.cp||A.ville)?', '+[A.cp,A.ville].filter(Boolean).join(' '):'')}catch(e){}
  for(var k in D){o['_'+k]=!!o[k];if(!o[k])o[k]=D[k];}
  if(window.PC_EX){o.entreprise=PC_EX.nom;o._entreprise=true}
  if(!/^(https?:\/\/|data:image\/)/.test(o.logo))o.logo='';
@@ -1262,7 +1267,7 @@ function xopen(title,sub,html,foot,after,keep){if(!keep){xonret=null;var pp=xpar
 /* 29/11 (Cyril : « fluide, digne d'une grande appli ») : en passant d'une fiche à l'autre, la fenêtre ne saute plus de taille :
    sa hauteur glisse doucement de l'ancienne à la nouvelle, et le contenu arrive en fondu. */
 function xglisse(r0){var sh=$('#xsheet');if(!r0||!sh.classList.contains('on'))return;var r1=sh.getBoundingClientRect();
- var xi=$('#x-in');xi.classList.remove('xfondu');void xi.offsetWidth;xi.classList.add('xfondu');
+ var xi=$('#x-in'),now=Date.now();/* 29/11 : un 2e affichage tout de suite après ne relance pas le fondu (contenu vide plus longtemps) */if(!(xi._fd&&now-xi._fd<180)){xi._fd=now;xi.classList.remove('xfondu');void xi.offsetWidth;xi.classList.add('xfondu')}
  if(Math.abs(r1.height-r0.height)<3||window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  clearTimeout(sh._gl);sh.style.transition='none';sh.style.height=r0.height+'px';void sh.offsetHeight;
  sh.style.transition='height .3s cubic-bezier(.2,.8,.2,1)';sh.style.height=r1.height+'px';
@@ -1598,7 +1603,7 @@ var simple=lsGet('pc-simple',false);function simpleUI(){root.classList.toggle('s
 $('#menu').addEventListener('click',function(){xopen('Votre espace',PCID.entreprise+' · '+PCID.prenom,
  '<div class="card menu"><button id="m-simple"><span class="av t">Aa</span><span class="tx"><b>Affichage simple</b><small>Plus gros, plus aéré, l\'essentiel seulement</small></span><span class="sw'+(simple?' on':'')+'" role="switch" aria-checked="'+simple+'"></span></button>'+
  '<button id="m-net"><span class="av">📶</span><span class="tx"><b>Simuler une coupure de réseau</b><small>Démo : voir comment l\'espace fonctionne sans connexion</small></span><span class="sw'+(simOff?' on':'')+'" role="switch" aria-checked="'+simOff+'"></span></button>'+'<button id="m-welcome"><span class="av">👋</span><span class="tx"><b>Revoir la présentation</b><small>Les 3 écrans du premier lancement</small></span><span class="go">›</span></button>'+
- '<button id="m-achats" class="m-achats"><span class="av">📦</span><span class="tx"><b>Achats et fournisseurs</b><small>Demandes de prix, tarifs, mes prix</small></span><span class="go">›</span></button>'+'<button id="m-inst"><span class="av t">📲</span><span class="tx"><b>Installer l\'appli</b><small>ProClik sur l\'écran d\'accueil, en plein écran</small></span><span class="go">›</span></button>'+'<button id="m-id"><span class="av">🪪</span><span class="tx"><b>Identité de l\'entreprise</b><small>Logo, nom, couleur, mentions des documents</small></span><span class="go">›</span></button>'+'<button id="m-help"><span class="av">💬</span><span class="tx"><b>Une question ?</b><small>Cyril vous répond sous 24 h · par message ou téléphone</small></span><span class="go">›</span></button></div>'+
+ '<button id="m-achats" class="m-achats"><span class="av">📦</span><span class="tx"><b>Achats et fournisseurs</b><small>Demandes de prix, tarifs, mes prix</small></span><span class="go">›</span></button>'+'<button id="m-inst"><span class="av t">📲</span><span class="tx"><b>Installer l\'appli</b><small>ProClik sur l\'écran d\'accueil, en plein écran</small></span><span class="go">›</span></button>'+'<button id="m-id"><span class="av">🪪</span><span class="tx"><b>Identité de l\'entreprise</b><small>Nom, adresse, SIRET de vos devis et factures</small></span><span class="go">›</span></button>'+'<button id="m-help"><span class="av">💬</span><span class="tx"><b>Une question ?</b><small>Cyril vous répond sous 24 h · par message ou téléphone</small></span><span class="go">›</span></button></div>'+
  '<div class="xsec"><h3>Mes réglages</h3><div class="card"><div class="kv"><span>Seuil de visite</span><b>au-delà de [montant à confirmer] € HT</b><span>Coefficient fourniture</span><b>× 1,30</b><span>Coût horaire</span><b>[à fixer avec vous]</b><span>Ratios matériel</span><b>par ouvrage, selon la difficulté : +5 / +10 / +15 % (exemple)</b><span>Zone de travail</span><b>25 km autour de Domène</b><span>Relances</span><b>J+3 et J+7, '+(relOn?'activées':'en pause')+'</b><span>Logiciel de facturation</span><b>VosFactures</b></div><p class="hint" style="margin-top:8px">Réglés avec vous à la mise en service, modifiables ensuite.</p></div></div>'+
  '<div class="xsec"><h3>À venir</h3><div class="card lst">'+[['Trois gammes en un clic','Essentielle, Confort, Premium sur le même devis'],['Aide à la mesure','silhouettes et feuille A4 pour l\'échelle des photos'],['Bilan de la semaine','vos chiffres réels, avec humour'],['Bon de commande préparé','à partir de la fiche fenêtre, sans ressaisie'],['Factures de situation','facturer au fil de l\'avancement'],['Devis sur place','mesures et photos en visite, devis signé avant de repartir'],['Catalogue qui apprend','une correction répétée devient une proposition'],['Prix indicatif fenêtres','fourchette tirée de vos devis fournisseur']].map(function(x){return '<div class="it"><span class="tx"><b style="font-size:14px">'+x[0]+'</b><small>'+x[1]+'</small></span>'+SOON+'</div>'}).join('')+'</div></div>',
  '<button class="btn" data-xclose>Fermer</button>',function(){
@@ -1632,14 +1637,36 @@ if(lsGet('pc-vrai-jeton',null))lsSet('pc-welcome',1);
 if(!lsGet('pc-welcome',0)){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(showWelcome,200)});else setTimeout(showWelcome,200);}
 
 /* ---------- fiche identité : état de lecture ---------- */
-function showID(){var I=PCID,st=I._st==='brut'?['ko','GHL n\'a pas rempli les valeurs : les {{ }} sont arrivés tels quels. Utilisez l\'option B (texte écrit directement dans la fiche).']:I._st==='absent'?['ko','Fiche identité introuvable en haut du bloc.']:I._lu?['ok','Valeurs bien lues ('+I._lu+' sur 9). Les champs vides reprennent l\'exemple de la démo.']:['ok','Fiche lue, mais toutes les valeurs sont vides : la démo garde ses exemples fictifs.'];
- var row=function(l,k){return '<span>'+l+'</span><b>'+esc2(String(I[k]))+(I['_'+k]?'':' <small style="color:var(--muted);font-weight:600">(exemple)</small>')+'</b>'};
- xopen('Identité de l\'entreprise','Lue dans la fiche en haut du bloc',
- '<div class="idst '+st[0]+'">'+(st[0]==='ok'?'✓ ':'⚠️ ')+esc2(st[1])+'</div>'+
- '<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:10px">'+(I.logo?'<img class="pc-logo" src="'+esc2(I.logo)+'" alt="" style="width:56px;height:56px">':'<span class="pc-ini" style="width:56px;height:56px;font-size:21px">'+esc2(I.initiales)+'</span>')+'<span><b>'+esc2(I.entreprise)+'</b><br><small style="color:var(--muted)">'+(I.logo?'Logo chargé':'Pas de logo : initiales à la place')+(I.couleur?' · couleur '+esc2(I.couleur):'')+'</small></span></div>'+
- '<div class="card"><div class="kv">'+row('Entreprise','entreprise')+row('Prénom','prenom')+row('Adresse','adresse')+row('Téléphone','telephone')+row('SIRET','siret')+row('TVA','tva')+row('E-mail tarifs','email_tarifs')+'</div></div>'+
- '<p class="hint" style="margin-top:10px">Une information à changer ? Écrivez-la simplement à Cyril, il s\'en occupe.</p>',
- '<button class="btn" data-xclose>Fermer</button>');}
+function showID(){
+ /* 29/11 (Cyril) : l'artisan règle lui-même l'identité de son entreprise ; même fiche que dans l'Admin (service : /espace/identite). */
+ if(lsGet('pc-membre',null))return;/* un salarié ne voit pas l'identité de l'entreprise (Cyril 29/11) */
+ var I=PCID,art=lsGet('pc-vrai-artisan',null)||{},co=!!lsGet('pc-vrai-jeton',null),mb=false,SV=String(window.PC_SERVICE||'').replace(/\/+$/,'');
+ var i=co?(art.identite||{}):(lsGet('pc-identite',{})||{});
+ var vrai=function(k){return I['_'+k]?I[k]:''};
+ var v={raison:i.raison||art.entreprise||vrai('entreprise'),adresse:i.adresse||vrai('adresse'),cp:i.cp||'',ville:i.ville||'',tel:i.tel||vrai('telephone'),email:i.email||'',siret:i.siret||vrai('siret'),tva:i.tva||vrai('tva'),site:i.site||''};
+ var F=[['raison','Nom de l\'entreprise','text','organization'],['adresse','Adresse','text','street-address'],['cp','Code postal','text','postal-code','numeric'],['ville','Ville','text','address-level2'],
+  ['tel','Téléphone','tel','tel'],['email','E-mail','email','email'],['siret','SIRET','text','off','numeric'],['tva','N° de TVA (si vous en avez un)','text','off'],['site','Site internet (si vous en avez un)','url','url']];
+ var champ=function(f){return '<label class="field idf">'+f[1]+'<input data-idk="'+f[0]+'" type="'+f[2]+'" autocomplete="'+f[3]+'"'+(f[4]?' inputmode="'+f[4]+'"':'')+(mb?' disabled':'')+' value="'+esc2(v[f[0]])+'"></label>'};
+ xopen('Identité de l\'entreprise','Ce qui apparaît sur vos devis et factures',
+  '<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:12px">'+(I.logo?'<img class="pc-logo" src="'+esc2(I.logo)+'" alt="" style="width:56px;height:56px">':'<span class="pc-ini" style="width:56px;height:56px;font-size:21px">'+esc2(I.initiales)+'</span>')+'<span><b id="id-nom">'+esc2(v.raison||I.entreprise)+'</b><br><small style="color:var(--muted)">'+(I.logo?'Votre logo':'Pas de logo : vos initiales à la place')+'</small></span></div>'+
+  '<div class="card idg">'+champ(F[0])+champ(F[1])+'<div class="idcp">'+champ(F[2])+champ(F[3])+'</div>'+F.slice(4).map(champ).join('')+'</div>'+
+  '<p class="hint" style="margin-top:10px">'+(mb?'Seul le patron peut changer ces informations.':co?'Ce que vous changez ici est enregistré sur votre compte : vous le retrouvez sur tous vos appareils.':'Pas encore connecté : c\'est gardé sur cet appareil.')+(I.logo?'':' Pour ajouter votre logo, envoyez-le simplement à Cyril.')+'</p>',
+  mb?'<button class="btn" data-xclose>Fermer</button>':'<button class="btn go" id="id-ok" style="width:100%">Enregistrer</button>');
+ var nom=$('#x-in [data-idk=raison]');if(nom)nom.addEventListener('input',function(){var n=$('#id-nom');if(n)n.textContent=nom.value.trim()||I.entreprise});
+ var ok=$('#id-ok');if(!ok)return;
+ ok.addEventListener('click',function(){
+  var o={};Array.prototype.forEach.call(document.querySelectorAll('#x-in [data-idk]'),function(x){o[x.getAttribute('data-idk')]=x.value.trim()});
+  lsSet('pc-identite',o);
+  /* ce qui s'affiche dans l'Espace (en-têtes de devis…) suit tout de suite */
+  if(o.raison){I.entreprise=o.raison;I._entreprise=true}if(o.tel){I.telephone=o.tel;I._telephone=true}if(o.siret){I.siret=o.siret;I._siret=true}if(o.tva){I.tva=o.tva;I._tva=true}
+  if(o.adresse){I.adresse=o.adresse+((o.cp||o.ville)?', '+[o.cp,o.ville].filter(Boolean).join(' '):'');I._adresse=true}
+  if(xretour)xretour();else xclose();
+  if(!co||!SV){toast('C\'est noté','Gardé sur cet appareil.');return}
+  art.identite=o;lsSet('pc-vrai-artisan',art);
+  fetch(SV+'/espace/identite',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+lsGet('pc-vrai-jeton','')},body:JSON.stringify({identite:o})})
+   .then(function(r){return r.json().catch(function(){return {}}).then(function(x){if(!r.ok||!x.ok)throw new Error(x.erreur||'Réseau')})})
+   .then(function(){toast('C\'est enregistré','Vos prochains devis et factures porteront ces informations.')},function(e){toast('Pas pu enregistrer',(e&&e.message&&e.message!=='Réseau'?e.message+'. ':'')+'Gardé sur cet appareil : réessayez quand vous avez du réseau.')});
+ });}
 
 /* ---------- installer l'appli (écran d'accueil) ---------- */
 var UA=navigator.userAgent||'',isIOS=/iP(hone|ad|od)/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(UA),isMobile=isIOS||isAndroid;
@@ -1734,12 +1761,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 
 <script src="config.js?v=2"></script><script src="sync.js?v=10"></script>
 <script src="options.js?v=3"></script>
-<script src="profil.js?v=1"></script><script src="notifs.js?v=4"></script><script src="vrai.js?v=163"></script><script src="devis-simple.js?v=7"></script>
+<script src="profil.js?v=1"></script><script src="notifs.js?v=5"></script><script src="vrai.js?v=164"></script><script src="devis-simple.js?v=7"></script>
 <link rel="stylesheet" href="relief.css?v=18">
 <link rel="stylesheet" href="intro.css?v=18"><script src="intro.js?v=14"></script>
 <link rel="stylesheet" href="planning.css?v=3">
 <link rel="stylesheet" href="accueil.css?v=5">
-<script src="accueil.js?v=40"></script>
+<script src="accueil.js?v=41"></script>
 <link rel="stylesheet" href="clients.css?v=7">
 <script src="gps.js?v=1"></script>
 <script src="clients.js?v=14"></script>
@@ -1748,7 +1775,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <script src="commandes.js?v=3"></script>
 <link rel="stylesheet" href="chantiers.css?v=23">
 <script src="photos-demo.js?v=3"></script><script src="chantiers.js?v=43"></script><script src="equipe.js?v=18"></script><script src="journee.js?v=19"></script><script src="adresse.js?v=1"></script><script src="plans.js?v=44"></script>
-<script src="planning-ajout.js?v=4"></script><script src="entretiens.js?v=2"></script>
+<script src="planning-ajout.js?v=4"></script><script src="entretiens.js?v=3"></script>
 <link rel="stylesheet" href="depenses.css?v=3">
 <script src="depenses.js?v=6"></script>
 <link rel="stylesheet" href="produits.css?v=7">
@@ -1765,18 +1792,18 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <link rel="stylesheet" href="reglages.css?v=4">
 <script src="reglages.js?v=7"></script>
 <script src="couleur-formulaire.js?v=3"></script><script src="tva-formulaire.js?v=2"></script>
-<script src="mes-options.js?v=12"></script><script src="negoce.js?v=2"></script>
-<script src="habitudes.js?v=21"></script><script src="mon-entreprise.js?v=4"></script>
+<script src="mes-options.js?v=14"></script><script src="negoce.js?v=2"></script>
+<script src="habitudes.js?v=23"></script><script src="mon-entreprise.js?v=7"></script>
 <script src="fige.js?v=4"></script><script src="toucher-sur.js?v=1"></script>
 <link rel="stylesheet" href="poussoir.css?v=1">
 <script src="poussoir.js?v=2"></script>
 <script src="titres.js?v=3"></script>
 <link rel="stylesheet" href="blocs.css?v=5"><script src="blocs.js?v=8"></script>
-<link rel="stylesheet" href="../n1.css?v=2"><link rel="stylesheet" href="style-n1.css?v=48"><script src="couleurs.js?v=3"></script>
-<link rel="stylesheet" href="accueil-forme.css?v=21"><script src="accueil-forme.js?v=28"></script><script src="couleur-espace.js?v=2"></script>
-<link rel="stylesheet" href="barre-forme.css?v=11"><script src="barre-forme.js?v=4"></script>
-<link rel="stylesheet" href="ecrans-forme.css?v=4"><script src="ecrans-forme.js?v=7"></script>
+<link rel="stylesheet" href="../n1.css?v=2"><link rel="stylesheet" href="style-n1.css?v=49"><script src="couleurs.js?v=3"></script>
+<link rel="stylesheet" href="accueil-forme.css?v=21"><script src="accueil-forme.js?v=28"></script><script src="couleur-espace.js?v=3"></script>
+<link rel="stylesheet" href="barre-forme.css?v=11"><script src="barre-forme.js?v=6"></script>
+<link rel="stylesheet" href="ecrans-forme.css?v=4"><script src="ecrans-forme.js?v=10"></script>
 <link rel="stylesheet" href="achats-forme.css?v=5"><script src="achats-forme.js?v=2"></script><link rel="stylesheet" href="produits-forme.css?v=2"><script src="produits-forme.js?v=2"></script><link rel="stylesheet" href="parler-forme.css?v=2"><script src="parler-forme.js?v=1"></script><script src="presentation-forme.js?v=2"></script>
-<link rel="stylesheet" href="pages-forme.css?v=13"><script src="roles.js?v=24"></script>
+<link rel="stylesheet" href="pages-forme.css?v=14"><script src="roles.js?v=25"></script>
 
 <script>/* 26/11 (Cyril) : copie de l'Espace sur l'appareil (sw.js), pour qu'il se rouvre tout de suite */if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){setTimeout(function(){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}},1500)});</script>

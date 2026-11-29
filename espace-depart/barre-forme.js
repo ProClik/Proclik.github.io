@@ -98,12 +98,12 @@ function dictee(mic,inp){var SR=window.SpeechRecognition||window.webkitSpeechRec
     ec.onresult=function(ev){var t="";for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;inp.value=t.replace(/[.?!]$/,"");filtre(inp.value);
       if(ev.results[ev.results.length-1].isFinal){var v=$$(".defile [data-f2m]:not([hidden])",pan);if(v.length===1){setTimeout(function(){ferme();agit(v[0].dataset.f2m)},350)}}};
     ec.onend=ec.onerror=function(){mic.classList.remove("on");ec=null};try{ec.start()}catch(_){ec=null;mic.classList.remove("on")}})}
-pan.addEventListener("click",function(e){var b=e.target.closest("[data-f2m]");if(!b)return;var v=b.dataset.f2m;ferme();if(v!=="x")setTimeout(function(){agit(v)},120)});
+pan.addEventListener("click",function(e){var b=e.target.closest("[data-f2m]");if(!b)return;var v=b.dataset.f2m;ferme();/* 29/11 : l'écran choisi s'ouvre tout de suite sous le panneau qui s'efface (avant : 0,12 s d'Accueil entre les deux) */if(v!=="x")agit(v)});
 scrim.addEventListener("click",ferme);
 d.addEventListener("keydown",function(e){if(e.key==="Escape"&&ouvert)ferme()});
 
 function ouvre(){if(ouvert)return;ouvert=true;q="";contenu();scrim.hidden=false;pan.hidden=false;mic.hidden=false;serre();pan.setAttribute("aria-modal","true");
-  root.classList.add("f2m-on");requestAnimationFrame(function(){pan.classList.add("in");scrim.classList.add("in");mic.classList.add("in")});barre();
+  root.classList.add("f2m-on");/* 29/11 : iPhone sautait l'animation (panneau affiché d'un coup) : on fait d'abord dessiner l'état de départ */void pan.offsetWidth;void scrim.offsetWidth;requestAnimationFrame(function(){pan.classList.add("in");scrim.classList.add("in");mic.classList.add("in")});barre();
   try{if(navigator.vibrate)navigator.vibrate(8)}catch(_){}}
 function ferme(){if(!ouvert)return;ouvert=false;pan.classList.remove("in");scrim.classList.remove("in");mic.classList.remove("in");root.classList.remove("f2m-on","f2m-s4");pan.removeAttribute("aria-modal");
   setTimeout(function(){if(!ouvert){pan.hidden=true;scrim.hidden=true;mic.hidden=true}},220);barre()}

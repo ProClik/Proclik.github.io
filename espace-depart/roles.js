@@ -358,7 +358,7 @@ function filtreMenu(){var c=$('#x-in .card.menu');if(!c)return;
   if(!MB&&!$('#rl-m')){var b=d.createElement('button');b.id='rl-m';b.type='button';b.innerHTML='<span class="av">'+ic('gens')+'</span><span class="tx"><b>Voir l\'Espace comme…</b><small>Démo : un patron, le bureau ou un salarié · maintenant : '+moi().n+'</small></span><span class="go">›</span>';
     c.insertBefore(b,c.firstChild);b.onclick=function(){choisir()}}
   if(!MB&&moi().g==='dir'&&!$('#rl-qv')){var q=d.createElement('button');q.id='rl-qv';q.type='button';q.innerHTML='<span class="av">'+ic('cle')+'</span><span class="tx"><b>Qui voit quoi</b><small>Vous décidez ce que voient le bureau et chaque salarié</small></span><span class="go">›</span>';
-    c.insertBefore(q,($('#rl-m')||c.firstChild).nextSibling);q.onclick=function(){quiVoit()}}
+    var rm=$('#rl-m');if(rm&&rm.parentNode)rm.parentNode.insertBefore(q,rm.nextSibling);else c.insertBefore(q,c.firstChild?c.firstChild.nextSibling:null);q.onclick=function(){quiVoit()}}
   if(!peut('reglages')){$$('#x-in .card.menu > *').forEach(function(x){if(GARDER.indexOf(x.id)<0)x.hidden=true});$$('#x-in .xsec, #x-in .rg-beta ~ .card:not(.menu)').forEach(function(s){s.hidden=true});
     if(!$('#rl-note')){var n=d.createElement('p');n.id='rl-note';n.className='hint';n.style.margin='10px 2px 0';n.textContent='Les réglages et les options de l\'entreprise sont réservés à la Direction.';c.after(n)}}}
 var menu=$('#menu');
