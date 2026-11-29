@@ -1639,7 +1639,8 @@ if(!lsGet('pc-welcome',0)){if(document.readyState==='loading')document.addEventL
 /* ---------- fiche identité : état de lecture ---------- */
 function showID(){
  /* 29/11 (Cyril) : l'artisan règle lui-même l'identité de son entreprise ; même fiche que dans l'Admin (service : /espace/identite). */
- var I=PCID,art=lsGet('pc-vrai-artisan',null)||{},co=!!lsGet('pc-vrai-jeton',null),mb=!!lsGet('pc-membre',null),SV=String(window.PC_SERVICE||'').replace(/\/+$/,'');
+ if(lsGet('pc-membre',null))return;/* un salarié ne voit pas l'identité de l'entreprise (Cyril 29/11) */
+ var I=PCID,art=lsGet('pc-vrai-artisan',null)||{},co=!!lsGet('pc-vrai-jeton',null),mb=false,SV=String(window.PC_SERVICE||'').replace(/\/+$/,'');
  var i=co?(art.identite||{}):(lsGet('pc-identite',{})||{});
  var vrai=function(k){return I['_'+k]?I[k]:''};
  var v={raison:i.raison||art.entreprise||vrai('entreprise'),adresse:i.adresse||vrai('adresse'),cp:i.cp||'',ville:i.ville||'',tel:i.tel||vrai('telephone'),email:i.email||'',siret:i.siret||vrai('siret'),tva:i.tva||vrai('tva'),site:i.site||''};
@@ -1792,7 +1793,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <script src="reglages.js?v=7"></script>
 <script src="couleur-formulaire.js?v=3"></script><script src="tva-formulaire.js?v=2"></script>
 <script src="mes-options.js?v=13"></script><script src="negoce.js?v=2"></script>
-<script src="habitudes.js?v=22"></script><script src="mon-entreprise.js?v=4"></script>
+<script src="habitudes.js?v=22"></script><script src="mon-entreprise.js?v=5"></script>
 <script src="fige.js?v=4"></script><script src="toucher-sur.js?v=1"></script>
 <link rel="stylesheet" href="poussoir.css?v=1">
 <script src="poussoir.js?v=2"></script>
