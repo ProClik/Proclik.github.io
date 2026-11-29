@@ -247,7 +247,7 @@ function rendre(){var L=(LISTE&&LISTE.demandes)||[],a=L.filter(function(d){retur
     restent dans Devis (« Demandes à chiffrer »). */
  var CK=!!(window.PCOPT&&PCOPT.cliky),cartes=function(L,vide){return L.length?'<div class="vl">'+L.map(carte).join('')+'</div>':'<p class="vst">'+(LISTE?vide:'…')+'</p>'};
  var G={pre:[a,'À valider','Rien à valider pour l\'instant. Le café peut rester chaud.'],four:[f,'En attente du fournisseur','Aucune demande n\'attend un fournisseur.']}[VSEG];
- var hp='<div class="cf pdv"><div class="vh"><h2>Pré-devis</h2><span>'+etat+'</span></div>'+(window.PCTAG?PCTAG('cliky','Préparés par Cliky, vérifiés par vous'):'')+
+ var hp='<div class="cf pdv"><div class="row cf-top"><h2>Pré-devis</h2><span class="cf-n">'+etat+'</span></div>'+(window.PCTAG?PCTAG('cliky','Préparés par Cliky, vérifiés par vous'):'')+
   '<button class="btn go pdv-big" type="button" data-vpdnew><span class="pdv-p" aria-hidden="true">'+ICS.plus+'</span><span class="pdv-t"><b>Nouveau pré-devis</b><small>Avec le client, sur place ou au téléphone</small></span></button>'+
   '<div class="pdv-et" aria-hidden="true"><i>1</i>Les questions<span>›</span><i>2</i>Le plan<span>›</span><i>3</i>Le prix</div>'+
   '<div class="pdv-pills" role="group" aria-label="Pré-devis">'+[['pre','À valider',a.length],['four','Attente fournisseur',f.length]].map(function(x){return '<button type="button" data-vseg="'+x[0]+'" aria-pressed="'+(VSEG===x[0])+'">'+x[1]+(x[2]?' <em>'+x[2]+'</em>':'')+'</button>'}).join('')+'</div></div>'+
@@ -261,7 +261,7 @@ function rendre(){var L=(LISTE&&LISTE.demandes)||[],a=L.filter(function(d){retur
  if(!DSEG||(DSEG==='ref'&&!DS.ref.length))DSEG=DS.env.length?'env':DS.sent.length?'sent':DS.acc.length?'acc':'env';
  var DG={env:['À envoyer','Aucun devis à envoyer.'],sent:['Envoyés','Aucun devis en attente de réponse.'],acc:['Acceptés','Pas encore de devis accepté.'],ref:['Refusés','']}[DSEG];
  var li=function(d){return ligneDoc(d).replace('<span>','<span>'+esc(d.client)+' · ')};
- var h='<div class="cf"><div class="vh"><h2>Devis</h2><span>'+(DVD?'Ce que vos clients reçoivent':DVERR?esc(DVERR):'Chargement…')+'</span></div>'+
+ var h='<div class="cf"><div class="row cf-top"><h2>Devis</h2><span class="cf-n">'+(DVD?'Ce que vos clients reçoivent':DVERR?esc(DVERR):'Chargement…')+'</span></div>'+
   '<button class="btn go pdv-big" type="button" data-vnd><span class="pdv-p" aria-hidden="true">'+ICS.plus+'</span><span class="pdv-t"><b>Créer un devis</b><small>Vous l\'écrivez vous-même, ligne par ligne</small></span></button>'+
   (CK&&a.length?'<button type="button" class="pdv-lien" data-vpdgo><span class="pdv-rob" aria-hidden="true">'+((window.PCOPT&&PCOPT.liste&&PCOPT.liste.cliky&&PCOPT.liste.cliky.i)||'')+'</span><span><b>'+(a.length===1?'1 pré-devis attend votre vérification':a.length+' pré-devis attendent votre vérification')+'</b><small>Une fois validé, il arrive ici tout seul</small></span><span class="go" aria-hidden="true">›</span></button>':'')+
   '<div class="seg cf-seg dv-seg" role="tablist" aria-label="Devis">'+[['env','À envoyer',DS.env.length],['sent','Envoyés',DS.sent.length],['acc','Acceptés',DS.acc.length]].concat(DS.ref.length?[['ref','Refusés',DS.ref.length]]:[]).map(function(x){return '<button role="tab" type="button" data-vdseg="'+x[0]+'" aria-selected="'+(DSEG===x[0])+'">'+(ICS[{env:'pre',sent:'mail',acc:'val',ref:'pre'}[x[0]]]||'')+'<span>'+x[1]+'</span>'+(x[2]?'<i>'+x[2]+'</i>':'')+'</button>'}).join('')+'</div></div>'+
