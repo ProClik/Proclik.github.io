@@ -424,7 +424,7 @@ mark.ai{background:rgba(176,138,72,.32);color:inherit;border-radius:3px;padding:
 .field select,.field input,.field textarea{font:inherit;font-size:15px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
 .field textarea{min-height:84px;resize:vertical}
 /* panneau générique */
-#xsheet{z-index:35}
+#xsheet{z-index:35}#x-in.xfondu{animation:xFondu .22s ease-out}@keyframes xFondu{from{opacity:0}to{opacity:1}}
 #xscrim{z-index:34}
 #xsheet .xhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:4px max(16px,env(safe-area-inset-left,0px)) 6px}
 #xsheet .xhead h2{font-size:19px}#xsheet .xhead small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
@@ -1259,13 +1259,21 @@ function xgarde(e){/* on garde la fiche d'avant telle quelle (lignes ajoutées, 
  while(i.firstChild)a.appendChild(i.firstChild);while(f.firstChild)b.appendChild(f.firstChild);e.dom={i:a,f:b,sc:sc}}
 function xparent(prend){var r=xpar&&Date.now()-xpar.t<1500?xpar.s.slice():null;if(prend)xpar=null;return r}
 function xopen(title,sub,html,foot,after,keep){if(!keep){xonret=null;var pp=xparent();if(pp)xgarde(pp[pp.length-1]);xstack=pp||[];xpar=null}xstack.push([title,sub,html,foot,after]);xrender();}
-function xrender(){var t=xstack[xstack.length-1];if(!t)return;
+/* 29/11 (Cyril : « fluide, digne d'une grande appli ») : en passant d'une fiche à l'autre, la fenêtre ne saute plus de taille :
+   sa hauteur glisse doucement de l'ancienne à la nouvelle, et le contenu arrive en fondu. */
+function xglisse(r0){var sh=$('#xsheet');if(!r0||!sh.classList.contains('on'))return;var r1=sh.getBoundingClientRect();
+ var xi=$('#x-in');xi.classList.remove('xfondu');void xi.offsetWidth;xi.classList.add('xfondu');
+ if(Math.abs(r1.height-r0.height)<3||window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ clearTimeout(sh._gl);sh.style.transition='none';sh.style.height=r0.height+'px';void sh.offsetHeight;
+ sh.style.transition='height .3s cubic-bezier(.2,.8,.2,1)';sh.style.height=r1.height+'px';
+ sh._gl=setTimeout(function(){sh.style.transition='';sh.style.height=''},330)}
+function xrender(){var t=xstack[xstack.length-1];if(!t)return;var shp=$('#xsheet'),r0=shp.classList.contains('on')?(shp.style.height='',shp.getBoundingClientRect()):null;
  $('#x-t').textContent=t[0];$('#x-s').textContent=t[1]||'';$('#x-back').hidden=xstack.length<2;
  var g=t.dom;t.dom=null;
  if(g){$('#x-in').innerHTML='';$('#x-in').appendChild(g.i);$('#x-foot').innerHTML='';$('#x-foot').appendChild(g.f);$('#x-foot').hidden=!t[3];
-  $('#xsheet').classList.add('on');$('#xscrim').classList.add('on');$('#x-in').scrollTop=g.sc;return}
+  $('#xsheet').classList.add('on');$('#xscrim').classList.add('on');$('#x-in').scrollTop=g.sc;xglisse(r0);return}
  $('#x-in').innerHTML=t[2];$('#x-foot').innerHTML=t[3]||'';$('#x-foot').hidden=!t[3];
- $('#xsheet').classList.add('on');$('#xscrim').classList.add('on');$('#x-in').scrollTop=0;if(t[4])t[4]();}
+ $('#xsheet').classList.add('on');$('#xscrim').classList.add('on');$('#x-in').scrollTop=0;if(t[4])t[4]();xglisse(r0);}
 function xclose(){$('#xsheet').classList.remove('on');$('#xscrim').classList.remove('on');xstack=[];xonret=null;}
 /* fermer à la main : on revient d'un cran s'il y a une fiche d'avant, sinon tout se ferme */
 var xonret=null;/* PCX.xsur(fn) : où revenir quand on ferme à la main la fiche ouverte (ex. retour au panneau Mes options) */
@@ -1731,7 +1739,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <link rel="stylesheet" href="intro.css?v=18"><script src="intro.js?v=14"></script>
 <link rel="stylesheet" href="planning.css?v=3">
 <link rel="stylesheet" href="accueil.css?v=5">
-<script src="accueil.js?v=39"></script>
+<script src="accueil.js?v=40"></script>
 <link rel="stylesheet" href="clients.css?v=7">
 <script src="gps.js?v=1"></script>
 <script src="clients.js?v=14"></script>
@@ -1765,10 +1773,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <script src="titres.js?v=3"></script>
 <link rel="stylesheet" href="blocs.css?v=5"><script src="blocs.js?v=8"></script>
 <link rel="stylesheet" href="../n1.css?v=2"><link rel="stylesheet" href="style-n1.css?v=48"><script src="couleurs.js?v=3"></script>
-<link rel="stylesheet" href="accueil-forme.css?v=21"><script src="accueil-forme.js?v=27"></script><script src="couleur-espace.js?v=2"></script>
+<link rel="stylesheet" href="accueil-forme.css?v=21"><script src="accueil-forme.js?v=28"></script><script src="couleur-espace.js?v=2"></script>
 <link rel="stylesheet" href="barre-forme.css?v=11"><script src="barre-forme.js?v=4"></script>
 <link rel="stylesheet" href="ecrans-forme.css?v=4"><script src="ecrans-forme.js?v=7"></script>
 <link rel="stylesheet" href="achats-forme.css?v=5"><script src="achats-forme.js?v=2"></script><link rel="stylesheet" href="produits-forme.css?v=2"><script src="produits-forme.js?v=2"></script><link rel="stylesheet" href="parler-forme.css?v=2"><script src="parler-forme.js?v=1"></script><script src="presentation-forme.js?v=2"></script>
-<link rel="stylesheet" href="pages-forme.css?v=13"><script src="roles.js?v=23"></script>
+<link rel="stylesheet" href="pages-forme.css?v=13"><script src="roles.js?v=24"></script>
 
 <script>/* 26/11 (Cyril) : copie de l'Espace sur l'appareil (sw.js), pour qu'il se rouvre tout de suite */if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){setTimeout(function(){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}},1500)});</script>

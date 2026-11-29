@@ -378,7 +378,7 @@
     if((el=e.target.closest("[data-ws]"))){var b=el.closest(".w"),T=W[b.dataset.w].t;etat.L.forEach(function(x){if(x[0]===b.dataset.w)x[1]=T[(T.indexOf(x[1])+1)%T.length]});etat.p="";garder();flip(null,function(){acc._h=null;rendre()});return}
     if((el=e.target.closest("[data-mois]"))){acc._mois=+el.dataset.mois;acc._h=null;return rendre()}
     if((el=e.target.closest("[data-fr]"))){acc._fr=+el.dataset.fr;acc._h=null;return rendre()}
-    if((el=e.target.closest("[data-chouv]"))){var idc=el.dataset.chouv,nc=$("#nb-chantiers")||$("#tt-chantiers");if(nc)nc.click();setTimeout(function(){if(window.PCCH)PCCH.ouvrir(idc)},120);return}
+    if((el=e.target.closest("[data-chouv]"))){var idc=el.dataset.chouv,nc=$("#nb-chantiers")||$("#tt-chantiers");if(nc)nc.click();if(window.PCCH)PCCH.ouvrir(idc);return}
     if((el=e.target.closest("[data-jour]"))){acc._jour=el.dataset.jour;acc._h=null;return rendre()}
     if((el=e.target.closest("[data-nv]"))){var q=$$(".pcq button",ancien)[+el.dataset.nv];if(q)q.click();return}
     if((el=e.target.closest("[data-accv=entretiens]"))){var tc=$("#nb-clients")||$("#tt-clients");if(tc)tc.click();var sg=$('[data-clseg="ent"]');if(sg)sg.click();return}

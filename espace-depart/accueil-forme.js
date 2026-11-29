@@ -263,13 +263,14 @@ function blocDepenses(){var L=(window.PCDEP&&PCDEP.liste())||[],n=A.AUJ(),m=n.ge
 
 /* ---------- les appuis ---------- */
 function nav(v){var n=$("#nb-"+v)||$("#tt-"+v);if(n)n.click()}
-function apres(fn){setTimeout(fn,160)}
+/* 29/11 (fluidité) : la fiche s'ouvre tout de suite, dans la même image que le changement d'onglet (avant : 160 ms plus tard, on voyait l'onglet puis la fiche) */
+function apres(fn,sel){var n=0;(function go(){if(!sel||$(sel)||n++>12){fn();return}requestAnimationFrame(go)})()}
 function cree(k){
   if(k==="predevis"&&window.PCND){PCND.ouvrir();return}
   if(k==="predevis"){var q=$$(".pcq button")[0];if(q)q.click();return}
   if(k==="facture"){nav("factures");apres(function(){if(X.nouveauDoc)X.nouveauDoc("facture")});return}
-  if(k==="depense"){nav("depenses");apres(function(){var b=$("[data-depadd]");if(b)b.click()});return}
-  if(k==="client"){nav("clients");apres(function(){var b=$("[data-cadd]");if(b)b.click()});return}
+  if(k==="depense"){nav("depenses");apres(function(){var b=$("[data-depadd]");if(b)b.click()},"[data-depadd]");return}
+  if(k==="client"){nav("clients");apres(function(){var b=$("[data-cadd]");if(b)b.click()},"[data-cadd]");return}
   if(k==="rdv"){if(window.PCPLAN&&PCPLAN.fiche)PCPLAN.fiche({d:A.iso(A.AUJ())});else nav("planning")}}
 function perso(){X.xopen("Personnaliser l'accueil",large()?"Affichez, cachez, montez ou descendez un bloc, ou changez-le de côté":"Affichez, cachez, montez ou descendez un bloc",
     '<div class="f2perso" id="f2perso"></div>','<button class="btn go" data-xclose style="width:100%">C\'est bon</button>',function(){persoRemplir()})}
