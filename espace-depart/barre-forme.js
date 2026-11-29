@@ -103,7 +103,7 @@ scrim.addEventListener("click",ferme);
 d.addEventListener("keydown",function(e){if(e.key==="Escape"&&ouvert)ferme()});
 
 function ouvre(){if(ouvert)return;ouvert=true;q="";contenu();scrim.hidden=false;pan.hidden=false;mic.hidden=false;serre();pan.setAttribute("aria-modal","true");
-  root.classList.add("f2m-on");requestAnimationFrame(function(){pan.classList.add("in");scrim.classList.add("in");mic.classList.add("in")});barre();
+  root.classList.add("f2m-on");/* 29/11 : iPhone sautait l'animation (panneau affiché d'un coup) : on fait d'abord dessiner l'état de départ */void pan.offsetWidth;void scrim.offsetWidth;requestAnimationFrame(function(){pan.classList.add("in");scrim.classList.add("in");mic.classList.add("in")});barre();
   try{if(navigator.vibrate)navigator.vibrate(8)}catch(_){}}
 function ferme(){if(!ouvert)return;ouvert=false;pan.classList.remove("in");scrim.classList.remove("in");mic.classList.remove("in");root.classList.remove("f2m-on","f2m-s4");pan.removeAttribute("aria-modal");
   setTimeout(function(){if(!ouvert){pan.hidden=true;scrim.hidden=true;mic.hidden=true}},220);barre()}
