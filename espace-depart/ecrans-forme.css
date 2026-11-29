@@ -11,7 +11,8 @@ html.f2on[data-theme="dark"]{--z-bg:#0F1117;--z-tile:#1F232D;--z-tile2:#2A2E3A;-
 /* ---------- commun aux écrans du lot : fond, titre de page, pilules d'affichage, bouton + rond ---------- */
 html.f2on body,html.f2on body .app{background:var(--z-bg)!important}
 html.f2on body:not(#z) :is(#v-planning,#v-clients,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits):not(#z){color:var(--z-fg);font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif}
-html.f2on body:not(#z) :is(#v-planning,#v-clients,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits):not(#z) h2.tecr-h{font-size:30px!important;font-weight:800!important;letter-spacing:-.03em;color:var(--z-fg)!important;margin:4px 0 0!important}
+/* 29/11 (vidéo de Cyril, titre Factures) : la grande taille vient tout de suite, sans attendre l'icône que titres.js pose un peu après (le titre grossissait sous les yeux) */
+html.f2on body:not(#z) :is(#v-planning,#v-clients,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits):not(#z) :is(h2.tecr-h,.row:is(.cf-top,.fl-a)>h2){font-size:30px!important;font-weight:800!important;letter-spacing:-.03em;color:var(--z-fg)!important;margin:4px 0 0!important}
 html.f2on body:not(#z) :is(#v-planning,#v-clients,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits):not(#z) h2.tecr-h .tecr{display:none!important}
 html.f2on body:not(#z) :is(#v-planning,#v-clients,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits):not(#z) .seg.oi-a{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;gap:5px!important;display:flex!important;overflow-x:auto;scrollbar-width:none}
 html.f2on body:not(#z) :is(#v-planning,#v-clients,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits):not(#z) .seg.oi-a::-webkit-scrollbar{display:none}
