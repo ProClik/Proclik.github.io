@@ -226,3 +226,16 @@ html.f2on.f2pg body #xsheet .vh .jr-row .btn[aria-pressed="true"]{background:var
 
 /* 29/11 (signalement 154) : sur une fiche ouverte depuis une page plein écran, la croix reste visible pour pouvoir sortir */
 html.f2on.f2nb.f2gd #xsheet #x-close{display:grid!important;place-items:center}
+/* 29/11 (Cyril : boutons de la fiche véhicule « très vieillot ») : choix à plat, façon appli d'aujourd'hui :
+   pastille gris clair sans ombre ni cadre autour de l'icône ; le choix fait passe en bleu nuit plein. */
+html.f2on.f2pg body #xsheet .vh .vh-ch{gap:10px!important}
+html.f2on.f2pg body:not(#z) #xsheet .vh .vh-o:not(#z){background:var(--z-tile2)!important;box-shadow:none!important;border:0!important;border-radius:18px!important;padding:14px 8px 12px!important;gap:8px!important;font-size:13px!important;font-weight:600!important;color:var(--z-fg)!important;transition:background .18s,color .18s,transform .12s}
+html.f2on.f2pg body #xsheet .vh .vh-o::before,html.f2on.f2pg body #xsheet .vh .vh-o::after{display:none!important}
+html.f2on.f2pg body #xsheet .vh .vh-o:active{transform:scale(.97)}
+html.f2on.f2pg body #xsheet .vh .vh-o>span{background:none!important;box-shadow:none!important;border:0!important;color:var(--z-fg)!important;width:auto!important;height:auto!important}
+html.f2on.f2pg body #xsheet .vh .vh-o>span svg{width:30px!important;height:30px!important;stroke-width:1.5!important}
+html.f2on.f2pg body:not(#z) #xsheet .vh .vh-o[aria-pressed="true"]:not(#z){background:var(--z-nuit)!important;color:var(--z-sur)!important}
+html.f2on.f2pg body #xsheet .vh .vh-o[aria-pressed="true"]>span{color:var(--z-sur)!important}
+html.f2on.f2pg body #xsheet .vh .vh-m .vh-o>span svg{width:54px!important;height:36px!important}
+html.f2on.f2pg body:not(#z) #xsheet .vh .vh-ch:not(.vh-m) .vh-o:not(#z){flex-direction:row!important;justify-content:center;min-height:52px;padding:12px!important;font-size:14px!important}
+html.f2on.f2pg body #xsheet .vh .vh-ch:not(.vh-m) .vh-o>span svg{width:20px!important;height:20px!important;stroke-width:1.7!important}
