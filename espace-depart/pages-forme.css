@@ -260,4 +260,4 @@ html.f2on.f2pg body #xsheet .vh .vh-ch:not(.vh-m) .vh-o>span svg{width:20px!impo
 html.f2on.f2pg body #xsheet .vh .vh-i svg.vk2{width:34px!important;height:24px!important}
 html.f2on.f2pg body #xsheet .vh .vh-i.lg svg.vk2{width:44px!important;height:30px!important}
 /* 29/11 18h35 Cyril : trait plus fin pour les véhicules (les règles des pastilles imposaient 1,5) */
-html.f2on.f2pg body #xsheet .vh svg.vk2,html.f2on body svg.vk2{stroke-width:1!important}
+html.f2on.f2pg body:not(#z) #xsheet .vh .vh-o>span svg.vk2,html.f2on.f2pg body #xsheet .vh .vh-i svg.vk2,html.f2on body svg.vk2{stroke-width:.65!important}
