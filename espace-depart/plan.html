@@ -877,9 +877,11 @@ let PD=null,edSeg=null,shSeg=null,PZ=null;const PTR=new Map();
 /* téléphone couché : la consigne se place juste sous le bloc des étages, quelle que soit sa hauteur */
 function lsPos(){try{const f=$("floors");document.documentElement.style.setProperty("--ls-bt",(f&&matchMedia("(orientation:landscape) and (max-height:520px)").matches?Math.round(f.getBoundingClientRect().bottom+6):48)+"px")}catch(e){}}
 /* Masquer la consigne (Cyril 12/11) : bouton « Masquer » dans la carte ; « Consigne » la ramène ; chaque nouvelle consigne la réaffiche toute seule */
+/* 30/11 Cyril « Consigne et À vérifier : sortez-les du plan, il faut qu'il soit le plus grand possible » : consigne, pastille Consigne et À vérifier rangées au-dessus du plan (#plinfo), plus par-dessus */function plInfo(){if(!PRO)return $("board");let h=$("plinfo");if(!h){const bd=$("board");if(!bd)return null;h=document.createElement("div");h.id="plinfo";bd.parentNode.insertBefore(h,bd)}return h}
+if(PRO)try{const H=plInfo(),bn=$("clbanner");if(H&&bn)H.appendChild(bn)}catch(e){}
 if(CL||PRO)try{const bn=$("clbanner"),x=document.createElement("button"),o=document.createElement("button");x.type=o.type="button";x.id="clb-x";x.setAttribute("aria-label","Masquer la consigne");x.title="Masquer la consigne";x.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><span>Masquer</span>';
  o.id="clb-open";o.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span>Consigne</span>';bn.appendChild(x);/* Cyril 23/11 (style C) : « Compris » = cachée jusqu'à la prochaine consigne ; « Ne plus afficher » = cachée pour de bon (sur cet appareil) ; la pastille « Consigne » la remet */let nx=null;const OFF="pk-cl-off",off=()=>{try{return !!localStorage.getItem(OFF)}catch(e){return false}};if(PRO){x.innerHTML='<span>Compris</span>';x.title=x.getAttribute("aria-label");nx=document.createElement("button");nx.type="button";nx.id="clb-nx";nx.textContent="Ne plus afficher";bn.appendChild(nx)}const pl=()=>{if(PRO&&document.documentElement.classList.contains("clhide"))return;if(bn.nextSibling!==o)bn.after(o)};pl();setTimeout(pl,0);setTimeout(pl,800);addEventListener("resize",pl);
- const LSQ=matchMedia("(orientation:landscape) and (max-height:520px)");const set=(h,f)=>{if(PRO&&h){const bd=$("board");if(bd&&o.parentNode!==bd)bd.appendChild(o)}else pl();if(PRO){try{if(f)localStorage.setItem(OFF,"1");else if(!h)localStorage.removeItem(OFF)}catch(e){}const ck=$("chk-btn"),bd=$("board");if(ck){if(h){if(bd&&ck.parentNode!==bd)bd.appendChild(ck)}else if(ck.parentNode!==bn)bn.insertBefore(ck,x)}}document.documentElement.classList.toggle("clhide",h);o.classList.remove("nouv");o._t=$("clb-t").textContent;try{sessionStorage.setItem("pk-clhide",h?"1":"")}catch(e){}try{clLayout()}catch(e){}dispatchEvent(new Event("resize"))};
+ const LSQ=matchMedia("(orientation:landscape) and (max-height:520px)");const set=(h,f)=>{if(PRO&&h){const H=plInfo();if(H&&o.parentNode!==H)H.appendChild(o)}else pl();if(PRO){try{if(f)localStorage.setItem(OFF,"1");else if(!h)localStorage.removeItem(OFF)}catch(e){}const ck=$("chk-btn"),bd=$("board");if(ck){if(h){const H=plInfo();if(H&&ck.parentNode!==H)H.appendChild(ck)}else if(ck.parentNode!==bn)bn.insertBefore(ck,x)}}document.documentElement.classList.toggle("clhide",h);o.classList.remove("nouv");o._t=$("clb-t").textContent;try{sessionStorage.setItem("pk-clhide",h?"1":"")}catch(e){}try{clLayout()}catch(e){}dispatchEvent(new Event("resize"))};
  /* téléphone couché (Cyril 23/11 « prend trop de place ») : « À vérifier » sort de la consigne, en haut du plan */LSQ.addEventListener&&LSQ.addEventListener("change",()=>set(document.documentElement.classList.contains("clhide")));x.onclick=()=>set(true);if(nx)nx.onclick=()=>set(true,true);o.onclick=()=>set(false);try{if(sessionStorage.getItem("pk-clhide")||(PRO&&off()))document.documentElement.classList.add("clhide")}catch(e){}if(PRO&&off())setTimeout(()=>set(true),0);
  o._t=$("clb-t").textContent;new MutationObserver(()=>{const c=$("clb-t").textContent;if(c!==o._t){o._t=c;if(document.documentElement.classList.contains("clhide")&&!(PRO&&off()))set(false)}}).observe($("clb-t"),{childList:true,characterData:true,subtree:true})}catch(e){}
 /* consigne sur une ligne : la toucher montre le texte complet (22/11) */try{$("clb-t").addEventListener("click",()=>$("clbanner").classList.toggle("cl-ouvert"));new MutationObserver(()=>$("clbanner").classList.remove("cl-ouvert")).observe($("clb-t"),{childList:true,characterData:true,subtree:true})}catch(e){}/* téléphone couché : client ET Espace (lot 5, 22/11) */{addEventListener("resize",lsPos);try{new MutationObserver(lsPos).observe($("floors"),{childList:true,subtree:true})}catch(e){}setTimeout(lsPos,0)}
@@ -1954,4 +1956,43 @@ if(GD){document.documentElement.classList.add("gd");
 /* Accès étroit pour la vue « murs de face / plafond » de l'artisan (espace/plan-faces.js). */
 try{window.PKPLAN={ST,F,segs,loadState,snapState,SOLDEF,CKL,say:(n,t)=>{try{say(n,t)}catch(e){}},inward,dist,OP,EQ,TD,escRect,escW,opName,opNums,hist,draw,all,notify,renderSheet,closeSheet,segName,fr,esc,undo,redo,vtxN,canU:()=>HIST.length>0,canR:()=>REDO.length>0,pt,pxM,openWall,openOp,openRoom,setMode,bulle:t=>{try{bulle(t)}catch(e){}},autosave,get SH(){return SH},get PD(){return PD},CL}}catch(e){}
 })();
+</script>
+<style>
+/* 30/11 Cyril « le mode plan est trop chargé : tous les outils dans une seule bulle ; consigne et à vérifier hors du plan ; le plan le plus grand possible » */
+html.pro #plinfo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:none}
+html.pro #plinfo:empty{display:none}
+html.pro #plinfo>#clbanner{flex:1 1 100%;margin:0}
+html.pro #plinfo>#clb-open,html.pro #plinfo>#chk-btn{position:static!important;transform:none!important;margin:0!important;inset:auto!important}
+html.pro #plinfo>#chk-btn{margin-left:auto!important}
+html.pro #pl-bul{position:absolute;z-index:8;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 14px;border:0;border-radius:26px;background:var(--n1-nuit,#1B2440);color:#fff;font:800 15px var(--f);box-shadow:0 10px 24px -8px rgba(14,19,34,.55);cursor:pointer;touch-action:manipulation}
+html.pro #pl-bul svg{width:22px;height:22px}
+html.pro #pl-bul[aria-expanded="true"]{background:var(--bg);color:var(--fg);box-shadow:var(--in)}
+html.pro .board.v3 #pl-bul{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+html.pro #pl-box{position:absolute;z-index:9;right:10px;left:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px));max-width:420px;margin-left:auto;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:22px;background:var(--surface,#fff);box-shadow:0 18px 40px -12px rgba(14,19,34,.45);max-height:calc(100% - 90px);overflow:auto}
+html.pro #pl-box[hidden]{display:none}
+html.pro #pl-box .plb-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html.pro #pl-box .plb-t{font:800 11px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 -4px}
+html.pro #pl-box .fl{position:static!important;inset:auto!important;transform:none!important}
+html.pro #pl-box .fl.mr .pill.v{flex-direction:row}
+html.pro #pl-box #cltools{position:static!important;inset:auto!important;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:transparent;border:0;box-shadow:none;padding:0;width:100%}
+html.pro body .board.v3 #pl-box #cltools{display:none}
+html.pro #pl-box #cltrace{position:static!important;inset:auto!important;transform:none!important;opacity:1}
+html.pro #pl-box .fl.tr{margin-left:auto}
+</style>
+<script>
+(()=>{const H=document.documentElement;if(!H.classList.contains("pro"))return;const $=i=>document.getElementById(i);
+ const go=()=>{const bd=$("board");if(!bd||$("pl-bul"))return;
+  const b=document.createElement("button");b.type="button";b.id="pl-bul";b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls","pl-box");
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.7-.7-2.3z"/></svg><span>Outils</span>';
+  const x=document.createElement("div");x.id="pl-box";x.hidden=true;x.setAttribute("role","dialog");x.setAttribute("aria-label","Outils du plan");
+  const row=(t,els)=>{const r=document.createElement("div");r.className="plb-r";els.filter(Boolean).forEach(e=>r.appendChild(e));if(!r.children.length)return;if(t){const p=document.createElement("p");p.className="plb-t";p.textContent=t;x.appendChild(p)}x.appendChild(r)};
+  row("Affichage",[bd.querySelector(".fl.tl"),bd.querySelector(".fl.tr")]);row("Ajouter ou modifier",[$("cltools")]);row("",[$("cltrace"),bd.querySelector(".fl.mr")]);
+  bd.appendChild(x);bd.appendChild(b);
+  const lab=()=>{const t=document.querySelector('#cltools .cltool[aria-pressed="true"]:not([data-cl="plan"]) span');b.querySelector("span").textContent=t?t.textContent:"Outils"};
+  const set=o=>{x.hidden=!o;b.setAttribute("aria-expanded",o?"true":"false")};
+  b.addEventListener("click",e=>{e.stopPropagation();set(x.hidden)});
+  x.addEventListener("click",e=>{if(e.target.closest(".cltool,#v-2d,#v-3d,#v-toit"))setTimeout(()=>{set(false);lab()},60)});
+  document.addEventListener("pointerdown",e=>{if(!x.hidden&&!e.target.closest("#pl-box,#pl-bul,#sheet"))set(false)},true);
+  new MutationObserver(lab).observe($("cltools")||x,{attributes:true,subtree:true,attributeFilter:["aria-pressed"]});lab()};
+ if(document.readyState==="loading")addEventListener("DOMContentLoaded",go);else go()})();
 </script>
