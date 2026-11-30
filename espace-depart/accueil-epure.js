@@ -1,6 +1,6 @@
 /* Accueil ÉPURÉ en widgets (Cyril 30/11, « Oui pour tous ») — maquettes validées le 30/11 :
    - en haut, TOUJOURS : le calendrier en anneaux (grande date + un anneau par jour qui se remplit selon le temps occupé),
-     la journée choisie dessous (3 lignes au maximum, « +N Tout voir » au bout de la 3e) et « Point du jour » en petit bouton ;
+     la journée choisie dessous (2 lignes au maximum depuis le 30/11 19h10, « +N Tout voir » au bout de la 2e) et « Point du jour » en petit bouton ;
    - puis les widgets choisis par l'artisan, chacun en Petit (¼), Moyen (une ligne) ou Grand (deux lignes),
      avec une grande icône au trait en fond ; ils prennent la place qui reste jusqu'aux petites icônes ;
    - en bas, sur toute la largeur : les petites icônes des menus qui n'ont ni widget ni place dans la barre du bas.
@@ -53,9 +53,12 @@ function demo(){return !window.PCSANSDEMO}
 /* [clé, nom, icône, taille téléphone, affiché téléphone, taille iPad/PC, affiché iPad/PC]
    30/11 (Cyril : « sur iPad et PC c'est trop vide ») : sur grand écran, plus de widgets et des tailles mélangées au départ.
    La disposition est gardée PAR APPAREIL (téléphone : pc-ep-w, iPad/PC : pc-ep-w-l). */
-var WL=[["demarrer","Pour bien démarrer","ck","P",1,"P",1],["chiffres","Mes chiffres","gr","M",0,"M",1],
-  ["encaisser","À encaisser","fa","P",1,"P",1],["devis","Devis","de","P",1,"P",1],["depenses","Dépenses du mois","dp","P",1,"P",1],["demandes","Nouvelles demandes","cl","P",1,"P",1],
-  ["afaire","À faire","ck","M",0,"M",1],["chantiers","Chantiers en cours","ch","M",0,"P",1],
+/* 30/11 19h34 (Cyril, mélange A) : sous le calendrier, À encaisser + un carré de 4 Minis (Demandes, Chantiers, À faire, Factures),
+   Devis + Dépenses, puis une rangée de Minis larges (Mes chiffres, Planning). Scanner et Créer ne sont plus des widgets :
+   le Scanner est en haut à droite à côté du micro, Créer est en premier dans le menu du rond du milieu. */
+var WL=[["demarrer","Pour bien démarrer","ck","P",1,"P",1],
+  ["encaisser","À encaisser","fa","P",1,"P",1],["demandes","Nouvelles demandes","cl","S",1,"S",1],["chantiers","Chantiers en cours","ch","S",1,"S",1],["afaire","À faire","ck","S",1,"S",1],["m-factures","Factures",null,"S",1,"S",1],
+  ["devis","Devis","de","P",1,"P",1],["depenses","Dépenses du mois","dp","P",1,"P",1],["chiffres","Mes chiffres","gr","L",1,"L",1],["m-planning","Planning",null,"L",1,"L",1],
   ["scanner","Scanner","sc","M",0,"M",1],["ouetes","Où êtes-vous ?","pin","M",0,"M",0],["creer","Créer","pl","M",0,"M",1],["musique","Musique","mu","P",0,"P",0]];
 var WN={};WL.forEach(function(w){WN[w[0]]=w});
 /* 30/11 (Cyril : « le client fait son accueil comme il le souhaite avec les menus qu'il veut ; sur un écran presque tous les menus d'un coup d'œil ») :
@@ -65,9 +68,9 @@ var DEJA={accueil:1,devis:1,depenses:1,chantiers:1,predevis:1,micro:1};
 function majMenus(){var B=window.PCBarre;if(!B||!B.TOUS)return;B.TOUS.concat(["reglages"]).forEach(function(v){var k="m-"+v;if(DEJA[v]||WN[k])return;var i=v==="reglages"?{nom:"Réglages"}:B.info(v);if(!i)return;
   var w=[k,i.nom,null,"S",0,"S",0];WL.push(w);WN[k]=w})}
 function grand(){return innerWidth>=700}
-function cle(){return grand()?"pc-ep-w-l":"pc-ep-w"}
+function cle(){return grand()?"pc-ep-w-l2":"pc-ep-w2"}
 function equipe(){try{return !!(window.PCOU&&PCOU.dispo&&PCOU.dispo()&&window.PCEQ&&PCEQ.EQ&&PCEQ.EQ.length)}catch(e){return false}}
-function dispo(k){if(k==="scanner")return F.clikyOn();if(k==="ouetes")return equipe();if(k==="demarrer")return !demo()&&etapes().reste>0;return true}
+function dispo(k){if(k==="scanner"||k==="creer")return false;if(/^m-/.test(k)&&k!=="m-reglages"&&window.PCBarre&&PCBarre.info&&!PCBarre.info(k.slice(2)))return false;if(k==="ouetes")return equipe();if(k==="demarrer")return !demo()&&etapes().reste>0;return true}
 function conf(){majMenus();var c=lsG(cle(),null),g=grand();c=c&&typeof c==="object"?c:{};var o=[],on={},t={};
   (c.ordre||[]).forEach(function(k){if(WN[k]&&o.indexOf(k)<0)o.push(k)});WL.forEach(function(w,i){if(o.indexOf(w[0])<0){var j=-1;for(var n=i-1;n>=0&&j<0;n--)j=o.indexOf(WL[n][0]);o.splice(j+1,0,w[0])}});
   WL.forEach(function(w){var k=w[0];on[k]=c.on&&c.on[k]!=null?!!c.on[k]:(k==="ouetes"?equipe():!!w[g?6:4]);t[k]=c.t&&/^[SLPMG]$/.test(c.t[k])&&!(c.t[k]==="S"&&!MINI[k]&&!/^m-/.test(k))&&!(c.t[k]==="L"&&!BANDE[k]&&!/^m-/.test(k))&&!(/^m-/.test(k)&&/^[MG]$/.test(c.t[k]))?c.t[k]:w[g?5:3]});
@@ -121,8 +124,8 @@ function anneau(p,auj0,num,sel){var q=Math.min(p,100),tr=p>100;
 function calendrier(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){return x.iso===SEL})?SEL:t,J=S.filter(function(x){return x.iso===sel})[0]||{j:auj(),L:A.evs(t)},dj=J.j;
   var h='<section class="ep-cal ep-c"><div class="ep-sem"><div class="ep-dt"><span class="cap">'+JA[dj.getDay()]+"</span><b>"+dj.getDate()+"</b><small>"+MOIS[dj.getMonth()]+'</small></div><div class="ep-jrs">'+
     S.map(function(x){var a=x.iso===t;return '<button type="button" data-f2="ep-j:'+x.iso+'" aria-label="'+esc(x.j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))+(x.L.length?", "+x.L.length+" rendez-vous":", libre")+(x.p>100?", journée trop pleine":"")+'"'+(x.iso===sel?' aria-pressed="true"':"")+'><span class="l">'+JC[x.j.getDay()]+"</span>"+anneau(x.p,a,x.j.getDate(),x.iso===sel)+"</button>"}).join("")+"</div></div>";
-  var L=J.L,deb=0;if(sel===t&&A.moment()!=="soir"){var n=A.nowMin();L.forEach(function(e,k){if(!deb&&A.hm(e.e||e.s)<n)deb=k+1});if(deb>=L.length)deb=Math.max(0,L.length-3)}
-  var V=L.slice(deb,deb+3),reste=L.length-V.length;
+  var L=J.L,deb=0;if(sel===t&&A.moment()!=="soir"){var n=A.nowMin();L.forEach(function(e,k){if(!deb&&A.hm(e.e||e.s)<n)deb=k+1});if(deb>=L.length)deb=Math.max(0,L.length-2)}
+  var V=L.slice(deb,deb+2),reste=L.length-V.length;
   h+='<div class="ep-jh"><span class="cap">'+(sel===t?"AUJOURD'HUI":esc(dj.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"})).toUpperCase())+'</span><button type="button" class="ep-soft" data-f2="pj">'+I("su","i lt")+"Point du jour</button></div>";
   if(!V.length)h+='<div class="ep-rv ep-vide"><span class="x">'+(sel===t?"Rien de prévu aujourd'hui.":"Rien de prévu ce jour-là.")+'</span><button type="button" class="ep-soft" data-f2cree="rdv">'+I("pl","i lt")+"Rendez-vous</button></div>";
   V.forEach(function(e,k){var c=F.chDe(e),jc=c&&(c.st==="run")?jours(c):null,l=A.lieu(e),go=l&&e.k!=="pc",der=k===V.length-1&&reste>0;
@@ -320,7 +323,10 @@ function menus(c){var B=window.PCBarre;if(!B||!B.TOUS)return "";var bas=(B.bas&&
 /* ---------- l'Accueil ---------- */
 var SPAN={P:1,M:2,G:2};
 function html(){var c=conf(),h="";VU={};
-  h+='<div class="ep-tete"><div><span class="date">'+esc(F.cap(F.jourTxt(auj())))+"</span><h1>"+esc(F.salut())+'</h1></div><button type="button" class="ep-rb" data-f2="perso" aria-label="Choisir mes widgets">'+I("mod")+"</button></div>";
+  /* 30/11 18h33 (Cyril) : en haut à gauche le jour puis la météo ; à droite, au niveau de « Bonjour », le Scanner et le micro, toujours visibles */
+  h+='<div class="ep-tete"><div><span class="date">'+esc(F.cap(F.jourTxt(auj())))+meteoHTML()+"</span><h1>"+esc(F.salut())+'</h1></div>'+
+    '<button type="button" class="ep-hb" data-f2="doc" aria-label="Scanner un papier"><svg viewBox="0 0 24 24" aria-hidden="true">'+P.sc+'</svg></button>'+
+    '<button type="button" class="ep-hb on" data-f2="ep-mic" aria-label="Parler à ProClik (dictée)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>';
   var vco=$("#vco");if(vco&&!vco.hidden){var sp=vco.querySelector("span");h+='<div class="demo-b"><span>'+(sp?sp.innerHTML:"<b>Mode démo.</b>")+'</span><button class="pill" type="button" data-f2="connexion" style="height:34px;padding:0 14px;font-size:12.5px">Se connecter</button></div>'}
   if(window.PCNEG&&PCNEG.accueilHTML)h+=PCNEG.accueilHTML();
   h+=calendrier();
@@ -338,7 +344,7 @@ function html(){var c=conf(),h="";VU={};
     if(z==="L"&&BANDE[k])return '<section class="ep-w ep-c ep-L ep-w-'+k+'" data-epw="'+k+'">'+bande(k)+"</section>";
     return '<section class="ep-w ep-c ep-'+z+' ep-w-'+k+'" data-epw="'+k+'">'+'<svg class="ep-deco'+(k==="chiffres"?" haut":"")+(/^(creer|ouetes|scanner|musique)$/.test(k)?" leg":"")+'" viewBox="0 0 24 24" aria-hidden="true">'+P[w[2]]+"</svg>"+W[k](z)+"</section>"}).join("")+"</div>";
   if(!window.PCSANSDEMO)h+='<p class="exn ep-ex">Chiffres d\'exemple</p>';
-  h+=menus(c);
+  /* la rangée de petites icônes des menus est retirée (Cyril 30/11 19h19) : les menus s'ouvrent avec le rond du milieu */
   return h}
 
 /* les widgets prennent la place qui reste (téléphone) : on calcule la hauteur d'une ligne */
@@ -355,6 +361,39 @@ function ajuste(){var g=$(".ep-grille"),m=$(".ep-menus");if(!g)return;
     var der=W0[k-1];der.classList.add("ep-hors");HORS.unshift(der.getAttribute("data-epw"))}}
 var HORS=[];
 addEventListener("resize",function(){requestAnimationFrame(ajuste)});
+
+/* ---------- titres des widgets (Cyril 30/11 18h15 : « B avec les icônes de A ») ----------
+   Le petit titre en capitales devient : l'icône au trait épais en haut à gauche, sans rond, et le nom en gras à côté.
+   Mini : icône en haut à gauche, chiffre en haut à droite, nom en bas. Mini large : icône + nom sur une ligne, puis le chiffre
+   et la petite phrase seulement si elle tient en entière. */
+function nomT(t){t=String(t||"").trim().toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1)}
+function icoT(box){var dc=box.querySelector("svg.ep-deco");return dc?'<svg class="ep-ti-i" viewBox="0 0 24 24" aria-hidden="true">'+dc.innerHTML+"</svg>":""}
+function enleve(x){if(x&&x.parentNode)x.parentNode.removeChild(x)}
+function titres(){var g=$(".ep-grille");if(!g)return;
+  $$(".ep-fi-S",g).forEach(function(b){var c=b.querySelector(":scope>.cap");if(!c)return;var nom=nomT(c.textContent),n=b.querySelector(".ep-big"),vt=b.querySelector(".ep-vt");
+    c.outerHTML='<span class="ep-mt">'+icoT(b)+(n?n.outerHTML:"")+"</span>";
+    var fl=b.querySelector(".ep-fl");if(fl)fl.outerHTML='<span class="ep-mn">'+esc(vt&&!n?vt.textContent:nom)+"</span>";enleve(b.querySelector(".ep-fin"))});
+  $$(".ep-fi-L",g).forEach(function(b){var c=b.querySelector(":scope>.cap");if(!c)return;c.outerHTML='<span class="ep-ti ep-ti-l">'+icoT(b)+"<span>"+esc(nomT(c.textContent))+"</span></span>";enleve(b.querySelector(".ep-fin"))});
+  $$(".ep-w.ep-c",g).forEach(function(w){var c=w.querySelector(":scope>.cap");if(!c)return;c.outerHTML='<span class="ep-ti">'+icoT(w)+"<span>"+esc(nomT(c.textContent))+"</span></span>"});
+  requestAnimationFrame(function(){$$(".ep-fi-L .ep-sub",g).forEach(function(x){if(x.scrollWidth>x.clientWidth+1)enleve(x)})})}
+
+/* ---------- météo (Cyril 30/11 19h35 : Open-Meteo, gratuit et sans compte, avec la commune de l'artisan) ----------
+   Seulement du vrai : sans code postal dans l'adresse de l'entreprise, rien ne s'affiche. On n'envoie que le code postal
+   (au service public geo.api.gouv.fr), puis la position de la commune arrondie (à Open-Meteo). Gardée 1 h sur l'appareil. */
+var METEO=null,METEO_EN=0;
+function cpArtisan(){try{var art=lsG("pc-vrai-artisan",null)||{},id=lsG("pc-vrai-jeton",null)?(art.identite||{}):(lsG("pc-identite",{})||{}),m=String(id.adresse||id.cp||id.codePostal||"").match(/\b\d{5}\b/);return m?m[0]:""}catch(e){return ""}}
+var ICM={nuage:'<path d="M7 18h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.4A3.3 3.3 0 0 0 7 18z"/>',
+  pluie:'<path d="M7 15h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.4A3.3 3.3 0 0 0 7 15z"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"/>',
+  soleil:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'};
+var METEO_ON=false;/* Cyril 30/11 19h38 : « note-le, on le branchera plus tard » : prêt, mais pas encore branché */
+function meteoHTML(){if(!METEO_ON)return "";var cp=cpArtisan(),m=METEO||lsG("pc-ep-meteo",null);if(!cp)return "";
+  if(!m||m.cp!==cp||Date.now()-m.t>36e5){chargeMeteo();if(!m||m.cp!==cp)return ""}
+  return '<span class="ep-met"> · <svg viewBox="0 0 24 24" aria-hidden="true">'+ICM[m.pluie?"pluie":m.soleil?"soleil":"nuage"]+"</svg><b>"+m.temp+"°</b></span>"}
+function chargeMeteo(){var cp=cpArtisan();if(!cp||METEO_EN||!window.fetch)return;METEO_EN=1;
+  fetch("https://geo.api.gouv.fr/communes?codePostal="+cp+"&fields=centre&limit=1").then(function(r){return r.json()}).then(function(L){var c=L&&L[0]&&L[0].centre&&L[0].centre.coordinates;if(!c)throw 0;
+    return fetch("https://api.open-meteo.com/v1/forecast?latitude="+c[1].toFixed(2)+"&longitude="+c[0].toFixed(2)+"&current=temperature_2m,weather_code&timezone=auto")}).then(function(r){return r.json()}).then(function(j){var cu=j&&j.current;if(!cu||cu.temperature_2m==null)throw 0;var w=+cu.weather_code;
+    METEO={cp:cp,t:Date.now(),temp:Math.round(cu.temperature_2m),soleil:w<=1,pluie:(w>=51&&w<=67)||(w>=80&&w<=99)};lsS("pc-ep-meteo",METEO);METEO_EN=0;
+    var d0=$(".f2ep .ep-tete .date");if(d0){enleve(d0.querySelector(".ep-met"));d0.insertAdjacentHTML("beforeend",meteoHTML())}}).catch(function(){METEO_EN=0})}
 
 /* ---------- choisir ses widgets ---------- */
 function perso(){F.X.xopen("Mes widgets","Affichez ceux que vous voulez, choisissez leur taille et leur place",'<div class="ep-perso" id="ep-perso"></div>','<button class="btn go" data-xclose style="width:100%">C\'est bon</button>',function(){remplir()})}
@@ -377,6 +416,7 @@ function musique(){var pr=lsG("pc-ep-musique","");F.X.xopen("Ma musique","Choisi
 /* ---------- les appuis ---------- */
 function agir(v){
   if(v==="perso"){perso();return true}
+  if(v==="ep-mic"){var sp=$("#speak");if(sp)sp.click();return true}
   if(v==="ep-musique"){musique();return true}
   if(v.indexOf("ep-go:")===0){var e=v.slice(6);if(e==="infos"){var mn=$("#menu");if(mn)mn.click();var n=0;(function go(){var b=$("#m-id");if(b){b.click();return}if(n++<20)setTimeout(go,80)})()}else F.cree(e);return true}
   if(v.indexOf("ep-mus:")===0){var M=MUS.filter(function(m){return m[0]===v.slice(7)})[0];if(M)window.open(M[2],"_blank","noopener");return true}
@@ -384,6 +424,6 @@ function agir(v){
   if(v.indexOf("ep-j:")===0){SEL=v.slice(5);if(window.PCF2Rendre)PCF2Rendre();return true}
   if(v.indexOf("ep-m:")===0){var m=v.slice(5);if(m==="reglages"){var r=$("#menu");if(r)r.click()}else if(m==="options"){var o=$("#mo-bt");if(o)o.click()}else{var b=$("#nb-"+m);if(b)b.click()}return true}
   return false}
-window.PCEP={on:true,html:html,apres:function(){requestAnimationFrame(ajuste)},agir:agir,W:W,fiche:fiche};
+window.PCEP={on:true,html:html,apres:function(){titres();requestAnimationFrame(ajuste)},agir:agir,W:W,fiche:fiche};
 if(window.PCF2Rendre)PCF2Rendre();
 })();

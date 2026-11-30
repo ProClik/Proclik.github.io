@@ -377,3 +377,40 @@
 .f2ep .ep-bas{margin-top:auto;display:flex;justify-content:flex-end;padding-top:6px}
 .f2ep .ep-G .ep-fin.ep-lst+.ep-bas{margin-top:auto}
 .f2ep .ep-w>.cap,.f2ep .ep-hd>.cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== 30/11 soir (Cyril) : haut de page, titres avec icône, Mini large = 2 Minis, calendrier resserré, barre du bas épurée ===== */
+/* haut : jour puis météo à gauche ; Scanner et micro à droite, au niveau de « Bonjour » */
+.f2ep .ep-tete{align-items:center;margin:2px 4px 8px}
+.f2ep .ep-tete .date{display:flex;align-items:center;gap:5px}
+.f2ep .ep-met{display:inline-flex;align-items:center;gap:5px}
+.f2ep .ep-met svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.f2ep .ep-met b{color:var(--ink);font-weight:800}
+.f2ep .f2a .ep-hb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--card);box-shadow:var(--sh);color:var(--ink);align-self:flex-end;margin-bottom:-2px}
+.f2ep .f2a .ep-hb.on{background:var(--ink);color:var(--inv,#fff)}
+.f2ep .ep-hb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* titres : icône au trait épais sans rond + nom en gras */
+.f2ep .ep-ti{display:flex;align-items:flex-start;gap:8px;min-width:0;flex-shrink:0;color:var(--ink);font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.f2ep .ep-ti>span{min-width:0}
+.f2ep .ep-ti-i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.f2ep .ep-ti-l{align-items:center;gap:6px;font-size:12.5px}
+.f2ep .ep-ti-l .ep-ti-i{width:15px;height:15px}
+.f2ep .ep-ti-l>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Mini : icône en haut à gauche, chiffre en haut à droite, nom en bas */
+.f2ep .ep-mt{display:flex;align-items:flex-start;justify-content:space-between;gap:4px;color:var(--ink);flex-shrink:0}
+.f2ep .ep-mt .ep-ti-i{width:16px;height:16px}
+.f2ep .ep-fi-S .ep-mt .ep-big{margin:0;font-size:25px;line-height:.9}
+.f2ep .ep-fi-S .ep-mt .ep-big small{display:none}
+.f2ep .ep-mn{margin-top:auto;font-size:10.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Mini large = la largeur de 2 Minis (Cyril 30/11 18h24) */
+.f2ep .ep-L{grid-column:span 2}
+.f2ep .ep-fi-L .ep-fl{margin-top:auto;gap:6px}
+.f2ep .ep-fi-L .ep-big{font-size:24px;margin-top:0}
+.f2ep .ep-fi-L .ep-sub{font-size:10px;white-space:nowrap;overflow:hidden}
+.f2ep .ep-fi-L .ep-deco{width:56px;height:56px;right:-10px;bottom:-14px}
+/* calendrier resserré en haut et en bas (Cyril 30/11 19h19) */
+.f2ep .ep-cal{padding:8px 12px 4px}
+/* barre du bas épurée (Cyril 30/11 : même disposition, icônes au trait fin sans rond, l'écran ouvert en gras ; le rond bleu nuit du milieu reste) */
+html.f2bar .f2b .og:not(.mid) .r{width:34px;height:28px;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0}
+html.f2bar .f2b .og:not(.mid) .r svg{stroke-width:1.6}
+html.f2bar .f2b .og.on{font-weight:800;color:var(--fg)}
+html.f2bar .f2b .og.on:not(.mid) .r svg{stroke-width:2.2}
