@@ -357,7 +357,13 @@ function html(){var c=conf(),h="";VU={};
   return h}
 
 /* les widgets prennent la place qui reste (téléphone) : on calcule la hauteur d'une ligne */
-function ajuste(){var g=$(".ep-grille"),m=$(".ep-menus");if(!g)return;
+/* 1/12 0h31 (Cyril : « le calendrier dépasse des autres widgets ») : en deux colonnes, le bas du calendrier
+   s'aligne exactement sur le bas des widgets ; les rendez-vous qui ne tiennent plus s'en vont par la fin */
+function ajuste(){ajuste0();var g=$(".ep-grille"),cal=$(".f2ep .f2a>.ep-cal");if(!g||!cal||getComputedStyle(cal).gridColumnStart!=="1")return;
+  var W=$$(".ep-w:not(.ep-hors)",g),bas=0;W.forEach(function(w){bas=Math.max(bas,w.getBoundingClientRect().bottom)});if(!bas)return;
+  var hh=Math.max(0,Math.floor(bas-cal.getBoundingClientRect().top));cal.style.minHeight=hh+"px";cal.style.maxHeight=hh+"px";cal.style.alignSelf="start";
+  var X=$$(".ep-jh2,.ep-rv.ep-suite",cal);while(X.length&&cal.scrollHeight>cal.clientHeight+1){enleve(X.pop());var l=X[X.length-1];if(l&&l.classList.contains("ep-jh2"))enleve(X.pop())}}
+function ajuste0(){var g=$(".ep-grille"),m=$(".ep-menus");if(!g)return;
   /* 1/12 (Cyril) : en deux colonnes, le calendrier et la journée descendent jusqu'en bas de l'écran */
   var cal=$(".f2ep .f2a>.ep-cal");if(cal){cal.style.minHeight="";if(getComputedStyle(cal).gridColumnStart==="1"){var nb0=$("#f2b"),bt=nb0&&nb0.getBoundingClientRect().height?nb0.getBoundingClientRect().top:innerHeight;var hh=Math.max(0,Math.floor(bt-cal.getBoundingClientRect().top-(nb0&&nb0.getBoundingClientRect().height?34:72)));cal.style.minHeight=hh+"px";cal.style.maxHeight=hh+"px";
     /* ce qui ne tient pas dans la colonne s'en va par la fin (jamais une ligne coupée) */
