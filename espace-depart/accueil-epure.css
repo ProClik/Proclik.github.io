@@ -259,7 +259,7 @@
 .f2ep .ep-mini b{font-size:18px}
 .f2ep .ep-mini small{max-width:100%}
 .f2ep .ep-mini:not(:has(b)) small{font-size:11px}
-.f2ep .ep-w-ouetes{grid-row:span 3!important}
+.f2ep .ep-w-ouetes{grid-row:span 2!important}
 .f2ep .ep-mi{width:26px;height:26px}
 .f2ep .ep-mi svg{width:14px;height:14px}
 .f2ep .ep-mini b{font-size:17px;line-height:1}
@@ -482,3 +482,21 @@ html body nav.fam .fam-c svg{stroke:currentColor!important;color:inherit!importa
 .f2ep .ep-w-ouetes #f2-slot-ouetes,.f2ep .ep-w-ouetes #rl-oua{height:100%}
 html body .f2 .f2a .ep-w-ouetes #rl-oua .rl-ouc{height:100%;box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:center}
 html body .f2 .f2a .ep-w-ouetes #rl-oua .rl-ouc .rl-ot{margin-top:-4px}
+
+/* 1/12 0h24 (Cyril) : sur tablette et PC, le calendrier et la journée plus grands (il y avait de la place en bas) */
+@media (min-width:700px){
+ .f2ep .ep-cal{padding:20px 22px 14px}
+ .f2ep .ep-an{width:50px;height:50px}
+ .f2ep .ep-an b{font-size:15px}
+ .f2ep .ep-jrs .l{font-size:12px}
+ .f2ep .ep-dt b{font-size:50px}
+ .f2ep .ep-cal .ep-rv{padding-top:11px;padding-bottom:11px}
+ .f2ep .ep-cal .ep-rv .x b{font-size:16.5px}
+ .f2ep .ep-cal .ep-rv .x small{font-size:13.5px}
+ .f2ep .ep-cal .ep-rv .h{font-size:15px}
+}
+@media (min-width:1000px) and (min-aspect-ratio:1/1){
+ .f2ep .f2a>.ep-cal .ep-an{width:clamp(30px,3vw,44px);height:clamp(30px,3vw,44px)}
+ .f2ep .f2a>.ep-cal .ep-an b{font-size:clamp(11px,1vw,14px)}
+ .f2ep .f2a>.ep-cal .ep-dt b{font-size:36px}
+}

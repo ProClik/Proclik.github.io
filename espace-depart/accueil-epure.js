@@ -125,7 +125,7 @@ function calendrier(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x)
   var h='<section class="ep-cal ep-c"><div class="ep-sem"><div class="ep-dt"><span class="cap">'+JA[dj.getDay()]+"</span><b>"+dj.getDate()+"</b><small>"+MOIS[dj.getMonth()]+'</small></div><div class="ep-jrs">'+
     S.map(function(x){var a=x.iso===t;return '<button type="button" data-f2="ep-j:'+x.iso+'" aria-label="'+esc(x.j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))+(x.L.length?", "+x.L.length+" rendez-vous":", libre")+(x.p>100?", journée trop pleine":"")+'"'+(x.iso===sel?' aria-pressed="true"':"")+'><span class="l">'+JC[x.j.getDay()]+"</span>"+anneau(x.p,a,x.j.getDate(),x.iso===sel)+"</button>"}).join("")+"</div></div>";
   var L=J.L,deb=0;if(sel===t&&A.moment()!=="soir"){var n=A.nowMin();L.forEach(function(e,k){if(!deb&&A.hm(e.e||e.s)<n)deb=k+1});if(deb>=L.length)deb=Math.max(0,L.length-2)}
-  var COL=innerWidth>=1000&&innerWidth>innerHeight,V=L.slice(deb,deb+(COL?5:2)),reste=L.length-V.length;
+  var COL=innerWidth>=1000&&innerWidth>innerHeight,V=L.slice(deb,deb+(COL?6:2)),reste=L.length-V.length;
   h+='<div class="ep-jh"><span class="cap">'+(sel===t?"AUJOURD'HUI":esc(dj.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"})).toUpperCase())+'</span><button type="button" class="ep-soft" data-f2="pj">'+I("su","i lt")+"Point du jour</button></div>";
   if(!V.length)h+='<div class="ep-rv ep-vide"><span class="x">'+(sel===t?"Rien de prévu aujourd'hui.":"Rien de prévu ce jour-là.")+'</span><button type="button" class="ep-soft" data-f2cree="rdv">'+I("pl","i lt")+"Rendez-vous</button></div>";
   V.forEach(function(e,k){var c=F.chDe(e),jc=c&&(c.st==="run")?jours(c):null,l=A.lieu(e),go=l&&e.k!=="pc",der=k===V.length-1&&reste>0;
@@ -133,9 +133,10 @@ function calendrier(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x)
       (jc?'<span class="ep-jc"><b>J'+jc.k+"<small>/"+jc.n+"</small></b>"+points(jc.k,jc.n)+"</span>":"")+
       (der?'<button type="button" class="ep-soft" data-accv="planning"><small>+'+reste+"</small>Tout voir ›</button>":go&&k===0?'<button type="button" class="ep-pill" data-gps="'+esc(l)+'" aria-label="Y aller : '+esc(l)+'">Y aller</button>':"")+"</div>"});
   /* iPad couché et PC (Cyril 1/12) : le calendrier est une colonne à gauche, avec la suite de la semaine jour par jour */
-  if(COL){var n0=0;S.filter(function(x){return x.iso>sel&&x.L.length}).forEach(function(x){if(n0>=7)return;
+  var MAXS=COL?12:grand()?Math.max(0,2-V.length):0;
+  if(MAXS){var n0=0;S.filter(function(x){return x.iso>sel&&x.L.length}).forEach(function(x){if(n0>=MAXS)return;
     h+='<div class="ep-jh ep-jh2"><span class="cap">'+esc(x.j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"})).toUpperCase()+"</span></div>";
-    x.L.slice(0,3).forEach(function(e){n0++;h+='<div class="ep-rv"><b class="h">'+A.hTxt(e.s)+'</b><span class="x"><b>'+esc(e.k==="pc"?e.t:F.nomEv(e))+"</b><small>"+esc(e.w||A.lieu(e)||"")+"</small></span></div>"})})}
+    x.L.slice(0,Math.min(3,MAXS-n0)).forEach(function(e){n0++;h+='<div class="ep-rv ep-suite"><b class="h">'+A.hTxt(e.s)+'</b><span class="x"><b>'+esc(e.k==="pc"?e.t:F.nomEv(e))+"</b><small>"+esc(e.w||A.lieu(e)||"")+"</small></span></div>"})})}
   return h+"</section>"}
 
 /* ---------- les widgets ---------- */
@@ -357,6 +358,10 @@ function html(){var c=conf(),h="";VU={};
 
 /* les widgets prennent la place qui reste (téléphone) : on calcule la hauteur d'une ligne */
 function ajuste(){var g=$(".ep-grille"),m=$(".ep-menus");if(!g)return;
+  /* 1/12 (Cyril) : en deux colonnes, le calendrier et la journée descendent jusqu'en bas de l'écran */
+  var cal=$(".f2ep .f2a>.ep-cal");if(cal){cal.style.minHeight="";if(getComputedStyle(cal).gridColumnStart==="1"){var nb0=$("#f2b"),bt=nb0&&nb0.getBoundingClientRect().height?nb0.getBoundingClientRect().top:innerHeight;var hh=Math.max(0,Math.floor(bt-cal.getBoundingClientRect().top-(nb0&&nb0.getBoundingClientRect().height?34:72)));cal.style.minHeight=hh+"px";cal.style.maxHeight=hh+"px";
+    /* ce qui ne tient pas dans la colonne s'en va par la fin (jamais une ligne coupée) */
+    var X=$$(".ep-jh2,.ep-rv.ep-suite",cal);while(X.length&&cal.scrollHeight>cal.clientHeight+1){enleve(X.pop());var l=X[X.length-1];if(l&&l.classList.contains("ep-jh2"))enleve(X.pop())}}}
   /* 30/11 (Cyril : « l'Accueil reste toujours en une seule page fixe ») : tout tient à l'écran, sans défiler.
      La grille compte en demi-lignes (un Mini = une demi-ligne) : on partage la place libre entre elles ;
      s'il y a trop de widgets pour rester lisible, les derniers de la liste ne s'affichent pas (« Mes widgets » le dit). */
@@ -367,8 +372,11 @@ function ajuste(){var g=$(".ep-grille"),m=$(".ep-menus");if(!g)return;
     var top=g.getBoundingClientRect().top+scrollY,bas=(m?m.offsetHeight+12:0)+Math.max(innerHeight-nv+12,parseFloat(getComputedStyle(F.app.closest(".app")||F.app).paddingBottom)||0)+24,dispoH=innerHeight-top-bas-(n-1)*gap,u=Math.floor(dispoH/n);
     /* 1/12 (Cyril : « des problèmes de proportions sur tablette et PC ») : sur grand écran la demi-ligne vaut la largeur d'une colonne,
        un Mini et un Petit restent carrés ; s'il n'y a pas la place, les derniers widgets ne s'affichent pas, comme sur le téléphone */
-    if(grand()){var cw=Math.floor((g.clientWidth-7*gap)/8);if(n*cw+(n-1)*gap<=dispoH+(n-1)*gap||k<=1){g.style.setProperty("--ep-u",cw+"px");g.classList.remove("ep-serre");break}}
-    else if(u>=MIN||k<=1){g.style.setProperty("--ep-u",Math.max(MIN,Math.min(84,u))+"px");g.classList.toggle("ep-serre",u<70);break}
+    /* 1/12 0h23 (Cyril : « tous les widgets gardent leur taille pour que tout s'emboîte ») : partout, téléphone compris,
+       une case est carrée (la largeur d'une colonne) ; on n'écrase plus les widgets pour en faire tenir plus */
+    var cols=grand()?8:4,cw=Math.floor((g.clientWidth-(cols-1)*gap)/cols);
+    /* une case peut perdre au plus 8 % de hauteur pour garder une rangée : à l'œil, elle reste carrée */
+    if(u>=Math.ceil(cw*.92)||k<=1){var uu=Math.min(cw,u);g.style.setProperty("--ep-u",uu+"px");g.classList.toggle("ep-serre",uu<70);break}
     var der=W0[k-1];der.classList.add("ep-hors");HORS.unshift(der.getAttribute("data-epw"))}}
 var HORS=[];
 addEventListener("resize",function(){requestAnimationFrame(ajuste)});
