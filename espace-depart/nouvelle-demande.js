@@ -9,7 +9,7 @@
 var d=document,$=function(s,r){return (r||d).querySelector(s)};
 var lsG=function(k,v){try{var x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}};
 var lsS=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-var V='2';
+var V='3';
 
 var css=d.createElement('style');css.textContent=[
 '.ndov{position:fixed;inset:0;z-index:9998;background:var(--n1-bg,var(--bg));display:flex;flex-direction:column}.ndov[hidden]{display:none!important}',
@@ -34,7 +34,7 @@ d.body.appendChild(ov);var fr=$('iframe',ov),attente=0;
 
 /* o (facultatif) : {pre:{prenom,nom,cp,commune} déjà connus du client, fin:function(r){…}} = appelé à la place du plan (Mes plans) */
 var FIN=null;
-function ouvrir(o){o=o||{};var neuf=!!(o.pre||o.fin)||FIN;FIN=o.fin||null;
+function ouvrir(o){/* 30/11 Cyril « on devrait pouvoir choisir le client avant de commencer le pré-devis : un client existant ou en créer un » */if(!o&&window.PCPLANS&&PCPLANS.nouveau){PCPLANS.nouveau();return}o=o||{};var neuf=!!(o.pre||o.fin)||FIN;FIN=o.fin||null;
  if(neuf||!fr.getAttribute('src')||fr.getAttribute('src')==='about:blank')fr.setAttribute('src','../devis/index.html?pro=1&neuf=1&v='+V+(o.pre?'&pre='+encodeURIComponent(JSON.stringify(o.pre)):''));
  ov.hidden=false;d.body.style.overflow='hidden'}
 function fermer(){ov.hidden=true;d.body.style.overflow=''}
