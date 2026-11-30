@@ -82,7 +82,7 @@ function ouvrirGuide(p){COUR=p.id;var c=client(p.cli);try{X.xclose&&X.xclose()}c
  if(!GOV){GOV=d.createElement('div');GOV.className='plg';GOV.setAttribute('role','dialog');GOV.setAttribute('aria-label','Plan');d.body.appendChild(GOV)}
  GOV.innerHTML='<div class="plg-h"><button type="button" class="pl-out" data-plgx>'+'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Mes plans</span></button>'+
   '<b>'+esc(c?c.n:(p.nom||'Nouveau plan'))+'</b><button type="button" class="pl-out" data-ploutils="'+esc(p.id)+'">'+ICOUT+'<span>Outils</span></button></div>'+
-  '<iframe id="pl-frame" title="Plan" allow="microphone" src="../devis/plan.html?embed=1&client=1&leger=1&murs=1&esp=1&v=127"></iframe>';
+  '<iframe id="pl-frame" title="Plan" allow="microphone" src="../devis/plan.html?embed=1&client=1&leger=1&murs=1&esp=1&v=128"></iframe>';
  GOV.hidden=false;d.body.style.overflow='hidden'}
 function eurH(n){return (Math.round((+n||0)*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
 function ongletQuantites(p){ouvrirPlan(p.id);var n=0;(function pv(){var f2=d.getElementById('pl-frame'),b2=null;try{b2=f2&&f2.contentDocument&&f2.contentDocument.querySelector('[data-vue="devis"]')}catch(x){}
