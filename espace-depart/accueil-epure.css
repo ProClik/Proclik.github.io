@@ -264,3 +264,8 @@
 .f2ep .ep-mi svg{width:14px;height:14px}
 .f2ep .ep-mini b{font-size:17px;line-height:1}
 .f2ep .ep-c.ep-S{box-shadow:var(--sh)}
+.f2ep .ep-w.ep-hors{display:none}
+.f2ep .ep-pt0 b{color:var(--acc,#A8823F)}
+/* 4 Minis = un carré 2 × 2 à la place d'un Petit */
+.f2ep .ep-w.ep-quad{padding:0;background:none;box-shadow:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;overflow:visible}
+.f2ep .ep-quad>.ep-S{min-width:0;min-height:0}
