@@ -316,7 +316,7 @@
 .f2ep .ep-c.ep-S,.f2ep .f2a .ep-S .ep-mini,.f2ep .ep-c.ep-L,.f2ep .f2a .ep-L .ep-bande{border-radius:16px}
 .f2ep .ep-w.ep-quad,.f2ep .ep-serre .ep-w.ep-quad{padding:0!important}
 .f2ep .ep-c.ep-S,.f2ep .f2a .ep-S .ep-mini,.f2ep .ep-c.ep-L,.f2ep .f2a .ep-L .ep-bande{border-radius:20px}
-@media (min-width:700px){.f2ep .ep-w-ouetes{grid-row:span 4!important}}
+@media (min-width:700px){.f2ep .ep-w-ouetes{grid-row:span 2!important}}
 /* 30/11 Minis et Minis larges = un Petit en plus petit (mêmes titre, chiffre, phrase, barre, icône) */
 .f2ep .ep-w.ep-L{padding:0}
 .f2ep .f2a .ep-fi{position:relative;isolation:isolate;overflow:hidden;width:100%;height:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;padding:13px 14px;margin:0;border:0;background:none;box-shadow:none;border-radius:inherit;color:var(--ink);font:inherit;min-width:0}
@@ -414,3 +414,16 @@ html.f2bar .f2b .og:not(.mid) .r{width:34px;height:28px;border:0!important;backg
 html.f2bar .f2b .og:not(.mid) .r svg{stroke-width:1.6}
 html.f2bar .f2b .og.on{font-weight:800;color:var(--fg)}
 html.f2bar .f2b .og.on:not(.mid) .r svg{stroke-width:2.2}
+
+/* 30/11 19h52 (Cyril) : pas de grande icône pâle au fond des Minis (elle passait derrière le chiffre et le nom) */
+.f2ep .ep-fi-S .ep-deco,.f2ep .ep-mini .ep-deco{display:none}
+/* Dépenses en Petit : la dernière dépense du mois dans la place libre */
+.f2ep .ep-der{display:flex;flex-direction:column;gap:1px;margin-top:10px;min-width:0}
+.f2ep .ep-der small{font-size:11px;color:var(--mut);font-weight:600}
+.f2ep .ep-der b{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f2ep .ep-der em{font-style:normal;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+/* pastilles de la barre collées au coin de l'icône, depuis qu'il n'y a plus de rond */
+html.f2bar .f2b .og:not(.mid) .b{top:6px;right:calc(50% - 22px)}
+/* « Où êtes-vous ? » à la hauteur de ses boutons (iPad), sans le grand fond vide derrière */
+.f2ep .ep-w-ouetes{background:none!important;box-shadow:none!important;border:0!important;align-self:start}
+.f2ep .ep-w-ouetes>.ep-deco{display:none}

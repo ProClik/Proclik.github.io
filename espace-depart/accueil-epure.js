@@ -175,7 +175,9 @@ W.depenses=function(z){if(!((window.PCDEP&&PCDEP.liste())||[]).length)return vid
   var cmp=!x.M.length?"aucune dépense ce mois":dif==null?(x.M.length+" dépense"+(x.M.length>1?"s":"")):Math.abs(Math.round(dif)).toLocaleString("fr-FR")+" € de "+(dif<0?"moins":"plus")+" qu'en "+MOIS[(auj().getMonth()+11)%12];
   var nu=["a","b","c"],br=bar(x.C.slice(0,3).map(function(c,i){return [c[1],nu[i]]}).concat(x.C.length>3?[[x.C.slice(3).reduce(function(s,c){return s+c[1]},0),"c"]]:[]));
   var h=cap("DÉPENSES · "+mn);
-  if(z==="P")return h+big(eur(x.tot),"€")+sub(cmp)+'<span class="ep-fin">'+br+"</span>";
+  /* 30/11 19h52 (Cyril) : le Petit montrait un grand vide ; on y met la dernière dépense du mois */
+  var der=x.M[0];
+  if(z==="P")return h+big(eur(x.tot),"€")+sub(cmp)+(der?'<span class="ep-der"><small>Dernière</small><b>'+esc(String(der.ou||CATN[der.cat]||"Dépense").split(",")[0])+"</b><em>"+eur(+der.ttc||0)+" €</em></span>":"")+'<span class="ep-fin">'+br+"</span>";
   var lg='<span class="ep-cat">'+x.C.slice(0,3).map(function(c,i){return '<span><i class="'+nu[i]+'"></i>'+esc(c[0])+"<b>"+eur(c[1])+" €</b></span>"}).join("")+"</span>";
   var top='<span class="ep-row al">'+'<span class="ep-col">'+big(eur(x.tot),"€")+sub(cmp)+"</span>"+lg+"</span>";
   if(z==="M")return (x.ar?'<span class="ep-hd">'+cap("DÉPENSES · "+mn)+'<button type="button" class="ep-soft" data-accv="depenses"><i class="ep-pt"></i>'+x.ar+" à ranger</button></span>":h)+top+'<span class="ep-fin">'+br+"</span>";
