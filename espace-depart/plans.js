@@ -90,7 +90,7 @@ function ongletQuantites(p){ouvrirPlan(p.id);var n=0;(function pv(){var f2=d.get
 function chiffrer(p){var rep=p.demande&&p.demande.reponses,c=client(p.cli),nom=c?c.n:(p.nom||'Nouveau plan');
  if(!enVrai()||!rep||!(rep.travaux||[]).length){ongletQuantites(p);X.toast&&X.toast('Plan terminé',enVrai()?'Voici les quantités. Pour les prix, passez par « Demande » (les travaux à chiffrer).':'Voici les quantités. Les prix se calculent dans votre Espace connecté.');return}
  X.xopen('Pré-devis · '+nom,'Calcul avec vos prix…','<div class="card cf-rien"><b>Un instant</b><span>Cliky calcule le pré-devis avec vos prix, comme pour une demande de client.</span></div>','',null);
- PCV.api('/espace/chiffrer',{method:'POST',body:{demande:rep,plan:p.plan||undefined}}).then(function(x){var pd=x&&x.pre_devis;if(!pd||!pd.totaux)throw new Error((x&&x.erreur)||'Calcul impossible');
+ PCV.api('/espace/chiffrer',{method:'POST',body:{demande:avecMurs(p,rep),plan:p.plan||undefined}}).then(function(x){var pd=x&&x.pre_devis;if(!pd||!pd.totaux)throw new Error((x&&x.erreur)||'Calcul impossible');
    var q=un(p.id)||p;q.predevis={le:Date.now(),total_ht:pd.totaux.total_ht};garder(q);montrer(q,pd)})
   .catch(function(e){ongletQuantites(p);X.toast&&X.toast('Prix pas calculés',String(e&&e.message||e)+' · Voici les quantités du plan.')})}
 /* 30/11 Cyril « sur le récap je veux aussi le m²/ml en plus des unités des produits » : surface (ou longueur) posée de chaque travail, à côté de son titre */
@@ -114,10 +114,19 @@ var PDC=null;
 /* « Comme une vraie demande » (Cyril 28/11) : même calcul, mais enregistré (contact + demande + pré-devis). Une seule fois par plan. */
 function creerDemande(id,b){var p=un(id),rep=p&&p.demande&&p.demande.reponses;if(!p||!rep||p.ghl||!enVrai())return;
  b.disabled=true;b.textContent='Création…';
- PCV.api('/espace/chiffrer',{method:'POST',body:{demande:rep,plan:p.plan||undefined,enregistrer:true}}).then(function(x){if(!x||!x.enregistre||!x.contact)throw new Error((x&&x.erreur)||'Création impossible');
+ PCV.api('/espace/chiffrer',{method:'POST',body:{demande:avecMurs(p,rep),plan:p.plan||undefined,enregistrer:true}}).then(function(x){if(!x||!x.enregistre||!x.contact)throw new Error((x&&x.erreur)||'Création impossible');
    var q=un(id)||p;q.ghl={contact:x.contact,opp:x.opportunite||null,le:Date.now()};if(x.pre_devis&&x.pre_devis.totaux)q.predevis={le:Date.now(),total_ht:x.pre_devis.totaux.total_ht};garder(q);
    montrer(q,x.pre_devis||(PDC&&PDC.pd)||{});X.toast&&X.toast('Demande créée','Elle est dans vos demandes'+(x.client?' : '+x.client:'')+'.')})
   .catch(function(e){b.disabled=false;b.textContent='Créer la demande';X.toast&&X.toast('Demande pas créée',String(e&&e.message||e))})}
+/* 30/11 Cyril « à la fin du plan guidé de l'Espace, je n'ai pas la vue des murs et plafond » : même écran « Vos murs » que le client (devis/murs.html), puis le pré-devis */
+function ouvrirMurs(p){var g=p.plan&&p.plan.geo,ok=!!(g&&g.some&&g.some(function(f){return f.rooms&&f.rooms.length}));if(!ok||!GOV)return false;
+ var fr=d.getElementById('pl-frame');if(fr)fr.remove();var m=d.createElement('iframe');m.id='mu-frame';m.title='Vos murs';m.setAttribute('allow','camera');m.src='../devis/murs.html?embed=1&v=60';GOV.appendChild(m);
+ var b=GOV.querySelector('[data-ploutils]');if(b)b.hidden=true;return true}
+addEventListener('message',function(e){var f=d.getElementById('mu-frame');if(!f||e.source!==f.contentWindow||!COUR)return;var m=e.data||{},p=un(COUR);if(!p)return;var nd=p.nd||{};
+ if(m.type==='proclik-murs-ready')f.contentWindow.postMessage({type:'proclik-murs-load',plan:p.plan,rep:Object.assign({},nd.rep||{},{type:nd.type||'',trav:nd.trav||[]})},'*');
+ if(m.type==='proclik-murs'){p.murs=m.murs||null;if(m.sols)p.sols=m.sols;garder(p)}
+ if(m.type==='proclik-murs-finish'){fermerGuide();p.outils=true;garder(p);chiffrer(p)}});
+function avecMurs(p,rep){if(!p.murs&&!p.sols)return rep;return Object.assign({},rep,{murs:p.murs||null,lumieres:(p.sols||[]).filter(function(x){return x&&x.lumieres}).map(function(x){return Object.assign({piece:x.piece},x.lumieres)})})}
 function fermerGuide(){if(!GOV)return;GOV.hidden=true;GOV.innerHTML='';d.body.style.overflow=''}
 addEventListener('message',function(e){var f=d.getElementById('pl-frame');if(!f||e.source!==f.contentWindow||!COUR)return;var m=e.data||{},p=un(COUR);if(!p)return;
  if(guide(p)){var nd=p.nd||{};
@@ -125,7 +134,7 @@ addEventListener('message',function(e){var f=d.getElementById('pl-frame');if(!f|
   if(m.type==='proclik-plan'&&m.plan){p.plan=m.plan;p.maj=Date.now();garder(p);versPreDevis(p)}
   /* Cyril 28/11 : après « Fini », on tombe directement sur le pré-devis : calculé avec les prix de l'artisan
      (même programme que pour une demande client, POST /espace/chiffrer) ; hors connexion, les quantités du plan. */
-  if(m.type==='proclik-plan-finish'){fermerGuide();p.outils=true;p.fini=Date.now();garder(p);chiffrer(p)}
+  if(m.type==='proclik-plan-finish'){p.fini=Date.now();garder(p);if(!ouvrirMurs(p)){fermerGuide();p.outils=true;garder(p);chiffrer(p)}}
   return}
  if(m.type==='proclik-plan-ready'){var c=client(p.cli);f.contentWindow.postMessage({type:'proclik-plan-load',plan:p.plan||null,nouveau:true,prenom:''},'*')}
  if(m.type==='proclik-plan-modifie'&&m.plan){p.plan=m.plan;p.maj=Date.now();garder(p);versPreDevis(p)}});
