@@ -1,0 +1,262 @@
+/* Accueil ÉPURÉ en widgets (Cyril 30/11, « Oui pour tous ») — maquettes validées le 30/11 :
+   - en haut, TOUJOURS : le calendrier en anneaux (grande date + un anneau par jour qui se remplit selon le temps occupé),
+     la journée choisie dessous (3 lignes au maximum, « +N Tout voir » au bout de la 3e) et « Point du jour » en petit bouton ;
+   - puis les widgets choisis par l'artisan, chacun en Petit (¼), Moyen (une ligne) ou Grand (deux lignes),
+     avec une grande icône au trait en fond ; ils prennent la place qui reste jusqu'aux petites icônes ;
+   - en bas, sur toute la largeur : les petites icônes des menus qui n'ont ni widget ni place dans la barre du bas.
+   Une relance montrée dans un widget n'est pas répétée dans un autre. Créer et Musique sont cachés au départ,
+   « Où êtes-vous ? » n'apparaît que s'il y a une équipe. ?epure=0 = l'Accueil d'avant. */
+(function(){
+"use strict";
+if(/[?&]epure=0\b/.test(location.search)||/[?&]forme=0\b/.test(location.search))return;
+var F=window.PCF2;if(!F)return;
+var A=F.A,X=F.X,d=document,root=d.documentElement,esc=F.esc;
+var $=function(s,r){return (r||d).querySelector(s)},$$=function(s,r){return [].slice.call((r||d).querySelectorAll(s))};
+var lsG=function(k,v){try{var x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}};
+var lsS=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+root.classList.add("f2ep");
+
+/* ---------- icônes au trait (fond des widgets et boutons) ---------- */
+var P={jo:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ ch:'<path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-6h4v6"/>',
+ fa:'<path d="M17 6.5A6 6 0 1 0 17 17.5"/><path d="M4 10h9M4 14h9"/>',
+ de:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+ dp:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/><path d="M7 15h3"/>',
+ gr:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+ cl:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>',
+ ck:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',pl:'<path d="M12 5v14M5 12h14"/>',
+ pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ sc:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h20" transform="scale(.83) translate(2.4 2.4)"/>',
+ mu:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+ su:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ nav:'<path d="M4 11.5 20 4l-7.5 16-2-6.5z"/>',mod:'<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><path d="M16.75 13.5v6.5M13.5 16.75H20"/>',
+ cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+ plan:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h7v8M11 4v4M15 12h5"/>',photo:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'};
+P.sc='<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/>';
+function I(k,cls){return '<svg class="'+(cls||"i")+'" viewBox="0 0 24 24" aria-hidden="true">'+(P[k]||"")+"</svg>"}
+
+/* ---------- outils ---------- */
+function z(n){return ("0"+n).slice(-2)}
+function eur(n){return Math.round(n||0).toLocaleString("fr-FR")}
+function kf(v){var x=Math.round(v/100)/10;return String(x).replace(".",",")}
+function auj(){return A.AUJ()}
+/* « lun. 12/10 » → Date (année de façon à ne pas dépasser aujourd'hui) */
+function dDe(s){var m=String(s||"").match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);if(!m)return null;var t=auj(),y=m[3]?(+m[3]<100?2000+(+m[3]):+m[3]):t.getFullYear(),x=new Date(y,+m[2]-1,+m[1],12);
+  if(!m[3]&&x-t>30*864e5)x.setFullYear(y-1);return x}
+function memeMois(x,t){return x&&x.getFullYear()===t.getFullYear()&&x.getMonth()===t.getMonth()}
+var MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+var MOISL=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+var JC=["D","L","M","M","J","V","S"],JA=["DIM.","LUN.","MAR.","MER.","JEU.","VEN.","SAM."];
+function demo(){return !window.PCSANSDEMO}
+
+/* ---------- réglages : quels widgets, quelle taille, dans quel ordre (gardé avec le compte : pc-ep-w) ---------- */
+var WL=[["encaisser","À encaisser","fa","P",1],["devis","Devis","de","P",1],["depenses","Dépenses du mois","dp","P",1],["demandes","Nouvelles demandes","cl","P",1],
+  ["afaire","À faire","ck","M",0],["chantiers","Chantiers en cours","ch","M",0],["chiffres","Mes chiffres","gr","M",0],
+  ["scanner","Scanner","sc","M",0],["ouetes","Où êtes-vous ?","pin","M",0],["musique","Musique","mu","P",0],["creer","Créer","pl","M",0]];
+var WN={};WL.forEach(function(w){WN[w[0]]=w});
+function equipe(){try{return !!(window.PCOU&&PCOU.dispo&&PCOU.dispo()&&window.PCEQ&&PCEQ.EQ&&PCEQ.EQ.length)}catch(e){return false}}
+function dispo(k){if(k==="scanner")return F.clikyOn();if(k==="ouetes")return equipe();return true}
+function conf(){var c=lsG("pc-ep-w",null);c=c&&typeof c==="object"?c:{};var o=[],on={},t={};
+  (c.ordre||[]).forEach(function(k){if(WN[k]&&o.indexOf(k)<0)o.push(k)});WL.forEach(function(w){if(o.indexOf(w[0])<0)o.push(w[0])});
+  WL.forEach(function(w){var k=w[0];on[k]=c.on&&c.on[k]!=null?!!c.on[k]:(k==="ouetes"?equipe():!!w[4]);t[k]=c.t&&/^[PMG]$/.test(c.t[k])?c.t[k]:w[3]});
+  return {ordre:o,on:on,t:t}}
+
+/* ---------- données ---------- */
+function charge(L){var m=0;L.forEach(function(e){var s=A.hm(e.s),f=e.e?A.hm(e.e):s+60;s=Math.max(s,480);f=Math.min(Math.max(f,s),1080);if(f>s)m+=f-s;else if(A.hm(e.s)>=1080||A.hm(e.s)<480)m+=30});return Math.round(m/600*100)}
+function semaine(){var t=auj(),lu=new Date(t);lu.setDate(t.getDate()-((t.getDay()+6)%7));var R=[];
+  for(var i=0;i<7;i++){var j=new Date(lu.getTime()+i*864e5),L=A.evs(A.iso(j));R.push({j:j,iso:A.iso(j),L:L,p:charge(L)})}return R}
+function factures(){var F0=F.fa(),t=auj(),tt=function(f){try{return X.cf.ftot(f).ttc}catch(e){return 0}},att=[],ret=0,tot=0,paye=0,payeMois=0,pret=[];
+  F0.forEach(function(f){var v=tt(f);if(f.st==="attente"||f.st==="apayer"){var de=dDe(f.env),r=!!(de&&(t-de)>30*864e5)||!!f.rel;att.push({f:f,v:v,r:r,de:de});tot+=v;if(r)ret+=v}
+    else if(f.st==="payee"){paye+=v;if(memeMois(dDe(f.paye),t))payeMois+=v}else if(f.st==="pret")pret.push({f:f,v:v})});
+  att.sort(function(a,b){return (b.r-a.r)||(b.v-a.v)});return {att:att,tot:tot,ret:ret,paye:paye,payeMois:payeMois,pret:pret}}
+function devis(){var D=X.D||[],t=auj(),sg=0,env=0,mt=0,att=[];
+  D.forEach(function(x){var ht=0;try{ht=X.tot(x).ht}catch(e){}
+    if(x.statut==="signed"){sg++;mt+=ht}
+    if(x.statut==="sent"||x.statut==="queued"){var de=dDe(x.sentAt);att.push({x:x,ht:ht,j:de?Math.max(0,Math.round((t-de)/864e5)):null})}});
+  att.sort(function(a,b){return (b.j||0)-(a.j||0)});env=sg+att.length;return {sg:sg,tot:env,mt:mt,att:att}}
+var CATN={mat:"Matériaux",carb:"Carburant",outil:"Outillage",repas:"Repas",loc:"Location",autre:"Autre"};
+function depenses(){var L=(window.PCDEP&&PCDEP.liste())||[],t=auj(),pm=new Date(t.getFullYear(),t.getMonth()-1,15),tot=0,tp=0,cat={},M=[],ar=0;
+  L.forEach(function(x){var dx=/^\d{4}-\d\d-\d\d/.test(x.j||"")?new Date(x.j.slice(0,10)+"T12:00"):dDe(x.d),v=+x.ttc||0;if(x.ranger)ar++;if(memeMois(dx,t)){tot+=v;M.push(x);cat[x.cat]=(cat[x.cat]||0)+v}else if(memeMois(dx,pm))tp+=v});
+  var C=Object.keys(cat).map(function(k){return [CATN[k]||k,cat[k]]}).sort(function(a,b){return b[1]-a[1]});
+  M.sort(function(a,b){return String(b.j||"").localeCompare(String(a.j||""))});return {tot:tot,tp:tp,C:C,M:M,ar:ar}}
+function demandes(){var V=null;try{V=JSON.parse(localStorage.getItem("pc-vrai-liste")||"null")}catch(e){}
+  var R=[];if(V&&V.demandes&&!demo())V.demandes.filter(function(x){return /valider|nouvelle/i.test(x.etape||"")}).forEach(function(x){R.push({n:String(x.client||"?"),q:[x.resume||x.titre||"",x.ville||""].filter(Boolean).join(" · "),attr:'data-vc="'+esc(x.contact||"")+'"',pd:/valider/i.test(x.etape||"")})});
+  else (X.D||[]).filter(function(x){return x.statut==="todo"||x.statut==="warn"}).forEach(function(x){R.push({n:x.client,q:[x.titre,x.ville].filter(Boolean).join(" · "),attr:'data-accv="'+vuePd()+'"',pd:1,quand:x.recu})});
+  return R}
+function vuePd(){var b=$("#nb-predevis");return b&&!b.hidden?"predevis":"devis"}
+function ini(n){return String(n||"?").replace(/^(M\.|Mme|Mlle)\s*/,"").split(/\s+/).map(function(m){return m.charAt(0)}).join("").slice(0,2).toUpperCase()}
+function chantiers(){var C=X.CH||{},av=X.avc||function(){return 0},nPb=0;
+  var L=Object.keys(C).map(function(k){return C[k]}).filter(function(c){return c.st==="run"||c.st==="start"}).map(function(c){var p=c.st==="run"?Math.round(av(c)||0):0,pb=!!F.manque(c);if(pb)nPb++;return {c:c,p:p,pb:pb}});
+  return {L:L,nPb:nPb}}
+/* jours d'un chantier (« J3/5 ») d'après ses dates « 26/11 → 4/12 » */
+function jours(c){var p=String(c&&c.dates||"").split("→");if(p.length<2)return null;var b=dDe(p[1]);if(!b)return null;var a=dDe(p[0]);
+  if(!a){var m=p[0].match(/(\d{1,2})/);if(!m)return null;a=new Date(b.getFullYear(),b.getMonth(),+m[1],12);if(a>b)a.setMonth(a.getMonth()-1)}
+  if(b<a)b.setFullYear(b.getFullYear()+1);var t=auj(),n=0,k=0,x=new Date(a);while(x<=b&&n<90){var w=x.getDay();if(w&&w!==6){n++;if(x<=t)k=n}x=new Date(x.getTime()+864e5)}
+  return n?{k:Math.max(1,Math.min(k,n)),n:n}:null}
+function points(k,n){var h="";for(var i=1;i<=Math.min(n,8);i++)h+='<i class="'+(i<k?"p1":i===k?"p2":"")+'"></i>';return '<span class="ep-pts">'+h+"</span>"}
+
+/* ---------- le calendrier en anneaux + la journée ---------- */
+var SEL=null;
+function anneau(p,auj0,num,sel){var q=Math.min(p,100),tr=p>100;
+  return '<span class="ep-an'+(auj0?" auj":"")+(sel&&!auj0?" sel":"")+'"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" class="a0"/><circle cx="17" cy="17" r="14" class="a1'+(tr?" tr":"")+'" stroke-dasharray="'+(q*0.88).toFixed(1)+' 88"'+(q?"":' style="display:none"')+'/></svg><b>'+num+"</b></span>"+(tr?'<i class="ep-trop" title="Journée trop pleine"></i>':'<i class="ep-trop o"></i>')}
+function calendrier(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){return x.iso===SEL})?SEL:t,J=S.filter(function(x){return x.iso===sel})[0]||{j:auj(),L:A.evs(t)},dj=J.j;
+  var h='<section class="ep-cal ep-c"><div class="ep-sem"><div class="ep-dt"><span class="cap">'+JA[dj.getDay()]+"</span><b>"+dj.getDate()+"</b><small>"+MOIS[dj.getMonth()]+'</small></div><div class="ep-jrs">'+
+    S.map(function(x){var a=x.iso===t;return '<button type="button" data-f2="ep-j:'+x.iso+'" aria-label="'+esc(x.j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))+(x.L.length?", "+x.L.length+" rendez-vous":", libre")+(x.p>100?", journée trop pleine":"")+'"'+(x.iso===sel?' aria-pressed="true"':"")+'><span class="l">'+JC[x.j.getDay()]+"</span>"+anneau(x.p,a,x.j.getDate(),x.iso===sel)+"</button>"}).join("")+"</div></div>";
+  var L=J.L,deb=0;if(sel===t&&A.moment()!=="soir"){var n=A.nowMin();L.forEach(function(e,k){if(!deb&&A.hm(e.e||e.s)<n)deb=k+1});if(deb>=L.length)deb=Math.max(0,L.length-3)}
+  var V=L.slice(deb,deb+3),reste=L.length-V.length;
+  h+='<div class="ep-jh"><span class="cap">'+(sel===t?"AUJOURD'HUI":esc(dj.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"})).toUpperCase())+'</span><button type="button" class="ep-soft" data-f2="pj">'+I("su","i lt")+"Point du jour</button></div>";
+  if(!V.length)h+='<p class="ep-vide">'+(sel===t?"Rien de prévu aujourd'hui.":"Rien de prévu ce jour-là.")+"</p>";
+  V.forEach(function(e,k){var c=F.chDe(e),jc=c&&(c.st==="run")?jours(c):null,l=A.lieu(e),go=l&&e.k!=="pc",der=k===V.length-1&&reste>0;
+    h+='<div class="ep-rv"><b class="h">'+A.hTxt(e.s)+'</b><span class="x"><b>'+esc(e.k==="pc"?e.t:F.nomEv(e))+"</b><small>"+esc(e.w||l||"")+"</small></span>"+
+      (jc?'<span class="ep-jc"><b>J'+jc.k+"<small>/"+jc.n+"</small></b>"+points(jc.k,jc.n)+"</span>":"")+
+      (der?'<button type="button" class="ep-soft" data-accv="planning"><small>+'+reste+"</small>Tout voir ›</button>":go&&k===0?'<button type="button" class="ep-pill" data-gps="'+esc(l)+'" aria-label="Y aller : '+esc(l)+'">Y aller</button>':"")+"</div>"});
+  return h+"</section>"}
+
+/* ---------- les widgets ---------- */
+var VU={};  /* relances déjà montrées (pas de doublon d'un widget à l'autre) */
+function cap(t){return '<span class="cap">'+t+"</span>"}
+function big(n,u){return '<b class="ep-big">'+n+(u?"<small>"+u+"</small>":"")+"</b>"}
+function sub(t,c){return '<span class="ep-sub'+(c?" "+c:"")+'">'+t+"</span>"}
+function bar(parts){return '<span class="ep-bar">'+parts.map(function(p){return '<i style="flex:'+Math.max(p[0],0.0001)+'" class="'+p[1]+'"></i>'}).join("")+"</span>"}
+function ligne(icn,t,s,bt,attr,sc){return '<div class="ep-li"><span class="ep-rd">'+I(icn)+'</span><span class="x"><b>'+t+"</b><small"+(sc?' class="'+sc+'"':"")+">"+s+"</small></span>"+(bt||"")+"</div>"}
+function btn(t,attr,doux){return '<button type="button" class="'+(doux?"ep-soft":"ep-pill")+'" '+attr+">"+t+"</button>"}
+var W={};
+W.encaisser=function(z){var f=factures();
+  if(!f.att.length&&!f.pret.length)return cap("À ENCAISSER")+big("0","€")+sub("Tout est encaissé");
+  var h=cap("À ENCAISSER");
+  if(z==="P")return h+big(eur(f.tot),"€")+sub(f.ret?'dont <em>'+eur(f.ret)+" € en retard</em>":f.att.length+" facture"+(f.att.length>1?"s":"")+" envoyée"+(f.att.length>1?"s":""))+'<span class="ep-fin">'+bar([[f.paye,"a"],[f.tot-f.ret,"b"],[f.ret,"c"]])+"</span>";
+  h+='<span class="ep-row">'+big(eur(f.tot),"€")+sub(f.ret?'dont <em>'+eur(f.ret)+" € en retard</em>":"attendu de vos clients")+"</span>";
+  var lg='<span class="ep-leg">'+(f.paye?"<span>Payé "+eur(f.paye)+" €</span>":"")+(f.tot-f.ret>0?"<span>Attendu "+eur(f.tot-f.ret)+" €</span>":"")+(f.ret?"<em>Retard "+eur(f.ret)+" €</em>":"")+"</span>";
+  if(z==="M")return h+'<span class="ep-fin">'+bar([[f.paye,"a"],[f.tot-f.ret,"b"],[f.ret,"c"]])+lg+"</span>";
+  h+='<span class="ep-mid">'+bar([[f.paye,"a"],[f.tot-f.ret,"b"],[f.ret,"c"]])+lg+"</span>";
+  var R=f.att.slice(0,3).map(function(a,i){VU["fa:"+a.f.id]=1;return ligne("fa",esc(F.nomCli(a.f.cli))+" · "+eur(a.v)+" €",a.r?"en retard · envoyée "+esc(a.f.env||""):"envoyée "+esc(a.f.env||""),i===0&&a.r?btn("Relancer",'data-accv="factures"'):"",0,a.r?"acc":"")});
+  return h+'<span class="ep-fin">'+R.join("")+"</span>"};
+W.devis=function(z){var v=devis(),p=v.tot?v.sg/v.tot:0;
+  var arc='<svg class="ep-arc" viewBox="0 0 100 84" aria-hidden="true"><path d="M14 74 A42 42 0 1 1 86 74" class="a0"/><path d="M14 74 A42 42 0 1 1 86 74" class="a1" stroke-dasharray="'+(p*198).toFixed(1)+' 300"'+(p?"":' style="display:none"')+'/><text x="50" y="58" text-anchor="middle">'+v.sg+"/"+v.tot+"</text></svg>";
+  if(z==="P")return cap("DEVIS ACCEPTÉS")+'<span class="ep-ctr">'+arc+"</span>"+sub(v.tot?"<b>"+v.att.length+"</b> en attente":"aucun devis envoyé","ep-mil");
+  var h=cap("DEVIS ACCEPTÉS")+'<span class="ep-row al">'+arc+'<span class="ep-col">'+big(eur(v.mt),"€")+sub("signés")+sub("<b>"+v.att.length+"</b> en attente de réponse")+"</span></span>";
+  if(z==="M")return h;
+  return h+'<span class="ep-fin">'+v.att.slice(0,3).map(function(a,i){var k="dv:"+a.x.id,dj=VU[k];VU[k]=1;return ligne("de",esc(a.x.client)+" · "+eur(a.ht)+" €",a.j!=null?"envoyé il y a "+a.j+" jour"+(a.j>1?"s":""):"envoyé",i===0&&!dj&&a.j>=7?btn("Relancer",'data-accv="devis"'):"")}).join("")+"</span>"};
+W.depenses=function(z){var x=depenses(),mn=MOIS[auj().getMonth()].toUpperCase(),dif=x.tp?x.tot-x.tp:null;
+  var cmp=!x.M.length?"aucune dépense ce mois":dif==null?(x.M.length+" dépense"+(x.M.length>1?"s":"")):Math.abs(Math.round(dif)).toLocaleString("fr-FR")+" € de "+(dif<0?"moins":"plus")+" qu'en "+MOIS[(auj().getMonth()+11)%12];
+  var nu=["a","b","c"],br=bar(x.C.slice(0,3).map(function(c,i){return [c[1],nu[i]]}).concat(x.C.length>3?[[x.C.slice(3).reduce(function(s,c){return s+c[1]},0),"c"]]:[]));
+  var h=cap("DÉPENSES · "+mn);
+  if(z==="P")return h+big(eur(x.tot),"€")+sub(cmp)+'<span class="ep-fin">'+br+"</span>";
+  var lg='<span class="ep-cat">'+x.C.slice(0,3).map(function(c,i){return '<span><i class="'+nu[i]+'"></i>'+esc(c[0])+"<b>"+eur(c[1])+" €</b></span>"}).join("")+"</span>";
+  var top='<span class="ep-row al">'+'<span class="ep-col">'+big(eur(x.tot),"€")+sub(cmp)+"</span>"+lg+"</span>";
+  if(z==="M")return (x.ar?'<span class="ep-hd">'+cap("DÉPENSES · "+mn)+'<button type="button" class="ep-soft" data-accv="depenses"><i class="ep-pt"></i>'+x.ar+" à ranger</button></span>":h)+top+'<span class="ep-fin">'+br+"</span>";
+  return '<span class="ep-hd">'+cap("DÉPENSES · "+mn)+(x.ar?'<button type="button" class="ep-soft" data-accv="depenses"><i class="ep-pt"></i>'+x.ar+" ticket"+(x.ar>1?"s":"")+" à ranger</button>":"")+"</span>"+top+'<span class="ep-mid">'+br+"</span>"+
+    '<span class="ep-fin">'+x.M.slice(0,3).map(function(m){return ligne("dp",esc(String(m.ou||"").split(",")[0])+" · "+eur(m.ttc)+" €",esc((CATN[m.cat]||"")+" · "+(m.d||"")))}).join("")+"</span>"};
+/* Mes chiffres : encaissé du mois + 6 mois en barres, avec repères (montant de chaque mois, moyenne en pointillé, graduations sur le Grand) */
+function serie(){var t=auj(),f=factures();
+  if(demo())return {v:[4500,6050,5270,7260,6400,8640],sg:14210,dp:depenses().tot,ex:1};
+  var V=[0,0,0,0,0,0];F.fa().forEach(function(x){if(x.st!=="payee")return;var dx=dDe(x.paye);if(!dx)return;var m=(t.getFullYear()-dx.getFullYear())*12+t.getMonth()-dx.getMonth();if(m>=0&&m<6){try{V[5-m]+=X.cf.ftot(x).ttc}catch(e){}}});
+  return {v:V,sg:devis().mt,dp:depenses().tot,ex:0}}
+function barres(S,z){var V=S.v,t=auj(),mx=Math.max.apply(null,V.concat([1])),pas=mx>20000?10000:mx>8000?2500:mx>2000?1000:500,haut=Math.ceil(mx*1.1/pas)*pas,moy=V.reduce(function(a,b){return a+b},0)/6;
+  var h='<span class="ep-gr '+z+'">';
+  if(z!=="P")h+='<span class="ep-moy"><i></i>moyenne '+eur(Math.round(moy/50)*50)+" €</span>";
+  h+='<span class="ep-zone">';
+  if(z==="G")for(var g=0;g<=haut;g+=pas)h+='<span class="ep-gl" style="bottom:'+(g/haut*100)+'%"><small>'+(g?kf(g)+" k":"0")+"</small></span>";
+  h+='<span class="ep-ml" style="bottom:'+(moy/haut*100)+'%"></span><span class="ep-bs">'+V.map(function(v,i){return '<span class="ep-b'+(i===5?" on":"")+'" style="height:'+(v/haut*100)+'%"><small>'+(z==="P"?kf(v):kf(v)+" k")+"</small></span>"}).join("")+"</span></span>";
+  if(z!=="P")h+='<span class="ep-mo">'+V.map(function(v,i){return "<span"+(i===5?' class="on"':"")+">"+MOIS[(t.getMonth()+i+7)%12]+"</span>"}).join("")+"</span>";
+  return h+"</span>"}
+W.chiffres=function(z){var S=serie(),mn=MOIS[auj().getMonth()].toUpperCase(),v=S.v[5];
+  if(!S.ex&&!S.v.some(Boolean))return cap("ENCAISSÉ · "+mn)+sub("Pas encore de chiffres ici : ils viennent de vos factures payées.")+'<span class="ep-fin">'+btn("Factures",'data-accv="factures"',1)+"</span>";
+  if(z==="P")return cap("ENCAISSÉ · "+mn)+big(eur(v),"€")+sub("sur "+eur(S.sg)+" € signés")+'<span class="ep-fin">'+barres(S,"P")+"</span>";
+  if(z==="M")return cap("ENCAISSÉ · "+mn)+'<span class="ep-row al st"><span class="ep-col">'+big(eur(v),"€")+sub("sur "+eur(S.sg)+" € signés")+"</span>"+barres(S,"M")+"</span>";
+  return cap("MES CHIFFRES · "+mn)+'<span class="ep-trois"><span>'+big(eur(v),"€")+sub("encaissé")+"</span><span>"+big(eur(S.sg),"€")+sub("signé")+"</span><span>"+big(eur(S.dp),"€")+sub("dépensé")+'</span></span><span class="ep-fin">'+barres(S,"G")+"</span>"};
+W.demandes=function(z){var R=demandes(),n=R.length;
+  if(z==="P")return cap("NOUVELLES DEMANDES")+big(n)+sub(n?"à regarder":"rien de nouveau")+(n?'<span class="ep-fin ep-row"><span class="ep-av">'+R.slice(0,3).map(function(r){return "<i>"+esc(ini(r.n))+"</i>"}).join("")+'</span><button type="button" class="ep-lien" '+R[0].attr+">Voir ›</button></span>":"");
+  var h=cap("NOUVELLES DEMANDES"+(n?" · "+n:""));if(!n)return h+sub("Rien de nouveau. Les demandes arrivent par votre formulaire.");
+  var L=R.slice(0,z==="M"?2:3).map(function(r,i){VU["pd:"+r.n]=1;return '<div class="ep-li"><span class="ep-ini">'+esc(ini(r.n))+'</span><span class="x"><b>'+esc(r.n)+"</b><small>"+esc(r.q)+"</small></span>"+(z==="G"?btn(r.pd?"Vérifier":"Voir",r.attr,i>0):'<button type="button" class="ep-lien" '+r.attr+">›</button>")+"</div>"}).join("");
+  return h+'<span class="ep-fin">'+L+"</span>"};
+W.afaire=function(z){var D=A.donnees(),AF=F.aFaire(D),VB={valider:"Vérifier",envoyer:"Envoyer",ranger:"Ranger",suivre:"Voir"},IC={predevis:"de",facture:"fa",depense:"dp",fournisseur:"de",attente:"de",entretien:"ch"};
+  var L=AF.filter(function(x){if(x[1]==="predevis"&&VU.dem)return false;if(x[1]==="facture"&&VU.enc&&x[4]!=="envoyer")return false;return true});
+  var tot=L.reduce(function(s,x){return s+(x[4]==="suivre"?0:(x[0]||0))},0);
+  if(z==="P")return cap("À FAIRE")+big(tot)+sub(tot?"à faire":"tout est à jour")+(L[0]?'<span class="ep-fin"><button type="button" class="ep-lien" data-accv="'+L[0][5]+'">'+esc(VB[L[0][4]]||"Voir")+" ›</button></span>":"");
+  if(!L.length)return cap("À FAIRE")+sub("Tout est à jour. Rien à valider ni à envoyer.");
+  var n=z==="M"?2:4,R=L.slice(0,n).map(function(x,i){return ligne(IC[x[1]]||"ck",esc(F.ligneAF(x)),esc(x[6]||""),btn(VB[x[4]]||"Voir",'data-accv="'+x[5]+'"',i>0))}).join("");
+  return cap("À FAIRE · "+tot)+'<span class="ep-fin ep-lst">'+R+(L.length>n&&z==="G"?'<button type="button" class="ep-lien dr" data-accv="devis"><small>+'+(L.length-n)+"</small> Tout voir ›</button>":"")+"</span>"};
+W.chantiers=function(z){var C=chantiers(),L=C.L,n=L.length;
+  if(!n)return cap("CHANTIERS")+big(0)+sub("aucun chantier en cours");
+  if(z==="P")return cap("CHANTIERS")+big(n)+sub("en cours")+'<span class="ep-fin">'+(C.nPb?sub("<em>"+C.nPb+" à régler</em>"):sub("à jour ✓"))+"</span>";
+  var r1=L[0],j1=jours(r1.c);
+  if(z==="M")return cap("CHANTIER EN COURS")+'<span class="ep-row al"><span class="ep-col"><b class="ep-t">'+esc(r1.c.n)+"</b>"+sub(esc(r1.c.v||""))+"</span>"+(j1?'<span class="ep-jc g"><b>J'+j1.k+"<small>/"+j1.n+"</small></b>"+points(j1.k,j1.n)+"</span>":'<b class="ep-big s">'+r1.p+"<small>%</small></b>")+'</span><span class="ep-fin ep-row">'+sub(n>1?"+ "+(n-1)+" autre"+(n>2?"s":"")+" chantier"+(n>2?"s":""):"")+btn("Ouvrir",'data-chouv="'+esc(r1.c.id)+'"')+"</span>";
+  return '<span class="ep-hd">'+cap("CHANTIERS EN COURS · "+n)+(C.nPb?'<span class="ep-soft st"><i class="ep-pt"></i>'+C.nPb+" à régler</span>":"")+'</span><span class="ep-fin ep-lst">'+L.slice(0,3).map(function(r){var j=jours(r.c);
+    return '<button type="button" class="ep-li" data-chouv="'+esc(r.c.id)+'"><span class="ep-rd">'+I("ch")+'</span><span class="x"><b>'+esc(r.c.n)+"</b><small"+(r.pb?' class="acc"':"")+">"+esc(r.pb?"à régler":(r.c.v||""))+'</small></span><span class="ep-jc">'+(j?"<b>J"+j.k+"<small>/"+j.n+"</small></b>"+points(j.k,j.n):"<b>"+(r.c.st==="run"?r.p+" %":"à démarrer")+"</b>")+"</span></button>"}).join("")+"</span>"};
+W.scanner=function(z){var B=[["dp","Ticket"],["fa","Facture"],["de","Devis fourn."]];
+  if(z==="P")return cap("SCANNER")+'<button type="button" class="ep-gros" data-f2="doc">'+I("sc")+"<b>Un papier</b></button>";
+  return cap("SCANNER")+'<span class="ep-ics'+(z==="G"?" g":"")+'">'+B.map(function(b){return '<button type="button" data-f2="doc"><span>'+I(b[0])+"</span>"+b[1]+"</button>"}).join("")+"</span>"+sub("Cliky lit le papier et le range","ep-mil ep-fin")};
+W.ouetes=function(){return '<div id="f2-slot-ouetes"></div>'};
+var MUS=[["apple","Apple Music","https://music.apple.com/"],["spotify","Spotify","https://open.spotify.com/"],["deezer","Deezer","https://www.deezer.com/"]];
+W.musique=function(z){var pr=lsG("pc-ep-musique","")||"",M=MUS.filter(function(m){return m[0]===pr})[0];
+  var b=function(m,g){return '<a class="ep-mus'+(g?" g":"")+'" href="'+m[2]+'" target="_blank" rel="noopener" data-epmus="'+m[0]+'">'+I("mu")+"<b>"+m[1]+"</b></a>"};
+  if(z==="P")return cap("MUSIQUE")+(M?'<span class="ep-fin">'+b(M,1)+"</span>":sub("Choisissez votre appli")+'<span class="ep-fin">'+btn("Choisir",'data-f2="ep-musique"',1)+"</span>");
+  return '<span class="ep-hd">'+cap("MUSIQUE")+'<button type="button" class="ep-lien" data-f2="ep-musique">'+(M?"Changer":"Mon appli")+"</button></span>"+'<span class="ep-fin ep-mus3'+(z==="G"?" g":"")+'">'+MUS.map(function(m){return b(m,m[0]===pr)}).join("")+"</span>"+(z==="G"?sub("Un toucher ouvre l'appli sur votre téléphone.","ep-mil"):"")};
+W.creer=function(z){var CR=F.clikyOn()?[["predevis","plan","Pré-devis"],["devis","de","Devis"]]:[["devis","de","Devis"]];
+  CR=CR.concat([["facture","fa","Facture"],["depense","photo","Dépense"],["client","user","Client"],["rdv","cal","RDV"]]);if(z==="P")CR=CR.slice(0,4);
+  return cap("CRÉER")+'<span class="ep-ics '+z+'">'+CR.map(function(x){return '<button type="button" data-f2cree="'+x[0]+'"><span>'+I(x[1])+"</span>"+x[2]+"</button>"}).join("")+"</span>"};
+
+/* ---------- les petites icônes des menus sans widget ---------- */
+var MW={encaisser:"factures",devis:"devis",depenses:"depenses",demandes:"devis",chantiers:"chantiers",chiffres:"factures",afaire:null,scanner:null,ouetes:null,musique:null,creer:null};
+function menus(c){var B=window.PCBarre;if(!B||!B.TOUS)return "";var bas=(B.bas&&B.bas())||[],pris={accueil:1,predevis:1};bas.forEach(function(v){pris[v]=1});
+  c.ordre.forEach(function(k){if(c.on[k]&&dispo(k)&&MW[k])pris[MW[k]]=1});
+  var L=B.TOUS.filter(function(v){return !pris[v]&&v!=="micro"}),COURT={cadences:"Cadences",vehicules:"Véhicules",monequipe:"Équipe",options:"Options",reglages:"Réglages"};
+  if(L.indexOf("reglages")<0)L.push("reglages");
+  return '<nav class="ep-menus" aria-label="Autres menus">'+L.map(function(v){var i=v==="reglages"?{ico:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10a2 2 0 1 1 0 4z"/></svg>',nom:"Réglages"}:B.info(v);
+    if(!i)return "";return '<button type="button" data-f2="ep-m:'+v+'"><span>'+i.ico+"</span>"+esc(COURT[v]||i.nom)+"</button>"}).join("")+"</nav>"}
+
+/* ---------- l'Accueil ---------- */
+var SPAN={P:1,M:2,G:2};
+function html(){var c=conf(),h="";VU={};
+  h+='<div class="ep-tete"><div><span class="date">'+esc(F.cap(F.jourTxt(auj())))+"</span><h1>"+esc(F.salut())+'</h1></div><button type="button" class="ep-rb" data-f2="perso" aria-label="Choisir mes widgets">'+I("mod")+"</button></div>";
+  var vco=$("#vco");if(vco&&!vco.hidden){var sp=vco.querySelector("span");h+='<div class="demo-b"><span>'+(sp?sp.innerHTML:"<b>Mode démo.</b>")+'</span><button class="pill" type="button" data-f2="connexion" style="height:34px;padding:0 14px;font-size:12.5px">Se connecter</button></div>'}
+  if(window.PCNEG&&PCNEG.accueilHTML)h+=PCNEG.accueilHTML();
+  h+=calendrier();
+  var K=c.ordre.filter(function(k){return c.on[k]&&dispo(k)});
+  /* À encaisser et Nouvelles demandes passent avant À faire : À faire ne répète pas leurs relances */
+  VU.enc=K.indexOf("encaisser")>=0;VU.dem=K.indexOf("demandes")>=0;
+  h+='<div class="ep-grille">'+K.map(function(k){var w=WN[k],z=c.t[k];if(k==="ouetes")z="M";
+    return '<section class="ep-w ep-c ep-'+z+' ep-w-'+k+'" data-epw="'+k+'">'+'<svg class="ep-deco'+(k==="chiffres"?" haut":"")+(/^(creer|ouetes|scanner|musique)$/.test(k)?" leg":"")+'" viewBox="0 0 24 24" aria-hidden="true">'+P[w[2]]+"</svg>"+W[k](z)+"</section>"}).join("")+"</div>";
+  if(!window.PCSANSDEMO)h+='<p class="exn ep-ex">Chiffres d\'exemple</p>';
+  h+=menus(c);
+  return h}
+
+/* les widgets prennent la place qui reste (téléphone) : on calcule la hauteur d'une ligne */
+function ajuste(){var g=$(".ep-grille"),m=$(".ep-menus");if(!g)return;
+  if(F.large()){g.style.removeProperty("--ep-row");return}
+  var nc=getComputedStyle(g).gridTemplateColumns.split(" ").length||2,c=conf(),K=c.ordre.filter(function(k){return c.on[k]&&dispo(k)}),r=0,x=nc;
+  K.forEach(function(k){var z=k==="ouetes"?"M":c.t[k],l=z==="P"?1:2,hh=z==="G"?2:1;if(x+l>nc){r+=hh;x=0}else if(hh>1)r+=hh-1;x+=l});
+  if(!r)return;var nb=$("#f2b"),nv=nb&&nb.getBoundingClientRect().height?nb.getBoundingClientRect().top:innerHeight;
+  var top=g.getBoundingClientRect().top+scrollY,bas=(m?m.offsetHeight+14:0)+(innerHeight-nv)+14,dispoH=innerHeight-top-bas-(r-1)*10;
+  var hl=Math.max(124,Math.min(nc>2?240:178,Math.floor(dispoH/r)));g.style.setProperty("--ep-row",hl+"px")}
+addEventListener("resize",function(){requestAnimationFrame(ajuste)});
+
+/* ---------- choisir ses widgets ---------- */
+function perso(){F.X.xopen("Mes widgets","Affichez ceux que vous voulez, choisissez leur taille et leur place",'<div class="ep-perso" id="ep-perso"></div>','<button class="btn go" data-xclose style="width:100%">C\'est bon</button>',function(){remplir()})}
+function remplir(){var box=$("#ep-perso");if(!box)return;var c=conf(),UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',DN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var L=c.ordre.filter(dispo);
+  box.innerHTML='<p class="ep-pt0">Le calendrier et votre journée restent toujours en haut.</p>'+L.map(function(k,i){var on=c.on[k],w=WN[k];
+    return '<div class="ep-pl'+(on?"":" off")+'"><div class="ep-pl1"><button type="button" class="ep-sw" role="switch" aria-checked="'+on+'" data-epb="'+k+'"><i aria-hidden="true"></i><span>'+esc(w[1])+"</span></button>"+
+      '<button type="button" class="ep-fl" data-epm="'+k+'" data-s="-1"'+(i===0?" disabled":"")+' aria-label="Monter '+esc(w[1])+'">'+UP+"</button>"+
+      '<button type="button" class="ep-fl" data-epm="'+k+'" data-s="1"'+(i===L.length-1?" disabled":"")+' aria-label="Descendre '+esc(w[1])+'">'+DN+"</button></div>"+
+      (k==="ouetes"||!on?"":'<div class="ep-tl" role="group" aria-label="Taille de '+esc(w[1])+'">'+["P","M","G"].map(function(z){return '<button type="button" data-ept="'+k+'" data-z="'+z+'" aria-pressed="'+(c.t[k]===z)+'">'+{P:"Petit",M:"Moyen",G:"Grand"}[z]+"</button>"}).join("")+"</div>")+"</div>"}).join("");
+  function garde(){var sc=box.parentNode;while(sc&&sc!==d.body&&!(sc.scrollHeight>sc.clientHeight+2&&/auto|scroll/.test(getComputedStyle(sc).overflowY)))sc=sc.parentNode;if(sc===d.body)sc=null;var y=sc?sc.scrollTop:0;lsS("pc-ep-w",c);if(window.PCF2Rendre)PCF2Rendre();remplir();if(sc)sc.scrollTop=y}
+  $$("[data-epb]",box).forEach(function(b){b.onclick=function(){c.on[b.dataset.epb]=!c.on[b.dataset.epb];garde()}});
+  $$("[data-ept]",box).forEach(function(b){b.onclick=function(){c.t[b.dataset.ept]=b.dataset.z;garde()}});
+  $$("[data-epm]",box).forEach(function(b){b.onclick=function(){var k=b.dataset.epm,st=+b.dataset.s,L2=c.ordre.filter(dispo),i=L2.indexOf(k),o=L2[i+st];if(!o)return;
+    var a1=c.ordre.indexOf(k),a2=c.ordre.indexOf(o);c.ordre[a1]=o;c.ordre[a2]=k;garde();var nb=$('[data-epm="'+k+'"][data-s="'+st+'"]');if(nb&&!nb.disabled)nb.focus()}})}
+function musique(){var pr=lsG("pc-ep-musique","");F.X.xopen("Ma musique","Choisissez l'appli que vous utilisez : un toucher sur le widget l'ouvrira",
+  '<div class="ep-muschoix">'+MUS.map(function(m){return '<button type="button" class="f2sw" role="switch" aria-checked="'+(m[0]===pr)+'" data-epmc="'+m[0]+'"><i aria-hidden="true"></i><span>'+m[1]+"</span></button>"}).join("")+"</div>",
+  '<button class="btn go" data-xclose style="width:100%">C\'est bon</button>',function(){$$("[data-epmc]").forEach(function(b){b.onclick=function(){lsS("pc-ep-musique",b.dataset.epmc);$$("[data-epmc]").forEach(function(o){o.setAttribute("aria-checked",String(o===b))});if(window.PCF2Rendre)PCF2Rendre()}})})}
+
+/* ---------- les appuis ---------- */
+function agir(v){
+  if(v==="perso"){perso();return true}
+  if(v==="ep-musique"){musique();return true}
+  if(v.indexOf("ep-j:")===0){SEL=v.slice(5);if(window.PCF2Rendre)PCF2Rendre();return true}
+  if(v.indexOf("ep-m:")===0){var m=v.slice(5);if(m==="reglages"){var r=$("#menu");if(r)r.click()}else if(m==="options"){var o=$("#mo-bt");if(o)o.click()}else{var b=$("#nb-"+m);if(b)b.click()}return true}
+  return false}
+window.PCEP={on:true,html:html,apres:function(){requestAnimationFrame(ajuste)},agir:agir};
+if(window.PCF2Rendre)PCF2Rendre();
+})();
