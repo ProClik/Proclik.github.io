@@ -455,3 +455,25 @@ html.f2bar .f2b .og:not(.mid) .b{top:6px;right:calc(50% - 22px)}
 .f2ep .ep-edit .ep-S .ep-mt .ep-big{visibility:hidden}
 .f2ep .ep-S .ep-ed-tz{top:6px;bottom:auto;right:6px}
 .f2ep .ep-w-ouetes>.ep-ed-x{top:-8px;left:-8px}
+
+/* ---------- iPad couché et PC : deux colonnes (Cyril 1/12) ---------- */
+@media (min-width:1000px) and (min-aspect-ratio:1/1){
+ #v-accueil.view{max-width:none!important}
+ .f2.f2ep .f2a{max-width:none;display:grid;grid-template-columns:minmax(300px,28%) 1fr;column-gap:14px;align-items:start}
+ .f2ep .f2a>.ep-tete{grid-column:1/-1}
+ .f2ep .f2a>.ep-cal{grid-column:1;grid-row:2;align-self:stretch;overflow:hidden}
+ .f2ep .f2a>.ep-grille{grid-column:2;grid-row:2;margin-top:0}
+ .f2ep .f2a>.ep-ex{grid-column:1/-1}
+ .f2ep .f2a>.ep-cal .ep-sem{flex-direction:column;align-items:stretch;gap:10px}
+ .f2ep .f2a>.ep-cal .ep-dt{width:auto!important;border-right:0;padding:0;display:flex;align-items:baseline;gap:8px}
+ .f2ep .f2a>.ep-cal .ep-dt b{font-size:30px}
+ .f2ep .ep-cal .ep-jh2{margin-top:14px}
+}
+/* menu de gauche (iPad couché, PC) au même style épuré que la barre du bas : pas de ronds, l'écran ouvert en gras, le rond du milieu bleu nuit */
+html body nav.fam .pk:not(.fam-c),html body nav.fam .pk:not(.fam-c) .ico{background:transparent!important;box-shadow:none!important;border-color:transparent!important;outline:0!important}
+html body nav.fam .pk[aria-selected=true]:not(.fam-c){font-weight:800;color:var(--fg)}
+html body nav.fam .pk[aria-selected=true]:not(.fam-c) .ico svg{stroke-width:2.2}
+html body nav.fam .fam-c{background:#1B2440!important;color:#F2EEE4!important;box-shadow:none!important;border:0!important}
+:root[data-theme="dark"] body nav.fam .fam-c{background:#F2EEE4!important;color:#1B2440!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body nav.fam .fam-c{background:#F2EEE4!important;color:#1B2440!important}}
+html body nav.fam .fam-c svg{stroke:currentColor!important;color:inherit!important}
