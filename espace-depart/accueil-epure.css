@@ -427,3 +427,31 @@ html.f2bar .f2b .og:not(.mid) .b{top:6px;right:calc(50% - 22px)}
 /* « Où êtes-vous ? » à la hauteur de ses boutons (iPad), sans le grand fond vide derrière */
 .f2ep .ep-w-ouetes{background:none!important;box-shadow:none!important;border:0!important;align-self:start}
 .f2ep .ep-w-ouetes>.ep-deco{display:none}
+
+/* ---------- modifier l'Accueil façon iPhone (Cyril 30/11 19h53) ---------- */
+.f2ep .ep-grille{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.f2ep .ep-ok{height:44px;padding:0 20px;border-radius:22px;background:var(--nuit);color:var(--sur-nuit);font-weight:800;font-size:15px;border:0}
+@keyframes epTremble{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
+.f2ep .ep-edit [data-epk],.f2ep .ep-edit>section:not(.ep-quad){position:relative;animation:epTremble .3s ease-in-out infinite;animation-delay:var(--ep-dl,0s);touch-action:none;cursor:grab}
+.f2ep .ep-edit .ep-ed-src{opacity:.25;animation:none}
+.f2ep .ep-ed-x{position:absolute;top:6px;left:6px;z-index:4;width:24px;height:24px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:#8E8E93;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.f2ep .ep-ed-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.f2ep .ep-ed-tz{position:absolute;right:6px;bottom:6px;z-index:4;height:24px;padding:0 10px;border-radius:12px;border:0;background:var(--nuit);color:var(--sur-nuit);font-size:11.5px;font-weight:800;white-space:nowrap}
+.f2ep .ep-ed-x::after,.f2ep .ep-ed-tz::after{content:"";position:absolute;inset:-10px}
+.f2ep .ep-S .ep-ed-tz{height:20px;padding:0 7px;font-size:10px;right:4px;bottom:4px}
+.f2ep .ep-S .ep-ed-x{top:4px;left:4px;width:22px;height:22px}
+.f2ep .ep-edit .ep-mt .ep-ti-i,.f2ep .ep-edit .ep-ti .ep-ti-i{visibility:hidden}
+.f2ep .ep-ed-hors{margin:8px 4px 0;font-size:12.5px;color:var(--mut);text-align:center}
+.ep-ed-flot{position:fixed;z-index:80;pointer-events:none;transition:none}
+.ep-ed-flot.pose{transition:left .18s ease,top .18s ease}
+.ep-ed-flot .ep-ed-ghost{transform:scale(1.05);box-shadow:0 18px 40px -12px rgba(0,0,0,.35)!important;animation:none!important;opacity:.96}
+.ep-ed-aj{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.ep-ed-aj button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border:0;background:none;font-size:12.5px;font-weight:700;color:var(--fg);text-align:center}
+.ep-ed-aj .r{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--tile);border:1px solid var(--line)}
+.ep-ed-aj svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.f2ep .ep-edit [data-epk],.f2ep .ep-edit>section{animation:none}}
+.f2ep .ep-tete .ep-ok{width:auto!important;min-width:70px;flex:none;padding:0 18px!important;display:grid;place-items:center;line-height:1}
+/* Mini en modification : la taille prend la place du chiffre, le nom reste lisible */
+.f2ep .ep-edit .ep-S .ep-mt .ep-big{visibility:hidden}
+.f2ep .ep-S .ep-ed-tz{top:6px;bottom:auto;right:6px}
+.f2ep .ep-w-ouetes>.ep-ed-x{top:-8px;left:-8px}

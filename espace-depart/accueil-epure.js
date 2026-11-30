@@ -327,8 +327,10 @@ var SPAN={P:1,M:2,G:2};
 function html(){var c=conf(),h="";VU={};
   /* 30/11 18h33 (Cyril) : en haut à gauche le jour puis la météo ; à droite, au niveau de « Bonjour », le Scanner et le micro, toujours visibles */
   h+='<div class="ep-tete"><div><span class="date">'+esc(F.cap(F.jourTxt(auj())))+meteoHTML()+"</span><h1>"+esc(F.salut())+'</h1></div>'+
+    (EDIT?'<button type="button" class="ep-hb" data-f2="ep-ed-plus" aria-label="Ajouter un widget"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>'+
+      '<button type="button" class="ep-ok" data-f2="ep-ed-ok">OK</button></div>':
     '<button type="button" class="ep-hb" data-f2="doc" aria-label="Scanner un papier"><svg viewBox="0 0 24 24" aria-hidden="true">'+P.sc+'</svg></button>'+
-    '<button type="button" class="ep-hb on" data-f2="ep-mic" aria-label="Parler à ProClik (dictée)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>';
+    '<button type="button" class="ep-hb on" data-f2="ep-mic" aria-label="Parler à ProClik (dictée)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>');
   var vco=$("#vco");if(vco&&!vco.hidden){var sp=vco.querySelector("span");h+='<div class="demo-b"><span>'+(sp?sp.innerHTML:"<b>Mode démo.</b>")+'</span><button class="pill" type="button" data-f2="connexion" style="height:34px;padding:0 14px;font-size:12.5px">Se connecter</button></div>'}
   if(window.PCNEG&&PCNEG.accueilHTML)h+=PCNEG.accueilHTML();
   h+=calendrier();
@@ -340,7 +342,7 @@ function html(){var c=conf(),h="";VU={};
   var Q=[],q=null,L=[];K.forEach(function(k){if(c.t[k]==="S"&&(MINI[k]||/^m-/.test(k))&&k!=="ouetes"){if(!q||q.length===4){q=[];L.push(q)}q.push(k)}else L.push(k)});
   h+='<div class="ep-grille">'+L.map(function(k){
     if(typeof k!=="string")return '<section class="ep-w ep-P ep-quad" data-epw="'+k[0]+'">'+k.map(function(m,i){var lg=k.length===3&&i===0;/* 3 Minis : un Mini large en haut du carré, deux Minis dessous (Cyril 30/11) */
-      return '<div class="ep-c ep-S'+(lg?" ep-S2":"")+' ep-w-'+m+'">'+fiche(m,lg?"L":"S")+"</div>"}).join("")+"</section>";
+      return '<div class="ep-c ep-S'+(lg?" ep-S2":"")+' ep-w-'+m+'" data-epk="'+m+'">'+fiche(m,lg?"L":"S")+"</div>"}).join("")+"</section>";
     var w=WN[k],z=c.t[k];if(k==="ouetes")z="M";
     if(/^m-/.test(k)){z=z==="L"?"L":"P";return '<section class="ep-w ep-c ep-'+z+' ep-w-menu" data-epw="'+k+'">'+menuW(k.slice(2),z)+"</section>"}
     if(z==="L"&&BANDE[k])return '<section class="ep-w ep-c ep-L ep-w-'+k+'" data-epw="'+k+'">'+bande(k)+"</section>";
@@ -397,8 +399,62 @@ function chargeMeteo(){var cp=cpArtisan();if(!cp||METEO_EN||!window.fetch)return
     METEO={cp:cp,t:Date.now(),temp:Math.round(cu.temperature_2m),soleil:w<=1,pluie:(w>=51&&w<=67)||(w>=80&&w<=99)};lsS("pc-ep-meteo",METEO);METEO_EN=0;
     var d0=$(".f2ep .ep-tete .date");if(d0){enleve(d0.querySelector(".ep-met"));d0.insertAdjacentHTML("beforeend",meteoHTML())}}).catch(function(){METEO_EN=0})}
 
+/* ---------- modifier l'Accueil façon iPhone (Cyril 30/11 19h53) ----------
+   Un appui long sur un widget : tout l'Accueil se met à trembler. On glisse un widget pour le déplacer,
+   le petit « − » l'enlève, la pastille en bas change sa taille, « + » en haut en ajoute un, « OK » termine.
+   Tout est gardé sur l'appareil, comme avant. */
+var EDIT=false,LP=null,DR=null,BLOQ=0;
+function clef(el){return el.getAttribute("data-epk")||el.getAttribute("data-epw")}
+function bloc(t){var g=t&&t.closest&&t.closest(".ep-grille");if(!g)return null;var m=t.closest("[data-epk]");if(m)return m;var s=t.closest("section[data-epw]");return s&&!s.classList.contains("ep-quad")?s:null}
+function tailles(k){if(k==="ouetes")return [];return (/^m-/.test(k)?["S","L","P"]:MINI[k]?["S","L","P","M","G"]:["L","P","M","G"]).filter(function(z){return z!=="L"||BANDE[k]||/^m-/.test(k)})}
+var TN={S:"Mini",L:"Mini large",P:"Petit",M:"Moyen",G:"Grand"};
+function garde(c){lsS(cle(),c);if(window.PCF2Rendre)PCF2Rendre()}
+function edition(on){EDIT=!!on;if(!EDIT&&DR)finDrag();if(window.PCF2Rendre)PCF2Rendre();try{if(EDIT&&navigator.vibrate)navigator.vibrate(12)}catch(e){}}
+function decore(){var g=$(".ep-grille");if(!g)return;g.classList.toggle("ep-edit",EDIT);if(!EDIT)return;var c=conf();
+  $$("[data-epk],section[data-epw]:not(.ep-quad)",g).forEach(function(el,i){var k=clef(el),T=tailles(k),w=WN[k];el.style.setProperty("--ep-dl",(-(i%5)*.07)+"s");
+    el.insertAdjacentHTML("beforeend",'<button type="button" class="ep-ed-x" data-epx="'+k+'" aria-label="Enlever '+esc(w?w[1]:k)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10"/></svg></button>'+
+      (T.length>1?'<button type="button" class="ep-ed-tz" data-eptz="'+k+'" aria-label="Changer la taille de '+esc(w?w[1]:k)+'">'+TN[c.t[k]]+"</button>":""))});
+  if(DR){var s=g.querySelector('[data-epk="'+DR.k+'"]')||g.querySelector('section[data-epw="'+DR.k+'"]');if(s)s.classList.add("ep-ed-src")}
+}
+function ajouter(){var c=conf(),L=c.ordre.filter(function(k){return !c.on[k]&&dispo(k)});
+  F.X.xopen("Ajouter un widget",L.length?"Touchez celui que vous voulez : il se met en haut de l'Accueil":"Tous vos widgets sont déjà sur l'Accueil",
+    '<div class="f2 f2ep">'+(HORS.length?'<p class="ep-ed-hors">Plus de place à l\'écran : '+esc(HORS.map(function(k){return WN[k]?WN[k][1]:k}).join(", "))+(HORS.length>1?" ne s'affichent pas":" ne s'affiche pas")+". Passez un widget en plus petit ou enlevez-en un.</p>":"")+'<div class="ep-ed-aj">'+L.map(function(k){var w=WN[k],ic=w[2]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+P[w[2]]+"</svg>":menuIco(k.slice(2));return '<button type="button" data-epaj="'+k+'"><span class="r">'+ic+"</span>"+esc(w[1])+"</button>"}).join("")+"</div></div>",
+    '<button class="btn go" data-xclose style="width:100%">Fermer</button>',function(){$$("[data-epaj]").forEach(function(b){b.addEventListener("click",function(){var c2=conf(),k=b.dataset.epaj,o=c2.ordre;o.splice(o.indexOf(k),1);var j=o.indexOf("demarrer");o.splice(j+1,0,k);c2.on[k]=true;if(F.X.xclose)F.X.xclose();garde(c2)})})})}
+/* les appuis : appui long pour entrer, glisser pour déplacer */
+function pt(e){return {x:e.clientX,y:e.clientY}}
+d.addEventListener("pointerdown",function(e){if(e.button>0)return;var el=bloc(e.target);if(!el||e.target.closest(".ep-ed-x,.ep-ed-tz"))return;var p=pt(e);
+  if(EDIT){LP={el:el,p:p,id:e.pointerId,drag:true};return}
+  LP={el:el,p:p,id:e.pointerId,t:setTimeout(function(){if(!LP)return;LP=null;BLOQ=Date.now();edition(true)},480)}},true);
+d.addEventListener("pointermove",function(e){if(DR){e.preventDefault();bouge(pt(e));return}if(!LP||e.pointerId!==LP.id)return;var p=pt(e),dx=p.x-LP.p.x,dy=p.y-LP.p.y;
+  if(Math.abs(dx)+Math.abs(dy)>8){if(LP.drag){debut(LP.el,LP.p);bouge(p)}else clearTimeout(LP.t);LP=null}},{capture:true,passive:false});
+function fin(){if(LP&&LP.t)clearTimeout(LP.t);LP=null;if(DR)finDrag()}
+d.addEventListener("pointerup",fin,true);d.addEventListener("pointercancel",fin,true);
+d.addEventListener("contextmenu",function(e){if(bloc(e.target))e.preventDefault()},true);
+d.addEventListener("touchmove",function(e){if(DR)e.preventDefault()},{passive:false});
+/* pendant la modification, un toucher sur un widget n'ouvre rien ; seuls « − », la taille, « + » et « OK » répondent */
+d.addEventListener("click",function(e){var x=e.target.closest(".ep-ed-x,.ep-ed-tz");
+  if(x&&EDIT){e.preventDefault();e.stopPropagation();var c=conf();
+    if(x.dataset.epx){c.on[x.dataset.epx]=false;garde(c)}
+    else{var k=x.dataset.eptz,T=tailles(k);c.t[k]=T[(T.indexOf(c.t[k])+1)%T.length];garde(c)}return}
+  if((EDIT||Date.now()-BLOQ<600)&&bloc(e.target)){e.preventDefault();e.stopPropagation()}},true);
+d.addEventListener("keydown",function(e){if(e.key==="Escape"&&EDIT)edition(false)});
+function debut(el,p){var r=el.getBoundingClientRect(),gh=el.cloneNode(true);gh.className+=" ep-ed-ghost";
+  $$(".ep-ed-x,.ep-ed-tz",gh).forEach(enleve);var f=d.createElement("div");f.className="f2 f2ep ep-ed-flot";f.appendChild(gh);
+  gh.style.cssText="width:"+r.width+"px;height:"+r.height+"px";f.style.cssText="left:"+r.left+"px;top:"+r.top+"px";d.body.appendChild(f);
+  DR={k:clef(el),f:f,dx:p.x-r.left,dy:p.y-r.top,cible:null,t:0};el.classList.add("ep-ed-src");try{if(navigator.vibrate)navigator.vibrate(8)}catch(_){}}
+function bouge(p){DR.f.style.left=(p.x-DR.dx)+"px";DR.f.style.top=(p.y-DR.dy)+"px";
+  var t=bloc(d.elementFromPoint(p.x,p.y)),k=t&&clef(t);if(!k||k===DR.k){DR.cible=null;clearTimeout(DR.t);return}
+  if(k===DR.cible)return;DR.cible=k;clearTimeout(DR.t);
+  /* on attend un court instant au-dessus d'un widget avant de faire la place, sinon tout bouge en passant */
+  DR.t=setTimeout(function(){if(!DR||DR.cible!==k)return;var c=conf(),o=c.ordre,a=o.indexOf(DR.k),b=o.indexOf(k);if(a<0||b<0)return;o.splice(a,1);o.splice(o.indexOf(k)+(a<b?1:0),0,DR.k);DR.cible=null;garde(c)},170)}
+function finDrag(){var D=DR;DR=null;clearTimeout(D.t);var f=D.f,s=$(".ep-ed-src");
+  if(s){var r=s.getBoundingClientRect();f.classList.add("pose");f.style.left=r.left+"px";f.style.top=r.top+"px"}
+  setTimeout(function(){enleve(f);$$(".ep-ed-src").forEach(function(x){x.classList.remove("ep-ed-src")})},s?190:0)}
+
 /* ---------- choisir ses widgets ---------- */
-function perso(){F.X.xopen("Mes widgets","Affichez ceux que vous voulez, choisissez leur taille et leur place",'<div class="ep-perso" id="ep-perso"></div>','<button class="btn go" data-xclose style="width:100%">C\'est bon</button>',function(){remplir()})}
+/* « Mes widgets » ouvre maintenant la modification façon iPhone ; l'ancienne liste reste là (persoListe) */
+function perso(){edition(true)}
+function persoListe(){F.X.xopen("Mes widgets","Affichez ceux que vous voulez, choisissez leur taille et leur place",'<div class="ep-perso" id="ep-perso"></div>','<button class="btn go" data-xclose style="width:100%">C\'est bon</button>',function(){remplir()})}
 function remplir(){var box=$("#ep-perso");if(!box)return;var c=conf(),UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',DN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var L=c.ordre.filter(dispo);
   box.innerHTML='<p class="ep-pt0">Le calendrier et votre journée restent toujours en haut. Tout tient sur un seul écran.'+(HORS.length?" <b>Plus de place : "+HORS.map(function(k){return WN[k][1]}).join(", ")+(HORS.length>1?" ne s'affichent pas":" ne s'affiche pas")+". Passez un widget en plus petit ou cachez-en un.</b>":"")+"</p>"+L.map(function(k,i){var on=c.on[k],w=WN[k];
@@ -418,6 +474,8 @@ function musique(){var pr=lsG("pc-ep-musique","");F.X.xopen("Ma musique","Choisi
 /* ---------- les appuis ---------- */
 function agir(v){
   if(v==="perso"){perso();return true}
+  if(v==="ep-ed-ok"){edition(false);return true}
+  if(v==="ep-ed-plus"){ajouter();return true}
   if(v==="ep-mic"){var sp=$("#speak");if(sp)sp.click();return true}
   if(v==="ep-musique"){musique();return true}
   if(v.indexOf("ep-go:")===0){var e=v.slice(6);if(e==="infos"){var mn=$("#menu");if(mn)mn.click();var n=0;(function go(){var b=$("#m-id");if(b){b.click();return}if(n++<20)setTimeout(go,80)})()}else F.cree(e);return true}
@@ -426,6 +484,6 @@ function agir(v){
   if(v.indexOf("ep-j:")===0){SEL=v.slice(5);if(window.PCF2Rendre)PCF2Rendre();return true}
   if(v.indexOf("ep-m:")===0){var m=v.slice(5);if(m==="reglages"){var r=$("#menu");if(r)r.click()}else if(m==="options"){var o=$("#mo-bt");if(o)o.click()}else{var b=$("#nb-"+m);if(b)b.click()}return true}
   return false}
-window.PCEP={on:true,html:html,apres:function(){titres();requestAnimationFrame(ajuste)},agir:agir,W:W,fiche:fiche};
+window.PCEP={on:true,html:html,apres:function(){titres();requestAnimationFrame(function(){ajuste();decore()})},agir:agir,W:W,fiche:fiche};
 if(window.PCF2Rendre)PCF2Rendre();
 })();
