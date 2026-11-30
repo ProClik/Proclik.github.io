@@ -348,8 +348,8 @@ function ajuste(){var g=$(".ep-grille"),m=$(".ep-menus");if(!g)return;
   var nb=$("#f2b"),nv=nb&&nb.getBoundingClientRect().height?nb.getBoundingClientRect().top:innerHeight,gap=10,MIN=grand()?64:58;
   for(var k=W0.length;k>=0;k--){
     var n=getComputedStyle(g).gridTemplateRows.split(" ").filter(Boolean).length;if(!n)return;
-    var top=g.getBoundingClientRect().top+scrollY,bas=(m?m.offsetHeight+12:0)+Math.max(innerHeight-nv+12,parseFloat(getComputedStyle(F.app.closest(".app")||F.app).paddingBottom)||0)+27,dispoH=innerHeight-top-bas-(n-1)*gap,u=Math.floor(dispoH/n);
-    if(u>=MIN||k<=1){g.style.setProperty("--ep-u",Math.max(MIN,Math.min(grand()?160:120,u))+"px");g.classList.toggle("ep-serre",u<70);break}
+    var top=g.getBoundingClientRect().top+scrollY,bas=(m?m.offsetHeight+12:0)+Math.max(innerHeight-nv+12,parseFloat(getComputedStyle(F.app.closest(".app")||F.app).paddingBottom)||0)+24,dispoH=innerHeight-top-bas-(n-1)*gap,u=Math.floor(dispoH/n);
+    if(u>=MIN||k<=1){g.style.setProperty("--ep-u",Math.max(MIN,Math.min(grand()?115:84,u))+"px");g.classList.toggle("ep-serre",u<70);break}
     var der=W0[k-1];der.classList.add("ep-hors");HORS.unshift(der.getAttribute("data-epw"))}}
 var HORS=[];
 addEventListener("resize",function(){requestAnimationFrame(ajuste)});
