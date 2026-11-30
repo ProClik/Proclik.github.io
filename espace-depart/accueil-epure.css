@@ -349,3 +349,31 @@
 @media (max-width:699px){.f2ep .ep-fi-S .cap{font-size:8.5px;letter-spacing:.05em}}
 /* Mini trop bas pour 3 lignes : on garde le chiffre et son mot, la 3e ligne attend un Mini plus haut */
 @container (max-height:96px){.f2ep .ep-fi-S .ep-u~.ep-sub{display:none}.f2ep .ep-fi-S .ep-fin{display:none}}
+
+/* 30/11 15h45 (Cyril : « l'intérieur des widgets qu'on avait validé sur la planche ») : retour exact à la planche p16 */
+/* cartes en léger relief, comme sur la planche */
+.f2ep .ep-c,.f2ep .ep-c.ep-S{box-shadow:var(--sh)}
+.f2ep .ep-w.ep-quad{box-shadow:none}
+/* initiales : la première en bleu nuit plein, les autres en gris clair */
+.f2ep .ep-av i{background:var(--ep-line);color:var(--ink);margin-left:-8px}
+.f2ep .ep-av i:first-child{background:var(--ink);color:var(--inv);margin-left:0}
+.f2ep .ep-li:first-child .ep-ini{background:var(--ink);color:var(--inv)}
+.f2ep .ep-li .ep-ini{background:var(--ep-line)}
+/* Mes chiffres : la légende « moyenne » est un petit trait pointillé laiton */
+.f2ep .ep-moy i{display:inline-block;height:0;background:none;border-radius:0;width:14px;border-top:1.5px dashed var(--acc)}
+/* Créer : les noms sous les icônes aussi en Petit ; Grand = 3 colonnes de grands ronds */
+.f2ep .ep-ics.P button{font-size:9.5px;gap:3px}
+.f2ep .ep-ics.P{gap:4px 6px;margin-top:6px}
+.f2ep .ep-ics.G{gap:16px 8px}
+.f2ep .f2a .ep-ics.G button{font-size:11.5px}
+.f2ep .ep-ics.G button>span{width:58px;height:58px}
+.f2ep .ep-ics.G button>span svg{width:23px;height:23px}
+/* Scanner Petit : le grand rond bleu nuit */
+.f2ep .ep-gros svg{width:58px;height:58px;padding:16px;background:var(--ink);color:var(--inv);box-shadow:none;stroke:currentColor}
+/* Scanner Grand : les icônes en haut */
+.f2ep .ep-G .ep-ics.g{flex:none;margin-top:12px}
+.f2ep .ep-G .ep-ics.g button>span{width:54px;height:54px}
+/* Chantiers Grand : « Y aller · chantier » en bas à droite */
+.f2ep .ep-bas{margin-top:auto;display:flex;justify-content:flex-end;padding-top:6px}
+.f2ep .ep-G .ep-fin.ep-lst+.ep-bas{margin-top:auto}
+.f2ep .ep-w>.cap,.f2ep .ep-hd>.cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

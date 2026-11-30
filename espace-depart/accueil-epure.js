@@ -201,22 +201,24 @@ W.demandes=function(z){var R=demandes(),n=R.length;
   if(z==="P")return cap("NOUVELLES DEMANDES")+big(n)+sub(n?"à regarder":"rien de nouveau")+(n?'<span class="ep-fin ep-row"><span class="ep-av">'+R.slice(0,3).map(function(r){return "<i>"+esc(ini(r.n))+"</i>"}).join("")+'</span><button type="button" class="ep-lien" '+R[0].attr+">Voir ›</button></span>":"");
   var h=cap("NOUVELLES DEMANDES"+(n?" · "+n:""));if(!n)return h+sub("Rien de nouveau. Les demandes arrivent par votre formulaire.");
   var L=R.slice(0,z==="M"?2:3).map(function(r,i){VU["pd:"+r.n]=1;return '<div class="ep-li"><span class="ep-ini">'+esc(ini(r.n))+'</span><span class="x"><b>'+esc(r.n)+"</b><small>"+esc(r.q)+"</small></span>"+(z==="G"?btn(r.pd?"Vérifier":"Voir",r.attr,i>0):'<button type="button" class="ep-lien" '+r.attr+">›</button>")+"</div>"}).join("");
-  return h+'<span class="ep-fin">'+L+"</span>"};
+  return h+'<span class="ep-fin'+(z==="G"?" ep-lst":"")+'">'+L+"</span>"};
 W.afaire=function(z){var D=A.donnees(),AF=F.aFaire(D),VB={valider:"Vérifier",envoyer:"Envoyer",ranger:"Ranger",suivre:"Voir"},IC={predevis:"de",facture:"fa",depense:"dp",fournisseur:"de",attente:"de",entretien:"ch"};
   var L=AF.filter(function(x){if(x[1]==="predevis"&&VU.dem)return false;if(x[1]==="facture"&&VU.enc&&x[4]!=="envoyer")return false;return true});
   var tot=L.reduce(function(s,x){return s+(x[4]==="suivre"?0:(x[0]||0))},0);
-  if(z==="P")return cap("À FAIRE")+big(tot)+sub(tot?"à faire":"tout est à jour")+(L[0]?'<span class="ep-fin"><button type="button" class="ep-lien" data-accv="'+L[0][5]+'">'+esc(VB[L[0][4]]||"Voir")+" ›</button></span>":"");
+  if(z==="P")return cap("À FAIRE")+big(tot)+sub(tot?"à faire":"tout est à jour")+(L[0]?'<span class="ep-fin"><button type="button" class="ep-lien" data-accv="'+L[0][5]+'">'+esc(F.ligneAF(L[0]))+" ›</button></span>":"");
   if(!L.length)return cap("À FAIRE")+sub("Tout est à jour. Rien à valider ni à envoyer.");
   var n=z==="M"?2:4,R=L.slice(0,n).map(function(x,i){return ligne(IC[x[1]]||"ck",esc(F.ligneAF(x)),esc(x[6]||""),btn(VB[x[4]]||"Voir",'data-accv="'+x[5]+'"',i>0))}).join("");
   return cap("À FAIRE · "+tot)+'<span class="ep-fin ep-lst">'+R+(L.length>n&&z==="G"?'<button type="button" class="ep-lien dr" data-accv="devis"><small>+'+(L.length-n)+"</small> Tout voir ›</button>":"")+"</span>"};
+function adrCh(c){return String(c.adr||c.adresse||c.v||"")}
 W.chantiers=function(z){var C=chantiers(),L=C.L,n=L.length;
   if(!n&&!Object.keys(X.CH||{}).length&&!demo())return vide("CHANTIERS","Pas encore de chantier","Un devis accepté devient un chantier, avec ses dates et son avancement.");
   if(!n)return cap("CHANTIERS")+big(0)+sub("aucun chantier en cours");
   if(z==="P")return cap("CHANTIERS")+big(n)+sub("en cours")+'<span class="ep-fin">'+(C.nPb?sub("<em>"+C.nPb+" à régler</em>"):sub("à jour ✓"))+"</span>";
   var r1=L[0],j1=jours(r1.c);
-  if(z==="M")return cap("CHANTIER EN COURS")+'<span class="ep-row al"><span class="ep-col"><b class="ep-t">'+esc(r1.c.n)+"</b>"+sub(esc(r1.c.v||""))+"</span>"+(j1?'<span class="ep-jc g"><b>J'+j1.k+"<small>/"+j1.n+"</small></b>"+points(j1.k,j1.n)+"</span>":'<b class="ep-big s">'+r1.p+"<small>%</small></b>")+'</span><span class="ep-fin ep-row">'+sub(n>1?"+ "+(n-1)+" autre"+(n>2?"s":"")+" chantier"+(n>2?"s":""):"")+btn("Ouvrir",'data-chouv="'+esc(r1.c.id)+'"')+"</span>";
+  if(z==="M")return cap("CHANTIER DU JOUR")+'<span class="ep-row al"><span class="ep-col"><b class="ep-t">'+esc(r1.c.n)+"</b>"+sub(esc(r1.c.v||""))+"</span>"+(j1?'<span class="ep-jc g"><b>J'+j1.k+"<small>/"+j1.n+"</small></b>"+points(j1.k,j1.n)+"</span>":'<b class="ep-big s">'+r1.p+"<small>%</small></b>")+'</span><span class="ep-fin ep-row">'+sub(n>1?"+ "+(n-1)+" autre"+(n>2?"s":"")+" chantier"+(n>2?"s":""):"")+(adrCh(r1.c)?btn("Y aller",'data-gps="'+esc(adrCh(r1.c))+'"'):btn("Ouvrir",'data-chouv="'+esc(r1.c.id)+'"'))+"</span>";
   return '<span class="ep-hd">'+cap("CHANTIERS EN COURS · "+n)+(C.nPb?'<span class="ep-soft st"><i class="ep-pt"></i>'+C.nPb+" à régler</span>":"")+'</span><span class="ep-fin ep-lst">'+L.slice(0,3).map(function(r){var j=jours(r.c);
-    return '<button type="button" class="ep-li" data-chouv="'+esc(r.c.id)+'"><span class="ep-rd">'+I("ch")+'</span><span class="x"><b>'+esc(r.c.n)+"</b><small"+(r.pb?' class="acc"':"")+">"+esc(r.pb?"à régler":(r.c.v||""))+'</small></span><span class="ep-jc">'+(j?"<b>J"+j.k+"<small>/"+j.n+"</small></b>"+points(j.k,j.n):"<b>"+(r.c.st==="run"?r.p+" %":"à démarrer")+"</b>")+"</span></button>"}).join("")+"</span>"};
+    return '<button type="button" class="ep-li" data-chouv="'+esc(r.c.id)+'"><span class="ep-rd">'+I("ch")+'</span><span class="x"><b>'+esc(r.c.n)+"</b><small"+(r.pb?' class="acc"':"")+">"+esc(r.pb?"à régler":(r.c.v||""))+'</small></span><span class="ep-jc">'+(j?"<b>J"+j.k+"<small>/"+j.n+"</small></b>"+points(j.k,j.n):"<b>"+(r.c.st==="run"?r.p+" %":"à démarrer")+"</b>")+"</span></button>"}).join("")+"</span>"+
+    (adrCh(r1.c)?'<span class="ep-bas">'+btn("Y aller · "+esc(r1.c.n),'data-gps="'+esc(adrCh(r1.c))+'"')+"</span>":"")};
 W.scanner=function(z){var B=[["dp","Ticket"],["fa","Facture"],["de","Devis fourn."]];
   if(z==="P")return cap("SCANNER")+'<button type="button" class="ep-gros" data-f2="doc">'+I("sc")+"<b>Un papier</b></button>";
   return cap("SCANNER")+'<span class="ep-ics'+(z==="G"?" g":"")+'">'+B.map(function(b){return '<button type="button" data-f2="doc"><span>'+I(b[0])+"</span>"+b[1]+"</button>"}).join("")+"</span>"+sub("Cliky lit le papier et le range","ep-mil ep-fin")};
@@ -382,6 +384,6 @@ function agir(v){
   if(v.indexOf("ep-j:")===0){SEL=v.slice(5);if(window.PCF2Rendre)PCF2Rendre();return true}
   if(v.indexOf("ep-m:")===0){var m=v.slice(5);if(m==="reglages"){var r=$("#menu");if(r)r.click()}else if(m==="options"){var o=$("#mo-bt");if(o)o.click()}else{var b=$("#nb-"+m);if(b)b.click()}return true}
   return false}
-window.PCEP={on:true,html:html,apres:function(){requestAnimationFrame(ajuste)},agir:agir};
+window.PCEP={on:true,html:html,apres:function(){requestAnimationFrame(ajuste)},agir:agir,W:W,fiche:fiche};
 if(window.PCF2Rendre)PCF2Rendre();
 })();
