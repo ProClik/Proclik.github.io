@@ -477,3 +477,8 @@ html body nav.fam .fam-c{background:#1B2440!important;color:#F2EEE4!important;bo
 :root[data-theme="dark"] body nav.fam .fam-c{background:#F2EEE4!important;color:#1B2440!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body nav.fam .fam-c{background:#F2EEE4!important;color:#1B2440!important}}
 html body nav.fam .fam-c svg{stroke:currentColor!important;color:inherit!important}
+/* 1/12 (Cyril) : « Où êtes-vous ? » prend toute sa case, à la même taille que le widget d'à côté ; ses boutons se centrent dedans */
+.f2ep .ep-w-ouetes{align-self:stretch}
+.f2ep .ep-w-ouetes #f2-slot-ouetes,.f2ep .ep-w-ouetes #rl-oua{height:100%}
+html body .f2 .f2a .ep-w-ouetes #rl-oua .rl-ouc{height:100%;box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:center}
+html body .f2 .f2a .ep-w-ouetes #rl-oua .rl-ouc .rl-ot{margin-top:-4px}
