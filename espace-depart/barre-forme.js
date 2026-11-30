@@ -14,7 +14,8 @@ var I={x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
   loupe:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
   options:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>',
-  d:'<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'};
+  d:'<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var sa=function(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()};
 
@@ -26,13 +27,16 @@ var FAM=[{t:"Devis et factures",v:["predevis","devis","factures","cadences"]},
 var COURT={cadences:"Cadences",vehicules:"Véhicules",monequipe:"Équipe",options:"Options"};
 
 function dispo(v){if(v==="reglages")return true;if(v==="options")return !!$("#mo-bt");var b=$("#nb-"+v);return !!b&&!b.hidden}
-function info(v){if(v==="options")return {ico:I.options,nom:"Options"};var i=B.info(v);if(!i)return null;return {ico:i.ico,nom:COURT[v]||i.nom}}
+function info(v){if(v==="options")return {ico:I.options,nom:"Options"};
+  if(v==="creer")return {ico:I.plus,nom:"Créer"};if(v==="widgets")return {ico:I.options,nom:"Mes widgets"};var i=B.info(v);if(!i)return null;return {ico:i.ico,nom:COURT[v]||i.nom}}
 function badge(v){var s=$("#nb-"+v+" .badge");var n=s&&!s.hidden?+(s.textContent||0)||0:0;return n}
 function optm(v){var b=$("#nb-"+v+" .pc-optm");return b?b.outerHTML:""}
 function agit(v){
   if(v==="micro"){var m=$("#speak");if(m)m.click();return}
   if(v==="reglages"){var r=$("#menu");if(r)r.click();return}
   if(v==="options"){var o=$("#mo-bt");if(o)o.click();return}
+  /* 30/11 (Cyril, piste 3) : la rangée d'icônes de l'Accueil est retirée ; Créer arrive en premier dans ce menu, avec « Mes widgets » */
+  if(v==="creer"||v==="widgets"){if(!window.PCEP||!PCEP.agir)return;if(v==="widgets"&&courant()!=="accueil"){var a=$("#nb-accueil");if(a)a.click()}PCEP.agir(v==="creer"?"ep-creer":"perso");return}
   /* 23/11 (Cyril) : une fenêtre restée ouverte (Mes plans…) se ferme avant d'aller ailleurs, sinon « Cotes » montrait encore « Mes plans » */
   $$(".sheet.on").forEach(function(s){var sc=s.previousElementSibling;if(sc&&sc.classList.contains("scrim")&&sc.classList.contains("on"))sc.click();else s.classList.remove("on")});
   var b=$("#nb-"+v);if(b)b.click()}
@@ -62,6 +66,7 @@ function groupes(){var ok=horsBarre(),vus={};
   var G=FAM.map(function(f){var v=f.v.filter(function(x){if(ok(x)){vus[x]=1;return true}});return {t:f.t,v:v}});
   /* une entrée nouvelle (option, menu ajouté plus tard) va dans « Et aussi » ; Scanner a sa propre carte */
   $$("nav.nav [data-pbx]").forEach(function(b){var v=(b.id||"").replace(/^nb-/,"");if(v&&v!=="cliky"&&!vus[v]&&ok(v))G[1].v.push(v)});
+  if(window.PCEP&&PCEP.agir)G.unshift({t:"Créer",v:["creer","widgets"]});
   return G}
 function totalMenu(){var ok=horsBarre(),t=0;FAM.forEach(function(f){f.v.forEach(function(v){if(ok(v))t+=badge(v)})});return t}
 function bouton(v){var i=info(v);if(!i)return "";var n=badge(v);

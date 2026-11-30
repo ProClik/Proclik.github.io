@@ -141,6 +141,8 @@ function fa(){try{return (X.cf&&X.cf.FA&&X.cf.FA())||[]}catch(e){return []}}
 function nomCli(k){var o=X.DOS&&X.DOS[k];return o&&o.n?o.n:String(k||"")}
 function eur0(n){return Math.round(n).toLocaleString("fr-FR")}
 function rendre(){var D=A.donnees(),J=jour(),C0=conf(),B=C0.on,h="",H={};
+  /* 30/11 : Accueil épuré en widgets (accueil-epure.js) */
+  if(window.PCEP&&PCEP.on){var he=PCEP.html();box.classList.add("f2ep");if(CACHE.h===he){PCEP.apres();return}CACHE.h=he;poser(app,he);PCEP.apres();return}
   /* bonjour */
   h+='<div class="titre"><div><div class="date">'+esc(jourTxt(J.j))+"</div><h1>"+esc(salut())+"</h1></div></div>";
   var vco=$("#vco");
@@ -347,6 +349,8 @@ function agir(el){var v;
   if((v=el.getAttribute("data-f2"))){
     if(v==="connexion"){var b=$("#vco button");if(b)b.click()}
     else if(v==="parler"){var s=$("#speak");if(s)s.click()}
+    else if(v==="pj")pjOuvre(el);
+    else if(window.PCEP&&PCEP.on&&PCEP.agir(v,el)){}
     else if(v==="perso")perso();
     else if(v==="doc")deposer();
     return true}
@@ -517,6 +521,8 @@ f.addEventListener("pointerup",function(){if(y0===null)return;y0=null;if(appEl)a
 f.addEventListener("pointercancel",function(){y0=null;f.style.transform="";if(appEl)appEl.style.transform=""});
 d.addEventListener("keydown",function(e){if(e.key==="Escape"&&pj.classList.contains("vis")){if(v2.classList.contains("on"))retour();else ferme()}});
 window.PCPJ={ouvrir:function(){pjOuvre(null)},fermer:ferme};
+/* outils partagés avec l'Accueil épuré (accueil-epure.js) */
+window.PCF2={A:A,X:X,app:app,esc:esc,jour:jour,aFaire:aFaire,nbAFaire:nbAFaire,ligneAF:ligneAF,fa:fa,nomCli:nomCli,eur0:eur0,eur2:eur2,ic:ic,clikyOn:clikyOn,chDe:chDe,manque:manque,titreEv:titreEv,nomEv:nomEv,salut:salut,jourTxt:jourTxt,cap:cap,poser:poser,large:large,deposer:deposer,cree:cree,nav:nav,pjOuvre:pjOuvre};
 
 /* à la 1re ouverture du jour : on attend que le logo, la présentation et la connexion soient partis */
 function auDebut(){var t=new Date(),j=t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate();
