@@ -317,3 +317,35 @@
 .f2ep .ep-w.ep-quad,.f2ep .ep-serre .ep-w.ep-quad{padding:0!important}
 .f2ep .ep-c.ep-S,.f2ep .f2a .ep-S .ep-mini,.f2ep .ep-c.ep-L,.f2ep .f2a .ep-L .ep-bande{border-radius:20px}
 @media (min-width:700px){.f2ep .ep-w-ouetes{grid-row:span 4!important}}
+/* 30/11 Minis et Minis larges = un Petit en plus petit (mêmes titre, chiffre, phrase, barre, icône) */
+.f2ep .ep-w.ep-L{padding:0}
+.f2ep .f2a .ep-fi{position:relative;isolation:isolate;overflow:hidden;width:100%;height:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;padding:13px 14px;margin:0;border:0;background:none;box-shadow:none;border-radius:inherit;color:var(--ink);font:inherit;min-width:0}
+.f2ep .ep-fi .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.f2ep .ep-fi .ep-fl{display:block;min-width:0}
+.f2ep .ep-fi .ep-big{font-size:28px;margin-top:6px;overflow:hidden;text-overflow:ellipsis}
+.f2ep .ep-fi .ep-big small{font-size:12px}
+.f2ep .ep-fi .ep-vt{font-size:13.5px;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f2ep .ep-fi .ep-sub{font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f2ep .ep-fi .ep-fin{padding-top:6px}
+.f2ep .ep-fi .ep-bar{height:5px}
+.f2ep .ep-fi .ep-deco{width:66px;height:66px;right:-12px;bottom:-14px}
+/* Mini large : chiffre et phrase sur la même ligne */
+.f2ep .ep-fi-L .ep-fl{display:flex;align-items:baseline;gap:12px}
+.f2ep .ep-fi-L .ep-big{font-size:30px;flex-shrink:0}
+.f2ep .ep-fi-L .ep-sub{margin-top:0;min-width:0;font-size:11.5px}
+.f2ep .ep-fi-L .ep-deco{width:76px;height:76px;right:-10px;bottom:-18px}
+.f2ep .ep-quad>.ep-S2{grid-column:span 2}
+/* téléphone serré : on garde titre + chiffre + phrase, la barre passe si la place manque */
+.f2ep .ep-serre .f2a .ep-fi{padding:9px 11px}
+.f2ep .ep-serre .ep-fi .ep-big{font-size:24px;margin-top:3px}
+.f2ep .ep-serre .ep-fi .ep-sub{font-size:10.5px;margin-top:2px}
+.f2ep .ep-serre .ep-fi .ep-fin{display:none}
+@media (max-width:699px){.f2ep .f2a .ep-fi-S{padding:10px 11px}.f2ep .ep-fi-S .ep-big{font-size:25px;margin-top:4px}.f2ep .ep-fi-S .ep-sub{margin-top:2px}.f2ep .ep-fi-S .ep-fin{display:none}}
+.f2ep .ep-fi-S .cap{letter-spacing:.08em}
+.f2ep .f2a .ep-fi-S{padding:12px 12px}
+.f2ep .ep-fi .ep-sub.ep-u{margin-top:2px;color:var(--ink);font-weight:600}
+.f2ep .ep-serre .ep-fi-S .ep-sub:not(.ep-u)+.ep-sub,.f2ep .ep-serre .ep-fi-S .ep-u~.ep-sub{display:none}
+.f2ep .ep-quad>.ep-S{container-type:size}
+@media (max-width:699px){.f2ep .ep-fi-S .cap{font-size:8.5px;letter-spacing:.05em}}
+/* Mini trop bas pour 3 lignes : on garde le chiffre et son mot, la 3e ligne attend un Mini plus haut */
+@container (max-height:96px){.f2ep .ep-fi-S .ep-u~.ep-sub{display:none}.f2ep .ep-fi-S .ep-fin{display:none}}
