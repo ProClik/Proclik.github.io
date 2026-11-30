@@ -58,13 +58,19 @@ var WL=[["demarrer","Pour bien démarrer","ck","P",1,"P",1],["chiffres","Mes chi
   ["afaire","À faire","ck","M",0,"M",1],["chantiers","Chantiers en cours","ch","M",0,"P",1],
   ["scanner","Scanner","sc","M",0,"M",1],["ouetes","Où êtes-vous ?","pin","M",0,"M",0],["creer","Créer","pl","M",0,"M",1],["musique","Musique","mu","P",0,"P",0]];
 var WN={};WL.forEach(function(w){WN[w[0]]=w});
+/* 30/11 (Cyril : « le client fait son accueil comme il le souhaite avec les menus qu'il veut ; sur un écran presque tous les menus d'un coup d'œil ») :
+   chaque menu de l'Espace qui n'a pas déjà son widget peut devenir un widget (Mini, Mini large ou Petit), avec son chiffre quand il y en a un.
+   Ils sont cachés au départ : tant qu'ils ne sont pas choisis, ils restent en petites icônes en bas. Clé « m-<menu> ». */
+var DEJA={accueil:1,devis:1,depenses:1,chantiers:1,predevis:1,micro:1};
+function majMenus(){var B=window.PCBarre;if(!B||!B.TOUS)return;B.TOUS.concat(["reglages"]).forEach(function(v){var k="m-"+v;if(DEJA[v]||WN[k])return;var i=v==="reglages"?{nom:"Réglages"}:B.info(v);if(!i)return;
+  var w=[k,i.nom,null,"S",0,"S",0];WL.push(w);WN[k]=w})}
 function grand(){return innerWidth>=700}
 function cle(){return grand()?"pc-ep-w-l":"pc-ep-w"}
 function equipe(){try{return !!(window.PCOU&&PCOU.dispo&&PCOU.dispo()&&window.PCEQ&&PCEQ.EQ&&PCEQ.EQ.length)}catch(e){return false}}
 function dispo(k){if(k==="scanner")return F.clikyOn();if(k==="ouetes")return equipe();if(k==="demarrer")return !demo()&&etapes().reste>0;return true}
-function conf(){var c=lsG(cle(),null),g=grand();c=c&&typeof c==="object"?c:{};var o=[],on={},t={};
+function conf(){majMenus();var c=lsG(cle(),null),g=grand();c=c&&typeof c==="object"?c:{};var o=[],on={},t={};
   (c.ordre||[]).forEach(function(k){if(WN[k]&&o.indexOf(k)<0)o.push(k)});WL.forEach(function(w,i){if(o.indexOf(w[0])<0){var j=-1;for(var n=i-1;n>=0&&j<0;n--)j=o.indexOf(WL[n][0]);o.splice(j+1,0,w[0])}});
-  WL.forEach(function(w){var k=w[0];on[k]=c.on&&c.on[k]!=null?!!c.on[k]:(k==="ouetes"?equipe():!!w[g?6:4]);t[k]=c.t&&/^[SPMG]$/.test(c.t[k])&&!(c.t[k]==="S"&&!MINI[k])?c.t[k]:w[g?5:3]});
+  WL.forEach(function(w){var k=w[0];on[k]=c.on&&c.on[k]!=null?!!c.on[k]:(k==="ouetes"?equipe():!!w[g?6:4]);t[k]=c.t&&/^[SLPMG]$/.test(c.t[k])&&!(c.t[k]==="S"&&!MINI[k]&&!/^m-/.test(k))&&!(c.t[k]==="L"&&!BANDE[k]&&!/^m-/.test(k))&&!(/^m-/.test(k)&&/^[MG]$/.test(c.t[k]))?c.t[k]:w[g?5:3]});
   return {ordre:o,on:on,t:t}}
 /* « Pour bien démarrer » : 4 étapes vraies, cochées d'après ce qui existe dans l'Espace ; le widget part tout seul quand tout est fait */
 function etapes(){var art=lsG("pc-vrai-artisan",null)||{},id=lsG("pc-vrai-jeton",null)?(art.identite||{}):(lsG("pc-identite",{})||{}),E=[
@@ -233,12 +239,48 @@ var MINI={
  scanner:function(){return ["sc","","Scanner",'data-f2="doc"']},
  creer:function(){return ["pl","","Créer",'data-f2="ep-creer"']},
  musique:function(){var pr=lsG("pc-ep-musique",""),M=MUS.filter(function(m){return m[0]===pr})[0];return M?["mu","",M[1],'data-f2="ep-mus:'+M[0]+'"']:["mu","","Musique",'data-f2="ep-musique"']}};
-function mini(k){var m=MINI[k]();return '<button type="button" class="ep-mini'+(m[4]?" fort":"")+'" '+m[3]+'><span class="ep-mi">'+I(m[0])+"</span>"+(m[1]?"<b>"+esc(m[1])+"</b>":"")+"<small>"+esc(m[2])+"</small></button>"}
+/* « Mini large » (Cyril 30/11 : « 2 petits sur la largeur ») : une bande de la hauteur d'un Mini, sur la largeur de 2 Petits.
+   Le titre, le grand chiffre et une phrase sur une seule ligne ; toute la bande se touche. [icône, chiffre, phrase, appui] */
+var BANDE={
+ demarrer:function(){var S=etapes(),E=S.E,suiv=E.filter(function(e){return !e[3]})[0]||E[0];return ["ck",(E.length-S.reste)+"/"+E.length,"Prochaine étape : "+suiv[1],'data-f2="ep-go:'+suiv[0]+'"']},
+ encaisser:function(){if(!F.fa().length)return ["fa","","Pas encore de facture · En faire une",'data-f2cree="facture"'];var f=factures();return ["fa",eur(f.tot)+" €",f.ret?"dont "+eur(f.ret)+" € en retard":f.tot?"attendu de vos clients":"tout est encaissé",'data-accv="factures"',f.ret?1:0]},
+ devis:function(){if(!(X.D||[]).length)return ["de","","Pas encore de devis · En créer un",'data-f2cree="devis"'];var v=devis();return ["de",v.sg+"/"+v.tot,"acceptés · "+v.att.length+" en attente",'data-accv="devis"']},
+ depenses:function(){if(!((window.PCDEP&&PCDEP.liste())||[]).length)return ["dp","","Pas encore de dépense · Ajouter un ticket",'data-f2cree="depense"'];var x=depenses();return ["dp",eur(x.tot)+" €","dépensé en "+MOISL[auj().getMonth()]+(x.ar?" · "+x.ar+" à ranger":""),'data-accv="depenses"',x.ar?1:0]},
+ chiffres:function(){var S=serie();if(!S.ex&&!S.v.some(Boolean))return ["gr","","Pas encore de chiffres : ils viennent de vos factures payées",'data-accv="factures"'];return ["gr",eur(S.v[5])+" €","encaissé en "+MOISL[auj().getMonth()]+" · "+eur(S.sg)+" € signés",'data-accv="factures"']},
+ demandes:function(){var n=demandes().length;return ["cl",String(n),n?(n>1?"demandes à regarder":"demande à regarder"):"rien de nouveau pour l'instant",'data-accv="'+vuePd()+'"',n?1:0]},
+ afaire:function(){var D=A.donnees(),n=F.aFaire(D).reduce(function(s,x){return s+(x[4]==="suivre"?0:(x[0]||0))},0);return ["ck",String(n),n?"choses à faire":"tout est à jour",'data-accv="devis"',n?1:0]},
+ chantiers:function(){var C=chantiers(),n=C.L.length;return ["ch",String(n),(n>1?"chantiers en cours":"chantier en cours")+(C.nPb?" · "+C.nPb+" à régler":""),'data-accv="chantiers"',C.nPb?1:0]},
+ scanner:function(){return ["sc","","Un papier à lire : Cliky le range",'data-f2="doc"']},
+ creer:function(){return ["pl","+","Devis, facture, dépense, client, rendez-vous",'data-f2="ep-creer"']},
+ musique:function(){var pr=lsG("pc-ep-musique",""),M=MUS.filter(function(m){return m[0]===pr})[0];return M?["mu","","Ouvrir "+M[1],'data-f2="ep-mus:'+M[0]+'"']:["mu","","Choisir mon appli de musique",'data-f2="ep-musique"']}};
+var BTIT={demarrer:"POUR BIEN DÉMARRER",encaisser:"À ENCAISSER",devis:"DEVIS ACCEPTÉS",depenses:"DÉPENSES",chiffres:"ENCAISSÉ",demandes:"NOUVELLES DEMANDES",afaire:"À FAIRE",chantiers:"CHANTIERS",scanner:"SCANNER",creer:"CRÉER",musique:"MUSIQUE"};
+function bande(k){var m=BANDE[k]();return '<button type="button" class="ep-bande" '+m[3]+'><svg class="ep-deco" viewBox="0 0 24 24" aria-hidden="true">'+P[m[0]]+"</svg>"+'<span class="ep-bg">'+cap(BTIT[k])+(m[1]?'<b class="ep-mv">'+esc(m[1])+"</b>":"")+"</span>"+'<span class="ep-bp'+(m[1]?"":" seul")+(m[4]?" fort":"")+'">'+esc(m[2])+'</span><span class="ep-chev">›</span></button>'}
+var MCOURT={prix:"Achats",reglages:"Réglages",monequipe:"Équipe",vehicules:"Véhicules"};
+function semaineN(){var t=auj(),n=0;for(var i=0;i<7;i++)n+=A.evs(A.iso(new Date(t.getTime()+i*864e5))).length;return n}
+/* [chiffre, phrase] d'un menu : seulement de vrais chiffres, sinon une phrase qui dit à quoi il sert */
+function menuInfo(v){try{
+  if(v==="clients"){var n=Object.keys(X.DOS||{}).length;return [String(n),n>1?"clients":"client"]}
+  if(v==="factures"){var n2=F.fa().length;return [String(n2),n2>1?"factures":"facture"]}
+  if(v==="planning"){var n3=semaineN();return [String(n3),"rendez-vous sur 7 jours"]}
+  if(v==="prix")return ["","Demandes de prix, tarifs"];
+  if(v==="produits")return ["","Vos prix et vos produits"];
+  if(v==="cotes")return ["","Prendre des cotes"];
+  if(v==="plans")return ["","Les plans de vos clients"];
+  if(v==="reglages")return ["","Votre entreprise, vos options"];
+ }catch(e){}return ["",""]}
+function menuIco(v){var B=window.PCBarre,i=v==="reglages"?null:(B&&B.info(v));if(v==="reglages")return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';var svg=i&&i.ico?String(i.ico):'<svg viewBox="0 0 24 24">'+P.mod+"</svg>";return svg}
+function menuW(v,z){var mi=menuInfo(v),nom=(MCOURT[v]||(window.PCBarre&&PCBarre.info(v)||{}).nom||v),ico=menuIco(v),deco=ico.replace(/<svg[^>]*>/,'<svg class="ep-deco" viewBox="0 0 24 24" aria-hidden="true">'),at='data-f2="ep-m:'+v+'"';
+  if(z==="S")return '<button type="button" class="ep-mini" '+at+">"+deco+cap(esc(nom).toUpperCase())+(mi[0]?'<b class="ep-mv">'+esc(mi[0])+"</b>":'<b class="ep-mt">Ouvrir ›</b>')+"</button>";
+  if(z==="L")return '<button type="button" class="ep-bande" '+at+">"+deco+'<span class="ep-bg">'+cap(esc(nom).toUpperCase())+(mi[0]?'<b class="ep-mv">'+esc(mi[0])+"</b>":"")+'</span><span class="ep-bp'+(mi[0]?"":" seul")+'">'+esc(mi[1])+'</span><span class="ep-chev">›</span></button>';
+  return deco+cap(esc(nom).toUpperCase())+(mi[0]?big(esc(mi[0])):'<span class="ep-mrd">'+ico+"</span>")+sub(esc(mi[1]))+'<span class="ep-fin">'+btn("Ouvrir",at)+"</span>"}
+var MTIT={demandes:"DEMANDES",afaire:"À FAIRE",chantiers:"CHANTIERS",scanner:"SCANNER",creer:"CRÉER",musique:"MUSIQUE"};
+/* même style que les autres widgets (Cyril 30/11) : petit titre en capitales, grand chiffre fin, grande icône au trait en fond */
+function mini(k){var m=MINI[k](),v=m[1]||(k==="creer"?"+":"");return '<button type="button" class="ep-mini" '+m[3]+'><svg class="ep-deco" viewBox="0 0 24 24" aria-hidden="true">'+P[m[0]]+"</svg>"+cap(MTIT[k])+(v?'<b class="ep-mv">'+esc(v)+"</b>":'<b class="ep-mt">'+esc(k==="scanner"?"Un papier":m[2])+"</b>")+"</button>"}
 
 /* ---------- les petites icônes des menus sans widget ---------- */
 var MW={encaisser:"factures",devis:"devis",depenses:"depenses",demandes:"devis",chantiers:"chantiers",chiffres:"factures",afaire:null,scanner:null,ouetes:null,musique:null,creer:null};
 function menus(c){var B=window.PCBarre;if(!B||!B.TOUS)return "";var bas=(B.bas&&B.bas())||[],pris={accueil:1,predevis:1};bas.forEach(function(v){pris[v]=1});
-  c.ordre.forEach(function(k){if(c.on[k]&&dispo(k)&&MW[k])pris[MW[k]]=1});
+  c.ordre.forEach(function(k){if(c.on[k]&&dispo(k)&&MW[k])pris[MW[k]]=1;if(c.on[k]&&/^m-/.test(k))pris[k.slice(2)]=1});
   var L=B.TOUS.filter(function(v){return !pris[v]&&v!=="micro"}),COURT={cadences:"Cadences",vehicules:"Véhicules",monequipe:"Équipe",options:"Options",reglages:"Réglages"};
   if(L.indexOf("reglages")<0)L.push("reglages");
   return '<nav class="ep-menus" aria-label="Autres menus">'+L.map(function(v){var i=v==="reglages"?{ico:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10a2 2 0 1 1 0 4z"/></svg>',nom:"Réglages"}:B.info(v);
@@ -256,10 +298,12 @@ function html(){var c=conf(),h="";VU={};
   VU.enc=K.indexOf("encaisser")>=0;VU.dem=K.indexOf("demandes")>=0;
   /* Mini (Cyril 30/11 : « 1 petit fait 4 minis, ça forme un carré ») : les Minis se rangent par 4 en carré 2 × 2,
      à la place exacte d'un Petit, là où se trouve le premier de chaque groupe de 4 */
-  var Q=[],q=null,L=[];K.forEach(function(k){if(c.t[k]==="S"&&MINI[k]&&k!=="ouetes"){if(!q||q.length===4){q=[];L.push(q)}q.push(k)}else L.push(k)});
+  var Q=[],q=null,L=[];K.forEach(function(k){if(c.t[k]==="S"&&(MINI[k]||/^m-/.test(k))&&k!=="ouetes"){if(!q||q.length===4){q=[];L.push(q)}q.push(k)}else L.push(k)});
   h+='<div class="ep-grille">'+L.map(function(k){
-    if(typeof k!=="string")return '<section class="ep-w ep-P ep-quad" data-epw="'+k[0]+'">'+k.map(function(m){return '<div class="ep-c ep-S ep-w-'+m+'">'+mini(m)+"</div>"}).join("")+"</section>";
+    if(typeof k!=="string")return '<section class="ep-w ep-P ep-quad" data-epw="'+k[0]+'">'+k.map(function(m){return '<div class="ep-c ep-S ep-w-'+m+'">'+(/^m-/.test(m)?menuW(m.slice(2),"S"):mini(m))+"</div>"}).join("")+"</section>";
     var w=WN[k],z=c.t[k];if(k==="ouetes")z="M";
+    if(/^m-/.test(k)){z=z==="L"?"L":"P";return '<section class="ep-w ep-c ep-'+z+' ep-w-menu" data-epw="'+k+'">'+menuW(k.slice(2),z)+"</section>"}
+    if(z==="L"&&BANDE[k])return '<section class="ep-w ep-c ep-L ep-w-'+k+'" data-epw="'+k+'">'+bande(k)+"</section>";
     return '<section class="ep-w ep-c ep-'+z+' ep-w-'+k+'" data-epw="'+k+'">'+'<svg class="ep-deco'+(k==="chiffres"?" haut":"")+(/^(creer|ouetes|scanner|musique)$/.test(k)?" leg":"")+'" viewBox="0 0 24 24" aria-hidden="true">'+P[w[2]]+"</svg>"+W[k](z)+"</section>"}).join("")+"</div>";
   if(!window.PCSANSDEMO)h+='<p class="exn ep-ex">Chiffres d\'exemple</p>';
   h+=menus(c);
@@ -275,7 +319,7 @@ function ajuste(){var g=$(".ep-grille"),m=$(".ep-menus");if(!g)return;
   for(var k=W0.length;k>=0;k--){
     var n=getComputedStyle(g).gridTemplateRows.split(" ").filter(Boolean).length;if(!n)return;
     var top=g.getBoundingClientRect().top+scrollY,bas=(m?m.offsetHeight+12:0)+Math.max(innerHeight-nv+12,parseFloat(getComputedStyle(F.app.closest(".app")||F.app).paddingBottom)||0)+12,dispoH=innerHeight-top-bas-(n-1)*gap,u=Math.floor(dispoH/n);
-    if(u>=MIN||k<=1){g.style.setProperty("--ep-u",Math.max(MIN,Math.min(grand()?115:84,u))+"px");break}
+    if(u>=MIN||k<=1){g.style.setProperty("--ep-u",Math.max(MIN,Math.min(grand()?115:84,u))+"px");g.classList.toggle("ep-serre",u<70);break}
     var der=W0[k-1];der.classList.add("ep-hors");HORS.unshift(der.getAttribute("data-epw"))}}
 var HORS=[];
 addEventListener("resize",function(){requestAnimationFrame(ajuste)});
@@ -288,7 +332,7 @@ function remplir(){var box=$("#ep-perso");if(!box)return;var c=conf(),UP='<svg v
     return '<div class="ep-pl'+(on?"":" off")+'"><div class="ep-pl1"><button type="button" class="ep-sw" role="switch" aria-checked="'+on+'" data-epb="'+k+'"><i aria-hidden="true"></i><span>'+esc(w[1])+"</span></button>"+
       '<button type="button" class="ep-fl" data-epm="'+k+'" data-s="-1"'+(i===0?" disabled":"")+' aria-label="Monter '+esc(w[1])+'">'+UP+"</button>"+
       '<button type="button" class="ep-fl" data-epm="'+k+'" data-s="1"'+(i===L.length-1?" disabled":"")+' aria-label="Descendre '+esc(w[1])+'">'+DN+"</button></div>"+
-      (k==="ouetes"||!on?"":'<div class="ep-tl" role="group" aria-label="Taille de '+esc(w[1])+'">'+(MINI[k]?["S","P","M","G"]:["P","M","G"]).map(function(z){return '<button type="button" data-ept="'+k+'" data-z="'+z+'" aria-pressed="'+(c.t[k]===z)+'">'+{S:"Mini",P:"Petit",M:"Moyen",G:"Grand"}[z]+"</button>"}).join("")+"</div>")+"</div>"}).join("");
+      (k==="ouetes"||!on?"":'<div class="ep-tl" role="group" aria-label="Taille de '+esc(w[1])+'">'+(/^m-/.test(k)?["S","L","P"]:MINI[k]?["S","L","P","M","G"]:["L","P","M","G"]).map(function(z){return '<button type="button" data-ept="'+k+'" data-z="'+z+'" aria-pressed="'+(c.t[k]===z)+'">'+{S:"Mini",L:"Mini large",P:"Petit",M:"Moyen",G:"Grand"}[z]+"</button>"}).join("")+"</div>")+"</div>"}).join("");
   function garde(){var sc=box.parentNode;while(sc&&sc!==d.body&&!(sc.scrollHeight>sc.clientHeight+2&&/auto|scroll/.test(getComputedStyle(sc).overflowY)))sc=sc.parentNode;if(sc===d.body)sc=null;var y=sc?sc.scrollTop:0;lsS(cle(),c);if(window.PCF2Rendre)PCF2Rendre();remplir();if(sc)sc.scrollTop=y}
   $$("[data-epb]",box).forEach(function(b){b.onclick=function(){c.on[b.dataset.epb]=!c.on[b.dataset.epb];garde()}});
   $$("[data-ept]",box).forEach(function(b){b.onclick=function(){c.t[b.dataset.ept]=b.dataset.z;garde()}});

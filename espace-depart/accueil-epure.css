@@ -264,8 +264,40 @@
 .f2ep .ep-mi svg{width:14px;height:14px}
 .f2ep .ep-mini b{font-size:17px;line-height:1}
 .f2ep .ep-c.ep-S{box-shadow:var(--sh)}
-.f2ep .ep-w.ep-hors{display:none}
+.f2ep .ep-w.ep-hors{display:none!important}
 .f2ep .ep-pt0 b{color:var(--acc,#A8823F)}
 /* 4 Minis = un carré 2 × 2 à la place d'un Petit */
 .f2ep .ep-w.ep-quad{padding:0;background:none;box-shadow:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;overflow:visible}
 .f2ep .ep-quad>.ep-S{min-width:0;min-height:0}
+/* Mini au même style que les autres widgets */
+.f2ep .ep-c.ep-S{box-shadow:var(--plat)}
+.f2ep .f2a .ep-mini{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;padding:10px 11px;gap:0;border-radius:22px}
+.f2ep .ep-mini .cap{font-size:8.5px;letter-spacing:.12em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f2ep .ep-mini .ep-mv{font-size:28px;font-weight:300;letter-spacing:-.05em;line-height:1}
+.f2ep .ep-mini .ep-mt{font-size:12.5px;font-weight:800;line-height:1.15}
+.f2ep .ep-mini .ep-deco{width:62px;height:62px;right:-12px;bottom:-14px}
+/* Mini large : une bande sur la largeur de 2 Petits, hauteur d'un Mini */
+.f2ep .ep-L{grid-column:span 4;grid-row:span 1;padding:0}
+.f2ep .f2a .ep-bande{position:relative;isolation:isolate;overflow:hidden;width:100%;height:100%;display:flex;align-items:center;gap:14px;padding:8px 14px;border-radius:22px;text-align:left;color:var(--ink)}
+.f2ep .ep-bg{display:flex;flex-direction:column;justify-content:center;flex:none;min-width:0;max-width:55%}
+.f2ep .ep-bande .cap{font-size:8.5px;letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f2ep .ep-bande .ep-mv{font-size:26px;font-weight:300;letter-spacing:-.05em;line-height:1.05;white-space:nowrap}
+.f2ep .ep-bp{flex:1;min-width:0;font-size:12px;font-weight:700;color:var(--mu);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-top:10px}
+.f2ep .ep-bp.seul{color:var(--ink);font-weight:800;font-size:12.5px}
+.f2ep .ep-bp.fort{color:var(--acc)}
+.f2ep .ep-chev{flex:none;font-size:20px;color:var(--mu);font-weight:400}
+.f2ep .ep-bande .ep-deco{width:70px;height:70px;right:26px;bottom:-18px}
+.ep-perso .ep-tl{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.ep-perso .ep-tl button{font-size:12px;line-height:1.1;padding:0 2px}
+/* widgets des menus */
+.f2ep .ep-mrd{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bg);margin-top:8px;color:var(--ink)}
+.f2ep .ep-mrd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.f2ep svg.ep-deco *{fill:none}
+.f2ep .ep-serre .ep-P .ep-pt4{display:none}
+.f2ep .ep-serre .ep-P .ep-vt{margin-top:6px;font-size:14px}
+.f2ep .ep-serre .ep-P{padding:11px 12px}
+.f2ep .ep-serre .ep-P .ep-pill{height:30px}
+.f2ep .ep-serre .f2a .ep-mini,.f2ep .ep-serre .ep-mini{padding:7px 9px}
+.f2ep .ep-serre .ep-mini .ep-mv{font-size:22px}
+.f2ep .ep-serre .ep-mini .ep-mt{font-size:11.5px}
+.f2ep .ep-serre .ep-mini .cap{font-size:8px}
