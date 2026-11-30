@@ -301,3 +301,19 @@
 .f2ep .ep-serre .ep-mini .ep-mv{font-size:22px}
 .f2ep .ep-serre .ep-mini .ep-mt{font-size:11.5px}
 .f2ep .ep-serre .ep-mini .cap{font-size:8px}
+/* Minis et Minis larges : coins à la même échelle que les autres widgets (Cyril 30/11 : « ils n'ont même pas la même forme ») */
+.f2ep .ep-c.ep-S,.f2ep .f2a .ep-S .ep-mini{border-radius:14px}
+.f2ep .ep-c.ep-L,.f2ep .f2a .ep-L .ep-bande{border-radius:14px}
+/* Mini large : même dessin que les autres (titre en haut à gauche, puis le chiffre et la phrase), icône au même coin */
+.f2ep .f2a .ep-bande{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto 1fr;align-items:end;column-gap:10px;row-gap:0;padding:9px 14px 9px}
+.f2ep .ep-bg{display:contents}
+.f2ep .ep-bande .cap{grid-column:1 / -1;grid-row:1;align-self:start}
+.f2ep .ep-bande .ep-mv{grid-column:1;grid-row:2}
+.f2ep .ep-bp{grid-column:2;grid-row:2;padding:0 0 3px;-webkit-line-clamp:1}
+.f2ep .ep-bp.seul{grid-column:1 / 3;font-size:13px;padding-bottom:2px}
+.f2ep .ep-chev{grid-column:3;grid-row:2;padding-bottom:2px}
+.f2ep .ep-bande .ep-deco{width:62px;height:62px;right:-12px;bottom:-14px}
+.f2ep .ep-c.ep-S,.f2ep .f2a .ep-S .ep-mini,.f2ep .ep-c.ep-L,.f2ep .f2a .ep-L .ep-bande{border-radius:16px}
+.f2ep .ep-w.ep-quad,.f2ep .ep-serre .ep-w.ep-quad{padding:0!important}
+.f2ep .ep-c.ep-S,.f2ep .f2a .ep-S .ep-mini,.f2ep .ep-c.ep-L,.f2ep .f2a .ep-L .ep-bande{border-radius:20px}
+@media (min-width:700px){.f2ep .ep-w-ouetes{grid-row:span 4!important}}
