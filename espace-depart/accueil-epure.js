@@ -270,12 +270,31 @@ function menuInfo(v){try{
  }catch(e){}return ["",""]}
 function menuIco(v){var B=window.PCBarre,i=v==="reglages"?null:(B&&B.info(v));if(v==="reglages")return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';var svg=i&&i.ico?String(i.ico):'<svg viewBox="0 0 24 24">'+P.mod+"</svg>";return svg}
 function menuW(v,z){var mi=menuInfo(v),nom=(MCOURT[v]||(window.PCBarre&&PCBarre.info(v)||{}).nom||v),ico=menuIco(v),deco=ico.replace(/<svg[^>]*>/,'<svg class="ep-deco" viewBox="0 0 24 24" aria-hidden="true">'),at='data-f2="ep-m:'+v+'"';
-  if(z==="S")return '<button type="button" class="ep-mini" '+at+">"+deco+cap(esc(nom).toUpperCase())+(mi[0]?'<b class="ep-mv">'+esc(mi[0])+"</b>":'<b class="ep-mt">Ouvrir ›</b>')+"</button>";
+  if(z==="S"){var dt=detail("m-"+v);return carreMini(esc(nom).toUpperCase(),deco,mi[0],dt[0],dt[1],mi[1],at)}
   if(z==="L")return '<button type="button" class="ep-bande" '+at+">"+deco+'<span class="ep-bg">'+cap(esc(nom).toUpperCase())+(mi[0]?'<b class="ep-mv">'+esc(mi[0])+"</b>":"")+'</span><span class="ep-bp'+(mi[0]?"":" seul")+'">'+esc(mi[1])+'</span><span class="ep-chev">›</span></button>';
   return deco+cap(esc(nom).toUpperCase())+(mi[0]?big(esc(mi[0])):'<span class="ep-mrd">'+ico+"</span>")+sub(esc(mi[1]))+'<span class="ep-fin">'+btn("Ouvrir",at)+"</span>"}
 var MTIT={demandes:"DEMANDES",afaire:"À FAIRE",chantiers:"CHANTIERS",scanner:"SCANNER",creer:"CRÉER",musique:"MUSIQUE"};
 /* même style que les autres widgets (Cyril 30/11) : petit titre en capitales, grand chiffre fin, grande icône au trait en fond */
-function mini(k){var m=MINI[k](),v=m[1]||(k==="creer"?"+":"");return '<button type="button" class="ep-mini" '+m[3]+'><svg class="ep-deco" viewBox="0 0 24 24" aria-hidden="true">'+P[m[0]]+"</svg>"+cap(MTIT[k])+(v?'<b class="ep-mv">'+esc(v)+"</b>":'<b class="ep-mt">'+esc(k==="scanner"?"Un papier":m[2])+"</b>")+"</button>"}
+/* 30/11 (Cyril : « les minis manquent de détail, elles font trop vide ») : un mot à côté du chiffre et un petit visuel en bas,
+   toujours tirés des vraies données. [mot, visuel] */
+function avs(L){return L.length?'<span class="ep-av">'+L.slice(0,3).map(function(n){return "<i>"+esc(ini(n))+"</i>"}).join("")+"</span>":""}
+function mx(t){return t?'<span class="ep-mx">'+t+"</span>":""}
+function petitesBarres(V){var mx0=Math.max.apply(null,V.concat([1]));return '<span class="ep-mb">'+V.map(function(v,i){return '<i class="'+(i===0?"on":"")+'" style="height:'+Math.max(12,Math.round(v/mx0*100))+'%"></i>'}).join("")+"</span>"}
+function detail(k){try{
+  if(k==="demandes"){var R=demandes(),n=R.length;return [n>1?"nouvelles":"nouvelle",mx(avs(R.map(function(r){return r.n})))]}
+  if(k==="afaire"){var D=A.donnees(),L=F.aFaire(D),n2=L.reduce(function(s,x){return s+(x[4]==="suivre"?0:(x[0]||0))},0);return ["à faire",mx(L[0]?'<small class="ep-mtx">'+esc(F.ligneAF(L[0]))+"</small>":'<small class="ep-mtx">Tout est à jour</small>')]}
+  if(k==="chantiers"){var C=chantiers().L;return [C.length>1?"en cours":"en cours",mx(C.length?'<span class="ep-mp">'+C.slice(0,3).map(function(r){return '<i><b style="width:'+Math.max(4,r.p)+'%"></b></i>'}).join("")+"</span>":'<small class="ep-mtx">Aucun pour l\'instant</small>')]}
+  if(k==="scanner")return ["",mx('<small class="ep-mtx">Ticket · facture · devis</small>')];
+  if(k==="creer")return ["",mx('<span class="ep-mic">'+["de","fa","user"].map(function(i){return "<i>"+I(i)+"</i>"}).join("")+"</span>")];
+  if(k==="musique")return ["",mx('<small class="ep-mtx">Apple · Spotify · Deezer</small>')];
+  if(k==="m-clients"){var O=Object.keys(X.DOS||{}).map(function(i){return X.DOS[i]&&X.DOS[i].n}).filter(Boolean);return [O.length>1?"clients":"client",mx(avs(O))]}
+  if(k==="m-factures"){var f=factures();return [F.fa().length>1?"factures":"facture",mx('<small class="ep-mtx'+(f.ret?" acc":"")+'">'+(f.att.length?f.att.length+" à encaisser":"tout est payé")+"</small>")]}
+  if(k==="m-planning"){var t=auj(),V=[];for(var i=0;i<7;i++)V.push(A.evs(A.iso(new Date(t.getTime()+i*864e5))).length);return ["rdv · 7 jours",mx(petitesBarres(V))]}
+ }catch(e){}return ["",""]}
+function carreMini(titre,deco,val,mot,vis,txt,at){return '<button type="button" class="ep-mini" '+at+">"+deco+cap(titre)+
+  (val?'<span class="ep-mrow"><b class="ep-mv">'+esc(val)+"</b>"+(mot?'<small class="ep-mu">'+esc(mot)+"</small>":"")+"</span>":'<b class="ep-mt">'+esc(txt)+' <span class="ep-ch">›</span></b>')+vis+"</button>"}
+function mini(k){var m=MINI[k](),v=m[1]||(k==="creer"?"+":""),dt=detail(k);
+  return carreMini(MTIT[k],'<svg class="ep-deco" viewBox="0 0 24 24" aria-hidden="true">'+P[m[0]]+"</svg>",v,dt[0],dt[1],k==="scanner"?"Un papier":m[2],m[3])}
 
 /* ---------- les petites icônes des menus sans widget ---------- */
 var MW={encaisser:"factures",devis:"devis",depenses:"depenses",demandes:"devis",chantiers:"chantiers",chiffres:"factures",afaire:null,scanner:null,ouetes:null,musique:null,creer:null};
@@ -298,9 +317,9 @@ function html(){var c=conf(),h="";VU={};
   VU.enc=K.indexOf("encaisser")>=0;VU.dem=K.indexOf("demandes")>=0;
   /* Mini (Cyril 30/11 : « 1 petit fait 4 minis, ça forme un carré ») : les Minis se rangent par 4 en carré 2 × 2,
      à la place exacte d'un Petit, là où se trouve le premier de chaque groupe de 4 */
-  var Q=[],q=null,L=[];K.forEach(function(k){if(c.t[k]==="S"&&(MINI[k]||/^m-/.test(k))&&k!=="ouetes"){if(!q||q.length===4){q=[];L.push(q)}q.push(k)}else L.push(k)});
+  var Q=[],q=null,L=[];K.forEach(function(k){if(c.t[k]==="S"&&(MINI[k]||/^m-/.test(k))&&k!=="ouetes"){if(!q||q.length===4){q=[];L.push(q)}q.push(k)}else{L.push(k);q=null}});
   h+='<div class="ep-grille">'+L.map(function(k){
-    if(typeof k!=="string")return '<section class="ep-w ep-P ep-quad" data-epw="'+k[0]+'">'+k.map(function(m){return '<div class="ep-c ep-S ep-w-'+m+'">'+(/^m-/.test(m)?menuW(m.slice(2),"S"):mini(m))+"</div>"}).join("")+"</section>";
+    if(typeof k!=="string")return '<section class="ep-w '+(k.length>2?"ep-P ep-quad":"ep-D ep-quad ep-quad2")+'" data-epw="'+k[0]+'">'+k.map(function(m){return '<div class="ep-c ep-S ep-w-'+m+'">'+(/^m-/.test(m)?menuW(m.slice(2),"S"):mini(m))+"</div>"}).join("")+"</section>";
     var w=WN[k],z=c.t[k];if(k==="ouetes")z="M";
     if(/^m-/.test(k)){z=z==="L"?"L":"P";return '<section class="ep-w ep-c ep-'+z+' ep-w-menu" data-epw="'+k+'">'+menuW(k.slice(2),z)+"</section>"}
     if(z==="L"&&BANDE[k])return '<section class="ep-w ep-c ep-L ep-w-'+k+'" data-epw="'+k+'">'+bande(k)+"</section>";
