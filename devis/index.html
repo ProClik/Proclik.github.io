@@ -74,10 +74,21 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,6vw,34px);l
 .chip.dk{border-style:dashed;color:var(--muted)}
 .chip.dk[aria-pressed="true"]{color:#fff}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.cards>.cfam{grid-column:1/-1;margin:6px 2px -2px;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted,#667)}.cards>.cfam:first-child{margin-top:0}
-.cards>.cfpair{grid-column:1/-1;display:grid;grid-template-columns:inherit;gap:inherit}.cfpair>div{display:grid;gap:inherit;align-content:start}.cfpair .cfam{margin:6px 2px -2px;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted,#667)}
-@media (max-width:600px){html body:not(#z) .cards.cfams{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;grid-auto-rows:auto!important;flex:none!important}html body:not(#z) .cards.cfams .card{position:relative;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:6px!important;padding:10px 9px!important;min-height:0!important}html body:not(#z) .cards.cfams .card span{display:none!important}html body:not(#z) .cards.cfams .card svg{width:26px!important;height:26px!important}html body:not(#z) .cards.cfams .card b{font-size:13px!important;line-height:1.2;padding-right:0!important}html body:not(#z) .cards.cfams .cfam{margin:3px 2px -2px!important;font-size:11px!important}html body:not(#z) .cards.cfams .card::after{transform:scale(.85);transform-origin:top right}}
-@media (max-width:600px){html body.tight:not(#z) .cards.cfams .card{padding:7px 8px!important;gap:3px!important}html body.tight:not(#z) .cards.cfams .card svg{width:22px!important;height:22px!important}html body.tight:not(#z) .cards.cfams .card b{font-size:12.5px!important}html body.tight:not(#z) .cards.cfams{gap:6px!important}html body.tight #app section:has(.cfams) .sub{display:none}}
+/* 1/12 (Cyril, 163 : « optimise toute la place sur chaque format, cases qui prennent toute la place et toutes la même taille ») :
+   une rangée par famille, les cases d'une rangée se partagent toute la largeur ; toutes les rangées ont la même hauteur et remplissent l'écran */
+.cfams{display:flex;flex-direction:column;gap:8px}
+.cfams .cfam{margin:4px 2px 0;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted,#667)}
+.cfams .cfr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;flex:1 1 0;min-height:0}
+.cfams .cfr>.card{height:100%;min-height:0;box-sizing:border-box}
+.cfams .cfr2{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1 1 0;min-height:0}.cfams .cfr2>div{display:flex;flex-direction:column;gap:8px;min-height:0}.cfams .cfr2>div>.card{flex:1 1 0;min-height:0}
+.cfams .cfs{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px}
+html body section.fill>.cfams{flex:1}
+/* iPad / ordinateur : pas de « fill », chaque rangée prend une part égale de la hauteur de l'écran */
+@media (min-width:601px){html body:not(#z) section:not(.fill)>.cfams .cfs,html body:not(#z) section:not(.fill)>.cfams .cfr2{flex:none}html body:not(#z) section:not(.fill)>.cfams .cfr,html body:not(#z) section:not(.fill)>.cfams .cfr2>div>.card{height:clamp(64px,calc((100dvh - 560px)/4),190px);flex:none}
+html body:not(#z) .cfams .card{position:relative;align-content:center;padding:14px 16px}html body:not(#z) .cfams .cfr2>div{gap:8px}}
+@media (min-width:601px) and (max-height:940px){html body:not(#z) .cfams .card{grid-template-columns:30px 1fr;gap:0 10px;padding:8px 12px}html body:not(#z) .cfams .card svg{width:28px;height:28px}html body:not(#z) .cfams .card span{display:none}}
+@media (max-width:600px){html body:not(#z) .cfams .card{position:relative;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:6px!important;padding:10px 9px!important}html body:not(#z) .cfams .card span{display:none!important}html body:not(#z) .cfams .card svg{width:26px!important;height:26px!important}html body:not(#z) .cfams .card b{font-size:13px!important;line-height:1.2;padding-right:0!important}html body:not(#z) .cfams .cfam{font-size:11px!important;margin-top:2px}html body:not(#z) .cfams,html body:not(#z) .cfams .cfr,html body:not(#z) .cfams .cfr2,html body:not(#z) .cfams .cfr2>div{gap:7px}}
+@media (max-width:600px){html body.tight:not(#z) .cfams .card{padding:7px 8px!important;gap:3px!important}html body.tight:not(#z) .cfams .card svg{width:22px!important;height:22px!important}html body.tight:not(#z) .cfams .card b{font-size:12.5px!important}html body.tight #app section:has(.cfams) .sub{display:none}}
 @media (min-width:560px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (min-width:760px){.cards{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .card{appearance:none;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:var(--r);padding:14px 12px;cursor:pointer;display:grid;gap:6px;align-content:start;font:inherit;transition:border-color .15s,transform .1s;position:relative}
 .card:hover{border-color:var(--mint)}
@@ -1250,7 +1261,7 @@ function render(){/* Cyril 27/11 : la page se recharge (iPad, page GHL) = on rev
  let h=false?``:`<section class="fade">${cur==="plan"?`<h1>${esc(d.t)}</h1>`:`<div class="tete9"><span class="gi9">${sic(cur)}</span><h1>${esc(d.t)}</h1></div>`}<p class="sub">${esc(d.s)}</p>`;
  if(cur==="plan"){h+=`<p class="err" id="err" role="alert"></p>`}else if(cur==="mode")h+=modeH();
  else if(cur==="travaux"){const CT=k=>{const x=TRAVAUX.find(t=>t[0]===k);return x?`<button type="button" class="card" aria-pressed="${S.travaux.includes(k)}" data-trav="${k}">${IC[k]}<b>${x[1]}</b><span>${x[2]}</span></button>`:""};
-  h+=`<div class="cards cfams">${TFAM.slice(0,3).map(([f,L])=>`<h4 class="cfam">${f}</h4>`+L.map(CT).join("")).join("")}<div class="cfpair">${TFAM.slice(3).map(([f,L])=>`<div><h4 class="cfam">${f}</h4>${L.map(CT).join("")}</div>`).join("")}</div></div>`}
+  h+=`<div class="cfams">${TFAM.slice(0,3).map(([f,K])=>`<div class="cfs"><h4 class="cfam">${f}</h4><div class="cfr">${K.map(CT).join("")}</div></div>`).join("")}<div class="cfr2">${TFAM.slice(3).map(([f,K])=>`<div><h4 class="cfam">${f}</h4>${K.map(CT).join("")}</div>`).join("")}</div></div>`}
  else if(cur==="recap")h+=recapH()+(PRO?"":`<p class="note">Votre demande est préparée avec l'aide de Cliky, un outil d'intelligence artificielle, puis vérifiée par ${esc(CONFIG.artisan)}. Le pré-devis est indicatif et sera confirmé après visite.</p>`);
  else{
   if(ILL[cur]&&cur!=="rampants")h+=`<figure class="ill">${ILL[cur][0]}<figcaption>${esc(ILL[cur][1])}</figcaption></figure>`;
