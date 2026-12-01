@@ -221,3 +221,29 @@ html body:not(#z) #v-planning:not(#z) #p-semaine>.hint{display:none!important}
  html body:not(#z) #v-planning:not(#z) #p-semaine #wk-today{padding:0 12px!important;font-size:13px!important}
 }
 html[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy,html[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy *{color:#1B2440!important}
+/* 1/12 Cyril : Jour, Mois, Carte, Équipe : un bloc qui défile seul, flèche + léger flou */
+.plw-w{position:relative}
+.plw-s{overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.plw-w::before,.plw-w::after{content:"";position:absolute;left:0;right:0;height:44px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+.plw-w::before{top:0;background:linear-gradient(var(--plw-fd,#F4F3EF),transparent)}
+.plw-w::after{bottom:0;background:linear-gradient(transparent,var(--plw-fd,#F4F3EF))}
+.plw-w.peut-h::before,.plw-w.peut-b::after{opacity:1}
+.plw-fl{position:absolute;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;display:grid;place-items:center;background:var(--plw-card,#FAFAF8);box-shadow:0 1px 2px rgba(20,24,42,.08),0 8px 18px -10px rgba(20,24,42,.3);color:var(--fg);z-index:4;pointer-events:none;opacity:0;transition:opacity .2s}
+.plw-fl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.plw-fl.h{top:6px}.plw-fl.b{bottom:6px}
+.plw-w.peut-h .plw-fl.h,.plw-w.peut-b .plw-fl.b{opacity:.9}
+.plw-w:has(>.pv[hidden]){display:contents}
+@media (max-width:699px){
+ html body:not(#z) #v-planning:not(#z) #p-mois .cal-key,html body:not(#z) #v-planning:not(#z) #p-carte .hint,html body:not(#z) #v-planning:not(#z) #p-carte .legend{display:none!important}
+ html body:not(#z) #v-planning:not(#z) #p-mois .cal-top{flex-wrap:nowrap!important;align-items:center!important}
+ html body:not(#z) #v-planning:not(#z) #p-mois #mo-t{font-size:17px!important;white-space:nowrap;margin:0!important}
+ html body:not(#z) #v-planning:not(#z) #p-mois .cal-nav button{height:36px!important;min-height:36px!important}
+ html body:not(#z) #v-planning:not(#z) #p-mois .cal-nav button.nb{width:36px!important;min-width:36px!important}
+ html body:not(#z) #v-planning:not(#z) :is(#p-jour,#p-mois,#p-carte,#p-equipe){margin-top:8px!important}
+}
+html body:not(#z) #v-planning:not(#z) #p-carte .col>.hint{display:none!important}
+/* 1/12 21h19 Cyril : un liseré de couleur à gauche de chaque case du planning */
+html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free){box-shadow:inset 4px 0 0 var(--c),0 1px 2px rgba(20,24,42,.06),0 6px 14px -10px rgba(20,24,42,.3)!important;padding-left:9px!important}
+html.f2on[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free){box-shadow:inset 4px 0 0 var(--c)!important}
+html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free)::before{left:9px!important}
+html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free):is(.court,.f2c) b,html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev.f2c small{padding-left:11px}
