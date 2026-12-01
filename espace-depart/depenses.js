@@ -165,18 +165,19 @@ var F={};
 function form(id){var pre=/^ch:/.test(id||'')?id.slice(3):null,mo=/^mois:/.test(id||'')?id.slice(5):null;if(pre||mo)id=null;var x=id&&dep(id);
  var jd=x&&x.j?x.j:mo?(mo===moisDe(isoJ(new Date()))?isoJ(new Date()):isoJ(finMois(mo))):isoJ(new Date());F={id:id||null,cat:x&&x.cat||null,tva:x?x.tva:20,img:x&&x.img||null,ph:x&&x.ph||0,src:x?x.src:'main'};
  var K=Object.keys(CH).filter(function(k){return CH[k].st!=='done'}).concat(Object.keys(CH).filter(function(k){return CH[k].st==='done'}));
- var h='<div class="cf-form dp-form">'+
+ /* 2/12 Cyril : le formulaire au style des widgets : la photo, le montant en grand, 5 tuiles « C'est… », puis un bloc Chantier / Date / Où / TVA */
+ var h='<div class="cf-form dp-form dpw-form">'+
   '<label class="dp-photo'+(F.img||F.ph?' on':'')+'" id="dp-photo"><input type="file" accept="image/*" capture="environment" id="dp-file" hidden>'+
-   (F.img?'<img alt="" src="'+F.img+'">':'<span class="dp-pi">'+IC.photo+'</span>')+'<span class="dp-pt"><b>'+(F.img||F.ph?'Ticket en photo':'Prendre le ticket en photo')+'</b><small>'+(F.img||F.ph?'touchez pour la refaire':'ticket, facture, reçu')+'</small></span></label>'+
+   (F.img?'<img alt="" src="'+F.img+'">':'<span class="dp-pi">'+IC.photo+'</span>')+'<span class="dp-pt"><b>'+(F.img||F.ph?'Ticket en photo':'Prendre le ticket en photo')+'</b><small>'+(F.img||F.ph?'touchez pour la refaire':'ticket, facture, reçu')+'</small></span><svg class="dpw-cc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></label>'+
   (x&&x.ranger&&x.lu?'<div class="airead dp-lu">✓ Lu par Cliky : '+esc(x.lu)+'</div>':'')+
-  '<label>Montant payé <small>hors taxes (HT)</small><input id="dp-m" inputmode="decimal" placeholder="0,00" autocomplete="off" value="'+(x&&x.ttc?fr(ht(x)):'')+'"></label>'+
-  '<p class="dp-ttc" id="dp-ttc"></p>'+
+  '<div class="dpw-mt"><small>Montant payé, hors taxes</small><label class="dpw-mm"><input id="dp-m" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Montant hors taxes" value="'+(x&&x.ttc?fr(ht(x)):'')+'"><span>€ HT</span></label><p class="dp-ttc" id="dp-ttc"></p></div>'+
   '<div class="dp-q"><span>C\'est…</span><div class="dp-cats">'+ORD.map(function(k){return '<button type="button" data-dpcat="'+k+'" aria-pressed="'+(F.cat===k)+'">'+CAT[k][1]+'<span>'+CAT[k][0]+'</span></button>'}).join('')+'</div></div>'+
-  '<label>Pour quel chantier<select id="dp-ch"><option value="">Aucun : frais généraux</option>'+K.map(function(k){return '<option value="'+k+'"'+((x?x.ch:pre)===k?' selected':'')+'>'+esc(CH[k].n)+(CH[k].st==='done'?' (terminé)':'')+'</option>'}).join('')+'</select></label>'+
-  '<label>Date<input id="dp-j" type="date" value="'+jd+'" max="'+isoJ(new Date())+'"></label>'+
-  '<label>Où <small>facultatif</small><input id="dp-ou" autocomplete="off" placeholder="Ex. : Station du Versoud" value="'+esc(x&&x.ou||'')+'"></label>'+
-  '<details class="dp-tva"><summary>TVA : <b id="dp-tv">'+String(F.tva).replace('.',',')+' %</b> · changer</summary><div class="seg" role="tablist">'+[0,5.5,10,20].map(function(t){return '<button type="button" role="tab" data-dptva="'+t+'" aria-selected="'+(t===F.tva)+'">'+String(t).replace('.',',')+' %</button>'}).join('')+'</div></details>'+
-  '<p class="hint">Vous pouvez aussi dicter : touchez le micro, « 72 euros de gazole ».</p>'+
+  '<div class="dpw-g">'+
+  '<label class="dpw-r"><span>Chantier</span><select id="dp-ch"><option value="">Aucun (frais généraux)</option>'+K.map(function(k){return '<option value="'+k+'"'+((x?x.ch:pre)===k?' selected':'')+'>'+esc(CH[k].n)+(CH[k].st==='done'?' (terminé)':'')+'</option>'}).join('')+'</select></label>'+
+  '<label class="dpw-r"><span>Date</span><input id="dp-j" type="date" value="'+jd+'" max="'+isoJ(new Date())+'"></label>'+
+  '<label class="dpw-r"><span>Où</span><input id="dp-ou" autocomplete="off" placeholder="facultatif" value="'+esc(x&&x.ou||'')+'"></label>'+
+  '<details class="dp-tva dpw-r"><summary><span>TVA</span><b id="dp-tv">'+String(F.tva).replace('.',',')+' %</b></summary><div class="seg" role="tablist">'+[0,5.5,10,20].map(function(t){return '<button type="button" role="tab" data-dptva="'+t+'" aria-selected="'+(t===F.tva)+'">'+String(t).replace('.',',')+' %</button>'}).join('')+'</div></details>'+
+  '</div>'+
   '<div class="dp-opt">'+(window.PCTAG?PCTAG('cliky'):'<b>Option Cliky</b> ')+'Le ticket photographié est lu tout seul, montant et magasin remplis. Sans l\'option, vous tapez ou dictez le montant.</div></div>';
  X.xopen(x?(x.ranger?'Ranger le ticket':'Modifier la dépense'):'Ajouter une dépense',x&&x.ranger?'Il ne manque que le chantier':'Trois choses, et c\'est rangé',h,'<button class="btn" data-xclose>Annuler</button><button class="btn go" data-depok>Enregistrer</button>',function(){
   var f=$('#dp-file');if(f)f.addEventListener('change',function(){if(f.files&&f.files[0])photo(f.files[0])});
