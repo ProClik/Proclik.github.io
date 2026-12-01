@@ -583,7 +583,7 @@ var AUTRE_G='Autres travaux';
 /* m² achetés (Cyril 25/11) : sous les rouleaux, plaques, paquets de laine ou de parquet */
 function m2t(l){return l&&+l.m2>0?' · soit <b class="vm2">'+qte(l.m2)+' m²</b>':''}
 /* même ordre que le calcul (proclik-cliky calcul/groupes.js) */
-var ORDRE_G=['Isolation des rampants','Isolation des combles',"Trappe d'accès",'Doublage et isolation des murs','Cloisons','Plafonds','Caissons, retombées et habillages','Fenêtres','Fenêtres de toit','Portes','Verrières','Escaliers et trémies','Sols','Plinthes','Électricité, plomberie et équipements','Bandes, enduit et vis (toutes les plaques)','Protection, nettoyage et évacuation'];
+var ORDRE_G=['Isolation des rampants','Isolation des combles',"Trappe d'accès",'Doublage et isolation des murs','Cloisons','Plafonds','Caissons, retombées et habillages','Fenêtres','Fenêtres de toit','Portes','Verrières','Escaliers et trémies','Sols','Plinthes','Électricité, plomberie et équipements','Joints (bandes et enduit)','Protection, nettoyage et évacuation'];
 /* 30/11 Cyril « choisir les lignes qu'on laisse au devis ou non… qu'on puisse la récupérer plus tard, juste la décocher pour qu'elle ne soit pas comptée » :
    une case devant chaque ligne ; décochée = grisée, hors des totaux et jamais sur le devis, recochable à tout moment. */
 function vck(c,i,l){return '<div class="vck-r'+(l.off?' off':'')+'"><label class="vck" title="Compter cette ligne"><input type="checkbox" data-vlck="'+c+'|'+i+'"'+(l.off?'':' checked')+' aria-label="Compter cette ligne au devis"><span class="vck-b" aria-hidden="true"></span></label>'}

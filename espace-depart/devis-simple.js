@@ -180,7 +180,7 @@ function libC(x){return String(x||'').replace(/\s*\((?:prix moyen(?:,\s*provisoi
    Une phrase changée à la main est gardée ; si Cliky aurait écrit autre chose depuis, on le signale (« Mettre à jour »). ---------- */
 var GCL={'Cloisons':'cloison','Doublage et isolation des murs':'doublage','Plafonds':'plafond','Isolation des combles':'combles','Trappe d’accès':'combles',"Trappe d'accès":'combles',
  'Isolation des rampants':'rampants','Portes':'portes','Fenêtres':'fenetres','Fenêtres de toit':'fenetres','Sols':'sol','Plinthes':'sol','Peinture':'peinture',
- 'Électricité, plomberie et équipements':'eq','Bandes, enduit et vis (toutes les plaques)':'*plaque','Protection, nettoyage et évacuation':'chantier','Déplacement':'dep'};
+ 'Électricité, plomberie et équipements':'eq','Bandes, enduit et vis (toutes les plaques)':'*plaque','Joints (bandes et enduit)':'*plaque','Protection, nettoyage et évacuation':'chantier','Déplacement':'dep'};
 var PLAQ=['cloison','doublage','plafond','rampants','combles'];
 var RANGS=['cloison','doublage','plafond','combles','rampants','portes','fenetres','sol','peinture','eq'];
 function bkO(o){return /^(elec|plomb|clim)$/.test(o.travail)?'eq':o.travail}
