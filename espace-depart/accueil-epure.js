@@ -64,13 +64,15 @@ var WN={};WL.forEach(function(w){WN[w[0]]=w});
 /* 30/11 (Cyril : « le client fait son accueil comme il le souhaite avec les menus qu'il veut ; sur un écran presque tous les menus d'un coup d'œil ») :
    chaque menu de l'Espace qui n'a pas déjà son widget peut devenir un widget (Mini, Mini large ou Petit), avec son chiffre quand il y en a un.
    Ils sont cachés au départ : tant qu'ils ne sont pas choisis, ils restent en petites icônes en bas. Clé « m-<menu> ». */
-var DEJA={accueil:1,devis:1,depenses:1,chantiers:1,predevis:1,micro:1};
-function majMenus(){var B=window.PCBarre;if(!B||!B.TOUS)return;B.TOUS.concat(["reglages"]).forEach(function(v){var k="m-"+v;if(DEJA[v]||WN[k])return;var i=v==="reglages"?{nom:"Réglages"}:B.info(v);if(!i)return;
+/* 1/12 8h53 (Cyril : « il manque pré-devis ») : le menu Pré-devis peut lui aussi devenir un widget */
+var DEJA={accueil:1,devis:1,depenses:1,chantiers:1,micro:1};
+function majMenus(){var B=window.PCBarre;if(!B||!B.TOUS)return;/* 1/12 8h55 (Cyril : « on devrait pouvoir mettre les options aussi ») : « Mes options » et Pré-devis peuvent devenir des widgets */
+  B.TOUS.concat(["reglages","options","predevis"]).forEach(function(v){var k="m-"+v;if(DEJA[v]||WN[k])return;var i=v==="reglages"?{nom:"Réglages"}:v==="options"?{nom:"Mes options"}:B.info(v);if(!i)return;
   var w=[k,i.nom,null,"S",0,"S",0];WL.push(w);WN[k]=w})}
 function grand(){return innerWidth>=700}
 function cle(){return grand()?"pc-ep-w-l3":"pc-ep-w2"}
 function equipe(){try{return !!(window.PCOU&&PCOU.dispo&&PCOU.dispo()&&window.PCEQ&&PCEQ.EQ&&PCEQ.EQ.length)}catch(e){return false}}
-function dispo(k){if(k==="scanner"||k==="creer")return false;if(/^m-/.test(k)&&k!=="m-reglages"&&window.PCBarre&&PCBarre.info&&!PCBarre.info(k.slice(2)))return false;if(k==="ouetes")return equipe();if(k==="demarrer")return !demo()&&etapes().reste>0;return true}
+function dispo(k){if(k==="scanner"||k==="creer")return false;if(k==="m-options")return !!window.PCMesOptions;if(k==="m-predevis")return !!(F.clikyOn&&F.clikyOn());if(/^m-/.test(k)&&k!=="m-reglages"&&window.PCBarre&&PCBarre.info&&!PCBarre.info(k.slice(2)))return false;if(k==="ouetes")return equipe();if(k==="demarrer")return !demo()&&etapes().reste>0;return true}
 function conf(){majMenus();var c=lsG(cle(),null),g=grand();c=c&&typeof c==="object"?c:{};var o=[],on={},t={};
   (c.ordre||[]).forEach(function(k){if(WN[k]&&o.indexOf(k)<0)o.push(k)});WL.forEach(function(w,i){if(o.indexOf(w[0])<0){var j=-1;for(var n=i-1;n>=0&&j<0;n--)j=o.indexOf(WL[n][0]);o.splice(j+1,0,w[0])}});
   WL.forEach(function(w){var k=w[0];on[k]=c.on&&c.on[k]!=null?!!c.on[k]:(k==="ouetes"?equipe():!!w[g?6:4]);t[k]=c.t&&/^[SLPMG]$/.test(c.t[k])&&!(c.t[k]==="S"&&!MINI[k]&&!/^m-/.test(k))&&!(c.t[k]==="L"&&!BANDE[k]&&!/^m-/.test(k))&&!(/^m-/.test(k)&&/^[MG]$/.test(c.t[k]))?c.t[k]:w[g?5:3]});
@@ -146,7 +148,13 @@ function big(n,u){return '<b class="ep-big">'+n+(u?"<small>"+u+"</small>":"")+"<
 function sub(t,c){return '<span class="ep-sub'+(c?" "+c:"")+'">'+t+"</span>"}
 function bar(parts){return '<span class="ep-bar">'+parts.map(function(p){return '<i style="flex:'+Math.max(p[0],0.0001)+'" class="'+p[1]+'"></i>'}).join("")+"</span>"}
 function ligne(icn,t,s,bt,attr,sc){return '<div class="ep-li"><span class="ep-rd">'+I(icn)+'</span><span class="x"><b>'+t+"</b><small"+(sc?' class="'+sc+'"':"")+">"+s+"</small></span>"+(bt||"")+"</div>"}
-function btn(t,attr,doux){return '<button type="button" class="'+(doux?"ep-soft":"ep-pill")+'" '+attr+">"+t+"</button>"}
+/* 1/12 9h20 (Cyril choisit « C4 sans couleur ») : dans les widgets, le bouton = un rond cerclé avec l'icône de l'action + le texte,
+   bleu nuit le jour, blanc la nuit */
+var BIC={pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',fac:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M12.5 11.5h-2a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5M11 10v1.5M11 17.5V19"/>',
+  photo:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/>',doc:'<path d="M13 3H6v18h12V8z"/><path d="M13 3v5h5"/><path d="M12 11.5v6M9 14.5h6"/>',
+  cloche:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',go:'<path d="M5 12h13M13 6l6 6-6 6"/>',nav:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'};
+function bic(t,attr){var k=/ep-go:infos/.test(attr)?"pen":/f2cree="facture"/.test(attr)?"fac":/f2cree="depense"/.test(attr)?"photo":/f2cree="devis"|f2cree="predevis"/.test(attr)?"doc":/^Relancer/.test(t)?"cloche":/data-gps/.test(attr)?"nav":"go";return '<i aria-hidden="true"><svg viewBox="0 0 24 24">'+BIC[k]+"</svg></i>"}
+function btn(t,attr,doux){return doux?'<button type="button" class="ep-soft" '+attr+">"+t+"</button>":'<button type="button" class="ep-pill ep-c4" '+attr+">"+bic(t,attr)+"<span>"+t+"</span></button>"}
 var W={};
 /* un widget vide (Espace tout neuf) devient un bouton utile, sans aucun chiffre inventé */
 function vide(c,t,ph,bt,attr){return cap(c)+'<b class="ep-vt">'+t+"</b>"+sub(ph,"ep-vph")+(bt?'<span class="ep-fin">'+btn(bt,attr)+"</span>":"")}
@@ -267,7 +275,7 @@ var BANDE={
  musique:function(){var pr=lsG("pc-ep-musique",""),M=MUS.filter(function(m){return m[0]===pr})[0];return M?["mu","","Ouvrir "+M[1],'data-f2="ep-mus:'+M[0]+'"']:["mu","","Choisir mon appli de musique",'data-f2="ep-musique"']}};
 var BTIT={demarrer:"POUR BIEN DÉMARRER",encaisser:"À ENCAISSER",devis:"DEVIS ACCEPTÉS",depenses:"DÉPENSES",chiffres:"ENCAISSÉ",demandes:"NOUVELLES DEMANDES",afaire:"À FAIRE",chantiers:"CHANTIERS",scanner:"SCANNER",creer:"CRÉER",musique:"MUSIQUE"};
 function bande(k){return fiche(k,"L")}
-var MCOURT={prix:"Achats",reglages:"Réglages",monequipe:"Équipe",vehicules:"Véhicules"};
+var MCOURT={prix:"Achats",reglages:"Réglages",options:"Mes options",monequipe:"Équipe",vehicules:"Véhicules"};
 function semaineN(){var t=auj(),n=0;for(var i=0;i<7;i++)n+=A.evs(A.iso(new Date(t.getTime()+i*864e5))).length;return n}
 /* [chiffre, phrase] d'un menu : seulement de vrais chiffres, sinon une phrase qui dit à quoi il sert */
 function menuInfo(v){try{
@@ -279,8 +287,10 @@ function menuInfo(v){try{
   if(v==="cotes")return ["","Prendre des cotes"];
   if(v==="plans")return ["","Les plans de vos clients"];
   if(v==="reglages")return ["","Votre entreprise, vos options"];
+  if(v==="options")return ["","Voir vos options"];
+  if(v==="predevis")return ["","Préparés par Cliky"];
  }catch(e){}return ["",""]}
-function menuIco(v){var B=window.PCBarre,i=v==="reglages"?null:(B&&B.info(v));if(v==="reglages")return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';var svg=i&&i.ico?String(i.ico):'<svg viewBox="0 0 24 24">'+P.mod+"</svg>";return svg}
+function menuIco(v){if(v==="options")return '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>';var B=window.PCBarre,i=v==="reglages"?null:(B&&B.info(v));if(v==="reglages")return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';var svg=i&&i.ico?String(i.ico):'<svg viewBox="0 0 24 24">'+P.mod+"</svg>";return svg}
 function menuW(v,z){var mi=menuInfo(v),nom=(MCOURT[v]||(window.PCBarre&&PCBarre.info(v)||{}).nom||v),ico=menuIco(v),deco=ico.replace(/<svg[^>]*>/,'<svg class="ep-deco" viewBox="0 0 24 24" aria-hidden="true">'),at='data-f2="ep-m:'+v+'"';
   if(z==="S"||z==="L")return fiche("m-"+v,z);
   return deco+cap(esc(nom).toUpperCase())+(mi[0]?big(esc(mi[0])):'<span class="ep-mrd">'+ico+"</span>")+sub(esc(mi[1]))+'<span class="ep-fin">'+btn("Ouvrir",at)+"</span>"}
@@ -339,7 +349,10 @@ function html(){var c=conf(),h="";VU={};
   var vco=$("#vco");if(vco&&!vco.hidden){var sp=vco.querySelector("span");h+='<div class="demo-b"><span>'+(sp?sp.innerHTML:"<b>Mode démo.</b>")+'</span><button class="pill" type="button" data-f2="connexion" style="height:34px;padding:0 14px;font-size:12.5px">Se connecter</button></div>'}
   if(window.PCNEG&&PCNEG.accueilHTML)h+=PCNEG.accueilHTML();
   h+=calendrier();
-  var K=c.ordre.filter(function(k){return c.on[k]&&dispo(k)});
+  /* 1/12 8h53 (Cyril : « quand on supprime un widget, cette place en pointillés pour dire que c'est là qu'il faut mettre d'autres widgets ») :
+     en mode modifier, un widget enlevé laisse sa place en pointillés, avec un + ; elle disparaît en touchant OK */
+  var K=c.ordre.filter(function(k){return (c.on[k]||(EDIT&&TROUS.indexOf(k)>=0))&&dispo(k)}),TR=function(k){return EDIT&&!c.on[k]&&TROUS.indexOf(k)>=0},
+    TROU='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   /* À encaisser et Nouvelles demandes passent avant À faire : À faire ne répète pas leurs relances */
   VU.enc=K.indexOf("encaisser")>=0;VU.dem=K.indexOf("demandes")>=0;
   /* Mini (Cyril 30/11 : « 1 petit fait 4 minis, ça forme un carré ») : les Minis se rangent par 4 en carré 2 × 2,
@@ -347,8 +360,10 @@ function html(){var c=conf(),h="";VU={};
   var Q=[],q=null,L=[];K.forEach(function(k){if(c.t[k]==="S"&&(MINI[k]||/^m-/.test(k))&&k!=="ouetes"){if(!q||q.length===4){q=[];L.push(q)}q.push(k)}else L.push(k)});
   h+='<div class="ep-grille">'+L.map(function(k){
     if(typeof k!=="string")return '<section class="ep-w ep-P ep-quad" data-epw="'+k[0]+'">'+k.map(function(m,i){var lg=k.length===3&&i===0;/* 3 Minis : un Mini large en haut du carré, deux Minis dessous (Cyril 30/11) */
+      if(TR(m))return '<button type="button" class="ep-c ep-S'+(lg?" ep-S2":"")+' ep-trou" data-f2="ep-trou:'+m+'" aria-label="Mettre un widget ici">'+TROU+"</button>";
       return '<div class="ep-c ep-S'+(lg?" ep-S2":"")+' ep-w-'+m+'" data-epk="'+m+'">'+fiche(m,lg?"L":"S")+"</div>"}).join("")+"</section>";
     var w=WN[k],z=c.t[k];if(k==="ouetes")z="M";
+    if(TR(k)){if(/^m-/.test(k))z=z==="L"?"L":"P";return '<section class="ep-w ep-'+z+' ep-trou"><button type="button" data-f2="ep-trou:'+k+'" aria-label="Mettre un widget ici">'+TROU+"<small>Mettre un widget ici</small></button></section>"}
     if(/^m-/.test(k)){z=z==="L"?"L":"P";return '<section class="ep-w ep-c ep-'+z+' ep-w-menu" data-epw="'+k+'">'+menuW(k.slice(2),z)+"</section>"}
     if(z==="L"&&BANDE[k])return '<section class="ep-w ep-c ep-L ep-w-'+k+'" data-epw="'+k+'">'+bande(k)+"</section>";
     return '<section class="ep-w ep-c ep-'+z+' ep-w-'+k+'" data-epw="'+k+'">'+'<svg class="ep-deco'+(k==="chiffres"?" haut":"")+(/^(creer|ouetes|scanner|musique)$/.test(k)?" leg":"")+'" viewBox="0 0 24 24" aria-hidden="true">'+P[w[2]]+"</svg>"+W[k](z)+"</section>"}).join("")+"</div>";
@@ -424,23 +439,23 @@ function chargeMeteo(){var cp=cpArtisan();if(!cp||METEO_EN||!window.fetch)return
    Un appui long sur un widget : tout l'Accueil se met à trembler. On glisse un widget pour le déplacer,
    le petit « − » l'enlève, la pastille en bas change sa taille, « + » en haut en ajoute un, « OK » termine.
    Tout est gardé sur l'appareil, comme avant. */
-var EDIT=false,LP=null,DR=null,BLOQ=0;
+var EDIT=false,LP=null,DR=null,BLOQ=0,TROUS=[];
 function clef(el){return el.getAttribute("data-epk")||el.getAttribute("data-epw")}
 function bloc(t){var g=t&&t.closest&&t.closest(".ep-grille");if(!g)return null;var m=t.closest("[data-epk]");if(m)return m;var s=t.closest("section[data-epw]");return s&&!s.classList.contains("ep-quad")?s:null}
 function tailles(k){if(k==="ouetes")return [];return (/^m-/.test(k)?["S","L","P"]:MINI[k]?["S","L","P","M","G"]:["L","P","M","G"]).filter(function(z){return z!=="L"||BANDE[k]||/^m-/.test(k)})}
 var TN={S:"Mini",L:"Mini large",P:"Petit",M:"Moyen",G:"Grand"};
 function garde(c){lsS(cle(),c);if(window.PCF2Rendre)PCF2Rendre()}
-function edition(on){EDIT=!!on;if(!EDIT&&DR)finDrag();if(window.PCF2Rendre)PCF2Rendre();try{if(EDIT&&navigator.vibrate)navigator.vibrate(12)}catch(e){}}
+function edition(on){EDIT=!!on;TROUS=[];if(!EDIT&&DR)finDrag();if(window.PCF2Rendre)PCF2Rendre();try{if(EDIT&&navigator.vibrate)navigator.vibrate(12)}catch(e){}}
 function decore(){var g=$(".ep-grille");root.classList.toggle("ep-edition",EDIT&&!!g);if(!g)return;g.classList.toggle("ep-edit",EDIT);if(!EDIT)return;var c=conf();
   $$("[data-epk],section[data-epw]:not(.ep-quad)",g).forEach(function(el,i){var k=clef(el),T=tailles(k),w=WN[k];el.style.setProperty("--ep-dl",(-(i%5)*.07)+"s");
     el.insertAdjacentHTML("beforeend",'<button type="button" class="ep-ed-x" data-epx="'+k+'" aria-label="Enlever '+esc(w?w[1]:k)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10"/></svg></button>'+
       (T.length>1?'<button type="button" class="ep-ed-tz" data-eptz="'+k+'" aria-label="Changer la taille de '+esc(w?w[1]:k)+'">'+TN[c.t[k]]+"</button>":""))});
   if(DR){var s=g.querySelector('[data-epk="'+DR.k+'"]')||g.querySelector('section[data-epw="'+DR.k+'"]');if(s)s.classList.add("ep-ed-src")}
 }
-function ajouter(){var c=conf(),L=c.ordre.filter(function(k){return !c.on[k]&&dispo(k)});
-  F.X.xopen("Ajouter un widget",L.length?"Touchez celui que vous voulez : il se met en haut de l'Accueil":"Tous vos widgets sont déjà sur l'Accueil",
+function ajouter(ici){var c=conf(),L=c.ordre.filter(function(k){return !c.on[k]&&dispo(k)&&k!==ici});
+  F.X.xopen("Ajouter un widget",L.length?(ici?"Touchez celui que vous voulez : il se met à cette place":"Touchez celui que vous voulez : il se met en haut de l'Accueil"):"Tous vos widgets sont déjà sur l'Accueil",
     '<div class="f2 f2ep">'+(HORS.length?'<p class="ep-ed-hors">Plus de place à l\'écran : '+esc(HORS.map(function(k){return WN[k]?WN[k][1]:k}).join(", "))+(HORS.length>1?" ne s'affichent pas":" ne s'affiche pas")+". Passez un widget en plus petit ou enlevez-en un.</p>":"")+'<div class="ep-ed-aj">'+L.map(function(k){var w=WN[k],ic=w[2]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+P[w[2]]+"</svg>":menuIco(k.slice(2));return '<button type="button" data-epaj="'+k+'"><span class="r">'+ic+"</span>"+esc(w[1])+"</button>"}).join("")+"</div></div>",
-    '<button class="btn go" data-xclose style="width:100%">Fermer</button>',function(){$$("[data-epaj]").forEach(function(b){b.addEventListener("click",function(){var c2=conf(),k=b.dataset.epaj,o=c2.ordre;o.splice(o.indexOf(k),1);var j=o.indexOf("demarrer");o.splice(j+1,0,k);c2.on[k]=true;if(F.X.xclose)F.X.xclose();garde(c2)})})})}
+    '<button class="btn go" data-xclose style="width:100%">Fermer</button>',function(){$$("[data-epaj]").forEach(function(b){b.addEventListener("click",function(){var c2=conf(),k=b.dataset.epaj,o=c2.ordre;o.splice(o.indexOf(k),1);var j=ici&&o.indexOf(ici)>=0?o.indexOf(ici):o.indexOf("demarrer");o.splice(j+1,0,k);c2.on[k]=true;if(ici){var t0=TROUS.indexOf(ici);if(t0>=0)TROUS.splice(t0,1);/* même taille que la place libre quand c'est possible */if(tailles(k).indexOf(c2.t[ici])>=0)c2.t[k]=c2.t[ici]}if(F.X.xclose)F.X.xclose();garde(c2)})})})}
 /* les appuis : appui long pour entrer, glisser pour déplacer */
 function pt(e){return {x:e.clientX,y:e.clientY}}
 d.addEventListener("pointerdown",function(e){if(e.button>0)return;var el=bloc(e.target);if(!el||e.target.closest(".ep-ed-x,.ep-ed-tz"))return;var p=pt(e);
@@ -455,7 +470,7 @@ d.addEventListener("touchmove",function(e){if(DR)e.preventDefault()},{passive:fa
 /* pendant la modification, un toucher sur un widget n'ouvre rien ; seuls « − », la taille, « + » et « OK » répondent */
 d.addEventListener("click",function(e){var x=e.target.closest(".ep-ed-x,.ep-ed-tz");
   if(x&&EDIT){e.preventDefault();e.stopPropagation();var c=conf();
-    if(x.dataset.epx){c.on[x.dataset.epx]=false;garde(c)}
+    if(x.dataset.epx){c.on[x.dataset.epx]=false;TROUS.push(x.dataset.epx);garde(c)}
     else{var k=x.dataset.eptz,T=tailles(k);c.t[k]=T[(T.indexOf(c.t[k])+1)%T.length];garde(c)}return}
   if((EDIT||Date.now()-BLOQ<600)&&bloc(e.target)){e.preventDefault();e.stopPropagation()}},true);
 d.addEventListener("keydown",function(e){if(e.key==="Escape"&&EDIT)edition(false)});
@@ -497,6 +512,7 @@ function agir(v){
   if(v==="perso"){perso();return true}
   if(v==="ep-ed-ok"){edition(false);return true}
   if(v==="ep-ed-plus"){ajouter();return true}
+  if(v.indexOf("ep-trou:")===0){ajouter(v.slice(8));return true}
   if(v==="ep-mic"){var sp=$("#speak");if(sp)sp.click();return true}
   if(v==="ep-musique"){musique();return true}
   if(v.indexOf("ep-go:")===0){var e=v.slice(6);if(e==="infos"){var mn=$("#menu");if(mn)mn.click();var n=0;(function go(){var b=$("#m-id");if(b){b.click();return}if(n++<20)setTimeout(go,80)})()}else F.cree(e);return true}
@@ -505,6 +521,8 @@ function agir(v){
   if(v.indexOf("ep-j:")===0){SEL=v.slice(5);if(window.PCF2Rendre)PCF2Rendre();return true}
   if(v.indexOf("ep-m:")===0){var m=v.slice(5);if(m==="reglages"){var r=$("#menu");if(r)r.click()}else if(m==="options"){var o=$("#mo-bt");if(o)o.click()}else{var b=$("#nb-"+m);if(b)b.click()}return true}
   return false}
-window.PCEP={on:true,html:html,apres:function(){titres();requestAnimationFrame(function(){ajuste();decore()})},agir:agir,W:W,fiche:fiche};
+/* 1/12 8h50 (Cyril, vidéo : « les widgets du bas sautent ») : quand l'Accueil est redessiné pendant une image, les widgets
+   qui ne tiennent pas réapparaissaient une image avant d'être recachés ; la mise en place se fait maintenant tout de suite */
+window.PCEP={on:true,html:html,apres:function(){titres();ajuste();requestAnimationFrame(function(){ajuste();decore()})},agir:agir,W:W,fiche:fiche};
 if(window.PCF2Rendre)PCF2Rendre();
 })();
