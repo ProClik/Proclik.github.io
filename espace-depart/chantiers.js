@@ -233,7 +233,7 @@ var PW={sc:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0
  plus:'<path d="M12 5v14M5 12h14"/>',ed:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
 var CHWT={S:'Mini',P:'Petit',M:'Large',G:'Grand'};
 function chwLarge(){try{return matchMedia('(min-width:700px)').matches}catch(e){return false}}
-function chwTailles(k){var L=chwLarge();return k==='av'?['G','P','M']:k==='fin'||k==='four'?(L?['P','S','M','G']:['P','S','M']):k==='af'?['M','G']:k==='nx'?['M','G']:L&&(k==='r-plan'||k==='r-agenda'||k==='r-equipe'||k==='r-photo'||k==='r-notes')?['S','P','G']:['S','P']}
+function chwTailles(k){var L=chwLarge();return k==='av'?['G','P','S','M']:k==='fin'||k==='four'?(L?['P','S','M','G']:['P','S','M']):k==='af'?['M','G']:k==='nx'?['M','G']:L&&(k==='r-plan'||k==='r-agenda'||k==='r-equipe'||k==='r-photo'||k==='r-notes')?['S','P','G']:['S','P']}
 function chwT(C,k){var T=chwTailles(k);return T.indexOf(C.t[k])>=0?C.t[k]:T[0]}
 function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four','af'].concat(ONG.map(function(o){return 'r-'+o[0]}),['nx']);
  c.ordre=(c.ordre||[]).filter(function(k){return D.indexOf(k)>=0});D.forEach(function(k){if(c.ordre.indexOf(k)<0)c.ordre.push(k)});
@@ -247,6 +247,7 @@ function chwProchains(c){var L=[];
  liv(c).filter(function(x){return !x.passe}).forEach(function(x){L.push({k:(x.e&&x.e.d)||'',j:'',liv:1,t:x.t||'Livraison',s:x.quand||''})});
  return L.sort(function(a,b){return String(a.k).localeCompare(String(b.k))})}
 function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
+ if(k==='av'&&z==='S')return '<button type="button" class="chw chw-S chw-r chw-avs" data-epk="av" data-chwgo="trav"><span class="chw-ri c3"><b>'+a+'%</b></span><span class="chw-rn">Avancement</span></button>';
  if(k==='av'){var suite=c.st==='done'?'Chantier terminé':a>=100?'Travaux finis':(c.ouv||[]).filter(function(x){return x[2]<100})[0];
   return '<button type="button" class="chw chw-'+z+' chw-av" data-epk="av" data-chwgo="trav"><span class="chw-cap">Avancement</span><span class="ring" style="--p:'+a+'"><span>'+a+'%</span></span><small>'+(typeof suite==='string'?esc(suite):suite?'En ce moment :<br>'+esc(suite[0]).toLowerCase():'')+'</small></button>'}
  if(k==='fin'&&z==='G'){var reel=(c.reel||[]).reduce(function(s2,r){return s2+num(r[1])},0),pe=f.ttc?Math.round((f.ttc-f.rest)/f.ttc*100):0;

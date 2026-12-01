@@ -642,3 +642,6 @@ html[data-theme=dark] .chw-bar i{background:#F2EEE4}
 /* en modification : la pastille de taille des petites tuiles en haut à droite (ne cache plus le nom), pastilles rouges masquées */
 #chx .chw-g.ep-edit .chw-S .ep-ed-tz{top:6px;bottom:auto;right:5px;height:20px;line-height:20px;padding:0 7px;font-size:10px}
 #chx .chw-g.ep-edit .chw-b{display:none}
+#chx .chw-p .chw-avs .chw-ri b{font-size:11px;font-weight:800}
+#chx .chw-p .chw-P.chw-av .ring{width:62px;height:62px;margin:0}#chx .chw-p .chw-P.chw-av .ring span{width:48px;height:48px;font-size:16px}
+#chx .chw-p .chw-P.chw-av{min-height:86px}#chx .chw-p .chw-P.chw-av small{font-size:11px!important}
