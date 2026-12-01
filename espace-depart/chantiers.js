@@ -174,8 +174,8 @@ function ouvrir(id,o){var c=CH[id];if(!c)return;if(cur!==id){edit=null;prevenir=
 function recharger(o,sel){ouvrir(cur,o===undefined?ong:o);if(sel){var t=$(sel);if(t)t.scrollIntoView({block:'center'})}}
 
 function aFaireL(c){var a=avc(c),f=cfin(c);
- var T=[];var n=aPrevoir(c);if(n)T.push(['four',n,'Fourniture'+(n>1?'s':'')+' à prévoir']);
- if(c.st==='run'&&!c.pointSent)T.push(['trav','1','Point du jour à envoyer au client']);
+ var T=[];var n=aPrevoir(c);if(c.st==='run'&&!c.pointSent)T.push(['trav','1','Point du jour à envoyer au client']);
+ if(n)T.push(['four',n,'Fourniture'+(n>1?'s':'')+' à prévoir']);
  if(!c.fin.ht)T.push(['docs','+','Créer le devis de ce chantier']);
  else if(!c.fin.ac&&!(c.docs||[]).some(function(d){return d.ty==='ac'}))T.push(['fin','€','Facture d\'acompte à préparer']);
  if(a>=100&&f.rest&&!c.soldeCree)T.push(['fin','€','Facture de solde à préparer']);
@@ -240,7 +240,8 @@ function chwGarde(c){X.lsSet('pc-chw1',c);if(cur&&!ong)ouvrir(cur)}
 var CHWE=false,CHWBLOQ=0;
 function chwNom(k){return k==='av'?'Avancement':k==='fin'?'Finances':k==='four'?'Fournitures':k==='af'?'À faire':k==='nx'?'Prochains jours':(ONG.filter(function(o){return 'r-'+o[0]===k})[0]||[0,k])[1]}
 function chwProchains(c){var L=[];
- if(eqcOn(c)){PCEQ.jours(c.id).slice(0,4).forEach(function(k){var q=PCEQ.qui(c.id,k);L.push({k:k,j:PCEQ.jourCourt(k),t:q.length?q.map(function(p){return p.n}).join(', '):'Personne de l\'équipe',s:PCEQ.relatif(k)})})}
+ if(eqcOn(c)){var en=(c.ouv||[]).filter(function(x){return x[2]<100})[0],EVC=evsCh(c),hh=function(t){t=String(t||'').split(':');return (+t[0])+' h'+(t[1]&&t[1]!=='00'?t[1]:'')};
+  PCEQ.jours(c.id).slice(0,4).forEach(function(k){var q=PCEQ.qui(c.id,k),ev=EVC.filter(function(e){return e.d===k&&e.s&&e.e})[0];L.push({k:k,j:PCEQ.jourCourt(k),t:q.length?q.map(function(p){return p.n}).join(', '):'Personne de l\'équipe',s:(ev?hh(ev.s)+' – '+hh(ev.e):'8 h – 17 h')+(en?' · '+String(en[0]).toLowerCase():'')})})}
  liv(c).filter(function(x){return !x.passe}).forEach(function(x){L.push({k:(x.e&&x.e.d)||'',j:'',liv:1,t:x.t||'Livraison',s:x.quand||''})});
  return L.sort(function(a,b){return String(a.k).localeCompare(String(b.k))})}
 function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
@@ -249,7 +250,7 @@ function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
  if(k==='fin'){n=c.fin.ht?Math.round(f.ttc-f.rest):null;
   return '<button type="button" class="chw chw-'+z+'" data-epk="fin" data-chwgo="fin"><span class="chw-h"><span class="chw-i c4">'+SVG(PW.eur)+'</span><span class="chw-n">'+(n==null?'—':n.toLocaleString('fr-FR')+'<small>€</small>')+'</span></span><span><b>Finances</b><small>'+(c.fin.ht?'encaissé sur '+eur(f.ttc).replace(/,\d\d/,''):'pas encore de devis')+'</small></span></button>'}
  if(k==='four'){n=aPrevoir(c);var lv=liv(c).filter(function(x){return !x.passe})[0];
-  return '<button type="button" class="chw chw-'+z+'" data-epk="four" data-chwgo="four"><span class="chw-h"><span class="chw-i c2">'+SVG(PW.box)+'</span><span class="chw-n">'+n+'</span></span><span><b>Fournitures</b><small>'+(n?'à prévoir':'rien à prévoir')+(lv?' · livr. '+esc(String(lv.quand||'').split(' à ')[0].split(' ').slice(0,2).join(' ')):'')+'</small></span></button>'}
+  return '<button type="button" class="chw chw-'+z+'" data-epk="four" data-chwgo="four"><span class="chw-h"><span class="chw-i c2">'+SVG(PW.box)+'</span><span class="chw-n">'+n+'</span></span><span><b>Fournitures</b><small>'+(n?'à prévoir':'rien à prévoir')+(lv?' · livr. '+esc(String(lv.quand||'').split(' ')[0].slice(0,3))+'.':'')+'</small></span></button>'}
  if(k==='af'){var T=aFaireL(c),m=z==='G'?4:2;
   return '<div class="chw chw-'+z+' chw-af" data-epk="af"><span class="chw-l1"><b>À faire</b><button type="button" class="chw-tv" data-chwaf>'+(T.length>m?T.length+' · tout voir ›':T.length?'':'')+'</button></span>'+
    (T.length?T.slice(0,m).map(function(t){return '<button type="button" class="chw-li" data-aller="'+t[0]+'"><span class="k">'+t[1]+'</span><span class="tx">'+esc(t[2])+'</span><span class="go">›</span></button>'}).join(''):'<p class="chw-vide">Rien d\'urgent sur ce chantier.</p>')+'</div>'}
@@ -257,13 +258,12 @@ function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
   return '<div class="chw chw-'+z+' chw-nx" data-epk="nx"><span class="chw-l1"><b>Prochains jours</b><button type="button" class="chw-tv" data-chwgo="agenda">'+(P.length>m2?(P.length-m2)+' de plus ›':'Planning ›')+'</button></span>'+
    (P.length?P.slice(0,m2).map(function(p){var jj=String(p.j||'').split(' ');return '<button type="button" class="chw-pj" data-chwgo="'+(p.liv?'four':'agenda')+'"><span class="d">'+(p.liv?SVG(PW.truck,18):'<b>'+esc(jj[0]||'')+'</b>'+esc(jj[1]||''))+'</span><span class="tx"><b>'+esc(p.t)+'</b><small>'+esc(p.s)+'</small></span></button>'}).join(''):'<p class="chw-vide">Rien de prévu pour l\'instant.</p>')+'</div>'}
  var o=k.slice(2),nm=chwNom(k),b=bad[o];
- return '<button type="button" class="chw chw-S chw-r" data-epk="'+k+'" data-chwgo="'+o+'"><span class="chw-ri">'+(IC[o]||'')+'</span><span class="chw-rn">'+esc(nm)+'</span>'+(b?'<i class="chw-b">'+b+'</i>':'')+'</button>'}
+ var CO={trav:'c3',agenda:'c1',cli:'c1',docs:'c4',equipe:'c5'};return '<button type="button" class="chw chw-S chw-r" data-epk="'+k+'" data-chwgo="'+o+'"><span class="chw-ri '+(CO[o]||'')+'">'+(IC[o]||'')+'</span><span class="chw-rn">'+esc(nm)+'</span>'+(b?'<i class="chw-b">'+b+'</i>':'')+'</button>'}
 function chwHTML(c,bad){var e=etat(c),C=chwConf();
  var h='<div class="chw-tete"><button class="chw-rd" id="ch-back" type="button" aria-label="Tous les chantiers">'+SVG(PW.back)+'</button><div class="chw-t"><small><i class="chw-dot '+e[1]+'"></i>'+esc(e[0])+' · '+esc(c.v||'')+'</small><b>'+esc(c.n)+'</b></div>'+
   (CHWE?'<button type="button" class="chw-rd" data-chwplus aria-label="Ajouter un widget">'+SVG(PW.plus)+'</button><button type="button" class="chw-ok" data-chwok>OK</button>':
    '<button type="button" class="chw-rd chw-scan" data-chscan aria-label="Scanner pour ce chantier">'+SVG(PW.sc)+'</button>')+'</div>';
  h+='<div class="chw-g'+(CHWE?' ep-edit':'')+'">'+C.ordre.filter(function(k){return C.on[k]}).map(function(k){return chwW(c,k,C.t[k],bad)}).join('')+'</div>';
- if(!CHWE)h+='<button type="button" class="chw-mod" data-chwmod>'+SVG(PW.ed,14)+'Modifier les widgets</button>';
  return h}
 function chwDecore(){if(!CHWE)return;var C=chwConf();
  $$('#chx .chw-g [data-epk]').forEach(function(el,i){var k=el.getAttribute('data-epk'),T=chwTailles(k);el.style.setProperty('--ep-dl',(-(i%5)*.07)+'s');
