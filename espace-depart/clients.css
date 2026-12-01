@@ -345,3 +345,10 @@ html[data-theme=dark] .clw-lw::after{background:linear-gradient(rgba(26,33,52,0)
  #v-clients .cl>.exemple{margin-top:4px!important;font-size:11px!important}
  html body:not(#z) #v-clients:not(#z) .cl .cf-cherche{min-height:44px!important;height:44px!important}
 }
+/* 1/12 21h04 Cyril : les tuiles restent carrées sur téléphone */
+@media (max-width:699px){
+ html body:not(#z) #v-clients .cl .clw-dt:not(#z){aspect-ratio:1/1;min-height:0!important;padding:9px!important}
+ #v-clients .cl .clw-dt .clw-n{font-size:24px}
+ #v-clients .cl .clw-f{margin:6px 0 0!important}
+ html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l .cf-li{padding:5px 4px!important}
+}
