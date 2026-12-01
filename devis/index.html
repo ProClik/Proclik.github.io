@@ -1286,7 +1286,7 @@ const SCN=(()=>{const LA="var(--n1-laiton,#A8823F)",FG="var(--fg)",CA="var(--n1-
    else if(m==="Brique"){for(let y=y0+6,i=0;y<y1;y+=6,i++){d+=`M${x0} ${y}H${x1}`;for(let x=x0+(i%2?6:12);x<x1;x+=12)d+=`M${x} ${y}v-6`}}
    else if(m==="Mur en pierre"){for(let i=0;i<34;i++){const x=x0+4+((i*37)%97)/97*(x1-x0-22),y=y0+4+((i*53)%89)/89*(y1-y0-14),w=10+(i*7)%9,h=7+(i*5)%5;d+=`M${r1(x+3)} ${r1(y)}h${w-6}q3 0 3 3v${h-6}q0 3-3 3h-${w-6}q-3 0-3-3v-${h-6}q0-3 3-3z`}}
    return d?`<path class="scn-pop" d="${d}" fill="none" stroke="${act==="mur"?LA:FG}" stroke-opacity="${op}" stroke-width="1.2"/>`:""};
-  const iso=(x0,y0,x1,y1)=>o.isocote==="Par l'intérieur"?POP(RC(x0+5,y0+5,x1-x0-10,y1-y0-10,3,`fill="none" stroke="${LA}" stroke-width="5" stroke-opacity=".7"`)):o.isocote==="Par l'extérieur"?POP(RC(x0-5,y0-5,x1-x0+10,y1-y0+10,6,`fill="none" stroke="${LA}" stroke-width="5" stroke-opacity=".7"`)):"";
+  /* Cyril 01/12 10h : l'isolation sur les murs et le plafond, pas au sol */const iso=(x0,y0,x1,y1)=>{const a=`fill="none" stroke="${LA}" stroke-width="5" stroke-opacity=".7" stroke-linejoin="round" stroke-linecap="round"`;return o.isocote==="Par l'intérieur"?POP(PA(`M${x0+5} ${y1-2}V${y0+5}H${x1-5}V${y1-2}`,a)):o.isocote==="Par l'extérieur"?POP(PA(`M${x0-5} ${y1}V${y0-5}H${x1+5}V${y1}`,a)):""};
   if(ty==="m"){const x0=104,x1=216,yE=62,yR=103,yS=gy+26;
    if(has("Sous-sol")||act==="ou")oo.push(RC(x0,gy,x1-x0,26,3,`${hl(has("Sous-sol"))} stroke="${FG}" stroke-opacity="${has("Sous-sol")?1:.35}" stroke-width="2" stroke-dasharray="${has("Sous-sol")?"":"4 4"}"`));
    oo.push(`<path d="${RP([[x0-8,yE+2],[160,20],[x1+8,yE+2]],4)}" ${hl(has("Combles"))} ${st()}/>`);
@@ -1321,37 +1321,35 @@ const SCN=(()=>{const LA="var(--n1-laiton,#A8823F)",FG="var(--fg)",CA="var(--n1-
   return sv(oo.join(""),"Le logement")};
  const capL=(o,act)=>{const t={type:o.type&&o.type!==DK?(o.type==="Maison"?"Une maison":o.type==="Appartement"?"Un appartement":"Un local professionnel"):"",mur:o.mur&&o.mur!==DK?"murs en "+o.mur.toLowerCase().replace("mur en ",""):"",isocote:/Par/.test(o.isocote||"")?"isolation "+o.isocote.toLowerCase().replace("par l'","par l’"):"",age:o.age==="Oui"?"Plus de 2 ans : TVA à 10 %":o.age==="Non"?"Moins de 2 ans : TVA à 20 %":"",occupe:o.occupe==="Oui"?"habité pendant les travaux":o.occupe==="Non"?"vide pendant les travaux":"",parking:o.parking&&o.parking!==DK?"se garer : "+o.parking.toLowerCase():"",acces:o.acces&&o.acces!==DK?"accès "+o.acces.toLowerCase():""};
   const k=act&&t[act]?act:null;return k?t[k].replace(/^./,c=>c.toUpperCase())+".":""};
- /* ---- une pièce vue de face : chauffage, électricité, plomberie, cuisine, salle de bain, sols, plafonds ---- */
- const pie=(o,act)=>{const oo=[],X0=60,X1=260,Y0=34,Y1=128,F0=158,sel=k=>act===k||ans(o,k),C=k=>act===k?LA:FG;
-  oo.push(`<path d="M${X0} ${Y1}L20 ${F0}H300L${X1} ${Y1}Z" ${o.sols&&/Partout|certaines/.test(o.sols)||act==="sols"?`fill="${LA}" fill-opacity="${act==="sols"?.3:.15}"`:`fill="${FG}" fill-opacity=".05"`} ${st(FG,2.2)}/>`,
-   `<path d="M${X0} ${Y0}L20 6H300L${X1} ${Y0}Z" ${o.plafs&&/Partout|certaines/.test(o.plafs)||act==="plafs"?`fill="${LA}" fill-opacity="${act==="plafs"?.3:.15}"`:`fill="${FG}" fill-opacity=".03"`} ${st(FG,2.2)}/>`,
-   PA(`M${X0} ${Y0}L20 6V${F0}L${X0} ${Y1}Z`,`fill="${FG}" fill-opacity=".04" ${st(FG,2.2)}`),PA(`M${X1} ${Y0}L300 6V${F0}L${X1} ${Y1}Z`,`fill="${FG}" fill-opacity=".07" ${st(FG,2.2)}`),RC(X0,Y0,X1-X0,Y1-Y0,2,`fill="${CA}" ${st(FG,2.2)}`));
-  // chauffage
-  const ch=o.chauf;if(sel("chauf")){const c=C("chauf");
-   if(ch==="Radiateurs à eau"||(!ch&&act==="chauf")){let d="";for(let i=0;i<8;i++)d+=`M${84+i*6} 98v22`;oo.push(POP(RC(80,94,52,30,4,`fill="var(--bg,#fff)" ${st(c,2)}`)+PA(d,`stroke="${c}" stroke-width="1.4" stroke-opacity=".7"`)+PA(`M84 124v6M128 124v6`,`${st(c,2)}`)))}
-   else if(ch==="Radiateurs électriques")oo.push(POP(RC(80,96,56,24,4,`fill="var(--bg,#fff)" ${st(c,2)}`)+PA(`M86 104h44M86 110h44`,`stroke="${c}" stroke-width="1.3" stroke-opacity=".6"`)+`<circle cx="130" cy="115" r="1.8" fill="${c}"/>`));
-   else if(ch==="Plancher chauffant"){let d="M40 152";for(let i=0;i<6;i++)d+=`q20 -14 40 0`;oo.push(POP(PA(d,`fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"`)+PA(`M60 146q20-12 40 0t40 0t40 0t40 0t40 0`,`fill="none" stroke="${c}" stroke-width="2" stroke-opacity=".6" stroke-linecap="round"`)))}
-   else if(ch==="Poêle ou autre")oo.push(POP(RC(86,94,36,40,6,`fill="var(--bg,#fff)" ${st(c,2.2)}`)+RC(94,104,20,16,3,`fill="${LA}" fill-opacity=".5" ${st(c,1.6)}`)+PA(`M104 94V${Y0}`,`fill="none" ${st(c,5)}`)));}
-  // électricité
-  if(sel("elec")){const all=o.elec==="Tout est à faire",few=/Quelques/.test(o.elec||""),c=all||few||act==="elec"&&!o.elec?LA:FG;
-   const pr=(x,y,cc)=>RC(x-2,y-4,15,15,3.5,`fill="var(--bg,#fff)" ${st(cc,2)}`)+`<circle cx="${x+3}" cy="${y+3.5}" r="1.4" fill="${cc}"/><circle cx="${x+8}" cy="${y+3.5}" r="1.4" fill="${cc}"/>`;
-   oo.push(POP(pr(150,112,few||all?LA:FG)+pr(214,112,few||all?LA:FG)+RC(236,76,8,13,2,`fill="var(--bg,#fff)" ${st(all?LA:FG,1.8)}`)+PA(`M160 ${Y0}v8`,`${st(all?LA:FG,2)}`)+`<circle cx="160" cy="${Y0+14}" r="6" fill="${all?LA:"var(--bg,#fff)"}" fill-opacity="${all?.5:1}" ${st(all?LA:FG,1.8)}/>`+(all?PA(`M155 112V${Y0+22}M219 112V96H240V89`,`fill="none" stroke="${LA}" stroke-width="1.4" stroke-dasharray="3 3"`):"")))}
-  // plomberie : évier et tuyaux
-  if(sel("plomb")){const all=o.plomb==="Tout est à faire",few=o.plomb==="Quelques changements";oo.push(POP(RC(176,84,50,8,2,`fill="var(--bg,#fff)" ${st(FG,2)}`)+PA(`M196 84v-12q0-5 5-5h6`,`fill="none" ${st(FG,2)}`)+PA(`M196 92v14h-8V${Y1}M206 92v36`,`fill="none" ${st(all||few?LA:FG,2.4)}`)+(all?PA(`M188 ${Y1}H${X0+4}`,`fill="none" ${st(LA,2.4)}`):"")))}
-  // cuisine
-  if(sel("cuis")){const c=o.cuis==="On la change"?LA:FG,dash=o.cuis==="Elle est à créer"?` stroke-dasharray="5 4"`:"";const s=c===LA||dash?LA:FG;
-   oo.push(POP(RC(150,96,100,32,2,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.2"${dash}`)+PA(`M183 96v32M216 96v32M166 108h4M199 108h4M232 108h4`,`stroke="${s}" stroke-width="1.8" stroke-linecap="round"${dash}`)+RC(150,44,100,26,2,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2"${dash}`)+PA(`M200 44v26`,`stroke="${s}" stroke-width="1.6"${dash}`)))}
-  // salle de bain
-  if(sel("sdb")||sel("sdbeq")){const c=o.sdb==="On les change"?LA:FG,dash=o.sdb==="Elle est à créer"?` stroke-dasharray="5 4"`:"",s=c===LA||dash?LA:FG,eq=Array.isArray(o.sdbeq)?o.sdbeq:[];
-   const sh=!eq.length||eq.includes("Douche"),ba=eq.includes("Baignoire"),wc=eq.includes("WC"),va=!eq.length||eq.includes("Meuble vasque"),se=eq.includes("Sèche-serviettes"),ll=eq.includes("Lave-linge");let g="";
-   if(sh)g+=RC(70,46,40,82,2,`fill="${VI}" fill-opacity=".5" stroke="${s}" stroke-width="2"${dash}`)+PA(`M100 52v8q0 4-4 4h-4`,`fill="none" stroke="${s}" stroke-width="2"${dash}`)+PA(`M88 70l-3 8M94 70v8M100 70l3 8`,`stroke="${s}" stroke-width="1.4" stroke-opacity=".6" stroke-linecap="round"`);
-   if(ba)g+=RC(sh?116:70,104,62,24,8,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2"${dash}`);
-   if(va)g+=RC(190,92,40,36,3,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2"${dash}`)+PA(`M196 92q14 8 28 0M210 86v-6`,`fill="none" stroke="${s}" stroke-width="1.8"${dash}`)+RC(196,56,28,24,3,`fill="${VI}" stroke="${s}" stroke-width="1.6"${dash}`);
-   if(wc)g+=PA(`M240 96h14v12q0 10-8 12v8h-6z`,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2"${dash}`);
-   if(se)g+=RC(ba&&!sh?140:124,52,18,34,3,`fill="none" stroke="${s}" stroke-width="2"${dash}`)+PA(`M${ba&&!sh?140:124} 62h18M${ba&&!sh?140:124} 70h18M${ba&&!sh?140:124} 78h18`,`stroke="${s}" stroke-width="1.4"`);
-   if(ll)g+=RC(150,98,30,30,3,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2"${dash}`)+`<circle cx="165" cy="114" r="8" fill="${VI}" stroke="${s}" stroke-width="1.6"/>`;
-   oo.push(POP(g))}
-  return sv(oo.join(""),"Une pièce du logement").replace('viewBox="0 0 320 180"','viewBox="14 0 292 164"')};
+ /* ---- Cyril 01/12 10h : un seul mur et l'élément de la question, rien d'autre ---- */
+ const pie=(o,act)=>{const oo=[],v=o[act],on=v!=null&&v!==DK&&!(Array.isArray(v)&&!v.length),C=on?LA:FG,W0=36,W1=284,T0=14,B0=150;
+  const mur=`<rect x="${W0}" y="${T0}" width="${W1-W0}" height="${B0-T0}" rx="4" fill="${CA}" ${st(FG,2.4)}/>`;
+  if(act==="sols"){oo.push(mur,`<path d="M${W0} ${B0}H${W1}L${W1+24} 174H${W0-24}Z" fill="${on&&!/^Je/.test(v)?LA:FG}" fill-opacity="${on?.3:.08}" ${st(FG,2.2)}/>`);let d="";for(let i=1;i<8;i++)d+=`M${r1(W0+i*(W1-W0)/8)} ${B0}l${r1((i-4)*6)} 24`;oo.push(PA(d,`stroke="${FG}" stroke-opacity=".25" stroke-width="1.2"`));return sv(oo.join(""),"Le sol")}
+  if(act==="plafs"){oo.push(`<path d="M${W0-24} 2H${W1+24}L${W1} 26H${W0}Z" fill="${on?LA:FG}" fill-opacity="${on?.3:.08}" ${st(FG,2.2)}/>`,`<rect x="${W0}" y="26" width="${W1-W0}" height="${B0-26}" rx="4" fill="${CA}" ${st(FG,2.4)}/>`);return sv(oo.join(""),"Le plafond")}
+  oo.push(mur);
+  if(act==="chauf"){
+   if(v==="Radiateurs électriques")oo.push(POP(RC(90,92,140,46,6,`fill="var(--bg,#fff)" ${st(C,2.4)}`)+PA(`M102 104h96M102 112h96M102 120h96`,`stroke="${C}" stroke-width="1.5" stroke-opacity=".6"`)+RC(206,102,14,22,3,`fill="none" ${st(C,1.6)}`)+`<circle cx="213" cy="109" r="2.2" fill="${C}"/>`));
+   else if(v==="Plancher chauffant"){let d=`M${W0+10} 162`;for(let i=0;i<6;i++)d+=`q20 -9 40 0`;oo.push(`<path d="M${W0} ${B0}H${W1}L${W1+24} 174H${W0-24}Z" fill="${FG}" fill-opacity=".06" ${st(FG,2.2)}/>`,POP(PA(d,`fill="none" stroke="${C}" stroke-width="3" stroke-linecap="round"`)+PA(`M120 74q-6 -10 0 -20M160 70q-6 -10 0 -20M200 74q-6 -10 0 -20`,`fill="none" stroke="${C}" stroke-width="2" stroke-linecap="round" stroke-opacity=".7"`)))}
+   else if(v==="Poêle ou autre")oo.push(POP(PA(`M160 ${T0}V70`,`fill="none" ${st(C,9)}`)+RC(126,70,68,78,8,`fill="var(--bg,#fff)" ${st(C,2.4)}`)+RC(138,88,44,32,4,`fill="${LA}" fill-opacity=".35" ${st(C,1.8)}`)+PA(`M152 116q-2-10 6-16q0 8 6 8q2 6-2 8`,`fill="${LA}" stroke="${C}" stroke-width="1.4"`)));
+   else if(v==="Pas de chauffage ou clim")oo.push(POP(`<g opacity=".35">${RC(100,86,120,56,6,`fill="var(--bg,#fff)" ${st(FG,2.2)}`)}</g>`+PA(`M92 78l136 72`,`stroke="${LA}" stroke-width="2.6" stroke-linecap="round"`)));
+   else{let d="";for(let i=0;i<11;i++)d+=`M${100+i*12} 90v46`;oo.push(POP(RC(94,84,132,58,6,`fill="var(--bg,#fff)" ${st(C,2.4)}`)+PA(d,`stroke="${C}" stroke-width="2" stroke-opacity=".7"`)+PA(`M104 142v8M216 142v8`,`${st(C,2.4)}`)))}}
+  else if(act==="elec"){const all=v==="Tout est à faire",few=/Quelques/.test(v||""),c1=all||few?LA:FG,c2=all?LA:FG;
+   const pr=(x,y,c)=>RC(x,y,22,22,5,`fill="var(--bg,#fff)" ${st(c,2.2)}`)+`<circle cx="${x+7.5}" cy="${y+11}" r="2" fill="${c}"/><circle cx="${x+14.5}" cy="${y+11}" r="2" fill="${c}"/>`;
+   oo.push(POP(pr(84,118,c1)+pr(112,118,c1)+pr(214,118,c2)+RC(210,64,18,28,4,`fill="var(--bg,#fff)" ${st(c2,2.2)}`)+PA(`M219 72v10`,`${st(c2,2)}`)+PA(`M150 ${T0}v18`,`${st(c2,2)}`)+`<circle cx="150" cy="46" r="13" fill="${all?LA:"var(--bg,#fff)"}" fill-opacity="${all?.45:1}" ${st(c2,2.2)}/>`+(all?PA(`M95 118V100H219V92M123 118V100M225 118V100M150 59V100`,`fill="none" stroke="${LA}" stroke-width="1.6" stroke-dasharray="4 4"`):"")))}
+  else if(act==="plomb"){const all=v==="Tout est à faire",few=v==="Quelques changements",c=all||few?LA:FG;
+   oo.push(POP(RC(110,82,100,16,4,`fill="var(--bg,#fff)" ${st(FG,2.2)}`)+PA(`M152 82v-22q0-8 8-8h12`,`fill="none" ${st(FG,2.6)}`)+PA(`M150 98v18h-14V${B0}M170 98v${B0-98}`,`fill="none" ${st(c,3.2)}`)+(all?PA(`M136 ${B0-6}H${W0+6}M170 ${B0-12}H${W1-6}`,`fill="none" stroke="${LA}" stroke-width="2.4" stroke-dasharray="5 4"`):"")))}
+  else if(act==="cuis"){const ch=v==="On la change",cr=/créer/.test(v||""),s=ch||cr?LA:FG,da=cr?` stroke-dasharray="6 4"`:"";
+   oo.push(POP(RC(56,98,208,52,3,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.4"${da}`)+PA(`M108 98v52M160 98v52M212 98v52M76 112h12M128 112h12M180 112h12M232 112h12`,`stroke="${s}" stroke-width="2" stroke-linecap="round"${da}`)+RC(56,28,208,40,3,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.2"${da}`)+PA(`M108 28v40M160 28v40M212 28v40`,`stroke="${s}" stroke-width="1.8"${da}`)+PA(`M140 98v-8h40v8`,`fill="none" stroke="${s}" stroke-width="2"${da}`)))}
+  else if(act==="sdb"||act==="sdbeq"){const ch=o.sdb==="On les change",cr=/créer/.test(o.sdb||""),s=ch||cr||act==="sdbeq"&&on?LA:FG,da=cr?` stroke-dasharray="6 4"`:"",eq=Array.isArray(o.sdbeq)&&o.sdbeq.length?o.sdbeq:["Douche","Meuble vasque"];let g="",x=52;
+   const put=(w,f)=>{g+=f(x);x+=w+12};
+   if(eq.includes("Douche"))put(54,x=>RC(x,30,54,120,3,`fill="${VI}" fill-opacity=".5" stroke="${s}" stroke-width="2.2"${da}`)+PA(`M${x+40} 38v12q0 5-5 5h-6M${x+24} 64l-3 10M${x+31} 64v10M${x+38} 64l3 10`,`fill="none" stroke="${s}" stroke-width="2"${da}`));
+   if(eq.includes("Baignoire"))put(84,x=>RC(x,112,84,38,12,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.2"${da}`)+PA(`M${x+70} 112v-14h-8`,`fill="none" stroke="${s}" stroke-width="2"`));
+   if(eq.includes("Meuble vasque"))put(56,x=>RC(x,100,56,50,3,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.2"${da}`)+PA(`M${x+6} 100q22 12 44 0M${x+28} 94v-8`,`fill="none" stroke="${s}" stroke-width="2"${da}`)+RC(x+8,40,40,36,4,`fill="${VI}" stroke="${s}" stroke-width="1.8"${da}`));
+   if(eq.includes("WC"))put(34,x=>PA(`M${x} 108h26v14q0 14-12 18v10h-12z`,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.2"${da}`)+RC(x,84,22,24,3,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2"${da}`));
+   if(eq.includes("Sèche-serviettes"))put(28,x=>RC(x,52,28,56,4,`fill="none" stroke="${s}" stroke-width="2.2"${da}`)+PA(`M${x} 64h28M${x} 76h28M${x} 88h28M${x} 100h28`,`stroke="${s}" stroke-width="1.6"`));
+   if(eq.includes("Lave-linge"))put(44,x=>RC(x,106,44,44,4,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.2"${da}`)+`<circle cx="${x+22}" cy="130" r="12" fill="${VI}" stroke="${s}" stroke-width="1.8"/>`);
+   const sc=Math.min(1,(W1-W0-16)/(x-52)),tx=r1(160-(x-12-52)*sc/2-52*sc);oo.push(`<g class="scn-pop" transform="translate(${tx} ${r1(150-150*sc)}) scale(${r1(sc*100)/100})">${g}</g>`)}
+  return sv(oo.join(""),"Un mur de la pièce").replace('viewBox="0 0 320 180"','viewBox="30 8 260 170"')};
  const capP=(o,act)=>{const v=o[act];if(!v||v===DK||Array.isArray(v))return"";const T={chauf:"Chauffage : ",elec:"Électricité : ",plomb:"Plomberie : ",cuis:"La cuisine : ",sdb:"La salle de bain : ",sols:"Les sols : ",plafs:"Les plafonds : "};return T[act]?T[act]+v.toLowerCase()+".":""};
  /* ---- une cloison vue de face, ses portes, et sa coupe (isolation contre le bruit) ---- */
  const porteF=(x,w,y1,h,o2,c)=>{const fin=/Fin de chantier/.test(o2.porte_fin||o2.fin||""),iso=/isolante/.test(o2.porte_type||o2.type||"");
