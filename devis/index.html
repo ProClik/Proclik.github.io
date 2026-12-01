@@ -1286,22 +1286,28 @@ const SCN=(()=>{const LA="var(--n1-laiton,#A8823F)",FG="var(--fg)",CA="var(--n1-
   const tex=(x0,y0,x1,y1)=>{const m=o.mur,op=act==="mur"?.5:.22;let d="";
    if(m==="Agglos"){for(let y=y0+12,i=0;y<y1;y+=12,i++){d+=`M${x0} ${y}H${x1}`;for(let x=x0+(i%2?12:24);x<x1;x+=24)d+=`M${x} ${y}v-12`}}
    else if(m==="Brique"){for(let y=y0+6,i=0;y<y1;y+=6,i++){d+=`M${x0} ${y}H${x1}`;for(let x=x0+(i%2?6:12);x<x1;x+=12)d+=`M${x} ${y}v-6`}}
-   else if(m==="Mur en pierre"){for(let i=0;i<34;i++){const x=x0+4+((i*37)%97)/97*(x1-x0-22),y=y0+4+((i*53)%89)/89*(y1-y0-14),w=10+(i*7)%9,h=7+(i*5)%5;d+=`M${r1(x+3)} ${r1(y)}h${w-6}q3 0 3 3v${h-6}q0 3-3 3h-${w-6}q-3 0-3-3v-${h-6}q0-3 3-3z`}}
+   else if(m==="Mur en pierre"){/* Cyril 01/12 13h33 : pierres rangées en assises, galets arrondis réguliers */const W=[16,11,20,13,18,10,15],HH=[9,7,10,8],rr=(a,y,w,h,r)=>`M${r1(a+r)} ${r1(y)}h${r1(w-2*r)}q${r} 0 ${r} ${r}v${r1(h-2*r)}q0 ${r}-${r} ${r}h-${r1(w-2*r)}q-${r} 0-${r}-${r}v-${r1(h-2*r)}q0-${r} ${r}-${r}z`;for(let y=y0+2,i=0;;i++){const h=HH[i%HH.length];if(y+h>y1-1)break;let x=x0+2-(i%2?7:0),j=i*3;while(x<x1-4){const w=W[j++%W.length],a=Math.max(x,x0+2),b=Math.min(x+w,x1-2);if(b-a>6)d+=rr(a,y,b-a,h,3.2);x+=w+2.4}y+=h+2.4}}
    return d?`<path class="scn-pop" d="${d}" fill="none" stroke="${act==="mur"?LA:FG}" stroke-opacity="${op}" stroke-width="1.2"/>`:""};
-  /* Cyril 01/12 10h : l'isolation sur les murs et le plafond, pas au sol */const iso=(x0,y0,x1,y1)=>{const a=`fill="none" stroke="${LA}" stroke-width="5" stroke-opacity=".7" stroke-linejoin="round" stroke-linecap="round"`;return o.isocote==="Par l'intérieur"?POP(PA(`M${x0+5} ${y1-2}V${y0+5}H${x1-5}V${y1-2}`,a)):o.isocote==="Par l'extérieur"?POP(PA(`M${x0-5} ${y1}V${y0-5}H${x1+5}V${y1}`,a)):""};
+  /* Cyril 01/12 13h33 : l'isolation suit les travaux choisis : rampants = sous les pentes du toit, combles = au sol des combles, murs = sur les murs (dedans ou dehors), plafond = sous les plafonds. Jamais au sol. ex : roof (chemin des pentes), attic (y du sol des combles), ceil (y des plafonds), wall ([haut,bas] des murs concernés) */const iso=(x0,y0,x1,y1,ex={})=>{const TV=(typeof S!=="undefined"&&S.travaux)||[],tv=k=>TV.includes(k),ext=o.isocote==="Par l'extérieur";let d="";
+   if(tv("doublage")){const[wt,wb]=ex.wall||[y0,y1];d+=ext?`M${x0-5} ${wb}V${wt}M${x1+5} ${wb}V${wt}`:`M${x0+5} ${wb-3}V${wt+4}M${x1-5} ${wb-3}V${wt+4}`}
+   if(tv("plafond"))(ex.ceil||[y0]).forEach(y=>{d+=`M${x0+(tv("doublage")&&!ext?11:7)} ${y+5}H${x1-(tv("doublage")&&!ext?11:7)}`});
+   if(tv("combles")&&ex.attic!=null)d+=`M${x0+7} ${ex.attic-4}H${x1-7}`;
+   if(tv("rampants")&&ex.roof)d+=ex.roof;
+   return d?POP(PA(d,`fill="none" stroke="${LA}" stroke-width="5" stroke-opacity=".7" stroke-linejoin="round" stroke-linecap="round"`)):""};
   if(ty==="m"){const x0=104,x1=216,yE=62,yR=103,yS=gy+26;
    if(has("Sous-sol")||act==="ou")oo.push(RC(x0,gy,x1-x0,26,3,`${hl(has("Sous-sol"))} stroke="${FG}" stroke-opacity="${has("Sous-sol")?1:.35}" stroke-width="2" stroke-dasharray="${has("Sous-sol")?"":"4 4"}"`));
    oo.push(`<path d="${RP([[x0-8,yE+2],[160,20],[x1+8,yE+2]],4)}" ${hl(has("Combles"))} ${st()}/>`);
    oo.push(RC(x0,yE,x1-x0,yR-yE,2,`${hl(has("Étage(s)"))} ${st()}`),RC(x0,yR,x1-x0,gy-yR,2,`${hl(has("Rez-de-chaussée"))} ${st()}`));
-   oo.push(tex(x0+2,yE+2,x1-2,gy-2),iso(x0,yE,x1,gy));
+   {/* étages choisis (sinon toute la maison) */const lv=ou.length?ou:["Rez-de-chaussée","Étage(s)"],wt=lv.includes("Étage(s)")?yE:yR,wb=lv.includes("Rez-de-chaussée")?gy:yR,ceil=[];if(lv.includes("Étage(s)"))ceil.push(yE);if(lv.includes("Rez-de-chaussée"))ceil.push(yR);
+    oo.push(tex(x0+2,yE+2,x1-2,gy-2),iso(x0,yE,x1,gy,{wall:lv.includes("Étage(s)")||lv.includes("Rez-de-chaussée")?[wt,wb]:null,attic:yE,ceil:ceil.length?ceil:null,roof:`M111 ${yE-2}L160 26.5L209 ${yE-2}`}))}
    oo.push(winF(x0+14,yE+12,22,24),winF(x1-36,yE+12,22,24),winF(x0+14,yR+12,22,24),RC(x1-38,yR+10,24,gy-yR-10,2,`fill="var(--bg,#fff)" ${st(FG,2)}`),`<circle cx="${x1-19}" cy="${yR+26}" r="1.8" fill="${FG}"/>`);
    const L=[];if(has("Combles"))L.push([50,"combles"]);if(has("Étage(s)"))L.push([84,"étage"]);if(has("Rez-de-chaussée"))L.push([126,"rez-de-chaussée"]);if(has("Sous-sol"))L.push([160,"sous-sol"]);
    L.forEach(([y,t])=>oo.push(`<text x="${x0-10}" y="${y}" text-anchor="end" font-family="Manrope,sans-serif" font-weight="800" font-size="10.5" fill="${LA}">${t}</text>`));
    oo.push(GR(gy,30,290))}
-  else if(ty==="a"){const nv=Math.max(0,Math.min(12,+o.niveau||0)),N=Math.min(7,Math.max(4,nv+2)),fh=r1(110/N),x0=118,x1=202,top=gy-N*fh,cut=nv+2>7;
+  else if(ty==="a"){const nv=Math.max(0,Math.min(12,+o.niveau||0)),N=Math.min(7,Math.max(4,nv+2)),fh=r1(110/N),x0=118,x1=202,top=gy-N*fh,cut=nv+2>7;let myY=null;
    oo.push(RC(x0,top-4,x1-x0,gy-top+4,4,`fill="${CA}" ${st()}`));
    for(let i=0;i<N;i++){const y=gy-(i+1)*fh,lvl=cut&&i>=2?nv-(N-1-i):i,me=(act==="niveau"||act==="ascenseur"||o.niveau!=null)&&lvl===nv;
-    if(me)oo.push(RC(x0+2,y+1,x1-x0-4,fh-2,2,`fill="${LA}" fill-opacity=".25" stroke="none"`));
+    if(me)myY=y;if(me)oo.push(RC(x0+2,y+1,x1-x0-4,fh-2,2,`fill="${LA}" fill-opacity=".25" stroke="none"`));
     oo.push(PA(`M${x0} ${r1(y)}H${x1}`,`stroke="${FG}" stroke-opacity=".3" stroke-width="1.3"`));
     for(const wx of[x0+10,x0+32,x0+54])if(!(i===0&&wx===x0+32))oo.push(winF(wx,y+fh*.22,14,fh*.5));
     if(me)oo.push(`<text x="${x0-10}" y="${r1(y+fh/2+4)}" text-anchor="end" font-family="Manrope,sans-serif" font-weight="800" font-size="10.5" fill="${LA}">${nv===0?"rez-de-chaussée":nv===1?"1er étage":nv+"e étage"}</text>`)}
@@ -1309,7 +1315,7 @@ const SCN=(()=>{const LA="var(--n1-laiton,#A8823F)",FG="var(--fg)",CA="var(--n1-
    oo.push(RC(x0+31,gy-fh*.8,18,fh*.8,2,`fill="var(--bg,#fff)" ${st(FG,2)}`));
    if(o.ascenseur==="Oui"){const sx=x1-16,cy=gy-(Math.min(nv,N-1)+1)*fh;oo.push(POP(RC(sx,top+2,12,gy-top-2,2,`fill="${FG}" fill-opacity=".06" ${st(FG,1.6)}`)+RC(sx+1.5,cy+2,9,fh-4,2,`fill="${LA}" stroke="none"`)))}
    else if(o.ascenseur==="Non"){let d=`M${x1+6} ${gy}`;for(let i=0;i<5;i++)d+=`v-6h6`;oo.push(POP(PA(d,`fill="none" ${st(LA,2)}`)))}
-   oo.push(tex(x0+2,top,x1-2,gy-2),iso(x0,top-4,x1,gy),GR(gy,30,290))}
+   oo.push(tex(x0+2,top,x1-2,gy-2),iso(x0,top-4,x1,gy,myY!=null?{wall:[myY,myY+fh],ceil:[myY]}:{}),GR(gy,30,290))}
   else{const x0=92,x1=228,y0=58;oo.push(RC(x0,y0,x1-x0,gy-y0,3),tex(x0+2,y0+2,x1-2,gy-2),iso(x0,y0,x1,gy),RC(x0+10,y0+30,(x1-x0)*.55,gy-y0-30,2,`fill="${lit?LA:VI}" fill-opacity="${lit?.4:1}" ${st(FG,2)}`),RC(x1-40,y0+34,28,gy-y0-34,2,`fill="var(--bg,#fff)" ${st(FG,2)}`),
    PA(`M${x0-6} ${y0+24}H${x1+6}l-8-16H${x0+2}z`,`fill="${LA}" fill-opacity=".3" ${st(FG,2)}`),GR(gy,30,290))}
   if(o.age==="Oui"||o.age==="Non"){const t=o.age==="Oui"?"plus de 2 ans":"moins de 2 ans";oo.push(POP(RC(232,22,74,20,10,`fill="var(--bg,#fff)" ${st(act==="age"?LA:FG,1.6)}`)+`<text x="269" y="36" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="10" fill="${act==="age"?LA:FG}">${t}</text>`))}
