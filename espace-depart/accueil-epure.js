@@ -122,7 +122,7 @@ var SEL=null;
 function anneau(p,auj0,num,sel){var q=Math.min(p,100),tr=p>100;
   return '<span class="ep-an'+(auj0?" auj":"")+(sel&&!auj0?" sel":"")+'"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" class="a0"/><circle cx="17" cy="17" r="14" class="a1'+(tr?" tr":"")+'" stroke-dasharray="'+(q*0.88).toFixed(1)+' 88"'+(q?"":' style="display:none"')+'/></svg><b>'+num+"</b></span>"+(tr?'<i class="ep-trop" title="Journée trop pleine"></i>':'<i class="ep-trop o"></i>')}
 function calendrier(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){return x.iso===SEL})?SEL:t,J=S.filter(function(x){return x.iso===sel})[0]||{j:auj(),L:A.evs(t)},dj=J.j;
-  var h='<section class="ep-cal ep-c"><div class="ep-sem"><div class="ep-dt"><span class="cap">'+JA[dj.getDay()]+"</span><b>"+dj.getDate()+"</b><small>"+MOIS[dj.getMonth()]+'</small></div><div class="ep-jrs">'+
+  var h='<section class="ep-cal ep-c"><div class="ep-sem"><button type="button" class="ep-dt" data-accv="planning" aria-label="Ouvrir le planning"><span class="cap">'+JA[dj.getDay()]+"</span><b>"+dj.getDate()+"</b><small>"+MOIS[dj.getMonth()]+'<i class="ep-dt-go" aria-hidden="true">›</i></small></button><div class="ep-jrs">'+
     S.map(function(x){var a=x.iso===t;return '<button type="button" data-f2="ep-j:'+x.iso+'" aria-label="'+esc(x.j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))+(x.L.length?", "+x.L.length+" rendez-vous":", libre")+(x.p>100?", journée trop pleine":"")+'"'+(x.iso===sel?' aria-pressed="true"':"")+'><span class="l">'+JC[x.j.getDay()]+"</span>"+anneau(x.p,a,x.j.getDate(),x.iso===sel)+"</button>"}).join("")+"</div></div>";
   var L=J.L,deb=0;if(sel===t&&A.moment()!=="soir"){var n=A.nowMin();L.forEach(function(e,k){if(!deb&&A.hm(e.e||e.s)<n)deb=k+1});if(deb>=L.length)deb=Math.max(0,L.length-2)}
   var COL=innerWidth>=1000&&innerWidth>innerHeight,V=L.slice(deb,deb+(COL?6:2)),reste=L.length-V.length;
@@ -399,7 +399,7 @@ function titres(){var g=$(".ep-grille");if(!g)return;
     c.outerHTML='<span class="ep-mt">'+icoT(b)+(n?n.outerHTML:"")+"</span>";
     var fl=b.querySelector(".ep-fl");if(fl)fl.outerHTML='<span class="ep-mn">'+esc(vt&&!n?vt.textContent:nom)+"</span>";enleve(b.querySelector(".ep-fin"))});
   $$(".ep-fi-L",g).forEach(function(b){var c=b.querySelector(":scope>.cap");if(!c)return;c.outerHTML='<span class="ep-ti ep-ti-l">'+icoT(b)+"<span>"+esc(nomT(c.textContent))+"</span></span>";enleve(b.querySelector(".ep-fin"))});
-  $$(".ep-w.ep-c",g).forEach(function(w){var c=w.querySelector(":scope>.cap");if(!c)return;c.outerHTML='<span class="ep-ti">'+icoT(w)+"<span>"+esc(nomT(c.textContent))+"</span></span>"});
+  $$(".ep-w.ep-c",g).forEach(function(w){var c=w.querySelector(":scope>.cap")||w.querySelector(":scope>.ep-hd>.cap");if(!c)return;c.outerHTML='<span class="ep-ti">'+icoT(w)+"<span>"+esc(nomT(c.textContent))+"</span></span>"});
   requestAnimationFrame(function(){$$(".ep-fi-L .ep-sub",g).forEach(function(x){if(x.scrollWidth>x.clientWidth+1)enleve(x)})})}
 
 /* ---------- météo (Cyril 30/11 19h35 : Open-Meteo, gratuit et sans compte, avec la commune de l'artisan) ----------
@@ -431,7 +431,7 @@ function tailles(k){if(k==="ouetes")return [];return (/^m-/.test(k)?["S","L","P"
 var TN={S:"Mini",L:"Mini large",P:"Petit",M:"Moyen",G:"Grand"};
 function garde(c){lsS(cle(),c);if(window.PCF2Rendre)PCF2Rendre()}
 function edition(on){EDIT=!!on;if(!EDIT&&DR)finDrag();if(window.PCF2Rendre)PCF2Rendre();try{if(EDIT&&navigator.vibrate)navigator.vibrate(12)}catch(e){}}
-function decore(){var g=$(".ep-grille");if(!g)return;g.classList.toggle("ep-edit",EDIT);if(!EDIT)return;var c=conf();
+function decore(){var g=$(".ep-grille");root.classList.toggle("ep-edition",EDIT&&!!g);if(!g)return;g.classList.toggle("ep-edit",EDIT);if(!EDIT)return;var c=conf();
   $$("[data-epk],section[data-epw]:not(.ep-quad)",g).forEach(function(el,i){var k=clef(el),T=tailles(k),w=WN[k];el.style.setProperty("--ep-dl",(-(i%5)*.07)+"s");
     el.insertAdjacentHTML("beforeend",'<button type="button" class="ep-ed-x" data-epx="'+k+'" aria-label="Enlever '+esc(w?w[1]:k)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10"/></svg></button>'+
       (T.length>1?'<button type="button" class="ep-ed-tz" data-eptz="'+k+'" aria-label="Changer la taille de '+esc(w?w[1]:k)+'">'+TN[c.t[k]]+"</button>":""))});
