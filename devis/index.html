@@ -758,47 +758,47 @@ const D={
  logement:{t:"Parlez-nous du logement",get s(){return TVA10?"Ces réponses servent à calculer le déplacement et le bon taux de TVA.":"Ces réponses servent à préparer le déplacement et le chantier."},cheer:"Bien démarré",f:[
   {k:"cp",t:"text",l:"Code postal",ph:"Ex. 38190",im:"numeric",req:1},
   {k:"commune",t:"text",cap:1,l:"Commune",ph:"Ex. Villard-Bonnot",req:1},
-  {k:"type",t:"chips",l:"Type de logement",o:["Maison","Appartement","Local professionnel",DK]},
-  {k:"mur",t:"chips",l:"Type de mur",h:"Les murs qui donnent dehors.",o:["Agglos","Mur en pierre","Brique",DK],sh:()=>TRV("doublage","fenetres")},
-  {k:"isocote",t:"chips",l:"Vous voulez isoler vos murs…",h:"Par l'intérieur : doublage dans les pièces. Par l'extérieur : sur les façades.",o:["Par l'intérieur","Par l'extérieur","Je ne sais pas encore"],sh:()=>S.travaux.includes("doublage")},
-  {k:"age",t:"chips",l:"Le logement a-t-il plus de 2 ans ?",o:["Oui","Non",DK],h:"Pour vous appliquer la TVA à 10 % au lieu de 20 %.",sh:()=>TVA10},
-  {k:"occupe",t:"chips",l:"Sera-t-il habité pendant les travaux ?",o:["Oui","Non",DK]},
-  {k:"ou",t:"multi",l:"Où se trouvent les travaux ?",h:"Plusieurs choix possibles, cochez tout ce qui est concerné.",o:["Rez-de-chaussée","Étage(s)","Sous-sol","Combles",DK],sh:i=>i.type==="Maison"||!i.type||i.type===DK},
-  {k:"niveau",t:"step",l:"À quel étage ?",h:"0 = rez-de-chaussée.",min:0,max:40,sh:i=>!!i.type&&i.type!=="Maison"&&i.type!==DK},
-  {k:"ascenseur",t:"chips",l:"Y a-t-il un ascenseur ?",o:["Oui","Non",DK],sh:i=>!!i.type&&i.type!=="Maison"&&i.type!==DK&&(i.niveau||0)>=1},
+  {k:"type",t:"chips",scn:"lgt",l:"Type de logement",o:["Maison","Appartement","Local professionnel",DK]},
+  {k:"mur",t:"chips",scn:"lgt",l:"Type de mur",h:"Les murs qui donnent dehors.",o:["Agglos","Mur en pierre","Brique",DK],sh:()=>TRV("doublage","fenetres")},
+  {k:"isocote",t:"chips",scn:"lgt",l:"Vous voulez isoler vos murs…",h:"Par l'intérieur : doublage dans les pièces. Par l'extérieur : sur les façades.",o:["Par l'intérieur","Par l'extérieur","Je ne sais pas encore"],sh:()=>S.travaux.includes("doublage")},
+  {k:"age",t:"chips",scn:"lgt",l:"Le logement a-t-il plus de 2 ans ?",o:["Oui","Non",DK],h:"Pour vous appliquer la TVA à 10 % au lieu de 20 %.",sh:()=>TVA10},
+  {k:"occupe",t:"chips",scn:"lgt",l:"Sera-t-il habité pendant les travaux ?",o:["Oui","Non",DK]},
+  {k:"ou",t:"multi",scn:"lgt",l:"Où se trouvent les travaux ?",h:"Plusieurs choix possibles, cochez tout ce qui est concerné.",o:["Rez-de-chaussée","Étage(s)","Sous-sol","Combles",DK],sh:i=>i.type==="Maison"||!i.type||i.type===DK},
+  {k:"niveau",t:"step",scn:"lgt",l:"À quel étage ?",h:"0 = rez-de-chaussée.",min:0,max:40,sh:i=>!!i.type&&i.type!=="Maison"&&i.type!==DK},
+  {k:"ascenseur",t:"chips",scn:"lgt",l:"Y a-t-il un ascenseur ?",o:["Oui","Non",DK],sh:i=>!!i.type&&i.type!=="Maison"&&i.type!==DK&&(i.niveau||0)>=1},
   // 22/11 (Cyril) : la hauteur sous plafond est demandée ici, plus dans le plan (pas pour combles / sous la toiture : le plan ne la demande pas).
   {k:"hsp",t:"chips",l:"Du sol au plafond, vos pièces font environ…",h:"Le plus courant : 2,50 m. Une estimation suffit.",o:["2,40 m","2,50 m","2,60 m","2,70 m","3,00 m",DK],sh:i=>TRV("cloison","doublage","plafond")&&!(S.travaux||[]).some(k=>k==="combles"||k==="rampants")/* 27/11 (signalement n°104) : travaux seulement aux combles = sous le toit, la hauteur vient des pentes du plan */&&!(((i||{}).ou||[]).length&&(i.ou||[]).every(x=>x==="Combles"))},
   // 18/11 (Cyril) : le client répond le plus possible AVANT le plan, pour que le plan et les murs de face arrivent presque remplis.
   {k:"pcs",t:"multi",l:"Dans quelles pièces sont les travaux ?",h:"Plusieurs choix possibles. Vous ne passerez que dans celles-là.",o:["Cuisine","Salle de bain","WC","Chambre(s)","Séjour","Entrée / couloir","Bureau","Buanderie",DK],sh:()=>TRV(...TPCS,"portes")},
   {k:"nch",t:"step",l:"Combien de chambres ?",h:"Pour les nommer à votre place sur le plan.",min:1,max:8,sh:i=>TRV(...TPCS,"portes")&&(i.pcs||[]).includes("Chambre(s)")},
-  {k:"cuis",t:"chips",l:"La cuisine…",o:["On la garde","On la change","Elle est à créer",DK],sh:i=>TRV(...TPCS)&&(i.pcs||[]).includes("Cuisine")},
-  {k:"sdb",t:"chips",l:"La salle de bain…",o:["On garde les équipements","On les change","Elle est à créer",DK],sh:i=>TRV(...TPCS)&&(i.pcs||[]).includes("Salle de bain")},
-  {k:"sdbeq",t:"multi",l:"Dans la salle de bain, il y aura…",h:"Cochez ce qu'il y aura après les travaux.",o:["Douche","Baignoire","Meuble vasque","WC","Sèche-serviettes","Lave-linge",DK],sh:i=>TRV(...TPCS)&&(i.pcs||[]).includes("Salle de bain")},
-  {k:"elec",t:"chips",l:"L'électricité de ces pièces…",h:"Prises, interrupteurs, éclairage.",o:["On n'y touche pas","Quelques prises à ajouter ou déplacer","Tout est à faire",DK],sh:()=>TRV("cloison","doublage","plafond","rampants")},
-  {k:"plomb",t:"chips",l:"Et la plomberie ?",h:"Arrivées d'eau et évacuations.",o:["On n'y touche pas","Quelques changements","Tout est à faire",DK],sh:i=>TRV(...TPCS)&&(i.pcs||[]).some(p=>/Cuisine|Salle de bain|WC|Buanderie/.test(p))},
-  {k:"chauf",t:"chips",l:"Comment est chauffé le logement ?",o:["Radiateurs électriques","Radiateurs à eau","Plancher chauffant","Poêle ou autre","Pas de chauffage ou clim",DK],sh:()=>TRV("doublage","combles","rampants")},
-{k:"sols",t:"chips",l:"Les sols à changer, c'est…",h:"On vous le demandera pièce par pièce, dans votre plan.",o:["Partout où il y a des travaux","Dans certaines pièces seulement",DK],sh:()=>(S.travaux||[]).includes("sol")},
-{k:"plafs",t:"chips",l:"Les plafonds à refaire, c'est…",h:"Pareil : pièce par pièce, dans votre plan.",o:["Partout où il y a des travaux","Dans certaines pièces seulement",DK],sh:()=>(S.travaux||[]).includes("plafond")},
-  {k:"parking",t:"chips",l:"Où l'artisan peut-il se garer ?",o:["Place privée ou cour","Dans la rue, gratuit","Dans la rue, payant",DK]},
-  {k:"acces",t:"chips",l:"L'accès au chantier est…",h:"Difficile : escalier étroit, rue piétonne, longue distance à pied, portail étroit…",o:["Facile","Difficile",DK]}]},
+  {k:"cuis",t:"chips",scn:"pie",l:"La cuisine…",o:["On la garde","On la change","Elle est à créer",DK],sh:i=>TRV(...TPCS)&&(i.pcs||[]).includes("Cuisine")},
+  {k:"sdb",t:"chips",scn:"pie",l:"La salle de bain…",o:["On garde les équipements","On les change","Elle est à créer",DK],sh:i=>TRV(...TPCS)&&(i.pcs||[]).includes("Salle de bain")},
+  {k:"sdbeq",t:"multi",scn:"pie",l:"Dans la salle de bain, il y aura…",h:"Cochez ce qu'il y aura après les travaux.",o:["Douche","Baignoire","Meuble vasque","WC","Sèche-serviettes","Lave-linge",DK],sh:i=>TRV(...TPCS)&&(i.pcs||[]).includes("Salle de bain")},
+  {k:"elec",t:"chips",scn:"pie",l:"L'électricité de ces pièces…",h:"Prises, interrupteurs, éclairage.",o:["On n'y touche pas","Quelques prises à ajouter ou déplacer","Tout est à faire",DK],sh:()=>TRV("cloison","doublage","plafond","rampants")},
+  {k:"plomb",t:"chips",scn:"pie",l:"Et la plomberie ?",h:"Arrivées d'eau et évacuations.",o:["On n'y touche pas","Quelques changements","Tout est à faire",DK],sh:i=>TRV(...TPCS)&&(i.pcs||[]).some(p=>/Cuisine|Salle de bain|WC|Buanderie/.test(p))},
+  {k:"chauf",t:"chips",scn:"pie",l:"Comment est chauffé le logement ?",o:["Radiateurs électriques","Radiateurs à eau","Plancher chauffant","Poêle ou autre","Pas de chauffage ou clim",DK],sh:()=>TRV("doublage","combles","rampants")},
+{k:"sols",t:"chips",scn:"pie",l:"Les sols à changer, c'est…",h:"On vous le demandera pièce par pièce, dans votre plan.",o:["Partout où il y a des travaux","Dans certaines pièces seulement",DK],sh:()=>(S.travaux||[]).includes("sol")},
+{k:"plafs",t:"chips",scn:"pie",l:"Les plafonds à refaire, c'est…",h:"Pareil : pièce par pièce, dans votre plan.",o:["Partout où il y a des travaux","Dans certaines pièces seulement",DK],sh:()=>(S.travaux||[]).includes("plafond")},
+  {k:"parking",t:"chips",scn:"lgt",l:"Où l'artisan peut-il se garer ?",o:["Place privée ou cour","Dans la rue, gratuit","Dans la rue, payant",DK]},
+  {k:"acces",t:"chips",scn:"lgt",l:"L'accès au chantier est…",h:"Difficile : escalier étroit, rue piétonne, longue distance à pied, portail étroit…",o:["Facile","Difficile",DK]}]},
  cloison:{t:"Vos cloisons",s:"Une cloison, c'est un mur à créer. Une estimation suffit, nous vérifierons sur place.",cheer:"On avance bien",sch:"mur",
   g:{n:"Cloison",cnt:"Combien de cloisons à créer ?",add:"+ Ajouter une autre cloison",f:[
    {k:"L",t:"num",ill:"murL",l:"Longueur",u:"m",st:.1,dk:1,pre:[1,2,3,4,5]},
    {k:"H",t:"num",ill:"hsp",l:"Hauteur sous plafond",u:"m",st:.05,def:2.5,dk:1,pre:[2.4,2.5,2.7],sh:()=>HSPV()==null},
-   {k:"piece",t:"chips",l:"Dans quelle pièce ?",get o(){return PCO(["Chambre","Salle de bain / WC","Séjour","Bureau","Autre",DK])}},
-   {k:"portes",t:"step",l:"Portes dans cette cloison",min:0,max:4},
-   {k:"largeur",t:"chips",l:"Largeur de la porte (hauteur standard 204 cm)",lf:i=>i.portes>1?"Largeur des portes (hauteur standard 204 cm)":"Largeur de la porte (hauteur standard 204 cm)",o:["63 cm","73 cm","83 cm","93 cm",DK],sh:i=>i.portes>0},
-   {k:"galandage",t:"chips",l:"Une porte coulissante qui rentre dans le mur ?",o:["Oui","Non",DK],sh:i=>i.portes>0},
-   {k:"porte_type",t:"chips",l:"Modèle de porte",o:["Standard","Plus isolante contre le bruit",DK],sh:i=>i.portes>0},
-   {k:"porte_fin",t:"chips",l:"Finition de la porte",lf:i=>i.portes>1?"Finition des portes":"Finition de la porte",h:"Fin de chantier : finition sur demande, plus chère.",o:["Prête à peindre","Fin de chantier (finition sur demande)",DK],sh:i=>i.portes>0}]},
-  f:[{k:"phonique",t:"chips",l:"Isolation contre le bruit",o:["Standard","Renforcée",DK],h:"Renforcée = deux plaques par face, idéal pour une chambre ou une salle de bain."}]},
+   {k:"piece",t:"chips",scn:"clo",l:"Dans quelle pièce ?",get o(){return PCO(["Chambre","Salle de bain / WC","Séjour","Bureau","Autre",DK])}},
+   {k:"portes",t:"step",scn:"clo",l:"Portes dans cette cloison",min:0,max:4},
+   {k:"largeur",t:"chips",scn:"clo",l:"Largeur de la porte (hauteur standard 204 cm)",lf:i=>i.portes>1?"Largeur des portes (hauteur standard 204 cm)":"Largeur de la porte (hauteur standard 204 cm)",o:["63 cm","73 cm","83 cm","93 cm",DK],sh:i=>i.portes>0},
+   {k:"galandage",t:"chips",scn:"clo",l:"Une porte coulissante qui rentre dans le mur ?",o:["Oui","Non",DK],sh:i=>i.portes>0},
+   {k:"porte_type",t:"chips",scn:"clo",l:"Modèle de porte",o:["Standard","Plus isolante contre le bruit",DK],sh:i=>i.portes>0},
+   {k:"porte_fin",t:"chips",scn:"clo",l:"Finition de la porte",lf:i=>i.portes>1?"Finition des portes":"Finition de la porte",h:"Fin de chantier : finition sur demande, plus chère.",o:["Prête à peindre","Fin de chantier (finition sur demande)",DK],sh:i=>i.portes>0}]},
+  f:[{k:"phonique",t:"chips",scn:"clo",l:"Isolation contre le bruit",o:["Standard","Renforcée",DK],h:"Renforcée = deux plaques par face, idéal pour une chambre ou une salle de bain."}]},
  doublage:{t:"L'isolation de vos murs",s:"Indiquez chaque mur à isoler. Une estimation suffit.",cheer:"Votre maison va avoir chaud",sch:"mur",
   g:{n:"Mur",cnt:"Combien de murs à isoler ?",add:"+ Ajouter un autre mur",f:[
    {k:"L",t:"num",ill:"murL",l:"Longueur du mur",u:"m",st:.1,dk:1,pre:[2,3,4,5,6]},
    {k:"H",t:"num",ill:"hsp",l:"Hauteur sous plafond",u:"m",st:.05,def:2.5,dk:1,pre:[2.4,2.5,2.7],sh:()=>HSPV()==null},
-   {k:"ext",t:"chips",l:"Ce mur donne-t-il sur l'extérieur ?",o:["Oui","Non",DK]},
-   {k:"etat",t:"chips",l:"État du mur",o:["Bon, bien droit","Abîmé ou irrégulier","Humide",DK]},
-   {k:"fen",t:"step",l:"Fenêtres ou portes dans ce mur",min:0,max:6}]},
+   {k:"ext",t:"chips",scn:"dbl",l:"Ce mur donne-t-il sur l'extérieur ?",o:["Oui","Non",DK]},
+   {k:"etat",t:"chips",scn:"dbl",l:"État du mur",o:["Bon, bien droit","Abîmé ou irrégulier","Humide",DK]},
+   {k:"fen",t:"step",scn:"dbl",l:"Fenêtres ou portes dans ce mur",min:0,max:6}]},
   /* Cyril 25/11 : plus de question « Votre objectif » : le pré-devis suit les habitudes de l'artisan (épaisseur dans son Espace) */
  },
  plafond:{t:"Vos faux plafonds",s:"Pièce par pièce. Mesurez au sol, c'est plus simple.",cheer:"Pièce par pièce",sch:"piece",
@@ -806,8 +806,8 @@ const D={
    {k:"L",t:"num",ill:"pieceL",l:"Longueur de la pièce",u:"m",st:.1,dk:1,pre:[2,3,4,5,6]},
    {k:"l",t:"num",ill:"piecel",l:"Largeur de la pièce",u:"m",st:.1,dk:1,pre:[2,3,4,5]},
    {k:"H",t:"num",ill:"hsp",l:"Hauteur actuelle",u:"m",st:.05,def:2.5,dk:1,pre:[2.4,2.5,2.7],sh:()=>HSPV()==null},
-   {k:"baisser",t:"chips",l:"Voulez-vous baisser le plafond ?",o:["Non","Oui, de quelques cm","Oui, nettement",DK]},
-   {k:"humide",t:"chips",l:"Pièce humide (salle de bain, buanderie) ?",o:["Oui","Non",DK]}]}},
+   {k:"baisser",t:"chips",scn:"plf",l:"Voulez-vous baisser le plafond ?",o:["Non","Oui, de quelques cm","Oui, nettement",DK]},
+   {k:"humide",t:"chips",scn:"plf",l:"Pièce humide (salle de bain, buanderie) ?",o:["Oui","Non",DK]}]}},
  combles:{t:"Vos combles perdus",s:"Le grenier non habitable, au-dessus du dernier plafond.",cheer:"Le plus gros de la chaleur part par là",f:[
    {k:"surface",t:"num",ill:"surf",l:"Surface au sol des combles",u:"m²",st:1,dk:1,h:"Souvent proche de la surface de l'étage en dessous.",v:o=>!/aménag/i.test(o.type||"")},
    {k:"acces",t:"chips",brk:1,scn:"comb",l:"Comment y accède-t-on ?",o:["Trappe","Escalier","Pas d'accès",DK],v:o=>!/aménag/i.test(o.type||"")},
@@ -833,19 +833,19 @@ const D={
    {k:"taille",t:"chips",ill:"fen",l:"Taille en cm (largeur × hauteur)",o:["60 × 75","80 × 95","100 × 115","100 × 125","120 × 135","Porte-fenêtre 80 × 215","Porte-fenêtre 120 × 215","Autre taille",DK]},
    {k:"Lc",t:"num",ill:"fenL",l:"Largeur",u:"cm",st:1,dk:1,sh:i=>i.taille==="Autre taille"||(!i.taille&&(pn(i.Lc)||pn(i.Hc)))},
    {k:"Hc",t:"num",ill:"fenH",l:"Hauteur",u:"cm",st:1,dk:1,sh:i=>i.taille==="Autre taille"||(!i.taille&&(pn(i.Lc)||pn(i.Hc)))},
-   {k:"ouv",t:"chips",l:"Ouverture",o:["Battant","Coulissante","Fixe",DK]},
-   {k:"ob",t:"chips",l:"Oscillo-battant ?",o:["Oui","Non",DK],ol:{"Oui":"S'ouvre et bascule","Non":"S'ouvre seulement"},def:"Oui",h:"Elle s'ouvre aussi en haut, en soufflet, pour aérer.",sh:i=>i.ouv==="Battant"},
-   {k:"mat",t:"chips",l:"Matériau",o:["PVC","Aluminium","Bois",DK]},
-   {k:"coul",t:"chips",l:"Couleur",o:["Blanc","Gris anthracite","Autre",DK],sh:i=>i.mat!=="Bois"},
-   {k:"coul",t:"chips",l:"Essence du bois",o:["Chêne clair","Chêne doré","Chêne foncé","Noyer","Pin","Bois exotique","Bois peint",DK],h:"Bois peint : la teinte se précise avec l'artisan.",sh:i=>i.mat==="Bois"},
-   {k:"volet",t:"chips",l:"Voulez-vous un volet roulant neuf avec cette fenêtre ?",o:["Aucun","Manuel","Motorisé",DK],h:"Manuel : avec une manivelle ou une sangle. Motorisé : avec un bouton."}]}},
+   {k:"ouv",t:"chips",scn:"fe2",l:"Ouverture",o:["Battant","Coulissante","Fixe",DK]},
+   {k:"ob",t:"chips",scn:"fe2",l:"Oscillo-battant ?",o:["Oui","Non",DK],ol:{"Oui":"S'ouvre et bascule","Non":"S'ouvre seulement"},def:"Oui",h:"Elle s'ouvre aussi en haut, en soufflet, pour aérer.",sh:i=>i.ouv==="Battant"},
+   {k:"mat",t:"chips",scn:"fe2",l:"Matériau",o:["PVC","Aluminium","Bois",DK]},
+   {k:"coul",t:"chips",scn:"fe2",l:"Couleur",o:["Blanc","Gris anthracite","Autre",DK],sh:i=>i.mat!=="Bois"},
+   {k:"coul",t:"chips",scn:"fe2",l:"Essence du bois",o:["Chêne clair","Chêne doré","Chêne foncé","Noyer","Pin","Bois exotique","Bois peint",DK],h:"Bois peint : la teinte se précise avec l'artisan.",sh:i=>i.mat==="Bois"},
+   {k:"volet",t:"chips",scn:"fe2",l:"Voulez-vous un volet roulant neuf avec cette fenêtre ?",o:["Aucun","Manuel","Motorisé",DK],h:"Manuel : avec une manivelle ou une sangle. Motorisé : avec un bouton."}]}},
  portes:{t:"Vos portes intérieures",s:"Hauteur standard 2,04 m. Choisissez la largeur la plus proche.",cheer:"Porte par porte",
   g:{n:"Porte",cnt:"Combien de portes à changer ou à ajouter ?",add:"+ Ajouter une autre porte",copy:1,f:[
    // 22/11 (avis A à Z) : petit dessin « où mesurer » pour quelqu'un qui ne connaît pas les tailles de porte.
    {k:"largeur",t:"chips",l:"Largeur (hauteur standard 204 cm)",h:"Mesurez la porte elle-même, sans le cadre, et touchez la taille la plus proche.",ill:"porte",o:["63 cm","73 cm","83 cm","93 cm",DK]},
-   {k:"type",t:"chips",l:"Modèle",o:["Standard","Plus isolante contre le bruit",DK]},
-   {k:"bati",t:"chips",l:"Cette porte…",o:["Dans une cloison neuve","Remplace une ancienne porte (à déposer)",DK]},
-   {k:"fin",t:"chips",l:"Finition de la porte",h:"Fin de chantier : finition sur demande, plus chère.",o:["Prête à peindre","Fin de chantier (finition sur demande)",DK]}]}},
+   {k:"type",t:"chips",scn:"prt",l:"Modèle",o:["Standard","Plus isolante contre le bruit",DK]},
+   {k:"bati",t:"chips",scn:"prt",l:"Cette porte…",o:["Dans une cloison neuve","Remplace une ancienne porte (à déposer)",DK]},
+   {k:"fin",t:"chips",scn:"prt",l:"Finition de la porte",h:"Fin de chantier : finition sur demande, plus chère.",o:["Prête à peindre","Fin de chantier (finition sur demande)",DK]}]}},
  sol:{t:"Vos sols",s:"Pièce par pièce. Une estimation suffit, tout sera vérifié sur place.",cheer:"Ça prend forme",
   g:{n:"Pièce",cnt:"Dans combien de pièces ?",add:"+ Ajouter une autre pièce",copy:1,f:[
    {k:"piece",t:"chips",l:"Quelle pièce ?",get o(){return PCO(["Séjour","Cuisine","Chambre","Salle de bain / WC","Entrée / couloir","Autre",DK])}},
@@ -857,14 +857,14 @@ const D={
  escalier:{t:"Escalier, trémie ou trappe",s:"Une estimation suffit, tout sera vérifié sur place.",cheer:"Une marche après l'autre",
   g:{n:"Escalier",cnt:"Combien d'escaliers, de trémies ou de trappes ?",cmax:3,add:"+ Ajouter un escalier, une trémie ou une trappe",f:[
    /* Cyril 25/11 : deux questions courtes au lieu d'une longue liste ; « travail » est déduit (ESCTR) pour le plan et le chiffrage */
-   {k:"sorte",t:"chips",l:"C'est un escalier, une trémie ou une trappe ?",h:"Trémie : l'ouverture dans le plancher pour un escalier. Trappe : un petit accès aux combles.",o:["Escalier","Trémie","Trappe",DK],ol:{"Escalier":"Un escalier","Trémie":"Une trémie","Trappe":"Une trappe"}},
-   {k:"etat",t:"chips",l:"Il est…",lf:o=>o.sorte==="Trémie"?"Cette trémie est…":o.sorte==="Trappe"?"Cette trappe est…":"Cet escalier est…",o:["Déjà en place","À créer","À changer",DK],ol:{"Déjà en place":"Déjà en place, rien à faire"},sh:o=>!!o.sorte&&o.sorte!==DK},
-   {k:"vers",t:"chips",l:"Elle permet de monter…",o:["À l'étage","Aux combles",DK],ol:{"À l'étage":"À un étage (des pièces où l'on vit)","Aux combles":"Aux combles (sous le toit)"},dfn:()=>S.travaux.some(k=>k==="combles"||k==="rampants")?"Aux combles":null,sh:o=>ESCT(o)&&!ESC0(o)},
-   {k:"forme",t:"chips",sh:o=>!ESCT(o)&&!ESC0(o),l:"Forme",o:["Droit","Quart tournant","Deux quarts tournants","Colimaçon",DK]},
-   {k:"mat",t:"chips",sh:o=>!ESCT(o)&&!ESC0(o),l:"Matière souhaitée",o:["Bois","Métal","Béton",DK]},
+   {k:"sorte",t:"chips",scn:"esc2",l:"C'est un escalier, une trémie ou une trappe ?",h:"Trémie : l'ouverture dans le plancher pour un escalier. Trappe : un petit accès aux combles.",o:["Escalier","Trémie","Trappe",DK],ol:{"Escalier":"Un escalier","Trémie":"Une trémie","Trappe":"Une trappe"}},
+   {k:"etat",t:"chips",scn:"esc2",l:"Il est…",lf:o=>o.sorte==="Trémie"?"Cette trémie est…":o.sorte==="Trappe"?"Cette trappe est…":"Cet escalier est…",o:["Déjà en place","À créer","À changer",DK],ol:{"Déjà en place":"Déjà en place, rien à faire"},sh:o=>!!o.sorte&&o.sorte!==DK},
+   {k:"vers",t:"chips",scn:"esc2",l:"Elle permet de monter…",o:["À l'étage","Aux combles",DK],ol:{"À l'étage":"À un étage (des pièces où l'on vit)","Aux combles":"Aux combles (sous le toit)"},dfn:()=>S.travaux.some(k=>k==="combles"||k==="rampants")?"Aux combles":null,sh:o=>ESCT(o)&&!ESC0(o)},
+   {k:"forme",t:"chips",scn:"esc2",sh:o=>!ESCT(o)&&!ESC0(o),l:"Forme",o:["Droit","Quart tournant","Deux quarts tournants","Colimaçon",DK]},
+   {k:"mat",t:"chips",scn:"esc2",sh:o=>!ESCT(o)&&!ESC0(o),l:"Matière souhaitée",o:["Bois","Métal","Béton",DK]},
    {k:"largeur",t:"chips",sh:o=>!ESCT(o)&&!ESC0(o),ill:"escL",l:"Largeur",h:"Mesurez la largeur des marches.",o:["70 cm","80 cm","90 cm",DK]},
    {k:"haut",t:"num",sh:o=>!/trappe/i.test(o.travail||"")&&!ESC0(o),ill:"escH",l:"Hauteur à monter (d'un sol à l'autre)",h:"Du sol en bas jusqu'au sol de l'étage, l'épaisseur du plancher comprise (la flèche sur le dessin).",u:"cm",st:1,dk:1,pre:[250,270,290]},
-   {k:"rampe",t:"chips",sh:o=>!/trappe/i.test(o.travail||"")&&!ESC0(o),l:"Rampe ou garde-corps ?",o:["Oui","Non",DK]}]}},
+   {k:"rampe",t:"chips",scn:"esc2",sh:o=>!/trappe/i.test(o.travail||"")&&!ESC0(o),l:"Rampe ou garde-corps ?",o:["Oui","Non",DK]}]}},
  autre:{t:"Décrivez votre projet",s:"Avec vos mots, comme si vous l'expliquiez à l'artisan.",cheer:"Merci pour les détails",f:[
    {k:"desc",t:"area",l:"Votre projet",ph:"Ex. reprendre un mur fissuré dans l'entrée…"}]},
  finition:{t:"Encore quelques petites choses",s:"Pour tous vos travaux à la fois.",cheer:"Une question rapide",f:[
@@ -1269,24 +1269,231 @@ const SCN=(()=>{const LA="var(--n1-laiton,#A8823F)",FG="var(--fg)",CA="var(--n1-
   const lb=mat&&mat!==DK?(neuf?"sol souhaité : ":"sol actuel : ")+mat.toLowerCase():"";if(lb)oo.push(M(160,172,esc(lb),"middle"));
   return sv(oo.join(""),"Le sol de la pièce")};
  const capS=()=>"";
- const T={toitft:[toitFT,capFT],comb:[comb,capC],sol:[solP,capS]};
- return (k,o,act)=>{const t=T[k];if(!t)return"";return t[0](o||{},act)+`<figcaption>${t[1](o||{},act)}</figcaption>`}})();
+ /* ==== 01/12 (Cyril : « toutes les pages avec de la place ») ==== */
+ const st=(c,w,x)=>`stroke="${c||FG}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"${x||""}`,
+  RC=(x,y,w,h,r,a)=>`<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="${r||3}" ${a||`fill="${CA}" ${st()}`}/>`,
+  PA=(d,a)=>`<path d="${d}" ${a||`fill="none" ${st()}`}/>`,
+  GR=(y,x0,x1)=>PA(`M${x0??24} ${y}H${x1??296}`,`stroke="${FG}" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"`),
+  POP=s=>`<g class="scn-pop">${s}</g>`,
+  ans=(o,k)=>o[k]!=null&&o[k]!==""&&!(Array.isArray(o[k])&&!o[k].length),
+  BOIS={"Chêne clair":"#D9B98A","Chêne doré":"#C99A5B","Chêne foncé":"#7A5634","Noyer":"#5E4230","Pin":"#E2C58F","Bois exotique":"#8B4A2B","Bois peint":"#9FB4C4"};
+ // petite voiture
+ const car=(x,y,c)=>`<g class="scn-pop"><path d="M${x} ${y-6}q0-6 6-7l7-8q2-2 5-2h16q3 0 5 2l7 8q7 1 7 7v4q0 3-3 3h-47q-3 0-3-3z" fill="${c||CA}" ${st(FG,2)}/><path d="M${x+15} ${y-13}l5-6h14l5 6z" fill="${VI}" ${st(FG,1.4)}/><circle cx="${x+13}" cy="${y-1}" r="5" fill="var(--bg,#fff)" ${st(FG,2)}/><circle cx="${x+42}" cy="${y-1}" r="5" fill="var(--bg,#fff)" ${st(FG,2)}/></g>`;
+ /* ---- le logement : maison, immeuble ou local ---- */
+ const lgt=(o,act)=>{const oo=[],ty=o.type==="Appartement"?"a":o.type==="Local professionnel"?"l":"m",gy=144,ou=Array.isArray(o.ou)?o.ou:[],has=v=>ou.includes(v),hl=on=>on?`fill="${LA}" fill-opacity=".22"`:`fill="${CA}"`,lit=o.occupe==="Oui";
+  const winF=(x,y,w,h)=>RC(x,y,w,h,2,`fill="${lit?LA:VI}" fill-opacity="${lit?.45:1}" ${st(FG,1.8)}`);
+  // texture des murs (agglos, pierre, brique) sur une façade
+  const tex=(x0,y0,x1,y1)=>{const m=o.mur,op=act==="mur"?.5:.22;let d="";
+   if(m==="Agglos"){for(let y=y0+12,i=0;y<y1;y+=12,i++){d+=`M${x0} ${y}H${x1}`;for(let x=x0+(i%2?12:24);x<x1;x+=24)d+=`M${x} ${y}v-12`}}
+   else if(m==="Brique"){for(let y=y0+6,i=0;y<y1;y+=6,i++){d+=`M${x0} ${y}H${x1}`;for(let x=x0+(i%2?6:12);x<x1;x+=12)d+=`M${x} ${y}v-6`}}
+   else if(m==="Mur en pierre"){for(let i=0;i<34;i++){const x=x0+4+((i*37)%97)/97*(x1-x0-22),y=y0+4+((i*53)%89)/89*(y1-y0-14),w=10+(i*7)%9,h=7+(i*5)%5;d+=`M${r1(x+3)} ${r1(y)}h${w-6}q3 0 3 3v${h-6}q0 3-3 3h-${w-6}q-3 0-3-3v-${h-6}q0-3 3-3z`}}
+   return d?`<path class="scn-pop" d="${d}" fill="none" stroke="${act==="mur"?LA:FG}" stroke-opacity="${op}" stroke-width="1.2"/>`:""};
+  /* Cyril 01/12 10h : l'isolation sur les murs et le plafond, pas au sol */const iso=(x0,y0,x1,y1)=>{const a=`fill="none" stroke="${LA}" stroke-width="5" stroke-opacity=".7" stroke-linejoin="round" stroke-linecap="round"`;return o.isocote==="Par l'intérieur"?POP(PA(`M${x0+5} ${y1-2}V${y0+5}H${x1-5}V${y1-2}`,a)):o.isocote==="Par l'extérieur"?POP(PA(`M${x0-5} ${y1}V${y0-5}H${x1+5}V${y1}`,a)):""};
+  if(ty==="m"){const x0=104,x1=216,yE=62,yR=103,yS=gy+26;
+   if(has("Sous-sol")||act==="ou")oo.push(RC(x0,gy,x1-x0,26,3,`${hl(has("Sous-sol"))} stroke="${FG}" stroke-opacity="${has("Sous-sol")?1:.35}" stroke-width="2" stroke-dasharray="${has("Sous-sol")?"":"4 4"}"`));
+   oo.push(`<path d="${RP([[x0-8,yE+2],[160,20],[x1+8,yE+2]],4)}" ${hl(has("Combles"))} ${st()}/>`);
+   oo.push(RC(x0,yE,x1-x0,yR-yE,2,`${hl(has("Étage(s)"))} ${st()}`),RC(x0,yR,x1-x0,gy-yR,2,`${hl(has("Rez-de-chaussée"))} ${st()}`));
+   oo.push(tex(x0+2,yE+2,x1-2,gy-2),iso(x0,yE,x1,gy));
+   oo.push(winF(x0+14,yE+12,22,24),winF(x1-36,yE+12,22,24),winF(x0+14,yR+12,22,24),RC(x1-38,yR+10,24,gy-yR-10,2,`fill="var(--bg,#fff)" ${st(FG,2)}`),`<circle cx="${x1-19}" cy="${yR+26}" r="1.8" fill="${FG}"/>`);
+   const L=[];if(has("Combles"))L.push([50,"combles"]);if(has("Étage(s)"))L.push([84,"étage"]);if(has("Rez-de-chaussée"))L.push([126,"rez-de-chaussée"]);if(has("Sous-sol"))L.push([160,"sous-sol"]);
+   L.forEach(([y,t])=>oo.push(`<text x="${x0-10}" y="${y}" text-anchor="end" font-family="Manrope,sans-serif" font-weight="800" font-size="10.5" fill="${LA}">${t}</text>`));
+   oo.push(GR(gy,30,290))}
+  else if(ty==="a"){const nv=Math.max(0,Math.min(12,+o.niveau||0)),N=Math.min(7,Math.max(4,nv+2)),fh=r1(110/N),x0=118,x1=202,top=gy-N*fh,cut=nv+2>7;
+   oo.push(RC(x0,top-4,x1-x0,gy-top+4,4,`fill="${CA}" ${st()}`));
+   for(let i=0;i<N;i++){const y=gy-(i+1)*fh,lvl=cut&&i>=2?nv-(N-1-i):i,me=(act==="niveau"||act==="ascenseur"||o.niveau!=null)&&lvl===nv;
+    if(me)oo.push(RC(x0+2,y+1,x1-x0-4,fh-2,2,`fill="${LA}" fill-opacity=".25" stroke="none"`));
+    oo.push(PA(`M${x0} ${r1(y)}H${x1}`,`stroke="${FG}" stroke-opacity=".3" stroke-width="1.3"`));
+    for(const wx of[x0+10,x0+32,x0+54])if(!(i===0&&wx===x0+32))oo.push(winF(wx,y+fh*.22,14,fh*.5));
+    if(me)oo.push(`<text x="${x0-10}" y="${r1(y+fh/2+4)}" text-anchor="end" font-family="Manrope,sans-serif" font-weight="800" font-size="10.5" fill="${LA}">${nv===0?"rez-de-chaussée":nv===1?"1er étage":nv+"e étage"}</text>`)}
+   if(cut)oo.push(`<text x="${x1+8}" y="${r1(gy-2.5*fh)}" font-family="Manrope,sans-serif" font-weight="800" font-size="13" fill="var(--muted)">⋮</text>`);
+   oo.push(RC(x0+31,gy-fh*.8,18,fh*.8,2,`fill="var(--bg,#fff)" ${st(FG,2)}`));
+   if(o.ascenseur==="Oui"){const sx=x1-16,cy=gy-(Math.min(nv,N-1)+1)*fh;oo.push(POP(RC(sx,top+2,12,gy-top-2,2,`fill="${FG}" fill-opacity=".06" ${st(FG,1.6)}`)+RC(sx+1.5,cy+2,9,fh-4,2,`fill="${LA}" stroke="none"`)))}
+   else if(o.ascenseur==="Non"){let d=`M${x1+6} ${gy}`;for(let i=0;i<5;i++)d+=`v-6h6`;oo.push(POP(PA(d,`fill="none" ${st(LA,2)}`)))}
+   oo.push(tex(x0+2,top,x1-2,gy-2),iso(x0,top-4,x1,gy),GR(gy,30,290))}
+  else{const x0=92,x1=228,y0=58;oo.push(RC(x0,y0,x1-x0,gy-y0,3),tex(x0+2,y0+2,x1-2,gy-2),iso(x0,y0,x1,gy),RC(x0+10,y0+30,(x1-x0)*.55,gy-y0-30,2,`fill="${lit?LA:VI}" fill-opacity="${lit?.4:1}" ${st(FG,2)}`),RC(x1-40,y0+34,28,gy-y0-34,2,`fill="var(--bg,#fff)" ${st(FG,2)}`),
+   PA(`M${x0-6} ${y0+24}H${x1+6}l-8-16H${x0+2}z`,`fill="${LA}" fill-opacity=".3" ${st(FG,2)}`),GR(gy,30,290))}
+  if(o.age==="Oui"||o.age==="Non"){const t=o.age==="Oui"?"plus de 2 ans":"moins de 2 ans";oo.push(POP(RC(232,22,74,20,10,`fill="var(--bg,#fff)" ${st(act==="age"?LA:FG,1.6)}`)+`<text x="269" y="36" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="10" fill="${act==="age"?LA:FG}">${t}</text>`))}
+  // se garer
+  if(o.parking==="Place privée ou cour")oo.push(PA(`M26 ${gy}v-14M26 ${gy-7}H84M84 ${gy}v-14`,`fill="none" ${st(FG,1.6,` stroke-opacity=".5"`)}`),car(28,gy-1));
+  else if(/^Dans la rue/.test(o.parking||"")){oo.push(PA(`M20 ${gy+14}H300`,`stroke="${FG}" stroke-opacity=".18" stroke-width="10" stroke-linecap="round"`),car(236,gy+19));
+   oo.push(POP(`<path d="M290 ${gy+8}V${gy-26}" ${st(FG,2)}/>`+RC(278,gy-46,24,22,4,`fill="var(--bg,#fff)" ${st(LA,2)}`)+`<text x="290" y="${gy-30}" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="13" fill="${LA}">${/payant/.test(o.parking)?"€":"P"}</text>`))}
+  // accès au chantier
+  if(o.acces==="Facile")oo.push(POP(PA(`M${ty==="m"?196:ty==="a"?158:200} ${gy+2}l14 24`,`fill="none" stroke="${LA}" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"`)));
+  else if(o.acces==="Difficile"){let d=`M226 ${gy+22}`;for(let i=0;i<4;i++)d+="h9v-6";oo.push(POP(PA(d,`fill="none" ${st(LA,2.4)}`)))}
+  return sv(oo.join(""),"Le logement")};
+ const capL=(o,act)=>{const t={type:o.type&&o.type!==DK?(o.type==="Maison"?"Une maison":o.type==="Appartement"?"Un appartement":"Un local professionnel"):"",mur:o.mur&&o.mur!==DK?"murs en "+o.mur.toLowerCase().replace("mur en ",""):"",isocote:/Par/.test(o.isocote||"")?"isolation "+o.isocote.toLowerCase().replace("par l'","par l’"):"",age:o.age==="Oui"?"Plus de 2 ans : TVA à 10 %":o.age==="Non"?"Moins de 2 ans : TVA à 20 %":"",occupe:o.occupe==="Oui"?"habité pendant les travaux":o.occupe==="Non"?"vide pendant les travaux":"",parking:o.parking&&o.parking!==DK?"se garer : "+o.parking.toLowerCase():"",acces:o.acces&&o.acces!==DK?"accès "+o.acces.toLowerCase():""};
+  const k=act&&t[act]?act:null;return k?t[k].replace(/^./,c=>c.toUpperCase())+".":""};
+ /* ---- Cyril 01/12 10h : un seul mur et l'élément de la question, rien d'autre ---- */
+ const pie=(o,act)=>{const oo=[],v=o[act],on=v!=null&&v!==DK&&!(Array.isArray(v)&&!v.length),C=on?LA:FG,W0=36,W1=284,T0=14,B0=150;
+  const mur=`<rect x="${W0}" y="${T0}" width="${W1-W0}" height="${B0-T0}" rx="4" fill="${CA}" ${st(FG,2.4)}/>`;
+  if(act==="sols"){oo.push(mur,`<path d="M${W0} ${B0}H${W1}L${W1+24} 174H${W0-24}Z" fill="${on&&!/^Je/.test(v)?LA:FG}" fill-opacity="${on?.3:.08}" ${st(FG,2.2)}/>`);let d="";for(let i=1;i<8;i++)d+=`M${r1(W0+i*(W1-W0)/8)} ${B0}l${r1((i-4)*6)} 24`;oo.push(PA(d,`stroke="${FG}" stroke-opacity=".25" stroke-width="1.2"`));return sv(oo.join(""),"Le sol")}
+  if(act==="plafs"){oo.push(`<path d="M${W0-24} 2H${W1+24}L${W1} 26H${W0}Z" fill="${on?LA:FG}" fill-opacity="${on?.3:.08}" ${st(FG,2.2)}/>`,`<rect x="${W0}" y="26" width="${W1-W0}" height="${B0-26}" rx="4" fill="${CA}" ${st(FG,2.4)}/>`);return sv(oo.join(""),"Le plafond")}
+  oo.push(mur);
+  if(act==="chauf"){
+   if(v==="Radiateurs électriques")oo.push(POP(RC(90,92,140,46,6,`fill="var(--bg,#fff)" ${st(C,2.4)}`)+PA(`M102 104h96M102 112h96M102 120h96`,`stroke="${C}" stroke-width="1.5" stroke-opacity=".6"`)+RC(206,102,14,22,3,`fill="none" ${st(C,1.6)}`)+`<circle cx="213" cy="109" r="2.2" fill="${C}"/>`));
+   else if(v==="Plancher chauffant"){let d=`M${W0+10} 162`;for(let i=0;i<6;i++)d+=`q20 -9 40 0`;oo.push(`<path d="M${W0} ${B0}H${W1}L${W1+24} 174H${W0-24}Z" fill="${FG}" fill-opacity=".06" ${st(FG,2.2)}/>`,POP(PA(d,`fill="none" stroke="${C}" stroke-width="3" stroke-linecap="round"`)+PA(`M120 74q-6 -10 0 -20M160 70q-6 -10 0 -20M200 74q-6 -10 0 -20`,`fill="none" stroke="${C}" stroke-width="2" stroke-linecap="round" stroke-opacity=".7"`)))}
+   else if(v==="Poêle ou autre")oo.push(POP(PA(`M160 ${T0}V70`,`fill="none" ${st(C,9)}`)+RC(126,70,68,78,8,`fill="var(--bg,#fff)" ${st(C,2.4)}`)+RC(138,88,44,32,4,`fill="${LA}" fill-opacity=".35" ${st(C,1.8)}`)+PA(`M152 116q-2-10 6-16q0 8 6 8q2 6-2 8`,`fill="${LA}" stroke="${C}" stroke-width="1.4"`)));
+   else if(v==="Pas de chauffage ou clim")oo.push(POP(`<g opacity=".35">${RC(100,86,120,56,6,`fill="var(--bg,#fff)" ${st(FG,2.2)}`)}</g>`+PA(`M92 78l136 72`,`stroke="${LA}" stroke-width="2.6" stroke-linecap="round"`)));
+   else{let d="";for(let i=0;i<11;i++)d+=`M${100+i*12} 90v46`;oo.push(POP(RC(94,84,132,58,6,`fill="var(--bg,#fff)" ${st(C,2.4)}`)+PA(d,`stroke="${C}" stroke-width="2" stroke-opacity=".7"`)+PA(`M104 142v8M216 142v8`,`${st(C,2.4)}`)))}}
+  else if(act==="elec"){/* Cyril 01/12 13h : un vrai mur de pièce : porte + interrupteur à côté, prises en bas, suspension ; laiton = ce qui change */const all=v==="Tout est à faire",few=/Quelques/.test(v||""),cN=all||few?LA:FG,cA=all?LA:FG,fN=all||few?`fill="${LA}" fill-opacity=".2"`:`fill="var(--bg,#fff)"`,fA=all?`fill="${LA}" fill-opacity=".2"`:`fill="var(--bg,#fff)"`,R4=(x,y,w,h,r)=>RP([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],r);
+   const pr=(x,y,c,f)=>`<path d="${R4(x,y,22,22,6)}" ${f} ${st(c,2.2)}/><circle cx="${x+11}" cy="${y+11}" r="7" fill="${CA}" ${st(c,1.6)}/><circle cx="${x+8}" cy="${y+11}" r="1.5" fill="${c}"/><circle cx="${x+14}" cy="${y+11}" r="1.5" fill="${c}"/>`;
+   const pr2=(x,y,c,f)=>`<path d="${R4(x,y,42,22,6)}" ${f} ${st(c,2.2)}/>`+[x+11,x+31].map(cx=>`<circle cx="${cx}" cy="${y+11}" r="7" fill="${CA}" ${st(c,1.6)}/><circle cx="${cx-3}" cy="${y+11}" r="1.5" fill="${c}"/><circle cx="${cx+3}" cy="${y+11}" r="1.5" fill="${c}"/>`).join("");
+   const plus=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="${LA}"/><path d="M${x-3} ${y}h6M${x} ${y-3}v6" stroke="var(--bg,#fff)" stroke-width="1.8" stroke-linecap="round"/>`;
+   // plinthe et porte
+   oo.push(PA(`M${W0+2} ${B0-6}H${W1-2}`,`stroke="${FG}" stroke-opacity=".25" stroke-width="3"`),`<path d="${R4(216,52,52,98,4)}" fill="var(--bg,#fff)" ${st(FG,2.4)}/><circle cx="226" cy="104" r="2.4" fill="${FG}"/>`);
+   // gaines dans le mur si tout est à refaire
+   if(all)oo.push(POP(PA(`M76 128V96H194M131 128V96M200 96V88M164 40V96M250 32H${W1-4}`,`fill="none" stroke="${LA}" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"`)+`<path d="${R4(56,26,34,44,5)}" fill="${LA}" fill-opacity=".2" ${st(LA,2.2)}/><path d="M62 38h22M62 46h22M62 54h22" stroke="${LA}" stroke-width="2" stroke-linecap="round"/>`));
+   // suspension moderne
+   oo.push(POP(PA(`M164 ${T0}V36`,`fill="none" ${st(cA,2)}`)+`<path d="M146 54L154 36H174L182 54Z" ${fA} ${st(cA,2.4)}/>`+(all||!few&&false?"":"")+`<path d="M158 58q6 6 12 0" fill="none" ${st(cA,2)}/>`+(all?`<path d="M150 64l-6 8M164 66v10M178 64l6 8" stroke="${LA}" stroke-width="1.8" stroke-linecap="round"/>`:"")));
+   // interrupteur à côté de la porte
+   oo.push(POP(`<path d="${R4(192,78,18,22,5)}" ${fA} ${st(cA,2.2)}/><path d="${R4(196.5,82,9,14,2.5)}" fill="${CA}" ${st(cA,1.4)}/>`));
+   // prises en bas : une double à gauche (nouvelle si « quelques »), une simple au milieu
+   oo.push(POP(pr2(56,118,cN,fN)+pr(120,118,cA,fA)));
+   if(few||all)oo.push(POP(plus(98,118)));}
+  else if(act==="plomb"){/* Cyril 01/12 13h : meuble moderne suspendu + vasque posée */const all=v==="Tout est à faire",few=v==="Quelques changements",c=all||few?LA:FG,R4=(x,y,w,h,r)=>RP([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],r);
+   // arrivées et évacuation (sous le meuble, vers le sol)
+   if(c===LA)oo.push(POP(PA(`M150 120V${B0}M160 120V${B0}M170 120V${B0}`,`fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"`)+(all?PA(`M150 ${B0-3}H${W0+6}M170 ${B0-3}H${W1-6}`,`fill="none" stroke="${LA}" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round"`):"")));
+   // miroir rond
+   oo.push(`<circle cx="160" cy="40" r="20" fill="${VI}" ${st(FG,2.2)}/><path d="M150 36l8-8M151 45l15-15" stroke="var(--bg,#fff)" stroke-width="2" stroke-linecap="round" opacity=".8"/>`);
+   // petit meuble suspendu, un tiroir
+   oo.push(`<path d="${R4(126,92,68,28,5)}" fill="var(--bg,#fff)"/><path d="${R4(126,92,68,28,5)}" fill="#D9B98A" fill-opacity=".55" ${st(FG,2.4)}/><path d="M150 103h20" stroke="${FG}" stroke-width="2.4" stroke-linecap="round"/>`);
+   // vasque posée : bol arrondi, bord ovale vu un peu de dessus
+   oo.push(`<path d="M139 78Q140 92 152 92H168Q180 92 181 78Z" fill="var(--bg,#fff)" ${st(FG,2.4)}/><ellipse cx="160" cy="78" rx="21" ry="4.5" fill="${CA}" ${st(FG,2.2)}/><ellipse cx="160" cy="78.5" rx="15" ry="2.6" fill="${FG}" fill-opacity=".1"/>`);
+   // mitigeur haut posé sur le meuble
+   oo.push(`<path d="M188 92V66Q188 61 183 61H173V65" fill="none" ${st(FG,2.8)}/><path d="M184 70h8" ${st(FG,2.4)}/>`,`<path d="M173 69q-2.5 4 0 6q2.5-2 0-6z" fill="#7FA6C2"/>`)}
+  else if(act==="cuis"){const ch=v==="On la change",cr=/créer/.test(v||""),s=ch||cr?LA:FG,da=cr?` stroke-dasharray="6 4"`:"";
+   oo.push(POP(RC(56,98,208,52,3,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.4"${da}`)+PA(`M108 98v52M160 98v52M212 98v52M76 112h12M128 112h12M180 112h12M232 112h12`,`stroke="${s}" stroke-width="2" stroke-linecap="round"${da}`)+RC(56,28,208,40,3,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.2"${da}`)+PA(`M108 28v40M160 28v40M212 28v40`,`stroke="${s}" stroke-width="1.8"${da}`)+PA(`M140 98v-8h40v8`,`fill="none" stroke="${s}" stroke-width="2"${da}`)))}
+  else if(act==="sdb"||act==="sdbeq"){const ch=o.sdb==="On les change",cr=/créer/.test(o.sdb||""),s=ch||cr||act==="sdbeq"&&on?LA:FG,da=cr?` stroke-dasharray="6 4"`:"",eq=Array.isArray(o.sdbeq)&&o.sdbeq.length?o.sdbeq:["Douche","Meuble vasque"];let g="",x=52;
+   const put=(w,f)=>{g+=f(x);x+=w+12};
+   if(eq.includes("Douche"))put(54,x=>RC(x,30,54,120,3,`fill="${VI}" fill-opacity=".5" stroke="${s}" stroke-width="2.2"${da}`)+PA(`M${x+40} 38v12q0 5-5 5h-6M${x+24} 64l-3 10M${x+31} 64v10M${x+38} 64l3 10`,`fill="none" stroke="${s}" stroke-width="2"${da}`));
+   if(eq.includes("Baignoire"))put(84,x=>RC(x,112,84,38,12,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.2"${da}`)+PA(`M${x+70} 112v-14h-8`,`fill="none" stroke="${s}" stroke-width="2"`));
+   if(eq.includes("Meuble vasque"))put(56,x=>RC(x,100,56,50,3,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.2"${da}`)+PA(`M${x+6} 100q22 12 44 0M${x+28} 94v-8`,`fill="none" stroke="${s}" stroke-width="2"${da}`)+RC(x+8,40,40,36,4,`fill="${VI}" stroke="${s}" stroke-width="1.8"${da}`));
+   if(eq.includes("WC"))put(34,x=>PA(`M${x} 108h26v14q0 14-12 18v10h-12z`,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.2"${da}`)+RC(x,84,22,24,3,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2"${da}`));
+   if(eq.includes("Sèche-serviettes"))put(28,x=>RC(x,52,28,56,4,`fill="none" stroke="${s}" stroke-width="2.2"${da}`)+PA(`M${x} 64h28M${x} 76h28M${x} 88h28M${x} 100h28`,`stroke="${s}" stroke-width="1.6"`));
+   if(eq.includes("Lave-linge"))put(44,x=>RC(x,106,44,44,4,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.2"${da}`)+`<circle cx="${x+22}" cy="130" r="12" fill="${VI}" stroke="${s}" stroke-width="1.8"/>`);
+   const sc=Math.min(1,(W1-W0-16)/(x-52)),tx=r1(160-(x-12-52)*sc/2-52*sc);oo.push(`<g class="scn-pop" transform="translate(${tx} ${r1(150-150*sc)}) scale(${r1(sc*100)/100})">${g}</g>`)}
+  return sv(oo.join(""),"Un mur de la pièce").replace('viewBox="0 0 320 180"','viewBox="30 8 260 170"')};
+ const capP=(o,act)=>{const v=o[act];if(!v||v===DK||Array.isArray(v))return"";const T={chauf:"Chauffage : ",elec:"Électricité : ",plomb:"Plomberie : ",cuis:"La cuisine : ",sdb:"La salle de bain : ",sols:"Les sols : ",plafs:"Les plafonds : "};return T[act]?T[act]+v.toLowerCase()+".":""};
+ /* ---- une cloison vue de face, ses portes, et sa coupe (isolation contre le bruit) ---- */
+ const porteF=(x,w,y1,h,o2,c)=>{const fin=/Fin de chantier/.test(o2.porte_fin||o2.fin||""),iso=/isolante/.test(o2.porte_type||o2.type||"");
+  return RC(x,y1-h,w,h,2,`fill="${fin?"color-mix(in srgb,"+LA+" 30%,var(--bg,#fff))":"var(--bg,#fff)"}" ${st(c||FG,iso?3.4:2.2)}`)+`<circle cx="${r1(x+w-6)}" cy="${r1(y1-h*.48)}" r="1.8" fill="${FG}"/>`+(iso?PA(`M${r1(x+w/2-6)} ${r1(y1-h*.72)}q6 -5 12 0M${r1(x+w/2-9)} ${r1(y1-h*.78)}q9 -7 18 0`,`fill="none" stroke="${LA}" stroke-width="1.6" stroke-linecap="round"`):"")};
+ const clo=(o,act)=>{const oo=[],y1=148,y0=30,x0=40,x1=280,np=Math.max(0,Math.min(4,+o.portes||0)),W0=pn(o.largeur)||83,pw=r1(W0*.36),ph=80;
+  oo.push(RC(x0,y0,x1-x0,y1-y0,4,`fill="${CA}" ${st(FG,2.6)}`));
+  // ossature légère derrière
+  {let d="";for(let x=x0+30;x<x1;x+=30)d+=`M${x} ${y0+4}V${y1-4}`;oo.push(PA(d,`stroke="${FG}" stroke-opacity=".08" stroke-width="5"`))}
+  const sp=(x1-x0)/(np+1);for(let i=0;i<np;i++){const cx=x0+sp*(i+1),x=r1(cx-pw/2),gal=o.galandage==="Oui";
+   if(gal)oo.push(POP(RC(x+pw*.55,y1-ph,pw,ph,2,`fill="none" stroke="${LA}" stroke-width="1.6" stroke-dasharray="4 3"`)+RC(x,y1-ph,pw,ph,2,`fill="var(--bg,#fff)" stroke="${FG}" stroke-width="1.4" stroke-opacity=".4"`)+PA(`M${r1(x+pw*.2)} ${y1-ph/2}h${r1(pw*.5)}`,`fill="none" ${st(LA,2)} marker-end=""`)+PA(`M${r1(x+pw*.6)} ${y1-ph/2-4}l5 4-5 4`,`fill="none" ${st(LA,2)}`)));
+   else oo.push(POP(porteF(x,pw,y1,ph,o,act==="largeur"||act==="porte_type"||act==="porte_fin"?LA:FG)))}
+  if(np&&act==="largeur"&&o.largeur&&o.largeur!==DK)oo.push(`<text x="${r1(x0+sp)}" y="${y1-ph-8}" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="11" fill="${LA}">${esc(o.largeur)}</text>`);
+  // coupe : 1 ou 2 plaques par face
+  const S2=(S.cloison||{}).phonique;if(act==="phonique"||S2){const two=S2==="Renforcée",cx=x1-46,cy=y0+30;
+   oo.push(`<g class="scn-pop">${RC(cx-34,cy-22,68,44,8,`fill="var(--bg,#fff)" ${st(act==="phonique"?LA:FG,1.6)}`)}${RC(cx-8,cy-16,16,32,1,`fill="${LA}" fill-opacity=".25" stroke="none"`)}${PA(`M${cx-10} ${cy-16}v32M${cx+10} ${cy-16}v32${two?`M${cx-14} ${cy-16}v32M${cx+14} ${cy-16}v32`:""}`,`stroke="${FG}" stroke-width="2.6"`)}<text x="${cx}" y="${cy+32}" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="700" font-size="9.5" fill="var(--muted)">vue en coupe</text></g>`)}
+  if(o.piece&&o.piece!==DK)oo.push(M(160,y1+18,"dans : "+esc(String(o.piece).toLowerCase()),"middle"));
+  oo.push(GR(y1));return sv(oo.join(""),"La cloison vue de face")};
+ const capCl=(o,act)=>act==="phonique"?((S.cloison||{}).phonique==="Renforcée"?"Deux plaques de chaque côté : moins de bruit.":(S.cloison||{}).phonique==="Standard"?"Une plaque de chaque côté.":""):act==="galandage"&&o.galandage==="Oui"?"La porte glisse dans le mur.":"";
+ /* ---- un mur à isoler, vu de l'intérieur ---- */
+ const dbl=(o,act)=>{const oo=[],y0=28,y1=148,x0=74,x1=284,nf=Math.max(0,Math.min(4,+o.fen||0));
+  if(o.ext==="Oui"){oo.push(POP(`<circle cx="30" cy="40" r="9" fill="${LA}" fill-opacity=".45" ${st(LA,1.6)}/>`+PA(`M18 82l12 0M24 76v12M20 78l8 8M28 78l-8 8`,`stroke="${FG}" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"`)+M(32,110,"dehors","middle")))}
+  else if(o.ext==="Non")oo.push(POP(M(32,96,"pièce","middle")+M(32,108,"voisine","middle")));
+  oo.push(RC(x0-10,y0,10,y1-y0,2,`fill="${FG}" fill-opacity="${o.ext==="Oui"?.18:.08}" ${st(FG,2)}`),RC(x0,y0,x1-x0,y1-y0,4,`fill="${CA}" ${st(FG,2.6)}`));
+  oo.push(RC(x0+2,y0+2,8,y1-y0-4,2,`fill="${LA}" fill-opacity=".35" stroke="none"`));
+  const sp=(x1-x0)/(nf+1);for(let i=0;i<nf;i++){const cx=x0+sp*(i+1);oo.push(POP(RC(cx-17,y0+26,34,44,3,`fill="${VI}" ${st(act==="fen"?LA:FG,2.2)}`)+PA(`M${cx} ${y0+26}v44`,`stroke="${act==="fen"?LA:FG}" stroke-width="1.6"`)))}
+  if(o.etat==="Abîmé ou irrégulier")oo.push(POP(PA(`M${x0+40} ${y1-6}l8-16-6-10 10-18M${x1-44} ${y0+8}l-6 14 8 8-4 16`,`fill="none" ${st(act==="etat"?LA:FG,1.8)}`)));
+  else if(o.etat==="Humide")oo.push(POP(`<path d="M${x0+30} ${y1-4}q-6-22 14-30q20-6 26 10q10 4 6 20z" fill="#7FA6C2" fill-opacity=".35" stroke="none"/>`+PA(`M${x1-60} 70q-5 8 0 10q5-2 0-10zM${x1-44} 92q-5 8 0 10q5-2 0-10z`,`fill="#7FA6C2" stroke="#7FA6C2" stroke-width="1.2"`)));
+  else if(o.etat==="Bon, bien droit")oo.push(POP(PA(`M${x1-16} ${y0+12}V${y1-12}`,`stroke="${LA}" stroke-width="1.6" stroke-dasharray="3 4"`)));
+  oo.push(GR(y1));return sv(oo.join(""),"Le mur à isoler, vu de l'intérieur")};
+ const capD=(o,act)=>act==="ext"?(o.ext==="Oui"?"Ce mur donne dehors : c'est là qu'on gagne le plus.":o.ext==="Non"?"Ce mur donne sur une autre pièce.":""):act==="etat"&&o.etat&&o.etat!==DK?"Mur "+o.etat.toLowerCase()+".":act==="fen"&&+o.fen>0?(+o.fen>1?o.fen+" fenêtres ou portes dans ce mur.":"1 fenêtre ou porte dans ce mur."):"";
+ /* ---- faux plafond en coupe ---- */
+ const plf=(o,act)=>{const oo=[],x0=60,x1=260,y0=30,y1=148,dp=o.baisser==="Oui, de quelques cm"?12:o.baisser==="Oui, nettement"?34:0;
+  oo.push(RC(x0,y0,x1-x0,y1-y0,4,`fill="${CA}" ${st(FG,2.6)}`));
+  if(dp){oo.push(PA(`M${x0+2} ${y0+6}H${x1-2}`,`stroke="${FG}" stroke-opacity=".35" stroke-width="2" stroke-dasharray="5 4"`));let d="";for(let x=x0+30;x<x1;x+=40)d+=`M${x} ${y0+2}v${dp}`;oo.push(POP(PA(d,`stroke="${FG}" stroke-opacity=".45" stroke-width="1.4"`)+PA(`M${x0+2} ${y0+dp+4}H${x1-2}`,`stroke="${LA}" stroke-width="4" stroke-linecap="round"`)+PA(`M${x1-20} ${y0+6}v${dp-6}`,`stroke="${LA}" stroke-width="1.6"`)+PA(`M${x1-24} ${y0+dp-4}l4 5 4-5`,`fill="none" ${st(LA,1.6)}`)))}
+  else oo.push(PA(`M${x0+2} ${y0+5}H${x1-2}`,`stroke="${act==="baisser"&&o.baisser==="Non"?LA:FG}" stroke-width="3.4" stroke-linecap="round"`));
+  if(o.humide==="Oui")oo.push(POP(RC(x0+16,y1-62,36,60,2,`fill="${VI}" fill-opacity=".5" ${st(FG,1.8)}`)+PA(`M44 0`,`stroke="none"`)+PA(`M${x0+44} ${y1-56}v8q0 3-3 3h-4M${x0+30} ${y1-40}l-2 6M${x0+36} ${y1-40}v6M${x0+42} ${y1-40}l2 6`,`fill="none" ${st(FG,1.6)}`)+M(x0+34,y1-68,"humide","middle")));
+  oo.push(`<path d="M${x1-70} ${y1}v-36q0-4 4-4h18q4 0 4 4v36" fill="none" ${st(FG,2)}/>`,M(160,y1+18,"vue en coupe","middle"),GR(y1));
+  return sv(oo.join(""),"Le plafond en coupe")};
+ const capPf=(o,act)=>act==="baisser"?(o.baisser==="Non"?"Le plafond reste à la même hauteur.":/quelques/.test(o.baisser||"")?"Le plafond descend de quelques centimètres.":/nettement/.test(o.baisser||"")?"Le plafond descend nettement.":""):act==="humide"&&o.humide==="Oui"?"Pièce humide : plaques spéciales.":"";
+ /* ---- la fenêtre, façon fabricant (vue de l'intérieur) ---- */
+ const fe2=(o,act)=>{const oo=[],tw=/(\d+)\s*×\s*(\d+)/.exec(o.taille||""),Lc=tw?+tw[1]:pn(o.Lc)||100,Hc=tw?+tw[2]:pn(o.Hc)||115,s=Math.min(150/Lc,118/Hc),w=r1(Math.max(60,Lc*s)),h=r1(Math.max(60,Hc*s)),x0=r1(160-w/2),y0=r1(volY(o)+12),x1=x0+w,y1=y0+h;
+  function volY(o){return o.volet==="Manuel"||o.volet==="Motorisé"?24:16}
+  const col=o.mat==="Bois"?(BOIS[o.coul]||"#C99A5B"):o.coul==="Gris anthracite"?"#3B3F45":o.coul==="Autre"?"#7E8C99":o.mat==="Aluminium"?"#B9C0C7":"#FFFFFF",fr=o.mat==="Aluminium"?5:o.mat==="Bois"?9:8;
+  oo.push(RC(x0-14,y0-14,w+28,h+28,6,`fill="${FG}" fill-opacity=".04" stroke="${FG}" stroke-opacity=".2" stroke-width="1.4"`));
+  if(o.volet==="Manuel"||o.volet==="Motorisé"){oo.push(POP(RC(x0-6,y0-22,w+12,16,3,`fill="${col}" ${st(act==="volet"?LA:FG,2)}`)+(o.volet==="Manuel"?PA(`M${x1+2} ${y0-6}v${r1(h*.5)}`,`stroke="${act==="volet"?LA:FG}" stroke-width="2"`):PA(`M${x1-14} ${y0-19}l-4 6h5l-4 6`,`fill="none" ${st(LA,1.8)}`))))}
+  const one=o.ouv==="Fixe"||Lc<=90,ouv=o.ouv||"";
+  oo.push(RC(x0,y0,w,h,3,`fill="${col}" ${st(FG,2.4)}`));
+  const pane=(px,pw,hinge)=>{const ix=px+fr,iy=y0+fr,iw=pw-2*fr,ih=h-2*fr;let g=RC(ix,iy,iw,ih,2,`fill="${VI}" ${st(FG,1.6)}`);
+   const c=act==="ouv"||act==="ob"?LA:FG;
+   if(ouv==="Battant"){const hx=hinge<0?ix:ix+iw,ox=hinge<0?ix+iw:ix;g+=PA(`M${r1(ox)} ${r1(iy+2)}L${r1(hx)} ${r1(iy+ih/2)}L${r1(ox)} ${r1(iy+ih-2)}`,`fill="none" stroke="${c}" stroke-width="1.4" stroke-dasharray="${act==="ouv"?"":"4 3"}"`);
+    if(o.ob==="Oui")g+=PA(`M${r1(ix+2)} ${r1(iy+2)}L${r1(ix+iw/2)} ${r1(iy+ih-2)}L${r1(ix+iw-2)} ${r1(iy+2)}`,`fill="none" stroke="${act==="ob"?LA:FG}" stroke-width="1.4" stroke-dasharray="4 3"`);
+    g+=RC(hinge<0?ix+iw-5:ix+1,iy+ih/2-7,4,14,1.5,`fill="${FG}" stroke="none"`)}
+   else if(ouv==="Fixe")g+=`<text x="${r1(ix+iw/2)}" y="${r1(iy+ih/2+6)}" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="22" fill="${c}">F</text>`;
+   return g};
+  if(ouv==="Coulissante"&&!one){const pw=r1(w/2+6);oo.push(pane(x0,pw,0),pane(x1-pw,pw,0),PA(`M${r1(x0+w*.22)} ${r1(y0+h/2)}h${r1(w*.16)}m-5 -5 5 5-5 5M${r1(x1-w*.22)} ${r1(y0+h/2)}h-${r1(w*.16)}m5 -5-5 5 5 5`,`fill="none" ${st(act==="ouv"?LA:FG,2)}`))}
+  else if(one)oo.push(pane(x0,w,-1));else{oo.push(pane(x0,w/2,-1),pane(x0+w/2,w/2,1))}
+  oo.push(GR(y1+14,40,280));return sv(oo.join(""),"La fenêtre vue de l'intérieur")};
+ const capF=(o,act)=>{const k={ouv:o.ouv,ob:o.ob==="Oui"?"S'ouvre et bascule pour aérer":o.ob==="Non"?"S'ouvre seulement":"",mat:o.mat,coul:o.coul,volet:o.volet==="Aucun"?"Sans volet roulant":o.volet?"Volet roulant "+o.volet.toLowerCase():""}[act];return k&&k!==DK?k+".":""};
+ /* ---- porte intérieure ---- */
+ const prt=(o,act)=>{const oo=[],W0=pn(o.largeur)||83,w=r1(W0*.95),h=118,x=r1(160-w/2),y1=152,neuve=o.bati==="Dans une cloison neuve",rem=/Remplace/.test(o.bati||"");
+  oo.push(RC(40,y1-140,240,140,4,`fill="${neuve?"color-mix(in srgb,"+LA+" 14%,"+CA+")":CA}" ${st(FG,2.4)}`));
+  if(neuve){let d="";for(let i=0;i<14;i++)d+=`M${46+i*17} ${y1-4}l14-14`;oo.push(POP(PA(d,`stroke="${LA}" stroke-opacity=".35" stroke-width="1.4"`)+M(62,y1-122,"cloison neuve")))}
+  if(rem)oo.push(POP(RC(x-26,y1-h+6,w,h-6,2,`fill="none" stroke="${FG}" stroke-opacity=".35" stroke-width="1.8" stroke-dasharray="5 4"`)+PA(`M${x-30} ${y1-h-6}l-10-10m0 0v8m0-8h8`,`fill="none" ${st(FG,1.6,` stroke-opacity=".5"`)}`)));
+  oo.push(RC(x-6,y1-h-6,w+12,h+6,3,`fill="none" ${st(FG,2.2)}`),POP(porteF(x,w,y1,h,{type:o.type,fin:o.fin},act==="type"||act==="fin"||act==="bati"?LA:FG)));
+  if(o.fin==="Prête à peindre")oo.push(POP(PA(`M${x+w+18} ${y1-62}l14-14M${x+w+14} ${y1-58}l6 6`,`fill="none" ${st(act==="fin"?LA:FG,2.4)}`)+RC(x+w+28,y1-82,10,10,2,`fill="var(--bg,#fff)" ${st(act==="fin"?LA:FG,1.6)}`)));
+  oo.push(GR(y1));return sv(oo.join(""),"La porte")};
+ const capPr=(o,act)=>act==="type"?(/isolante/.test(o.type||"")?"Porte plus épaisse, contre le bruit.":o.type==="Standard"?"Porte standard.":""):act==="bati"?(o.bati==="Dans une cloison neuve"?"La porte va dans une cloison neuve.":/Remplace/.test(o.bati||"")?"L'ancienne porte est déposée, la neuve prend sa place.":""):act==="fin"?(o.fin==="Prête à peindre"?"Livrée prête à peindre.":/Fin de chantier/.test(o.fin||"")?"Livrée finie, déjà peinte.":""):"";
+ /* ---- escalier, trémie ou trappe ---- */
+ const esc2=(o,act)=>{const oo=[],y1=154,yf=72,sorte=o.sorte,et=o.etat,nw=et==="À créer",ch=et==="À changer",cN=nw||ch?LA:FG,da=nw?` stroke-dasharray="5 4"`:"",comb=o.vers==="Aux combles";
+  // vue de dessus pour la forme
+  if(act==="forme"&&sorte!=="Trémie"&&sorte!=="Trappe"){const f=o.forme||"Droit",c=LA;let g="";const stp=(x,y,w,h,n,v)=>{let s=RC(x,y,w,h,3,`fill="${CA}" ${st(FG,2.2)}`);for(let i=1;i<n;i++)s+=v?PA(`M${x} ${r1(y+h*i/n)}h${w}`,`stroke="${FG}" stroke-opacity=".4" stroke-width="1.4"`):PA(`M${r1(x+w*i/n)} ${y}v${h}`,`stroke="${FG}" stroke-opacity=".4" stroke-width="1.4"`);return s};
+   if(f==="Droit")g=stp(70,62,180,44,10,0)+PA(`M84 84H236`,`fill="none" ${st(c,2.2)}`)+PA(`M228 78l8 6-8 6`,`fill="none" ${st(c,2.2)}`);
+   else if(f==="Quart tournant")g=stp(70,90,130,40,7,0)+stp(200,30,40,100,6,1)+PA(`M80 110H220V40`,`fill="none" ${st(c,2.2)}`)+PA(`M214 48l6-8 6 8`,`fill="none" ${st(c,2.2)}`);
+   else if(f==="Deux quarts tournants")g=stp(70,96,110,38,5,0)+stp(180,40,44,94,4,1)+stp(110,40,70,38,3,0)+PA(`M80 115H202V59H120`,`fill="none" ${st(c,2.2)}`)+PA(`M128 53l-8 6 8 6`,`fill="none" ${st(c,2.2)}`);
+   else if(f==="Colimaçon"){g=`<circle cx="160" cy="84" r="60" fill="${CA}" ${st(FG,2.2)}/><circle cx="160" cy="84" r="7" fill="var(--bg,#fff)" ${st(FG,2)}/>`;for(let i=0;i<12;i++){const a=i*Math.PI/6;g+=PA(`M${r1(160+7*Math.cos(a))} ${r1(84+7*Math.sin(a))}L${r1(160+60*Math.cos(a))} ${r1(84+60*Math.sin(a))}`,`stroke="${FG}" stroke-opacity=".4" stroke-width="1.4"`)}g+=PA(`M196 84A36 36 0 1 1 160 48`,`fill="none" ${st(c,2.2)}`)}
+   else g=`<text x="160" y="92" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="30" fill="var(--muted)">?</text>`;
+   return sv(POP(g)+M(160,172,"l'escalier vu de dessus","middle"),"La forme de l'escalier vue de dessus")}
+  // coupe : sol, plancher de l'étage (ou des combles)
+  if(comb)oo.push(PA(`M40 ${yf-4}L160 14L280 ${yf-4}`,`fill="none" ${st(FG,2.4)}`));
+  oo.push(RC(30,yf-6,260,10,3,`fill="${CA}" ${st(FG,2.4)}`),M(286,yf-12,comb?"combles":"étage","end"),GR(y1,24,296));
+  if(sorte==="Trappe"){oo.push(POP(PA(`M96 ${yf-1}H132`,`stroke="${CA}" stroke-width="8"`)+PA(`M96 ${yf-1}L124 ${yf-24}`,`${st(cN,3,da)}`)+PA(`M102 ${yf+6}L92 ${y1}M126 ${yf+6}L116 ${y1}M100 ${yf+28}h22M97 ${yf+52}h22M94 ${yf+76}h22`,`fill="none" ${st(cN,2,da)}`)));}
+  else if(sorte==="Trémie"){oo.push(POP(PA(`M90 ${yf-1}H200`,`stroke="var(--bg,#fff)" stroke-width="8"`)+RC(90,yf-7,110,12,2,`fill="none" stroke="${cN}" stroke-width="2.4"${da}`)+M(145,yf+24,"l'ouverture","middle")));}
+  else{const mat=o.mat==="Bois"?"#C99A5B":o.mat==="Béton"?"#A9ADB2":o.mat==="Métal"?"none":CA,n=8,sx=70,ex=210;let d=`M${sx} ${y1}`;for(let i=0;i<n;i++)d+=`v-${r1((y1-yf)/n)}h${r1((ex-sx)/n)}`;
+   if(ch)oo.push(PA(`M${sx-14} ${y1}`+Array.from({length:n},()=>`v-${r1((y1-yf)/n)}h${r1((ex-sx)/n)}`).join(""),`fill="none" stroke="${FG}" stroke-opacity=".3" stroke-width="1.8" stroke-dasharray="4 4"`));
+   oo.push(PA(d+`V${y1}Z`,`fill="${mat}" fill-opacity="${o.mat==="Bois"?.55:.7}" stroke="${cN}" stroke-width="${o.mat==="Métal"?1.8:2.4}" stroke-linejoin="round"${da}`));
+   if(o.rampe==="Oui")oo.push(POP(PA(`M${sx+4} ${y1-26}L${ex} ${yf-26}M${sx+4} ${y1-14}v-12`+Array.from({length:7},(_,i)=>`M${r1(sx+24+i*20)} ${r1(y1-14-(i+1)*(y1-yf)/n*1.03)}v-12`).join(""),`fill="none" ${st(act==="rampe"?LA:FG,2)}`)))}
+  return sv(oo.join(""),"Escalier, trémie ou trappe en coupe")};
+ const capE=(o,act)=>{const n=o.sorte==="Trémie"?"La trémie":o.sorte==="Trappe"?"La trappe":"L'escalier";if(act==="etat")return o.etat==="À créer"?n+" est à créer.":o.etat==="À changer"?n+" est à changer.":/Déjà/.test(o.etat||"")?n+" est déjà en place.":"";if(act==="mat"&&o.mat&&o.mat!==DK)return"En "+o.mat.toLowerCase()+".";if(act==="vers")return o.vers==="Aux combles"?"Elle mène aux combles.":o.vers==="À l'étage"?"Elle mène à l'étage.":"";return""};
+ /* ---- écrans « Combien de… ? » : autant de petits dessins que la réponse ---- */
+ const ICN={cloison:(x,y)=>RC(x-16,y-26,32,52,3,`fill="${CA}" ${st(FG,2)}`)+RC(x-6,y,12,26,1.5,`fill="var(--bg,#fff)" ${st(FG,1.6)}`),
+  doublage:(x,y)=>RC(x-16,y-26,32,52,3,`fill="${CA}" ${st(FG,2)}`)+RC(x-14,y-24,5,48,1,`fill="${LA}" fill-opacity=".5" stroke="none"`),
+  plafond:(x,y)=>RC(x-18,y-24,36,48,3,`fill="${CA}" ${st(FG,2)}`)+PA(`M${x-16} ${y-16}h32`,`stroke="${LA}" stroke-width="3" stroke-linecap="round"`),
+  fenetres:(x,y)=>RC(x-16,y-22,32,44,3,`fill="var(--bg,#fff)" ${st(FG,2)}`)+RC(x-11,y-17,22,34,2,`fill="${VI}" ${st(FG,1.4)}`)+PA(`M${x} ${y-17}v34`,`stroke="${FG}" stroke-width="1.4"`),
+  portes:(x,y)=>RC(x-13,y-26,26,52,2,`fill="var(--bg,#fff)" ${st(FG,2)}`)+`<circle cx="${x+7}" cy="${y+2}" r="1.6" fill="${FG}"/>`,
+  sol:(x,y)=>`<path d="M${x-22} ${y+14}L${x-12} ${y-14}H${x+12}L${x+22} ${y+14}Z" fill="${CA}" ${st(FG,2)}/>`+PA(`M${x-6} ${y-14}l-4 28M${x+6} ${y-14}l4 28M${x-17} ${y}h34`,`stroke="${FG}" stroke-opacity=".4" stroke-width="1.3"`),
+  escalier:(x,y)=>PA(`M${x-20} ${y+22}v-11h10v-11h10v-11h10v-11h10V${y+22}Z`,`fill="${CA}" ${st(FG,2)}`)};
+ const cnt=(o,act,sec)=>{const n=o.n_dk?-1:+o.n||0,ic=ICN[sec];if(!ic)return"";const oo=[],k=Math.min(n,6);
+  if(n<0)oo.push(`<text x="160" y="104" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="42" fill="var(--muted)">?</text>`);
+  else if(k===0&&o.n===0)oo.push(`<g opacity=".35">${ic(160,86)}</g>`,PA(`M138 64l44 44`,`stroke="${FG}" stroke-width="2.4" stroke-linecap="round"`));
+  else if(k===0)oo.push(`<g transform="translate(160 86) scale(1.7) translate(-160 -86)">${ic(160,86)}</g>`);
+  else{const sp=Math.min(52,260/k),x0=160-sp*(k-1)/2;for(let i=0;i<k;i++)oo.push(`<g class="scn-pop">${ic(r1(x0+i*sp),86)}</g>`);if(n>6)oo.push(`<text x="292" y="92" font-family="Manrope,sans-serif" font-weight="800" font-size="14" fill="${LA}">+${n-6}</text>`)}
+  for(let i=0;i<Math.max(0,k);i++){const sp=Math.min(52,260/k),x0=160-sp*(k-1)/2;oo.push(`<text x="${r1(x0+i*sp)}" y="134" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="11" fill="${LA}">n°${i+1}</text>`)}
+  return sv(oo.join(""),"Le nombre")};
+ const T={toitft:[toitFT,capFT],comb:[comb,capC],sol:[solP,capS],lgt:[lgt,capL],pie:[pie,capP],clo:[clo,capCl],dbl:[dbl,capD],plf:[plf,capPf],fe2:[fe2,capF],prt:[prt,capPr],esc2:[esc2,capE],cnt:[cnt,()=>""]};
+ return (k,o,act,sec)=>{const t=T[k];if(!t)return"";return t[0](o||{},act,sec)+`<figcaption>${t[1](o||{},act,sec)}</figcaption>`}})();
 /* le dessin de la page : rendu dans la section, sans place tant que scnFit ne l'a pas posé */
-function scnH(sec){const d=D[sec];if(!d)return"";const fs=(d.f||[]).concat(d.g?d.g.f:[]).filter(f=>f.scn);if(!fs.length)return"";const ks={};fs.forEach(f=>{(ks[f.scn]=ks[f.scn]||[]).push(f.k)});
- const op=d.g?iOpen(sec):null;if(d.g&&op<0)return"";const o=d.g?obj(sec,op):S[sec],vis=scnH.vis||[];
- return Object.keys(ks).map(k=>{const act=ks[k].find(x=>vis.includes(x))||ks[k][0];return`<figure class="scn" data-scn="${k}" data-ks="${ks[k].join(" ")}" aria-hidden="true">${SCN(k,o,act)}</figure>`}).join("")}
+function scnObj(sec,k){const d=D[sec];if(k==="cnt"||!d.g)return S[sec];const op=iOpen(sec);return op>=0?obj(sec,op):S[sec]}
+function scnVis(){const v=[...document.querySelectorAll("#app [data-k]")].filter(e=>e.offsetParent&&!e.closest(".pg-off")).map(e=>e.dataset.k);if([...document.querySelectorAll("#app [data-cnt]")].some(e=>e.offsetParent&&!e.closest(".pg-off")))v.unshift("cnt");return v}
+function scnH(sec){const d=D[sec];if(!d)return"";const fs=(d.f||[]).concat(d.g?d.g.f:[]).filter(f=>f.scn);const ks={};fs.forEach(f=>{(ks[f.scn]=ks[f.scn]||[]).push(f.k)});if(d.g&&d.g.cnt&&SCN("cnt",S[sec],"cnt",sec))ks.cnt=["cnt"];if(!Object.keys(ks).length)return"";const vis=scnH.vis||[];
+ return Object.keys(ks).map(k=>{const act=ks[k].find(x=>vis.includes(x))||ks[k][0];return`<figure class="scn" data-scn="${k}" data-ks="${ks[k].join(" ")}" aria-hidden="true">${SCN(k,scnObj(sec,k),act,sec)}</figure>`}).join("")}
 function scnFit(){const L=[...document.querySelectorAll("#app .scn")];if(!L.length)return;L.forEach(f=>{f.classList.remove("on");f.style.height="";f.style.marginTop=""});
  if(document.body.classList.contains("tight"))return;
- const vis=[...document.querySelectorAll("#app [data-k]")].filter(e=>e.offsetParent&&!e.closest(".pg-off")).map(e=>e.dataset.k),
-  f=L.find(x=>x.dataset.ks.split(" ").some(k=>vis.includes(k)));if(!f)return;
+ const vis=scnVis(),f=L.find(x=>x.dataset.ks.split(" ").some(k=>vis.includes(k)));if(!f)return;
  // la question où l'on est : le dessin la met en avant
- const act=f.dataset.ks.split(" ").find(k=>vis.includes(k));if((scnH.vis||[]).join()!==vis.join()){scnH.vis=vis;const sec=cur,d=D[sec],op=d&&d.g?iOpen(sec):null,o=d&&d.g?obj(sec,op):S[sec];if(o){const t=document.createElement("div");t.innerHTML=SCN(f.dataset.scn,o,act);morph(f,t)}}
+ const act=f.dataset.ks.split(" ").find(k=>vis.includes(k));if((scnH.vis||[]).join()!==vis.join()){scnH.vis=vis;if(D[cur]){const t=document.createElement("div");t.innerHTML=SCN(f.dataset.scn,scnObj(cur,f.dataset.scn),act,cur);morph(f,t)}}
  const b=document.body,H=fitPage.H||innerHeight,used=b.getBoundingClientRect().bottom+scrollY+parseFloat(getComputedStyle(b).marginBottom||0),free=H-used-4;
- if(free<120)return;const mt=14;scnFit.h=scnFit.h||{};const hk=cur+"|"+innerWidth+"x"+H;let h=Math.min(innerWidth>=700?300:260,free-mt);if(scnFit.h[hk]&&scnFit.h[hk]<=h)h=scnFit.h[hk];else scnFit.h[hk]=h;if(h<100)return;
+ if(free<120)return;const mt=14;scnFit.h=scnFit.h||{};const hk=cur+"|"+f.dataset.scn+"|"+innerWidth+"x"+H;let h=Math.min(innerWidth>=700?300:260,free-mt);if(scnFit.h[hk]&&scnFit.h[hk]<=h)h=scnFit.h[hk];else scnFit.h[hk]=h;if(h<100)return;
  f.classList.add("on");f.style.height=h+"px";f.style.marginTop=Math.max(mt,free-h)+"px";
  if(document.documentElement.scrollHeight>H+1){f.classList.remove("on");f.style.height="";f.style.marginTop=""}}
 /* une page a-t-elle un dessin à poser ? (alors on ne grossit pas les boutons pour remplir l'écran) */
-function scnWants(){const L=[...document.querySelectorAll("#app .scn")];if(!L.length)return false;const vis=[...document.querySelectorAll("#app [data-k]")].filter(e=>e.offsetParent&&!e.closest(".pg-off")).map(e=>e.dataset.k);return L.some(x=>x.dataset.ks.split(" ").some(k=>vis.includes(k)))}
+function scnWants(){const L=[...document.querySelectorAll("#app .scn")];if(!L.length)return false;const vis=scnVis();return L.some(x=>x.dataset.ks.split(" ").some(k=>vis.includes(k)))}
 const PLAT='<svg viewBox="0 0 160 170" role="img" aria-label="Toit à 2 pentes avec un plafond plat en haut"><defs><marker id="fl3" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M1.5 1.8 8.5 5 1.5 8.2z" fill="#A8823F" stroke="#A8823F" stroke-width="1.6" stroke-linejoin="round"/></marker></defs><path d="M16 135V100.5Q16 98 18 96.3L54 60.3Q56 58 59 58H101Q104 58 106 60.3L142 96.3Q144 98 144 100.5V135Q144 140 139 140H21Q16 140 16 135Z" fill="var(--n1-calme,#F6F7F9)" stroke="var(--fg)" stroke-width="3" stroke-linejoin="round"/><path d="M24 100.5 58 65.5H102L136 100.5" fill="none" stroke="#A8823F" stroke-opacity=".28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#A8823F" stroke-width="2.2" stroke-linecap="round"><path d="M80 134V66" marker-start="url(#fl3)" marker-end="url(#fl3)"/><path d="M26 134V106" marker-start="url(#fl3)" marker-end="url(#fl3)"/><path d="M134 134V106" marker-start="url(#fl3)" marker-end="url(#fl3)"/><path d="M60 48H100" marker-start="url(#fl3)" marker-end="url(#fl3)"/><path d="M59 52V56M101 52V56" stroke-width="1.4" stroke-opacity=".7"/></g><g font-family="Manrope,sans-serif" font-weight="700" font-size="9.5" fill="#A8823F"><text x="80" y="40" text-anchor="middle">largeur du plat</text><text x="86" y="98">au plus</text><text x="86" y="109">haut</text><text x="31" y="131">en bas</text><text x="129" y="131" text-anchor="end">en bas</text></g><text x="80" y="161" font-family="Manrope,sans-serif" font-weight="800" font-size="12.5" fill="var(--fg)" text-anchor="middle">Plafond plat en haut</text></svg>';
 function picH(k,j){if(j===2)return PLAT;const v=["6 0 160 170","160 0 160 170"][j],src=ILL[k][0],inner=src.slice(src.indexOf(">")+1,src.lastIndexOf("</svg>"));return`<svg viewBox="0 0 160 170" role="img" aria-label="${j?"Toit à 1 pente":"Toit à 2 pentes"}"><svg x="0" y="0" width="160" height="170" viewBox="${v}" overflow="hidden">${inner}</svg></svg>`}
 function fieldH(f,sec,i){
@@ -1837,6 +2044,7 @@ html body{margin:0!important}
 #app .scn{height:0;overflow:hidden;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 #app .scn.on{overflow:visible}
 #app .scn svg.scn-s{flex:1 1 auto;min-height:0;width:100%;max-width:460px;height:auto}
+#app .scn figcaption:empty{display:none}
 #app .scn figcaption{flex:none;margin-top:6px;font-size:13.5px;font-weight:600;color:var(--muted);text-align:center;line-height:1.35;max-width:34em}
 #app .scn .scn-pop{transform-box:fill-box;transform-origin:center;animation:scnPop .38s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes scnPop{from{opacity:0;transform:scale(.55)}}
