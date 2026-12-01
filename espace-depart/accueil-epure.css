@@ -520,3 +520,13 @@ html.ep-edition #sg-b{opacity:0;pointer-events:none}
 .f2ep button.ep-dt{font:inherit;color:inherit;background:none;border-top:0;border-bottom:0;border-left:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:10px 0 0 10px;margin:0}
 .f2ep button.ep-dt:active{opacity:.6}
 .f2ep .ep-dt-go{font-style:normal;font-weight:800;margin-left:4px;color:var(--ink)}
+
+/* 1/12 8h45 (Cyril « C est bien comme ça ») : icône du titre en couleur, sans pavé ni contour, une couleur par famille de menus. Fond inchangé. */
+.f2ep{--t-lai:#9A7432;--t-lai-b:rgba(176,138,62,.16);--t-nui:#1B2440;--t-nui-b:rgba(27,36,64,.09);--t-sau:#4F7560;--t-sau-b:rgba(95,140,112,.16);--t-ter:#A5573B;--t-ter-b:rgba(181,101,74,.14);--t-ciel:#3C6C9E;--t-ciel-b:rgba(74,125,181,.14)}
+:root[data-theme="dark"] .f2ep{--t-lai:#E2C182;--t-lai-b:rgba(226,193,130,.16);--t-nui:#C9D3F0;--t-nui-b:rgba(201,211,240,.12);--t-sau:#A9D2B8;--t-sau-b:rgba(169,210,184,.14);--t-ter:#F0B49C;--t-ter-b:rgba(240,180,156,.14);--t-ciel:#A8C8EC;--t-ciel-b:rgba(168,200,236,.14)}
+.f2ep .ep-ti .ep-ti-i,.f2ep .ep-mt .ep-ti-i{color:var(--tc);stroke-width:2.2!important}
+.f2ep .ep-w-encaisser,.f2ep .ep-w-m-factures{--tc:var(--t-lai);--tb:var(--t-lai-b)}
+.f2ep .ep-w-devis,.f2ep .ep-w-m-clients,.f2ep .ep-w-demarrer{--tc:var(--t-nui);--tb:var(--t-nui-b)}
+.f2ep .ep-w-depenses,.f2ep .ep-w-chantiers{--tc:var(--t-ter);--tb:var(--t-ter-b)}
+.f2ep .ep-w-chiffres,.f2ep .ep-w-afaire{--tc:var(--t-sau);--tb:var(--t-sau-b)}
+.f2ep .ep-w-demandes,.f2ep .ep-w-m-planning,.f2ep .ep-w-menu{--tc:var(--t-ciel);--tb:var(--t-ciel-b)}
