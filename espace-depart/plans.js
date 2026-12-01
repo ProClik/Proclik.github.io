@@ -157,7 +157,7 @@ addEventListener('message',function(e){var f=d.getElementById('pl-frame');if(!f|
   if(m.type==='proclik-plan'&&m.plan){p.plan=m.plan;p.maj=Date.now();garder(p);versPreDevis(p)}
   /* Cyril 28/11 : après « Fini », on tombe directement sur le pré-devis : calculé avec les prix de l'artisan
      (même programme que pour une demande client, POST /espace/chiffrer) ; hors connexion, les quantités du plan. */
-  if(m.type==='proclik-plan-finish'){p.fini=Date.now();garder(p);if(!ouvrirMurs(p)){fermerGuide();p.outils=true;garder(p);chiffrer(p)}}
+  if(m.type==='proclik-plan-finish'){if(m.plan&&m.plan.floors){p.plan=m.plan;p.maj=Date.now()}p.fini=Date.now();garder(p);if(!ouvrirMurs(p)){fermerGuide();p.outils=true;garder(p);chiffrer(p)}}
   return}
  if(m.type==='proclik-plan-ready'){var c=client(p.cli);f.contentWindow.postMessage({type:'proclik-plan-load',plan:p.plan||null,nouveau:true,prenom:''},'*')}
  if(m.type==='proclik-plan-modifie'&&m.plan){p.plan=m.plan;p.maj=Date.now();garder(p);versPreDevis(p)}});
