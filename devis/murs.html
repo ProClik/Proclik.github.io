@@ -269,23 +269,14 @@ h1{font-size:clamp(17px,2.4vw,21px);font-weight:800;margin:0;letter-spacing:-.01
 /* Cyril 28/11 : « les boutons paraissent trop allongés » : cases presque carrées, la place libre est répartie autour */.pop.pwide{justify-content:flex-start!important;gap:14px}.pop.pwide>:first-child{margin-bottom:auto!important}.pop.pwide>:last-child{margin-bottom:auto!important}.pop.pwide .qopts.qic{flex:none!important;max-height:none!important;grid-auto-rows:auto!important}.pop.pwide .qopts.qic .qopt{height:auto!important;aspect-ratio:1/.9}.pop.pwide .seg .s{min-height:64px}
 
 /* 1/12 (Cyril, téléphone couché : « toutes les fenêtres doivent être à droite », « il manque le bouton pour passer au suivant ») :
-   le cadre et la petite fiche restent dans la colonne de droite, au-dessus du bouton du bas (tailles de texte inchangées depuis le 1/12 13h22) */
+   le cadre et la petite fiche restent dans la colonne de droite, au-dessus du bouton du bas (Cyril 1/12 : forme des boutons = celle bloquée le 28/11, rien n'est réduit ; la fiche défile si besoin) */
 @media (orientation:landscape) and (max-height:520px){
 html body .side .card{position:fixed!important;left:var(--sdL,auto)!important;width:var(--sdW,auto)!important;right:auto!important;top:8px!important;bottom:calc(var(--sdB,0px) + 52px)!important;max-height:none!important;max-width:none!important;margin:0!important;overflow-y:auto!important;box-sizing:border-box}
 html body #ok{position:absolute;left:0;right:0;bottom:4px;margin:0!important;z-index:7}
 html.popbot body #ok{visibility:visible!important}
 html body .pop.pwide{bottom:calc(var(--sdB,0px) + 58px)!important;overflow-y:auto!important;padding:10px 12px!important;gap:8px!important;justify-content:flex-start!important}
 html body .pop.pwide>:first-child,html body .pop.pwide>:last-child{margin-bottom:0!important}
-html body .pop.pwide .qhi .pfi{width:30px;height:30px;padding:3px}
-html body .pop.pwide .qh b{font-size:15px;white-space:normal;line-height:1.15}
-html body .pop.pwide .qtl span{font-size:14px}
-html body .pop.pwide .qopts.qic{gap:8px!important;margin:2px 0!important}
-html body .pop.pwide .qopts.qic .qopt{aspect-ratio:auto!important;min-height:0!important;padding:8px 4px!important;gap:4px!important}
-html body .pop.pwide .qopts.qic .qopt b{font-size:13px}
-html body .pop.pwide .qoi{width:30px;height:30px}
-html body .pop.pwide .sgr{margin-top:0}
-html body .pop.pwide .seg .s{min-height:0!important;padding:6px 4px;font-size:13px;flex-direction:row;gap:6px}
-html body .pop.pwide .seg .s .mw{width:16px;height:20px}
+@media (min-aspect-ratio:5/4){html body .app{grid-template-columns:minmax(0,1fr) clamp(250px,32vw,300px)}}/* Cyril 1/12 : colonne de droite plus large pour que les cases bloquées tiennent (choix Cyril) */
 }
 </style>
 <script>/* 1/12 : colonne de droite (téléphone couché) : position pour le cadre et la fiche */(function(){function v(){const sd=document.querySelector('.side');if(!sd)return;const r=sd.getBoundingClientRect(),s=document.documentElement.style;s.setProperty('--sdL',Math.round(r.left)+'px');s.setProperty('--sdW',Math.round(r.width)+'px');s.setProperty('--sdB',Math.max(0,Math.round(innerHeight-r.bottom))+'px')}addEventListener('resize',v);addEventListener('orientationchange',()=>setTimeout(v,300));document.addEventListener('DOMContentLoaded',()=>{v();const sd=document.querySelector('.side');if(sd&&window.ResizeObserver)new ResizeObserver(v).observe(sd);setTimeout(v,800)})})()</script>
