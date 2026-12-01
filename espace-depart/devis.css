@@ -172,3 +172,8 @@ html body:not(#z) #v-factures:not(#z) #vfa .fvr-tot{display:flex;justify-content
 html body:not(#z) #v-factures:not(#z) #vfa .dvw-m{font-size:13px;font-weight:700;color:var(--muted);margin-top:auto;white-space:nowrap}
 html body:not(#z) #v-factures:not(#z) #vfa .dvw-t[aria-selected=true] .dvw-m{color:inherit;opacity:.75}
 html body:not(#z) #v-factures:not(#z) #vfa .dvw-m+b{margin-top:2px}
+/* 23h50 Cyril : on voit qu'on peut ouvrir le PDF */
+html body:not(#z) #v-factures:not(#z) #vfa .fvr-pdf{flex:none;width:34px;display:grid;justify-items:center;gap:1px;color:var(--muted);margin-left:2px}
+html body:not(#z) #v-factures:not(#z) #vfa .fvr-pdf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body:not(#z) #v-factures:not(#z) #vfa .fvr-pdf i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em}
+html body:not(#z) #v-factures:not(#z) #vfa .fvr{gap:10px}

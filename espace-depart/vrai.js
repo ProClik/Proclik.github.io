@@ -1063,7 +1063,7 @@ var FAL=null,FSEG='';
 function rendreFa(){var z=$('#vfa');if(!z||!FAL)return;
  /* 1/12 23h45 : une ligne = icône de couleur, client en gros, montant à droite ; toute la ligne ouvre le PDF */
  var somme=function(L){return L.reduce(function(t,d){return t+(+d.ht||0)},0)},
- li=function(d){return '<button type="button" class="fvr" data-vdoc="pdf" data-id="'+d.id+'"><span class="fvr-i">'+(ICS.pre)+'</span><span class="fvr-t"><b>'+esc(d.client||'')+'</b><small>'+esc(TYP[d.type]||d.type)+' n° '+esc(d.numero)+' · '+esc(jourDoc(d.date).slice(0,5))+'</small></span><span class="fvr-m"><b>'+eur(d.ht)+'</b><small>HT'+(d.statut==='partial'?' · payée en partie':'')+'</small></span></button>'};
+ li=function(d){return '<button type="button" class="fvr" data-vdoc="pdf" data-id="'+d.id+'"><span class="fvr-i">'+(ICS.pre)+'</span><span class="fvr-t"><b>'+esc(d.client||'')+'</b><small>'+esc(TYP[d.type]||d.type)+' n° '+esc(d.numero)+' · '+esc(jourDoc(d.date).slice(0,5))+'</small></span><span class="fvr-m"><b>'+eur(d.ht)+'</b><small>HT'+(d.statut==='partial'?' · payée en partie':'')+'</small></span><span class="fvr-pdf" aria-label="Voir le PDF"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><i>PDF</i></span></button>'};
  if(!FSEG||!FAL.some(function(g){return g[0]===FSEG}))FSEG=(FAL.filter(function(g){return g[2].length})[0]||FAL[0])[0];
  var g=FAL.filter(function(x){return x[0]===FSEG})[0],IFA={env:ICS.mail,att:ICS.pre,pay:ICS.val,aut:ICS.pre};
  z.className='vsec fvw';
