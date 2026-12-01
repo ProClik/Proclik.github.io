@@ -808,10 +808,10 @@ const D={
    {k:"humide",t:"chips",l:"Pièce humide (salle de bain, buanderie) ?",o:["Oui","Non",DK]}]}},
  combles:{t:"Vos combles perdus",s:"Le grenier non habitable, au-dessus du dernier plafond.",cheer:"Le plus gros de la chaleur part par là",f:[
    {k:"surface",t:"num",ill:"surf",l:"Surface au sol des combles",u:"m²",st:1,dk:1,h:"Souvent proche de la surface de l'étage en dessous.",v:o=>!/aménag/i.test(o.type||"")},
-   {k:"acces",t:"chips",l:"Comment y accède-t-on ?",o:["Trappe","Escalier","Pas d'accès",DK],v:o=>!/aménag/i.test(o.type||"")},
-   {k:"existant",t:"chips",l:"Y a-t-il déjà de l'isolant ?",o:["Non","Oui, ancien ou tassé",DK],v:o=>!/aménag/i.test(o.type||"")},
-   {k:"spots",t:"chips",l:"Des spots encastrés dans le plafond en dessous ?",o:["Oui","Non",DK],v:o=>!/aménag/i.test(o.type||"")},
-   {k:"conduit",t:"chips",l:"Un conduit de cheminée traverse les combles ?",o:["Oui","Non",DK],v:o=>!/aménag/i.test(o.type||"")}]},
+   {k:"acces",t:"chips",brk:1,scn:"comb",l:"Comment y accède-t-on ?",o:["Trappe","Escalier","Pas d'accès",DK],v:o=>!/aménag/i.test(o.type||"")},
+   {k:"existant",t:"chips",brk:1,scn:"comb",l:"Y a-t-il déjà de l'isolant ?",o:["Non","Oui, ancien ou tassé",DK],v:o=>!/aménag/i.test(o.type||"")},
+   {k:"spots",t:"chips",brk:1,scn:"comb",l:"Des spots encastrés dans le plafond en dessous ?",o:["Oui","Non",DK],v:o=>!/aménag/i.test(o.type||"")},
+   {k:"conduit",t:"chips",brk:1,scn:"comb",l:"Un conduit de cheminée traverse les combles ?",o:["Oui","Non",DK],v:o=>!/aménag/i.test(o.type||"")}]},
  rampants:{t:"L'isolation sous la toiture",s:"Vos mesures suffisent : la surface est calculée pour vous.",cheer:"Le toit, c'est presque fait",f:[
    {k:"forme",t:"chips",pics:"rampants",l:"Votre toit ressemble plutôt à…",o:["2 pentes","1 pente","Pentes + plafond plat",DK],h:"Touchez le dessin qui ressemble à votre toit. Les flèches montrent les hauteurs à mesurer ensuite : au plus haut, et en bas où le plafond commence à pencher."},
    {k:"hfait",t:"num",ill:i=>"toit:"+(i.forme||"")+":hfait",l:"Hauteur au plus haut",lf:i=>i.forme==="Pentes + plafond plat"?"Hauteur du plafond plat":"Hauteur au plus haut",u:"cm",st:1,dk:1,h:"Du sol de la pièce jusqu'au point le plus haut du plafond (la flèche sur le dessin)."},
@@ -820,10 +820,10 @@ const D={
    {k:"lp",t:"num",ill:i=>"toit:"+(i.forme||"")+":lp",l:"Largeur du plafond plat",u:"m",st:.1,dk:1,pre:[1,1.5,2,2.5,3],h:"D'un bord à l'autre de la partie plate, en haut.",sh:i=>i.forme==="Pentes + plafond plat"},
    {k:"L",t:"num",ill:"toitL",l:"Longueur de la pièce sous le toit",u:"m",st:.1,dk:1,pre:[3,4,5,6,8],h:"Mesurée au sol, dans le sens du haut du toit. Plusieurs pièces : mesurez tout l'étage.",sh:()=>!RPLAN()},
    {k:"l",t:"num",ill:i=>"toit:"+(i.forme||"")+":l",l:"Largeur de la pièce",u:"m",st:.1,dk:1,pre:[3,4,5,6],hf:i=>{const r=RSURF(i);return r?`C'est tout : ≈ ${fr(r)} m² de pente à isoler, calculés pour vous.`:"Mesurée au sol, d'un côté bas à l'autre."},sh:()=>!RPLAN()},
-   {k:"ft",t:"chips",brk:1,ic:'<path d="M2.5 13.5 12 5l9.5 8.5"/><path d="M5 11.3v8.2h14v-8.2"/><path d="m13.6 7 3.4 3-1.5 1.8-3.4-3z" fill="currentColor" fill-opacity=".25"/><path d="M10 19.5v-4h4v4"/>',l:"Combien de fenêtres de toit en tout ?",lf:i=>i.forme==="1 pente"?"Combien de fenêtres dans la pente du toit ?":"Combien de fenêtres de toit en tout ?",h:"En comptant les 2 côtés du toit.",hf:i=>i.forme==="1 pente"?"Les fenêtres posées dans la pente, au-dessus de la pièce.":"En comptant les 2 côtés du toit.",o:["Aucune","1","2","3","4 ou plus",DK]},
-   {k:"ftc",t:"chips",l:"Elles sont…",h:"Sur le même côté du toit, ou réparties des deux côtés ?",o:["Toutes du même côté","Des deux côtés",DK],sh:i=>i.forme!=="1 pente"&&/^(2|3|4 ou plus)$/.test(i.ft||"")},
+   {k:"ft",t:"chips",brk:1,scn:"toitft",ic:'<path d="M2.5 13.5 12 5l9.5 8.5"/><path d="M5 11.3v8.2h14v-8.2"/><path d="m13.6 7 3.4 3-1.5 1.8-3.4-3z" fill="currentColor" fill-opacity=".25"/><path d="M10 19.5v-4h4v4"/>',l:"Combien de fenêtres de toit en tout ?",lf:i=>i.forme==="1 pente"?"Combien de fenêtres dans la pente du toit ?":"Combien de fenêtres de toit en tout ?",h:"En comptant les 2 côtés du toit.",hf:i=>i.forme==="1 pente"?"Les fenêtres posées dans la pente, au-dessus de la pièce.":"En comptant les 2 côtés du toit.",o:["Aucune","1","2","3","4 ou plus",DK]},
+   {k:"ftc",t:"chips",brk:1,scn:"toitft",l:"Elles sont…",h:"Sur le même côté du toit, ou réparties des deux côtés ?",o:["Toutes du même côté","Des deux côtés",DK],sh:i=>i.forme!=="1 pente"&&/^(2|3|4 ou plus)$/.test(i.ft||"")},
    /* Cyril 25/11 : on demande si les fenêtres de toit sont à changer ; « Non » = rien au chiffrage */
-   {k:"ftetat",t:"chips",l:"Faut-il changer ces fenêtres de toit ?",lf:i=>/^1$/.test(i.ft||"")?"Faut-il changer cette fenêtre de toit ?":"Faut-il changer ces fenêtres de toit ?",o:["À changer","Déjà en place",DK],ol:{"À changer":"Oui, à changer","Déjà en place":"Non, on garde"},sh:i=>/^(1|2|3|4 ou plus)$/.test(i.ft||"")}]},
+   {k:"ftetat",t:"chips",brk:1,scn:"toitft",l:"Faut-il changer ces fenêtres de toit ?",lf:i=>/^1$/.test(i.ft||"")?"Faut-il changer cette fenêtre de toit ?":"Faut-il changer ces fenêtres de toit ?",o:["À changer","Déjà en place",DK],ol:{"À changer":"Oui, à changer","Déjà en place":"Non, on garde"},sh:i=>/^(1|2|3|4 ou plus)$/.test(i.ft||"")}]},
  fenetres:{t:"Vos fenêtres",s:"Fenêtre par fenêtre. Mesurez à l'intérieur, d'un bord du mur à l'autre. Les cotes exactes seront reprises avant la commande.",cheer:"Bientôt la lumière",sch:"fenetre",
   g:{n:"Fenêtre",cnt:"Combien de fenêtres ?",add:"+ Ajouter une autre fenêtre",copy:1,f:[
    {k:"piece",t:"text",l:"Pièce",ph:"Ex. cuisine",sh:()=>!PCL().length},
@@ -848,10 +848,10 @@ const D={
   g:{n:"Pièce",cnt:"Dans combien de pièces ?",add:"+ Ajouter une autre pièce",copy:1,f:[
    {k:"piece",t:"chips",l:"Quelle pièce ?",get o(){return PCO(["Séjour","Cuisine","Chambre","Salle de bain / WC","Entrée / couloir","Autre",DK])}},
    {k:"surface",t:"num",ill:"surf",l:"Surface au sol",h:"Longueur × largeur de la pièce, au sol. Une estimation suffit.",u:"m²",st:1,dk:1,pre:[5,10,15,20,30]},
-   {k:"actuel",t:"chips",l:"Sol actuel",o:["Carrelage","Parquet","Stratifié","Lino / vinyle","Moquette","Béton brut",DK]},
-   {k:"depose",t:"chips",l:"Faut-il enlever l'ancien sol ?",o:["Oui","Non",DK],sh:i=>i.actuel!=="Béton brut"},
-   {k:"neuf",t:"chips",l:"Sol souhaité",o:["Carrelage","Parquet","Stratifié","Vinyle (lames ou dalles)",DK]},
-   {k:"plinthes",t:"chips",l:"Plinthes neuves ?",o:["Oui","Non",DK]}]}},
+   {k:"actuel",t:"chips",scn:"sol",l:"Sol actuel",o:["Carrelage","Parquet","Stratifié","Lino / vinyle","Moquette","Béton brut",DK]},
+   {k:"depose",t:"chips",scn:"sol",l:"Faut-il enlever l'ancien sol ?",o:["Oui","Non",DK],sh:i=>i.actuel!=="Béton brut"},
+   {k:"neuf",t:"chips",scn:"sol",l:"Sol souhaité",o:["Carrelage","Parquet","Stratifié","Vinyle (lames ou dalles)",DK]},
+   {k:"plinthes",t:"chips",scn:"sol",l:"Plinthes neuves ?",o:["Oui","Non",DK]}]}},
  escalier:{t:"Escalier, trémie ou trappe",s:"Une estimation suffit, tout sera vérifié sur place.",cheer:"Une marche après l'autre",
   g:{n:"Escalier",cnt:"Combien d'escaliers, de trémies ou de trappes ?",cmax:3,add:"+ Ajouter un escalier, une trémie ou une trappe",f:[
    /* Cyril 25/11 : deux questions courtes au lieu d'une longue liste ; « travail » est déduit (ESCTR) pour le plan et le chiffrage */
@@ -1178,6 +1178,113 @@ const MESH=(()=>{let ID=0;const LA="#A8823F",W='fill="var(--n1-calme,#F6F7F9)" s
  return (k,o)=>{if(!k)return"";ID++;const[a,b,c]=String(k).split(":");
   return a==="hsp"?hsp(o):a==="murL"?murL(o):a==="pieceL"?room(o,1,0):a==="piecel"?room(o,0,1):a==="surf"?room(o,1,1,1):a==="fen"?fen(o,1,1):a==="fenL"?fen(o,1,0):a==="fenH"?fen(o,0,1):a==="porte"?porte(o):a==="escH"?escH(o):a==="escL"?escL(o):a==="toitL"?toitL(o):a==="toit"?toit(b,c,o):""}})();
 function meshQ(f,o,sec,i){return f.ill?MESH(typeof f.ill==="function"?f.ill(o):f.ill,o).replace('<svg class="mes"',`<svg class="mes" data-ms="${sec}" data-mi="${i??""}" data-mk="${f.k}"`):""}
+/* Cyril 01/12 : là où l'écran a de la place sous les questions, un dessin de ce qu'on demande. Le dessin reste à sa place
+   (calé au-dessus des boutons du bas) et se met à jour à chaque réponse. Champs marqués scn:"clé". */
+const SCN=(()=>{const LA="var(--n1-laiton,#A8823F)",FG="var(--fg)",CA="var(--n1-calme,#F6F7F9)",VI="#DCE6EE",
+ r1=n=>Math.round(n*10)/10,pt=p=>r1(p[0])+" "+r1(p[1]),
+ RP=(pts,r)=>{const n=pts.length,q=(a,b,d)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,k=Math.min(d,L/2)/L;return[r1(a[0]+(b[0]-a[0])*k),r1(a[1]+(b[1]-a[1])*k)]};let d="";for(let i=0;i<n;i++){const p=pts[i],a=pts[(i-1+n)%n],b=pts[(i+1)%n],s0=q(p,a,r),s1=q(p,b,r);d+=(i?"L":"M")+s0[0]+" "+s0[1]+"Q"+p[0]+" "+p[1]+" "+s1[0]+" "+s1[1]}return d+"Z"},
+ F=(d,x)=>`<path d="${d}" fill="${CA}" stroke="${FG}" stroke-width="2.6" stroke-linejoin="round"${x||""}/>`,
+ M=(x,y,t,a)=>`<text x="${x}" y="${y}"${a?` text-anchor="${a}"`:""} font-family="Manrope,sans-serif" font-weight="700" font-size="10.5" fill="var(--muted)">${t}</text>`,
+ sv=(b,lab)=>`<svg class="scn-s" viewBox="0 0 320 180" role="img" aria-label="${lab}">${b}</svg>`;
+ /* ---- toit vu un peu de biais (vraie vue 3D simple), avec ses fenêtres de toit ---- */
+ const toitFT=(o,act)=>{const az=.3,el=.78,ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),K=17,
+  pj=(x,y,z)=>{const X=x*ca+y*sa,Yd=-x*sa+y*ca;return[r1(X*K),r1(-(z*ce+Yd*se)*K)]},
+  one=/^1/.test(o.forme||""),W=3,Lg=8,hw=2.4,hr=one?4.5:4.6,
+  n0=o.ft,dk=n0===DK,n=n0==="Aucune"?0:n0==="4 ou plus"?4:pn(n0)||0,same=o.ftc==="Toutes du même côté",neuf=o.ftetat==="À changer",oo=[],all=[];
+  const P3=a=>{const p=pj(...a);all.push(p);return p},poly=A=>A.map(P3);
+  // pans : s=0 côté 1 (gauche), s=1 côté 2 (droite) ; u le long du toit (devant 0 → fond 1), v de la gouttière (0) au faîtage (1)
+  const eave=s=>one?(s?[W,hw]:null):[s?W:-W,hw],ridge=one?[-W,hr]:[0,hr];
+  const S3=(s,u,v)=>{const e=one?[W,hw]:eave(s),r=one?[-W,hr]:ridge;return[e[0]+(r[0]-e[0])*v,.3+u*(Lg-.6),e[1]+(r[1]-e[1])*v]};
+  const pan=s=>{const Q=poly([S3(s,-.04,0),S3(s,1.04,0),S3(s,1.04,1),S3(s,-.04,1)]),d=RP(Q,3);let t="";for(const v of[.25,.5,.75]){const a=pj(...S3(s,0,v)),b=pj(...S3(s,1,v));t+=`M${pt(a)}L${pt(b)}`}
+   return F(d)+`<path d="${d}" fill="${FG}" fill-opacity="${s?.05:.11}"/><path d="${t}" stroke="${FG}" stroke-opacity=".14" stroke-width="1.3" stroke-linecap="round"/>`};
+  const fr=one?[[-W,0,0],[W,0,0],[W,0,hw],[-W,0,hr]]:[[-W,0,0],[W,0,0],[W,0,hw],[0,0,hr],[-W,0,hw]];
+  const sw=[[W,0,0],[W,Lg,0],[W,Lg,hw],[W,0,hw]];
+  {const g=[[-W-.6,-.5,0],[W+1.2,-.5,0],[W+1.2,Lg+.5,0],[-W-.6,Lg+.5,0]].map(a=>pj(...a));oo.push(`<path d="${RP(g,8)}" fill="${FG}" fill-opacity=".06"/>`)}
+  if(one)oo.push(pan(1));else oo.push(pan(0),pan(1));
+  oo.push(F(RP(poly(sw),3)),`<path d="${RP(poly(sw),3)}" fill="${FG}" fill-opacity=".07"/>`,F(RP(poly(fr),3)));
+  {const d0=pj(-.5,0,0),d1=pj(.5,0,1.9);oo.push(`<path d="M${pt(d0)}V${d1[1]}H${d1[0]}V${d0[1]}" fill="none" stroke="${FG}" stroke-width="2" stroke-linejoin="round"/>`)}
+  // fenêtre de toit posée sur le pan
+  const win=(s,u,v,i)=>{const du=.17,dv=.32,c=[[u,v],[u+du,v],[u+du,v+dv],[u,v+dv]].map(q=>pj(...S3(s,q[0],q[1]))),m=.2,ins=[[u+du*m,v+dv*m],[u+du*(1-m),v+dv*m],[u+du*(1-m),v+dv*(1-m)],[u+du*m,v+dv*(1-m)]].map(q=>pj(...S3(s,q[0],q[1]))),
+   d="M"+c.map(pt).join("L")+"Z",di="M"+ins.map(pt).join("L")+"Z",cx=r1((c[0][0]+c[2][0])/2),cy=r1((c[0][1]+c[2][1])/2);
+   if(dk)return`<g class="scn-pop"><path d="${d}" fill="none" stroke="${FG}" stroke-opacity=".5" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="11" fill="var(--muted)">?</text></g>`;
+   return`<g class="scn-pop" data-w="${i}"><path d="${d}" fill="var(--bg,#fff)" stroke="${neuf?LA:FG}" stroke-width="${neuf?2.4:1.8}" stroke-linejoin="round"/><path d="${di}" fill="${VI}" stroke="${neuf?LA:FG}" stroke-width="1.1" stroke-linejoin="round"/></g>`};
+  const spread=k=>k<=0?[]:k===1?[.42]:k===2?[.2,.62]:k===3?[.1,.42,.74]:[.06,.3,.54,.78];
+  let L=[],R=[];
+  if(one)R=dk?[.42]:spread(n);
+  else if(dk){L=[.42];R=[.42]}else if(same||n===1)R=spread(n);else{const l=Math.ceil(n/2),r=n-l;L=l===1?[.28]:l===2?[.14,.6]:[];R=r===1?[.56]:r===2?[.32,.74]:[]}
+  /* Cyril 01/12 : du même côté (ou toit 1 pente), les fenêtres sont alignées */const al=same||one||dk;L.forEach((u,i)=>oo.push(win(0,u,al?.34:.3+(i%2?.1:0),i)));R.forEach((u,i)=>oo.push(win(1,u,al?.34:.36-(i%2?.1:0),10+i)));
+  // étiquettes des côtés
+  if(!one){const a=pj(-W,Lg*.5,hw),b=pj(W,Lg*.5,hw);oo.push(M(a[0]-8,a[1]+4,"côté 1","end"),M(b[0]+16,b[1]+4,"côté 2"))}
+  if(n0==="4 ou plus"){const c=pj(0,Lg,hr+.2);oo.push(`<g class="scn-pop"><rect x="${c[0]+6}" y="${c[1]-24}" width="46" height="20" rx="10" fill="var(--bg,#fff)" stroke="${LA}" stroke-width="1.6"/><text x="${c[0]+29}" y="${c[1]-10}" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="11" fill="${LA}">4 et +</text></g>`)}
+  {const a=pj(-W,Lg*.5,hw);all.push([a[0]-50,a[1]]);const b=pj(W,Lg*.5,hw);all.push([b[0]+58,b[1]+8]);all.push(pj(-W-.6,-.5,0),pj(W+1.2,Lg+.5,0),pj(-W-.6,Lg+.5,0),pj(W+1.2,-.5,0));const c=pj(0,Lg,hr+.2);all.push([c[0]+56,c[1]-28])}
+  const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x0=Math.min(...xs)-6,y0=Math.min(...ys)-8,x1=Math.max(...xs)+6,y1=Math.max(...ys)+6;
+  return`<svg class="scn-s" viewBox="${r1(x0)} ${r1(y0)} ${r1(x1-x0)} ${r1(y1-y0)}" role="img" aria-label="Le toit et ses fenêtres de toit">${oo.join("")}</svg>`};
+ const capFT=o=>{const n=o.ft;if(!n)return"Touchez une réponse : le dessin suit.";if(n===DK)return`Pas de souci, ${esc(CONFIG.artisan)} regardera sur place.`;if(n==="Aucune")return"Pas de fenêtre de toit.";
+  const one=n==="1",N=n==="4 ou plus"?"4 fenêtres de toit ou plus":one?"1 fenêtre de toit":n+" fenêtres de toit";let s=N;
+  if(!one&&!/^1/.test(o.forme||""))s+=o.ftc==="Toutes du même côté"?", toutes du même côté":o.ftc==="Des deux côtés"?", des deux côtés":"";
+  if(o.ftetat==="À changer")s+=one?", à changer":", à changer";else if(o.ftetat==="Déjà en place")s+=one?", on la garde":", on les garde";return s+"."};
+ /* ---- combles perdus en coupe : accès, isolant en place, spots, conduit ---- */
+ const comb=(o,act)=>{const oo=[],y0=110,on=(k,v)=>o[k]===v,hi=k=>act===k?LA:FG,hw=k=>act===k?2.4:2;
+  const roof=RP([[70,170],[70,y0-6],[160,30],[250,y0-6],[250,170]],5);
+  oo.push(`<path d="${roof}" fill="${CA}" stroke="none"/>`);
+  // pièce du dessous un peu teintée
+  oo.push(`<rect x="72" y="${y0+4}" width="176" height="54" fill="${FG}" fill-opacity=".035"/>`);
+  // isolant déjà là : couche bosselée
+  if(on("existant","Oui, ancien ou tassé")){let d=`M74 ${y0}V${y0-6}`;for(let x=74;x<244;x+=17)d+=`q8.5 -${5+((x/17)%2)*2.5} 17 0`;oo.push(`<path class="scn-pop" d="${d}V${y0}Z" fill="${act==="existant"?LA:FG}" fill-opacity="${act==="existant"?.35:.16}" stroke="${hi("existant")}" stroke-opacity=".7" stroke-width="1.4" stroke-linejoin="round"/>`);oo.push(M(160,y0-20,"isolant ancien","middle"))}
+  else if(o.existant===DK)oo.push(`<path d="M76 ${y0-5}H244" stroke="${FG}" stroke-opacity=".35" stroke-width="1.6" stroke-dasharray="4 4"/>`);
+  // plancher des combles
+  let fl=`M70 ${y0+2}H250`;oo.push(`<path d="${fl}" stroke="${FG}" stroke-width="4" stroke-linecap="round"/>`);
+  // accès
+  if(on("acces","Trappe")){oo.push(`<g class="scn-pop"><path d="M100 ${y0+2}H126" stroke="${CA}" stroke-width="6"/><path d="M100 ${y0+2}L118 ${y0-14}" stroke="${hi("acces")}" stroke-width="3" stroke-linecap="round"/><path d="M104 ${y0+6}L96 170M122 ${y0+6}L114 170M102 128h18M100 144h18M98 160h18" stroke="${hi("acces")}" stroke-width="${hw("acces")}" stroke-linecap="round" stroke-opacity=".8"/></g>`)}
+  else if(on("acces","Escalier")){let d="M90 170";for(let i=0;i<6;i++)d+=`v-9h9`;oo.push(`<g class="scn-pop"><path d="M90 ${y0+2}H146" stroke="${CA}" stroke-width="6"/><path d="${d}V${y0+2}" fill="none" stroke="${hi("acces")}" stroke-width="${hw("acces")+.6}" stroke-linejoin="round"/></g>`)}
+  // spots dans le plafond du dessous
+  if(on("spots","Oui"))[168,198,228].forEach((x,i)=>oo.push(`<g class="scn-pop"><path d="M${x-5} ${y0+6}h10l10 50h-30z" fill="${LA}" fill-opacity=".16"/><rect x="${x-5}" y="${y0+4}" width="10" height="5" rx="2" fill="${hi("spots")}"/></g>`));
+  oo.push(`<path d="${roof}" fill="none" stroke="${FG}" stroke-width="2.8" stroke-linejoin="round"/>`);
+  // conduit de cheminée
+  if(on("conduit","Oui"))oo.push(`<g class="scn-pop"><rect x="200" y="46" width="16" height="${y0+2-46}" rx="2" fill="${CA}" stroke="${hi("conduit")}" stroke-width="${hw("conduit")+.4}"/><path d="M196 46h24" stroke="${hi("conduit")}" stroke-width="3" stroke-linecap="round"/></g>`);
+  oo.push(M(160,64,"les combles","middle"),M(258,148,"la pièce"),M(258,160,"en dessous"),`<path d="M40 170H280" stroke="${FG}" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>`);
+  return sv(oo.join(""),"Les combles en coupe")};
+ const capC=o=>{const t=[];if(o.acces==="Trappe")t.push("accès par une trappe");else if(o.acces==="Escalier")t.push("accès par un escalier");else if(o.acces==="Pas d'accès")t.push("pas d'accès");
+  if(o.existant==="Oui, ancien ou tassé")t.push("isolant ancien en place");else if(o.existant==="Non")t.push("pas d'isolant");if(o.spots==="Oui")t.push("des spots en dessous");if(o.conduit==="Oui")t.push("un conduit de cheminée");
+  return t.length?(t.join(", ").replace(/^./,c=>c.toUpperCase())+"."):"Touchez une réponse : le dessin suit."};
+ /* ---- sol d'une pièce vue de biais : sol actuel puis sol souhaité, plinthes ---- */
+ const solP=(o,act)=>{const oo=[],pts=[[60,150],[260,150],[220,92],[100,92]],fl=RP(pts,4),
+  mat=act==="actuel"||act==="depose"?o.actuel:(o.neuf||o.actuel),Lp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  // murs du fond et de côté
+  oo.push(`<path d="${RP([[100,92],[220,92],[220,24],[100,24]],4)}" fill="${CA}" stroke="${FG}" stroke-width="2.4" stroke-linejoin="round"/>`,`<path d="M100 92L60 150V60L100 24Z" fill="${FG}" fill-opacity=".04" stroke="${FG}" stroke-width="2.4" stroke-linejoin="round"/>`,`<path d="M220 92L260 150V60L220 24Z" fill="${FG}" fill-opacity=".07" stroke="${FG}" stroke-width="2.4" stroke-linejoin="round"/>`);
+  oo.push(`<rect x="140" y="40" width="40" height="34" rx="3" fill="${VI}" stroke="${FG}" stroke-width="2"/>`);
+  let pat="";const S0=[60,150],S1=[260,150],T0=[100,92],T1=[220,92],Pq=(u,v)=>Lp(Lp(S0,S1,u),Lp(T0,T1,u),v);
+  const ln=(a,b)=>`M${pt(a)}L${pt(b)}`;
+  if(/Carrelage/.test(mat||"")){for(let i=1;i<6;i++)pat+=ln(Pq(i/6,0),Pq(i/6,1));for(const v of[.28,.55,.8])pat+=ln(Pq(0,v),Pq(1,v))}
+  else if(/Parquet|Stratifié|Vinyle|Lino/.test(mat||"")){const lam=/Parquet/.test(mat)?9:/Lino/.test(mat)?0:7;for(let i=1;i<lam;i++){pat+=ln(Pq(i/lam,0),Pq(i/lam,1));const v=((i*37)%10)/10*.7+.15;pat+=ln(Pq((i-1)/lam,v),Pq(i/lam,v))}}
+  else if(/Moquette/.test(mat||"")){for(let i=0;i<40;i++){const u=((i*53)%97)/97,v=((i*29)%61)/61,p=Pq(.04+u*.92,.08+v*.84);pat+=`M${pt(p)}h.1`}}
+  else if(/Béton/.test(mat||"")){for(let i=0;i<14;i++){const p=Pq(.08+((i*41)%83)/83*.84,.1+((i*23)%47)/47*.8);pat+=`M${pt(p)}h.1`}}
+  const neuf=mat&&mat===o.neuf&&!(act==="actuel"||act==="depose");
+  oo.push(`<path d="${fl}" style="fill:${neuf?"color-mix(in srgb,"+LA+" 14%,"+CA+")":CA}" stroke="${FG}" stroke-width="2.6" stroke-linejoin="round"/>`);
+  if(pat)oo.push(`<path class="scn-pop" d="${pat}" stroke="${neuf?LA:FG}" stroke-opacity="${neuf?.75:.3}" stroke-width="${/Moquette|Béton/.test(mat)?3:1.4}" stroke-linecap="round" fill="none"/>`);
+  if(act==="depose"&&o.depose==="Oui")oo.push(`<path class="scn-pop" d="M86 140 L118 104M126 140l32-36M166 140l32-36M206 140l32-36" stroke="${LA}" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>`);
+  if(o.plinthes==="Oui")oo.push(`<path class="scn-pop" d="M60 144L100 88H220L260 144" fill="none" stroke="${LA}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 2)"/>`);
+  const lb=mat&&mat!==DK?(neuf?"sol souhaité : ":"sol actuel : ")+mat.toLowerCase():"";if(lb)oo.push(M(160,172,esc(lb),"middle"));
+  return sv(oo.join(""),"Le sol de la pièce")};
+ const capS=()=>"";
+ const T={toitft:[toitFT,capFT],comb:[comb,capC],sol:[solP,capS]};
+ return (k,o,act)=>{const t=T[k];if(!t)return"";return t[0](o||{},act)+`<figcaption>${t[1](o||{},act)}</figcaption>`}})();
+/* le dessin de la page : rendu dans la section, sans place tant que scnFit ne l'a pas posé */
+function scnH(sec){const d=D[sec];if(!d)return"";const fs=(d.f||[]).concat(d.g?d.g.f:[]).filter(f=>f.scn);if(!fs.length)return"";const ks={};fs.forEach(f=>{(ks[f.scn]=ks[f.scn]||[]).push(f.k)});
+ const op=d.g?iOpen(sec):null;if(d.g&&op<0)return"";const o=d.g?obj(sec,op):S[sec],vis=scnH.vis||[];
+ return Object.keys(ks).map(k=>{const act=ks[k].find(x=>vis.includes(x))||ks[k][0];return`<figure class="scn" data-scn="${k}" data-ks="${ks[k].join(" ")}" aria-hidden="true">${SCN(k,o,act)}</figure>`}).join("")}
+function scnFit(){const L=[...document.querySelectorAll("#app .scn")];if(!L.length)return;L.forEach(f=>{f.classList.remove("on");f.style.height="";f.style.marginTop=""});
+ if(document.body.classList.contains("tight"))return;
+ const vis=[...document.querySelectorAll("#app [data-k]")].filter(e=>e.offsetParent&&!e.closest(".pg-off")).map(e=>e.dataset.k),
+  f=L.find(x=>x.dataset.ks.split(" ").some(k=>vis.includes(k)));if(!f)return;
+ // la question où l'on est : le dessin la met en avant
+ const act=f.dataset.ks.split(" ").find(k=>vis.includes(k));if((scnH.vis||[]).join()!==vis.join()){scnH.vis=vis;const sec=cur,d=D[sec],op=d&&d.g?iOpen(sec):null,o=d&&d.g?obj(sec,op):S[sec];if(o){const t=document.createElement("div");t.innerHTML=SCN(f.dataset.scn,o,act);morph(f,t)}}
+ const b=document.body,H=fitPage.H||innerHeight,used=b.getBoundingClientRect().bottom+scrollY+parseFloat(getComputedStyle(b).marginBottom||0),free=H-used-4;
+ if(free<120)return;const mt=14;scnFit.h=scnFit.h||{};const hk=cur+"|"+innerWidth+"x"+H;let h=Math.min(innerWidth>=700?300:260,free-mt);if(scnFit.h[hk]&&scnFit.h[hk]<=h)h=scnFit.h[hk];else scnFit.h[hk]=h;if(h<100)return;
+ f.classList.add("on");f.style.height=h+"px";f.style.marginTop=Math.max(mt,free-h)+"px";
+ if(document.documentElement.scrollHeight>H+1){f.classList.remove("on");f.style.height="";f.style.marginTop=""}}
+/* une page a-t-elle un dessin à poser ? (alors on ne grossit pas les boutons pour remplir l'écran) */
+function scnWants(){const L=[...document.querySelectorAll("#app .scn")];if(!L.length)return false;const vis=[...document.querySelectorAll("#app [data-k]")].filter(e=>e.offsetParent&&!e.closest(".pg-off")).map(e=>e.dataset.k);return L.some(x=>x.dataset.ks.split(" ").some(k=>vis.includes(k)))}
 const PLAT='<svg viewBox="0 0 160 170" role="img" aria-label="Toit à 2 pentes avec un plafond plat en haut"><defs><marker id="fl3" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M1.5 1.8 8.5 5 1.5 8.2z" fill="#A8823F" stroke="#A8823F" stroke-width="1.6" stroke-linejoin="round"/></marker></defs><path d="M16 135V100.5Q16 98 18 96.3L54 60.3Q56 58 59 58H101Q104 58 106 60.3L142 96.3Q144 98 144 100.5V135Q144 140 139 140H21Q16 140 16 135Z" fill="var(--n1-calme,#F6F7F9)" stroke="var(--fg)" stroke-width="3" stroke-linejoin="round"/><path d="M24 100.5 58 65.5H102L136 100.5" fill="none" stroke="#A8823F" stroke-opacity=".28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#A8823F" stroke-width="2.2" stroke-linecap="round"><path d="M80 134V66" marker-start="url(#fl3)" marker-end="url(#fl3)"/><path d="M26 134V106" marker-start="url(#fl3)" marker-end="url(#fl3)"/><path d="M134 134V106" marker-start="url(#fl3)" marker-end="url(#fl3)"/><path d="M60 48H100" marker-start="url(#fl3)" marker-end="url(#fl3)"/><path d="M59 52V56M101 52V56" stroke-width="1.4" stroke-opacity=".7"/></g><g font-family="Manrope,sans-serif" font-weight="700" font-size="9.5" fill="#A8823F"><text x="80" y="40" text-anchor="middle">largeur du plat</text><text x="86" y="98">au plus</text><text x="86" y="109">haut</text><text x="31" y="131">en bas</text><text x="129" y="131" text-anchor="end">en bas</text></g><text x="80" y="161" font-family="Manrope,sans-serif" font-weight="800" font-size="12.5" fill="var(--fg)" text-anchor="middle">Plafond plat en haut</text></svg>';
 function picH(k,j){if(j===2)return PLAT;const v=["6 0 160 170","160 0 160 170"][j],src=ILL[k][0],inner=src.slice(src.indexOf(">")+1,src.lastIndexOf("</svg>"));return`<svg viewBox="0 0 160 170" role="img" aria-label="${j?"Toit à 1 pente":"Toit à 2 pentes"}"><svg x="0" y="0" width="160" height="170" viewBox="${v}" overflow="hidden">${inner}</svg></svg>`}
 function fieldH(f,sec,i){
@@ -1264,6 +1371,7 @@ function render(){/* Cyril 27/11 : la page se recharge (iPad, page GHL) = on rev
    h+=`<div class="lq${ff&&ff.l?" qt":""} ${render.dir<0?"lq-back":"lq-in"}" data-key="lq${S.lq}">`+d.f.filter(f=>g.includes(f.k)).map(f=>fieldH(f,cur,null)).join("")+`</div>`}
   else if(d.f&&!(d.g&&d.g.cnt&&!(S[cur].n>0))&&!(d.g&&d.g.cnt&&iOpen(cur)>=0))h+=d.f.filter(f=>!f.v||f.v(S[cur]||{})).map(f=>fieldH(f,cur,null)).join("");
   // Lot B (Cyril 17/11) : plus de « Ajouter une photo » sous chaque travail, tout est réuni dans l'étape Photos.
+  h+=scnH(cur);
   if(cur==="contact")h+=`<div class="hp" aria-hidden="true"><label for="site-web">Ne pas remplir</label><input id="site-web" type="text" tabindex="-1" autocomplete="off" data-hp="1"></div>`;
  }
  if(cur!=="plan")h+=`<p class="err" id="err" role="alert"></p>`;h+=`</section>`;
@@ -1439,7 +1547,7 @@ function validate(){const e=(m,k)=>{document.getElementById("err").textContent=m
  if(cur==="logement"){const f=missF("logement",null,D.logement.f.filter(f=>LQ[S.lq||0].includes(f.k)));if(f)return missShow("logement",null,f)}
  return missSec(cur)}
 // Téléphone : si l'écran dépasse, on le coupe en parties qui tiennent à l'écran (Cyril 11/11)
-function fitBlocks(){const sec=document.querySelector("#app>section");if(!sec)return[];return[...sec.children].flatMap(e=>e.classList.contains("recap")||(e.classList.contains("item")&&!e.classList.contains("mini"))?[...e.children]:[e]).filter(e=>!e.matches("h1,.tete9,.sub,.err,.hp,.qph,.iok"))}
+function fitBlocks(){const sec=document.querySelector("#app>section");if(!sec)return[];return[...sec.children].flatMap(e=>e.classList.contains("recap")||(e.classList.contains("item")&&!e.classList.contains("mini"))?[...e.children]:[e]).filter(e=>!e.matches("h1,.tete9,.sub,.err,.hp,.qph,.iok,.scn"))}
 // Petit écran : si une page déborde encore, on resserre les choix (classe tight) et on refait la mise en page.
 const SM=()=>innerWidth<=600||(innerHeight<=520&&innerWidth>innerHeight);
 function fitItem(){const b=document.body;/* Cyril 25/11 : saccades au toucher d'une réponse → on ne refait le calcul que si l'écran a vraiment changé (autre question, autres réponses affichées, autre taille d'écran) */const kk=cur+"|"+iqKey()+"|"+innerWidth+"x"+innerHeight+"|"+document.querySelectorAll("#app .item:not(.mini) .chip,#app .item:not(.mini) input").length;if(kk===fitItem.k)return;fitItem.k=kk;b.classList.remove("iq1","iq2","iq3","iq4","iq5");if(!iqKey())return;const nav=document.querySelector(".nav"),
@@ -1447,8 +1555,8 @@ function fitItem(){const b=document.body;/* Cyril 25/11 : saccades au toucher d'
  low=()=>{const E=[...document.querySelectorAll("#app .item:not(.mini) .chip,#app .item:not(.mini) input,#app .item:not(.mini) .iok,#app .item:not(.mini) .step")].filter(e=>e.offsetParent);return E.length?Math.max(...E.map(e=>e.getBoundingClientRect().bottom))+scrollY:0},
  lim=()=>(nav&&getComputedStyle(nav).position==="fixed"?nav.getBoundingClientRect().top:innerHeight)-6;
  /* même fiche = même mise en page d'une question à l'autre (le dessin ne saute pas) : on garde le niveau le plus serré déjà atteint */const C=["iq1","iq2","iq3"].concat(innerWidth<600?["iq4","iq5"]:[]),ik=cur+"|"+iqKey().split("-")[0]+"|"+innerWidth+"x"+innerHeight;fitItem.lv=fitItem.lv||{};const m0=fitItem.lv[ik]||0;let n=0;for(;n<C.length;n++){if(n>=m0&&low()<=lim())break;b.classList.add(C[n])}fitItem.lv[ik]=Math.max(m0,n)}
-function fitPage(){fitItem();const b=document.body,over=()=>{if(["intro","done","plan","recap"].includes(cur)||iqKey())return false;const sec=document.querySelector("#app>section"),an=sec?sec.style.animation:"",L=[...document.querySelectorAll("#app .lq-in,#app .lq-back")];if(sec)sec.style.animation="none";L.forEach(e=>e.style.animation="none");const r=document.documentElement.scrollHeight>innerHeight+2;if(sec)sec.style.animation=an;L.forEach(e=>e.style.animation="");return r};b.classList.remove("tight");fitPage0();if(over()){b.classList.add("tight");fitPage0()}
- cancelAnimationFrame(fitPage.af);fitPage.af=requestAnimationFrame(()=>{fitItem();if(!b.classList.contains("tight")&&over()){b.classList.add("tight");fitPage0()}})}
+function fitPage(){fitItem();const b=document.body,over=()=>{if(["intro","done","plan","recap"].includes(cur)||iqKey())return false;const sec=document.querySelector("#app>section"),an=sec?sec.style.animation:"",L=[...document.querySelectorAll("#app .lq-in,#app .lq-back")];if(sec)sec.style.animation="none";L.forEach(e=>e.style.animation="none");const r=document.documentElement.scrollHeight>innerHeight+2;if(sec)sec.style.animation=an;L.forEach(e=>e.style.animation="");return r};b.classList.remove("tight");document.querySelectorAll("#app .scn.on").forEach(f=>{f.classList.remove("on");f.style.height="";f.style.marginTop=""});fitPage0();if(over()){b.classList.add("tight");fitPage0()}
+ cancelAnimationFrame(fitPage.af);fitPage.af=requestAnimationFrame(()=>{fitItem();if(!b.classList.contains("tight")&&over()){b.classList.add("tight");fitPage0()}scnFit()})}
 // 17/11 (Cyril, lot A) : la partie affichée suit son CONTENU, pas son numéro. Quand une réponse raccourcit l'écran,
 // les parties sont recalculées : on retrouve la partie qui contient la question où l'on était (avant : on gardait le
 // numéro, et la question suivante, par exemple « Finition de la porte », pouvait sauter sans retour possible).
@@ -1478,10 +1586,10 @@ function fitPage0(){fitPage.p=fitPage.p||{};{const b=document.body,sec=document.
 // Téléphone : s'il reste de la place, on la prend (Cyril 11/11) : détails réaffichés, boutons plus grands, cartes qui remplissent l'écran
 function fitRoom(){const b=document.body,sec=document.querySelector("#app>section"),R=["r1","r2","r3"];b.classList.remove(...R);b.classList.remove("grow");if(sec){sec.classList.remove("fill");sec.style.minHeight=""}
  if(!SM()||cur==="plan"||cur==="done"||(fitPage.pages||[]).length>1||!sec)return;
- const ty=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName),H=ty&&fitPage.H?fitPage.H:(fitPage.H=innerHeight),pb=()=>parseFloat(getComputedStyle(b).paddingBottom),abs=e=>{let y=0;for(let n=e;n;n=n.offsetParent)y+=n.offsetTop;return y},fits=()=>document.documentElement.scrollHeight<=H+1;const an=sec.style.animation;sec.style.animation="none";try{if(!fits())return;
+ const ty=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName),H=ty&&fitPage.H?fitPage.H:(fitPage.H=innerHeight),pb=()=>parseFloat(getComputedStyle(b).paddingBottom),abs=e=>{let y=0;for(let n=e;n;n=n.offsetParent)y+=n.offsetTop;return y},fits=()=>document.documentElement.scrollHeight<=H+1;const an=sec.style.animation;sec.style.animation="none";try{if(!fits())return;const sk=scnWants();
  for(const r of R){b.classList.add(r);if(!fits()){b.classList.remove(r);break}}
  if(cur==="travaux"||cur==="mode"||cur==="intro"){const used=b.getBoundingClientRect().bottom+scrollY+parseFloat(getComputedStyle(b).marginBottom||0),mh=sec.offsetHeight+(H-used)-2;if(mh>0){sec.classList.add("fill");sec.style.minHeight=mh+"px";if(!fits()){sec.classList.remove("fill");sec.style.minHeight=""}}}
- else{const ch=[...sec.querySelectorAll(".q:not(.cnt) .chips .chip:not(.dk)")].filter(e=>e.offsetParent&&!e.closest(".pg-off"));if(ch.length){/* Cyril 19/11 : même question réaffichée (après un choix) = mêmes tailles, rien ne bouge */const fk=cur+"|"+((sec.querySelector(".lab")||{}).textContent||"");if(fitRoom.k===fk&&fitRoom.v){b.style.setProperty("--ch",fitRoom.v);b.classList.add("grow");if(fits())return;b.classList.remove("grow")}fitRoom.k=fk;fitRoom.v=null;const rows=new Set(ch.map(e=>Math.round(e.getBoundingClientRect().top))).size,h0=Math.max(...ch.map(e=>e.offsetHeight)),used=b.getBoundingClientRect().bottom+scrollY+parseFloat(getComputedStyle(b).marginBottom||0);let add=Math.min(Math.floor((H-used-6)/rows),78-h0);if(add>3){const set=()=>b.style.setProperty("--ch",(h0+add)+"px");set();b.classList.add("grow");while(!fits()&&add>0){add-=3;set()}if(add<=0)b.classList.remove("grow");else fitRoom.v=(h0+add)+"px"}}}}finally{sec.style.animation=an}}
+ else if(!sk){const ch=[...sec.querySelectorAll(".q:not(.cnt) .chips .chip:not(.dk)")].filter(e=>e.offsetParent&&!e.closest(".pg-off"));if(ch.length){/* Cyril 19/11 : même question réaffichée (après un choix) = mêmes tailles, rien ne bouge */const fk=cur+"|"+((sec.querySelector(".lab")||{}).textContent||"");if(fitRoom.k===fk&&fitRoom.v){b.style.setProperty("--ch",fitRoom.v);b.classList.add("grow");if(fits())return;b.classList.remove("grow")}fitRoom.k=fk;fitRoom.v=null;const rows=new Set(ch.map(e=>Math.round(e.getBoundingClientRect().top))).size,h0=Math.max(...ch.map(e=>e.offsetHeight)),used=b.getBoundingClientRect().bottom+scrollY+parseFloat(getComputedStyle(b).marginBottom||0);let add=Math.min(Math.floor((H-used-6)/rows),78-h0);if(add>3){const set=()=>b.style.setProperty("--ch",(h0+add)+"px");set();b.classList.add("grow");while(!fits()&&add>0){add-=3;set()}if(add<=0)b.classList.remove("grow");else fitRoom.v=(h0+add)+"px"}}}}finally{sec.style.animation=an;scnFit()}}
 const pfAsk={last:0};document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#pf-ask-ok")){const a=document.getElementById("pf-ask");if(a)a.hidden=true}});
 function lqKids(e,c){if(!e.querySelector(".mes")){e.classList.add(c);return}[...e.children].forEach(k=>{if(k.classList.contains("mes"))return;lqKids(k,c)})}
 function fitGo(dir){const P=fitPage.pages||[];if(P.length<2)return false;const i=fitPage.p[cur]||0,j=i+dir;if(j<0||j>=P.length)return false;
@@ -1723,6 +1831,14 @@ html body #app .q .chips .chip[aria-pressed="true"]:not(.dkl):not(.pic),html bod
 /* Signalement 135 : la marge par défaut du navigateur (8 px) faisait défiler la page de 8 px */
 html body{margin:0!important}
 /* Quand une réponse manque sur un petit écran : on cache le dessin et la petite aide pour que tout tienne sans défiler */
+/* Cyril 01/12 : dessin de la page, posé dans la place libre au-dessus des boutons du bas */
+#app .scn{height:0;overflow:hidden;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+#app .scn.on{overflow:visible}
+#app .scn svg.scn-s{flex:1 1 auto;min-height:0;width:100%;max-width:460px;height:auto}
+#app .scn figcaption{flex:none;margin-top:6px;font-size:13.5px;font-weight:600;color:var(--muted);text-align:center;line-height:1.35;max-width:34em}
+#app .scn .scn-pop{transform-box:fill-box;transform-origin:center;animation:scnPop .38s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes scnPop{from{opacity:0;transform:scale(.55)}}
+@media (prefers-reduced-motion:reduce){#app .scn .scn-pop{animation:none}}
 @media (max-height:800px){html body #app .item:has(.q.miss) svg.mes,html body #app .item:has(.q.miss) .hint,html body #app .lq:has(.q.miss) svg.mes{display:none!important}}
 /* Signalement 131 (28/11) : la règle « lignes fines » de espace2.css (.lq .chip : largeur 100 %, marge droite 52 px, collé à gauche) écrasait les cases à dessin, les blocs à cases et le lien « Je ne sais pas » */
 html body[data-cur="finition"] #app .q .labrow .chip.dkl,html body #app .lq .labrow .chip.dkl{width:auto!important;flex:none!important;display:inline-block!important;padding:4px 0!important;min-height:0!important;max-height:none!important;border:0!important;background:none!important}
