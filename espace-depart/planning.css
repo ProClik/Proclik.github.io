@@ -290,3 +290,6 @@ html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free):is
  html body:not(#z) #v-planning:not(#z) #p-equipe .eqj-sum{margin:4px 0!important}
 }
 html body:not(#z) #v-planning:not(#z) #p-equipe .plw-q>*:first-child{margin-top:0!important}html body:not(#z) #v-planning:not(#z) #p-equipe .plw-q{display:flex;flex-direction:column;gap:10px}
+/* 1/12 21h34 Cyril : le liseré le plus fin possible (1 px, droit, sans arrondi qui l'épaissit) */
+html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev.ev:not(.free){box-shadow:0 1px 2px rgba(20,24,42,.06),0 6px 14px -10px rgba(20,24,42,.3)!important;background-image:linear-gradient(var(--c),var(--c))!important;background-size:1px calc(100% - 14px)!important;background-position:0 7px!important;background-repeat:no-repeat!important}
+html.f2on[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev.ev:not(.free){box-shadow:none!important}
