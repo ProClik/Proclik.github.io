@@ -335,7 +335,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  e.preventDefault();e.stopImmediatePropagation();editPrix(t.closest('.pr-li'),t.getAttribute('data-prpx'))},true);
 
 /* ---------- pour les autres écrans ---------- */
-window.PCPROD={deposer:function(contact){if(!X)return;chargerBC();deposer('',contact)},cliky:function(){chargerBC();return BC.articles||[]},parCond:parCond,icone:icone,icones:function(){return ORDRE.map(function(k){return {i:k,nom:ICO[k][0],famille:ICO[k][2]}})},liste:liste,chercher:chercher,ajouter:ajouter,famille:famille,iconeDe:function(p){return icone(icoDe(p))},editPrix:editPrix,
+window.PCPROD={deposer:function(contact){if(!X)return;chargerBC();deposer('',contact)},lire:function(f,four){if(!X||!f)return;chargerBC();LF=four||'';LC='';lireDoc(f)},cliky:function(){chargerBC();return BC.articles||[]},parCond:parCond,icone:icone,icones:function(){return ORDRE.map(function(k){return {i:k,nom:ICO[k][0],famille:ICO[k][2]}})},liste:liste,chercher:chercher,ajouter:ajouter,famille:famille,iconeDe:function(p){return icone(icoDe(p))},editPrix:editPrix,
  creer:function(nom,rappel){if(!X)return;RAPPEL=typeof rappel==='function'?rappel:null;form(null,nom||'')}};
 vue();
 })();
