@@ -1394,10 +1394,14 @@ b.querySelectorAll("button[data-v]").forEach(x=>{const v=x.dataset.v;if(CLI_HIDE
  b.querySelectorAll("button").forEach(x=>{const t=x.textContent.trim();const m=t.match(/^Retirer (F|P)\d+$/);if(m)x.textContent=m[1]==="F"?"Retirer cette fenêtre":"Retirer cette porte"})}
 /* Cyril 25/11 (proposition A, recommandée) : la taille d'une fenêtre ou d'une porte côté client = le mur vu de face, dessiné à l'échelle,
    les cotes en laiton qui suivent, et des boutons − / + de 10 en 10 (215 tout prêt pour les portes-fenêtres et baies). */
-function opElev(o,sg){const Lm=dist(sg.a,sg.b),Hm=(F().H||2.5),W=400,Hh=230,k=Math.min((W-70)/Lm,(Hh-50)/Hm),x0=(W-Lm*k)/2,y0=Hh-22,al=o.k==="fenetre"?(o.al||0):0,fx=x0+(o.p||0)*k,fw=o.w*k,fh=o.h*k,fy=y0-(al+o.h)*k,LT="#A8823F",NU="#1B2440",c=v=>Math.round(v*100);
+/* 1/12 9h15 (Cyril : « zoomer légèrement sur la fenêtre pour bien voir les dimensions ») : le dessin montre seulement le morceau de mur
+   autour de l'ouverture (du sol jusqu'un peu au-dessus), toujours à l'échelle */
+function opElev(o,sg){const Lm=dist(sg.a,sg.b),Hm=(F().H||2.5),W=400,Hh=230,al=o.k==="fenetre"?(o.al||0):0,
+ Vt=Math.min(Hm,Math.max(al+o.h+.35,1)),Lv=Math.min(Lm,Math.max(o.w+1.1,1.3,Vt*(W-90)/(Hh-48))),xa=Math.max(0,Math.min(Lm-Lv,(o.p||0)+o.w/2-Lv/2)),
+ k=Math.min((W-90)/Lv,(Hh-48)/Vt),x0=(W-Lv*k)/2-xa*k,y0=Hh-22,vx=(W-Lv*k)/2,vw=Lv*k,fx=x0+(o.p||0)*k,fw=o.w*k,fh=o.h*k,fy=y0-(al+o.h)*k,LT="#A8823F",NU="#1B2440",c=v=>Math.round(v*100);
  const pill=(x,y,t)=>`<rect x="${x-24}" y="${y-11}" width="48" height="22" rx="11" fill="#fff" stroke="${LT}" stroke-width="1.4"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-family="Manrope,system-ui,sans-serif" font-weight="800" font-size="12.5" fill="${NU}">${t}</text>`;
  const v2=vtxN(o)>1,isD=o.k==="porte";
- return`<svg class="opel" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Le mur vu de face, à l'échelle"><rect x="${x0}" y="${y0-Hm*k}" width="${Lm*k}" height="${Hm*k}" rx="5" fill="#F3EEE4" stroke="#C9C2B4"/><line x1="${x0-10}" y1="${y0}" x2="${x0+Lm*k+10}" y2="${y0}" stroke="${NU}" stroke-width="3"/>
+ return`<svg class="opel" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Le mur vu de face, à l'échelle"><defs><clipPath id="opel-c"><rect x="${vx}" y="${y0-Vt*k-6}" width="${vw}" height="${Vt*k+6}"/></clipPath></defs><g clip-path="url(#opel-c)"><rect x="${x0}" y="${y0-Hm*k}" width="${Lm*k}" height="${Hm*k}" rx="5" fill="#F3EEE4" stroke="#C9C2B4"/></g><line x1="${vx-10}" y1="${y0}" x2="${vx+vw+10}" y2="${y0}" stroke="${NU}" stroke-width="3"/>
  <rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="2.5" fill="${isD?"#E9DFCC":"#DCE8F2"}" stroke="${NU}" stroke-width="2.6"/>${v2?`<line x1="${fx+fw/2}" y1="${fy}" x2="${fx+fw/2}" y2="${fy+fh}" stroke="${NU}" stroke-width="1.8"/>`:""}${isD?`<circle cx="${fx+fw-7}" cy="${fy+fh*.55}" r="2.4" fill="${NU}"/>`:""}
  <line x1="${fx}" y1="${fy-13}" x2="${fx+fw}" y2="${fy-13}" stroke="${LT}" stroke-width="1.5"/>${pill(fx+fw/2,fy-13,c(o.w))}
  <line x1="${fx+fw+14}" y1="${fy}" x2="${fx+fw+14}" y2="${fy+fh}" stroke="${LT}" stroke-width="1.5"/>${pill(Math.min(W-26,fx+fw+14),fy+fh/2,c(o.h))}
