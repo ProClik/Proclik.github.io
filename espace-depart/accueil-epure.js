@@ -431,7 +431,7 @@ function tailles(k){if(k==="ouetes")return [];return (/^m-/.test(k)?["S","L","P"
 var TN={S:"Mini",L:"Mini large",P:"Petit",M:"Moyen",G:"Grand"};
 function garde(c){lsS(cle(),c);if(window.PCF2Rendre)PCF2Rendre()}
 function edition(on){EDIT=!!on;if(!EDIT&&DR)finDrag();if(window.PCF2Rendre)PCF2Rendre();try{if(EDIT&&navigator.vibrate)navigator.vibrate(12)}catch(e){}}
-function decore(){var g=$(".ep-grille");if(!g)return;g.classList.toggle("ep-edit",EDIT);if(!EDIT)return;var c=conf();
+function decore(){var g=$(".ep-grille");root.classList.toggle("ep-edition",EDIT&&!!g);if(!g)return;g.classList.toggle("ep-edit",EDIT);if(!EDIT)return;var c=conf();
   $$("[data-epk],section[data-epw]:not(.ep-quad)",g).forEach(function(el,i){var k=clef(el),T=tailles(k),w=WN[k];el.style.setProperty("--ep-dl",(-(i%5)*.07)+"s");
     el.insertAdjacentHTML("beforeend",'<button type="button" class="ep-ed-x" data-epx="'+k+'" aria-label="Enlever '+esc(w?w[1]:k)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10"/></svg></button>'+
       (T.length>1?'<button type="button" class="ep-ed-tz" data-eptz="'+k+'" aria-label="Changer la taille de '+esc(w?w[1]:k)+'">'+TN[c.t[k]]+"</button>":""))});
