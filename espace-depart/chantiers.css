@@ -661,3 +661,10 @@ html[data-theme=dark] .chw-bar i{background:#F2EEE4}
 #chx .chw-p .chw-cv .chw-msg{display:block}
 @media (max-width:699px){#chx .chw-p .chw-g{gap:7px}#chx .chw-p .chw-r{min-height:64px!important;padding:7px 4px!important}}
 #chx .chw-p .chw-cv .chw-l1 b,#chx .chw-p .chw-cv .chw-cvl b{font-size:12.5px!important;display:inline!important}
+/* Conversation et Prochains jours en grand = moitié de largeur, comme Avancement (téléphone) */
+@media (max-width:699px){#chx .chw-p .chw-G.chw-nx{grid-column:span 2!important;grid-row:span 2}
+ #chx .chw-p .chw-G.chw-nx .chw-pj .d{width:34px;height:34px}#chx .chw-p .chw-G.chw-nx .chw-pj{gap:8px}
+ #chx .chw-p .chw-G.chw-nx .chw-pj .tx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #chx .chw-p .chw-G.chw-cv .chw-msg{max-width:100%}#chx .chw-p .chw-G.chw-cv .chw-msg>span{-webkit-line-clamp:2}}
+#chx .chw-p .chw-G.chw-cv,#chx .chw-p .chw-G.chw-nx{align-content:start}
+#chx .chw-p .chw-nx .chw-l1 b{white-space:nowrap}

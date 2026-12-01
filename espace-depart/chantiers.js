@@ -233,11 +233,13 @@ var PW={sc:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0
  plus:'<path d="M12 5v14M5 12h14"/>',ed:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
 var CHWT={S:'Mini',P:'Petit',M:'Large',G:'Grand'};
 function chwLarge(){try{return matchMedia('(min-width:700px)').matches}catch(e){return false}}
-function chwTailles(k){var L=chwLarge();return k==='av'?['G','P','S','M']:k==='fin'||k==='four'?(L?['P','S','M','G']:['P','S','M']):k==='af'?['M','G']:k==='nx'?['M','G']:k==='conv'?['M','P','G','S']:!L?['S']:(k==='r-plan'||k==='r-agenda'||k==='r-equipe'||k==='r-photo'||k==='r-notes')?['S','P','G']:['S','P']}
+function chwTailles(k){var L=chwLarge();return k==='av'?['G','P','S','M']:k==='fin'||k==='four'?(L?['P','S','M','G']:['P','S','M']):k==='af'?['M','G']:k==='nx'?['G','M']:k==='conv'?['G','M','P','S']:!L?['S']:(k==='r-plan'||k==='r-agenda'||k==='r-equipe'||k==='r-photo'||k==='r-notes')?['S','P','G']:['S','P']}
 function chwT(C,k){var T=chwTailles(k);return T.indexOf(C.t[k])>=0?C.t[k]:T[0]}
-function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four','af','conv'].concat(ONG.map(function(o){return 'r-'+o[0]}),['nx']);
+function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four'].concat(ONG.map(function(o){return 'r-'+o[0]}),['conv','nx','af']);
+ /* 1/12 20h16 Cyril : sans « À faire », Conversation et Prochains jours en grand, côte à côte sous les petites tuiles */
+ if(c.v!==2)c={v:2,on:{af:false},t:{conv:'G',nx:'G'}};
  c.ordre=(c.ordre||[]).filter(function(k){return D.indexOf(k)>=0});D.forEach(function(k){if(c.ordre.indexOf(k)<0)c.ordre.push(k)});
- c.on=c.on||{};c.t=c.t||{};D.forEach(function(k){if(c.on[k]==null)c.on[k]=!(k==='r-fin'||k==='r-four');if(!c.t[k])c.t[k]=chwTailles(k)[0]});return c}
+ c.on=c.on||{};c.t=c.t||{};D.forEach(function(k){if(c.on[k]==null)c.on[k]=!(k==='r-fin'||k==='r-four'||k==='af');if(!c.t[k])c.t[k]=chwTailles(k)[0]});return c}
 function chwGarde(c){X.lsSet('pc-chw1',c);if(cur&&!ong)ouvrir(cur)}
 var CHWE=false,CHWBLOQ=0;
 function chwNom(k){return k==='conv'?'Conversation':k==='av'?'Avancement':k==='fin'?'Finances':k==='four'?'Fournitures':k==='af'?'À faire':k==='nx'?'Prochains jours':(ONG.filter(function(o){return 'r-'+o[0]===k})[0]||[0,k])[1]}
@@ -249,7 +251,7 @@ function chwProchains(c){var L=[];
 function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
  if(k==='conv'){var P0=c.part||(c.st!=='done'?part(c):null)||{},M=P0.msgs||[],nl=nonLus(c),nomDe=function(m){return m.de==='moi'?'Vous':((P0.ent||[]).filter(function(e){return e.id===m.de})[0]||{n:m.de||''}).n};
   if(z==='S')return '<button type="button" class="chw chw-S chw-r" data-epk="conv" data-chwgo="equipe" data-chwconv><span class="chw-ri c5">'+IC.sms+'</span><span class="chw-rn">Conversation</span>'+(nl?'<i class="chw-b">'+nl+'</i>':'')+'</button>';
-  var der=M[M.length-1],nbm=z==='G'?3:1;
+  var der=M[M.length-1],nbm=z==='G'?(chwLarge()?3:2):1;
   if(z==='M')return '<button type="button" class="chw chw-M chw-cv chw-cv1" data-epk="conv" data-chwgo="equipe" data-chwconv><span class="chw-l1"><b>Conversation</b>'+(nl?'<i class="chw-b chw-b2">'+nl+'</i>':'<span class="chw-tv">'+(M.length?'Lire ›':'Écrire ›')+'</span>')+'</span>'+
    (der?'<span class="chw-cvl"><b>'+esc(nomDe(der))+'</b> '+esc(der.t||'')+'</span>':'<span class="chw-cvl">Pas encore de message avec les entreprises.</span>')+'</button>';
   return '<button type="button" class="chw chw-'+z+' chw-cv" data-epk="conv" data-chwgo="equipe" data-chwconv><span class="chw-l1"><b>Conversation</b>'+(nl?'<i class="chw-b chw-b2">'+nl+'</i>':'<span class="chw-tv">'+(M.length?'Lire ›':'Écrire ›')+'</span>')+'</span>'+
@@ -275,7 +277,7 @@ function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
   return '<div class="chw chw-'+z+' chw-af" data-epk="af"><span class="chw-l1"><b>À faire</b><button type="button" class="chw-tv" data-chwaf>'+(T.length>m?T.length+' · tout voir ›':T.length?'':'')+'</button></span>'+
    (T.length?T.slice(0,m).map(function(t){return '<button type="button" class="chw-li" data-aller="'+t[0]+'"><span class="k">'+t[1]+'</span><span class="tx">'+esc(t[2])+'</span><span class="go">›</span></button>'}).join(''):'<p class="chw-vide">Rien d\'urgent sur ce chantier.</p>')+'</div>'}
  if(k==='nx'){var P=chwProchains(c),m2=z==='G'?3:1;
-  return '<div class="chw chw-'+z+' chw-nx" data-epk="nx"><span class="chw-l1"><b>Prochains jours</b><button type="button" class="chw-tv" data-chwgo="agenda">'+(P.length>m2?(P.length-m2)+' de plus ›':'Planning ›')+'</button></span>'+
+  return '<div class="chw chw-'+z+' chw-nx" data-epk="nx"><span class="chw-l1"><b>Prochains jours</b><button type="button" class="chw-tv" data-chwgo="agenda">'+(P.length>m2?(z==='G'&&!chwLarge()?'+'+(P.length-m2)+' ›':(P.length-m2)+' de plus ›'):'Planning ›')+'</button></span>'+
    (P.length?P.slice(0,m2).map(function(p){var jj=String(p.j||'').split(' ');return '<button type="button" class="chw-pj" data-chwgo="'+(p.liv?'four':'agenda')+'"><span class="d">'+(p.liv?SVG(PW.truck,18):'<b>'+esc(jj[0]||'')+'</b>'+esc(jj[1]||''))+'</span><span class="tx"><b>'+esc(p.t)+'</b><small>'+esc(p.s)+'</small></span></button>'}).join(''):'<p class="chw-vide">Rien de prévu pour l\'instant.</p>')+'</div>'}
  var o=k.slice(2),nm=chwNom(k),b=bad[o];
  if(z==='G')return chwGrand(c,k,o,nm,b);
