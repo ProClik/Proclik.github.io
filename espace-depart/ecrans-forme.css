@@ -174,3 +174,6 @@ html.f2on body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chanti
 html.f2on body:not(#z) #v-planning:not(#z) #ev-add{width:56px!important;height:56px!important}
 html.f2on body:not(#z) #v-planning:not(#z) #ev-add svg{display:none!important}
 html.f2on body:not(#z) #v-planning:not(#z) #ev-add .ic{display:block!important;width:24px!important;height:24px!important;background:linear-gradient(currentColor,currentColor) center/24px 2.6px no-repeat,linear-gradient(currentColor,currentColor) center/2.6px 24px no-repeat!important;border-radius:2px}
+/* 1/12 21h01 Cyril : plus de fond bleu, juste le tour du bouton en bleu nuit (crème la nuit) */
+html.f2on body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits,#v-planning):not(#z) :is(.btn.go.cf-go.oi-a,#ev-add){background:var(--z-tile,#FAFAF8)!important;color:#1B2440!important;box-shadow:inset 0 0 0 2.2px #1B2440,0 1px 2px rgba(20,24,42,.05),0 10px 22px -14px rgba(20,24,42,.25)!important;border:0!important}
+html.f2on[data-theme="dark"] body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits,#v-planning):not(#z) :is(.btn.go.cf-go.oi-a,#ev-add){background:transparent!important;color:#F2EEE4!important;box-shadow:inset 0 0 0 2.2px #F2EEE4!important}
