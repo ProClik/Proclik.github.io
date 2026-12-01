@@ -167,3 +167,10 @@ html.f2on body:not(#z) #v-planning:not(#z) #flt>button{height:36px!important;bor
 html.f2on body:not(#z) #v-planning:not(#z) #flt>button[aria-pressed="true"]{background:var(--z-nuit)!important;color:var(--z-sur)!important;border-color:transparent!important}
 html.f2on body:not(#z) #v-planning:not(#z) #pcmap{border-radius:26px!important;overflow:hidden;box-shadow:var(--z-ombre)!important;border:0!important}
 html.f2on body:not(#z) #v-planning:not(#z) #p-carte .card{background:var(--z-tile)!important;box-shadow:var(--z-ombre)!important;border:0!important;border-radius:22px!important}
+/* 1/12 20h58 Cyril : le bouton rond un peu plus gros, avec juste un « + », sur toutes les pages */
+html.f2on body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits):not(#z) .btn.go.cf-go.oi-a{width:56px!important;height:56px!important;top:0}
+html.f2on body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits):not(#z) .btn.go.cf-go.oi-a svg{display:none!important}
+html.f2on body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits):not(#z) .btn.go.cf-go.oi-a .ic{display:block!important;width:24px!important;height:24px!important;background:linear-gradient(currentColor,currentColor) center/24px 2.6px no-repeat,linear-gradient(currentColor,currentColor) center/2.6px 24px no-repeat!important;border-radius:2px}
+html.f2on body:not(#z) #v-planning:not(#z) #ev-add{width:56px!important;height:56px!important}
+html.f2on body:not(#z) #v-planning:not(#z) #ev-add svg{display:none!important}
+html.f2on body:not(#z) #v-planning:not(#z) #ev-add .ic{display:block!important;width:24px!important;height:24px!important;background:linear-gradient(currentColor,currentColor) center/24px 2.6px no-repeat,linear-gradient(currentColor,currentColor) center/2.6px 24px no-repeat!important;border-radius:2px}

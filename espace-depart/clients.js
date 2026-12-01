@@ -115,7 +115,7 @@ function vueClients(){var vrai=document.documentElement.classList.contains('pcvr
  var K=tous.filter(function(k){return cseg==='suivre'?etat(k)[1]:cseg==='pro'?estPro(DOS[k]):1}).filter(function(k){var o=DOS[k];return !filtre||(o.n+' '+(o.v||'')+' '+(o.t||'')).toLowerCase().indexOf(filtre)>=0});
  if(cseg!=='suivre')K.sort(function(x,y){return nom(x).localeCompare(nom(y),'fr')});
  var h='<div class="cl">'+enTete(n,tous.length+' clients')+
-  (K.length?'<div class="card lst cf-l clw-l">'+K.map(ligneCli).join('')+'</div>':'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':cseg==='suivre'?'Rien à suivre : tout le monde est servi.':'Aucun client ici pour l\'instant.')+'</p>')+
+  (K.length?'<div class="clw-lw"><div class="card lst cf-l clw-l">'+K.map(ligneCli).join('')+'</div><i class="clw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="clw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div>':'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':cseg==='suivre'?'Rien à suivre : tout le monde est servi.':'Aucun client ici pour l\'instant.')+'</p>')+
   '<p class="hint">'+AIDE[cseg]+'</p><span class="exemple">Clients fictifs de démonstration</span></div>';
  poser('#v-clients',h);ecoute();listeFixeV();}
 function ecoute(){var q=$('#cf-q');if(q)q.addEventListener('input',function(){filtre=q.value.trim().toLowerCase();var p=q.selectionStart;vueClients();var n=$('#cf-q');n.focus();try{n.setSelectionRange(p,p)}catch(e){}});}
@@ -142,7 +142,7 @@ function clientsVrais(){chargerVC();var R=vraisClients(),C=R.liste;
  var K=C.filter(function(c){return cseg==='suivre'?c.suivre:cseg==='pro'?c.type==='pro':1}).filter(function(c){return !filtre||((c.nom||'')+' '+(c.ville||'')+' '+(c.demande||'')).toLowerCase().indexOf(filtre)>=0})
   .sort(function(x,y){return String(x.nom||'').replace(/^(M\.|Mme)\s+/,'').localeCompare(String(y.nom||'').replace(/^(M\.|Mme)\s+/,''),'fr')});
  var h='<div class="cl">'+enTete(n,R.charge?C.length+' client'+(C.length>1?'s':''):'Chargement…')+
-  (K.length?'<div class="card lst cf-l clw-l">'+K.map(ligneVC).join('')+'</div>':(R.charge?'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':'Aucun client ici pour l\'instant.')+'</p>':''))+
+  (K.length?'<div class="clw-lw"><div class="card lst cf-l clw-l">'+K.map(ligneVC).join('')+'</div><i class="clw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="clw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div>':(R.charge?'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':'Aucun client ici pour l\'instant.')+'</p>':''))+
   '<p class="hint">'+AIDE[cseg]+' Les clients ajoutés ici sont créés aussi dans VosFactures.</p></div>';
  poser('#v-clients',h);ecoute();listeFixeV();}
 function poser(sel,h){var v=$(sel);if(!v)return;var c=v.querySelector(':scope>.cf');if(!c){c=document.createElement('div');c.className='cf';v.appendChild(c)}c.innerHTML=h}
@@ -150,7 +150,11 @@ function poser(sel,h){var v=$(sel);if(!v)return;var c=v.querySelector(':scope>.c
 function listeFixe(){var l=$('#v-clients .clw-l');if(!l)return;l.style.maxHeight=l.style.minHeight='';if(!l.offsetParent)return;
  var nav=[document.getElementById('f2b'),document.querySelector('nav.nav')].filter(function(x){return x&&x.getBoundingClientRect().height>0})[0],nr=nav&&nav.getBoundingClientRect(),bas=nr&&nr.height>0&&nr.top>100?nr.top:innerHeight,t=l.getBoundingClientRect().top+(window.scrollY||0);
  var ex=$('#v-clients .cl>.exemple'),h=Math.floor(bas-t-12-(ex?ex.offsetHeight+10:0));if(h<=160)return;l.style.maxHeight=l.style.minHeight=h+'px';var de=document.documentElement,trop=de.scrollHeight-innerHeight;if(trop>0&&h-trop>160)l.style.maxHeight=l.style.minHeight=(h-trop)+'px'}
-var lfT;function listeFixeV(){clearTimeout(lfT);lfT=setTimeout(listeFixe,60)}
+/* petite flèche + léger flou en haut / en bas quand on peut encore monter / descendre (Cyril 1/12 20h57) */
+function listeFl(){var l=$('#v-clients .clw-l'),w=l&&l.parentNode;if(!l||!w.classList.contains('clw-lw'))return;
+ w.classList.toggle('peut-h',l.scrollTop>4);w.classList.toggle('peut-b',l.scrollTop+l.clientHeight<l.scrollHeight-4);
+ if(!l._fl){l._fl=1;l.addEventListener('scroll',listeFl,{passive:true})}}
+var lfT;function listeFixeV(){clearTimeout(lfT);lfT=setTimeout(function(){listeFixe();listeFl()},60)}
 window.addEventListener('resize',listeFixeV);
 
 /* ---------- la fiche d'un client ---------- */

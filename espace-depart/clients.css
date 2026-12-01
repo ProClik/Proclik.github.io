@@ -320,3 +320,28 @@ html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l{overflow-y:auto!importa
  #v-clients .cl .clw-l .tx b{font-size:16.5px!important}
  #v-clients .cl .clw-l .tx small{font-size:13.5px!important}
 }
+/* 1/12 20h57 Cyril : au moins 6 clients en entier sur téléphone + flèche et léger flou en haut / en bas quand on peut défiler */
+#v-clients .cl .clw-lw{position:relative;margin-top:10px}
+html body:not(#z) #v-clients:not(#z) .cl .clw-lw .card.lst.clw-l{margin-top:0!important}
+.clw-lw::before,.clw-lw::after{content:"";position:absolute;left:0;right:0;height:46px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:2}
+.clw-lw::before{top:0;border-radius:22px 22px 0 0;background:linear-gradient(var(--clw-card),rgba(250,250,248,0))}
+.clw-lw::after{bottom:0;border-radius:0 0 22px 22px;background:linear-gradient(rgba(250,250,248,0),var(--clw-card))}
+html[data-theme=dark] .clw-lw::before{background:linear-gradient(var(--clw-card),rgba(26,33,52,0))}
+html[data-theme=dark] .clw-lw::after{background:linear-gradient(rgba(26,33,52,0),var(--clw-card))}
+.clw-lw.peut-h::before,.clw-lw.peut-b::after{opacity:1}
+.clw-fl{position:absolute;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;display:grid;place-items:center;background:var(--clw-card);box-shadow:var(--clw-om);color:var(--fg);z-index:3;pointer-events:none;opacity:0;transition:opacity .2s}
+.clw-fl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.clw-fl.h{top:6px}.clw-fl.b{bottom:6px}
+.clw-lw.peut-h .clw-fl.h,.clw-lw.peut-b .clw-fl.b{opacity:.85}
+@media (max-width:699px){
+ #v-clients .cl .clw-f{margin:8px 0 0!important;gap:7px}
+ html body:not(#z) #v-clients .cl .clw-dt:not(#z){min-height:64px!important;padding:8px 9px!important}
+ #v-clients .cl .clw-dt .clw-n{font-size:22px}
+ #v-clients .cl .clw-dt .clw-i svg{width:18px;height:18px}
+ html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l .cf-li{padding:6px 4px!important}
+ #v-clients .cl .clw-l .cf-av{width:34px!important;height:34px!important;font-size:13px}
+ #v-clients .cl .clw-l .tx b{font-size:14.5px!important}
+ #v-clients .cl .clw-l .tx small{font-size:12px!important}
+ #v-clients .cl>.exemple{margin-top:4px!important;font-size:11px!important}
+ html body:not(#z) #v-clients:not(#z) .cl .cf-cherche{min-height:44px!important;height:44px!important}
+}
