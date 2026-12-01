@@ -353,3 +353,16 @@ html[data-theme=dark] .clw-lw::after{background:linear-gradient(rgba(26,33,52,0)
  html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l .cf-li{padding:5px 4px!important}
 }
 #v-clients .cl .clw-l .clw-gr{color:var(--muted)}#v-clients .cl .clw-l .clw-gr svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* 1/12 Cyril : carrés un peu plus petits sur téléphone (toujours carrés) */
+@media (max-width:699px){
+ html body:not(#z) #v-clients .cl .clw-f.clw-f4:not(#z){grid-template-columns:repeat(4,76px);justify-content:space-between;gap:0}
+ html body:not(#z) #v-clients .cl .clw-dt:not(#z){width:76px;aspect-ratio:1/1;padding:8px!important}
+ #v-clients .cl .clw-dt .clw-n{font-size:21px}
+ #v-clients .cl .clw-dt b{font-size:11.5px}
+ html body:not(#z) #xsheet .cl-f .clw-d3:not(#z){grid-template-columns:repeat(3,94px);justify-content:space-between;gap:0}
+ html body:not(#z) #xsheet .cl-f .clw-dt:not(#z){width:94px;padding:10px!important}
+ #xsheet .cl-f .clw-dt .clw-h{flex-direction:row!important;justify-content:space-between;align-items:flex-start}
+ #xsheet .cl-f .clw-dt .clw-i svg{width:20px;height:20px}
+ #xsheet .cl-f .clw-dt .clw-n{font-size:26px}
+ #xsheet .cl-f .clw-dt b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
