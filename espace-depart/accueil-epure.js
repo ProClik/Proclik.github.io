@@ -399,7 +399,7 @@ function titres(){var g=$(".ep-grille");if(!g)return;
     c.outerHTML='<span class="ep-mt">'+icoT(b)+(n?n.outerHTML:"")+"</span>";
     var fl=b.querySelector(".ep-fl");if(fl)fl.outerHTML='<span class="ep-mn">'+esc(vt&&!n?vt.textContent:nom)+"</span>";enleve(b.querySelector(".ep-fin"))});
   $$(".ep-fi-L",g).forEach(function(b){var c=b.querySelector(":scope>.cap");if(!c)return;c.outerHTML='<span class="ep-ti ep-ti-l">'+icoT(b)+"<span>"+esc(nomT(c.textContent))+"</span></span>";enleve(b.querySelector(".ep-fin"))});
-  $$(".ep-w.ep-c",g).forEach(function(w){var c=w.querySelector(":scope>.cap");if(!c)return;c.outerHTML='<span class="ep-ti">'+icoT(w)+"<span>"+esc(nomT(c.textContent))+"</span></span>"});
+  $$(".ep-w.ep-c",g).forEach(function(w){var c=w.querySelector(":scope>.cap")||w.querySelector(":scope>.ep-hd>.cap");if(!c)return;c.outerHTML='<span class="ep-ti">'+icoT(w)+"<span>"+esc(nomT(c.textContent))+"</span></span>"});
   requestAnimationFrame(function(){$$(".ep-fi-L .ep-sub",g).forEach(function(x){if(x.scrollWidth>x.clientWidth+1)enleve(x)})})}
 
 /* ---------- météo (Cyril 30/11 19h35 : Open-Meteo, gratuit et sans compte, avec la commune de l'artisan) ----------

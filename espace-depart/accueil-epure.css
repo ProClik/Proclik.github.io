@@ -511,3 +511,7 @@ html.ep-edition header.head,html.ep-edition .f2ep .ep-tete>div,html.ep-edition .
 .f2ep .ep-edit .ep-ed-x,.f2ep .ep-edit .ep-S .ep-ed-x{top:-8px;left:-8px;width:26px;height:26px}
 .f2ep .ep-edit .ep-mt .ep-ti-i,.f2ep .ep-edit .ep-ti .ep-ti-i{visibility:visible}
 .f2ep .ep-edit .ep-pill,.f2ep .ep-edit .ep-soft,.f2ep .ep-edit .ep-lien,.f2ep .ep-edit section .btn,.f2ep .ep-edit .ep-vide button{visibility:hidden}
+
+/* 1/12 8h35 : le drapeau « Signaler » se cache pendant la modification des widgets */
+html.ep-edition #sg-b{opacity:0;pointer-events:none}
+.f2ep .ep-hd>.ep-ti{flex:1;min-width:0}
