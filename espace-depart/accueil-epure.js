@@ -505,6 +505,8 @@ function agir(v){
   if(v.indexOf("ep-j:")===0){SEL=v.slice(5);if(window.PCF2Rendre)PCF2Rendre();return true}
   if(v.indexOf("ep-m:")===0){var m=v.slice(5);if(m==="reglages"){var r=$("#menu");if(r)r.click()}else if(m==="options"){var o=$("#mo-bt");if(o)o.click()}else{var b=$("#nb-"+m);if(b)b.click()}return true}
   return false}
-window.PCEP={on:true,html:html,apres:function(){titres();requestAnimationFrame(function(){ajuste();decore()})},agir:agir,W:W,fiche:fiche};
+/* 1/12 8h50 (Cyril, vidéo : « les widgets du bas sautent ») : quand l'Accueil est redessiné pendant une image, les widgets
+   qui ne tiennent pas réapparaissaient une image avant d'être recachés ; la mise en place se fait maintenant tout de suite */
+window.PCEP={on:true,html:html,apres:function(){titres();ajuste();requestAnimationFrame(function(){ajuste();decore()})},agir:agir,W:W,fiche:fiche};
 if(window.PCF2Rendre)PCF2Rendre();
 })();

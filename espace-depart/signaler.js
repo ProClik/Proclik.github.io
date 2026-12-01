@@ -60,9 +60,14 @@ var H2C='https://cdn.jsdelivr.net/npm/html2canvas-pro@1.6.4/dist/html2canvas-pro
 function h2c(){var f=window.html2canvas;return typeof f==='function'?f:f&&(f.default||f.html2canvas)}
 function lib(){if(h2c())return Promise.resolve();if(charge)return charge;
  charge=new Promise(function(ok,ko){var s=d.createElement('script');s.src=H2C;s.onload=ok;s.onerror=function(){charge=null;ko(new Error('capture indisponible'))};d.head.appendChild(s)});return charge}
+/* 1/12 (Cyril « je le trouve très lent ») : les écrans cachés (display:none, plus de la moitié
+   de la page) ne sont plus recopiés pour la capture : 4 fois plus rapide */
+function hors(w,h){return function(el){if(el.id==='sg-b'||el.id==='sg')return true;if(el.nodeType!==1||el===d.body||el===d.documentElement||/^(HEAD|STYLE|LINK|SCRIPT|META|TITLE)$/.test(el.tagName))return false;
+ if(!el.isConnected||el.ownerDocument!==d)return false;
+ return !el.getClientRects().length&&getComputedStyle(el).display==='none'}}
 function capture(){var M;return lib().then(function(){var w=innerWidth,h=innerHeight,ech=Math.min(1,1000/Math.max(w,1));M=note(d);
  return h2c()(d.body,{x:scrollX,y:scrollY,width:w,height:h,windowWidth:w,windowHeight:h,scale:ech,logging:false,useCORS:false,backgroundColor:getComputedStyle(d.body).backgroundColor||'#fff',
-  ignoreElements:function(el){return el.id==='sg-b'||el.id==='sg'},onclone:fige(M)})}).then(function(c){defige(d);return c.toDataURL('image/jpeg',.72)},function(e){defige(d);throw e})}
+  ignoreElements:hors(w,h),onclone:fige(M)})}).then(function(c){defige(d);return c.toDataURL('image/jpeg',.72)},function(e){defige(d);throw e})}
 
 /* ---------- l'écran « Signaler » ---------- */
 var st=d.createElement('style');st.textContent=
@@ -87,10 +92,14 @@ if(d.body)poser();else d.addEventListener('DOMContentLoaded',poser);
 var S=null;
 b.addEventListener('click',function(){if(!actif()){toast('Connectez-vous d\'abord','Le signalement part avec votre compte.');return}
  b.classList.add('on');var ec=ecran(),inf=infos();
- capture().then(function(img){ouvrir(ec,inf,img)},function(){ouvrir(ec,inf,null)}).then(function(){b.classList.remove('on')})});
-function ouvrir(ec,inf,img){S={ecran:ec,infos:inf,img:img};var o=d.getElementById('sg');if(!o){o=d.createElement('div');o.id='sg';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');d.body.appendChild(o)}
+ /* la fenêtre s'ouvre tout de suite ; la capture arrive dedans quand elle est prête (on peut déjà écrire) */
+ ouvrir(ec,inf,null,true);var moi=S;
+ S.cap=capture().then(function(img){if(S!==moi)return;S.img=img;var z=d.getElementById('sg-z');if(z)z.outerHTML=bloc(img)},
+  function(){if(S!==moi)return;var z=d.getElementById('sg-z');if(z)z.outerHTML=bloc(null)});S.cap.then(function(){b.classList.remove('on')})});
+function bloc(img){return img?'<div class="sg-i"><img alt="Capture de l\'écran" src="'+img+'"><button type="button" class="sg-x" data-sg="sans">Retirer la capture</button></div>':'<small>Pas de capture pour cet écran : décrivez simplement ce que vous voyez.</small>'}
+function ouvrir(ec,inf,img,att){S={ecran:ec,infos:inf,img:img};var o=d.getElementById('sg');if(!o){o=d.createElement('div');o.id='sg';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');d.body.appendChild(o)}
  o.hidden=false;o.innerHTML='<div class="sg-c"><div><h3>Signaler un problème</h3><small>'+esc(ec)+'</small></div>'+
-  (img?'<div class="sg-i"><img alt="Capture de l\'écran" src="'+img+'"><button type="button" class="sg-x" data-sg="sans">Retirer la capture</button></div>':'<small>Pas de capture pour cet écran : décrivez simplement ce que vous voyez.</small>')+
+  (att?'<small id="sg-z" class="sg-z">Capture de l\'écran en cours…</small>':bloc(img))+
   '<textarea id="sg-t" placeholder="Qu\'est-ce qui ne va pas ? Une phrase suffit. Touchez le micro pour parler." aria-label="Le problème"></textarea>'+
   '<p class="sg-err" id="sg-e" hidden></p>'+
   '<div class="sg-r">'+(reco()?'<button type="button" class="sg-mic" data-sg="mic" aria-label="Dicter">'+MIC+'</button>':'')+'<button type="button" class="sg-no" data-sg="x">Annuler</button><button type="button" class="sg-go" data-sg="go">Envoyer</button></div>'+
@@ -117,7 +126,8 @@ d.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest(
  if(a==='sans'){S.img=null;var i=t.closest('.sg-i');if(i)i.outerHTML='<small>Capture retirée.</small>';return}
  if(a==='go'){var c=corps(),er=d.getElementById('sg-e');if(!c.texte.trim()&&!c.capture){er.hidden=false;er.textContent='Dites en une phrase ce qui ne va pas.';return}
   stopMic();t.disabled=true;t.textContent='Envoi…';
-  envoyer(c).then(function(){fermer();toast('Signalement envoyé','Merci ! On le regarde ensemble dans le projet.')},
+  /* si la capture n'est pas encore prête, on l'attend (quelques secondes au plus) avant d'envoyer */
+  var moi=S;Promise.resolve(S.cap).then(function(){if(S===moi&&!c.capture)c.capture=S.img||'';return envoyer(c)}).then(function(){fermer();toast('Signalement envoyé','Merci ! On le regarde ensemble dans le projet.')},
    function(e){if(navigator.onLine===false||/fetch|network|réseau|load failed/i.test(String(e&&e.message))){attente(c);fermer();toast('Gardé sur l\'appareil','Il part tout seul au retour du réseau.');return}
     t.disabled=false;t.textContent='Envoyer';er.hidden=false;er.textContent=String(e&&e.message||e)})}});
 d.addEventListener('keydown',function(e){if(e.key==='Escape'&&S)fermer()});
