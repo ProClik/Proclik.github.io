@@ -1349,15 +1349,16 @@ const SCN=(()=>{const LA="var(--n1-laiton,#A8823F)",FG="var(--fg)",CA="var(--n1-
    oo.push(POP(pr2(56,118,cN,fN)+pr(120,118,cA,fA)));
    if(few||all)oo.push(POP(plus(98,118)));}
   else if(act==="plomb"){/* Cyril 01/12 13h : meuble moderne suspendu + vasque posée */const all=v==="Tout est à faire",few=v==="Quelques changements",c=all||few?LA:FG,R4=(x,y,w,h,r)=>RP([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],r);
-   // arrivées et évacuation dans le mur (derrière le meuble)
-   if(c===LA)oo.push(POP(PA(`M146 100V${B0}M160 100V${B0}M178 100V${B0}`,`fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"`)+(all?PA(`M146 ${B0-3}H${W0+6}M178 ${B0-3}H${W1-6}`,`fill="none" stroke="${LA}" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round"`):"")));
-   // miroir
-   oo.push(`<path d="${R4(126,18,68,38,8)}" fill="${VI}" ${st(FG,2.2)}/><path d="M136 28l12-6M136 38l22-12" stroke="var(--bg,#fff)" stroke-width="2" stroke-linecap="round" opacity=".8"/>`);
-   // meuble suspendu (bois clair) à deux tiroirs
-   oo.push(`<path d="${R4(96,86,128,40,5)}" fill="var(--bg,#fff)"/><path d="${R4(96,86,128,40,5)}" fill="#D9B98A" fill-opacity=".55" ${st(FG,2.6)}/><path d="M98 106H222" ${st(FG,1.6)}/><path d="M146 96h28M146 116h28" stroke="${FG}" stroke-width="2.4" stroke-linecap="round"/>`);
-   // vasque posée + mitigeur haut
-   oo.push(`<path d="M134 86Q134 70 160 70Q186 70 186 86Z" fill="var(--bg,#fff)" ${st(FG,2.6)}/><path d="M198 86V64Q198 58 192 58H184" fill="none" ${st(FG,3)}/><path d="${R4(193,82,10,4,1.5)}" fill="${FG}"/>`);
-   oo.push(`<path d="M184 62q-3 5 0 7q3-2 0-7z" fill="#7FA6C2"/>`)}
+   // arrivées et évacuation (sous le meuble, vers le sol)
+   if(c===LA)oo.push(POP(PA(`M150 120V${B0}M160 120V${B0}M170 120V${B0}`,`fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"`)+(all?PA(`M150 ${B0-3}H${W0+6}M170 ${B0-3}H${W1-6}`,`fill="none" stroke="${LA}" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round"`):"")));
+   // miroir rond
+   oo.push(`<circle cx="160" cy="40" r="20" fill="${VI}" ${st(FG,2.2)}/><path d="M150 36l8-8M151 45l15-15" stroke="var(--bg,#fff)" stroke-width="2" stroke-linecap="round" opacity=".8"/>`);
+   // petit meuble suspendu, un tiroir
+   oo.push(`<path d="${R4(126,92,68,28,5)}" fill="var(--bg,#fff)"/><path d="${R4(126,92,68,28,5)}" fill="#D9B98A" fill-opacity=".55" ${st(FG,2.4)}/><path d="M150 103h20" stroke="${FG}" stroke-width="2.4" stroke-linecap="round"/>`);
+   // vasque posée : bol arrondi, bord ovale vu un peu de dessus
+   oo.push(`<path d="M139 78Q140 92 152 92H168Q180 92 181 78Z" fill="var(--bg,#fff)" ${st(FG,2.4)}/><ellipse cx="160" cy="78" rx="21" ry="4.5" fill="${CA}" ${st(FG,2.2)}/><ellipse cx="160" cy="78.5" rx="15" ry="2.6" fill="${FG}" fill-opacity=".1"/>`);
+   // mitigeur haut posé sur le meuble
+   oo.push(`<path d="M188 92V66Q188 61 183 61H173V65" fill="none" ${st(FG,2.8)}/><path d="M184 70h8" ${st(FG,2.4)}/>`,`<path d="M173 69q-2.5 4 0 6q2.5-2 0-6z" fill="#7FA6C2"/>`)}
   else if(act==="cuis"){const ch=v==="On la change",cr=/créer/.test(v||""),s=ch||cr?LA:FG,da=cr?` stroke-dasharray="6 4"`:"";
    oo.push(POP(RC(56,98,208,52,3,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.4"${da}`)+PA(`M108 98v52M160 98v52M212 98v52M76 112h12M128 112h12M180 112h12M232 112h12`,`stroke="${s}" stroke-width="2" stroke-linecap="round"${da}`)+RC(56,28,208,40,3,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.2"${da}`)+PA(`M108 28v40M160 28v40M212 28v40`,`stroke="${s}" stroke-width="1.8"${da}`)+PA(`M140 98v-8h40v8`,`fill="none" stroke="${s}" stroke-width="2"${da}`)))}
   else if(act==="sdb"||act==="sdbeq"){const ch=o.sdb==="On les change",cr=/créer/.test(o.sdb||""),s=ch||cr||act==="sdbeq"&&on?LA:FG,da=cr?` stroke-dasharray="6 4"`:"",eq=Array.isArray(o.sdbeq)&&o.sdbeq.length?o.sdbeq:["Douche","Meuble vasque"];let g="",x=52;
