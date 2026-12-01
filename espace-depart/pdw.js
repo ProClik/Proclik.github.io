@@ -47,7 +47,7 @@ function ajuster(){if(!B||!B.classList.contains('pdw-on'))return;var m=$('.vmenu
  var cs=getComputedStyle(B),H=B.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-m.offsetHeight-parseFloat(getComputedStyle(m).marginBottom||0)-12;
  $$('.vpan',B).forEach(function(z){z.style.height=Math.max(260,H)+'px';var w=$('.pdw-lw',z);if(w)fl(w)})}
 function ranger(){B=$('#vov-b');if(!B)return;var pans=$$(':scope > .vpan',B);
- if(!$(':scope > .vmenu',B)||!pans.length){B.classList.remove('pdw-on');return}
+ var ov=B.parentNode;if(!$(':scope > .vmenu',B)||!pans.length){B.classList.remove('pdw-on');if(ov)ov.classList.remove('pdw-ov');return}if(ov)ov.classList.add('pdw-ov');
  if(B.getAttribute('data-pdw')==='1')return;B.setAttribute('data-pdw','1');B.classList.add('pdw-on');
  var id=cid();if(id!==MEM.id){MEM={id:id,top:{}}}
  pans.forEach(function(z){var k=z.getAttribute('data-vpan');if(k==='devis')resume(z);else bloc(z)});
@@ -57,7 +57,7 @@ function ranger(){B=$('#vov-b');if(!B)return;var pans=$$(':scope > .vpan',B);
  pans.forEach(function(z){var l=$('.pdw-l',z),t=MEM.top[z.getAttribute('data-vpan')];if(l&&t)l.scrollTop=t});
  requestAnimationFrame(ajuster)}
 function go(){var b=$('#vov-b');if(!b){return setTimeout(go,300)}
- new MutationObserver(function(){if(b.getAttribute('data-pdw')==='1'&&!$(':scope > .vmenu',b)){b.removeAttribute('data-pdw');b.classList.remove('pdw-on')}
+ new MutationObserver(function(){if(b.getAttribute('data-pdw')==='1'&&!$(':scope > .vmenu',b)){b.removeAttribute('data-pdw');b.classList.remove('pdw-on');b.parentNode.classList.remove('pdw-ov')}
   if(b.getAttribute('data-pdw')!=='1')ranger()}).observe(b,{childList:true});
  /* vrai.js remplace tout le contenu à chaque retouche : on repart à zéro */
  document.addEventListener('pcv-afficher',function(){b.removeAttribute('data-pdw');setTimeout(ranger,0)});

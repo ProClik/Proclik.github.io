@@ -82,3 +82,31 @@ html[data-theme=dark] body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>
 html[data-theme=dark] body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true] :is(span,svg){color:#1B2440!important}
 html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button i.r{top:3px!important;right:5px!important}
 @media (min-width:700px){html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button span{font-size:12.5px!important}html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button svg{width:28px!important;height:28px!important}}
+/* --- 2/12 1h Cyril : boutons qui « font ancien » (Fermer, Afficher, Ajouter, corbeille, Envoyer la liste…) au style widgets :
+   à plat, liseré 1 px, coins arrondis, plus de relief ; ronds cerclés bleu nuit pour les petites actions. --- */
+.pdw-ov{--pdw-card:#FAFAF8;--pdw-line:rgba(20,24,42,.10);--pdw-nuit:var(--n1-nuit,#1B2440)}
+html[data-theme=dark] .pdw-ov{--pdw-card:#1A2134;--pdw-line:rgba(255,255,255,.12);--pdw-nuit:#F2EEE4}
+/* Fermer en haut : un rond avec une croix, comme la fiche client */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-x{width:40px!important;height:40px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:0!important;color:var(--fg)!important;background:var(--pdw-card)!important;border:1px solid var(--pdw-line)!important;box-shadow:0 1px 2px rgba(20,24,42,.05),0 8px 18px -12px rgba(20,24,42,.25)!important;display:grid!important;place-items:center!important;transform:none!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-x::before{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-x::after{display:none!important}
+/* bas de page : Fermer et Valider à plat */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vfoot{border-top:0!important;background:transparent!important;box-shadow:none!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov :is(.vfoot,#vov-b.pdw-on) .vbtn{border-radius:18px!important;box-shadow:none!important;transform:none!important;background:var(--pdw-card)!important;border:1px solid var(--pdw-line)!important;color:var(--fg)!important;font-weight:700!important;text-shadow:none!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov :is(.vfoot,#vov-b.pdw-on) .vbtn.go{background:var(--pdw-nuit)!important;border-color:transparent!important;color:var(--pdw-card)!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov :is(.vfoot,#vov-b.pdw-on) .vbtn::before,html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov :is(.vfoot,#vov-b.pdw-on) .vbtn::after{box-shadow:none!important}
+/* « + Ajouter un matériau / de la main-d'œuvre » : une ligne-widget */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-b.pdw-on .vbtn.vadd{justify-content:center!important;background:transparent!important;border:1px dashed var(--pdw-line)!important;color:var(--pdw-nuit)!important}
+/* Afficher / Réduire : petit contour bleu nuit, à plat */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vred{background:transparent!important;border:1px solid var(--pdw-nuit)!important;color:var(--pdw-nuit)!important;box-shadow:none!important;padding:5px 12px!important}
+/* corbeille de chaque ligne : petit rond cerclé */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vtrv-sup{width:32px!important;min-width:32px!important;height:32px!important;padding:0!important;border-radius:50%!important;border:1px solid var(--pdw-line)!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vtrv-sup svg{width:16px!important;height:16px!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vtrv-sup.arme{background:#C2413B!important;border-color:#C2413B!important;color:#fff!important;width:auto!important;border-radius:16px!important;padding:0 10px!important}
+/* « + Ajouter » sous chaque travail : rond cerclé bleu nuit */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vtrv-add{color:var(--pdw-nuit)!important;border-top:1px solid var(--pdw-line)!important;font-size:13.5px!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vtrv-add span{width:26px!important;height:26px!important;border-width:1.5px!important;font-size:18px!important}
+/* total collé en bas de Matériaux / Pose : liseré 1 px au lieu du gros trait */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-b.pdw-on .pdw-l .vtrv-t{border-top:1px solid var(--pdw-line)!important;box-shadow:none!important;background:var(--pdw-card)!important}
+/* petits « Modifier » des points à vérifier, « Saisir le prix » : à plat */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov :is(.vmod,.vmod2){box-shadow:none!important;background:transparent!important;border:1px solid var(--pdw-nuit)!important;color:var(--pdw-nuit)!important;border-radius:999px!important;transform:none!important}
