@@ -632,3 +632,13 @@ html[data-theme=dark] .chw-bar i{background:#F2EEE4}
  #chx .chw-p .chw-pj .tx b{font-size:12.5px!important}#chx .chw-p .chw-pj small{font-size:11px!important}
 }
 #chx .chw-p .chw-g{grid-auto-rows:auto}
+
+/* rubriques en carte (comme Finances) */
+#chx .chw-p .chw-rc .chw-i.chw-ri{width:28px!important;height:28px!important;background:none!important}
+#chx .chw-p .chw-rc .chw-i.chw-ri svg{width:20px!important;height:20px!important}
+#chx .chw-p .chw-rc small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chx .chw-p .chw-rc .chw-n small{font-size:12px!important}
+#chx .chw-p .chw-rc .chw-b{top:8px;right:auto;left:42px}
+/* en modification : la pastille de taille des petites tuiles en haut à droite (ne cache plus le nom), pastilles rouges masquées */
+#chx .chw-g.ep-edit .chw-S .ep-ed-tz{top:6px;bottom:auto;right:5px;height:20px;line-height:20px;padding:0 7px;font-size:10px}
+#chx .chw-g.ep-edit .chw-b{display:none}

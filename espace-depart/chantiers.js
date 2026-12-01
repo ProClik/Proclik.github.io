@@ -233,7 +233,7 @@ var PW={sc:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0
  plus:'<path d="M12 5v14M5 12h14"/>',ed:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
 var CHWT={S:'Mini',P:'Petit',M:'Large',G:'Grand'};
 function chwLarge(){try{return matchMedia('(min-width:700px)').matches}catch(e){return false}}
-function chwTailles(k){var L=chwLarge();return k==='av'?['G','P','M']:k==='fin'||k==='four'?(L?['P','M','G']:['P','M']):k==='af'?['M','G']:k==='nx'?['M','G']:L&&(k==='r-plan'||k==='r-agenda'||k==='r-equipe'||k==='r-photo'||k==='r-notes')?['S','G']:['S']}
+function chwTailles(k){var L=chwLarge();return k==='av'?['G','P','M']:k==='fin'||k==='four'?(L?['P','S','M','G']:['P','S','M']):k==='af'?['M','G']:k==='nx'?['M','G']:L&&(k==='r-plan'||k==='r-agenda'||k==='r-equipe'||k==='r-photo'||k==='r-notes')?['S','P','G']:['S','P']}
 function chwT(C,k){var T=chwTailles(k);return T.indexOf(C.t[k])>=0?C.t[k]:T[0]}
 function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four','af'].concat(ONG.map(function(o){return 'r-'+o[0]}),['nx']);
  c.ordre=(c.ordre||[]).filter(function(k){return D.indexOf(k)>=0});D.forEach(function(k){if(c.ordre.indexOf(k)<0)c.ordre.push(k)});
@@ -257,6 +257,8 @@ function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
   return '<button type="button" class="chw chw-G chw-gr" data-epk="four" data-chwgo="four"><span class="chw-l1"><b>Fournitures</b><span class="chw-i c2">'+SVG(PW.box)+'</span></span>'+
    (FL.length?'<small>'+FL.length+' à prévoir</small>'+FL.slice(0,4).map(function(x){return '<span class="chw-kv"><span>'+esc(x[0])+'</span><b>'+esc(x[1]==null?'':String(x[1]))+'</b></span>'}).join(''):'<small>Rien à prévoir</small>')+
    (lv2?'<span class="chw-kv chw-lv">'+SVG(PW.truck,16)+'<span>'+esc(lv2.t||'Livraison')+'</span><b>'+esc(lv2.quand||'')+'</b></span>':'')+'</button>'}
+ if((k==='fin'||k==='four')&&z==='S'){var nb0=k==='four'?aPrevoir(c):0;
+  return '<button type="button" class="chw chw-S chw-r" data-epk="'+k+'" data-chwgo="'+k+'"><span class="chw-ri '+(k==='fin'?'c4':'c2')+'">'+(k==='fin'?SVG(PW.eur):SVG(PW.box))+'</span><span class="chw-rn">'+(k==='fin'?'Finances':'Fournitures')+'</span>'+(nb0?'<i class="chw-b">'+nb0+'</i>':'')+'</button>'}
  if(k==='fin'){n=c.fin.ht?Math.round(f.ttc-f.rest):null;
   return '<button type="button" class="chw chw-'+z+'" data-epk="fin" data-chwgo="fin"><span class="chw-h"><span class="chw-i c4">'+SVG(PW.eur)+'</span><span class="chw-n">'+(n==null?'—':n.toLocaleString('fr-FR')+'<small>€</small>')+'</span></span><span><b>Finances</b><small>'+(c.fin.ht?'encaissé sur '+eur(f.ttc).replace(/,\d\d/,''):'pas encore de devis')+'</small></span></button>'}
  if(k==='four'){n=aPrevoir(c);var lv=liv(c).filter(function(x){return !x.passe})[0];
@@ -269,7 +271,20 @@ function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
    (P.length?P.slice(0,m2).map(function(p){var jj=String(p.j||'').split(' ');return '<button type="button" class="chw-pj" data-chwgo="'+(p.liv?'four':'agenda')+'"><span class="d">'+(p.liv?SVG(PW.truck,18):'<b>'+esc(jj[0]||'')+'</b>'+esc(jj[1]||''))+'</span><span class="tx"><b>'+esc(p.t)+'</b><small>'+esc(p.s)+'</small></span></button>'}).join(''):'<p class="chw-vide">Rien de prévu pour l\'instant.</p>')+'</div>'}
  var o=k.slice(2),nm=chwNom(k),b=bad[o];
  if(z==='G')return chwGrand(c,k,o,nm,b);
+ if(z==='P'){var inf=chwInfo(c,o),CO2={trav:'c3',agenda:'c1',cli:'c1',docs:'c4',equipe:'c5'};
+  return '<button type="button" class="chw chw-P chw-rc" data-epk="'+k+'" data-chwgo="'+o+'"><span class="chw-h"><span class="chw-i chw-ri '+(CO2[o]||'')+'">'+(IC[o]||'')+'</span><span class="chw-n">'+inf[0]+'</span></span><span><b>'+esc(nm)+'</b><small>'+esc(inf[1])+'</small></span>'+(b?'<i class="chw-b">'+b+'</i>':'')+'</button>'}
  var CO={trav:'c3',agenda:'c1',cli:'c1',docs:'c4',equipe:'c5'};return '<button type="button" class="chw chw-S chw-r" data-epk="'+k+'" data-chwgo="'+o+'"><span class="chw-ri '+(CO[o]||'')+'">'+(IC[o]||'')+'</span><span class="chw-rn">'+esc(nm)+'</span>'+(b?'<i class="chw-b">'+b+'</i>':'')+'</button>'}
+/* le chiffre et la petite phrase d'une rubrique en carte */
+function chwInfo(c,o){var L,x;
+ if(o==='trav'){x=(c.ouv||[]).filter(function(y){return y[2]<100})[0];return [avc(c)+'<small>%</small>',x?'en ce moment : '+String(x[0]).toLowerCase():'travaux finis']}
+ if(o==='agenda'){L=chwProchains(c);x=L[0];return [L.length||'—',x?(x.liv?x.t:String(x.j||'')+' · '+x.t):'rien de prévu']}
+ if(o==='plan'){L=pieces(c);return [L.length||'—',L.length?(L.length>1?'pièces · ':'pièce · ')+L.slice(0,2).join(', '):'touchez pour l\'ouvrir']}
+ if(o==='notes'){L=c.notes||[];x=L[L.length-1];return [L.length,x?String(Array.isArray(x)?x[1]||x[0]:x.t||''):'aucune note']}
+ if(o==='photo'){L=c.ph||[];return [L.length,L.length?(L.length>1?'photos du chantier':'photo du chantier'):'aucune photo']}
+ if(o==='cli'){x=dos(c);return ['',x?(x.prenom?x.prenom+' '+(x.nom||''):x.contact||x.n||c.n)+(c.v?' · '+c.v:''):c.n]}
+ if(o==='docs'){L=(c.docs||[]).length+(c.scans||[]).length;return [L,L?(L>1?'documents':'document'):'aucun document']}
+ if(o==='equipe'){L=((c.part||(c.st!=='done'?part(c):null)||{}).ent||[]).length;x=nonLus(c);return [L||'—',x?(x>1?x+' nouveaux messages':'1 nouveau message'):(L>1?'entreprises sur le chantier':'entreprise sur le chantier')]}
+ return ['','']}
 function chwGrand(c,k,o,nm,b){var h='',tete='<span class="chw-l1"><b>'+esc(o==='equipe'?'Conversation':nm)+'</b>'+(b?'<i class="chw-b chw-b2">'+b+'</i>':'<span class="chw-ri2">'+(IC[o]||'')+'</span>')+'</span>';
  if(o==='agenda'){var P=chwProchains(c);h=P.length?P.slice(0,4).map(function(p){var jj=String(p.j||'').split(' ');return '<span class="chw-pj"><span class="d">'+(p.liv?SVG(PW.truck,18):'<b>'+esc(jj[0]||'')+'</b>'+esc(jj[1]||''))+'</span><span class="tx"><b>'+esc(p.t)+'</b><small>'+esc(p.s)+'</small></span></span>'}).join(''):'<p class="chw-vide">Rien de prévu pour l\'instant.</p>'}
  else if(o==='plan'){var pc=window.pcPlanCard&&!(dos(c)&&dos(c).vrai)?window.pcPlanCard(c):'',sv=pc.match(/<svg[\s\S]*?<\/svg>/g);h=sv?'<span class="chw-plan pcplan">'+sv.join('')+'</span>':'<p class="chw-vide">Touchez pour ouvrir le plan du chantier.</p>'}
@@ -327,7 +342,7 @@ function chwLier(c){var id=c.id;
 /* les widgets prennent toute la hauteur libre de l'écran (comme la maquette), sans jamais dépasser */
 function chwRemplir(){var g=$('#chx .chw-g');if(!g)return;g.style.height='';g.style.alignContent='';if(chwLarge())return;
  var bar=$('.f2.f2b')||$('nav.fam'),bas=bar&&bar.getBoundingClientRect().height?bar.getBoundingClientRect().top:innerHeight,r=g.getBoundingClientRect(),libre=bas-12-r.bottom;
- if(libre>8&&libre<innerHeight*.4){g.style.height=(r.height+libre)+'px';g.style.alignContent='stretch'}}
+ if(libre>8){g.style.height=(r.height+Math.min(libre-14,110))+'px';g.style.alignContent='stretch'}}
 addEventListener('resize',function(){if(cur&&!ong)chwRemplir()});
 
 /* ---------- le Scanner du chantier ---------- */
