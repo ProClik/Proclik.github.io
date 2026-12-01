@@ -143,7 +143,7 @@ function creerDemande(id,b,ensuite){var p=un(id),rep=p&&p.demande&&p.demande.rep
   .catch(function(e){b.disabled=false;b.textContent='Créer la demande';X.toast&&X.toast('Demande pas créée',String(e&&e.message||e))})}
 /* 30/11 Cyril « à la fin du plan guidé de l'Espace, je n'ai pas la vue des murs et plafond » : même écran « Vos murs » que le client (devis/murs.html), puis le pré-devis */
 function ouvrirMurs(p){var g=p.plan&&p.plan.geo,ok=!!(g&&g.some&&g.some(function(f){return f.rooms&&f.rooms.length}));if(!ok||!GOV)return false;
- var fr=d.getElementById('pl-frame');if(fr)fr.remove();var m=d.createElement('iframe');m.id='mu-frame';m.title='Vos murs';m.setAttribute('allow','camera');m.src='../devis/murs.html?embed=1&esp=1&v=61';GOV.appendChild(m);
+ var fr=d.getElementById('pl-frame');if(fr)fr.remove();var m=d.createElement('iframe');m.id='mu-frame';m.title='Vos murs';m.setAttribute('allow','camera');m.src='../devis/murs.html?embed=1&esp=1&v=62';GOV.appendChild(m);
  var b=GOV.querySelector('[data-ploutils]');if(b)b.hidden=true;return true}
 addEventListener('message',function(e){var f=d.getElementById('mu-frame');if(!f||e.source!==f.contentWindow||!COUR)return;var m=e.data||{},p=un(COUR);if(!p)return;var nd=p.nd||{};
  if(m.type==='proclik-murs-ready')f.contentWindow.postMessage({type:'proclik-murs-load',plan:p.plan,rep:Object.assign({},nd.rep||{},{type:nd.type||'',trav:nd.trav||[]})},'*');

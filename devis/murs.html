@@ -267,6 +267,22 @@ h1{font-size:clamp(17px,2.4vw,21px);font-weight:800;margin:0;letter-spacing:-.01
 .pop.pwide{justify-content:space-between}.pop.pwide .qopts.qic{flex:1 1 auto;max-height:150px}.pop.pwide .seg .s{min-height:74px;font-size:15px;flex-direction:column;gap:6px}.pop.pwide .seg .s .mw{width:24px;height:28px}
 .stage.tOn .hintline{visibility:hidden}.pop.pwide{justify-content:flex-start!important;gap:12px}.pop.pwide .qopts.qic{max-height:190px!important}.pop.pwide .sgr{margin-top:6px}
 /* Cyril 28/11 : « les boutons paraissent trop allongés » : cases presque carrées, la place libre est répartie autour */.pop.pwide{justify-content:flex-start!important;gap:14px}.pop.pwide>:first-child{margin-bottom:auto!important}.pop.pwide>:last-child{margin-bottom:auto!important}.pop.pwide .qopts.qic{flex:none!important;max-height:none!important;grid-auto-rows:auto!important}.pop.pwide .qopts.qic .qopt{height:auto!important;aspect-ratio:1/.9}.pop.pwide .seg .s{min-height:64px}
+
+/* 1/12 (Cyril : téléphone couché, la fiche « Prise double » déborde) : fiche plus large, sur toute la hauteur, tout tient sans défiler */
+@media (orientation:landscape) and (max-height:500px){
+html body .pop.pwide{top:6px!important;bottom:auto!important;height:auto!important;max-height:calc(100% - 12px)!important;overflow-y:auto!important;left:auto!important;right:6px!important;width:min(50vw,430px)!important;padding:10px 12px!important;gap:8px!important;justify-content:flex-start!important}
+html body .pop.pwide>:first-child,html body .pop.pwide>:last-child{margin-bottom:0!important}
+html body .pop.pwide .qhi .pfi{width:30px;height:30px;padding:3px}
+html body .pop.pwide .qh b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .pop.pwide .qtl span{font-size:14px}
+html body .pop.pwide .qopts.qic{gap:8px!important;margin:2px 0!important}
+html body .pop.pwide .qopts.qic .qopt{aspect-ratio:auto!important;min-height:0!important;padding:8px 4px!important;gap:4px!important}
+html body .pop.pwide .qopts.qic .qopt b{font-size:13px}
+html body .pop.pwide .qoi{width:30px;height:30px}
+html body .pop.pwide .sgr{margin-top:0}
+html body .pop.pwide .seg .s{min-height:0!important;padding:6px 4px;font-size:13px;flex-direction:row;gap:6px}
+html body .pop.pwide .seg .s .mw{width:16px;height:20px}
+}
 </style>
 </head>
 <body>
