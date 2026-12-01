@@ -479,7 +479,7 @@ html body #chx .cp-sw button{position:relative;display:flex;align-items:center;j
 
 /* ---------- 1/12 Cyril : le chantier en widgets, sur un seul écran (maquette validée) ---------- */
 #chx .chw-p{gap:0}
-#chx .chw-p svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#chx .chw-p svg:not(.chw-plan svg){width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .chw-tete{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .chw-rd{appearance:none;border:0;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--card);color:var(--fg);cursor:pointer;box-shadow:var(--n1-pk,0 1px 2px rgba(20,24,42,.06),0 10px 22px -14px rgba(20,24,42,.3))}
 .chw-scan{width:48px;height:48px;background:var(--n1-nuit,#1B2440);color:var(--n1-nuit-fg,#fff)}
@@ -589,3 +589,46 @@ html[data-theme=dark] .chw-i.c4{color:#D9B26A}html[data-theme=dark] .chw-i.c2{co
 html[data-theme=dark] .chw-av .ring{background:conic-gradient(#F2EEE4 calc(var(--p)*1%),#242C42 0)}html[data-theme=dark] .chw-av .ring span{background:#1A2134}
 html.f2on body:not(#z) #v-chantiers:not(#z) #chx #ch-back.chw-rd{width:42px!important;height:42px!important;border-radius:50%!important;display:grid!important;place-items:center;background:var(--chw-card,#FAFAF8)!important;box-shadow:0 1px 2px rgba(20,24,42,.05),0 12px 26px -16px rgba(20,24,42,.22)!important}
 #chx .chw-p .chw-av .ring span{background:var(--chw-card,#FAFAF8)!important}
+
+/* 1/12 19h05 Cyril : iPad / PC, widgets plus grands avec plus d'informations ; Plan, Planning, Conversation… en grand */
+.chw-gr{display:flex!important;flex-direction:column;align-items:stretch;gap:6px;min-height:200px;overflow:hidden}
+.chw-gr .chw-l1{width:100%;align-items:center}.chw-gr .chw-n{margin-top:4px}
+.chw-gc{display:flex;flex-direction:column;gap:2px;min-height:0;overflow:hidden;flex:1}
+.chw-ri2{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--chw-soft,#EBEBE7);color:var(--muted)}.chw-ri2 svg{width:17px!important;height:17px!important}
+.chw-b2{position:static!important}
+.chw-bar{display:block;height:8px;border-radius:4px;background:var(--chw-soft,#EBEBE7);overflow:hidden;margin:6px 0 4px}.chw-bar i{display:block;height:100%;border-radius:4px;background:var(--n1-nuit,#1B2440)}
+html[data-theme=dark] .chw-bar i{background:#F2EEE4}
+.chw-kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:700;color:var(--muted);padding:5px 0;border-top:1px solid var(--line)}
+.chw-kv span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chw-kv b{color:var(--fg);font-size:12.5px!important;white-space:nowrap;display:inline!important}
+.chw-lv{align-items:center}.chw-lv svg{flex:none;color:#A4552F}
+.chw-plan{flex:1;display:grid;place-items:center;min-height:0}.chw-plan svg{width:100%!important;height:100%!important;max-height:190px}
+.chw-msg{display:block;padding:7px 10px;border-radius:14px 14px 14px 4px;background:var(--chw-soft,#EBEBE7);font-size:12.5px;font-weight:600;margin-top:5px;max-width:92%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.chw-msg.moi{align-self:flex-end;border-radius:14px 14px 4px 14px;background:var(--n1-nuit,#1B2440);color:var(--n1-nuit-fg,#fff)}.chw-msg.moi small{color:inherit;opacity:.7}
+.chw-msg small{display:block;font-size:10.5px!important}
+.chw-phs{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1}.chw-phs i{display:block;border-radius:12px;background:var(--chw-soft,#EBEBE7) center/cover;min-height:70px}
+.chw-gr .chw-pj{cursor:inherit}
+@media (min-width:700px){#chx .chw-p .chw-G{grid-column:span 2;grid-row:span 2}#chx .chw-p .chw-G.chw-af,#chx .chw-p .chw-G.chw-nx{grid-column:span 3;grid-row:auto}}
+/* 1/12 19h10 : tailles EXACTES de la maquette validée (textes, espacements, anneau) sur téléphone */
+@media (max-width:699px){
+ #chx .chw-p .chw-tete{gap:10px;margin-bottom:9px}
+ #chx .chw-p .chw-t small{font-size:11px!important}#chx .chw-p .chw-t b{font-size:19px!important}
+ html.f2on body:not(#z) #v-chantiers:not(#z) #chx #ch-back.chw-rd{width:40px!important;height:40px!important}
+ #chx .chw-p .chw-rd.chw-scan{width:46px!important;height:46px!important}
+ #chx .chw-p .chw-g{gap:8px}
+ #chx .chw-p .chw{padding:11px 12px!important;border-radius:22px!important}
+ #chx .chw-p .chw-cap{font-size:12.5px!important}
+ #chx .chw-p .chw-av .ring{width:84px;height:84px;margin:8px 0}#chx .chw-p .chw-av .ring span{width:68px;height:68px;font-size:22px}
+ #chx .chw-p .chw-av small{font-size:11px!important}
+ #chx .chw-p .chw-P:not(.chw-av){min-height:86px;gap:2px}
+ #chx .chw-p .chw-P b{font-size:12.5px!important}#chx .chw-p .chw-P small{font-size:11px!important}
+ #chx .chw-p .chw-n{font-size:26px}#chx .chw-p .chw-i svg{width:20px;height:20px}
+ #chx .chw-p .chw-af,#chx .chw-p .chw-nx{padding:10px 12px 6px!important}
+ #chx .chw-p .chw-l1 b{font-size:12.5px!important}#chx .chw-p .chw-tv{font-size:11px!important}
+ #chx .chw-p .chw-li{padding:6px 0}#chx .chw-p .chw-li .k{width:24px;height:24px;font-size:11px}#chx .chw-p .chw-li .tx{font-size:12.5px!important}
+ #chx .chw-p .chw-r{min-height:70px!important;padding:9px 4px!important;gap:4px!important}
+ #chx .chw-p .chw-ri{width:32px!important;height:32px!important}#chx .chw-p .chw-ri svg{width:18px!important;height:18px!important}
+ #chx .chw-p .chw-rn{font-size:10.5px!important}
+ #chx .chw-p .chw-pj{padding:5px 0}#chx .chw-p .chw-pj .d{width:40px;height:40px;border-radius:13px;font-size:15px}
+ #chx .chw-p .chw-pj .tx b{font-size:12.5px!important}#chx .chw-p .chw-pj small{font-size:11px!important}
+}
+#chx .chw-p .chw-g{grid-auto-rows:auto}
