@@ -82,3 +82,12 @@ html body:not(#z) #v-devis:not(#z):has([data-vdseg=env][aria-selected=true]) #vd
 html body:not(#z) #v-devis:not(#z):has([data-vdseg=sent][aria-selected=true]) #vd .fvr-i{color:var(--ic-b)}
 html body:not(#z) #v-devis:not(#z):has([data-vdseg=acc][aria-selected=true]) #vd .fvr-i{color:var(--ic-v)}
 html body:not(#z) #v-devis:not(#z):has([data-vdseg=ref][aria-selected=true]) #vd .fvr-i{color:var(--ic-o)}
+/* 2/12 Dépenses en widgets : icônes en couleur (Chantiers bleu, Frais généraux vert, À ranger orange) + lignes par catégorie */
+html body:not(#z) #v-depenses:not(#z) .dvw-i svg{width:26px!important;height:26px!important;stroke-width:1.8!important}
+html body:not(#z) #v-depenses:not(#z) [data-depseg=ch] .dvw-i{color:var(--ic-b)!important;opacity:1!important}
+html body:not(#z) #v-depenses:not(#z) [data-depseg=fg] .dvw-i{color:var(--ic-v)!important;opacity:1!important}
+html body:not(#z) #v-depenses:not(#z) [data-depseg=rg] .dvw-i{color:var(--ic-o)!important;opacity:1!important}
+html body:not(#z) #v-depenses:not(#z) [data-depseg=ch][aria-selected=true] .dvw-i{color:var(--ic-b2)!important}
+html body:not(#z) #v-depenses:not(#z) [data-depseg=fg][aria-selected=true] .dvw-i{color:var(--ic-v2)!important}
+html body:not(#z) #v-depenses:not(#z) [data-depseg=rg][aria-selected=true] .dvw-i{color:var(--ic-o2)!important}
+html body:not(#z) #v-depenses:not(#z) .dvw-l .cf-av{color:var(--ic-l)!important}
