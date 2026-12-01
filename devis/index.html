@@ -74,21 +74,6 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,6vw,34px);l
 .chip.dk{border-style:dashed;color:var(--muted)}
 .chip.dk[aria-pressed="true"]{color:#fff}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-/* 1/12 (Cyril, 163 : « optimise toute la place sur chaque format, cases qui prennent toute la place et toutes la même taille ») :
-   une rangée par famille, les cases d'une rangée se partagent toute la largeur ; toutes les rangées ont la même hauteur et remplissent l'écran */
-.cfams{display:flex;flex-direction:column;gap:8px}
-.cfams .cfam{margin:4px 2px 0;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted,#667)}
-.cfams .cfr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 0;min-height:0}
-.cfams .cfr>.card{height:100%;min-height:0;box-sizing:border-box}
-.cfams .cfr2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 0;min-height:0}.cfams .cfr2>div{display:flex;flex-direction:column;gap:8px;min-height:0}.cfams .cfr2>div>.card{flex:1 1 0;min-height:0}
-.cfams .cfs{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px}
-html body section.fill>.cfams{flex:1}
-/* iPad / ordinateur : pas de « fill », chaque rangée prend une part égale de la hauteur de l'écran */
-@media (min-width:601px){html body:not(#z) section:not(.fill)>.cfams .cfs,html body:not(#z) section:not(.fill)>.cfams .cfr2{flex:none}html body:not(#z) section:not(.fill)>.cfams .cfr,html body:not(#z) section:not(.fill)>.cfams .cfr2>div>.card{height:var(--cfh,96px);flex:none}
-html body:not(#z) .cfams .card{position:relative;align-content:center;padding:14px 16px}html body:not(#z) .cfams .cfr2>div{gap:8px}}
-@media (min-width:601px){html body:not(#z) .cfams.cfsm .card{grid-template-columns:30px 1fr;gap:0 10px;padding:8px 12px}html body:not(#z) .cfams .card svg{width:28px;height:28px}html body:not(#z) .cfams .card span{display:none}}
-@media (max-width:600px){html body:not(#z) .cfams .card{position:relative;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:6px!important;padding:10px 9px!important}html body:not(#z) .cfams .card span{display:none!important}html body:not(#z) .cfams .card svg{width:26px!important;height:26px!important}html body:not(#z) .cfams .card b{font-size:13px!important;line-height:1.2;padding-right:0!important}html body:not(#z) .cfams .cfam{font-size:11px!important;margin-top:2px}html body:not(#z) .cfams,html body:not(#z) .cfams .cfr,html body:not(#z) .cfams .cfr2,html body:not(#z) .cfams .cfr2>div{gap:7px}}
-@media (max-width:600px){html body.tight:not(#z) .cfams .card{padding:7px 8px!important;gap:3px!important}html body.tight:not(#z) .cfams .card svg{width:22px!important;height:22px!important}html body.tight:not(#z) .cfams .card b{font-size:12.5px!important}html body.tight #app section:has(.cfams) .sub{display:none}}
 @media (min-width:560px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (min-width:760px){.cards{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .card{appearance:none;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:var(--r);padding:14px 12px;cursor:pointer;display:grid;gap:6px;align-content:start;font:inherit;transition:border-color .15s,transform .1s;position:relative}
 .card:hover{border-color:var(--mint)}
@@ -710,8 +695,6 @@ const TRAVAUX=[
  ["sol","Sol","Carrelage, parquet, stratifié…"],
  ["escalier","Escalier, trémie ou trappe","Pour monter à l'étage ou aux combles"],
  ["autre","Autre projet","Racontez-le avec vos mots"]];
-// 1/12 (Cyril, signalement 163 : « classer par type de travaux, plus lisible pour le client ») : l'écran des travaux est rangé par familles
-const TFAM=[["Isolation",["doublage","combles","rampants"]],["Cloisons et plafonds",["cloison","plafond"]],["Fenêtres, portes et escalier",["fenetres","portes","escalier"]],["Sol",["sol"]],["Autre projet",["autre"]]];
 // 24/11 (Cyril) : la partie escalier couvre aussi trémie et trappe ; leurs questions d'escalier (forme, matière, largeur) sont sautées.
 const ESCTR=o=>{const k=o.sorte,e=o.etat;if(!k||k===DK)return k===DK?DK:"";if(e==="Déjà en place")return"Déjà en place";if(k==="Escalier")return e==="À changer"?"Remplacer l'escalier":e===DK?DK:"Créer un escalier";if(k==="Trémie")return e==="À changer"?"Modifier la trémie":"Créer une trémie";return e==="À changer"?"Remplacer la trappe":"Créer une trappe"};
 const ESCT=o=>/trémie|trappe/i.test((o&&o.travail)||"");
@@ -1015,7 +998,7 @@ function planCard(){const n=nPieces(),sv=planSVG(),surf=tPieces().reduce((a,p)=>
  <button type="button" class="bigbtn${n?" fait":""}" data-openplan="1">${n?"Modifier mon plan":"Dessiner mon plan"}</button>
  ${n?"":`<ul class="howto"><li><i>1</i>Mesurez l'intérieur du logement, d'un mur extérieur à l'autre</li><li><i>2</i>« Cloison » pour séparer les pièces, « Pièce » pour en ajouter une</li><li><i>3</i>« Fenêtre », « Porte » : touchez le mur, c'est posé</li><li><i>4</i>« Travaux » : touchez les murs à refaire</li></ul>`}</div>`}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#pf-rot-x")){document.getElementById("planfull").classList.add("rotok");try{sessionStorage.setItem("pk-rotok","1")}catch(_){}}});
-function openPlan(){const pf=document.getElementById("planfull"),fr_=document.getElementById("pframe");/* Cyril 25/11 : plus de saccade en ouvrant le plan : il reste caché le temps que le plein écran et la mise en page se posent, puis apparaît en fondu */pf.classList.add("pfin");{let k=0;const shw=()=>{if(k++)return;document.removeEventListener("fullscreenchange",fsc);document.removeEventListener("webkitfullscreenchange",fsc);requestAnimationFrame(()=>requestAnimationFrame(()=>pf.classList.remove("pfin")))},fsc=()=>setTimeout(shw,280);document.addEventListener("fullscreenchange",fsc);document.addEventListener("webkitfullscreenchange",fsc);setTimeout(shw,fsOk()&&!fsOn()?900:350)}if(fsOk()&&!fsOn())fsGo();if(!fr_.getAttribute("src"))fr_.setAttribute("src","plan.html?embed=1&client=1&leger=1&murs=1&v=130");try{if(sessionStorage.getItem("pk-rotok"))pf.classList.add("rotok")}catch(_){}pf.hidden=false;setTimeout(fsUpd,500);if(pfSc()){document.documentElement.classList.add("pfsc");if(window.top===window)document.documentElement.classList.add("pfsc-top");else document.body.style.overflow="hidden";pfScUpd.h0=innerHeight;pfScUpd.y=0;pfScUpd()}else document.body.style.overflow="hidden";updSub()}
+function openPlan(){const pf=document.getElementById("planfull"),fr_=document.getElementById("pframe");/* Cyril 25/11 : plus de saccade en ouvrant le plan : il reste caché le temps que le plein écran et la mise en page se posent, puis apparaît en fondu */pf.classList.add("pfin");{let k=0;const shw=()=>{if(k++)return;document.removeEventListener("fullscreenchange",fsc);document.removeEventListener("webkitfullscreenchange",fsc);requestAnimationFrame(()=>requestAnimationFrame(()=>pf.classList.remove("pfin")))},fsc=()=>setTimeout(shw,280);document.addEventListener("fullscreenchange",fsc);document.addEventListener("webkitfullscreenchange",fsc);setTimeout(shw,fsOk()&&!fsOn()?900:350)}if(fsOk()&&!fsOn())fsGo();if(!fr_.getAttribute("src"))fr_.setAttribute("src","plan.html?embed=1&client=1&leger=1&murs=1&v=129");try{if(sessionStorage.getItem("pk-rotok"))pf.classList.add("rotok")}catch(_){}pf.hidden=false;setTimeout(fsUpd,500);if(pfSc()){document.documentElement.classList.add("pfsc");if(window.top===window)document.documentElement.classList.add("pfsc-top");else document.body.style.overflow="hidden";pfScUpd.h0=innerHeight;pfScUpd.y=0;pfScUpd()}else document.body.style.overflow="hidden";updSub()}
 /* Cyril 19/11 : sur iPhone (Safari, page ouverte directement), les barres de Safari se rétrécissent quand on fait glisser la page.
    Le plan garde ses gestes ; une petite poignée en bas sert à faire glisser la page. Dans un cadre (site de l'artisan) Safari ne le permet pas. */
 /* Dans le cadre de la page GHL : le glisser sur la poignée passe à la page GHL (qui doit être un peu plus haute que l'écran, voir le bloc GHL v2) ;
@@ -1260,8 +1243,7 @@ function render(){/* Cyril 27/11 : la page se recharge (iPad, page GHL) = on rev
  if(cur==="plan")document.getElementById("cheer").textContent=cheerN(planCheer());
  let h=false?``:`<section class="fade">${cur==="plan"?`<h1>${esc(d.t)}</h1>`:`<div class="tete9"><span class="gi9">${sic(cur)}</span><h1>${esc(d.t)}</h1></div>`}<p class="sub">${esc(d.s)}</p>`;
  if(cur==="plan"){h+=`<p class="err" id="err" role="alert"></p>`}else if(cur==="mode")h+=modeH();
- else if(cur==="travaux"){const CT=k=>{const x=TRAVAUX.find(t=>t[0]===k);return x?`<button type="button" class="card" aria-pressed="${S.travaux.includes(k)}" data-trav="${k}">${IC[k]}<b>${x[1]}</b><span>${x[2]}</span></button>`:""};
-  h+=`<div class="cfams">${TFAM.slice(0,3).map(([f,K])=>`<div class="cfs"><h4 class="cfam">${f}</h4><div class="cfr">${K.map(CT).join("")}</div></div>`).join("")}<div class="cfr2">${TFAM.slice(3).map(([f,K])=>`<div><h4 class="cfam">${f}</h4>${K.map(CT).join("")}</div>`).join("")}</div></div>`}
+ else if(cur==="travaux")h+=`<div class="cards">${/* 1/12 (Cyril, 163) : cases rangées par famille, rien d'autre ne change */["doublage","combles","rampants","cloison","plafond","fenetres","portes","escalier","sol","autre"].map(k=>TRAVAUX.find(t=>t[0]===k)).filter(Boolean).map(([k,t,s])=>`<button type="button" class="card" aria-pressed="${S.travaux.includes(k)}" data-trav="${k}">${IC[k]}<b>${t}</b><span>${s}</span></button>`).join("")}</div>`;
  else if(cur==="recap")h+=recapH()+(PRO?"":`<p class="note">Votre demande est préparée avec l'aide de Cliky, un outil d'intelligence artificielle, puis vérifiée par ${esc(CONFIG.artisan)}. Le pré-devis est indicatif et sera confirmé après visite.</p>`);
  else{
   if(ILL[cur]&&cur!=="rampants")h+=`<figure class="ill">${ILL[cur][0]}<figcaption>${esc(ILL[cur][1])}</figcaption></figure>`;
@@ -1473,10 +1455,6 @@ function fitPage(){fitItem();const b=document.body,over=()=>{if(["intro","done",
 function fitKey(e){if(!e)return"";const q=e.matches("[data-k]")?e:e.querySelector("[data-k]");return q?(q.dataset.s||"")+"|"+(q.dataset.i||"")+"|"+q.dataset.k:e.className.replace(/\s*(pg-off|lq-\w+|miss\S*)/g,"")+"|"+e.textContent.trim().slice(0,40)}
 function fitAk0(c){if(fitPage.ak)delete fitPage.ak[c]}
 function fitAnc(p){const e=(p||[]).find(x=>!x.classList.contains("item-h"))||(p||[])[0];return fitKey(e)}
-/* 1/12 9h35 (Cyril, 163 : « toutes la même taille, tu optimises sur la hauteur ») : sur iPad / ordinateur,
-   les 4 rangées de cases se partagent toute la hauteur libre jusqu'à la barre du bas */
-function fitCf(){const c=document.querySelector("#app>section:not(.fill)>.cfams");if(!c||innerWidth<=600)return;const n=document.getElementById("nav"),w=document.querySelector(".wrap");if(!n||!w)return;c.style.setProperty("--cfh","64px");c.classList.add("cfsm");const lib=n.getBoundingClientRect().top-w.getBoundingClientRect().bottom-10;let h=Math.max(64,Math.min(230,64+lib/4));c.style.setProperty("--cfh",Math.floor(h)+"px");const ov=document.documentElement.scrollHeight-innerHeight;if(ov>0){h=Math.max(64,h-(ov+2)/4);c.style.setProperty("--cfh",Math.floor(h)+"px")}c.classList.toggle("cfsm",h<112)}
-{const _fp=fitPage;fitPage=function(){const r=_fp.apply(this,arguments);try{fitCf()}catch(e){}clearTimeout(fitCf.t);fitCf.t=setTimeout(()=>{try{fitCf()}catch(e){}},500);return r}}
 function fitPage0(){fitPage.p=fitPage.p||{};{const b=document.body,sec=document.querySelector("#app>section");b.classList.remove("r1","r2","r3");document.querySelectorAll("#app .item.pg-off,#app .item.cont,#app .iok.pg-off,#app .qph.pg-off").forEach(e=>e.classList.remove("pg-off","cont"));b.classList.remove("grow");if(sec){sec.classList.remove("fill");sec.style.minHeight=""}}const B=fitBlocks();B.forEach(e=>e.classList.remove("pg-off"));fitPage.pages=[];
  if(!B.length||["intro","done","plan","logement","recap"].includes(cur)||iqKey())return;
  const typing=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);let H=innerHeight;if(typing&&fitPage.H)H=fitPage.H;else fitPage.H=H;
@@ -1548,7 +1526,7 @@ function example(){S=fresh();S.travaux=["cloison","doublage","fenetres"];S.mode=
 function mursOK(){const g=S.plan&&S.plan.trace&&S.plan.trace.geo;return!!(g&&g.some(f=>f.rooms&&f.rooms.length))}
 /* 28/11 (Cyril #123 : « réouvert le formulaire, j'ai atterri sur le plan alors que j'en étais aux murs de face ») : on retient que « Vos murs » est en cours */
 function mursEnCours(){return!!(S.mursOn||S.murs&&!S.mursFin)&&mursOK()}
-function openMurs(){S.mursOn=1;save();const m=document.getElementById("mursfull"),fr_=document.getElementById("mframe");if(!fr_.getAttribute("src"))fr_.setAttribute("src","murs.html?embed=1&v=61");else mursLoad();m.hidden=false;document.body.style.overflow="hidden"}
+function openMurs(){S.mursOn=1;save();const m=document.getElementById("mursfull"),fr_=document.getElementById("mframe");if(!fr_.getAttribute("src"))fr_.setAttribute("src","murs.html?embed=1&v=60");else mursLoad();m.hidden=false;document.body.style.overflow="hidden"}
 function mursLoad(){const fr_=document.getElementById("mframe");try{fr_.contentWindow.postMessage({type:"proclik-murs-load",plan:S.plan.trace,rep:Object.assign({},S.logement,{trav:S.travaux||[]})},"*")}catch(e){}}
 addEventListener("message",e=>{const d=e.data||{},f=document.getElementById("mframe");if(!f||e.source!==f.contentWindow)return;
  if(d.type==="proclik-murs-ready")mursLoad();  if(d.type==="proclik-murs-photo"&&d.img){/* photo prise à la fin d'une pièce (Cyril 18/11) : rangée avec les photos du chantier */if(files.photos.length<10)files.photos.push({name:(d.piece||"Pièce")+".jpg",img:d.img,file:null,tag:d.piece||null});return}
