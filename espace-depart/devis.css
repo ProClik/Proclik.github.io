@@ -157,6 +157,6 @@ html body:not(#z) #v-factures:not(#z) .card.lst.dvw-l .fvw-gt b{font-size:19px!i
 html body:not(#z) #v-factures:not(#z) .card.lst.dvw-l .fvw-gt span{font-size:13px!important}
 html body:not(#z) #v-factures:not(#z) .card.lst.dvw-l .fvw-gt i.rouge{min-width:22px;height:22px;border-radius:11px;font-size:12px;margin-left:4px}
 /* 23h40 Cyril : noms des tuiles À envoyer / En attente / Payées plus gros (le plus possible dans la tuile) */
-html body:not(#z) #v-factures:not(#z) #vfa .dvw-t b{font-size:17px!important;font-weight:800!important;letter-spacing:-.02em;white-space:nowrap;overflow:visible}
-@media (max-width:359px){html body:not(#z) #v-factures:not(#z) #vfa .dvw-t b{font-size:15px!important}}
-@media (min-width:700px){html body:not(#z) #v-factures:not(#z) #vfa .dvw-t b{font-size:20px!important}}
+html body:not(#z) #v-factures:not(#z) #vfa .dvw-t b{font-size:15.5px!important;font-weight:800!important;letter-spacing:-.02em;white-space:nowrap;overflow:visible}
+@media (max-width:359px){html body:not(#z) #v-factures:not(#z) #vfa .dvw-t b{font-size:14px!important}}
+@media (min-width:700px){html body:not(#z) #v-factures:not(#z) #vfa .dvw-t b{font-size:18px!important}}
