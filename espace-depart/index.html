@@ -1094,7 +1094,7 @@ $('#scrim').addEventListener('click',close);
 var mq=matchMedia('(min-width:900px)');
 function place(){var host=$('#dright');if(mq.matches){host.insertBefore($('#sheet'),host.firstChild)}else{var vs=$('#vscrim');vs.parentNode.insertBefore($('#sheet'),vs)}}
 if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place);place();
-function go(v){$$('.view').forEach(function(s){s.hidden=s.id!=='v-'+v});$$('[role=tab][data-v]').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.v===v))});if(v!=='devis'&&!mq.matches)close();window.scrollTo(0,0)}
+function go(v){$$('.view').forEach(function(s){s.hidden=s.id!=='v-'+v});$$('[role=tab][data-v]').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.v===v))});if(v!=='devis'&&!mq.matches)close();window.scrollTo(0,0);if(v==='planning')setTimeout(function(){if(window.PCX&&PCX.renderCalWeek&&!$('#p-semaine').hidden)PCX.renderCalWeek()},40)}
 $$('[role=tab][data-v]').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.v)})});
 /* ---------- prix ---------- */
 function updCount(){var n=$$('#upd .upd:not(.done)').length;$('#upd-n').textContent=n?n+' ligne'+(n>1?'s':''):'à jour ✓';$('#okall').hidden=!n}
@@ -1187,8 +1187,13 @@ function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 function nowH(){var n=new Date();return n.getHours()+n.getMinutes()/60;}
 function shortT(t){return t.replace('Chantier ','').replace('Cabinet ','').replace('Réception ','Récep. ').replace('Créneau libre','Libre').replace('Visite ','').replace('Point ProClik','ProClik').replace(/^(Mme|M\.) /,'');}
 function renderCalWeek(){
- var wide=matchMedia('(min-width:900px)').matches,nd=wide?7:5,H0=7.5,H1=18.5,PX=Math.max(32,Math.min(66,Math.floor((innerHeight-(wide?250:390))/(H1-H0)))),days=[];for(var i=0;i<nd;i++)days.push(addD(calWk,i));
+ var wide=matchMedia('(min-width:900px)').matches,nd=wide?7:5,H0=7.5,H1=18.5,PX=Math.max(32,Math.min(66,Math.floor((innerHeight-(wide?250:390))/(H1-H0)))),days=[];
+ /* 1/12 Cyril : la semaine tient dans un bloc qui s'arrête juste au-dessus de la barre du bas (8 h à 18 h sans défiler) */
+ (function(){var w=$('#wkc');if(!w||!w.offsetParent)return;var b=document.getElementById('f2b'),r=b&&b.getBoundingClientRect(),bas=r&&r.height>0&&r.top>100?r.top:innerHeight,
+  k=w.parentNode.querySelector('.cal-key'),kh=k&&k.offsetParent?k.offsetHeight+10:0,dispo=bas-w.getBoundingClientRect().top-(w.querySelector('.wkc-h')?w.querySelector('.wkc-h').offsetHeight:58)-30-kh-(window.calCorr||0);calBas=bas-12-kh;
+  if(dispo>200)PX=Math.max(24,Math.min(80,Math.floor((dispo-8)/(H1-H0))));})();for(var i=0;i<nd;i++)days.push(addD(calWk,i));
  var last=days[nd-1],m1=MOIS[calWk.getMonth()],m2=MOIS[last.getMonth()];
+ if(innerWidth<700){var MC=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];m1=MC[calWk.getMonth()];m2=MC[last.getMonth()]}
  $('#wk-t').innerHTML=cap(m1)+(m1!==m2?' – '+m2:'')+' <span>'+last.getFullYear()+'</span>';
  var cols='38px repeat('+nd+',minmax(0,1fr))';
  var h='<div class="wkc-h" style="grid-template-columns:'+cols+'"><div></div>'+days.map(function(d,i){return '<div class="'+(same(d,TODAY)?'tdy':'')+(i>4?' we':'')+'">'+JS[i]+'<b>'+d.getDate()+'</b></div>';}).join('')+'</div>';
@@ -1203,6 +1208,8 @@ function renderCalWeek(){
   h+='</div>';});
  h+='</div></div>';
  $('#wkc').innerHTML=h;
+ /* deuxième passage : le bas du bloc tombe juste au-dessus de la barre */
+ (function(){var w=$('#wkc');if(!w||!w.offsetParent||!window.calBas||renderCalWeek.re)return;var o=Math.max(w.getBoundingClientRect().bottom-calBas,innerWidth<700?document.documentElement.scrollHeight-innerHeight:-99);if(Math.abs(o)>3){window.calCorr=(window.calCorr||0)+o;renderCalWeek.re=1;try{renderCalWeek()}finally{renderCalWeek.re=0}}})();
  var sc=$('#wkc .wkc-s');sc.scrollTop=PX*0.5;
  $$('#wkc [data-ev]').forEach(function(b){b.addEventListener('click',function(){evSel=+b.dataset.ev;renderCalWeek();evDetail('#wk-d',EV[evSel]);});});
 }
@@ -1768,7 +1775,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <script src="profil.js?v=1"></script><script src="notifs.js?v=5"></script><script src="vue-prete.js?v=1"></script><script src="vrai.js?v=181"></script><script src="devis-simple.js?v=8"></script>
 <link rel="stylesheet" href="relief.css?v=18">
 <link rel="stylesheet" href="intro.css?v=18"><script src="intro.js?v=14"></script>
-<link rel="stylesheet" href="planning.css?v=3">
+<link rel="stylesheet" href="planning.css?v=6">
 <link rel="stylesheet" href="accueil.css?v=5">
 <script src="accueil.js?v=41"></script>
 <link rel="stylesheet" href="clients.css?v=21">
@@ -1779,7 +1786,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <script src="commandes.js?v=3"></script>
 <link rel="stylesheet" href="chantiers.css?v=42">
 <script src="photos-demo.js?v=3"></script><script src="chantiers.js?v=57"></script><script src="equipe.js?v=18"></script><script src="journee.js?v=23"></script><script src="adresse.js?v=1"></script><script src="plans.js?v=56"></script>
-<script src="planning-ajout.js?v=4"></script><script src="entretiens.js?v=3"></script>
+<script src="planning-ajout.js?v=5"></script><script src="entretiens.js?v=3"></script>
 <link rel="stylesheet" href="depenses.css?v=3">
 <script src="depenses.js?v=7"></script>
 <link rel="stylesheet" href="produits.css?v=7">

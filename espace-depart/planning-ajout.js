@@ -146,3 +146,9 @@ function chantier(c,d1,d2){var a=new Date(d1+'T12:00:00'),b=new Date((d2||d1)+'T
 window.PCPLAN={st:{tous:stTous,de:stDe,jours:stJours,texte:stTexte,sms:stSms},fiche:fiche,livraisons:livraisons,livHTML:livHTML,lierLiv:lierLiv,chantier:chantier};
 redessiner();
 })();
+
+/* 1/12 Cyril : les vues du Planning en tuiles avec leur icône (style widgets) */
+(function(){var ICV={jour:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M12 13.5v3"/>',semaine:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M9 10v10M15 10v10M8 3v4M16 3v4"/>',mois:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M3.5 15h17M9 10v10M15 10v10M8 3v4M16 3v4"/>',carte:'<path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.3"/>',equipe:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.6a6 6 0 0 1 3 5.4"/>'};
+ function poser(){var sg=document.querySelector('#v-planning>.row .seg');if(!sg)return;sg.classList.add('pl-tu');
+  sg.querySelectorAll('button[data-seg]').forEach(function(b){if(b.querySelector('.pl-i')||!ICV[b.dataset.seg])return;var t=b.textContent;b.innerHTML='<span class="pl-i"><svg viewBox="0 0 24 24">'+ICV[b.dataset.seg]+'</svg></span><span class="pl-n">'+t+'</span>'})}
+ poser();setTimeout(poser,0);addEventListener('load',poser);setTimeout(poser,1500);})();
