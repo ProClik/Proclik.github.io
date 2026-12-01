@@ -64,13 +64,15 @@ var WN={};WL.forEach(function(w){WN[w[0]]=w});
 /* 30/11 (Cyril : « le client fait son accueil comme il le souhaite avec les menus qu'il veut ; sur un écran presque tous les menus d'un coup d'œil ») :
    chaque menu de l'Espace qui n'a pas déjà son widget peut devenir un widget (Mini, Mini large ou Petit), avec son chiffre quand il y en a un.
    Ils sont cachés au départ : tant qu'ils ne sont pas choisis, ils restent en petites icônes en bas. Clé « m-<menu> ». */
-var DEJA={accueil:1,devis:1,depenses:1,chantiers:1,predevis:1,micro:1};
-function majMenus(){var B=window.PCBarre;if(!B||!B.TOUS)return;B.TOUS.concat(["reglages"]).forEach(function(v){var k="m-"+v;if(DEJA[v]||WN[k])return;var i=v==="reglages"?{nom:"Réglages"}:B.info(v);if(!i)return;
+/* 1/12 8h53 (Cyril : « il manque pré-devis ») : le menu Pré-devis peut lui aussi devenir un widget */
+var DEJA={accueil:1,devis:1,depenses:1,chantiers:1,micro:1};
+function majMenus(){var B=window.PCBarre;if(!B||!B.TOUS)return;/* 1/12 8h55 (Cyril : « on devrait pouvoir mettre les options aussi ») : « Mes options » et Pré-devis peuvent devenir des widgets */
+  B.TOUS.concat(["reglages","options","predevis"]).forEach(function(v){var k="m-"+v;if(DEJA[v]||WN[k])return;var i=v==="reglages"?{nom:"Réglages"}:v==="options"?{nom:"Mes options"}:B.info(v);if(!i)return;
   var w=[k,i.nom,null,"S",0,"S",0];WL.push(w);WN[k]=w})}
 function grand(){return innerWidth>=700}
 function cle(){return grand()?"pc-ep-w-l3":"pc-ep-w2"}
 function equipe(){try{return !!(window.PCOU&&PCOU.dispo&&PCOU.dispo()&&window.PCEQ&&PCEQ.EQ&&PCEQ.EQ.length)}catch(e){return false}}
-function dispo(k){if(k==="scanner"||k==="creer")return false;if(/^m-/.test(k)&&k!=="m-reglages"&&window.PCBarre&&PCBarre.info&&!PCBarre.info(k.slice(2)))return false;if(k==="ouetes")return equipe();if(k==="demarrer")return !demo()&&etapes().reste>0;return true}
+function dispo(k){if(k==="scanner"||k==="creer")return false;if(k==="m-options")return !!window.PCMesOptions;if(k==="m-predevis")return !!(F.clikyOn&&F.clikyOn());if(/^m-/.test(k)&&k!=="m-reglages"&&window.PCBarre&&PCBarre.info&&!PCBarre.info(k.slice(2)))return false;if(k==="ouetes")return equipe();if(k==="demarrer")return !demo()&&etapes().reste>0;return true}
 function conf(){majMenus();var c=lsG(cle(),null),g=grand();c=c&&typeof c==="object"?c:{};var o=[],on={},t={};
   (c.ordre||[]).forEach(function(k){if(WN[k]&&o.indexOf(k)<0)o.push(k)});WL.forEach(function(w,i){if(o.indexOf(w[0])<0){var j=-1;for(var n=i-1;n>=0&&j<0;n--)j=o.indexOf(WL[n][0]);o.splice(j+1,0,w[0])}});
   WL.forEach(function(w){var k=w[0];on[k]=c.on&&c.on[k]!=null?!!c.on[k]:(k==="ouetes"?equipe():!!w[g?6:4]);t[k]=c.t&&/^[SLPMG]$/.test(c.t[k])&&!(c.t[k]==="S"&&!MINI[k]&&!/^m-/.test(k))&&!(c.t[k]==="L"&&!BANDE[k]&&!/^m-/.test(k))&&!(/^m-/.test(k)&&/^[MG]$/.test(c.t[k]))?c.t[k]:w[g?5:3]});
@@ -267,7 +269,7 @@ var BANDE={
  musique:function(){var pr=lsG("pc-ep-musique",""),M=MUS.filter(function(m){return m[0]===pr})[0];return M?["mu","","Ouvrir "+M[1],'data-f2="ep-mus:'+M[0]+'"']:["mu","","Choisir mon appli de musique",'data-f2="ep-musique"']}};
 var BTIT={demarrer:"POUR BIEN DÉMARRER",encaisser:"À ENCAISSER",devis:"DEVIS ACCEPTÉS",depenses:"DÉPENSES",chiffres:"ENCAISSÉ",demandes:"NOUVELLES DEMANDES",afaire:"À FAIRE",chantiers:"CHANTIERS",scanner:"SCANNER",creer:"CRÉER",musique:"MUSIQUE"};
 function bande(k){return fiche(k,"L")}
-var MCOURT={prix:"Achats",reglages:"Réglages",monequipe:"Équipe",vehicules:"Véhicules"};
+var MCOURT={prix:"Achats",reglages:"Réglages",options:"Mes options",monequipe:"Équipe",vehicules:"Véhicules"};
 function semaineN(){var t=auj(),n=0;for(var i=0;i<7;i++)n+=A.evs(A.iso(new Date(t.getTime()+i*864e5))).length;return n}
 /* [chiffre, phrase] d'un menu : seulement de vrais chiffres, sinon une phrase qui dit à quoi il sert */
 function menuInfo(v){try{
@@ -279,8 +281,10 @@ function menuInfo(v){try{
   if(v==="cotes")return ["","Prendre des cotes"];
   if(v==="plans")return ["","Les plans de vos clients"];
   if(v==="reglages")return ["","Votre entreprise, vos options"];
+  if(v==="options")return ["","Voir vos options"];
+  if(v==="predevis")return ["","Préparés par Cliky"];
  }catch(e){}return ["",""]}
-function menuIco(v){var B=window.PCBarre,i=v==="reglages"?null:(B&&B.info(v));if(v==="reglages")return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';var svg=i&&i.ico?String(i.ico):'<svg viewBox="0 0 24 24">'+P.mod+"</svg>";return svg}
+function menuIco(v){if(v==="options")return '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>';var B=window.PCBarre,i=v==="reglages"?null:(B&&B.info(v));if(v==="reglages")return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';var svg=i&&i.ico?String(i.ico):'<svg viewBox="0 0 24 24">'+P.mod+"</svg>";return svg}
 function menuW(v,z){var mi=menuInfo(v),nom=(MCOURT[v]||(window.PCBarre&&PCBarre.info(v)||{}).nom||v),ico=menuIco(v),deco=ico.replace(/<svg[^>]*>/,'<svg class="ep-deco" viewBox="0 0 24 24" aria-hidden="true">'),at='data-f2="ep-m:'+v+'"';
   if(z==="S"||z==="L")return fiche("m-"+v,z);
   return deco+cap(esc(nom).toUpperCase())+(mi[0]?big(esc(mi[0])):'<span class="ep-mrd">'+ico+"</span>")+sub(esc(mi[1]))+'<span class="ep-fin">'+btn("Ouvrir",at)+"</span>"}
