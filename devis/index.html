@@ -1333,11 +1333,23 @@ const SCN=(()=>{const LA="var(--n1-laiton,#A8823F)",FG="var(--fg)",CA="var(--n1-
    else if(v==="Poêle ou autre")oo.push(POP(PA(`M160 ${T0}V70`,`fill="none" ${st(C,9)}`)+RC(126,70,68,78,8,`fill="var(--bg,#fff)" ${st(C,2.4)}`)+RC(138,88,44,32,4,`fill="${LA}" fill-opacity=".35" ${st(C,1.8)}`)+PA(`M152 116q-2-10 6-16q0 8 6 8q2 6-2 8`,`fill="${LA}" stroke="${C}" stroke-width="1.4"`)));
    else if(v==="Pas de chauffage ou clim")oo.push(POP(`<g opacity=".35">${RC(100,86,120,56,6,`fill="var(--bg,#fff)" ${st(FG,2.2)}`)}</g>`+PA(`M92 78l136 72`,`stroke="${LA}" stroke-width="2.6" stroke-linecap="round"`)));
    else{let d="";for(let i=0;i<11;i++)d+=`M${100+i*12} 90v46`;oo.push(POP(RC(94,84,132,58,6,`fill="var(--bg,#fff)" ${st(C,2.4)}`)+PA(d,`stroke="${C}" stroke-width="2" stroke-opacity=".7"`)+PA(`M104 142v8M216 142v8`,`${st(C,2.4)}`)))}}
-  else if(act==="elec"){const all=v==="Tout est à faire",few=/Quelques/.test(v||""),c1=all||few?LA:FG,c2=all?LA:FG;
-   const pr=(x,y,c)=>RC(x,y,22,22,5,`fill="var(--bg,#fff)" ${st(c,2.2)}`)+`<circle cx="${x+7.5}" cy="${y+11}" r="2" fill="${c}"/><circle cx="${x+14.5}" cy="${y+11}" r="2" fill="${c}"/>`;
-   oo.push(POP(pr(84,118,c1)+pr(112,118,c1)+pr(214,118,c2)+RC(210,64,18,28,4,`fill="var(--bg,#fff)" ${st(c2,2.2)}`)+PA(`M219 72v10`,`${st(c2,2)}`)+PA(`M150 ${T0}v18`,`${st(c2,2)}`)+`<circle cx="150" cy="46" r="13" fill="${all?LA:"var(--bg,#fff)"}" fill-opacity="${all?.45:1}" ${st(c2,2.2)}/>`+(all?PA(`M95 118V100H219V92M123 118V100M225 118V100M150 59V100`,`fill="none" stroke="${LA}" stroke-width="1.6" stroke-dasharray="4 4"`):"")))}
+  else if(act==="elec"){/* Cyril 01/12 10h18 : dans le style des toits (pleins, angles arrondis, laiton = ce qui change) */const all=v==="Tout est à faire",few=/Quelques/.test(v||""),cN=all||few?LA:FG,cA=all?LA:FG,fN=all||few?`fill="${LA}" fill-opacity=".18"`:`fill="var(--bg,#fff)"`,fA=all?`fill="${LA}" fill-opacity=".18"`:`fill="var(--bg,#fff)"`;
+   // prise française : plaque arrondie, creux rond, deux trous
+   const pr=(x,y,c,f)=>`<path d="${RP([[x,y],[x+34,y],[x+34,y+34],[x,y+34]],8)}" ${f} ${st(c,2.6)}/><circle cx="${x+17}" cy="${y+17}" r="11" fill="${CA}" ${st(c,2)}/><circle cx="${x+12.5}" cy="${y+17}" r="2.2" fill="${c}"/><circle cx="${x+21.5}" cy="${y+17}" r="2.2" fill="${c}"/>`;
+   const inter=(x,y,c,f)=>`<path d="${RP([[x,y],[x+34,y],[x+34,y+34],[x,y+34]],8)}" ${f} ${st(c,2.6)}/><path d="${RP([[x+10,y+7],[x+24,y+7],[x+24,y+27],[x+10,y+27]],4)}" fill="${CA}" ${st(c,2)}/><path d="M${x+10} ${y+17}H${x+24}" ${st(c,1.6)}/>`;
+   if(all)oo.push(POP(PA(`M80 118V96H232V92M164 50V96M126 118V96`,`fill="none" stroke="${LA}" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"`)));
+   oo.push(POP(PA(`M164 ${T0}V34`,`fill="none" ${st(cA,2.6)}`)+`<path d="M140 52Q140 34 164 34Q188 34 188 52Z" ${fA} ${st(cA,2.6)}/>`+(all?`<circle cx="164" cy="58" r="12" fill="${LA}" fill-opacity=".35" stroke="none"/>`:"")+`<circle cx="164" cy="56" r="5" fill="var(--bg,#fff)" ${st(cA,2)}/>`));
+   oo.push(POP(inter(215,60,cA,fA)));
+   oo.push(POP(pr(63,112,cN,fN)+pr(109,112,cN,fN)));
+   oo.push(POP(pr(215,112,cA,fA)));
+   if(few||all)oo.push(POP(`<circle cx="143" cy="111" r="8" fill="${LA}"/><path d="M139.5 111h7M143 107.5v7" stroke="var(--bg,#fff)" stroke-width="2" stroke-linecap="round"/>`))}
   else if(act==="plomb"){const all=v==="Tout est à faire",few=v==="Quelques changements",c=all||few?LA:FG;
-   oo.push(POP(RC(110,82,100,16,4,`fill="var(--bg,#fff)" ${st(FG,2.2)}`)+PA(`M152 82v-22q0-8 8-8h12`,`fill="none" ${st(FG,2.6)}`)+PA(`M150 98v18h-14V${B0}M170 98v${B0-98}`,`fill="none" ${st(c,3.2)}`)+(all?PA(`M136 ${B0-6}H${W0+6}M170 ${B0-12}H${W1-6}`,`fill="none" stroke="${LA}" stroke-width="2.4" stroke-dasharray="5 4"`):"")))}
+   // lavabo vu de face : vasque arrondie, mitigeur, siphon, arrivées d'eau
+   oo.push(`<path d="M100 74H220Q220 108 186 112H134Q100 108 100 74Z" fill="var(--bg,#fff)" ${st(FG,2.6)}/>`,`<path d="${RP([[96,68],[224,68],[224,78],[96,78]],4)}" fill="${CA}" ${st(FG,2.6)}/>`,
+    `<path d="M160 68V52Q160 44 168 44H180Q186 44 186 50V54" fill="none" ${st(FG,3.4)}/><path d="${RP([[150,62],[170,62],[170,68],[150,68]],2)}" fill="${CA}" ${st(FG,2.2)}/><path d="M154 56H166" ${st(FG,2.6)}/>`);
+   oo.push(POP(`<path d="M160 112V124Q160 134 170 134Q180 134 180 124V122" fill="none" ${st(c,3.4)}/><path d="M180 122H236" fill="none" ${st(c,3.4)}/>`+`<path d="M136 112V142M184 112" fill="none" ${st(c,3)}/><path d="M146 112V146" fill="none" ${st(c,3)}/>`+`<circle cx="136" cy="130" r="4.5" fill="var(--bg,#fff)" ${st(c,2)}/><circle cx="146" cy="134" r="4.5" fill="var(--bg,#fff)" ${st(c,2)}/>`));
+   if(all)oo.push(POP(PA(`M136 146V${B0}M146 146V${B0}M236 122H${W1-6}`,`fill="none" stroke="${LA}" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round"`)));
+   oo.push(`<path d="M168 82q-4 6 0 8q4-2 0-8z" fill="#7FA6C2" stroke="none"/>`)}
   else if(act==="cuis"){const ch=v==="On la change",cr=/créer/.test(v||""),s=ch||cr?LA:FG,da=cr?` stroke-dasharray="6 4"`:"";
    oo.push(POP(RC(56,98,208,52,3,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.4"${da}`)+PA(`M108 98v52M160 98v52M212 98v52M76 112h12M128 112h12M180 112h12M232 112h12`,`stroke="${s}" stroke-width="2" stroke-linecap="round"${da}`)+RC(56,28,208,40,3,`fill="var(--bg,#fff)" stroke="${s}" stroke-width="2.2"${da}`)+PA(`M108 28v40M160 28v40M212 28v40`,`stroke="${s}" stroke-width="1.8"${da}`)+PA(`M140 98v-8h40v8`,`fill="none" stroke="${s}" stroke-width="2"${da}`)))}
   else if(act==="sdb"||act==="sdbeq"){const ch=o.sdb==="On les change",cr=/créer/.test(o.sdb||""),s=ch||cr||act==="sdbeq"&&on?LA:FG,da=cr?` stroke-dasharray="6 4"`:"",eq=Array.isArray(o.sdbeq)&&o.sdbeq.length?o.sdbeq:["Douche","Meuble vasque"];let g="",x=52;
@@ -1466,7 +1478,7 @@ function scnFit(){const L=[...document.querySelectorAll("#app .scn")];if(!L.leng
  // la question où l'on est : le dessin la met en avant
  const act=f.dataset.ks.split(" ").find(k=>vis.includes(k));if((scnH.vis||[]).join()!==vis.join()){scnH.vis=vis;if(D[cur]){const t=document.createElement("div");t.innerHTML=SCN(f.dataset.scn,scnObj(cur,f.dataset.scn),act,cur);morph(f,t)}}
  const b=document.body,H=fitPage.H||innerHeight,used=b.getBoundingClientRect().bottom+scrollY+parseFloat(getComputedStyle(b).marginBottom||0),free=H-used-4;
- if(free<120)return;const mt=14;scnFit.h=scnFit.h||{};const hk=cur+"|"+innerWidth+"x"+H;let h=Math.min(innerWidth>=700?300:260,free-mt);if(scnFit.h[hk]&&scnFit.h[hk]<=h)h=scnFit.h[hk];else scnFit.h[hk]=h;if(h<100)return;
+ if(free<120)return;const mt=14;scnFit.h=scnFit.h||{};const hk=cur+"|"+f.dataset.scn+"|"+innerWidth+"x"+H;let h=Math.min(innerWidth>=700?300:260,free-mt);if(scnFit.h[hk]&&scnFit.h[hk]<=h)h=scnFit.h[hk];else scnFit.h[hk]=h;if(h<100)return;
  f.classList.add("on");f.style.height=h+"px";f.style.marginTop=Math.max(mt,free-h)+"px";
  if(document.documentElement.scrollHeight>H+1){f.classList.remove("on");f.style.height="";f.style.marginTop=""}}
 /* une page a-t-elle un dessin à poser ? (alors on ne grossit pas les boutons pour remplir l'écran) */
