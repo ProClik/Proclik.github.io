@@ -173,3 +173,5 @@ html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form deta
 html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form details.dpw-r .seg{margin:0 0 10px}
 html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-opt{background:none!important;box-shadow:none!important;padding:0 6px!important;font-size:12px!important}
 html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dpw-r :is(input,select):focus{outline:none!important;box-shadow:none!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-cats svg{width:26px!important;height:26px!important;stroke-width:1.6!important;fill:none!important;stroke:currentColor!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form [data-dpcat=autre] svg{color:var(--ic-v)}
