@@ -530,3 +530,12 @@ html.ep-edition #sg-b{opacity:0;pointer-events:none}
 .f2ep .ep-w-depenses,.f2ep .ep-w-chantiers{--tc:var(--t-ter);--tb:var(--t-ter-b)}
 .f2ep .ep-w-chiffres,.f2ep .ep-w-afaire{--tc:var(--t-sau);--tb:var(--t-sau-b)}
 .f2ep .ep-w-demandes,.f2ep .ep-w-m-planning,.f2ep .ep-w-menu{--tc:var(--t-ciel);--tb:var(--t-ciel-b)}
+
+/* 1/12 8h53 (Cyril) : en mode modifier, la place d'un widget enlevé reste en pointillés, avec un + pour en mettre un autre */
+.f2ep .ep-trou{position:relative;box-sizing:border-box;background:transparent!important;box-shadow:none!important;border:2px dashed color-mix(in srgb,var(--ink,#1B2440) 30%,transparent);border-radius:22px;padding:0!important;animation:none!important}
+.f2ep section.ep-trou>button{all:unset;box-sizing:border-box;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--muted,#667);border-radius:20px;-webkit-tap-highlight-color:transparent}
+.f2ep button.ep-trou{appearance:none;-webkit-appearance:none;font:inherit;margin:0;padding:0;background:transparent;box-sizing:border-box;display:grid;place-items:center;cursor:pointer;color:var(--muted,#667);border:2px dashed color-mix(in srgb,var(--ink,#1B2440) 30%,transparent);border-radius:16px;-webkit-tap-highlight-color:transparent}
+.f2ep .ep-trou svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;padding:8px;border-radius:50%;background:color-mix(in srgb,var(--ink,#1B2440) 7%,transparent)}
+.f2ep .ep-trou small{font-size:12.5px;font-weight:700;text-align:center;padding:0 8px}
+.f2ep .ep-S .ep-trou small,.f2ep .ep-trou.ep-S small{display:none}
+.f2ep .ep-trou:active{background:color-mix(in srgb,var(--ink,#1B2440) 6%,transparent)!important}
