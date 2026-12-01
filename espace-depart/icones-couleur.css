@@ -78,3 +78,7 @@ html body:not(#z) #v-factures:not(#z):has([data-vfseg=env][aria-selected=true]) 
 html body:not(#z) #v-factures:not(#z):has([data-vfseg=att][aria-selected=true]) #vfa .fvr-i{color:var(--ic-b)}
 html body:not(#z) #v-factures:not(#z):has([data-vfseg=pay][aria-selected=true]) #vfa .fvr-i{color:var(--ic-v)}
 html body:not(#z) #v-factures:not(#z):has([data-vfseg=aut][aria-selected=true]) #vfa .fvr-i{color:var(--ic-o)}
+html body:not(#z) #v-devis:not(#z):has([data-vdseg=env][aria-selected=true]) #vd .fvr-i{color:var(--ic-l)}
+html body:not(#z) #v-devis:not(#z):has([data-vdseg=sent][aria-selected=true]) #vd .fvr-i{color:var(--ic-b)}
+html body:not(#z) #v-devis:not(#z):has([data-vdseg=acc][aria-selected=true]) #vd .fvr-i{color:var(--ic-v)}
+html body:not(#z) #v-devis:not(#z):has([data-vdseg=ref][aria-selected=true]) #vd .fvr-i{color:var(--ic-o)}

@@ -271,15 +271,15 @@ function rendre(){var L=(LISTE&&LISTE.demandes)||[],a=L.filter(function(d){retur
  if(window.PCVD&&DVD){PCVD.de=DS.env.length;PCVD.ds=DS.sent.length;PCVD.da=DS.acc.length}
  if(!DSEG||(DSEG==='ref'&&!DS.ref.length))DSEG=DS.env.length?'env':DS.sent.length?'sent':DS.acc.length?'acc':'env';
  var DG={env:['À envoyer','Aucun devis à envoyer.'],sent:['Envoyés','Aucun devis en attente de réponse.'],acc:['Acceptés','Pas encore de devis accepté.'],ref:['Refusés','']}[DSEG];
- var li=function(d){return ligneDoc(d).replace('<span>','<span>'+esc(d.client)+' · ')};
+ var li=ligneFv,somD=function(L){return L.reduce(function(t,d){return t+(+d.ht||0)},0)};
  var h='<div class="cf"><div class="row cf-top"><h2>Devis</h2><span class="cf-n">'+(DVD?'Ce que vos clients reçoivent':DVERR?esc(DVERR):'Chargement…')+'</span></div>'+
   /* 1/12 Cyril : page Devis en widgets, « Créer un devis » = le bouton rond + des autres pages */
   '<button class="btn go cf-go" type="button" data-vnd aria-label="Créer un devis"><span class="lab"><span class="ic">'+ICS.plus+'</span><span>Créer un devis</span></span></button>'+
   (CK&&a.length?'<button type="button" class="pdv-lien" data-vpdgo><span class="pdv-rob" aria-hidden="true">'+((window.PCOPT&&PCOPT.liste&&PCOPT.liste.cliky&&PCOPT.liste.cliky.i)||'')+'</span><span><b>'+(a.length===1?'1 pré-devis attend votre vérification':a.length+' pré-devis attendent votre vérification')+'</b><small>Une fois validé, il arrive ici tout seul</small></span><span class="go" aria-hidden="true">›</span></button>':'')+
   /* les onglets en tuiles carrées avec leur nombre (comme la démo, Cyril 1/12) */
-  (function(T){return '<div class="dvw-f" role="tablist" aria-label="Devis" style="--n:'+T.length+'">'+T.map(function(x){return '<button role="tab" type="button" class="dvw-t" data-vdseg="'+x[0]+'" aria-selected="'+(DSEG===x[0])+'"><span class="dvw-h"><span class="dvw-i">'+(ICS[{env:'pre',sent:'mail',acc:'val',ref:'pre'}[x[0]]]||'')+'</span><span class="dvw-n">'+(DVD?x[2]:'…')+'</span></span><b>'+x[1]+'</b></button>'}).join('')+'</div>'})([['env','À envoyer',DS.env.length],['sent','Envoyés',DS.sent.length],['acc','Acceptés',DS.acc.length]].concat(DS.ref.length?[['ref','Refusés',DS.ref.length]]:[]))+'</div>'+
+  (function(T){return '<div class="dvw-f" role="tablist" aria-label="Devis" style="--n:'+T.length+'">'+T.map(function(x){return '<button role="tab" type="button" class="dvw-t" data-vdseg="'+x[0]+'" aria-selected="'+(DSEG===x[0])+'"><span class="dvw-h"><span class="dvw-i">'+(ICS[{env:'pre',sent:'mail',acc:'val',ref:'pre'}[x[0]]]||'')+'</span><span class="dvw-n">'+(DVD?x[2]:'…')+'</span></span><span class="dvw-m">'+(DVD&&x[2]?eur(Math.round(somD(DS[x[0]]))).replace(/,00 €/,' €'):'')+'</span><b>'+x[1]+'</b></button>'}).join('')+'</div>'})([['env','À envoyer',DS.env.length],['sent','Envoyés',DS.sent.length],['acc','Acceptés',DS.acc.length]].concat(DS.ref.length?[['ref','Refusés',DS.ref.length]]:[]))+'</div>'+
   /* la liste dans un bloc qui défile seul jusqu'à la barre, flèche + flou (devis.js PCDVL) ; les demandes suivent dans le même bloc */
-  '<div class="dvw-lw"><div class="card vsec pdv-docs dvw-l">'+(DVD?(DS[DSEG].length?DS[DSEG].map(li).join(''):'<p class="vst">'+DG[1]+'</p>'):'<p class="vst">…</p>')+
+  '<div class="dvw-lw"><div class="card vsec pdv-docs dvw-l">'+(DVD?(DS[DSEG].length?DS[DSEG].map(li).join('')+'<div class="fvr-tot"><span>Total '+DG[0].toLowerCase()+'</span><b>'+eur(somD(DS[DSEG]))+' HT</b></div>':'<p class="vst">'+DG[1]+'</p>'):'<p class="vst">…</p>')+
   /* sans Cliky : les demandes reçues de vos clients, à chiffrer à la main */
   (!CK&&(a.length||f.length)?'<div class="pdv-gt"><b>Demandes à chiffrer</b><span>'+(a.length+f.length)+'</span></div>'+cartes(a.concat(f),''):'')+
   (v.length?'<div class="pdv-gt"><b>Demandes en cours</b><span>'+v.length+' · devis validés et suivantes</span></div>'+cartes(v,''):'')+
@@ -1035,7 +1035,9 @@ function chargerDocs(c){DOCC=c;DOCS=null;ARME='';ERRDOC='';var z=$('#vdocs');
 function pdfDoc(id){var w=null;try{w=window.open('','_blank')}catch(e){}var j=lsG(KJ);
  fetch(SERVICE+'/espace/document/pdf?id='+encodeURIComponent(id),{headers:j?{Authorization:'Bearer '+j}:{}}).then(function(r){if(!r.ok)throw new Error('PDF indisponible ('+r.status+')');return r.blob()})
   .then(function(b){var u=URL.createObjectURL(b);if(w)w.location=u;else location.href=u},function(err){if(w)w.close();toastV('PDF non ouvert',err.message)})}
-function actionDoc(a,id){var c=DOCC,k=COUR&&COUR.contact;if(!c)return;
+function actionDoc(a,id){var c=DOCC,k=COUR&&COUR.contact;
+ /* 2/12 : le PDF s'ouvre aussi depuis les pages Devis et Factures (aucune demande ouverte) */
+ if(a==='pdf')return pdfDoc(id);if(!c)return;
  if(a==='annuler'){ARME='';return rendreDocs()}
  if(a==='pdf')return pdfDoc(id);
  if(a==='mdet'){var nu=(DOCS||[]).filter(function(d){return d.id==id})[0];if(window.PCDS&&PCDS.modifier)PCDS.modifier(id,nu&&nu.numero,c);return}
@@ -1059,11 +1061,13 @@ function actionDoc(a,id){var c=DOCC,k=COUR&&COUR.contact;if(!c)return;
   function(err){toastV('Pas fait',err.message);ERRDOC=err.message;rendreDocs();var zz=$('#vdocs');if(zz&&zz.scrollIntoView)zz.scrollIntoView({block:'center',behavior:'smooth'})})}
 // Onglet « Factures » : les vraies factures en haut (les devis ont leur onglet), l'exemple en dessous.
 /* Factures du vrai Espace en widgets (Cyril 1/12) : À envoyer / En attente / Payées en tuiles, la liste choisie dans un bloc qui défile seul */
+/* une ligne de document (Devis, Factures) : icône de couleur, client, numéro · date, montant, PDF ; toute la ligne ouvre le PDF (Cyril 1-2/12) */
+var ligneFv=function(d){return '<button type="button" class="fvr" data-vdoc="pdf" data-id="'+d.id+'"><span class="fvr-i">'+(ICS.pre)+'</span><span class="fvr-t"><b>'+esc(d.client||'')+'</b><small>'+esc({acompte:'Acompte',solde:'Finale',facture:'Facture',avoir:'Avoir'}[d.type]||TYP[d.type]||d.type)+' '+esc(d.numero)+' · '+esc(jourDoc(d.date).slice(0,5))+'</small></span><span class="fvr-m"><b>'+eur(d.ht)+'</b>'+(d.statut==='partial'?'<em class="fvr-p">En partie</em>':'')+'</span><span class="fvr-pdf" aria-label="Voir le PDF"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><i>PDF</i></span></button>'};
 var FAL=null,FSEG='';
 function rendreFa(){var z=$('#vfa');if(!z||!FAL)return;
  /* 1/12 23h45 : une ligne = icône de couleur, client en gros, montant à droite ; toute la ligne ouvre le PDF */
  var somme=function(L){return L.reduce(function(t,d){return t+(+d.ht||0)},0)},
- li=function(d){return '<button type="button" class="fvr" data-vdoc="pdf" data-id="'+d.id+'"><span class="fvr-i">'+(ICS.pre)+'</span><span class="fvr-t"><b>'+esc(d.client||'')+'</b><small>'+esc({acompte:'Acompte',solde:'Finale',facture:'Facture',avoir:'Avoir'}[d.type]||TYP[d.type]||d.type)+' '+esc(d.numero)+' · '+esc(jourDoc(d.date).slice(0,5))+'</small></span><span class="fvr-m"><b>'+eur(d.ht)+'</b>'+(d.statut==='partial'?'<em class="fvr-p">En partie</em>':'')+'</span><span class="fvr-pdf" aria-label="Voir le PDF"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><i>PDF</i></span></button>'};
+ li=ligneFv;
  if(!FSEG||!FAL.some(function(g){return g[0]===FSEG}))FSEG=(FAL.filter(function(g){return g[2].length})[0]||FAL[0])[0];
  var g=FAL.filter(function(x){return x[0]===FSEG})[0],IFA={env:ICS.mail,att:ICS.pre,pay:ICS.val,aut:ICS.pre};
  z.className='vsec fvw';
