@@ -141,7 +141,10 @@
     clients:function(v){var c=$(".cl",v),bs=c?$$(":scope>.cl-seg button",c):[];if(bs.length<3)return null;
       var N=bs.map(function(b){return parseInt(txt(b.querySelector("i")),10)||0});return {b:bs,N:N,S:["en tout","en cours","entreprises","à prévoir"],T:["",N[1]?"chaud":"","",N[3]?"chaud":""]}}
   };
-  function menuTuiles(v){var id=v.id.replace(/^v-/,""),f=TM[id];if(!essai||!f)return false;var r=null;try{r=f(v)}catch(e){}if(!r)return false;
+  function menuTuiles(v){var id=v.id.replace(/^v-/,""),f=TM[id];
+    /* 1/12 Cyril : la page Devis a ses propres tuiles carrées (devis.js .dvw-f), pas de 2e rangée */
+    if(v.querySelector(".dvw-f")){var o0=v.querySelector(":scope .tb");if(o0)o0.remove();return true}
+    if(!essai||!f)return false;var r=null;try{r=f(v)}catch(e){}if(!r)return false;
     r.b[0].parentNode.classList.add("tm");r.b[0].parentNode.style.setProperty("--n",r.b.length);
     r.b.forEach(function(b,i){var k=r.N[i]+"|"+r.S[i]+"|"+r.T[i];if(b._tm===k&&b.querySelector(".tm-n"))return;b._tm=k;
       $$(".tm-n,.tm-s",b).forEach(function(x){x.remove()});
