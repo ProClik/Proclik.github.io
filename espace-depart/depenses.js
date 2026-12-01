@@ -37,7 +37,7 @@ var IC={photo:I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="
 /* 2/12 Cyril : icônes redessinées au trait fin et arrondi d'aujourd'hui (briques, pompe, couverts, clé, étiquette) */
 var CAT={mat:['Matériaux',I('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9.3h18M3 14.7h18M9 4v5.3M15 4v5.3M12 9.3v5.4M9 14.7V20M15 14.7V20"/>'),20],
  carb:['Carburant',I('<path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M3 20h12M4 10h10"/><path d="M14 13h1.5a1.5 1.5 0 0 1 1.5 1.5V17a1.5 1.5 0 0 0 3 0V9.2a2 2 0 0 0-.6-1.4L17 5.5"/>'),20],
- repas:['Repas',I('<path d="M4 3v6a2.5 2.5 0 0 0 2.5 2.5v0A2.5 2.5 0 0 0 9 9V3M6.5 3v18"/><path d="M19.5 15V3a4.5 4.5 0 0 0-4.5 4.5V13a2 2 0 0 0 2 2h2.5zm0 0v6"/>'),10],
+ repas:['Repas',I('<circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2.6"/><path d="M2.5 4v3.5a1.5 1.5 0 0 0 3 0V4M4 4v16"/><path d="M21.5 20V4c-1.3.7-2 2.3-2 4.3V13h2"/>'),10],
  outil:['Outillage',I('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.4-3.4a6 6 0 0 1-7.9 7.9l-6.5 6.5a2.1 2.1 0 0 1-3-3l6.5-6.5a6 6 0 0 1 7.9-7.9z"/>'),20],
  autre:['Autre',I('<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.2"/>'),20]};
 var ORD=['mat','carb','repas','outil','autre'];
