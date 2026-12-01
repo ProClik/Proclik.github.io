@@ -1058,17 +1058,27 @@ function actionDoc(a,id){var c=DOCC,k=COUR&&COUR.contact;if(!c)return;
  p.then(function(x){toastV(a==='envoyer'?'Envoyé au client':x.deja?'Déjà fait':a==='majdv'&&x.maj?'Devis mis à jour':a==='nouvdv'||a==='majdv'?'Nouveau devis créé':'C\'est fait',k?k.nom:'');if(a==='majdv'||a==='nouvdv'){lsS(cleLg(),null);lsS('pc-pdmaj-'+c,null);if(COUR&&x.devis)COUR.devis_pd={id:x.devis.id,le:pd&&pd.le};if(!x.maj)avancer('creer')}else if(a==='creer'){if(!x.deja)lsS(cleLg(),null);if(COUR&&x.devis&&!x.deja)COUR.devis_pd={id:x.devis.id,le:pd&&pd.le};avancer('creer')}else if(a==='envoyer'){var dv=(DOCS||[]).filter(function(d){return d.id==id})[0];if(dv&&dv.type==='devis')avancer('envoyer')}else if(a==='paid'){var fp=(DOCS||[]).filter(function(d){return d.id==id})[0];avancer(fp&&fp.type==='acompte'?'acompte':'paid')}else avancer(a);chargerDocs(c);chargerFa()},
   function(err){toastV('Pas fait',err.message);ERRDOC=err.message;rendreDocs();var zz=$('#vdocs');if(zz&&zz.scrollIntoView)zz.scrollIntoView({block:'center',behavior:'smooth'})})}
 // Onglet « Factures » : les vraies factures en haut (les devis ont leur onglet), l'exemple en dessous.
+/* Factures du vrai Espace en widgets (Cyril 1/12) : À envoyer / En attente / Payées en tuiles, la liste choisie dans un bloc qui défile seul */
+var FAL=null,FSEG='';
+function rendreFa(li){var z=$('#vfa');if(!z||!FAL)return;li=li||function(d){return ligneDoc(d).replace('<span>','<span>'+esc(d.client)+' · ')};
+ if(!FSEG||!FAL.some(function(g){return g[0]===FSEG}))FSEG=(FAL.filter(function(g){return g[2].length})[0]||FAL[0])[0];
+ var g=FAL.filter(function(x){return x[0]===FSEG})[0],IFA={env:ICS.mail,att:ICS.pre,pay:ICS.val,aut:ICS.pre};
+ z.className='vsec fvw';
+ z.innerHTML='<div class="dvw-f" role="tablist" aria-label="Vos factures" style="--n:'+FAL.length+'">'+FAL.map(function(x){return '<button type="button" role="tab" class="dvw-t" data-vfseg="'+x[0]+'" aria-selected="'+(FSEG===x[0])+'"><span class="dvw-h"><span class="dvw-i">'+IFA[x[0]]+'</span><span class="dvw-n">'+x[2].length+'</span></span><b>'+x[1]+(x[3]&&x[2].length?' <i class="rouge">'+x[2].length+'</i>':'')+'</b></button>'}).join('')+'</div>'+
+  '<div class="dvw-lw"><div class="card vsec dvw-l">'+(FAL.some(function(x){return x[2].length})?(g[2].length?g[2].map(li).join(''):'<p class="vst">'+{env:'Rien à envoyer. Tout est parti.',att:'Aucune facture en attente de paiement.',pay:'Pas encore de facture payée.',aut:''}[FSEG]+'</p>'):'<p class="vst">Pas encore de facture. Elles se créent depuis la fiche d\'une demande, ou toutes seules quand le client signe.</p>')+'</div>'+
+  '<i class="dvw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="dvw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div>';
+ if(window.PCFAF)setTimeout(PCFAF,30)}
 function chargerFa(){var v=$('#v-factures');if(!v)return;var z=$('#vfa');if(!z){z=document.createElement('div');z.id='vfa';z.className='card vsec';var b=v.querySelector('.vexemple');v.insertBefore(z,b?b.nextSibling:v.firstChild)}
  api('/espace/documents').then(function(x){var L=(x.documents||[]).filter(function(d){return d.type!=='devis'}).slice(0,60),li=function(d){return ligneDoc(d).replace('<span>','<span>'+esc(d.client)+' · ')};
-  /* Trois groupes, celles à envoyer en premier avec la pastille rouge (Cyril, 2/11) */
-  var G=[['À envoyer','à vérifier puis envoyer',L.filter(function(d){return d.statut==='issued'}),1],['En attente de paiement','envoyées au client',L.filter(function(d){return d.statut==='sent'||d.statut==='partial'}),0],['Payées','les plus récentes',L.filter(function(d){return d.statut==='paid'}),0]];
-  var R=L.filter(function(d){return !/^(issued|sent|partial|paid)$/.test(d.statut)});if(R.length)G.push(['Autres','',R,0]);
-  z.innerHTML='<h3>Vos vraies factures</h3>'+(L.length?G.filter(function(g){return g[2].length}).map(function(g){return '<div class="vfg'+(g[3]?' vfg-env':'')+'"><div class="vh"><h2>'+g[0]+(g[3]?' <i class="vrouge">'+g[2].length+'</i>':'')+'</h2><span>'+g[1]+'</span></div>'+g[2].map(li).join('')+'</div>'}).join(''):'<p class="vst" style="padding:0">Pas encore de facture. Elles se créent depuis la fiche d\'une demande, ou toutes seules quand le client signe.</p>');
+  /* Trois groupes, celles à envoyer en premier avec la pastille rouge (Cyril, 2/11) ; 1/12 : en tuiles carrées + une liste dans son bloc */
+  var G=[['env','À envoyer',L.filter(function(d){return d.statut==='issued'}),1],['att','En attente',L.filter(function(d){return d.statut==='sent'||d.statut==='partial'}),0],['pay','Payées',L.filter(function(d){return d.statut==='paid'}),0]];
+  var R=L.filter(function(d){return !/^(issued|sent|partial|paid)$/.test(d.statut)});if(R.length)G.push(['aut','Autres',R,0]);
+  FAL=G;rendreFa(li);
   if(window.PCV)window.PCV.factures=L;var bf=$('#badge-f'),ne=G[0][2].length;if(bf){bf.textContent=ne;bf.hidden=!ne}},
   function(err){z.innerHTML='<h3>Vos vraies factures</h3><p class="vst" style="padding:0">'+esc(/pas encore branché/i.test(err.message)?'Bientôt ici : vos vraies factures (branchement en cours).':err.message)+'</p>'})}
 
 /* ---------- clics ---------- */
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vc],[data-vrcq],[data-vrcg],[data-vfermer],[data-vetapes],[data-vset],[data-vretour],[data-vplan],[data-vnoplan],[data-vplannew],[data-vrefresh],[data-vout],[data-vtab],[data-vlogin],[data-vdoc],[data-vseg],[data-vdseg],[data-vpdnew],[data-vpdgo],[data-vlg],[data-vlok],[data-vlsup],[data-vtabd],[data-vsug],[data-vsugnew],[data-vsugre],[data-vnd],[data-vndok],[data-vrecalc],[data-vrecalcok],[data-vcad],[data-vcadl],[data-vmd]');if(!b)return;e.preventDefault();e.stopPropagation();
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vc],[data-vrcq],[data-vrcg],[data-vfermer],[data-vetapes],[data-vset],[data-vretour],[data-vplan],[data-vnoplan],[data-vplannew],[data-vrefresh],[data-vout],[data-vtab],[data-vlogin],[data-vdoc],[data-vseg],[data-vdseg],[data-vfseg],[data-vpdnew],[data-vpdgo],[data-vlg],[data-vlok],[data-vlsup],[data-vtabd],[data-vsug],[data-vsugnew],[data-vsugre],[data-vnd],[data-vndok],[data-vrecalc],[data-vrecalcok],[data-vcad],[data-vcadl],[data-vmd]');if(!b)return;e.preventDefault();e.stopPropagation();
  if(b.hasAttribute('data-vc'))ouvrirDemande(b.getAttribute('data-vc'));
  else if(b.hasAttribute('data-vfermer'))fermer();
  else if(b.hasAttribute('data-vetapes'))etapes();
@@ -1091,6 +1101,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  else if(b.hasAttribute('data-vdoc'))actionDoc(b.getAttribute('data-vdoc'),b.getAttribute('data-id'));
  else if(b.hasAttribute('data-vseg')){VSEG=b.getAttribute('data-vseg');rendre();}
  else if(b.hasAttribute('data-vdseg')){DSEG=b.getAttribute('data-vdseg');rendre();}
+ else if(b.hasAttribute('data-vfseg')){FSEG=b.getAttribute('data-vfseg');rendreFa();}
  else if(b.hasAttribute('data-vpdnew')){if(window.PCND)PCND.ouvrir();}
  else if(b.hasAttribute('data-vpdgo')){var np=$('#nb-predevis');if(np)np.click();}
  else if(b.hasAttribute('data-vlg')){NOUVG=b.getAttribute('data-vgrp')||null;ligneV(b.getAttribute('data-vlg'))}

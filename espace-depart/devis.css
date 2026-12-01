@@ -141,3 +141,18 @@ html body:not(#z) #v-devis:not(#z) #vd .card.vsec.dvw-l>.vli:last-of-type{border
 html body:not(#z) #v-devis:not(#z) #vd .card.vsec.dvw-l>.vst{margin:14px 2px!important}
 html body:not(#z) #v-devis:not(#z) #vd .card.vsec.dvw-l>.pdv-gt{margin:14px 2px 6px!important}
 html body:not(#z) #v-devis:not(#z) #vd{position:relative}
+
+/* 1/12 Cyril : Factures du vrai Espace (#vfa, vrai.js rendreFa) au même style */
+html body:not(#z) #v-factures:not(#z) #vfa.fvw{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:12px 0 0!important}
+html body:not(#z) #v-factures:not(#z) #vfa .dvw-f{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));margin:0}
+html body:not(#z) #v-factures:not(#z) #vfa .dvw-lw{margin-top:12px}
+html body:not(#z) #v-factures:not(#z) #vfa .card.vsec.dvw-l{background:var(--dvw-card)!important;box-shadow:var(--dvw-om)!important;border:0!important;border-radius:22px!important;padding:4px 14px!important;overflow-y:auto!important;overscroll-behavior:contain;margin:0!important;display:block!important}
+html body:not(#z) #v-factures:not(#z) #vfa .card.vsec.dvw-l>.vli{padding:11px 2px!important;border-bottom:1px solid var(--line)!important;margin:0!important}
+html body:not(#z) #v-factures:not(#z) #vfa .card.vsec.dvw-l>.vli:last-of-type{border-bottom:0!important}
+html body:not(#z) #v-factures:not(#z) #vfa .card.vsec.dvw-l>.vst{margin:14px 2px!important}
+html.pcvrai body:not(#z) #v-factures:not(#z){position:relative}
+/* 23h34 Cyril : titres des groupes (À envoyer, Payées…) aussi gros qu'avant (19 px) */
+html body:not(#z) #v-factures:not(#z) .card.lst.dvw-l .fvw-gt{padding:14px 4px 6px!important;font-size:19px!important;align-items:center}
+html body:not(#z) #v-factures:not(#z) .card.lst.dvw-l .fvw-gt b{font-size:19px!important;font-weight:700!important;letter-spacing:-.02em}
+html body:not(#z) #v-factures:not(#z) .card.lst.dvw-l .fvw-gt span{font-size:13px!important}
+html body:not(#z) #v-factures:not(#z) .card.lst.dvw-l .fvw-gt i.rouge{min-width:22px;height:22px;border-radius:11px;font-size:12px;margin-left:4px}
