@@ -515,3 +515,8 @@ html.ep-edition header.head,html.ep-edition .f2ep .ep-tete>div,html.ep-edition .
 /* 1/12 8h35 : le drapeau « Signaler » se cache pendant la modification des widgets */
 html.ep-edition #sg-b{opacity:0;pointer-events:none}
 .f2ep .ep-hd>.ep-ti{flex:1;min-width:0}
+
+/* 1/12 8h37 (Cyril) : la grande date du calendrier ouvre le Planning (petit « › » à côté du mois) */
+.f2ep button.ep-dt{font:inherit;color:inherit;background:none;border-top:0;border-bottom:0;border-left:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:10px 0 0 10px;margin:0}
+.f2ep button.ep-dt:active{opacity:.6}
+.f2ep .ep-dt-go{font-style:normal;font-weight:800;margin-left:4px;color:var(--ink)}
