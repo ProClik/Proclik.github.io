@@ -233,20 +233,27 @@ var PW={sc:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0
  plus:'<path d="M12 5v14M5 12h14"/>',ed:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
 var CHWT={S:'Mini',P:'Petit',M:'Large',G:'Grand'};
 function chwLarge(){try{return matchMedia('(min-width:700px)').matches}catch(e){return false}}
-function chwTailles(k){var L=chwLarge();return k==='av'?['G','P','S','M']:k==='fin'||k==='four'?(L?['P','S','M','G']:['P','S','M']):k==='af'?['M','G']:k==='nx'?['M','G']:L&&(k==='r-plan'||k==='r-agenda'||k==='r-equipe'||k==='r-photo'||k==='r-notes')?['S','P','G']:['S','P']}
+function chwTailles(k){var L=chwLarge();return k==='av'?['G','P','S','M']:k==='fin'||k==='four'?(L?['P','S','M','G']:['P','S','M']):k==='af'?['M','G']:k==='nx'?['M','G']:k==='conv'?['M','P','G','S']:!L?['S']:(k==='r-plan'||k==='r-agenda'||k==='r-equipe'||k==='r-photo'||k==='r-notes')?['S','P','G']:['S','P']}
 function chwT(C,k){var T=chwTailles(k);return T.indexOf(C.t[k])>=0?C.t[k]:T[0]}
-function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four','af'].concat(ONG.map(function(o){return 'r-'+o[0]}),['nx']);
+function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four','af','conv'].concat(ONG.map(function(o){return 'r-'+o[0]}),['nx']);
  c.ordre=(c.ordre||[]).filter(function(k){return D.indexOf(k)>=0});D.forEach(function(k){if(c.ordre.indexOf(k)<0)c.ordre.push(k)});
  c.on=c.on||{};c.t=c.t||{};D.forEach(function(k){if(c.on[k]==null)c.on[k]=!(k==='r-fin'||k==='r-four');if(!c.t[k])c.t[k]=chwTailles(k)[0]});return c}
 function chwGarde(c){X.lsSet('pc-chw1',c);if(cur&&!ong)ouvrir(cur)}
 var CHWE=false,CHWBLOQ=0;
-function chwNom(k){return k==='av'?'Avancement':k==='fin'?'Finances':k==='four'?'Fournitures':k==='af'?'À faire':k==='nx'?'Prochains jours':(ONG.filter(function(o){return 'r-'+o[0]===k})[0]||[0,k])[1]}
+function chwNom(k){return k==='conv'?'Conversation':k==='av'?'Avancement':k==='fin'?'Finances':k==='four'?'Fournitures':k==='af'?'À faire':k==='nx'?'Prochains jours':(ONG.filter(function(o){return 'r-'+o[0]===k})[0]||[0,k])[1]}
 function chwProchains(c){var L=[];
  if(eqcOn(c)){var en=(c.ouv||[]).filter(function(x){return x[2]<100})[0],EVC=evsCh(c),hh=function(t){t=String(t||'').split(':');return (+t[0])+' h'+(t[1]&&t[1]!=='00'?t[1]:'')};
   PCEQ.jours(c.id).slice(0,4).forEach(function(k){var q=PCEQ.qui(c.id,k),ev=EVC.filter(function(e){return e.d===k&&e.s&&e.e})[0];L.push({k:k,j:PCEQ.jourCourt(k),t:q.length?q.map(function(p){return p.n}).join(', '):'Personne de l\'équipe',s:(ev?hh(ev.s)+' – '+hh(ev.e):'8 h – 17 h')+(en?' · '+String(en[0]).toLowerCase():'')})})}
  liv(c).filter(function(x){return !x.passe}).forEach(function(x){L.push({k:(x.e&&x.e.d)||'',j:'',liv:1,t:x.t||'Livraison',s:x.quand||''})});
  return L.sort(function(a,b){return String(a.k).localeCompare(String(b.k))})}
 function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
+ if(k==='conv'){var P0=c.part||(c.st!=='done'?part(c):null)||{},M=P0.msgs||[],nl=nonLus(c),nomDe=function(m){return m.de==='moi'?'Vous':((P0.ent||[]).filter(function(e){return e.id===m.de})[0]||{n:m.de||''}).n};
+  if(z==='S')return '<button type="button" class="chw chw-S chw-r" data-epk="conv" data-chwgo="equipe" data-chwconv><span class="chw-ri c5">'+IC.sms+'</span><span class="chw-rn">Conversation</span>'+(nl?'<i class="chw-b">'+nl+'</i>':'')+'</button>';
+  var der=M[M.length-1],nbm=z==='G'?3:1;
+  if(z==='M')return '<button type="button" class="chw chw-M chw-cv chw-cv1" data-epk="conv" data-chwgo="equipe" data-chwconv><span class="chw-l1"><b>Conversation</b>'+(nl?'<i class="chw-b chw-b2">'+nl+'</i>':'<span class="chw-tv">'+(M.length?'Lire ›':'Écrire ›')+'</span>')+'</span>'+
+   (der?'<span class="chw-cvl"><b>'+esc(nomDe(der))+'</b> '+esc(der.t||'')+'</span>':'<span class="chw-cvl">Pas encore de message avec les entreprises.</span>')+'</button>';
+  return '<button type="button" class="chw chw-'+z+' chw-cv" data-epk="conv" data-chwgo="equipe" data-chwconv><span class="chw-l1"><b>Conversation</b>'+(nl?'<i class="chw-b chw-b2">'+nl+'</i>':'<span class="chw-tv">'+(M.length?'Lire ›':'Écrire ›')+'</span>')+'</span>'+
+   (M.length?M.slice(-nbm).map(function(m){var moi=m.de==='moi';return '<span class="chw-msg'+(moi?' moi':'')+'"><small>'+esc(nomDe(m))+(m.h?' · '+esc(String(m.h).split(' · ').pop()):'')+'</small><span>'+esc(m.t||'')+'</span></span>'}).join(''):'<p class="chw-vide">Pas encore de message avec les entreprises.</p>')+'</button>'}
  if(k==='av'&&z==='S')return '<button type="button" class="chw chw-S chw-r chw-avs" data-epk="av" data-chwgo="trav"><span class="chw-ri c3"><b>'+a+'%</b></span><span class="chw-rn">Avancement</span></button>';
  if(k==='av'){var suite=c.st==='done'?'Chantier terminé':a>=100?'Travaux finis':(c.ouv||[]).filter(function(x){return x[2]<100})[0];
   return '<button type="button" class="chw chw-'+z+' chw-av" data-epk="av" data-chwgo="trav"><span class="chw-cap">Avancement</span><span class="ring" style="--p:'+a+'"><span>'+a+'%</span></span><small>'+(typeof suite==='string'?esc(suite):suite?'En ce moment :<br>'+esc(suite[0]).toLowerCase():'')+'</small></button>'}
@@ -333,7 +340,7 @@ document.addEventListener('click',function(e){var x=e.target.closest&&e.target.c
  if(x&&CHWE){e.preventDefault();e.stopPropagation();var C=chwConf();if(x.dataset.chwx){C.on[x.dataset.chwx]=false}else{var k=x.dataset.chwtz,T=chwTailles(k);C.t[k]=T[(T.indexOf(chwT(C,k))+1)%T.length]}chwGarde(C);return}
  if((CHWE||Date.now()-CHWBLOQ<600)&&chwBloc(e.target)){e.preventDefault();e.stopPropagation()}},true);
 function chwLier(c){var id=c.id;
- $$('#chx [data-chwgo]').forEach(function(b){b.addEventListener('click',function(){if(CHWE)return;ouvrir(id,b.dataset.chwgo)})});
+ $$('#chx [data-chwgo]').forEach(function(b){b.addEventListener('click',function(){if(CHWE)return;if(b.hasAttribute('data-chwconv'))EQT='conv';ouvrir(id,b.dataset.chwgo)})});
  var af=$('#chx [data-chwaf]');if(af)af.addEventListener('click',function(){var T=aFaireL(c);X.xopen('À faire',c.n,'<div class="ch-afaire">'+T.map(function(t){return '<button type="button" data-aller2="'+t[0]+'"><span class="n">'+t[1]+'</span><span class="tx">'+esc(t[2])+'</span><span class="go">›</span></button>'}).join('')+'</div>','<button class="btn go" data-xclose style="width:100%">Fermer</button>',function(){$$('[data-aller2]').forEach(function(b){b.addEventListener('click',function(){X.xclose();ouvrir(id,b.dataset.aller2)})})})});
  var m=$('#chx [data-chwmod]');if(m)m.addEventListener('click',function(){chwEdition(true)});
  var ok=$('#chx [data-chwok]');if(ok)ok.addEventListener('click',function(){chwEdition(false)});
