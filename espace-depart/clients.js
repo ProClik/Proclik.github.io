@@ -150,17 +150,19 @@ function poser(sel,h){var v=$(sel);if(!v)return;var c=v.querySelector(':scope>.c
 var fseg=null;
 function telLien(t){var s=String(t||'').replace(/[^\d+]/g,'');return s.length>=6?s:''}
 function actions(o){var t=telLien(o.tel),m=o.mail,adr=o.adr||[o.rue,o.cp,o.v].filter(Boolean).join(' '),demo=!o.vrai&&o.tel&&!t;
- var b=function(on,href,ic,txt,attr){if(demo&&/^(tel|sms):/.test(href))return '<button type="button" class="btn sm" data-'+(href.charAt(0)==='t'?'call':'sms')+'>'+ic+'<span>'+txt+'</span></button>';return on?'<a class="btn sm" href="'+href+'"'+(attr||'')+'>'+ic+'<span>'+txt+'</span></a>':'<button type="button" class="btn sm" disabled>'+ic+'<span>'+txt+'</span></button>'};
- return '<div class="cf-act cl-act">'+b(t,'tel:'+t,IC.tel,'Appeler')+b(t,'sms:'+t,IC.sms,'SMS')+b(m,'mailto:'+encodeURIComponent(m||''),ICP.mail,'Mail')+
+ /* 1/12 Cyril : la fiche client au style du chantier (widgets) : 4 petites tuiles à pastille colorée */
+ var tu=function(ic,txt,col){return '<span class="clw-ri '+col+'">'+ic+'</span><span class="clw-rn">'+txt+'</span>'};
+ var b=function(on,href,ic,txt,col){if(demo&&/^(tel|sms):/.test(href))return '<button type="button" class="clw clw-r" data-'+(href.charAt(0)==='t'?'call':'sms')+'>'+tu(ic,txt,col)+'</button>';return on?'<a class="clw clw-r" href="'+href+'">'+tu(ic,txt,col)+'</a>':'<button type="button" class="clw clw-r" disabled>'+tu(ic,txt,col)+'</button>'};
+ return b(t,'tel:'+t,IC.tel,'Appeler','c3')+b(t,'sms:'+t,IC.sms,'SMS','c1')+b(m,'mailto:'+encodeURIComponent(m||''),ICP.mail,'Mail','c4')+
   /* Itinéraire : le choix du GPS (Google Maps, Waze, Plans) s'ouvre, gps.js */
-  (adr?'<button type="button" class="btn sm" data-gps="'+esc(adr+(o.cp?'':', Isère'))+'">'+IC.route+'<span>Itinéraire</span></button>':'<button type="button" class="btn sm" disabled>'+IC.route+'<span>Itinéraire</span></button>')+'</div>'}
+  (adr?'<button type="button" class="clw clw-r" data-gps="'+esc(adr+(o.cp?'':', Isère'))+'">'+tu(IC.route,'Itinéraire','c5')+'</button>':'<button type="button" class="clw clw-r" disabled>'+tu(IC.route,'Itinéraire','c5')+'</button>')}
 function coord(o){var adr=o.adr||[o.rue,[o.cp,o.v].filter(Boolean).join(' ')].filter(Boolean).join(', ');
- return '<div class="card cl-fiche">'+avatar(o)+'<div class="cl-id"><b>'+esc(o.n)+'</b><span class="pill grey">'+(estPro(o)?'Professionnel':'Particulier')+'</span></div>'+
+ return '<div class="clw-g"><div class="clw clw-id">'+avatar(o)+'<span class="cl-id"><b>'+esc(o.n)+'</b><small>'+(estPro(o)?'Professionnel':'Particulier')+(o.v?' · '+esc(o.v):'')+'</small></span>'+
   '<div class="kv">'+(o.entreprise&&o.entreprise!==o.n?'<span>Entreprise</span><b>'+esc(o.entreprise)+'</b>':'')+(estPro(o)&&(o.prenom||o.nom)?'<span>Contact</span><b>'+esc([o.prenom,o.nom].filter(Boolean).join(' '))+'</b>':'')+
-  '<span>Adresse</span><b>'+esc(adr||'—')+'</b><span>Téléphone</span><b>'+esc(o.tel||'—')+'</b><span>E-mail</span><b>'+esc(o.mail||'—')+'</b>'+
-  (o.siret?'<span>SIRET</span><b>'+esc(o.siret)+'</b>':'')+(o.kbis?'<span>Kbis</span><b>'+(/^https:/.test(o.kbis)?'<a href="'+esc(o.kbis)+'" target="_blank" rel="noopener">Voir le Kbis</a>':esc(o.kbis))+'</b>':'')+'</div></div>'+actions(o)}
-function menuFiche(n,sel){sel=sel||fseg;return '<div class="seg cf-seg dv-seg cl-seg" role="tablist" aria-label="Documents du client">'+[['pre','Pré-devis',I('<path d="M13 21H6V3h8l4 4v4"/><path d="M14 3v4h4M9 9h4M9 13h3"/><path d="M19.5 13.5l-5.5 5.5-.6 2.6 2.6-.6 5.5-5.5z"/>')],['dv','Devis validés',ICP.ok],['fa','Factures',IC.fact]].map(function(x){
-  return '<button role="tab" data-cfseg="'+x[0]+'" aria-selected="'+(sel===x[0])+'">'+x[2]+'<span>'+x[1]+'</span>'+(n[x[0]]?'<i class="cl-nb">'+n[x[0]]+'</i>':'')+'</button>'}).join('')+'</div>'}
+  '<span>Adresse</span><b>'+esc(adr||'—')+'</b>'+
+  (o.siret?'<span>SIRET</span><b>'+esc(o.siret)+'</b>':'')+(o.kbis?'<span>Kbis</span><b>'+(/^https:/.test(o.kbis)?'<a href="'+esc(o.kbis)+'" target="_blank" rel="noopener">Voir le Kbis</a>':esc(o.kbis))+'</b>':'')+'</div></div>'+actions(o)+'</div>'}
+function menuFiche(n,sel){sel=sel||fseg;return '<div class="clw-d3" role="tablist" aria-label="Documents du client">'+[['pre','Pré-devis',I('<path d="M13 21H6V3h8l4 4v4"/><path d="M14 3v4h4M9 9h4M9 13h3"/><path d="M19.5 13.5l-5.5 5.5-.6 2.6 2.6-.6 5.5-5.5z"/>')],['dv','Devis validés',ICP.ok],['fa','Factures',IC.fact]].map(function(x){
+  return '<button type="button" class="clw clw-dt" role="tab" data-cfseg="'+x[0]+'" aria-selected="'+(sel===x[0])+'"><span class="clw-h"><span class="clw-i">'+x[2]+'</span><span class="clw-n">'+(n[x[0]]||0)+'</span></span><b>'+x[1]+'</b></button>'}).join('')+'</div>'}
 var FK=null;
 function ficheClient(k,keep){var o=DOS[k];if(!o)return;FK=k;var F=faDe(k),V=dvDe(k),e=etat(k);
  var P=V.filter(function(v){return v.st==='avalider'||v.st==='brouillon'}),S=V.filter(function(v){return v.st==='signe'||v.st==='envoye'});
@@ -176,7 +178,7 @@ function ficheClient(k,keep){var o=DOS[k];if(!o)return;FK=k;var F=faDe(k),V=dvDe
  else if(o.ch&&CH[o.ch])go='<button class="btn go" data-ch="'+o.ch+'">Voir le chantier</button>';
  else if(o.k==='visite')go='<button class="btn go" data-dos="'+k+'">Préparer la visite</button>';
  else go='<button class="btn go" data-cnew="devis|'+k+'">Faire un devis</button>';
- var h='<div class="cf cl-f">'+coord(o)+'<div class="card cf-ou"><small>Où on en est</small><b>'+esc(e[0])+'</b>'+go.replace('class="btn go"','class="btn go cf-in"')+'</div>'+(entOn()?PCENT.bloc({cle:k,nom:o.n,tel:o.tel,ville:o.v}):'')+menuFiche({pre:P.length,dv:S.length,fa:F.length})+'<div class="cl-docs">'+corps+'</div>';
+ var h='<div class="cf cl-f">'+coord(o)+'<div class="clw clw-ou"><small>Où on en est</small><b>'+esc(e[0])+'</b>'+go.replace('class="btn go"','class="btn go cf-in"')+'</div>'+(entOn()?PCENT.bloc({cle:k,nom:o.n,tel:o.tel,ville:o.v}):'')+menuFiche({pre:P.length,dv:S.length,fa:F.length})+'<div class="cl-docs">'+corps+'</div>';
  if(o.hist&&o.hist.length)h+='<details class="xsec cl-hist"><summary>Historique</summary><div class="card"><ul class="tl">'+o.hist.map(function(x,i,a){return '<li class="'+(i===a.length-1?'last':'')+'"><small>'+esc(x[0])+'</small>'+esc(x[1])+'</li>'}).join('')+'</ul></div></details>';
  if(o.chat&&(o.chat.length||o.ph.length))h+='<button type="button" class="btn sm cf-tout" data-dos="'+k+'">Sa demande complète : conversation, photos ›</button>';
  h+=supBouton('data-csup="'+k+'"')+'</div>';
