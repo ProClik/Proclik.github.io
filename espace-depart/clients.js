@@ -94,12 +94,13 @@ var ICP={tous:I('<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/>
  kbis:I('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M12 11v6M9 14l3-3 3 3"/>')};
 function avatar(o){return '<span class="cf-av'+(estPro(o)?' cf-doc':'')+'">'+(estPro(o)?ICP.pro:esc(init(o.n)))+'</span>'}
 function ligneCli(k){var o=DOS[k],e=etat(k);
- return '<button class="cf-li" type="button" data-cli="'+k+'">'+avatar(o)+'<span class="tx"><b>'+esc(o.n)+'</b><small>'+esc(o.v||'')+(o.t?' · '+esc(o.t):'')+'</small><small class="cf-et'+(e[1]?' on':'')+'">'+esc(e[0])+'</small></span><span class="go">›</span></button>'}
+ return '<button class="cf-li" type="button" data-cli="'+k+'">'+avatar(o)+'<span class="tx"><b>'+esc(o.n)+'</b><small class="cf-et'+(e[1]?' on':'')+'">'+(e[1]?'<i class="clw-pt"></i>':'')+esc(e[0])+'</small></span><span class="go">›</span></button>'}
 var filtre='',cseg='tous';
 function entOn(){return !!(window.PCENT&&PCENT.on())}
 function menuClients(n){if(entOn())n.ent=PCENT.urgents().length;else if(cseg==='ent')cseg='tous';
- return '<div class="seg cf-seg dv-seg cl-seg'+(entOn()?' cl-seg4':'')+'" role="tablist" aria-label="Clients">'+[['tous','Tous'],['suivre','À suivre'],['pro','Pros']].concat(entOn()?[['ent','Entretiens']]:[]).map(function(x){
-  return '<button role="tab" data-clseg="'+x[0]+'" aria-selected="'+(cseg===x[0])+'">'+(x[0]==='ent'?window.PCENT_IC:ICP[x[0]])+'<span>'+x[1]+'</span>'+(n[x[0]]?'<i class="cl-nb'+(x[0]==='suivre'||x[0]==='ent'?' on':'')+'">'+n[x[0]]+'</i>':'')+'</button>'}).join('')+'</div>'}
+ /* 1/12 Cyril : liste des clients au style du chantier : les filtres deviennent des tuiles avec leur nombre */
+ return '<div class="clw-d3 clw-f'+(entOn()?' clw-f4':'')+'" role="tablist" aria-label="Clients">'+[['tous','Tous'],['suivre','À suivre'],['pro','Pros']].concat(entOn()?[['ent','Entretiens']]:[]).map(function(x){
+  return '<button type="button" class="clw clw-dt" role="tab" data-clseg="'+x[0]+'" aria-selected="'+(cseg===x[0])+'"><span class="clw-h"><span class="clw-i">'+(x[0]==='ent'?window.PCENT_IC:ICP[x[0]])+'</span><span class="clw-n">'+(n[x[0]]||0)+'</span></span><b>'+x[1]+'</b></button>'}).join('')+'</div>'}
 /* Contrats d'entretien (entretiens.js, Cyril 17/11) : même en-tête et même menu, la liste des contrats à la place des clients */
 function vueEnt(n,txt){poser('#v-clients','<div class="cl"><div class="row cf-top"><h2>Clients</h2><span class="cf-n">'+txt+'</span></div>'+menuClients(n)+PCENT.vue()+'</div>')}
 function enTete(n,txt){return '<div class="row cf-top"><h2>Clients</h2><span class="cf-n">'+txt+'</span></div>'+
@@ -114,7 +115,7 @@ function vueClients(){var vrai=document.documentElement.classList.contains('pcvr
  var K=tous.filter(function(k){return cseg==='suivre'?etat(k)[1]:cseg==='pro'?estPro(DOS[k]):1}).filter(function(k){var o=DOS[k];return !filtre||(o.n+' '+(o.v||'')+' '+(o.t||'')).toLowerCase().indexOf(filtre)>=0});
  if(cseg!=='suivre')K.sort(function(x,y){return nom(x).localeCompare(nom(y),'fr')});
  var h='<div class="cl">'+enTete(n,tous.length+' clients')+
-  (K.length?'<div class="card lst cf-l">'+K.map(ligneCli).join('')+'</div>':'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':cseg==='suivre'?'Rien à suivre : tout le monde est servi.':'Aucun client ici pour l\'instant.')+'</p>')+
+  (K.length?'<div class="card lst cf-l clw-l">'+K.map(ligneCli).join('')+'</div>':'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':cseg==='suivre'?'Rien à suivre : tout le monde est servi.':'Aucun client ici pour l\'instant.')+'</p>')+
   '<p class="hint">'+AIDE[cseg]+'</p><span class="exemple">Clients fictifs de démonstration</span></div>';
  poser('#v-clients',h);ecoute();}
 function ecoute(){var q=$('#cf-q');if(q)q.addEventListener('input',function(){filtre=q.value.trim().toLowerCase();var p=q.selectionStart;vueClients();var n=$('#cf-q');n.focus();try{n.setSelectionRange(p,p)}catch(e){}});}
@@ -134,14 +135,14 @@ function chargerVC(cb){var V=window.PCV;if(!V||!V.api||Date.now()-vcCharge<60000
   (x.clients||[]).forEach(function(c){if(c.contact)M[c.contact]=c});loc.forEach(function(c){if(!M[c.contact])M[c.contact]=c});
   lsW(KVC,Object.keys(M).map(function(k){return M[k]}));if($('#v-clients .cl'))clientsVrais();if(cb)cb()},function(){});}
 function ligneVC(c){var o={n:c.nom,type:c.type};
- return '<button class="cf-li" type="button" data-cvf="'+esc(c.contact)+'">'+avatar(o)+'<span class="tx"><b>'+esc(c.nom)+'</b><small>'+esc([c.ville,c.demande].filter(Boolean).join(' · '))+'</small>'+(c.etape?'<small class="cf-et on">'+esc(c.etape)+'</small>':'')+'</span><span class="go">›</span></button>'}
+ return '<button class="cf-li" type="button" data-cvf="'+esc(c.contact)+'">'+avatar(o)+'<span class="tx"><b>'+esc(c.nom)+'</b><small class="cf-et'+(c.etape?' on':'')+'">'+(c.etape?'<i class="clw-pt"></i>'+esc(c.etape):esc([c.ville,c.demande].filter(Boolean).join(' · ')))+'</small></span><span class="go">›</span></button>'}
 function clientsVrais(){chargerVC();var R=vraisClients(),C=R.liste;
  var n={tous:C.length,suivre:C.filter(function(c){return c.suivre}).length,pro:C.filter(function(c){return c.type==='pro'}).length};
  if(cseg==='ent'&&entOn())return vueEnt(n,R.charge?C.length+' client'+(C.length>1?'s':''):'Chargement…');
  var K=C.filter(function(c){return cseg==='suivre'?c.suivre:cseg==='pro'?c.type==='pro':1}).filter(function(c){return !filtre||((c.nom||'')+' '+(c.ville||'')+' '+(c.demande||'')).toLowerCase().indexOf(filtre)>=0})
   .sort(function(x,y){return String(x.nom||'').replace(/^(M\.|Mme)\s+/,'').localeCompare(String(y.nom||'').replace(/^(M\.|Mme)\s+/,''),'fr')});
  var h='<div class="cl">'+enTete(n,R.charge?C.length+' client'+(C.length>1?'s':''):'Chargement…')+
-  (K.length?'<div class="card lst cf-l">'+K.map(ligneVC).join('')+'</div>':(R.charge?'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':'Aucun client ici pour l\'instant.')+'</p>':''))+
+  (K.length?'<div class="card lst cf-l clw-l">'+K.map(ligneVC).join('')+'</div>':(R.charge?'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':'Aucun client ici pour l\'instant.')+'</p>':''))+
   '<p class="hint">'+AIDE[cseg]+' Les clients ajoutés ici sont créés aussi dans VosFactures.</p></div>';
  poser('#v-clients',h);ecoute();}
 function poser(sel,h){var v=$(sel);if(!v)return;var c=v.querySelector(':scope>.cf');if(!c){c=document.createElement('div');c.className='cf';v.appendChild(c)}c.innerHTML=h}
