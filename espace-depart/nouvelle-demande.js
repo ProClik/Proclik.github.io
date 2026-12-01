@@ -9,7 +9,7 @@
 var d=document,$=function(s,r){return (r||d).querySelector(s)};
 var lsG=function(k,v){try{var x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}};
 var lsS=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-var V='3';
+var V='4';
 
 var css=d.createElement('style');css.textContent=[
 '.ndov{position:fixed;inset:0;z-index:9998;background:var(--n1-bg,var(--bg));display:flex;flex-direction:column}.ndov[hidden]{display:none!important}',
