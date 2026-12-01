@@ -549,3 +549,12 @@ html.ep-edition #sg-b{opacity:0;pointer-events:none}
 .f2ep .ep-grille .ep-pill.ep-c4:active>i{background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .f2ep .ep-serre .ep-grille .ep-pill.ep-c4,.f2ep .ep-grille.ep-serre .ep-pill.ep-c4{height:32px!important}.f2ep .ep-grille.ep-serre .ep-pill.ep-c4>i{width:30px;height:30px}
 .f2ep .ep-grille .ep-pill.ep-c4{gap:8px;white-space:normal!important;text-align:left;line-height:1.15}.f2ep .ep-grille .ep-pill.ep-c4>span{overflow:visible;text-overflow:clip}
+
+/* 1/12 Cyril : barre du bas plus basse sur téléphone (moins de marge sous les boutons) + 4 icônes plus grandes */
+@media (max-width:899px){
+ html.f2bar .f2b{padding-bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 16px))!important;padding-top:6px!important}
+ html.f2bar body .app{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+ html.f2bar .f2b .og:not(.mid) .r{width:40px!important;height:32px!important}
+ html.f2bar .f2b .og:not(.mid) .r svg{width:27px!important;height:27px!important}
+ html.f2bar .f2b .og:not(.mid){font-size:11.5px!important}
+}
