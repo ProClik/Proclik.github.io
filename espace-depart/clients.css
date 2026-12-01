@@ -352,3 +352,4 @@ html[data-theme=dark] .clw-lw::after{background:linear-gradient(rgba(26,33,52,0)
  #v-clients .cl .clw-f{margin:6px 0 0!important}
  html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l .cf-li{padding:5px 4px!important}
 }
+#v-clients .cl .clw-l .clw-gr{color:var(--muted)}#v-clients .cl .clw-l .clw-gr svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
