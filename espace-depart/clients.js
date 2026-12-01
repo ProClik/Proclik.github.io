@@ -95,7 +95,7 @@ var ICP={tous:I('<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/>
 function avatar(o){return '<span class="cf-av'+(estPro(o)?' cf-doc':'')+'">'+(estPro(o)?ICP.pro:esc(init(o.n)))+'</span>'}
 /* 1/12 Cyril : dans la liste, chaque client porte l'icône de son groupe (Pros, Entretiens, À suivre, sinon un client) */
 function aEnt(k){try{return entOn()&&PCENT.liste().some(function(c){return c.cle===k})}catch(e){return false}}
-function icoGr(pro,k,suivre){return '<span class="cf-av cf-doc clw-gr">'+(pro?ICP.pro:aEnt(k)?window.PCENT_IC:suivre?ICP.suivre:IC.perso)+'</span>'}
+function icoGr(pro,k,suivre){var g=pro?'pro':aEnt(k)?'ent':suivre?'sui':'per';return '<span class="cf-av cf-doc clw-gr g-'+g+'">'+(pro?ICP.pro:aEnt(k)?window.PCENT_IC:suivre?ICP.suivre:IC.perso)+'</span>'}
 function ligneCli(k){var o=DOS[k],e=etat(k);
  return '<button class="cf-li" type="button" data-cli="'+k+'">'+icoGr(estPro(o),k,e[1])+'<span class="tx"><b>'+esc(o.n)+'</b><small class="clw-pl">'+esc(o.v||'')+(o.t?' · '+esc(o.t):'')+'</small><small class="cf-et'+(e[1]?' on':'')+'">'+(e[1]?'<i class="clw-pt"></i>':'')+esc(e[0])+'</small></span><span class="go">›</span></button>'}
 var filtre='',cseg='tous';
