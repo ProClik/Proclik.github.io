@@ -243,7 +243,50 @@ html[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy
 }
 html body:not(#z) #v-planning:not(#z) #p-carte .col>.hint{display:none!important}
 /* 1/12 21h19 Cyril : un liseré de couleur à gauche de chaque case du planning */
-html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free){box-shadow:inset 4px 0 0 var(--c),0 1px 2px rgba(20,24,42,.06),0 6px 14px -10px rgba(20,24,42,.3)!important;padding-left:9px!important}
-html.f2on[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free){box-shadow:inset 4px 0 0 var(--c)!important}
-html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free)::before{left:9px!important}
+html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free){box-shadow:inset 2px 0 0 var(--c),0 1px 2px rgba(20,24,42,.06),0 6px 14px -10px rgba(20,24,42,.3)!important;padding-left:7px!important}
+html.f2on[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free){box-shadow:inset 2px 0 0 var(--c)!important}
+html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free)::before{left:7px!important}
 html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free):is(.court,.f2c) b,html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev.f2c small{padding-left:11px}
+/* 1/12 21h23 Cyril : la vue Jour tient sur une seule page (téléphone) */
+@media (max-width:699px){
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #week{margin:0!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #week>*{padding-top:5px!important;padding-bottom:5px!important;min-height:0!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #week>* b{font-size:17px!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .grid2{margin-top:8px!important;gap:6px!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .sec-h.sec-h.sec-h{margin:0 2px 4px!important;min-height:0!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .sec-h.sec-h.sec-h h2{font-size:15px!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .grid2.grid2>.col{gap:4px!important;margin:0!important;padding:0!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .sec-h.sec-h.sec-h{height:auto!important;padding:0!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .sec-h.sec-h.sec-h>*{margin:0!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #day .slot{grid-template-columns:44px 1fr;gap:6px;margin:0 0 4px!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #day .slot .h{font-size:12.5px!important;padding-top:7px}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #day .slot .b{padding:5px 12px!important;border-radius:15px!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #day .slot .b b{font-size:14px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #day .slot .b small{font-size:12px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #aplan>*{padding-top:6px!important;padding-bottom:6px!important;min-height:0!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #aplan small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .grid2 .hint{display:none!important}
+}
+/* 1/12 21h23 : Jour et Équipe resserrés sur téléphone */
+@media (max-width:699px){
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .sec-h.sec-h.sec-h .ti-ic{display:none!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .sec-h.sec-h.sec-h>span{font-size:11.5px!important;padding:3px 9px!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe>.opt-tag{display:none!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe>.cal-top{margin:6px 0!important;align-items:center!important;flex-wrap:nowrap!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe>.cal-top h3{font-size:15px!important;line-height:1.2!important;margin:0!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe>.cal-top .cal-nav button{height:34px!important;min-height:34px!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe>.cal-top .cal-nav button.nb{width:34px!important;min-width:34px!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe>.cal-top .cal-nav button:not(.nb){padding:0 10px!important;font-size:12.5px!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-dem{padding:10px 12px!important;margin:6px 0!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-dem h4{font-size:12.5px!important;margin:0 0 4px!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-dm{display:grid!important;grid-template-columns:1fr auto;gap:8px;align-items:center}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-dm .tx{font-size:12px!important;line-height:1.3}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-dm .tx b{font-size:14px!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-dm .tx>*:nth-child(n+3){display:none!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-db{display:flex!important;flex-direction:column;gap:6px}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-db button{height:34px!important;min-height:34px!important;padding:0 12px!important;font-size:13px!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eqj-days{margin:6px 0!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eqj-d{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eqj-sum{margin:4px 0!important}
+}
+html body:not(#z) #v-planning:not(#z) #p-equipe .plw-q>*:first-child{margin-top:0!important}html body:not(#z) #v-planning:not(#z) #p-equipe .plw-q{display:flex;flex-direction:column;gap:10px}

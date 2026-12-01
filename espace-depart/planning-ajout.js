@@ -172,10 +172,14 @@ redessiner();
   var J=document.getElementById('p-jour'),Mo=document.getElementById('p-mois'),E=document.getElementById('p-equipe'),C=document.getElementById('p-carte');
   if(J&&!J.hidden)bloc(J.querySelector(':scope>.grid2'));
   if(Mo&&!Mo.hidden)bloc(Mo.querySelector('.grid2>.col:last-child'));
-  if(E&&!E.hidden)bloc(E);
+  if(E&&!E.hidden){var ec=E.querySelector('.eqj-c'),q=E.querySelector('.plw-q');
+   if(ec&&!(q&&q.contains(ec))){q=document.createElement('div');q.className='plw-q';ec.parentNode.insertBefore(q,ec);var n=ec;while(n){var nx=n.nextSibling;q.appendChild(n);n=nx}}
+   bloc(q||E)}
   if(C&&!C.hidden)carte();}finally{setTimeout(function(){enCours=0},300)}}
  var t;function plus_tard(){clearTimeout(t);t=setTimeout(tout,80)}
  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#v-planning .seg button,[data-v="planning"]'))plus_tard()});
  addEventListener('resize',function(){if(!enCours)plus_tard()});
+ /* l'équipe se redessine souvent : on remet son bloc */
+ var E0=document.getElementById('p-equipe');if(E0)new MutationObserver(function(){if(!E0.hidden&&!E0.querySelector('.plw-w .plw-q .eqj-c'))plus_tard()}).observe(E0,{childList:true,subtree:true});
  var v=document.getElementById('v-planning');if(v)new MutationObserver(function(){if(!v.hidden)plus_tard()}).observe(v,{attributes:true,attributeFilter:['hidden']});
 })();
