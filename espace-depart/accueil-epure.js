@@ -148,7 +148,13 @@ function big(n,u){return '<b class="ep-big">'+n+(u?"<small>"+u+"</small>":"")+"<
 function sub(t,c){return '<span class="ep-sub'+(c?" "+c:"")+'">'+t+"</span>"}
 function bar(parts){return '<span class="ep-bar">'+parts.map(function(p){return '<i style="flex:'+Math.max(p[0],0.0001)+'" class="'+p[1]+'"></i>'}).join("")+"</span>"}
 function ligne(icn,t,s,bt,attr,sc){return '<div class="ep-li"><span class="ep-rd">'+I(icn)+'</span><span class="x"><b>'+t+"</b><small"+(sc?' class="'+sc+'"':"")+">"+s+"</small></span>"+(bt||"")+"</div>"}
-function btn(t,attr,doux){return '<button type="button" class="'+(doux?"ep-soft":"ep-pill")+'" '+attr+">"+t+"</button>"}
+/* 1/12 9h20 (Cyril choisit « C4 sans couleur ») : dans les widgets, le bouton = un rond cerclé avec l'icône de l'action + le texte,
+   bleu nuit le jour, blanc la nuit */
+var BIC={pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',fac:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M12.5 11.5h-2a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5M11 10v1.5M11 17.5V19"/>',
+  photo:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/>',doc:'<path d="M13 3H6v18h12V8z"/><path d="M13 3v5h5"/><path d="M12 11.5v6M9 14.5h6"/>',
+  cloche:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',go:'<path d="M5 12h13M13 6l6 6-6 6"/>',nav:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'};
+function bic(t,attr){var k=/ep-go:infos/.test(attr)?"pen":/f2cree="facture"/.test(attr)?"fac":/f2cree="depense"/.test(attr)?"photo":/f2cree="devis"|f2cree="predevis"/.test(attr)?"doc":/^Relancer/.test(t)?"cloche":/data-gps/.test(attr)?"nav":"go";return '<i aria-hidden="true"><svg viewBox="0 0 24 24">'+BIC[k]+"</svg></i>"}
+function btn(t,attr,doux){return doux?'<button type="button" class="ep-soft" '+attr+">"+t+"</button>":'<button type="button" class="ep-pill ep-c4" '+attr+">"+bic(t,attr)+"<span>"+t+"</span></button>"}
 var W={};
 /* un widget vide (Espace tout neuf) devient un bouton utile, sans aucun chiffre inventé */
 function vide(c,t,ph,bt,attr){return cap(c)+'<b class="ep-vt">'+t+"</b>"+sub(ph,"ep-vph")+(bt?'<span class="ep-fin">'+btn(bt,attr)+"</span>":"")}
