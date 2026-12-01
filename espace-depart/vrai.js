@@ -273,14 +273,18 @@ function rendre(){var L=(LISTE&&LISTE.demandes)||[],a=L.filter(function(d){retur
  var DG={env:['À envoyer','Aucun devis à envoyer.'],sent:['Envoyés','Aucun devis en attente de réponse.'],acc:['Acceptés','Pas encore de devis accepté.'],ref:['Refusés','']}[DSEG];
  var li=function(d){return ligneDoc(d).replace('<span>','<span>'+esc(d.client)+' · ')};
  var h='<div class="cf"><div class="row cf-top"><h2>Devis</h2><span class="cf-n">'+(DVD?'Ce que vos clients reçoivent':DVERR?esc(DVERR):'Chargement…')+'</span></div>'+
-  '<button class="btn go pdv-big" type="button" data-vnd><span class="pdv-p" aria-hidden="true">'+ICS.plus+'</span><span class="pdv-t"><b>Créer un devis</b><small>Vous l\'écrivez vous-même, ligne par ligne</small></span></button>'+
+  /* 1/12 Cyril : page Devis en widgets, « Créer un devis » = le bouton rond + des autres pages */
+  '<button class="btn go cf-go" type="button" data-vnd aria-label="Créer un devis"><span class="lab"><span class="ic">'+ICS.plus+'</span><span>Créer un devis</span></span></button>'+
   (CK&&a.length?'<button type="button" class="pdv-lien" data-vpdgo><span class="pdv-rob" aria-hidden="true">'+((window.PCOPT&&PCOPT.liste&&PCOPT.liste.cliky&&PCOPT.liste.cliky.i)||'')+'</span><span><b>'+(a.length===1?'1 pré-devis attend votre vérification':a.length+' pré-devis attendent votre vérification')+'</b><small>Une fois validé, il arrive ici tout seul</small></span><span class="go" aria-hidden="true">›</span></button>':'')+
-  '<div class="seg cf-seg dv-seg" role="tablist" aria-label="Devis">'+[['env','À envoyer',DS.env.length],['sent','Envoyés',DS.sent.length],['acc','Acceptés',DS.acc.length]].concat(DS.ref.length?[['ref','Refusés',DS.ref.length]]:[]).map(function(x){return '<button role="tab" type="button" data-vdseg="'+x[0]+'" aria-selected="'+(DSEG===x[0])+'">'+(ICS[{env:'pre',sent:'mail',acc:'val',ref:'pre'}[x[0]]]||'')+'<span>'+x[1]+'</span>'+(x[2]?'<i>'+x[2]+'</i>':'')+'</button>'}).join('')+'</div></div>'+
-  (DVD?(DS[DSEG].length?'<div class="card vsec pdv-docs">'+DS[DSEG].map(li).join('')+'</div>':'<p class="vst">'+DG[1]+'</p>'):'<p class="vst">…</p>')+
+  /* les onglets en tuiles carrées avec leur nombre (comme la démo, Cyril 1/12) */
+  (function(T){return '<div class="dvw-f" role="tablist" aria-label="Devis" style="--n:'+T.length+'">'+T.map(function(x){return '<button role="tab" type="button" class="dvw-t" data-vdseg="'+x[0]+'" aria-selected="'+(DSEG===x[0])+'"><span class="dvw-h"><span class="dvw-i">'+(ICS[{env:'pre',sent:'mail',acc:'val',ref:'pre'}[x[0]]]||'')+'</span><span class="dvw-n">'+(DVD?x[2]:'…')+'</span></span><b>'+x[1]+'</b></button>'}).join('')+'</div>'})([['env','À envoyer',DS.env.length],['sent','Envoyés',DS.sent.length],['acc','Acceptés',DS.acc.length]].concat(DS.ref.length?[['ref','Refusés',DS.ref.length]]:[]))+'</div>'+
+  /* la liste dans un bloc qui défile seul jusqu'à la barre, flèche + flou (devis.js PCDVL) ; les demandes suivent dans le même bloc */
+  '<div class="dvw-lw"><div class="card vsec pdv-docs dvw-l">'+(DVD?(DS[DSEG].length?DS[DSEG].map(li).join(''):'<p class="vst">'+DG[1]+'</p>'):'<p class="vst">…</p>')+
   /* sans Cliky : les demandes reçues de vos clients, à chiffrer à la main */
   (!CK&&(a.length||f.length)?'<div class="pdv-gt"><b>Demandes à chiffrer</b><span>'+(a.length+f.length)+'</span></div>'+cartes(a.concat(f),''):'')+
-  (v.length?'<div class="pdv-gt"><b>Demandes en cours</b><span>'+v.length+' · devis validés et suivantes</span></div>'+cartes(v,''):'');
- var vd=$('#vd');if(vd)vd.innerHTML=h;
+  (v.length?'<div class="pdv-gt"><b>Demandes en cours</b><span>'+v.length+' · devis validés et suivantes</span></div>'+cartes(v,''):'')+
+  '</div><i class="dvw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="dvw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div>';
+ var vd=$('#vd');if(vd){vd.innerHTML=h;if(window.PCDVL)setTimeout(PCDVL,30)}
  /* Cyril 27/11 (signalement n°86) : bouton de la corbeille trop discret → vrai bouton bordé, avec le nombre de pré-devis dedans
     (lu une fois à chaque nouvelle liste) */
  if(LISTE&&!AP&&!LISTE._cache&&corbCompte.le!==LISTE._le){corbCompte.le=LISTE._le;corbCompte()}

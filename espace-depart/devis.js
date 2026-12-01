@@ -87,13 +87,14 @@ function vue(){var v=$('#v-devis');if(!v)return;var c=v.querySelector(':scope>.d
  c.innerHTML=h;listeFixe();setTimeout(listeFixe,30);
  var b=$('#badge');if(b){b.textContent=P.length;b.hidden=!P.length}}
 /* la liste s'arrête juste au-dessus de la barre du bas ; petite flèche + léger flou quand on peut défiler */
-function listeFixe(){var l=$('#v-devis .dvw-l');if(!l)return;l.style.maxHeight=l.style.minHeight='';var w=l.parentNode;
+function listeFixe(){var l=[].filter.call(document.querySelectorAll('#v-devis .dvw-l'),function(x){return x.offsetParent})[0]||$('#v-devis .dvw-l');if(!l)return;l.style.maxHeight=l.style.minHeight='';var w=l.parentNode;
  var fl=function(){w.classList.toggle('peut-h',l.scrollTop>4);w.classList.toggle('peut-b',l.scrollTop+l.clientHeight<l.scrollHeight-4)};
  if(!l._fl){l._fl=1;l.addEventListener('scroll',fl,{passive:true})}
  if(!l.offsetParent){return}var b=document.getElementById('f2b'),r=b&&b.getBoundingClientRect(),bas=r&&r.height>0&&r.top>100?r.top:innerHeight,
  ex=$('#v-devis .dv .exemple'),h=Math.floor(bas-l.getBoundingClientRect().top-12-(ex&&ex.offsetParent?ex.offsetHeight+10:0));
  /* le bloc va jusqu'à la barre, comme Clients (Cyril 1/12 : « la même chose de partout ») */
  if(h>120){l.style.maxHeight=l.style.minHeight=h+'px';var tr=document.documentElement.scrollHeight-innerHeight;if(tr>0&&h-tr>120)l.style.maxHeight=l.style.minHeight=(h-tr)+'px'}fl()}
+window.PCDVL=listeFixe;
 var lfD;addEventListener('resize',function(){clearTimeout(lfD);lfD=setTimeout(listeFixe,80)});
 /* l'écran Devis peut être dessiné caché : on recalcule quand il apparaît (largeur qui passe de 0 à quelque chose) */
 var lfW=0;if(window.ResizeObserver){var vD=document.getElementById('v-devis');if(vD)new ResizeObserver(function(){var w=vD.offsetWidth;if(w&&w!==lfW){lfW=w;clearTimeout(lfD);lfD=setTimeout(listeFixe,40)}else if(!w)lfW=0}).observe(vD)}
