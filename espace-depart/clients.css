@@ -303,3 +303,20 @@ html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l{background:var(--clw-ca
 }
 html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l .cf-li{padding:8px 6px!important;min-height:0!important;gap:12px}
 html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l .cf-li .tx{gap:1px!important}
+/* téléphone : seule la liste défile */
+@media (max-width:699px){
+ html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l{overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ #v-clients .cl>p.hint{display:none!important}#v-clients .cl>.exemple{margin-top:6px!important}
+}
+/* iPad / PC : la liste remplit l'écran, avec la ville et les travaux en plus (1/12 Cyril « trop vide ») */
+#v-clients .cl .clw-l .clw-pl{display:none!important}
+html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l{overflow-y:auto!important;overscroll-behavior:contain}
+@media (min-width:700px){
+ #v-clients .cl .clw-l .clw-pl{display:block!important}
+ #v-clients .cl>p.hint{display:none!important}
+ html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l{align-content:start}
+ html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l .cf-li{padding:14px 8px!important;gap:14px}
+ #v-clients .cl .clw-l .cf-av{width:48px!important;height:48px!important;font-size:16px}
+ #v-clients .cl .clw-l .tx b{font-size:16.5px!important}
+ #v-clients .cl .clw-l .tx small{font-size:13.5px!important}
+}

@@ -94,7 +94,7 @@ var ICP={tous:I('<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/>
  kbis:I('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M12 11v6M9 14l3-3 3 3"/>')};
 function avatar(o){return '<span class="cf-av'+(estPro(o)?' cf-doc':'')+'">'+(estPro(o)?ICP.pro:esc(init(o.n)))+'</span>'}
 function ligneCli(k){var o=DOS[k],e=etat(k);
- return '<button class="cf-li" type="button" data-cli="'+k+'">'+avatar(o)+'<span class="tx"><b>'+esc(o.n)+'</b><small class="cf-et'+(e[1]?' on':'')+'">'+(e[1]?'<i class="clw-pt"></i>':'')+esc(e[0])+'</small></span><span class="go">›</span></button>'}
+ return '<button class="cf-li" type="button" data-cli="'+k+'">'+avatar(o)+'<span class="tx"><b>'+esc(o.n)+'</b><small class="clw-pl">'+esc(o.v||'')+(o.t?' · '+esc(o.t):'')+'</small><small class="cf-et'+(e[1]?' on':'')+'">'+(e[1]?'<i class="clw-pt"></i>':'')+esc(e[0])+'</small></span><span class="go">›</span></button>'}
 var filtre='',cseg='tous';
 function entOn(){return !!(window.PCENT&&PCENT.on())}
 function menuClients(n){if(entOn())n.ent=PCENT.urgents().length;else if(cseg==='ent')cseg='tous';
@@ -117,7 +117,7 @@ function vueClients(){var vrai=document.documentElement.classList.contains('pcvr
  var h='<div class="cl">'+enTete(n,tous.length+' clients')+
   (K.length?'<div class="card lst cf-l clw-l">'+K.map(ligneCli).join('')+'</div>':'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':cseg==='suivre'?'Rien à suivre : tout le monde est servi.':'Aucun client ici pour l\'instant.')+'</p>')+
   '<p class="hint">'+AIDE[cseg]+'</p><span class="exemple">Clients fictifs de démonstration</span></div>';
- poser('#v-clients',h);ecoute();}
+ poser('#v-clients',h);ecoute();listeFixeV();}
 function ecoute(){var q=$('#cf-q');if(q)q.addEventListener('input',function(){filtre=q.value.trim().toLowerCase();var p=q.selectionStart;vueClients();var n=$('#cf-q');n.focus();try{n.setSelectionRange(p,p)}catch(e){}});}
 
 /* Vraies demandes : un client par contact (demandes GHL + clients VosFactures + clients ajoutés ici) ; toucher un client ouvre SA FICHE, plus la page du pré-devis */
@@ -135,7 +135,7 @@ function chargerVC(cb){var V=window.PCV;if(!V||!V.api||Date.now()-vcCharge<60000
   (x.clients||[]).forEach(function(c){if(c.contact)M[c.contact]=c});loc.forEach(function(c){if(!M[c.contact])M[c.contact]=c});
   lsW(KVC,Object.keys(M).map(function(k){return M[k]}));if($('#v-clients .cl'))clientsVrais();if(cb)cb()},function(){});}
 function ligneVC(c){var o={n:c.nom,type:c.type};
- return '<button class="cf-li" type="button" data-cvf="'+esc(c.contact)+'">'+avatar(o)+'<span class="tx"><b>'+esc(c.nom)+'</b><small class="cf-et'+(c.etape?' on':'')+'">'+(c.etape?'<i class="clw-pt"></i>'+esc(c.etape):esc([c.ville,c.demande].filter(Boolean).join(' · ')))+'</small></span><span class="go">›</span></button>'}
+ return '<button class="cf-li" type="button" data-cvf="'+esc(c.contact)+'">'+avatar(o)+'<span class="tx"><b>'+esc(c.nom)+'</b>'+(c.etape?'<small class="clw-pl">'+esc([c.ville,c.demande].filter(Boolean).join(' · '))+'</small>':'')+'<small class="cf-et'+(c.etape?' on':'')+'">'+(c.etape?'<i class="clw-pt"></i>'+esc(c.etape):esc([c.ville,c.demande].filter(Boolean).join(' · ')))+'</small></span><span class="go">›</span></button>'}
 function clientsVrais(){chargerVC();var R=vraisClients(),C=R.liste;
  var n={tous:C.length,suivre:C.filter(function(c){return c.suivre}).length,pro:C.filter(function(c){return c.type==='pro'}).length};
  if(cseg==='ent'&&entOn())return vueEnt(n,R.charge?C.length+' client'+(C.length>1?'s':''):'Chargement…');
@@ -144,8 +144,14 @@ function clientsVrais(){chargerVC();var R=vraisClients(),C=R.liste;
  var h='<div class="cl">'+enTete(n,R.charge?C.length+' client'+(C.length>1?'s':''):'Chargement…')+
   (K.length?'<div class="card lst cf-l clw-l">'+K.map(ligneVC).join('')+'</div>':(R.charge?'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':'Aucun client ici pour l\'instant.')+'</p>':''))+
   '<p class="hint">'+AIDE[cseg]+' Les clients ajoutés ici sont créés aussi dans VosFactures.</p></div>';
- poser('#v-clients',h);ecoute();}
+ poser('#v-clients',h);ecoute();listeFixeV();}
 function poser(sel,h){var v=$(sel);if(!v)return;var c=v.querySelector(':scope>.cf');if(!c){c=document.createElement('div');c.className='cf';v.appendChild(c)}c.innerHTML=h}
+/* 1/12 Cyril : sur téléphone, la page Clients tient sur un écran ; seule la liste des clients défile */
+function listeFixe(){var l=$('#v-clients .clw-l');if(!l)return;l.style.maxHeight=l.style.minHeight='';if(!l.offsetParent)return;
+ var nav=[document.getElementById('f2b'),document.querySelector('nav.nav')].filter(function(x){return x&&x.getBoundingClientRect().height>0})[0],nr=nav&&nav.getBoundingClientRect(),bas=nr&&nr.height>0&&nr.top>100?nr.top:innerHeight,t=l.getBoundingClientRect().top+(window.scrollY||0);
+ var ex=$('#v-clients .cl>.exemple'),h=Math.floor(bas-t-12-(ex?ex.offsetHeight+10:0));if(h<=160)return;l.style.maxHeight=l.style.minHeight=h+'px';var de=document.documentElement,trop=de.scrollHeight-innerHeight;if(trop>0&&h-trop>160)l.style.maxHeight=l.style.minHeight=(h-trop)+'px'}
+var lfT;function listeFixeV(){clearTimeout(lfT);lfT=setTimeout(listeFixe,60)}
+window.addEventListener('resize',listeFixeV);
 
 /* ---------- la fiche d'un client ---------- */
 var fseg=null;
