@@ -201,3 +201,8 @@ html[data-theme=dark] body:not(#z) #v-devis:not(#z) #vd .fvr-p{color:#E89A6E;bac
 html body:not(#z) #v-devis:not(#z) #vd .dvw-t b{font-size:15.5px!important;font-weight:800!important;letter-spacing:-.02em;white-space:nowrap}
 @media (max-width:359px){html body:not(#z) #v-devis:not(#z) #vd .dvw-t b{font-size:14px!important}}
 @media (min-width:700px){html body:not(#z) #v-devis:not(#z) #vd .dvw-t b{font-size:18px!important}}
+/* 2/12 0h01 Cyril choisit B : tuiles moins hautes (plus carrées), plus de place pour la liste — Devis et Factures */
+html body:not(#z) :is(#v-devis,#v-factures):not(#z) .dvw-f .dvw-t{aspect-ratio:auto!important;min-height:0!important;padding:10px 12px!important;gap:2px!important}
+html body:not(#z) :is(#v-devis,#v-factures):not(#z) .dvw-f .dvw-t b{margin-top:8px}
+html body:not(#z) :is(#v-devis,#v-factures):not(#z) .dvw-f .dvw-t .dvw-m{margin-top:6px!important}
+html body:not(#z) :is(#v-devis,#v-factures):not(#z) .dvw-f .dvw-t .dvw-m+b{margin-top:0}
