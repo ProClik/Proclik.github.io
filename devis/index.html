@@ -1243,7 +1243,7 @@ function render(){/* Cyril 27/11 : la page se recharge (iPad, page GHL) = on rev
  if(cur==="plan")document.getElementById("cheer").textContent=cheerN(planCheer());
  let h=false?``:`<section class="fade">${cur==="plan"?`<h1>${esc(d.t)}</h1>`:`<div class="tete9"><span class="gi9">${sic(cur)}</span><h1>${esc(d.t)}</h1></div>`}<p class="sub">${esc(d.s)}</p>`;
  if(cur==="plan"){h+=`<p class="err" id="err" role="alert"></p>`}else if(cur==="mode")h+=modeH();
- else if(cur==="travaux")h+=`<div class="cards">${/* 1/12 (Cyril, 163) : cases rangées par famille, rien d'autre ne change */["doublage","combles","rampants","cloison","plafond","fenetres","portes","escalier","sol","autre"].map(k=>TRAVAUX.find(t=>t[0]===k)).filter(Boolean).map(([k,t,s])=>`<button type="button" class="card" aria-pressed="${S.travaux.includes(k)}" data-trav="${k}">${IC[k]}<b>${t}</b><span>${s}</span></button>`).join("")}</div>`;
+ else if(cur==="travaux")h+=`<div class="cards">${/* 1/12 (Cyril, 163) : cases rangées par famille, rien d'autre ne change */["rampants","combles","doublage","cloison","plafond","sol","fenetres","portes","escalier","autre"].map(k=>TRAVAUX.find(t=>t[0]===k)).filter(Boolean).map(([k,t,s])=>`<button type="button" class="card" aria-pressed="${S.travaux.includes(k)}" data-trav="${k}">${IC[k]}<b>${t}</b><span>${s}</span></button>`).join("")}</div>`;
  else if(cur==="recap")h+=recapH()+(PRO?"":`<p class="note">Votre demande est préparée avec l'aide de Cliky, un outil d'intelligence artificielle, puis vérifiée par ${esc(CONFIG.artisan)}. Le pré-devis est indicatif et sera confirmé après visite.</p>`);
  else{
   if(ILL[cur]&&cur!=="rampants")h+=`<figure class="ill">${ILL[cur][0]}<figcaption>${esc(ILL[cur][1])}</figcaption></figure>`;
