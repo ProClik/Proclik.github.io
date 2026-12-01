@@ -74,3 +74,7 @@ html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-vfseg=env] .dvw-
 html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-vfseg=att] .dvw-i{color:var(--ic-b2)!important}
 html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-vfseg=pay] .dvw-i{color:var(--ic-v2)!important}
 html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-vfseg=aut] .dvw-i{color:var(--ic-o2)!important}
+html body:not(#z) #v-factures:not(#z):has([data-vfseg=env][aria-selected=true]) #vfa .fvr-i{color:var(--ic-l)}
+html body:not(#z) #v-factures:not(#z):has([data-vfseg=att][aria-selected=true]) #vfa .fvr-i{color:var(--ic-b)}
+html body:not(#z) #v-factures:not(#z):has([data-vfseg=pay][aria-selected=true]) #vfa .fvr-i{color:var(--ic-v)}
+html body:not(#z) #v-factures:not(#z):has([data-vfseg=aut][aria-selected=true]) #vfa .fvr-i{color:var(--ic-o)}
