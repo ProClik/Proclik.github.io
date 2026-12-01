@@ -82,19 +82,3 @@ html[data-theme=dark] body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>
 html[data-theme=dark] body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true] :is(span,svg){color:#1B2440!important}
 html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button i.r{top:3px!important;right:5px!important}
 @media (min-width:700px){html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button span{font-size:12.5px!important}html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button svg{width:28px!important;height:28px!important}}
-/* 2/12 0h55 Cyril : agrandir le bloc « Pré-devis par travaux » sans rien perdre → Total, étapes, tuiles et barre resserrés */
-#vov-b.pdw-on>.vpan{gap:8px!important}
-html body:not(#z) #vov-b.pdw-on .pdw-h{padding:10px 14px 10px!important}
-html body:not(#z) #vov-b.pdw-on .pdw-h .vtrv-t{flex-direction:row!important;align-items:baseline!important;justify-content:space-between!important}
-#vov-b.pdw-on .pdw-h .vtrv-t>span{font-size:14px;font-weight:700;color:var(--fg)}
-#vov-b.pdw-on .pdw-h .vtrv-t>b{font-size:30px}
-#vov-b.pdw-on .pdw-h .vtrv-s{font-size:12px!important;margin:0!important}
-html body:not(#z) #vov-b.pdw-on .pdw-h .vfil{margin:8px 0 0!important}
-html body:not(#z) #vov-b.pdw-on .pdw-h .vfil-e{padding:4px 7px!important}
-html body:not(#z) #vov-b.pdw-on .pdw-t{flex-direction:row!important;align-items:center!important;gap:7px!important;padding:8px 10px!important}
-#vov-b.pdw-on .pdw-i svg{width:22px;height:22px}
-html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu{margin:0 0 8px!important}
-html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button{padding:7px 2px 6px!important;gap:3px!important}
-html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button svg{width:22px!important;height:22px!important}
-html body:not(#z) #vov-b.pdw-on .pdw-l>.card.vtrv{padding:10px 14px 4px!important}
-html body:not(#z) #vov-b.pdw-on .pdw-t{gap:5px!important;padding:8px 8px!important}#vov-b.pdw-on .pdw-t b{font-size:12.5px!important}#vov-b.pdw-on .pdw-i svg{width:20px;height:20px}
