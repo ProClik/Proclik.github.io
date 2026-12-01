@@ -75,7 +75,7 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,6vw,34px);l
 .chip.dk[aria-pressed="true"]{color:#fff}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 /* 1/12 (Cyril, 163 : « double les écrans pour mieux répartir ») : iPad tenu droit, les travaux par 2 comme sur téléphone, en grand, sur toute la hauteur */
-@media (min-width:560px) and (orientation:portrait){html body:not(#z) .cards.ctrav{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;grid-auto-rows:minmax(calc((100dvh - 440px)/5),auto)}html body:not(#z) .ctrav .card{align-content:center;padding:16px 18px;gap:8px}html body:not(#z) .ctrav .card svg{width:44px;height:44px}html body:not(#z) .ctrav .card b{font-size:19px}html body:not(#z) .ctrav .card span{display:block;font-size:14.5px}}
+@media (min-width:560px) and (orientation:portrait){html body:not(#z) .cards.ctrav{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;grid-auto-rows:minmax(calc((100dvh - 440px)/5),auto)}html body:not(#z) .ctrav .card{align-content:center;padding:16px 18px;gap:8px}html body:not(#z) .ctrav .card svg{width:58px!important;height:58px!important;stroke-width:1.7}html body:not(#z) .ctrav .card b{font-size:19px}html body:not(#z) .ctrav .card span{display:block;font-size:14.5px}}
 @media (min-width:560px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (min-width:760px){.cards{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .card{appearance:none;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:var(--r);padding:14px 12px;cursor:pointer;display:grid;gap:6px;align-content:start;font:inherit;transition:border-color .15s,transform .1s;position:relative}
 .card:hover{border-color:var(--mint)}
