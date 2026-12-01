@@ -275,18 +275,31 @@ function vueFactures(){
   '<button class="btn go cf-go" type="button" data-cnew="facture"><span class="lab"><span class="ic">'+IC.plus+'</span><span>Nouvelle facture</span></span></button>'+
   '<p class="hint fa-aide">Les factures se préparent aussi toutes seules : l\'acompte quand le client signe, la facture finale à la fin du chantier. Vous vérifiez, puis vous envoyez.</p>'+
   '</div><div class="col">'+
-  '<div class="seg cf-seg dv-seg" role="tablist" aria-label="Factures">'+[['fa','Factures',IC.fact],['ac','Acomptes',IC.acompte],['rc','Reçues',IC.recue]].map(function(x){var n=x[0]==='rc'?0:nEnv(x[0]);return '<button role="tab" data-cseg="'+x[0]+'" aria-selected="'+(seg===x[0])+'">'+x[2]+'<span>'+x[1]+'</span>'+(n?'<i class="rouge">'+n+'</i>':'')+'</button>'}).join('')+'</div>';
+  /* 1/12 Cyril : Factures au style des widgets : 3 tuiles carrées avec leur nombre, puis une seule liste dans un bloc qui défile seul */
+  '<div class="dvw-f" role="tablist" aria-label="Factures">'+[['fa','Factures',IC.fact],['ac','Acomptes',IC.acompte],['rc','Reçues',IC.recue]].map(function(x){var n=x[0]==='rc'?RC.length:FA.filter(K(x[0])).length,e=x[0]==='rc'?0:nEnv(x[0]);return '<button type="button" class="dvw-t" role="tab" data-cseg="'+x[0]+'" aria-selected="'+(seg===x[0])+'"><span class="dvw-h"><span class="dvw-i">'+x[2]+'</span><span class="dvw-n">'+n+'</span></span><b>'+x[1]+(e?' <i class="rouge">'+e+'</i>':'')+'</b></button>'}).join('')+'</div>';
+ var gt=function(t,n,r){return '<div class="fvw-gt"><b>'+t+(r&&n?' <i class="rouge">'+n+'</i>':'')+'</b><span>'+(r||!n?'':n)+'</span></div>'};
  if(seg==='fa'||seg==='ac'){var L=FA.filter(K(seg)),P=L.filter(function(f){return f.st==='pret'}),A=L.filter(function(f){return f.st==='attente'}),Y=L.filter(function(f){return f.st==='payee'});
-  h+=(P.length?'<div class="card fa-env"><div class="fa-env-h sec-h"><h2>À envoyer <i class="rouge">'+P.length+'</i></h2><span>vérifiez, puis envoyez</span></div><div class="cf-l fa-l">'+P.map(function(f){return ligneFa(f)}).join('')+'</div></div>':'<div class="card fa-env vide"><div class="fa-env-h sec-h"><h2>À envoyer</h2><span>rien en attente</span></div><p class="hint">Tout est parti. '+(seg==='ac'?'Une facture d\'acompte se crée toute seule quand le client signe le devis.':'La prochaine se préparera toute seule.')+'</p></div>')+
-   (A.length?'<div class="sec-h"><h2>En attente de paiement</h2><span>relances automatiques</span></div><div class="card lst cf-l">'+A.map(function(f){return ligneFa(f)}).join('')+'</div>':'')+
-   (Y.length?'<div class="sec-h"><h2>Payées</h2><span>les plus récentes</span></div><div class="card lst cf-l">'+Y.map(function(f){return ligneFa(f)}).join('')+'</div>':'');}
- else h+='<div class="sec-h"><h2>Reçues des fournisseurs</h2><span>arrivées toutes seules</span></div><div class="card lst cf-l">'+RC.map(ligneRc).join('')+'</div><p class="hint">Depuis le 1<sup>er</sup> septembre 2026, vos fournisseurs peuvent vous envoyer des factures électroniques. Elles arrivent ici et se rangent dans le bon chantier.</p>';
+  h+='<div class="dvw-lw"><div class="card lst cf-l dvw-l fvw-l">'+
+   gt('À envoyer',P.length,1)+(P.length?P.map(function(f){return ligneFa(f)}).join(''):'<p class="fvw-v">Tout est parti. '+(seg==='ac'?'L\'acompte se crée tout seul quand le client signe.':'La prochaine se préparera toute seule.')+'</p>')+
+   (A.length?gt('En attente de paiement',A.length)+A.map(function(f){return ligneFa(f)}).join(''):'')+
+   (Y.length?gt('Payées',Y.length)+Y.map(function(f){return ligneFa(f)}).join(''):'')+
+   '</div>'+'<i class="dvw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="dvw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i>'+'</div>';}
+ else h+='<div class="dvw-lw"><div class="card lst cf-l dvw-l fvw-l">'+gt('Reçues des fournisseurs',RC.length)+RC.map(ligneRc).join('')+'</div>'+'<i class="dvw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="dvw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i>'+'</div>';
  /* 27/11 compte sans démo : seulement les vraies factures (cadre du haut) et « Nouvelle facture », pas de liste d'exemple */
- if(window.PCSANSDEMO){var cut=h.indexOf('<div class="seg cf-seg');if(cut>0)h=h.slice(0,cut)+'</div></div>'}else
+ if(window.PCSANSDEMO){var cut=h.indexOf('<div class="dvw-f"');if(cut>0)h=h.slice(0,cut)+'</div></div>'}else
  h+='<span class="exemple">Exemples de démonstration · rien n\'est envoyé</span></div></div>';
- poser('#v-factures',h);
+ poser('#v-factures',h);faFixe();setTimeout(faFixe,30);
  if(!document.documentElement.classList.contains('pcvrai')){var b=$('#badge-f'),n=nEnv('fa')+nEnv('ac');if(b){b.textContent=n;b.hidden=!n}}}
 
+/* la liste des factures s'arrête au-dessus de la barre du bas, flèche + flou quand on peut défiler (comme Devis, 1/12) */
+function faFixe(){var l=[].filter.call(document.querySelectorAll('#v-factures .dvw-l'),function(x){return x.offsetParent})[0];if(!l)return;l.style.maxHeight=l.style.minHeight='';var w=l.parentNode;
+ var fl=function(){w.classList.toggle('peut-h',l.scrollTop>4);w.classList.toggle('peut-b',l.scrollTop+l.clientHeight<l.scrollHeight-4)};
+ if(!l._fl){l._fl=1;l.addEventListener('scroll',fl,{passive:true})}
+ var b=document.getElementById('f2b'),r=b&&b.getBoundingClientRect(),bas=r&&r.height>0&&r.top>100?r.top:innerHeight,ex=$('#v-factures .exemple'),
+ h=Math.floor(bas-l.getBoundingClientRect().top-12-(ex&&ex.offsetParent?ex.offsetHeight+10:0));
+ if(h>120){l.style.maxHeight=l.style.minHeight=h+'px';var tr=document.documentElement.scrollHeight-innerHeight;if(tr>0&&h-tr>120)l.style.maxHeight=l.style.minHeight=(h-tr)+'px'}fl()}
+window.PCFAF=faFixe;
+(function(){var t,w0=0;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(faFixe,80)});var v=document.getElementById('v-factures');if(v&&window.ResizeObserver)new ResizeObserver(function(){var w=v.offsetWidth;if(w&&w!==w0){w0=w;clearTimeout(t);t=setTimeout(faFixe,40)}else if(!w)w0=0}).observe(v)})();
 /* Aperçu de la facture, tel que le client la recevra (le vrai PDF viendra de VosFactures) */
 function pdfFa(f){var t=ftot(f),c=DOS[f.cli],st=f.st==='payee'?['Payée','ok']:f.st==='attente'?['Envoyée','sent']:['À vérifier','draft'];
  return '<div class="pdf" role="document"><span class="stamp s-'+st[1]+'">'+st[0]+'</span><div class="pdf-h"><div><b>Dupont Rénovation</b><span>[Adresse] · [Téléphone]</span><span>SIRET [numéro] · TVA [numéro]</span></div><div class="r"><span class="pdf-t">'+(f.ty==='ac'?'FACTURE D\'ACOMPTE':'FACTURE')+'</span><span>N° '+(f.st==='pret'?'donné à l\'envoi':'[numéro VosFactures]')+'</span><span>'+esc(f.env||'Date d\'envoi')+'</span></div></div>'+

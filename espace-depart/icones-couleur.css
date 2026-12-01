@@ -53,3 +53,16 @@ html body:not(#z) #v-devis:not(#z):has([data-dvseg=four][aria-selected=true]) .d
 html body:not(#z) #v-devis:not(#z):has([data-dvseg=val][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-v)!important}
 /* l'icône (svg) prend la couleur de son rond */
 html body:not(#z) :is(#v-clients,#v-devis):not(#z) :is(.clw-gr,.dvw-l .cf-av) svg{color:inherit!important}
+/* Factures */
+html body:not(#z) #v-factures:not(#z) .dvw-t .dvw-i svg{width:28px!important;height:28px!important}
+html body:not(#z) #v-factures:not(#z) [data-cseg=fa] .dvw-i{color:var(--ic-b)!important;opacity:1!important}
+html body:not(#z) #v-factures:not(#z) [data-cseg=ac] .dvw-i{color:var(--ic-l)!important;opacity:1!important}
+html body:not(#z) #v-factures:not(#z) [data-cseg=rc] .dvw-i{color:var(--ic-p)!important;opacity:1!important}
+html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-cseg=fa] .dvw-i{color:var(--ic-b2)!important}
+html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-cseg=ac] .dvw-i{color:var(--ic-l2)!important}
+html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-cseg=rc] .dvw-i{color:var(--ic-p2)!important}
+html body:not(#z) #v-factures:not(#z):has([data-cseg=fa][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-b)!important}
+html body:not(#z) #v-factures:not(#z):has([data-cseg=ac][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-l)!important}
+html body:not(#z) #v-factures:not(#z):has([data-cseg=rc][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-p)!important}
+html body:not(#z) #v-factures:not(#z) .dvw-l .cf-av svg{color:inherit!important;width:23px!important;height:23px!important}
+@media (min-width:700px){html body:not(#z) #v-factures:not(#z) .dvw-t .dvw-i svg{width:30px!important;height:30px!important}}
