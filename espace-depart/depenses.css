@@ -128,3 +128,11 @@ html body:not(#z) #v-depenses:not(#z) .dvw-t b{font-size:13.5px!important;letter
 @media (max-width:389px){html body:not(#z) #v-depenses:not(#z) .dvw-t b{font-size:12.5px!important}}
 @media (min-width:700px){html body:not(#z) #v-depenses:not(#z) .dvw-t b{font-size:17px!important}}
 html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .fvw-gt{background:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important}
+/* 2/12 Cyril : plus de « Tout voir » (les tuiles montrent tout) ; Comptable = une ligne-widget */
+html body:not(#z) #v-depenses:not(#z) .dpw-cpt{appearance:none;border:0;font:inherit;color:var(--fg);text-align:left;width:100%;display:flex;align-items:center;gap:12px;background:var(--dvw-card);border-radius:20px;box-shadow:var(--dvw-om);padding:10px 14px;cursor:pointer;margin-top:10px!important}
+html body:not(#z) #v-depenses:not(#z) .dpw-ci{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--dvw-soft);color:var(--ic-p)}
+html body:not(#z) #v-depenses:not(#z) .dpw-ci svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body:not(#z) #v-depenses:not(#z) .dpw-ct{flex:1;min-width:0;display:grid;gap:1px}
+html body:not(#z) #v-depenses:not(#z) .dpw-ct b{font-size:15px;font-weight:800}
+html body:not(#z) #v-depenses:not(#z) .dpw-ct small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#z) #v-depenses:not(#z) .dpw-cc{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
