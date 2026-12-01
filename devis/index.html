@@ -78,15 +78,15 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,6vw,34px);l
    une rangée par famille, les cases d'une rangée se partagent toute la largeur ; toutes les rangées ont la même hauteur et remplissent l'écran */
 .cfams{display:flex;flex-direction:column;gap:8px}
 .cfams .cfam{margin:4px 2px 0;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted,#667)}
-.cfams .cfr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;flex:1 1 0;min-height:0}
+.cfams .cfr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 0;min-height:0}
 .cfams .cfr>.card{height:100%;min-height:0;box-sizing:border-box}
-.cfams .cfr2{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1 1 0;min-height:0}.cfams .cfr2>div{display:flex;flex-direction:column;gap:8px;min-height:0}.cfams .cfr2>div>.card{flex:1 1 0;min-height:0}
+.cfams .cfr2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 0;min-height:0}.cfams .cfr2>div{display:flex;flex-direction:column;gap:8px;min-height:0}.cfams .cfr2>div>.card{flex:1 1 0;min-height:0}
 .cfams .cfs{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px}
 html body section.fill>.cfams{flex:1}
 /* iPad / ordinateur : pas de « fill », chaque rangée prend une part égale de la hauteur de l'écran */
-@media (min-width:601px){html body:not(#z) section:not(.fill)>.cfams .cfs,html body:not(#z) section:not(.fill)>.cfams .cfr2{flex:none}html body:not(#z) section:not(.fill)>.cfams .cfr,html body:not(#z) section:not(.fill)>.cfams .cfr2>div>.card{height:clamp(64px,calc((100dvh - 560px)/4),190px);flex:none}
+@media (min-width:601px){html body:not(#z) section:not(.fill)>.cfams .cfs,html body:not(#z) section:not(.fill)>.cfams .cfr2{flex:none}html body:not(#z) section:not(.fill)>.cfams .cfr,html body:not(#z) section:not(.fill)>.cfams .cfr2>div>.card{height:var(--cfh,96px);flex:none}
 html body:not(#z) .cfams .card{position:relative;align-content:center;padding:14px 16px}html body:not(#z) .cfams .cfr2>div{gap:8px}}
-@media (min-width:601px) and (max-height:940px){html body:not(#z) .cfams .card{grid-template-columns:30px 1fr;gap:0 10px;padding:8px 12px}html body:not(#z) .cfams .card svg{width:28px;height:28px}html body:not(#z) .cfams .card span{display:none}}
+@media (min-width:601px){html body:not(#z) .cfams.cfsm .card{grid-template-columns:30px 1fr;gap:0 10px;padding:8px 12px}html body:not(#z) .cfams .card svg{width:28px;height:28px}html body:not(#z) .cfams .card span{display:none}}
 @media (max-width:600px){html body:not(#z) .cfams .card{position:relative;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:6px!important;padding:10px 9px!important}html body:not(#z) .cfams .card span{display:none!important}html body:not(#z) .cfams .card svg{width:26px!important;height:26px!important}html body:not(#z) .cfams .card b{font-size:13px!important;line-height:1.2;padding-right:0!important}html body:not(#z) .cfams .cfam{font-size:11px!important;margin-top:2px}html body:not(#z) .cfams,html body:not(#z) .cfams .cfr,html body:not(#z) .cfams .cfr2,html body:not(#z) .cfams .cfr2>div{gap:7px}}
 @media (max-width:600px){html body.tight:not(#z) .cfams .card{padding:7px 8px!important;gap:3px!important}html body.tight:not(#z) .cfams .card svg{width:22px!important;height:22px!important}html body.tight:not(#z) .cfams .card b{font-size:12.5px!important}html body.tight #app section:has(.cfams) .sub{display:none}}
 @media (min-width:560px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (min-width:760px){.cards{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -1473,6 +1473,10 @@ function fitPage(){fitItem();const b=document.body,over=()=>{if(["intro","done",
 function fitKey(e){if(!e)return"";const q=e.matches("[data-k]")?e:e.querySelector("[data-k]");return q?(q.dataset.s||"")+"|"+(q.dataset.i||"")+"|"+q.dataset.k:e.className.replace(/\s*(pg-off|lq-\w+|miss\S*)/g,"")+"|"+e.textContent.trim().slice(0,40)}
 function fitAk0(c){if(fitPage.ak)delete fitPage.ak[c]}
 function fitAnc(p){const e=(p||[]).find(x=>!x.classList.contains("item-h"))||(p||[])[0];return fitKey(e)}
+/* 1/12 9h35 (Cyril, 163 : « toutes la même taille, tu optimises sur la hauteur ») : sur iPad / ordinateur,
+   les 4 rangées de cases se partagent toute la hauteur libre jusqu'à la barre du bas */
+function fitCf(){const c=document.querySelector("#app>section:not(.fill)>.cfams");if(!c||innerWidth<=600)return;const n=document.getElementById("nav"),w=document.querySelector(".wrap");if(!n||!w)return;c.style.setProperty("--cfh","64px");c.classList.add("cfsm");const lib=n.getBoundingClientRect().top-w.getBoundingClientRect().bottom-10;let h=Math.max(64,Math.min(230,64+lib/4));c.style.setProperty("--cfh",Math.floor(h)+"px");const ov=document.documentElement.scrollHeight-innerHeight;if(ov>0){h=Math.max(64,h-(ov+2)/4);c.style.setProperty("--cfh",Math.floor(h)+"px")}c.classList.toggle("cfsm",h<112)}
+{const _fp=fitPage;fitPage=function(){const r=_fp.apply(this,arguments);try{fitCf()}catch(e){}clearTimeout(fitCf.t);fitCf.t=setTimeout(()=>{try{fitCf()}catch(e){}},500);return r}}
 function fitPage0(){fitPage.p=fitPage.p||{};{const b=document.body,sec=document.querySelector("#app>section");b.classList.remove("r1","r2","r3");document.querySelectorAll("#app .item.pg-off,#app .item.cont,#app .iok.pg-off,#app .qph.pg-off").forEach(e=>e.classList.remove("pg-off","cont"));b.classList.remove("grow");if(sec){sec.classList.remove("fill");sec.style.minHeight=""}}const B=fitBlocks();B.forEach(e=>e.classList.remove("pg-off"));fitPage.pages=[];
  if(!B.length||["intro","done","plan","logement","recap"].includes(cur)||iqKey())return;
  const typing=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);let H=innerHeight;if(typing&&fitPage.H)H=fitPage.H;else fitPage.H=H;
