@@ -61,3 +61,24 @@ html body:not(#z) #vov-b.pdw-on .vtrv-g>summary{padding:10px 0!important}
 #vov-b.pdw-on .pdw-l>details.vcli:not([open]){display:none}
 html body:not(#z) #vov-b.pdw-on .pdw-h .vfil-e{flex:1 1 auto}
 #vov-b.pdw-on .pdw-h .vfil-e b{font-size:11px!important}
+/* --- Barre Résumé / Matériaux / Pose / Client / Plan / Docs en tuiles (Cyril 2/12 « Pourquoi les menus ne sont pas en widget ? »).
+   Mêmes dessins d'icônes (validés), en couleur ; tuile choisie = bleu nuit (crème la nuit). --- */
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu{margin:0 0 10px!important;padding:0!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;gap:6px!important;border-radius:0!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button{background:var(--pdw-card)!important;border:1px solid rgba(20,24,42,.06)!important;box-shadow:var(--pdw-om)!important;border-radius:16px!important;padding:9px 2px 7px!important;margin:0!important;min-height:0!important;outline:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;color:var(--fg)!important;transform:none!important}
+html[data-theme=dark] body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button{border-color:rgba(255,255,255,.06)!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button svg{width:24px!important;height:24px!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button span{font-size:10.5px!important;font-weight:700!important;color:var(--fg)!important;letter-spacing:-.01em}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>[data-vtabd=devis] svg{color:var(--ic-v)!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>[data-vtabd=mat] svg{color:var(--ic-l)!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>[data-vtabd=mo] svg{color:var(--ic-p)!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>[data-vtabd=client] svg{color:var(--ic-b)!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>.vtab-plan svg{color:var(--ic-o)!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>[data-vtabd=docs] svg{color:var(--ic-b)!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true]{background:var(--n1-nuit,#1B2440)!important;border-color:transparent!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true] span{color:#fff!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true] svg{color:#fff!important}
+html[data-theme=dark] body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true]{background:#F2EEE4!important}
+html[data-theme=dark] body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true] :is(span,svg){color:#1B2440!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button i.r{top:3px!important;right:5px!important}
+@media (min-width:700px){html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button span{font-size:12.5px!important}html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button svg{width:28px!important;height:28px!important}}
