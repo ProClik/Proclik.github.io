@@ -718,3 +718,23 @@ html[data-theme="dark"] #chx .trw-edb .q .btn[aria-pressed="true"]{border-color:
 #chx .chw-sous .ch-pane{gap:8px}
 #chx .trw-hd{margin-bottom:6px}
 #chx .trw-avis .ch-sw small{margin-top:0;font-size:13px}
+/* 2/12 Travaux : boutons à plat avec icônes (comme Finances) + réglage du % redessiné */
+html body:not(#z):not(#y) #chx .trw-b{appearance:none;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;box-shadow:none;color:var(--fg);font:700 14.5px/1.2 var(--f,inherit);cursor:pointer;transform:none}
+html body:not(#z):not(#y) #chx .trw-b1{border-color:var(--n1-nuit,#1B2440);color:var(--n1-nuit,#1B2440)}
+html body:not(#z):not(#y) #chx .trw-b svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html body:not(#z):not(#y) #chx .trw-act .trw-b:first-child{flex:0 0 auto}
+html body:not(#z):not(#y) #chx .trw-edb{display:grid;gap:12px;margin-top:6px;padding:14px;border-radius:18px;background:transparent;border:1px solid var(--line);box-shadow:none}
+html body:not(#z):not(#y) #chx .trw-big{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html body:not(#z):not(#y) #chx .trw-big b{font-size:34px;font-weight:300;letter-spacing:-.02em;min-width:0;text-align:center;font-variant-numeric:tabular-nums}
+html body:not(#z):not(#y) #chx .trw-big .trw-rd{width:42px;height:42px}
+html body:not(#z):not(#y) #chx .trw-big .trw-rd svg{width:18px;height:18px}
+html body:not(#z):not(#y) #chx .trw-rg{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;margin:2px 0;background:linear-gradient(to right,var(--n1-nuit,#1B2440) var(--p,0%),var(--line) var(--p,0%));outline:none}
+html body:not(#z):not(#y) #chx .trw-rg::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--chw-card,#FAFAF8);border:2px solid var(--n1-nuit,#1B2440);box-shadow:0 2px 6px rgba(20,24,42,.18)}
+html body:not(#z):not(#y) #chx .trw-rg::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--chw-card,#FAFAF8);border:2px solid var(--n1-nuit,#1B2440)}
+html body:not(#z):not(#y) #chx .trw-edb .q{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+html body:not(#z):not(#y) #chx .trw-c{appearance:none;min-height:34px;padding:0;border-radius:12px;border:1px solid var(--line);background:transparent;box-shadow:none;color:var(--fg);font:600 12.5px/1 var(--f,inherit);cursor:pointer}
+html body:not(#z):not(#y) #chx .trw-c[aria-pressed="true"]{border:1.5px solid var(--n1-nuit,#1B2440);background:rgba(27,36,64,.05);font-weight:800}
+html body:not(#z):not(#y) #chx .trw-edb .ok{display:flex;gap:8px}
+html[data-theme=dark] body:not(#z):not(#y) #chx .trw-b1,html[data-theme=dark] body:not(#z):not(#y) #chx .trw-c[aria-pressed="true"]{border-color:#F2EEE4;color:#F2EEE4}
+html[data-theme=dark] body:not(#z):not(#y) #chx .trw-rg{background:linear-gradient(to right,#F2EEE4 var(--p,0%),var(--line) var(--p,0%))}
+html[data-theme=dark] body:not(#z):not(#y) #chx .trw-rg::-webkit-slider-thumb{border-color:#F2EEE4}
