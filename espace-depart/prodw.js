@@ -22,8 +22,12 @@ function bloc(c){var w=$(":scope>.prw-lw",c),l;
  var dep=$(":scope>.pr-q",c)||$(":scope>.prw-t",c),kids=[].slice.call(c.children),i=kids.indexOf(dep);
  if(w.parentNode!==c||w.previousElementSibling!==dep)c.insertBefore(w,dep?dep.nextSibling:null);
  kids.slice(i+1).forEach(function(k){if(k===w||k.classList.contains("exemple")||k.classList.contains("f2p-hd"))return;l.appendChild(k)});
+ /* dans une famille : le nom de la famille n'est plus répété sous chaque produit */
+ net(c);
  var ex=$(":scope>.exemple",c);if(ex&&ex.previousElementSibling!==w)c.insertBefore(ex,w.nextSibling);
  return w}
+function net(c){var hd=$(":scope>.f2p-hd h2",c),fam=hd?hd.textContent.trim():"";if(!fam)return;
+ $$(".prw-l .pr-li .tx small",c).forEach(function(sm){var t=sm.textContent.split(" · ").filter(function(x){return x!==fam}).join(" · ");if(t!==sm.textContent)sm.textContent=t||"\u00a0"})}
 function fl(w){var l=w.firstChild;w.classList.toggle("peut-h",l.scrollTop>4);w.classList.toggle("peut-b",l.scrollTop+l.clientHeight<l.scrollHeight-4)}
 function hauteur(w){var l=w.firstChild;l.style.height="";if(!l.offsetParent)return;
  var nav=[d.getElementById("f2b"),$("nav.nav")].filter(function(x){return x&&x.getBoundingClientRect().height>0})[0],nr=nav&&nav.getBoundingClientRect(),bas=nr&&nr.top>100?nr.top:innerHeight;
@@ -32,7 +36,7 @@ function hauteur(w){var l=w.firstChild;l.style.height="";if(!l.offsetParent)retu
 var occ=0;
 function ranger(){v=$("#v-produits")||v;var c=$(":scope>.cf",v);if(!c||v.hidden)return;occ=1;
  try{tuiles(c);var w=bloc(c);requestAnimationFrame(function(){hauteur(w)})}finally{setTimeout(function(){occ=0},0)}}
-v.addEventListener("click",function(){setTimeout(function(){var w=$(".prw-lw",v);if(w)hauteur(w)},120)});
+v.addEventListener("click",function(){setTimeout(function(){var c=$(":scope>.cf",v),w=$(".prw-lw",v);if(c)net(c);if(w)hauteur(w)},120)});
 v.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-prw]");if(!t)return;
  var b=$('.cf>.seg [data-prodseg="'+t.getAttribute("data-prw")+'"]',v);if(b)b.click()});
 /* produits.js redessine tout à chaque frappe, produits-forme.js range ensuite : on passe en dernier */

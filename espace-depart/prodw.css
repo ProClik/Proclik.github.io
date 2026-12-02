@@ -50,3 +50,16 @@ html body:not(#z):not(#y):not(#w) #v-produits:not(#z) .prw-l>.hint,html body:not
 html body:not(#z):not(#y):not(#w) #v-produits:not(#z) .prw-l>.card.pr-info{padding:14px 16px!important;border-bottom:1px solid var(--prw-line)!important;border-radius:0!important;gap:12px}
 html body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .btn.sm{background:transparent!important;box-shadow:none!important;border:1px solid var(--n1-nuit,#1B2440)!important;color:var(--n1-nuit,#1B2440)!important;border-radius:999px!important;transform:none!important;margin-top:8px}
 html[data-theme=dark] body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .btn.sm{border-color:#F2EEE4!important;color:#F2EEE4!important}
+/* 2/12 1h25 Cyril « pas terrible » (page d'une famille) → lignes comme Factures : icône en couleur dans un rond, nom, prix net à droite */
+html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .pr-li{display:flex!important;align-items:center!important;gap:12px!important;padding:11px 14px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--prw-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;min-height:0!important}
+html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .pr-li .pr-av{display:grid!important;flex:none;width:40px!important;height:40px!important;border-radius:50%!important;place-items:center;background:color-mix(in srgb,var(--fg) 6%,transparent)!important;color:var(--ic-l,#A8823F)!important;box-shadow:none!important;border:0!important}
+html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .pr-li .pr-av svg{width:22px!important;height:22px!important;stroke:currentColor!important}
+html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .pr-li .tx b{font-size:15px!important;font-weight:600!important}
+html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .pr-li .tx small{font-size:12.5px!important}
+html body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .pr-li .pr-px{border:0!important;padding:0!important;background:none!important;display:grid!important;justify-items:end;gap:1px;min-width:0!important}
+html body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .pr-li .pr-px b{font-size:15.5px!important;font-weight:800!important}
+html body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .pr-li .pr-px small{font-size:12px!important;color:var(--muted)!important}
+html body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .pr-li::after{content:"\203A";flex:none;font-size:20px;color:var(--muted);margin-left:2px}
+html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .pr-li .tx b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;line-height:1.25}
+html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .pr-li .pr-av svg,html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .pr-li .pr-av svg *{stroke:var(--ic-l,#A8823F)!important;color:var(--ic-l,#A8823F)!important}
+html body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .hint{padding:10px 16px!important;margin:0!important}
