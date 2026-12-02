@@ -127,7 +127,7 @@ function anneau(p,auj0,num,sel){var q=Math.min(p,100),tr=p>100;
    sur téléphone, « Ma journée » = une barre de 7 h à 19 h, le prochain rendez-vous en bleu nuit, les autres plus clairs,
    un petit point de la couleur du client à côté du nom ; le trait laiton = maintenant. Avec ou sans la bande des jours (pc-ep-cal). */
 function calMode(){try{return localStorage.getItem("pc-ep-cal")||"barre-sem"}catch(e){return "barre-sem"}}
-function jMode(){try{return localStorage.getItem("pc-ep-jours")||"a"}catch(e){return "a"}}
+function jMode(){try{return localStorage.getItem("pc-ep-jours")||"b"}catch(e){return "b"}}
 function j2Mode(){try{return localStorage.getItem("pc-ep-j2")||"a"}catch(e){return "a"}}
 function coulCli(e){try{return (window.PCCOUL&&PCCOUL.ev(e))||"#8A93A3"}catch(_){return "#8A93A3"}}
 function calBarre(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){return x.iso===SEL})?SEL:t,J=S.filter(function(x){return x.iso===sel})[0]||{j:auj(),L:A.evs(t)},dj=J.j,auj0=sel===t;
