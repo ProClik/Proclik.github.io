@@ -338,7 +338,9 @@ function menus(c){var B=window.PCBarre;if(!B||!B.TOUS)return "";var bas=(B.bas&&
     if(!i)return "";return '<button type="button" data-f2="ep-m:'+v+'"><span>'+i.ico+"</span>"+esc(COURT[v]||i.nom)+"</button>"}).join("")+"</nav>"}
 
 /* ---------- l'Accueil ---------- */
-var SPAN={P:1,M:2,G:2},GRILLE=20;
+var SPAN={P:1,M:2,G:2};
+/* 2/12 (Cyril) : 5 rangées de widgets ; sur un petit téléphone (iPhone SE), 4 rangées sans celle du bas, et les autres plus grands */
+function RANGS(){return !grand()&&innerHeight<720?4:5}
 function html(){var c=conf(),h="";VU={};
   /* 30/11 18h33 (Cyril) : en haut à gauche le jour puis la météo ; à droite, au niveau de « Bonjour », le Scanner et le micro, toujours visibles */
   h+='<div class="ep-tete"><div><span class="date">'+esc(F.cap(F.jourTxt(auj())))+meteoHTML()+"</span><h1>"+esc(F.salut())+'</h1></div>'+
@@ -361,9 +363,9 @@ function html(){var c=conf(),h="";VU={};
   /* 2/12 (Cyril : « quand il en manque, des pointillés pour montrer qu'on peut mettre des widgets ; la place des widgets bloquée
      sur tous les formats, toujours le même nombre ») : la grille a toujours 4 colonnes et 5 rangées ; ce qui manque devient une place en pointillés */
   var CEL={P:4,M:8,G:16,L:2,S:1},pris0=0;L.forEach(function(k){if(typeof k!=="string"){pris0+=4;return}var z=c.t[k];if(k==="ouetes")z="M";if(/^m-/.test(k))z=z==="L"?"L":"P";pris0+=CEL[z]||4});
-  var VIDE=[],r0=Math.max(0,GRILLE-pris0),nL=0;L.forEach(function(k){if(typeof k==="string"&&c.t[k]==="L")nL++});
+  var VIDE=[],r0=Math.max(0,RANGS()*4-pris0),nL=0;L.forEach(function(k){if(typeof k==="string"&&c.t[k]==="L")nL++});
   /* la dernière rangée reçoit deux Minis larges ; le reste se remplit par Petits */
-  var vL=Math.max(0,Math.min(2-nL,Math.floor(r0/2)));r0-=2*vL;while(r0>=4){VIDE.push("P");r0-=4}while(vL-->0)VIDE.push("L");while(r0>=2){VIDE.push("L");r0-=2}while(r0>=1){VIDE.push("S");r0-=1}
+  var vL=RANGS()<5?0:Math.max(0,Math.min(2-nL,Math.floor(r0/2)));r0-=2*vL;while(r0>=4){VIDE.push("P");r0-=4}while(vL-->0)VIDE.push("L");while(r0>=2){VIDE.push("L");r0-=2}while(r0>=1){VIDE.push("S");r0-=1}
   h+='<div class="ep-grille">'+L.map(function(k){
     if(typeof k!=="string")return '<section class="ep-w ep-P ep-quad" data-epw="'+k[0]+'">'+k.map(function(m,i){var lg=k.length===3&&i===0;/* 3 Minis : un Mini large en haut du carré, deux Minis dessous (Cyril 30/11) */
       if(TR(m))return '<button type="button" class="ep-c ep-S'+(lg?" ep-S2":"")+' ep-trou" data-f2="ep-trou:'+m+'" aria-label="Mettre un widget ici">'+TROU+"</button>";
@@ -401,7 +403,7 @@ function ajuste0(){var g=$(".ep-grille"),m=$(".ep-menus");if(!g)return;
        un Mini et un Petit restent carrés ; s'il n'y a pas la place, les derniers widgets ne s'affichent pas, comme sur le téléphone */
     /* 1/12 0h23 (Cyril : « tous les widgets gardent leur taille pour que tout s'emboîte ») : partout, téléphone compris,
        une case est carrée (la largeur d'une colonne) ; on n'écrase plus les widgets pour en faire tenir plus */
-    var cols=4,cw=Math.floor((g.clientWidth-(cols-1)*gap)/cols),R=5;
+    var cols=4,cw=Math.floor((g.clientWidth-(cols-1)*gap)/cols),R=RANGS();
     /* 2/12 : 5 rangées partout ; la case prend la hauteur que l'écran lui laisse (au plus carrée) */
     if(n<=R||k<=1){var u5=Math.floor((innerHeight-top-bas-(R-1)*gap)/R),uu=Math.max(40,Math.min(cw,u5));g.style.setProperty("--ep-u",uu+"px");g.classList.toggle("ep-serre",uu<70);
       if(grand()){var f2a=g.closest(".f2a"),lw=4*uu+3*gap,cal2=$(".f2ep .f2a>.ep-cal"),deux=cal2&&getComputedStyle(cal2).gridColumnStart==="1";
