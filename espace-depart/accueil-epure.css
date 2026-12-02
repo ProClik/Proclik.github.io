@@ -566,4 +566,4 @@ html.ep-edition #sg-b{opacity:0;pointer-events:none}
 html body .f2ep .ep-grille{grid-template-columns:repeat(4,1fr)!important;grid-auto-rows:var(--ep-u,70px)}
 html body .f2ep .ep-M{grid-column:span 4!important}
 html body .f2ep .ep-L{grid-column:span 2!important;grid-row:span 1!important}
-html body .f2ep .ep-vide{border-width:1.5px;opacity:.75}
+html body .f2ep .ep-wvide{border-width:1.5px;opacity:.75}
