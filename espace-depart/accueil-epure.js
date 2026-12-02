@@ -388,6 +388,9 @@ function RANGS(){return !grand()&&innerHeight-safeH()<750?4:5}
    puis À faire, Chantiers et Devis. Couleurs du calendrier : la couleur de l'Espace (--f2-act-j / --f2-act-n) et le laiton
    pour ce qui attend. Toucher une tuile ouvre sa page. pc-ep-acc = "grille" remet les widgets à choisir. */
 P.up='<path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/>';
+function accBord(){try{var t=localStorage.getItem("pc-ep-bord");return /^[0-3]$/.test(t||"")?t:"2"}catch(e){return "2"}}
+function accBtn(){try{var t=localStorage.getItem("pc-ep-btn");return /^[0-4]$/.test(t||"")?t:"2"}catch(e){return "2"}}
+function accRacc(){try{return localStorage.getItem("pc-ep-racc")==="0"?"0":"1"}catch(e){return "1"}}
 function accTeinte(){try{var t=localStorage.getItem("pc-ep-teinte");return /^[1-4]$/.test(t||"")?t:"2"}catch(e){return "2"}}
 function accMode(){try{return localStorage.getItem("pc-ep-acc")||"e"}catch(e){return "e"}}
 /* 2/12 19h (Cyril : « on peut encore changer par rapport à la place qu'il y a, on aura moins de tailles qu'avant, c'est tout ») :
@@ -397,30 +400,35 @@ var EW={mois:["Le mois","up"],encaisser:["À encaisser","fa"],demandes:["Demande
 function placesE(){var c=lsG("pc-ep-e",null)||{},o={};EPL.forEach(function(p){o[p[0]]=EW[c[p[0]]]?c[p[0]]:p[1]});if(o.g!=="mois"&&o.m1==="mois")o.m1="encaisser";return o}
 function court(t){return String(t||"").replace(/\s+(à|a)\s+(valider|vérifier|envoyer|ranger|commander|suivre)\b.*$/i,"").replace(/^(Cabinet|Société|SARL|SAS|Entreprise)\s+/i,"").replace(/\s+manquantes?$/i,"")}
 function ewHTML(k,z){var ch=function(i,l){return '<span class="ee-ch'+(l?" "+l:"")+'">'+I(i)+"</span>"},eu=function(n){return eur(n)+" €"},cv='<i class="ee-cv">›</i>',w=EW[k],hh=function(l,c){return '<span class="ee-hh">'+ch(w[1],l)+esc(w[0])+(c?cv:"")+"</span>"};
-  if(k==="mois"){var f=factures(),S=serie(),enc=S.v[5]||0,dp=depenses().tot,reste=enc-dp,tot=enc+f.tot,pa=tot?enc/tot:0,mn=MOISL[auj().getMonth()];
+  /* 2/12 19h15 : plus de doublon avec « À encaisser », un chiffre qui colle aux lignes, textes entiers, une action par widget */
+  var go=function(t){return '<span class="ee-go"><span>'+esc(t)+'</span><i aria-hidden="true">›</i></span>'};
+  if(k==="mois"){var S=serie(),enc=S.v[5]||0,av=S.v[4]||0,dp=depenses().tot,reste=enc-dp,pa=enc>0?Math.max(0,reste)/enc:0,mn=MOISL[auj().getMonth()],mp=MOISL[(auj().getMonth()+11)%12],ev=av?Math.round((enc-av)/av*100):null;
     var an='<svg class="ee-an" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" class="b"/><circle cx="22" cy="22" r="17" class="a" stroke-dasharray="'+(106.8*pa).toFixed(1)+' 107" transform="rotate(-90 22 22)"'+(pa?"":' style="display:none"')+"/></svg>";
     return ['data-accv="factures"','<span class="ee-hh">'+ch("up")+esc(cap1(mn))+cv+"</span>"+'<span class="ee-mid">'+an+'<span><b class="ee-n">'+eur(enc)+"<small> €</small></b><small>encaissés</small></span></span>"+
-      '<span class="ee-ln"><span><i class="ee-d a"></i>Encaissé</span><span>'+eu(enc)+'</span></span><span class="ee-ln"><span><i class="ee-d r"></i>À encaisser</span><span>'+eu(f.tot)+'</span></span><span class="ee-ln"><span>Dépenses</span><span>'+(dp?"− ":"")+eu(dp)+"</span></span>"+
-      '<span class="ee-reste"><span>Il vous reste</span><b'+(reste<0?' class="neg"':"")+">"+eu(reste)+"</b></span>"]}
+      '<span class="ee-ln"><span><i class="ee-d r"></i>Dépenses</span><span>'+(dp?"− ":"")+eu(dp)+"</span></span>"+
+      '<span class="ee-br">'+S.v.map(function(v,i){var m=(auj().getMonth()+i+7)%12;return '<span'+(i===5?' class="on"':"")+'><i style="height:'+Math.max(4,Math.round(v/Math.max.apply(null,S.v.concat([1]))*100))+'%"></i><small>'+MOISL[m].charAt(0).toUpperCase()+"</small></span>"}).join("")+"</span>"+
+      (ev===null?"":'<span class="ee-ln"><span>Par rapport à '+esc(mp)+'</span><span class="ee-ev'+(ev<0?" neg":"")+'">'+(ev<0?"↓ ":"↑ ")+Math.abs(ev)+" %</span></span>")+
+      '<span class="ee-reste"><span><i class="ee-d a"></i>Il vous reste</span><b'+(reste<0?' class="neg"':"")+">"+eu(reste)+"</b></span>"]}
   if(k==="encaisser"){var f2=factures();return ['data-accv="factures"',hh("r",z!=="p")+'<b class="ee-n m">'+eur(f2.tot)+"<small> €</small></b>"+
-    (f2.ret?'<small class="ee-l r"><i class="ee-d r"></i>'+(f2.ret>=f2.tot?"en retard":eu(f2.ret)+" en retard")+"</small>":"<small>"+(f2.tot?"attendu":"tout est encaissé")+"</small>")+(f2.ret?'<span class="ee-go">Relancer ›</span>':"")]}
+    (f2.ret?'<small class="ee-l r"><i class="ee-d r"></i>'+(f2.ret>=f2.tot?"en retard":eu(f2.ret)+" en retard")+"</small>":"<small>"+(f2.tot?"attendu":"tout est encaissé")+"</small>")+go(f2.ret?"Relancer":"Voir")]}
   if(k==="demandes"){var R=demandes();return [R[0]?R[0].attr:'data-accv="devis"',hh("l",z!=="p")+'<span class="ee-nl"><b class="ee-n m">'+R.length+"</b>"+(R.length?'<small class="ee-l">nouvelle'+(R.length>1?"s":"")+"</small>":"<small>aucune</small>")+"</span>"+
-    (R[0]?'<small class="ee-s">'+esc([R[0].n,String(R[0].q||"").split(" · ")[0]].filter(Boolean).join(" · "))+"</small>":"")]}
-  if(k==="afaire"){var AF=F.aFaire(A.donnees()),tf=AF.reduce(function(s,x){return s+(x[4]==="suivre"?0:(x[0]||0))},0),n=z==="m"?2:z==="g"?6:3;
-    return ['data-accv="'+(AF[0]?AF[0][5]:"devis")+'"',hh("l",z!=="p")+'<b class="ee-n m">'+tf+"</b>"+(AF.length?AF.slice(0,n).map(function(x,i){return '<small class="ee-ck'+(i?"":" l")+'"><i></i><span>'+esc(court(F.ligneAF(x)))+"</span></small>"}).join(""):"<small>tout est à jour</small>")]}
+    (R[0]?'<small class="ee-s">'+esc(R[0].n||"")+"</small>"+go("Répondre"):"")]}
+  if(k==="afaire"){var AF=F.aFaire(A.donnees()).filter(function(x){return x[4]!=="suivre"}),tf=AF.reduce(function(s,x){return s+(x[0]||0)},0),n=z==="g"?6:2,vu=AF.slice(0,n),re=tf-vu.reduce(function(s,x){return s+(x[0]||0)},0);
+    var lab=function(x){return x[1]==="fournisseur"?x[0]+" prix à demander":court(F.ligneAF(x))};
+    return ['data-accv="'+(AF[0]?AF[0][5]:"devis")+'"',hh("l",z!=="p")+'<b class="ee-n m">'+tf+"</b>"+(AF.length?vu.map(function(x,i){return '<small class="ee-ck'+(i?"":" l")+'"><i></i><span>'+esc(lab(x))+"</span></small>"}).join("")+(re>0?go("+ "+re+" autre"+(re>1?"s":"")):go("Commencer")):"<small>tout est à jour</small>")]}
   if(k==="chantiers"){var C=chantiers().L,c1=C[0],j1=c1&&jours(c1.c);
     return [c1?'data-chouv="'+esc(c1.c.id)+'"':'data-accv="chantiers"',hh("",z!=="p")+'<b class="ee-n m">'+C.length+"</b>"+
-      (c1?'<small class="ee-s f">'+esc(court(c1.c.n))+"</small>"+(j1?'<span class="ee-sg">'+Array.apply(null,Array(Math.min(j1.n,8))).map(function(_,i){return "<i"+(i<j1.k?' class="on"':"")+"></i>"}).join("")+'</span><small class="ee-s ee-fin">jour '+j1.k+" sur "+j1.n+"</small>":'<small class="ee-s ee-fin">'+c1.p+" %</small>"):"<small>aucun en cours</small>")]}
+      (c1?'<small class="ee-s f">'+esc(court(c1.c.n))+"</small>"+(j1?'<span class="ee-sg">'+Array.apply(null,Array(Math.min(j1.n,8))).map(function(_,i){return "<i"+(i<j1.k?' class="on"':"")+"></i>"}).join("")+'</span><small class="ee-s">jour '+j1.k+" sur "+j1.n+"</small>":'<small class="ee-s">'+c1.p+" %</small>")+go("Voir"):"<small>aucun en cours</small>")]}
   if(k==="devis"){var v=devis(),pv=v.tot?v.sg/v.tot:0;
     return ['data-accv="devis"',hh("",z!=="p")+'<span class="ee-dv"><svg class="ee-an p" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" class="b"/><circle cx="22" cy="22" r="17" class="a" stroke-dasharray="'+(106.8*pv).toFixed(1)+' 107" transform="rotate(-90 22 22)"'+(pv?"":' style="display:none"')+'/></svg><b class="ee-n s">'+v.sg+"/"+v.tot+"</b></span>"+
-      '<small class="ee-s ee-fin">'+(v.tot?v.sg+" accepté"+(v.sg>1?"s":"")+"<br>"+v.att.length+" en attente":"aucun devis envoyé")+"</small>"]}
-  if(k==="depenses"){var x=depenses(),der=x.M[0];return ['data-accv="depenses"',hh("",z!=="p")+'<b class="ee-n m">'+eur(x.tot)+"<small> €</small></b><small>en "+MOISL[auj().getMonth()]+"</small>"+(der?'<small class="ee-s ee-fin">Dernière : '+esc(String(der.ou||CATN[der.cat]||"").split(",")[0])+"</small>":"")]}
-  if(k==="factures"){var L=F.fa(),f3=factures();return ['data-accv="factures"',hh("",z!=="p")+'<b class="ee-n m">'+L.length+"</b>"+(f3.pret.length?'<small class="ee-l">'+f3.pret.length+" prête"+(f3.pret.length>1?"s":"")+" à envoyer</small>":"<small>"+f3.att.length+" en attente</small>")]}
-  if(k==="planning"){var nr=semaineN();return ['data-accv="planning"',hh("",z!=="p")+'<b class="ee-n m">'+nr+'</b><small>rendez-vous</small><small class="ee-s ee-fin">sur 7 jours</small>']}
+      '<small class="ee-s">'+(v.tot?v.sg+" accepté"+(v.sg>1?"s":""):"aucun devis envoyé")+"</small>"+(v.att.length?go("Relancer"):go("Voir"))]}
+  if(k==="depenses"){var x=depenses();return ['data-accv="depenses"',hh("",z!=="p")+'<b class="ee-n m">'+eur(x.tot)+"<small> €</small></b><small>en "+MOISL[auj().getMonth()]+"</small>"+go(x.ar?"Ranger "+x.ar:"Ajouter")]}
+  if(k==="factures"){var L=F.fa(),f3=factures();return ['data-accv="factures"',hh("",z!=="p")+'<b class="ee-n m">'+L.length+"</b>"+(f3.pret.length?'<small class="ee-l">'+f3.pret.length+" prête"+(f3.pret.length>1?"s":"")+"</small>"+go("Envoyer"):"<small>"+f3.att.length+" en attente</small>"+go("Voir"))]}
+  if(k==="planning"){var nr=semaineN();return ['data-accv="planning"',hh("",z!=="p")+'<b class="ee-n m">'+nr+'</b><small>rendez-vous</small><small class="ee-s">sur 7 jours</small>'+go("Voir")]}
   return ["",""]}
 function accE(){var P0=placesE(),t=function(pl,z,cls){var k=P0[pl],r=ewHTML(k,z);
     return '<button type="button" class="ee-t'+(cls?" "+cls:"")+(EDIT?" ee-ed":"")+" ee-w-"+k+'" data-eepl="'+pl+'" '+(EDIT?"":r[0])+">"+r[1]+(EDIT?'<span class="ee-chg">Changer</span>':"")+"</button>"};
-  return '<div class="ep-e t'+accTeinte()+(EDIT?" ee-edit":"")+'"><div class="ee-r1">'+t("g","g","ee-big")+'<div class="ee-col">'+t("m1","m")+t("m2","m")+"</div></div>"+
+  return '<div class="ep-e t'+accTeinte()+" b"+accBord()+" k"+accBtn()+" rc"+accRacc()+(EDIT?" ee-edit":"")+'"><div class="ee-r1">'+t("g","g","ee-big")+'<div class="ee-col">'+t("m1","m")+t("m2","m")+"</div></div>"+
     '<div class="ee-r2">'+t("p1","p")+t("p2","p")+t("p3","p")+"</div></div>"}
 function choixE(pl){var P0=placesE(),cur=P0[pl],L=Object.keys(EW).filter(function(k){return k!=="mois"||pl==="g"});
   F.X.xopen("Choisir le widget",pl==="g"?"Pour la grande place":/^m/.test(pl)?"Pour cette place moyenne":"Pour cette petite place",

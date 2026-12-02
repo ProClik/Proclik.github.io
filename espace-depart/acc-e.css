@@ -96,3 +96,56 @@ html body:not(#z) .f2ep .ep-e .ee-chg{top:9px;bottom:auto;right:9px;padding:4px 
 html body:not(#z) .f2ep .ep-e.ee-edit .ee-cv{visibility:hidden}
 .f2ep .ee-pick button[aria-pressed=true]{background:var(--z-card,#fff)!important;color:var(--z-fg,#141A2E)!important}
 html[data-theme=dark] .f2ep .ee-pick button[aria-pressed=true]{background:#1B2440!important;color:#F2EEE4!important}
+/* 2/12 19h15 contours (pc-ep-bord) : 1 = 1 px couleur Espace, 2 = 1 px adouci, 3 = très fin ; 0 = sans */
+html body:not(#z) .f2ep .ep-e.b1 .ee-t{box-shadow:inset 0 0 0 1px var(--ee-ac),0 6px 18px rgba(20,26,46,.04)}
+html body:not(#z) .f2ep .ep-e.b2 .ee-t{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ee-ac) 35%,transparent),0 6px 18px rgba(20,26,46,.04)}
+html body:not(#z) .f2ep .ep-e.b3 .ee-t{box-shadow:inset 0 0 0 .6px var(--ee-ac),0 6px 18px rgba(20,26,46,.04)}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e.b1 .ee-t{box-shadow:inset 0 0 0 1px var(--ee-ac)}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e.b2 .ee-t{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ee-ac) 35%,transparent)}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e.b3 .ee-t{box-shadow:inset 0 0 0 .6px var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e .ee-ev{color:var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e .ee-ev.neg{color:#C2453B}
+html body:not(#z) .f2ep .ep-e .ee-reste>span{display:flex;align-items:center;gap:5px}
+html body:not(#z) .f2ep .ep-e .ee-go{padding-top:4px;white-space:nowrap}
+html body:not(#z) .f2ep .ep-e.ee-edit.ee-edit .ee-t{box-shadow:inset 0 0 0 1.5px var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e .ee-br{flex:1;min-height:34px;max-height:70px;display:flex;gap:5px;align-items:stretch;margin:8px 0 2px}
+html body:not(#z) .f2ep .ep-e .ee-br>span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+html body:not(#z) .f2ep .ep-e .ee-br i{width:100%;border-radius:4px;background:color-mix(in srgb,var(--ee-ac) 18%,transparent)}
+html body:not(#z) .f2ep .ep-e .ee-br .on i{background:var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e .ee-br small{font-size:9.5px;font-weight:700;color:var(--ee-mut);line-height:1}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e .ee-br i{background:color-mix(in srgb,var(--ee-ac) 22%,transparent)}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e .ee-br .on i{background:var(--ee-ac)}
+/* 2/12 19h25 boutons d'action (pc-ep-btn) : 0 texte, 1 pilule douce, 2 pilule au trait, 3 pilule pleine, 4 texte + rond flèche */
+html body:not(#z) .f2ep .ep-e .ee-go{display:inline-flex;align-items:center;gap:4px;align-self:flex-start}
+html body:not(#z) .f2ep .ep-e .ee-go i{font-style:normal}
+html body:not(#z) .f2ep .ep-e.k1 .ee-go,html body:not(#z) .f2ep .ep-e.k2 .ee-go,html body:not(#z) .f2ep .ep-e.k3 .ee-go{padding:6px 11px 6px 12px;border-radius:999px;font-size:11.5px;line-height:1}
+html body:not(#z) .f2ep .ep-e.k1 .ee-go{background:color-mix(in srgb,var(--ee-ac) 10%,transparent);color:var(--ee-ac)}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e.k1 .ee-go{background:color-mix(in srgb,var(--ee-ac) 16%,transparent)}
+html body:not(#z) .f2ep .ep-e.k2 .ee-go{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ee-ac) 45%,transparent);color:var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e.k3 .ee-go{background:var(--ee-ac);color:var(--ee-card)}
+html body:not(#z) .f2ep .ep-e.k4 .ee-go{align-self:stretch;justify-content:space-between}
+html body:not(#z) .f2ep .ep-e.k4 .ee-go i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ee-ac);color:var(--ee-card);font-size:15px;line-height:1;padding-bottom:2px;box-sizing:border-box}
+/* calendrier en raccord (pc-ep-racc, 1 par défaut) : même carte, même contour B */
+html body:not(#z) .f2ep:has(.ep-e.rc1) .ep-cal.ep-cb{background:var(--ee-card,#fff)!important;border-radius:22px!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f2-act-j,#1B2440) 35%,transparent),0 6px 18px rgba(20,26,46,.04)!important}
+html[data-theme=dark] body:not(#z) .f2ep:has(.ep-e.rc1) .ep-cal.ep-cb{background:var(--ee-card)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f2-act-n,#F2EEE4) 35%,transparent)!important}
+/* 2/12 20h20 proportions : une seule taille de chiffre par rangée, titres et pastilles plus petits, sans chevron, boutons plus fins */
+html body:not(#z) .f2ep .ep-e .ee-cv{display:none}
+html body:not(#z) .f2ep .ep-e .ee-hh{font-size:12.5px;gap:6px}
+html body:not(#z) .f2ep .ep-e .ee-ch{width:22px;height:22px;border-radius:7px}
+html body:not(#z) .f2ep .ep-e .ee-ch svg{width:13px;height:13px}
+html body:not(#z) .f2ep .ep-e .ee-n.m,html body:not(#z) .f2ep .ep-e .ee-n.s,html body:not(#z) .f2ep .ep-e .ee-r2 .ee-n.m{font-size:26px;margin:9px 0 3px}
+html body:not(#z) .f2ep .ep-e .ee-nl{margin-top:9px}
+html body:not(#z) .f2ep .ep-e .ee-nl .ee-n.m{margin:0}
+html body:not(#z) .f2ep .ep-e .ee-dv{margin-top:6px;gap:7px}
+html body:not(#z) .f2ep .ep-e .ee-dv .ee-n.s{margin:0}
+html body:not(#z) .f2ep .ep-e .ee-an.p{width:30px;height:30px}
+html body:not(#z) .f2ep .ep-e .ee-big .ee-n{font-size:30px}
+html body:not(#z) .f2ep .ep-e .ee-big .ee-an{width:58px;height:58px}
+html body:not(#z) .f2ep .ep-e .ee-big .ee-ln{font-size:11.5px}
+html body:not(#z) .f2ep .ep-e .ee-br{height:50px;flex:none;max-height:none;margin:8px 0 4px}
+html body:not(#z) .f2ep .ep-e .ee-br>span{position:relative;height:100%;padding-bottom:13px;box-sizing:border-box}
+html body:not(#z) .f2ep .ep-e .ee-br small{position:absolute;bottom:0;left:0;right:0;text-align:center}
+html body:not(#z) .f2ep .ep-e .ee-reste b{font-size:18px}
+html body:not(#z) .f2ep .ep-e.k2 .ee-go{padding:5px 10px;font-size:11px;margin-top:auto}
+html body:not(#z) .f2ep .ep-e .ee-s{margin-top:1px}
+html body:not(#z) .f2ep .ep-e .ee-dv{margin-top:9px}
