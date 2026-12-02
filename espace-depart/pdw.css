@@ -110,3 +110,16 @@ html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vtrv-add span{width:26px!impo
 html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-b.pdw-on .pdw-l .vtrv-t{border-top:1px solid var(--pdw-line)!important;box-shadow:none!important;background:var(--pdw-card)!important}
 /* petits « Modifier » des points à vérifier, « Saisir le prix » : à plat */
 html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov :is(.vmod,.vmod2){box-shadow:none!important;background:transparent!important;border:1px solid var(--pdw-nuit)!important;color:var(--pdw-nuit)!important;border-radius:999px!important;transform:none!important}
+/* « Il vous reste » : la marge après tout déduit, en grand dans le widget Total (Cyril 2/12, très important) */
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-reste{appearance:none;font:inherit;width:100%;margin:10px 0 0!important;padding:9px 10px 9px 12px!important;display:flex!important;align-items:center;gap:8px;text-align:left;border-radius:16px!important;border:1px solid color-mix(in srgb,var(--ic-v,#3F8A5C) 30%,transparent)!important;background:color-mix(in srgb,var(--ic-v,#3F8A5C) 10%,transparent)!important;box-shadow:none!important;color:var(--fg)!important;cursor:pointer;transform:none!important}
+#vov-b.pdw-on .pdw-reste>span{flex:1;min-width:0;display:grid}
+#vov-b.pdw-on .pdw-reste>span b{font-size:14.5px;font-weight:800}
+#vov-b.pdw-on .pdw-reste>span small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vov-b.pdw-on .pdw-reste>strong{font-size:24px;font-weight:800;letter-spacing:-.01em;color:var(--ic-v,#3F8A5C);white-space:nowrap;display:grid;justify-items:end;line-height:1.05}
+#vov-b.pdw-on .pdw-reste>strong small{font-size:12px;font-weight:700;opacity:.9}
+#vov-b.pdw-on .pdw-reste>i{font-style:normal;font-size:20px;color:var(--muted)}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-reste.neg{border-color:color-mix(in srgb,#C2413B 35%,transparent)!important;background:color-mix(in srgb,#C2413B 10%,transparent)!important}
+#vov-b.pdw-on .pdw-reste.neg>strong{color:#C2413B}
+/* 2/12 1h Cyril « pour ajouter je préfère la croix avec le bouton » : même forme que « + Ajouter » sous chaque travail */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-b.pdw-on .vbtn.vadd{border:0!important;border-top:1px solid var(--pdw-line)!important;border-radius:0!important;background:transparent!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;font-size:14px!important;color:var(--pdw-nuit)!important}
+#vov-b.pdw-on .vbtn.vadd .pdw-pl{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;font-size:20px;font-weight:400;line-height:1}

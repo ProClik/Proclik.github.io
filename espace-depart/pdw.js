@@ -25,7 +25,16 @@ function resume(z){
  var trv=$('.vtrv',z);
  var hero=document.createElement('div');hero.className='card pdw-h';
  var tot=trv&&$('.vtrv-t',trv),sous=trv&&$('.vtrv-s',trv),fil=$('.vfil',z);
- if(tot)hero.appendChild(tot);if(sous)hero.appendChild(sous);if(fil)hero.appendChild(fil);
+ if(tot)hero.appendChild(tot);if(sous)hero.appendChild(sous);
+ /* 2/12 Cyril : « la marge finale après tout déduit clairement affichée et visible, très important » → ligne « Il vous reste » en grand
+    sous le total (même calcul que « Ce qu'il vous reste » : prix HT − matériaux − frais de chantier − salariés). Un toucher ouvre le détail. */
+ var rt=$('.vpc .vpc-rt',z);
+ if(rt&&tot){var v=$('b',rt),pc=v&&$('small',v),val=v?v.firstChild.textContent:'',neg=rt.classList.contains('neg');
+  if(sous)sous.innerHTML=sous.innerHTML.replace(/\s*·\s*il vous reste environ [^·]*?(?=\s*·|$)/,'');
+  var r=document.createElement('button');r.type='button';r.className='pdw-reste'+(neg?' neg':'');r.setAttribute('data-pdw','reste');
+  r.innerHTML='<span><b>Il vous reste</b><small>après matériaux'+(/Salari/.test(($('.vpc-e',z)||{}).textContent||'')?', frais, salariés':' et frais')+'</small></span><strong>'+val+'<small>'+(pc?pc.textContent.replace(' du prix',''):'')+'</small></strong><i aria-hidden="true">›</i>';
+  hero.appendChild(r)}
+ if(fil)hero.appendChild(fil);
  if(!tot){var t1=$('.vtotc',z);if(t1)hero=null}
  /* « Modifier la demande » : la carte part, ses boutons restent (cachés) et les tuiles les touchent */
  var md=$('.vmd',z),rec=md&&$('[data-vrecalc]',md),fm=md&&$('[data-vmd="form"]',md),mu=md&&$('[data-vmd="murs"]',md),vc=$('details.vcli',z);
@@ -53,6 +62,8 @@ function ranger(){B=$('#vov-b');if(!B)return;var pans=$$(':scope > .vpan',B);
  pans.forEach(function(z){var k=z.getAttribute('data-vpan');if(k==='devis')resume(z);else bloc(z)});
  /* ce qui reste sous les onglets (pas de Résumé) rejoint le 1er bloc */
  var l1=$('.vpan .pdw-l',B);$$('#vov-b > p.vst, #vov-b > .cl-sup').forEach(function(x){if(l1)l1.appendChild(x)});
+ /* « + Ajouter un matériau / de la main-d'œuvre » : rond cerclé avec la croix + le texte (Cyril 2/12) */
+ $$('.vbtn.vadd',B).forEach(function(b){var t=b.textContent.replace(/^\s*[＋+]\s*/,'');b.innerHTML='<span class="pdw-pl" aria-hidden="true">+</span>'+t});
  ajuster();
  pans.forEach(function(z){var l=$('.pdw-l',z),t=MEM.top[z.getAttribute('data-vpan')];if(l&&t)l.scrollTop=t});
  requestAnimationFrame(ajuster)}
@@ -65,6 +76,7 @@ function go(){var b=$('#vov-b');if(!b){return setTimeout(go,300)}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-pdw]');
  if(t&&B){var k=t.getAttribute('data-pdw');
   if(k==='form'||k==='murs'){var x=$('.pdw-cache [data-vmd="'+k+'"]',B);if(x)x.click();return}
+  if(k==='reste'){var pc=$('details.vpc',B),l2=$('.vpan[data-vpan="devis"] .pdw-l',B);if(!pc||!l2)return;pc.open=true;var st=$('.vpc-st',pc)||pc;setTimeout(function(){l2.scrollTo({top:Math.max(0,st.getBoundingClientRect().top-l2.getBoundingClientRect().top+l2.scrollTop-8),behavior:'smooth'})},30);return}
   if(k==='cli'){var d=$('details.vcli',B),l=$('.vpan[data-vpan="devis"] .pdw-l',B);if(!d||!l)return;d.open=!d.open;t.setAttribute('aria-pressed',String(d.open));l.scrollTo({top:0,behavior:'smooth'});return}}
  if(e.target.closest&&e.target.closest('[data-vtabd]'))setTimeout(function(){ajuster()},30)});
 addEventListener('resize',function(){ajuster()});
