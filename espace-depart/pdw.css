@@ -139,3 +139,5 @@ html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-pl-x{width:40px;hei
 #vov-b.pdw-on .pdw-pl-x svg{width:16px;height:16px;stroke-width:2.2}
 #vov-b.pdw-on .vtrv.pdw-pl-on .vtrv-g{background:var(--pdw-card);border:1px solid var(--pdw-line,rgba(20,24,42,.08));border-radius:18px;padding:0 12px;margin:0 0 10px}
 html.pdw-pl-html .vfoot{visibility:hidden}
+/* 2/12 Cyril : « on ne sait pas si c'est HT ou TTC » → « HT » écrit à côté du montant */
+#vov-b.pdw-on .pdw-reste>strong em{font-style:normal;font-size:14px;font-weight:800}

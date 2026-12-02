@@ -32,7 +32,7 @@ function resume(z){
  if(rt&&tot){var v=$('b',rt),pc=v&&$('small',v),val=v?v.firstChild.textContent:'',neg=rt.classList.contains('neg');
   if(sous)sous.innerHTML=sous.innerHTML.replace(/\s*·\s*il vous reste environ [^·]*?(?=\s*·|$)/,'');
   var r=document.createElement('button');r.type='button';r.className='pdw-reste'+(neg?' neg':'');r.setAttribute('data-pdw','reste');
-  r.innerHTML='<span><b>Il vous reste</b><small>après matériaux'+(/Salari/.test(($('.vpc-e',z)||{}).textContent||'')?', frais, salariés':' et frais')+'</small></span><strong>'+val+'<small>'+(pc?pc.textContent.replace(' du prix',''):'')+'</small></strong><i aria-hidden="true">›</i>';
+  r.innerHTML='<span><b>Il vous reste</b><small>après matériaux'+(/Salari/.test(($('.vpc-e',z)||{}).textContent||'')?', frais, salariés':' et frais')+'</small></span><strong><span>'+val+' <em>HT</em></span><small>'+(pc?pc.textContent.replace(' du prix',' du prix HT'):'')+'</small></strong><i aria-hidden="true">›</i>';
   hero.appendChild(r)}
  if(fil)hero.appendChild(fil);
  /* 2/12 Cyril : « le pré-devis en entier sur une fenêtre qui s'ouvre en cliquant sur un bouton, et que ça » → bouton agrandir */
