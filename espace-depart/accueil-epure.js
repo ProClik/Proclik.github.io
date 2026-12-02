@@ -127,6 +127,7 @@ function anneau(p,auj0,num,sel){var q=Math.min(p,100),tr=p>100;
    sur téléphone, « Ma journée » = une barre de 7 h à 19 h, le prochain rendez-vous en bleu nuit, les autres plus clairs,
    un petit point de la couleur du client à côté du nom ; le trait laiton = maintenant. Avec ou sans la bande des jours (pc-ep-cal). */
 function calMode(){try{return localStorage.getItem("pc-ep-cal")||"barre-sem"}catch(e){return "barre-sem"}}
+function jMode(){try{return localStorage.getItem("pc-ep-jours")||"a"}catch(e){return "a"}}
 function coulCli(e){try{return (window.PCCOUL&&PCCOUL.ev(e))||"#8A93A3"}catch(_){return "#8A93A3"}}
 function calBarre(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){return x.iso===SEL})?SEL:t,J=S.filter(function(x){return x.iso===sel})[0]||{j:auj(),L:A.evs(t)},dj=J.j,auj0=sel===t;
   var L=(J.L||[]).filter(function(e){return e.k!=="free"}),now=auj0?A.nowMin():-1,H0=7*60,H1=19*60;
@@ -137,9 +138,14 @@ function calBarre(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){r
      plus de détails dans la barre : heure + nom + lieu / jour du chantier, le temps passé grisé, des repères toutes les 2 h */
   var e0=nx>=0?L[nx]:null,l0=e0&&A.lieu(e0),go=auj0&&l0&&e0.k!=="pc";
   var h='<section class="ep-cal ep-c ep-cb">';
-  if(calMode()==="barre-sem")h+='<div class="ep-cb-s">'+S.map(function(x){var a=x.iso===t,ev=x.L.filter(function(e){return e.k!=="free"}).length;
-    return '<button type="button" data-f2="ep-j:'+x.iso+'" class="'+(a?"auj":"")+(x.iso===sel&&!a?" sel":"")+(x.iso<t?" pas":"")+'" aria-label="'+esc(x.j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))+(ev?", "+ev+" rendez-vous":", libre")+'"><small>'+JC[x.j.getDay()]+"</small><b>"+x.j.getDate()+"</b><i"+(ev?"":' class="o"')+"></i></button>"}).join("")+"</div>";
-  h+='<div class="ep-cb-h"><button type="button" class="ep-cb-t" data-accv="planning">'+(auj0?"Ma journée":esc(cap1(dj.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))))+' <span>'+(L.length?L.length+" rendez-vous":"")+' ›</span></button>'+
+  /* 2/12 17h (Cyril : « plusieurs façons minimalistes ») : dessin de la rangée des jours au choix (pc-ep-jours) :
+     a pastilles, b chiffres seuls (aujourd'hui dans un rond), c trait sous aujourd'hui, d une seule ligne, e mini barres de charge,
+     f flèches ‹ › autour du titre (pas de rangée). */
+  var jm=jMode(),ix=S.map(function(x){return x.iso}).indexOf(sel);
+  if(calMode()==="barre-sem"&&jm!=="f")h+='<div class="ep-cb-s j-'+jm+'">'+S.map(function(x){var a=x.iso===t,ev=x.L.filter(function(e){return e.k!=="free"}).length;
+    return '<button type="button" data-f2="ep-j:'+x.iso+'" class="'+(a?"auj":"")+(x.iso===sel&&!a?" sel":"")+(x.iso<t?" pas":"")+(ev?"":" vide")+'" aria-label="'+esc(x.j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))+(ev?", "+ev+" rendez-vous":", libre")+'"><u style="height:'+(ev?Math.min(16,5+ev*4):2)+'px"></u><small>'+JC[x.j.getDay()]+"</small><b>"+x.j.getDate()+"</b><i"+(ev?"":' class="o"')+"></i></button>"}).join("")+"</div>";
+  var fl=calMode()==="barre-sem"&&jm==="f",fb=function(k,s){var x=S[ix+k];return '<button type="button" class="ep-cb-ar"'+(x?' data-f2="ep-j:'+x.iso+'"':" disabled")+' aria-label="'+(k<0?"Jour d'avant":"Jour d'après")+'">'+s+"</button>"};
+  h+='<div class="ep-cb-h">'+(fl?'<span class="ep-cb-fl">'+fb(-1,"‹"):"")+'<button type="button" class="ep-cb-t" data-accv="planning">'+(auj0?"Ma journée":esc(cap1(dj.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))))+' <span>'+(L.length?L.length+" rendez-vous":"")+(fl?"":" ›")+'</span></button>'+(fl?fb(1,"›")+"</span>":"")+
     (go?'<button type="button" class="ep-cb-go" data-gps="'+esc(l0)+'" aria-label="Y aller : '+esc(l0)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11.2 19.5 4.5l-6.7 15-1.9-6.4z"/></svg>Y aller</button>':"")+"</div>";
   if(!L.length)return h+'<div class="ep-cb-v"><span>'+(auj0?"Rien de prévu aujourd'hui.":"Rien de prévu ce jour-là.")+'</span><button type="button" class="ep-soft" data-f2cree="rdv">'+I("pl","i lt")+"Rendez-vous</button></div></section>";
   h+='<div class="ep-cb-b">';
