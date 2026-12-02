@@ -390,27 +390,53 @@ function RANGS(){return !grand()&&innerHeight-safeH()<750?4:5}
 P.up='<path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/>';
 function accTeinte(){try{var t=localStorage.getItem("pc-ep-teinte");return /^[1-4]$/.test(t||"")?t:"2"}catch(e){return "2"}}
 function accMode(){try{return localStorage.getItem("pc-ep-acc")||"e"}catch(e){return "e"}}
-function accE(){var f=factures(),S=serie(),enc=S.v[5]||0,dp=depenses().tot,reste=enc-dp,tot=enc+f.tot,pa=tot?enc/tot:0,mn=MOISL[auj().getMonth()];
-  var ch=function(k,l){return '<span class="ee-ch'+(l?" "+l:"")+'">'+I(k)+"</span>"},eu=function(n){return eur(n)+" €"};
-  var an='<svg class="ee-an" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" class="b"/><circle cx="22" cy="22" r="17" class="a" stroke-dasharray="'+(106.8*pa).toFixed(1)+' 107" transform="rotate(-90 22 22)"'+(pa?"":' style="display:none"')+"/></svg>";
-  var h='<div class="ep-e t'+accTeinte()+'"><div class="ee-r1"><button type="button" class="ee-t ee-big" data-accv="factures"><span class="ee-hh">'+ch("up")+esc(cap1(mn))+'<i class="ee-cv">›</i></span>'+
-    '<span class="ee-mid">'+an+'<span><b class="ee-n">'+eur(enc)+"<small> €</small></b><small>encaissés</small></span></span>"+
-    '<span class="ee-ln"><span><i class="ee-d a"></i>Encaissé</span><span>'+eu(enc)+'</span></span><span class="ee-ln"><span><i class="ee-d r"></i>À encaisser</span><span>'+eu(f.tot)+'</span></span><span class="ee-ln"><span>Dépenses</span><span>'+(dp?"− ":"")+eu(dp)+"</span></span>"+
-    '<span class="ee-reste"><span>Il vous reste</span><b'+(reste<0?' class="neg"':"")+">"+eu(reste)+"</b></span></button>";
-  h+='<div class="ee-col"><button type="button" class="ee-t" data-accv="factures"><span class="ee-hh">'+ch("fa","r")+'À encaisser<i class="ee-cv">›</i></span><b class="ee-n m">'+eur(f.tot)+"<small> €</small></b>"+
-    (f.ret?'<small class="ee-l r"><i class="ee-d r"></i>'+(f.ret>=f.tot?"en retard":eu(f.ret)+" en retard")+"</small>":"<small>"+(f.tot?"attendu":"tout est encaissé")+"</small>")+(f.ret?'<span class="ee-go">Relancer ›</span>':"")+"</button>";
-  var R=demandes();h+='<button type="button" class="ee-t" '+(R[0]?R[0].attr:'data-accv="devis"')+'><span class="ee-hh">'+ch("user","l")+'Demandes<i class="ee-cv">›</i></span><span class="ee-nl"><b class="ee-n m">'+R.length+"</b>"+(R.length?'<small class="ee-l">nouvelle'+(R.length>1?"s":"")+"</small>":"<small>aucune</small>")+"</span>"+
-    (R[0]?'<small class="ee-s">'+esc([R[0].n,String(R[0].q||"").split(" · ")[0]].filter(Boolean).join(" · "))+"</small>":"")+"</button></div></div>";
-  var AF=F.aFaire(A.donnees()),tf=AF.reduce(function(s,x){return s+(x[4]==="suivre"?0:(x[0]||0))},0);
-  h+='<div class="ee-r2"><button type="button" class="ee-t" data-accv="'+(AF[0]?AF[0][5]:"devis")+'"><span class="ee-hh">'+ch("ck","l")+"À faire</span><b class=\"ee-n m\">"+tf+"</b>"+
-    (AF.length?AF.slice(0,3).map(function(x,i){return '<small class="ee-ck'+(i?"":" l")+'"><i></i><span>'+esc(F.ligneAF(x))+"</span></small>"}).join(""):"<small>tout est à jour</small>")+"</button>";
-  var C=chantiers().L,c1=C[0],j1=c1&&jours(c1.c);
-  h+='<button type="button" class="ee-t" '+(c1?'data-chouv="'+esc(c1.c.id)+'"':'data-accv="chantiers"')+'><span class="ee-hh">'+ch("ch")+"Chantiers</span><b class=\"ee-n m\">"+C.length+"</b>"+
-    (c1?'<small class="ee-s f">'+esc(c1.c.n)+"</small>"+(j1?'<span class="ee-sg">'+Array.apply(null,Array(Math.min(j1.n,8))).map(function(_,i){return "<i"+(i<j1.k?' class="on"':"")+"></i>"}).join("")+'</span><small class="ee-s">jour '+j1.k+" sur "+j1.n+"</small>":'<small class="ee-s">'+c1.p+" %</small>"):"<small>aucun en cours</small>")+"</button>";
-  var v=devis(),pv=v.tot?v.sg/v.tot:0;
-  h+='<button type="button" class="ee-t" data-accv="devis"><span class="ee-hh">'+ch("de")+'Devis</span><span class="ee-dv"><svg class="ee-an p" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" class="b"/><circle cx="22" cy="22" r="17" class="a" stroke-dasharray="'+(106.8*pv).toFixed(1)+' 107" transform="rotate(-90 22 22)"'+(pv?"":' style="display:none"')+'/></svg><b class="ee-n s">'+v.sg+"/"+v.tot+"</b></span>"+
-    '<small class="ee-s">'+(v.tot?v.sg+" accepté"+(v.sg>1?"s":"")+"<br>"+v.att.length+" en attente":"aucun devis envoyé")+"</small></button></div></div>";
-  return h}
+/* 2/12 19h (Cyril : « on peut encore changer par rapport à la place qu'il y a, on aura moins de tailles qu'avant, c'est tout ») :
+   6 places fixes (1 grande, 2 moyennes à droite, 3 petites en bas) ; appui long = modifier, toucher une place = choisir son widget. pc-ep-e */
+var EPL=[["g","mois"],["m1","encaisser"],["m2","demandes"],["p1","afaire"],["p2","chantiers"],["p3","devis"]];
+var EW={mois:["Le mois","up"],encaisser:["À encaisser","fa"],demandes:["Demandes","user"],afaire:["À faire","ck"],chantiers:["Chantiers","ch"],devis:["Devis","de"],depenses:["Dépenses","dp"],factures:["Factures","fa"],planning:["Planning","jo"]};
+function placesE(){var c=lsG("pc-ep-e",null)||{},o={};EPL.forEach(function(p){o[p[0]]=EW[c[p[0]]]?c[p[0]]:p[1]});if(o.g!=="mois"&&o.m1==="mois")o.m1="encaisser";return o}
+function court(t){return String(t||"").replace(/\s+(à|a)\s+(valider|vérifier|envoyer|ranger|commander|suivre)\b.*$/i,"").replace(/^(Cabinet|Société|SARL|SAS|Entreprise)\s+/i,"").replace(/\s+manquantes?$/i,"")}
+function ewHTML(k,z){var ch=function(i,l){return '<span class="ee-ch'+(l?" "+l:"")+'">'+I(i)+"</span>"},eu=function(n){return eur(n)+" €"},cv='<i class="ee-cv">›</i>',w=EW[k],hh=function(l,c){return '<span class="ee-hh">'+ch(w[1],l)+esc(w[0])+(c?cv:"")+"</span>"};
+  if(k==="mois"){var f=factures(),S=serie(),enc=S.v[5]||0,dp=depenses().tot,reste=enc-dp,tot=enc+f.tot,pa=tot?enc/tot:0,mn=MOISL[auj().getMonth()];
+    var an='<svg class="ee-an" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" class="b"/><circle cx="22" cy="22" r="17" class="a" stroke-dasharray="'+(106.8*pa).toFixed(1)+' 107" transform="rotate(-90 22 22)"'+(pa?"":' style="display:none"')+"/></svg>";
+    return ['data-accv="factures"','<span class="ee-hh">'+ch("up")+esc(cap1(mn))+cv+"</span>"+'<span class="ee-mid">'+an+'<span><b class="ee-n">'+eur(enc)+"<small> €</small></b><small>encaissés</small></span></span>"+
+      '<span class="ee-ln"><span><i class="ee-d a"></i>Encaissé</span><span>'+eu(enc)+'</span></span><span class="ee-ln"><span><i class="ee-d r"></i>À encaisser</span><span>'+eu(f.tot)+'</span></span><span class="ee-ln"><span>Dépenses</span><span>'+(dp?"− ":"")+eu(dp)+"</span></span>"+
+      '<span class="ee-reste"><span>Il vous reste</span><b'+(reste<0?' class="neg"':"")+">"+eu(reste)+"</b></span>"]}
+  if(k==="encaisser"){var f2=factures();return ['data-accv="factures"',hh("r",z!=="p")+'<b class="ee-n m">'+eur(f2.tot)+"<small> €</small></b>"+
+    (f2.ret?'<small class="ee-l r"><i class="ee-d r"></i>'+(f2.ret>=f2.tot?"en retard":eu(f2.ret)+" en retard")+"</small>":"<small>"+(f2.tot?"attendu":"tout est encaissé")+"</small>")+(f2.ret?'<span class="ee-go">Relancer ›</span>':"")]}
+  if(k==="demandes"){var R=demandes();return [R[0]?R[0].attr:'data-accv="devis"',hh("l",z!=="p")+'<span class="ee-nl"><b class="ee-n m">'+R.length+"</b>"+(R.length?'<small class="ee-l">nouvelle'+(R.length>1?"s":"")+"</small>":"<small>aucune</small>")+"</span>"+
+    (R[0]?'<small class="ee-s">'+esc([R[0].n,String(R[0].q||"").split(" · ")[0]].filter(Boolean).join(" · "))+"</small>":"")]}
+  if(k==="afaire"){var AF=F.aFaire(A.donnees()),tf=AF.reduce(function(s,x){return s+(x[4]==="suivre"?0:(x[0]||0))},0),n=z==="m"?2:z==="g"?6:3;
+    return ['data-accv="'+(AF[0]?AF[0][5]:"devis")+'"',hh("l",z!=="p")+'<b class="ee-n m">'+tf+"</b>"+(AF.length?AF.slice(0,n).map(function(x,i){return '<small class="ee-ck'+(i?"":" l")+'"><i></i><span>'+esc(court(F.ligneAF(x)))+"</span></small>"}).join(""):"<small>tout est à jour</small>")]}
+  if(k==="chantiers"){var C=chantiers().L,c1=C[0],j1=c1&&jours(c1.c);
+    return [c1?'data-chouv="'+esc(c1.c.id)+'"':'data-accv="chantiers"',hh("",z!=="p")+'<b class="ee-n m">'+C.length+"</b>"+
+      (c1?'<small class="ee-s f">'+esc(court(c1.c.n))+"</small>"+(j1?'<span class="ee-sg">'+Array.apply(null,Array(Math.min(j1.n,8))).map(function(_,i){return "<i"+(i<j1.k?' class="on"':"")+"></i>"}).join("")+'</span><small class="ee-s ee-fin">jour '+j1.k+" sur "+j1.n+"</small>":'<small class="ee-s ee-fin">'+c1.p+" %</small>"):"<small>aucun en cours</small>")]}
+  if(k==="devis"){var v=devis(),pv=v.tot?v.sg/v.tot:0;
+    return ['data-accv="devis"',hh("",z!=="p")+'<span class="ee-dv"><svg class="ee-an p" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" class="b"/><circle cx="22" cy="22" r="17" class="a" stroke-dasharray="'+(106.8*pv).toFixed(1)+' 107" transform="rotate(-90 22 22)"'+(pv?"":' style="display:none"')+'/></svg><b class="ee-n s">'+v.sg+"/"+v.tot+"</b></span>"+
+      '<small class="ee-s ee-fin">'+(v.tot?v.sg+" accepté"+(v.sg>1?"s":"")+"<br>"+v.att.length+" en attente":"aucun devis envoyé")+"</small>"]}
+  if(k==="depenses"){var x=depenses(),der=x.M[0];return ['data-accv="depenses"',hh("",z!=="p")+'<b class="ee-n m">'+eur(x.tot)+"<small> €</small></b><small>en "+MOISL[auj().getMonth()]+"</small>"+(der?'<small class="ee-s ee-fin">Dernière : '+esc(String(der.ou||CATN[der.cat]||"").split(",")[0])+"</small>":"")]}
+  if(k==="factures"){var L=F.fa(),f3=factures();return ['data-accv="factures"',hh("",z!=="p")+'<b class="ee-n m">'+L.length+"</b>"+(f3.pret.length?'<small class="ee-l">'+f3.pret.length+" prête"+(f3.pret.length>1?"s":"")+" à envoyer</small>":"<small>"+f3.att.length+" en attente</small>")]}
+  if(k==="planning"){var nr=semaineN();return ['data-accv="planning"',hh("",z!=="p")+'<b class="ee-n m">'+nr+'</b><small>rendez-vous</small><small class="ee-s ee-fin">sur 7 jours</small>']}
+  return ["",""]}
+function accE(){var P0=placesE(),t=function(pl,z,cls){var k=P0[pl],r=ewHTML(k,z);
+    return '<button type="button" class="ee-t'+(cls?" "+cls:"")+(EDIT?" ee-ed":"")+" ee-w-"+k+'" data-eepl="'+pl+'" '+(EDIT?"":r[0])+">"+r[1]+(EDIT?'<span class="ee-chg">Changer</span>':"")+"</button>"};
+  return '<div class="ep-e t'+accTeinte()+(EDIT?" ee-edit":"")+'"><div class="ee-r1">'+t("g","g","ee-big")+'<div class="ee-col">'+t("m1","m")+t("m2","m")+"</div></div>"+
+    '<div class="ee-r2">'+t("p1","p")+t("p2","p")+t("p3","p")+"</div></div>"}
+function choixE(pl){var P0=placesE(),cur=P0[pl],L=Object.keys(EW).filter(function(k){return k!=="mois"||pl==="g"});
+  F.X.xopen("Choisir le widget",pl==="g"?"Pour la grande place":/^m/.test(pl)?"Pour cette place moyenne":"Pour cette petite place",
+    '<div class="f2 f2ep"><div class="ee-pick">'+L.map(function(k){return '<button type="button" data-eek="'+k+'" aria-pressed="'+(k===cur)+'"><span class="ee-ch">'+I(EW[k][1])+"</span>"+esc(EW[k][0])+"</button>"}).join("")+"</div></div>",
+    '<button class="btn go" data-xclose style="width:100%">Fermer</button>',function(){$$("[data-eek]").forEach(function(b){b.onclick=function(){var c=lsG("pc-ep-e",null)||{},P1=placesE();
+      /* le widget déjà ailleurs échange sa place avec celui d'ici : pas de doublon */
+      Object.keys(P1).forEach(function(p){if(P1[p]===b.dataset.eek&&p!==pl)c[p]=P1[pl]});c[pl]=b.dataset.eek;lsS("pc-ep-e",c);var x=$("[data-xclose]");if(x)x.click();if(window.PCF2Rendre)PCF2Rendre()}})})}
+/* appui long sur une tuile = modifier ; en modification, toucher une tuile = choisir son widget */
+(function(){var lp=null;
+  d.addEventListener("pointerdown",function(e){var el=e.target.closest&&e.target.closest(".ep-e .ee-t");if(!el||EDIT)return;var p={x:e.clientX,y:e.clientY};
+    lp={p:p,t:setTimeout(function(){lp=null;BLOQ=Date.now();edition(true)},480)}},true);
+  d.addEventListener("pointermove",function(e){if(lp&&Math.abs(e.clientX-lp.p.x)+Math.abs(e.clientY-lp.p.y)>8){clearTimeout(lp.t);lp=null}},true);
+  var fin=function(){if(lp){clearTimeout(lp.t);lp=null}};d.addEventListener("pointerup",fin,true);d.addEventListener("pointercancel",fin,true);
+  d.addEventListener("click",function(e){var el=e.target.closest&&e.target.closest(".ep-e .ee-t");if(!el)return;
+    if(Date.now()-BLOQ<600){e.preventDefault();e.stopPropagation();return}
+    if(EDIT){e.preventDefault();e.stopPropagation();choixE(el.getAttribute("data-eepl"))}},true)})();
 function ajusteE(){var e=$(".ep-e");if(!e)return;var nb=$("#f2b"),bt=nb&&nb.getBoundingClientRect().height?nb.getBoundingClientRect().top:innerHeight;
   var ex=$(".f2ep .ep-ex");e.style.height=Math.max(330,Math.floor(bt-e.getBoundingClientRect().top-14-(ex?ex.offsetHeight+4:0)))+"px"}
 function html(){var c=conf(),h="";VU={};
@@ -423,7 +449,7 @@ function html(){var c=conf(),h="";VU={};
   var vco=$("#vco");if(vco&&!vco.hidden){var sp=vco.querySelector("span");h+='<div class="demo-b"><span>'+(sp?sp.innerHTML:"<b>Mode démo.</b>")+'</span><button class="pill" type="button" data-f2="connexion" style="height:34px;padding:0 14px;font-size:12.5px">Se connecter</button></div>'}
   if(window.PCNEG&&PCNEG.accueilHTML)h+=PCNEG.accueilHTML();
   h+=calendrier();
-  if(!grand()&&!EDIT&&accMode()==="e"){h+=accE();if(!window.PCSANSDEMO)h+='<p class="exn ep-ex">Chiffres d\'exemple</p>';return h}
+  if(!grand()&&accMode()==="e"){h+=accE();if(!window.PCSANSDEMO)h+='<p class="exn ep-ex">Chiffres d\'exemple</p>';return h}
   /* 1/12 8h53 (Cyril : « quand on supprime un widget, cette place en pointillés pour dire que c'est là qu'il faut mettre d'autres widgets ») :
      en mode modifier, un widget enlevé laisse sa place en pointillés, avec un + ; elle disparaît en touchant OK */
   var K=c.ordre.filter(function(k){return (c.on[k]||(EDIT&&TROUS.indexOf(k)>=0))&&dispo(k)}),TR=function(k){return EDIT&&!c.on[k]&&TROUS.indexOf(k)>=0},
@@ -600,7 +626,7 @@ function musique(){var pr=lsG("pc-ep-musique","");F.X.xopen("Ma musique","Choisi
 function agir(v){
   if(v==="perso"){perso();return true}
   if(v==="ep-ed-ok"){edition(false);return true}
-  if(v==="ep-ed-plus"){ajouter();return true}
+  if(v==="ep-ed-plus"){if($(".ep-e"))choixE("p3");else ajouter();return true}
   if(v.indexOf("ep-trou:")===0){ajouter(v.slice(8));return true}
   if(v==="ep-mic"){var sp=$("#speak");if(sp)sp.click();return true}
   if(v==="ep-musique"){musique();return true}

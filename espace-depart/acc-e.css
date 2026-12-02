@@ -77,3 +77,22 @@ html body:not(#z) .f2ep .ep-e .ee-ck.l{color:var(--ee-o)}
 html body:not(#z) .f2ep .ep-e .ee-ch.l{background:color-mix(in srgb,var(--ee-o) 15%,transparent);color:var(--ee-o)}
 html body:not(#z) .f2ep .ep-e .ee-ch.r{background:color-mix(in srgb,var(--ee-r) 15%,transparent);color:var(--ee-r)}
 html body:not(#z) .f2ep .ep-e.t1 .ee-ch.l,html body:not(#z) .f2ep .ep-e.t1 .ee-ch.r{background:var(--ee-soft)}
+/* 2/12 19h05 : places fixes, widget au choix (appui long) */
+html body:not(#z) .f2ep .ep-e .ee-fin{margin-top:auto}
+html body:not(#z) .f2ep .ep-e.ee-edit .ee-t{box-shadow:inset 0 0 0 1.5px var(--ee-ac);animation:eeTremble .32s ease-in-out infinite alternate}
+html body:not(#z) .f2ep .ep-e.ee-edit .ee-t:nth-child(2n){animation-delay:-.16s}
+html body:not(#z) .f2ep .ep-e .ee-chg{position:absolute;right:8px;bottom:8px;font-size:11px;font-weight:800;padding:5px 9px;border-radius:9px;background:var(--ee-ac);color:var(--z-card,#fff)}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e .ee-chg{color:#1B2440}
+@keyframes eeTremble{from{transform:rotate(-.5deg)}to{transform:rotate(.5deg)}}
+@media (prefers-reduced-motion:reduce){html body:not(#z) .f2ep .ep-e.ee-edit .ee-t{animation:none}}
+.f2ep .ee-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f2ep .ee-pick button{appearance:none;border:0;font:inherit;font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:14px;background:var(--z-soft,#F1F2F4);color:var(--z-fg,#141A2E);cursor:pointer;text-align:left}
+.f2ep .ee-pick button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--f2-act-j,#1B2440)}
+html[data-theme=dark] .f2ep .ee-pick button{background:#232B44;color:#F2EEE4}
+html[data-theme=dark] .f2ep .ee-pick button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--f2-act-n,#F2EEE4)}
+.f2ep .ee-pick .ee-ch{width:28px;height:28px;border-radius:9px;background:var(--z-card,#fff);display:flex;align-items:center;justify-content:center;flex:none}
+.f2ep .ee-pick .ee-ch svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html body:not(#z) .f2ep .ep-e .ee-chg{top:9px;bottom:auto;right:9px;padding:4px 8px;font-size:10.5px}
+html body:not(#z) .f2ep .ep-e.ee-edit .ee-cv{visibility:hidden}
+.f2ep .ee-pick button[aria-pressed=true]{background:var(--z-card,#fff)!important;color:var(--z-fg,#141A2E)!important}
+html[data-theme=dark] .f2ep .ee-pick button[aria-pressed=true]{background:#1B2440!important;color:#F2EEE4!important}
