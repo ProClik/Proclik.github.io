@@ -14,6 +14,8 @@ st.textContent='svg.pci{background:currentColor!important;fill:none!important;st
  /* 2/12 (Cyril « trop coloré ») : dans les pages, les icônes pleines sont bleu nuit (crème la nuit) ; la barre, le menu, les grandes icônes de fond, la corbeille et les alertes gardent leur couleur */
  'body svg.pci[data-pcc]:not(.ep-deco):not([data-pci=corbeille]):not([data-pci=alerte]):not(:is(.f2b,.f2m,nav.fam,.f2mic) *){color:#1B2440!important}'+
  '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body svg.pci[data-pcc]:not(.ep-deco):not([data-pci=corbeille]):not([data-pci=alerte]):not(:is(.f2b,.f2m,nav.fam,.f2mic) *){color:#F2EEE4!important}}'+
+ /* 2/12 14h (Cyril « réduis un peu la grosseur du bleu ») : dans les pages, le dessin est un peu plus petit dans sa place */
+ 'body svg.pci:not(.ep-deco):not(:is(.f2b,.f2m,nav.fam,.f2mic) *){-webkit-mask-size:80%!important;mask-size:80%!important}'+
  ':root[data-theme=dark] body svg.pci[data-pcc]:not(.ep-deco):not([data-pci=corbeille]):not([data-pci=alerte]):not(:is(.f2b,.f2m,nav.fam,.f2mic) *){color:#F2EEE4!important}';
 document.head.appendChild(st);
 if(window.PCOPT&&PCOPT.liste)Object.keys(PCOPT.liste).forEach(function(k){if(M[k])PCOPT.liste[k].i=svg(k)});
