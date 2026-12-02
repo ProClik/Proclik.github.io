@@ -192,7 +192,7 @@ function ficheClient(k,keep){var o=DOS[k];if(!o)return;FK=k;var F=faDe(k),V=dvDe
  else if(o.ch&&CH[o.ch])go='<button class="btn go" data-ch="'+o.ch+'">Voir le chantier</button>';
  else if(o.k==='visite')go='<button class="btn go" data-dos="'+k+'">Préparer la visite</button>';
  else go='<button class="btn go" data-cnew="devis|'+k+'">Faire un devis</button>';
- var h='<div class="cf cl-f">'+coord(o)+'<div class="clw clw-ou"><small>Où on en est</small><b>'+esc(e[0])+'</b>'+go.replace('class="btn go"','class="btn go cf-in"')+'</div>'+(entOn()?PCENT.bloc({cle:k,nom:o.n,tel:o.tel,ville:o.v}):'')+menuFiche({pre:P.length,dv:S.length,fa:F.length})+'<div class="cl-docs">'+corps+'</div>';
+ var h='<div class="cf cl-f">'+coord(o)+(window.PCMARGE?PCMARGE.html(PCMARGE.cli(k),'cli:'+k,'sur tous ses chantiers, après achats, frais et salariés'):'')+'<div class="clw clw-ou"><small>Où on en est</small><b>'+esc(e[0])+'</b>'+go.replace('class="btn go"','class="btn go cf-in"')+'</div>'+(entOn()?PCENT.bloc({cle:k,nom:o.n,tel:o.tel,ville:o.v}):'')+menuFiche({pre:P.length,dv:S.length,fa:F.length})+'<div class="cl-docs">'+corps+'</div>';
  if(o.hist&&o.hist.length)h+='<details class="xsec cl-hist"><summary>Historique</summary><div class="card"><ul class="tl">'+o.hist.map(function(x,i,a){return '<li class="'+(i===a.length-1?'last':'')+'"><small>'+esc(x[0])+'</small>'+esc(x[1])+'</li>'}).join('')+'</ul></div></details>';
  if(o.chat&&(o.chat.length||o.ph.length))h+='<button type="button" class="btn sm cf-tout" data-dos="'+k+'">Sa demande complète : conversation, photos ›</button>';
  h+=supBouton('data-csup="'+k+'"')+'</div>';
@@ -251,11 +251,15 @@ function supFait(c,b){var nom=(VC[c]&&VC[c].nom)||'Le client',sup=(lsJ('pc-cl-su
  X.toast('Client supprimé',nom+(b&&b.garde?' : ses devis et factures restent dans VosFactures, comme la loi le demande.':' n\'est plus ni dans GHL ni dans VosFactures.'));}
 
 /* ---------- devis et factures ---------- */
+/* 2/12 Cyril : « Il vous reste » partout : sous chaque devis signé et chaque facture, ce qu'il reste sur le chantier (marge.js) */
+function resteCh(cli){var c=DOS[cli],ch=c&&c.ch&&CH[c.ch];if(!ch||!window.PCMARGE)return null;var m=PCMARGE.ch(ch);return m&&m.ht?{m:m,k:ch.id||c.ch}:null}
+function resteLi(cli){var r=resteCh(cli);return r?'<small class="pcm-li'+(r.m.reste<0?' neg':'')+'">il vous reste <span class="pcm-v">'+eur(r.m.reste).replace(/,\d\d/,'')+' HT · '+r.m.pct+' %</span></small>':''}
+function resteFi(cli){var r=resteCh(cli);return r?PCMARGE.html(r.m,r.k,'sur ce chantier, après achats, frais et salariés'):''}
 function ligneFa(f,ici){var t=ftot(f),s=ST[f.st];
- return '<button class="cf-li" type="button" data-cfa="'+f.id+'"><span class="cf-av cf-doc">'+IC.fact+'</span><span class="tx"><b>'+TY[f.ty]+(ici?'':' · '+esc(DOS[f.cli]?DOS[f.cli].n:''))+'</b><small>'+(f.st==='pret'?'créée '+esc(f.cree||'à l\'instant'):f.st==='attente'?'envoyée '+esc(f.env)+(f.rel?' · relance auto '+esc(f.rel):''):'payée '+esc(f.paye||''))+'</small></span><span class="cf-m"><b>'+eur(t.ht)+'</b><span class="pill '+s[1]+'">'+s[0]+'</span></span></button>'}
+ return '<button class="cf-li" type="button" data-cfa="'+f.id+'"><span class="cf-av cf-doc">'+IC.fact+'</span><span class="tx"><b>'+(ici?TY[f.ty]:esc(DOS[f.cli]?DOS[f.cli].n:TY[f.ty]))+'</b><small>'+(ici?'':TY[f.ty]+' · ')+(f.st==='pret'?'créée '+esc(f.cree||'à l\'instant'):f.st==='attente'?'envoyée '+esc(f.env)+(f.rel?' · relance auto '+esc(f.rel):''):'payée '+esc(f.paye||''))+'</small>'+resteLi(f.cli)+'</span><span class="cf-m"><b>'+eur(t.ht)+'</b><span class="pill '+s[1]+'">'+s[0]+'</span></span></button>'}
 var DST={avalider:['À valider','todo'],envoye:['Envoyé','warn'],signe:['Signé','ok'],brouillon:['Brouillon','grey']};
 function ligneDv(v,ici){var s=DST[v.st]||DST.brouillon,c=DOS[v.cli];
- return '<button class="cf-li" type="button" '+(v.live?'data-opendv="'+v.id+'"':'data-cdv="'+esc(v.id)+'"')+'><span class="cf-av cf-doc">'+I('<path d="M13 21H6V3h8l4 4v4"/><path d="M14 3v4h4M9 9h4M9 13h3"/><path d="M19.5 13.5l-5.5 5.5-.6 2.6 2.6-.6 5.5-5.5z"/>')+'</span><span class="tx"><b>Devis '+esc(v.id)+(ici?'':' · '+esc(c?c.n:''))+'</b><small>'+esc(c&&c.t||v.titre||'')+(v.d?' · '+esc(v.d):'')+'</small></span><span class="cf-m"><b>'+eur(v.ht)+'</b><span class="pill '+s[1]+'">'+s[0]+'</span></span></button>'}
+ return '<button class="cf-li" type="button" '+(v.live?'data-opendv="'+v.id+'"':'data-cdv="'+esc(v.id)+'"')+'><span class="cf-av cf-doc">'+I('<path d="M13 21H6V3h8l4 4v4"/><path d="M14 3v4h4M9 9h4M9 13h3"/><path d="M19.5 13.5l-5.5 5.5-.6 2.6 2.6-.6 5.5-5.5z"/>')+'</span><span class="tx"><b>Devis '+esc(v.id)+(ici?'':' · '+esc(c?c.n:''))+'</b><small>'+esc(c&&c.t||v.titre||'')+(v.d?' · '+esc(v.d):'')+'</small>'+(v.st==='signe'?resteLi(v.cli):'')+'</span><span class="cf-m"><b>'+eur(v.ht)+'</b><span class="pill '+s[1]+'">'+s[0]+'</span></span></button>'}
 function tousDevis(){var L=[];D.forEach(function(d){L.push({id:d.id,cli:Object.keys(DOS).filter(function(k){return DOS[k].dv===d.id})[0],ht:X.tot(d).ht,st:d.statut==='signed'?'signe':d.statut==='sent'?'envoye':'avalider',d:d.signedAt?'signé '+d.signedAt:d.sentAt?'envoyé '+d.sentAt:d.recu,live:true})});
  return DVN.slice().reverse().concat(L,DVX)}
 var RC=[{id:'r1',ch:'alpes',four:'Négoce Isère Matériaux',d:'mar. 13/10',ht:463.2,st:'apayer',note:'Rangée dans le chantier Alpes Kiné · 3 suspentes manquent par rapport à la livraison'},
@@ -308,7 +312,7 @@ function pdfFa(f){var t=ftot(f),c=DOS[f.cli],st=f.st==='payee'?['Payée','ok']:f
  '<div class="pdf-tot"><div><span>Total HT</span><b>'+eur(t.ht)+'</b></div><div><span>TVA '+tva(f.tva)+'</span><span>'+eur(t.tv)+'</span></div><div class="ttc"><span>'+(f.ty==='fin'?'Reste à payer TTC':'Total TTC')+'</span><b>'+eur(t.ttc)+'</b></div></div>'+
  '<div class="pdf-s">'+(f.tva<20?'<p>[Mention TVA à taux réduit, selon l\'attestation du client.]</p>':'')+'<p>[Échéance et moyens de paiement] · [Pénalités de retard et indemnité forfaitaire de recouvrement] · [Assurance décennale]</p></div></div>'}
 function ficheFa(id){var f=fa(id);if(!f)return;var c=DOS[f.cli],t=ftot(f),s=['Créée','Vérifiée','Envoyée','Payée'],i=f.st==='payee'?3:f.st==='attente'?2:0;
- var h='<div class="card"><div class="colis">'+s.map(function(x,k){return '<div class="'+(k<=i?'on':'')+'">'+x+'</div>'}).join('')+'</div></div>'+
+ var h=resteFi(f.cli)+'<div class="card"><div class="colis">'+s.map(function(x,k){return '<div class="'+(k<=i?'on':'')+'">'+x+'</div>'}).join('')+'</div></div>'+
   (f.st==='pret'?'<p class="cf-aide">Rien ne part sans vous. Si tout est juste, un appui sur <b>Envoyer au client</b> : il la reçoit par e-mail, avec le lien pour payer.</p>':'')+
   (f.st==='attente'?'<p class="cf-aide">Envoyée '+esc(f.env)+'. '+(f.rel?'Relance automatique '+esc(f.rel)+', elle s\'arrête dès que le client paie.':'')+'</p>':'')+
   pdfFa(f)+'<p class="note-demo" style="margin-top:12px">Démo : dans la vraie appli, c\'est le PDF produit par VosFactures qui s\'affiche ici. Les mentions entre crochets sont à valider avec votre expert-comptable.</p>';
@@ -318,7 +322,7 @@ function ficheFa(id){var f=fa(id);if(!f)return;var c=DOS[f.cli],t=ftot(f),s=['Cr
  X.xopen(TY[f.ty]+' · '+eur(t.ttc)+' TTC',c.n+(f.dv?' · devis '+f.dv:''),h,foot,null,$('#xsheet').classList.contains('on'));}
 function ficheDv(id){var v=tousDevis().filter(function(x){return x.id===id})[0];if(!v)return;var c=DOS[v.cli]||{n:v.cli,v:''},chx=c.ch&&CH[c.ch];
  var d={client:c.n,ville:c.v||'',titre:v.titre||c.t||'',tva:v.tva||20,statut:v.st==='brouillon'?'draft':'signed',signed:v.st==='signe',L:v.L||(chx&&chx.L)||[{d:'[Lignes du devis signé]',u:'',q:1,p:v.ht}]};
- X.xopen('Devis '+v.id,c.n+' · '+(DST[v.st]||DST.brouillon)[0],X.pdfDevis(d)+'<p class="note-demo" style="margin-top:12px">Démo : dans la vraie appli, c\'est le PDF produit par VosFactures qui s\'affiche ici.</p>',
+ X.xopen('Devis '+v.id,c.n+' · '+(DST[v.st]||DST.brouillon)[0],(v.st==='signe'?resteFi(v.cli):'')+X.pdfDevis(d)+'<p class="note-demo" style="margin-top:12px">Démo : dans la vraie appli, c\'est le PDF produit par VosFactures qui s\'affiche ici.</p>',
   v.st==='brouillon'?'<button class="btn" data-xclose>Plus tard</button><button class="btn go" data-cdvsend="'+esc(v.id)+'">Envoyer au client</button>':'<button class="btn" data-xclose>Fermer</button><button class="btn go" data-share>Partager le PDF</button>',null,$('#xsheet').classList.contains('on'));}
 function ficheRc(id){var r=RC.filter(function(x){return x.id===id})[0];if(!r)return;var c=CH[r.ch],f=c&&c.fact&&c.fact[0];
  var h='<div class="card cf-ou"><small>Rangement</small><b>'+esc(r.note)+'</b></div>'+

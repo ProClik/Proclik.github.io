@@ -75,7 +75,7 @@ function equipe(){try{return !!(window.PCOU&&PCOU.dispo&&PCOU.dispo()&&window.PC
 function dispo(k){if(k==="scanner"||k==="creer")return false;if(k==="m-options")return !!window.PCMesOptions;if(k==="m-predevis")return !!(F.clikyOn&&F.clikyOn());if(/^m-/.test(k)&&k!=="m-reglages"&&window.PCBarre&&PCBarre.info&&!PCBarre.info(k.slice(2)))return false;if(k==="ouetes")return equipe();if(k==="demarrer")return !demo()&&etapes().reste>0;return true}
 function conf(){majMenus();var c=lsG(cle(),null),g=grand();c=c&&typeof c==="object"?c:{};var o=[],on={},t={};
   (c.ordre||[]).forEach(function(k){if(WN[k]&&o.indexOf(k)<0)o.push(k)});WL.forEach(function(w,i){if(o.indexOf(w[0])<0){var j=-1;for(var n=i-1;n>=0&&j<0;n--)j=o.indexOf(WL[n][0]);o.splice(j+1,0,w[0])}});
-  WL.forEach(function(w){var k=w[0];on[k]=c.on&&c.on[k]!=null?!!c.on[k]:(k==="ouetes"?equipe():!!w[g?6:4]);t[k]=c.t&&/^[SLPMG]$/.test(c.t[k])&&!(c.t[k]==="S"&&!MINI[k]&&!/^m-/.test(k))&&!(c.t[k]==="L"&&!BANDE[k]&&!/^m-/.test(k))&&!(/^m-/.test(k)&&/^[MG]$/.test(c.t[k]))?c.t[k]:w[g?5:3]});
+  WL.forEach(function(w){var k=w[0];on[k]=c.on&&c.on[k]!=null?!!c.on[k]:(k==="ouetes"?equipe():!!w[4]);t[k]=c.t&&/^[SLPMG]$/.test(c.t[k])&&!(c.t[k]==="S"&&!MINI[k]&&!/^m-/.test(k))&&!(c.t[k]==="L"&&!BANDE[k]&&!/^m-/.test(k))&&!(/^m-/.test(k)&&/^[MG]$/.test(c.t[k]))?c.t[k]:w[3]});
   return {ordre:o,on:on,t:t}}
 /* « Pour bien démarrer » : 4 étapes vraies, cochées d'après ce qui existe dans l'Espace ; le widget part tout seul quand tout est fait */
 function etapes(){var art=lsG("pc-vrai-artisan",null)||{},id=lsG("pc-vrai-jeton",null)?(art.identite||{}):(lsG("pc-identite",{})||{}),E=[
@@ -127,7 +127,7 @@ function calendrier(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x)
   var h='<section class="ep-cal ep-c"><div class="ep-sem"><button type="button" class="ep-dt" data-accv="planning" aria-label="Ouvrir le planning"><span class="cap">'+JA[dj.getDay()]+"</span><b>"+dj.getDate()+"</b><small>"+MOIS[dj.getMonth()]+'<i class="ep-dt-go" aria-hidden="true">›</i></small></button><div class="ep-jrs">'+
     S.map(function(x){var a=x.iso===t;return '<button type="button" data-f2="ep-j:'+x.iso+'" aria-label="'+esc(x.j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))+(x.L.length?", "+x.L.length+" rendez-vous":", libre")+(x.p>100?", journée trop pleine":"")+'"'+(x.iso===sel?' aria-pressed="true"':"")+'><span class="l">'+JC[x.j.getDay()]+"</span>"+anneau(x.p,a,x.j.getDate(),x.iso===sel)+"</button>"}).join("")+"</div></div>";
   var L=J.L,deb=0;if(sel===t&&A.moment()!=="soir"){var n=A.nowMin();L.forEach(function(e,k){if(!deb&&A.hm(e.e||e.s)<n)deb=k+1});if(deb>=L.length)deb=Math.max(0,L.length-2)}
-  var COL=innerWidth>=1000&&innerWidth>innerHeight,V=L.slice(deb,deb+(COL?6:2)),reste=L.length-V.length;
+  var COL=innerWidth>=1000&&innerWidth>innerHeight,V=L.slice(deb,deb+(COL?6:RANGS()<5?1:2)),reste=L.length-V.length;
   h+='<div class="ep-jh"><span class="cap">'+(sel===t?"AUJOURD'HUI":esc(dj.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"})).toUpperCase())+'</span><button type="button" class="ep-soft" data-f2="pj">'+I("su","i lt")+"Point du jour</button></div>";
   if(!V.length)h+='<div class="ep-rv ep-vide"><span class="x">'+(sel===t?"Rien de prévu aujourd'hui.":"Rien de prévu ce jour-là.")+'</span><button type="button" class="ep-soft" data-f2cree="rdv">'+I("pl","i lt")+"Rendez-vous</button></div>";
   V.forEach(function(e,k){var c=F.chDe(e),jc=c&&(c.st==="run")?jours(c):null,l=A.lieu(e),go=l&&e.k!=="pc",der=k===V.length-1&&reste>0;
@@ -339,6 +339,8 @@ function menus(c){var B=window.PCBarre;if(!B||!B.TOUS)return "";var bas=(B.bas&&
 
 /* ---------- l'Accueil ---------- */
 var SPAN={P:1,M:2,G:2};
+/* 2/12 (Cyril) : 5 rangées de widgets ; sur un petit téléphone (iPhone SE), 4 rangées sans celle du bas, et les autres plus grands */
+function RANGS(){return !grand()&&innerHeight<720?4:5}
 function html(){var c=conf(),h="";VU={};
   /* 30/11 18h33 (Cyril) : en haut à gauche le jour puis la météo ; à droite, au niveau de « Bonjour », le Scanner et le micro, toujours visibles */
   h+='<div class="ep-tete"><div><span class="date">'+esc(F.cap(F.jourTxt(auj())))+meteoHTML()+"</span><h1>"+esc(F.salut())+'</h1></div>'+
@@ -358,6 +360,12 @@ function html(){var c=conf(),h="";VU={};
   /* Mini (Cyril 30/11 : « 1 petit fait 4 minis, ça forme un carré ») : les Minis se rangent par 4 en carré 2 × 2,
      à la place exacte d'un Petit, là où se trouve le premier de chaque groupe de 4 */
   var Q=[],q=null,L=[];K.forEach(function(k){if(c.t[k]==="S"&&(MINI[k]||/^m-/.test(k))&&k!=="ouetes"){if(!q||q.length===4){q=[];L.push(q)}q.push(k)}else L.push(k)});
+  /* 2/12 (Cyril : « quand il en manque, des pointillés pour montrer qu'on peut mettre des widgets ; la place des widgets bloquée
+     sur tous les formats, toujours le même nombre ») : la grille a toujours 4 colonnes et 5 rangées ; ce qui manque devient une place en pointillés */
+  var CEL={P:4,M:8,G:16,L:2,S:1},pris0=0;L.forEach(function(k){if(typeof k!=="string"){pris0+=4;return}var z=c.t[k];if(k==="ouetes")z="M";if(/^m-/.test(k))z=z==="L"?"L":"P";pris0+=CEL[z]||4});
+  var VIDE=[],r0=Math.max(0,RANGS()*4-pris0),nL=0;L.forEach(function(k){if(typeof k==="string"&&c.t[k]==="L")nL++});
+  /* la dernière rangée reçoit deux Minis larges ; le reste se remplit par Petits */
+  var vL=RANGS()<5?0:Math.max(0,Math.min(2-nL,Math.floor(r0/2)));r0-=2*vL;while(r0>=4){VIDE.push("P");r0-=4}while(vL-->0)VIDE.push("L");while(r0>=2){VIDE.push("L");r0-=2}while(r0>=1){VIDE.push("S");r0-=1}
   h+='<div class="ep-grille">'+L.map(function(k){
     if(typeof k!=="string")return '<section class="ep-w ep-P ep-quad" data-epw="'+k[0]+'">'+k.map(function(m,i){var lg=k.length===3&&i===0;/* 3 Minis : un Mini large en haut du carré, deux Minis dessous (Cyril 30/11) */
       if(TR(m))return '<button type="button" class="ep-c ep-S'+(lg?" ep-S2":"")+' ep-trou" data-f2="ep-trou:'+m+'" aria-label="Mettre un widget ici">'+TROU+"</button>";
@@ -366,7 +374,7 @@ function html(){var c=conf(),h="";VU={};
     if(TR(k)){if(/^m-/.test(k))z=z==="L"?"L":"P";return '<section class="ep-w ep-'+z+' ep-trou"><button type="button" data-f2="ep-trou:'+k+'" aria-label="Mettre un widget ici">'+TROU+"<small>Mettre un widget ici</small></button></section>"}
     if(/^m-/.test(k)){z=z==="L"?"L":"P";return '<section class="ep-w ep-c ep-'+z+' ep-w-menu" data-epw="'+k+'">'+menuW(k.slice(2),z)+"</section>"}
     if(z==="L"&&BANDE[k])return '<section class="ep-w ep-c ep-L ep-w-'+k+'" data-epw="'+k+'">'+bande(k)+"</section>";
-    return '<section class="ep-w ep-c ep-'+z+' ep-w-'+k+'" data-epw="'+k+'">'+'<svg class="ep-deco'+(k==="chiffres"?" haut":"")+(/^(creer|ouetes|scanner|musique)$/.test(k)?" leg":"")+'" viewBox="0 0 24 24" aria-hidden="true">'+P[w[2]]+"</svg>"+W[k](z)+"</section>"}).join("")+"</div>";
+    return '<section class="ep-w ep-c ep-'+z+' ep-w-'+k+'" data-epw="'+k+'">'+'<svg class="ep-deco'+(k==="chiffres"?" haut":"")+(/^(creer|ouetes|scanner|musique)$/.test(k)?" leg":"")+'" viewBox="0 0 24 24" aria-hidden="true">'+P[w[2]]+"</svg>"+W[k](z)+"</section>"}).join("")+VIDE.map(function(z){return '<section class="ep-w ep-'+z+' ep-trou ep-wvide"><button type="button" data-f2="ep-ed-plus" aria-label="Mettre un widget ici">'+TROU+(z==="P"?"<small>Mettre un widget ici</small>":"")+"</button></section>"}).join("")+"</div>";
   if(!window.PCSANSDEMO)h+='<p class="exn ep-ex">Chiffres d\'exemple</p>';
   /* la rangée de petites icônes des menus est retirée (Cyril 30/11 19h19) : les menus s'ouvrent avec le rond du milieu */
   return h}
@@ -395,7 +403,14 @@ function ajuste0(){var g=$(".ep-grille"),m=$(".ep-menus");if(!g)return;
        un Mini et un Petit restent carrés ; s'il n'y a pas la place, les derniers widgets ne s'affichent pas, comme sur le téléphone */
     /* 1/12 0h23 (Cyril : « tous les widgets gardent leur taille pour que tout s'emboîte ») : partout, téléphone compris,
        une case est carrée (la largeur d'une colonne) ; on n'écrase plus les widgets pour en faire tenir plus */
-    var cols=grand()?8:4,cw=Math.floor((g.clientWidth-(cols-1)*gap)/cols);
+    var cols=4,cw=Math.floor((g.clientWidth-(cols-1)*gap)/cols),R=RANGS();
+    /* 2/12 : 5 rangées partout ; la case prend la hauteur que l'écran lui laisse (au plus carrée) */
+    if(n<=R||k<=1){var u5=Math.floor((innerHeight-top-bas-(R-1)*gap)/R),uu=Math.max(40,Math.min(cw,u5));g.style.setProperty("--ep-u",uu+"px");g.classList.toggle("ep-serre",uu<70);
+      if(grand()){var f2a=g.closest(".f2a"),lw=4*uu+3*gap,cal2=$(".f2ep .f2a>.ep-cal"),deux=cal2&&getComputedStyle(cal2).gridColumnStart==="1";
+        /* deux colonnes (iPad couché, PC) : la grille garde sa largeur à côté du calendrier ; sinon tout l'Accueil se centre à la largeur de la grille */
+        if(deux){g.style.maxWidth=lw+"px";g.style.width="100%"}
+        else if(f2a&&Math.abs(f2a.clientWidth-lw)>6&&!f2a.dataset.epw){f2a.dataset.epw=1;f2a.style.maxWidth=lw+"px";f2a.style.marginLeft=f2a.style.marginRight="auto";requestAnimationFrame(function(){ajuste0();delete f2a.dataset.epw})}}
+      break}
     /* une case peut perdre au plus 8 % de hauteur pour garder une rangée : à l'œil, elle reste carrée */
     if(u>=Math.ceil(cw*.92)||k<=1){var uu=Math.min(cw,u);g.style.setProperty("--ep-u",uu+"px");g.classList.toggle("ep-serre",uu<70);break}
     var der=W0[k-1];der.classList.add("ep-hors");HORS.unshift(der.getAttribute("data-epw"))}}
@@ -455,7 +470,7 @@ function decore(){var g=$(".ep-grille");root.classList.toggle("ep-edition",EDIT&
 function ajouter(ici){var c=conf(),L=c.ordre.filter(function(k){return !c.on[k]&&dispo(k)&&k!==ici});
   F.X.xopen("Ajouter un widget",L.length?(ici?"Touchez celui que vous voulez : il se met à cette place":"Touchez celui que vous voulez : il se met en haut de l'Accueil"):"Tous vos widgets sont déjà sur l'Accueil",
     '<div class="f2 f2ep">'+(HORS.length?'<p class="ep-ed-hors">Plus de place à l\'écran : '+esc(HORS.map(function(k){return WN[k]?WN[k][1]:k}).join(", "))+(HORS.length>1?" ne s'affichent pas":" ne s'affiche pas")+". Passez un widget en plus petit ou enlevez-en un.</p>":"")+'<div class="ep-ed-aj">'+L.map(function(k){var w=WN[k],ic=w[2]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+P[w[2]]+"</svg>":menuIco(k.slice(2));return '<button type="button" data-epaj="'+k+'"><span class="r">'+ic+"</span>"+esc(w[1])+"</button>"}).join("")+"</div></div>",
-    '<button class="btn go" data-xclose style="width:100%">Fermer</button>',function(){$$("[data-epaj]").forEach(function(b){b.addEventListener("click",function(){var c2=conf(),k=b.dataset.epaj,o=c2.ordre;o.splice(o.indexOf(k),1);var j=ici&&o.indexOf(ici)>=0?o.indexOf(ici):o.indexOf("demarrer");o.splice(j+1,0,k);c2.on[k]=true;if(ici){var t0=TROUS.indexOf(ici);if(t0>=0)TROUS.splice(t0,1);/* même taille que la place libre quand c'est possible */if(tailles(k).indexOf(c2.t[ici])>=0)c2.t[k]=c2.t[ici]}if(F.X.xclose)F.X.xclose();garde(c2)})})})}
+    '<button type="button" class="ep-raz" data-epraz>Remettre l\'Accueil de départ</button><button class="btn go" data-xclose style="width:100%">Fermer</button>',function(){var rz=$("[data-epraz]");if(rz)rz.addEventListener("click",function(){/* 2/12 (Cyril : « pas en place du tout ») : revenir d'un geste à la disposition validée */lsS(cle(),null);if(F.X.xclose)F.X.xclose();if(window.PCF2Rendre)PCF2Rendre();if(F.X.toast)F.X.toast("Accueil remis","La disposition de départ est revenue.")});$$("[data-epaj]").forEach(function(b){b.addEventListener("click",function(){var c2=conf(),k=b.dataset.epaj,o=c2.ordre;o.splice(o.indexOf(k),1);var j=ici&&o.indexOf(ici)>=0?o.indexOf(ici):o.indexOf("demarrer");o.splice(j+1,0,k);c2.on[k]=true;if(ici){var t0=TROUS.indexOf(ici);if(t0>=0)TROUS.splice(t0,1);/* même taille que la place libre quand c'est possible */if(tailles(k).indexOf(c2.t[ici])>=0)c2.t[k]=c2.t[ici]}if(F.X.xclose)F.X.xclose();garde(c2)})})})}
 /* les appuis : appui long pour entrer, glisser pour déplacer */
 function pt(e){return {x:e.clientX,y:e.clientY}}
 d.addEventListener("pointerdown",function(e){if(e.button>0)return;var el=bloc(e.target);if(!el||e.target.closest(".ep-ed-x,.ep-ed-tz"))return;var p=pt(e);

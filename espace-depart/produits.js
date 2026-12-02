@@ -256,7 +256,7 @@ function vue(){var v=$('#v-produits');if(!v)return;
   '<div class="seg cf-seg dv-seg" role="tablist" aria-label="Produits">'+[['produit','Produits',IC.prod,nP],['prestation','Prestations',IC.presta,nS],['cliky','Base Cliky',IC.cliky,enDirect()&&BC.articles?BC.articles.length:0]].map(function(s){return '<button role="tab" type="button" data-prodseg="'+s[0]+'" aria-selected="'+(seg===s[0])+'">'+s[2]+'<span>'+s[1]+'</span>'+(s[3]?'<i>'+s[3]+'</i>':'')+'</button>'}).join('')+'</div>';
  if(seg==='cliky'&&enDirect()){chargerBC();h+=vueBC()}
  else if(seg==='cliky'){
-  h+='<div class="card pr-info"><span class="pr-ci">'+IC.cliky+'</span><div><b>Avec Cliky, votre base est déjà remplie</b><p>Les prix de matériaux et de pose qu\'il utilise pour vos pré-devis sont là dès le départ. Un produit que vous créez vous-même rejoint aussi la base de Cliky, après vérification par ProClik.</p></div></div>'+
+  h+='<div class="card pr-info"><span class="pr-ci">'+IC.cliky+'</span><div><b>Avec Cliky, votre base est déjà remplie</b><p>Les prix de matériaux et de pose qu\'il utilise pour vos pré-devis sont là dès le départ. Un produit que vous créez vous-même : Cliky s\'en sert dès votre prochain pré-devis. ProClik vérifie aussi son prix pour la base de tous.</p></div></div>'+
    '<div class="card pr-info"><div style="flex:1;min-width:0">'+(window.PCTAG?PCTAG('cliky','Mise en service'):'<b>Mise en service</b>')+'<p>On crée votre base complète avec vous, ou à partir de vos documents (tarifs fournisseurs, anciens devis). Vous arrivez sur un Espace prêt pour faire vos devis.</p><button class="btn sm" type="button" data-prodmes>Ça m\'intéresse</button></div></div>'+
    '<p class="hint">Un produit manque dans la base de Cliky ? Créez-le ici : il part tout seul chez ProClik pour être ajouté.</p>';
  }else{
@@ -295,7 +295,7 @@ function corps(){var p=F,pr=p.k==='prestation';
    (pr?'<label class="dpw-r prf-r prf-x"><span>Comprend</span><input id="pr-x" autocomplete="off" placeholder="facultatif" value="'+esc(p.x||'')+'"></label>':'')+
    '<button type="button" class="dpw-r prf-r prf-ir" data-propen aria-expanded="'+(!!F.ouvert)+'"><span>Icône</span><b>'+(p.i?'<i class="prf-im">'+icone(p.i)+'</i>'+esc(ICO[p.i][0]):'Choisir')+'</b><svg class="dpw-cc" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(F.ouvert?'M6 15l6-6 6 6':'M6 9l6 6 6-6')+'"/></svg></button>'+(F.ouvert?picker():'')+
    '<label class="dpw-r prf-r"><span>Famille</span><select id="pr-f">'+FAMS.map(function(f){return '<option'+(f===p.f?' selected':'')+'>'+esc(f)+'</option>'}).join('')+'</select></label></div>'+
-  (CLIKY?'<div class="dp-opt">'+(window.PCTAG?PCTAG('cliky'):'<b>Option Cliky</b> ')+(p.c&&!p.neuf?'Vos changements comptent aussi pour vos prochains pré-devis.':'Ce produit rejoint aussi la base de Cliky, après vérification par ProClik.')+'</div>':'')+
+  (CLIKY?'<div class="dp-opt">'+(window.PCTAG?PCTAG('cliky'):'<b>Option Cliky</b> ')+(p.c&&!p.neuf?'Vos changements comptent aussi pour vos prochains pré-devis.':'Cliky s\'en sert dès votre prochain pré-devis. ProClik vérifie aussi son prix pour la base de tous.')+'</div>':'')+
   '</div>'}
 /* l'icône se devine pendant qu'on tape le nom (tant qu'on ne l'a pas choisie soi-même) */
 function devine(nom){return ORDRE.filter(function(k){return sansAcc(ICO[k][3]+' '+ICO[k][0]).split(/\s+/).some(function(w){return w.length>2&&sansAcc(nom).indexOf(w)>=0})})[0]}
