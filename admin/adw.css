@@ -163,3 +163,15 @@ html.adw .adw-z>.row:has(.adw-fw){display:grid;grid-template-columns:repeat(2,mi
 html.adw .adw-fw .ck-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
 html.adw .adw-fw .ck-g .adw-fw{background:var(--adw-soft);box-shadow:none}
 @media (min-width:700px){html.adw .adw-fw .ck-g{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ---- cloche des notifications (2/12) : rond à côté de Sortir, chiffre rouge ---- */
+html.adw #adw-cloche{width:44px;height:44px;margin-right:8px;position:relative}
+html.adw #adw-cloche .adw-b{top:-3px;right:-3px}
+.adw-nt{padding:12px 14px!important;margin-bottom:10px}
+.adw-nh{display:flex;align-items:center;gap:12px}
+.adw-nh .adw-ln span.ok{color:var(--n1-ok);font-weight:700}
+.adw-nh .adw-ln span{white-space:normal}
+.adw-nh .btn{flex:none;min-height:38px;padding:4px 16px}
+#notifs .adw-av svg{width:20px;height:20px}
+#notifs .adw-ln span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#notifs .adw-av{color:var(--adw-sel)}
