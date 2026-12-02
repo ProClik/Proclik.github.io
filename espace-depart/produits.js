@@ -281,13 +281,12 @@ function picker(){var fv=favoris(),ft=sansAcc(F.qi||'').trim(),L=ORDRE.filter(fu
 function btnI(k){return '<button type="button" class="pr-ib" data-prico="'+k+'" aria-pressed="'+(F.i===k)+'"><span class="pr-ii">'+icone(k)+'</span><span>'+esc(ICO[k][0])+'</span></button>'}
 /* 2/12 Cyril : « Modifier et créer plus simple, plus compact, en une page » → même forme que la dépense en widgets :
    l'icône ronde + le nom sur une ligne, le prix en grand avec les unités dessous, puis un bloc à lignes (une unité fait, famille). */
+/* rond sans icône : un petit carton (pas de +, Cyril : « porte à confusion ») */
+var PRF_VIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>';
 function corps(){var p=F,pr=p.k==='prestation';
- var cont=(!pr&&p.u!=='m²'&&p.u!=='ml')?(function(){var c=contenance(p)||{},qu=p.qu||c.u||'m²',qv=+p.q>0?+p.q:(c.auto?c.q:0);
-   return '<div class="dpw-r prf-r pr-cont"><span>Une unité fait</span><input id="pr-qq" inputmode="decimal" autocomplete="off" aria-label="Une unité fait" placeholder="'+(c.q?String(c.q).replace('.',','):'facultatif')+'" value="'+(+p.q>0?String(p.q).replace('.',','):'')+'">'+
-    '<span class="pr-u pr-qu prf-qu" role="group" aria-label="En">'+['m²','ml'].map(function(u){return '<button type="button" data-prqu="'+u+'" aria-pressed="'+(qu===u)+'">'+u+'</button>'}).join('')+'</span></div>'+
-    (qv>0&&p.p>0?'<div class="prf-soit">soit <b>'+prix(p.p/qv)+' / '+(+p.q>0?qu:c.u)+'</b>'+(c.auto&&!(+p.q>0)?' · trouvé dans le nom':'')+'</div>':'')})():'';
+ var cont='';/* 2/12 Cyril : « Une unité fait » retiré, la mesure se lit dans le nom (contenance) */
  return '<div class="cf-form pr-form dpw-form prf">'+
-  '<div class="prf-id"><button type="button" class="pr-icone prf-ic'+(p.i?' on':'')+'" data-propen aria-expanded="'+(!!F.ouvert)+'" aria-label="'+(p.i?'Changer l\'icône':'Choisir une icône')+'"><span class="pr-ii">'+(icone(p.i)||IC.plus)+'</span></button>'+
+  '<div class="prf-id"><button type="button" class="pr-icone prf-ic'+(p.i?' on':'')+'" data-propen aria-expanded="'+(!!F.ouvert)+'" aria-label="'+(p.i?'Changer l\'icône':'Choisir une icône')+'"><span class="pr-ii">'+(icone(p.i)||PRF_VIDE)+'</span></button>'+
    '<label class="prf-d"><small>'+(pr?'Prestation':'Désignation')+'</small><input id="pr-d" autocomplete="off" placeholder="'+(pr?'Ex. : Pose cloison simple peau':'Ex. : Plaque BA13 standard')+'" value="'+esc(p.d||'')+'"></label></div>'+
   '<div class="seg pr-k prf-k" role="tablist" aria-label="Type">'+[['produit','Produit'],['prestation','Prestation']].map(function(s){return '<button type="button" role="tab" data-prk="'+s[0]+'" aria-selected="'+(p.k===s[0])+'">'+s[1]+'</button>'}).join('')+'</div>'+
   '<div class="dpw-mt prf-mt"><small>Prix HT, pour une unité</small><label class="dpw-mm"><input id="pr-p" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Prix HT" value="'+(p.p?(+p.p).toFixed(2).replace('.',','):'')+'"><span>€ HT</span></label>'+
