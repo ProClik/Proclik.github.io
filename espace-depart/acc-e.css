@@ -55,3 +55,8 @@ html body:not(#z) .f2ep .ep-e .ee-n small{display:inline}
 html body:not(#z) .f2ep .ep-e .ee-big,html body:not(#z) .f2ep .ep-e .ee-col{width:0}
 html body:not(#z) .f2ep .ep-e .ee-r2 .ee-t{width:0}
 html body:not(#z) .f2ep .ep-e .ee-ck span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* 2/12 18h50 (Cyril) : anneau du mois inversé : l'encaissé en laiton, ce qui reste à encaisser en couleur de l'Espace */
+html body:not(#z) .f2ep .ep-e .ee-big .ee-an .b{stroke:var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e .ee-big .ee-an .a{stroke:var(--ee-l)}
+html body:not(#z) .f2ep .ep-e .ee-big .ee-d{background:var(--ee-l)}
+html body:not(#z) .f2ep .ep-e .ee-big .ee-d.l{background:var(--ee-ac)}
