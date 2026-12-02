@@ -61,3 +61,19 @@ html body:not(#z) .f2ep .ep-e .ee-ch.l{background:color-mix(in srgb,var(--ee-l) 
 html body:not(#z) .f2ep .ep-e .ee-ck{color:var(--ee-fg);font-size:11.5px}
 html body:not(#z) .f2ep .ep-e .ee-ck.l{color:var(--ee-l)}
 html body:not(#z) .f2ep .ep-e .ee-ln{font-size:12px}
+/* 2/12 19h (Cyril) : 4 jeux de couleurs au choix (pc-ep-teinte) : 1 tout couleur de l'Espace, 2 + laiton (défaut), 3 + rouge pour le retard, 4 nuances
+   --ee-r = l'argent qui attend (retard, à encaisser) ; --ee-o = ce qui attend une action (demandes, à faire) */
+html body:not(#z) .f2ep .ep-e{--ee-r:var(--ee-l);--ee-o:var(--ee-l)}
+html body:not(#z) .f2ep .ep-e.t1{--ee-r:var(--ee-ac);--ee-o:var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e.t3{--ee-r:#C2453B;--ee-o:#6B7390}
+html body:not(#z) .f2ep .ep-e.t4{--ee-r:#A9AFC0;--ee-o:#6B7390}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e.t3{--ee-r:#E8736A;--ee-o:#A9AFC0}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e.t4{--ee-r:#5A6380;--ee-o:#A9AFC0}
+html body:not(#z) .f2ep .ep-e .ee-big .ee-an .b{stroke:var(--ee-r)}
+html body:not(#z) .f2ep .ep-e .ee-d.r{background:var(--ee-r)}
+html body:not(#z) .f2ep .ep-e .ee-l{color:var(--ee-o)}
+html body:not(#z) .f2ep .ep-e .ee-l.r{color:var(--ee-r)}
+html body:not(#z) .f2ep .ep-e .ee-ck.l{color:var(--ee-o)}
+html body:not(#z) .f2ep .ep-e .ee-ch.l{background:color-mix(in srgb,var(--ee-o) 15%,transparent);color:var(--ee-o)}
+html body:not(#z) .f2ep .ep-e .ee-ch.r{background:color-mix(in srgb,var(--ee-r) 15%,transparent);color:var(--ee-r)}
+html body:not(#z) .f2ep .ep-e.t1 .ee-ch.l,html body:not(#z) .f2ep .ep-e.t1 .ee-ch.r{background:var(--ee-soft)}
