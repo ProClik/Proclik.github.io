@@ -61,7 +61,7 @@ addEventListener('resize',function(){clearTimeout(remplir.t);remplir.t=setTimeou
 var L=$('#v-liste'),TABS=$('#v-liste>.tabs');
 var G=d.createElement('div');G.className='adw-g';G.id='adw-acc';
 if(L&&TABS)L.insertBefore(G,TABS);
-['p-clients','p-messages','p-apprend','p-journal','p-reglages'].forEach(function(id){var e=$('#'+id);if(e)e.classList.add('adw-pan')});
+['p-clients','p-messages','p-apprend','p-journal','p-reglages','p-notifs'].forEach(function(id){var e=$('#'+id);if(e)e.classList.add('adw-pan')});
 function tabSel(){var b=$('#v-liste>.tabs [aria-selected=true]');return b?b.dataset.tab:'clients'}
 function nbVerif(){var t=$('[data-tab=apprend]'),m=t&&/\((\d+)\)/.exec(t.textContent);return m?+m[1]:0}
 function accueil(){if(!G.parentNode)return;var D=data(),C=(D.clients||[]).filter(function(c){return !c.archive}),S=C.map(souci).filter(Boolean),al=S.filter(function(s){return s[0]==='al'}).length,sel=tabSel(),nv=nbVerif();

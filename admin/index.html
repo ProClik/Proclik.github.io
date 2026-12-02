@@ -6,12 +6,12 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='24'%20fill='%23FFFFFF'/%3E%3Cpath%20d='M10.00%2050.00A40.00%2040.00%200%201%201%2090.00%2050.00A40.00%2040.00%200%201%201%2010.00%2050.00ZM62.13%2077.80A30.33%2030.33%200%201%200%2037.87%2077.80A6.15%206.15%200%200%200%2046.48%2072.16L46.48%2067.58A3.52%203.52%200%200%201%2053.52%2067.58L53.52%2072.16A6.15%206.15%200%200%200%2062.13%2077.80Z'%20fill='%231B2440'/%3E%3Ccircle%20cx='50.0'%20cy='47.36'%20r='7.38'%20fill='%23A8823F'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="../espace/icone-1024.png?v=4">
-<meta name="apple-mobile-web-app-title" content="Admin ProClik">
+<link rel="apple-touch-icon" href="icone-1024.png?v=1"><link rel="manifest" href="manifest.webmanifest?v=1">
+<meta name="apple-mobile-web-app-title" content="Admin"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Admin ProClik</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../n1.css?v=2">
-<link rel="stylesheet" href="adw.css?v=2">
+<link rel="stylesheet" href="adw.css?v=4">
 <script src="../espace-depart/config.js?v=2"></script>
 <script src="/lib/qrcodejs-1.0.0/qrcode.min.js" defer></script>
 <style>
@@ -89,7 +89,7 @@ textarea.t{min-height:0;font:inherit;font-size:16px}
 
 <!-- liste -->
 <section id="v-liste" hidden>
- <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="clients">Clients</button><button role="tab" aria-selected="false" data-tab="messages">Messages</button><button role="tab" aria-selected="false" data-tab="apprend">Cliky apprend</button><button role="tab" aria-selected="false" data-tab="journal">Journal</button><button role="tab" aria-selected="false" data-tab="reglages">Réglages</button></div>
+ <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="clients">Clients</button><button role="tab" aria-selected="false" data-tab="messages">Messages</button><button role="tab" aria-selected="false" data-tab="apprend">Cliky apprend</button><button role="tab" aria-selected="false" data-tab="journal">Journal</button><button role="tab" aria-selected="false" data-tab="reglages">Réglages</button><button role="tab" aria-selected="false" data-tab="notifs">Notifications</button></div>
  <div id="deuxfa-bandeau"></div>
  <div id="alertes-bandeau"></div>
  <div id="p-clients">
@@ -101,6 +101,7 @@ textarea.t{min-height:0;font:inherit;font-size:16px}
  <div id="p-apprend" hidden><div id="propositions"></div><div id="banc"></div><div id="apprend"></div></div>
  <div id="p-journal" hidden><div class="card" id="journal"></div></div>
  <div id="p-reglages" hidden><div id="reglages"></div></div>
+ <div id="p-notifs" hidden><div id="notifs"></div></div>
 </section>
 
 <!-- fiche client -->
@@ -166,7 +167,7 @@ $('#retour').addEventListener('click',function(){COUR=null;vue('liste');rendreLi
 $('#nouveau').addEventListener('click',function(){COUR=null;fiche(null);vue('fiche')});
 document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;
  [].forEach.call(document.querySelectorAll('[data-tab]'),function(x){x.setAttribute('aria-selected',x===b)});
- ['clients','messages','apprend','journal','reglages'].forEach(function(t){$('#p-'+t).hidden=b.dataset.tab!==t});if(b.dataset.tab==='apprend'){apprend();if(window.PCPROP)PCPROP.charger($('#propositions'));if(window.PCBANC)PCBANC()}if(b.dataset.tab==='journal')journal();if(b.dataset.tab==='messages')messages();if(b.dataset.tab==='reglages')reglages()});
+ ['clients','messages','apprend','journal','reglages','notifs'].forEach(function(t){$('#p-'+t).hidden=b.dataset.tab!==t});if(b.dataset.tab==='apprend'){apprend();if(window.PCPROP)PCPROP.charger($('#propositions'));if(window.PCBANC)PCBANC()}if(b.dataset.tab==='journal')journal();if(b.dataset.tab==='messages')messages();if(b.dataset.tab==='reglages')reglages()});
 
 /* ---------- fiche ---------- */
 function champ(id,lab,val,type,aide){return '<label class="f" for="'+id+'">'+lab+'</label><input class="t" id="'+id+'" type="'+(type||'text')+'" value="'+esc(val==null?'':val)+'"'+(type==='email'?' autocapitalize="off" autocorrect="off"':'')+(type==='number'?' inputmode="decimal"':'')+'>'+(aide?'<div class="mu" style="margin-top:4px">'+aide+'</div>':'')}
@@ -363,6 +364,6 @@ if(!S){vue('login');$('#aerr').textContent='Adresse du service ProClik absente.'
 else if(lj())charger().then(function(){if(!lj())vue('login')});else vue('login');
 })();
 </script>
-<script src="cliky.js?v=3"></script><script src="propositions.js?v=3"></script><script src="banc.js?v=1"></script><script src="donnees.js?v=7"></script><script src="adw.js?v=2"></script>
+<script src="cliky.js?v=3"></script><script src="propositions.js?v=3"></script><script src="banc.js?v=1"></script><script src="donnees.js?v=7"></script><script src="notifs.js?v=1"></script><script src="adw.js?v=3"></script>
 </body>
 </html>
