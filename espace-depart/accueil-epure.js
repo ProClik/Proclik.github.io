@@ -387,20 +387,21 @@ function RANGS(){return !grand()&&innerHeight-safeH()<750?4:5}
    une grande tuile du mois (anneau encaissé / à encaisser, dépenses, « Il vous reste »), À encaisser et Demandes à droite,
    puis À faire, Chantiers et Devis. Couleurs du calendrier : la couleur de l'Espace (--f2-act-j / --f2-act-n) et le laiton
    pour ce qui attend. Toucher une tuile ouvre sa page. pc-ep-acc = "grille" remet les widgets à choisir. */
+P.up='<path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/>';
 function accMode(){try{return localStorage.getItem("pc-ep-acc")||"e"}catch(e){return "e"}}
 function accE(){var f=factures(),S=serie(),enc=S.v[5]||0,dp=depenses().tot,reste=enc-dp,tot=enc+f.tot,pa=tot?enc/tot:0,mn=MOISL[auj().getMonth()];
-  var ch=function(k){return '<span class="ee-ch">'+I(k)+"</span>"},eu=function(n){return eur(n)+" €"};
+  var ch=function(k,l){return '<span class="ee-ch'+(l?" l":"")+'">'+I(k)+"</span>"},eu=function(n){return eur(n)+" €"};
   var an='<svg class="ee-an" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" class="b"/><circle cx="22" cy="22" r="17" class="a" stroke-dasharray="'+(106.8*pa).toFixed(1)+' 107" transform="rotate(-90 22 22)"'+(pa?"":' style="display:none"')+"/></svg>";
-  var h='<div class="ep-e"><div class="ee-r1"><button type="button" class="ee-t ee-big" data-accv="factures"><span class="ee-hh">'+ch("gr")+esc(cap1(mn))+'<i class="ee-cv">›</i></span>'+
+  var h='<div class="ep-e"><div class="ee-r1"><button type="button" class="ee-t ee-big" data-accv="factures"><span class="ee-hh">'+ch("up")+esc(cap1(mn))+'<i class="ee-cv">›</i></span>'+
     '<span class="ee-mid">'+an+'<span><b class="ee-n">'+eur(enc)+"<small> €</small></b><small>encaissés</small></span></span>"+
     '<span class="ee-ln"><span><i class="ee-d a"></i>Encaissé</span><span>'+eu(enc)+'</span></span><span class="ee-ln"><span><i class="ee-d l"></i>À encaisser</span><span>'+eu(f.tot)+'</span></span><span class="ee-ln"><span>Dépenses</span><span>'+(dp?"− ":"")+eu(dp)+"</span></span>"+
     '<span class="ee-reste"><span>Il vous reste</span><b'+(reste<0?' class="neg"':"")+">"+eu(reste)+"</b></span></button>";
-  h+='<div class="ee-col"><button type="button" class="ee-t" data-accv="factures"><span class="ee-hh">'+ch("fa")+'À encaisser<i class="ee-cv">›</i></span><b class="ee-n m">'+eur(f.tot)+"<small> €</small></b>"+
+  h+='<div class="ee-col"><button type="button" class="ee-t" data-accv="factures"><span class="ee-hh">'+ch("fa",1)+'À encaisser<i class="ee-cv">›</i></span><b class="ee-n m">'+eur(f.tot)+"<small> €</small></b>"+
     (f.ret?'<small class="ee-l"><i class="ee-d l"></i>'+(f.ret>=f.tot?"en retard":eu(f.ret)+" en retard")+"</small>":"<small>"+(f.tot?"attendu":"tout est encaissé")+"</small>")+(f.ret?'<span class="ee-go">Relancer ›</span>':"")+"</button>";
-  var R=demandes();h+='<button type="button" class="ee-t" '+(R[0]?R[0].attr:'data-accv="devis"')+'><span class="ee-hh">'+ch("user")+'Demandes<i class="ee-cv">›</i></span><span class="ee-nl"><b class="ee-n m">'+R.length+"</b>"+(R.length?'<small class="ee-l">nouvelle'+(R.length>1?"s":"")+"</small>":"<small>aucune</small>")+"</span>"+
+  var R=demandes();h+='<button type="button" class="ee-t" '+(R[0]?R[0].attr:'data-accv="devis"')+'><span class="ee-hh">'+ch("user",1)+'Demandes<i class="ee-cv">›</i></span><span class="ee-nl"><b class="ee-n m">'+R.length+"</b>"+(R.length?'<small class="ee-l">nouvelle'+(R.length>1?"s":"")+"</small>":"<small>aucune</small>")+"</span>"+
     (R[0]?'<small class="ee-s">'+esc([R[0].n,String(R[0].q||"").split(" · ")[0]].filter(Boolean).join(" · "))+"</small>":"")+"</button></div></div>";
   var AF=F.aFaire(A.donnees()),tf=AF.reduce(function(s,x){return s+(x[4]==="suivre"?0:(x[0]||0))},0);
-  h+='<div class="ee-r2"><button type="button" class="ee-t" data-accv="'+(AF[0]?AF[0][5]:"devis")+'"><span class="ee-hh">'+ch("ck")+"À faire</span><b class=\"ee-n m\">"+tf+"</b>"+
+  h+='<div class="ee-r2"><button type="button" class="ee-t" data-accv="'+(AF[0]?AF[0][5]:"devis")+'"><span class="ee-hh">'+ch("ck",1)+"À faire</span><b class=\"ee-n m\">"+tf+"</b>"+
     (AF.length?AF.slice(0,3).map(function(x,i){return '<small class="ee-ck'+(i?"":" l")+'"><i></i><span>'+esc(F.ligneAF(x))+"</span></small>"}).join(""):"<small>tout est à jour</small>")+"</button>";
   var C=chantiers().L,c1=C[0],j1=c1&&jours(c1.c);
   h+='<button type="button" class="ee-t" '+(c1?'data-chouv="'+esc(c1.c.id)+'"':'data-accv="chantiers"')+'><span class="ee-hh">'+ch("ch")+"Chantiers</span><b class=\"ee-n m\">"+C.length+"</b>"+

@@ -55,3 +55,9 @@ html body:not(#z) .f2ep .ep-e .ee-n small{display:inline}
 html body:not(#z) .f2ep .ep-e .ee-big,html body:not(#z) .f2ep .ep-e .ee-col{width:0}
 html body:not(#z) .f2ep .ep-e .ee-r2 .ee-t{width:0}
 html body:not(#z) .f2ep .ep-e .ee-ck span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* 2/12 18h55 (Cyril : « pas les mêmes couleurs que la maquette ») : couleurs recopiées de la maquette C2 */
+html body:not(#z) .f2ep .ep-e .ee-big .ee-an .b{stroke-opacity:.75}
+html body:not(#z) .f2ep .ep-e .ee-ch.l{background:color-mix(in srgb,var(--ee-l) 15%,transparent);color:var(--ee-l)}
+html body:not(#z) .f2ep .ep-e .ee-ck{color:var(--ee-fg);font-size:11.5px}
+html body:not(#z) .f2ep .ep-e .ee-ck.l{color:var(--ee-l)}
+html body:not(#z) .f2ep .ep-e .ee-ln{font-size:12px}
