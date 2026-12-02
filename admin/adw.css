@@ -1,0 +1,165 @@
+/* Admin ProClik au style du nouvel Espace (Cyril 2/12 : « Tout l'espace admin stp »).
+   Même dessin que la page chantier de l'Espace : cartes claires arrondies, gros chiffres fins, tuiles à icône de couleur,
+   tuile choisie = fond clair + liseré bleu nuit (B), boutons à plat, une page : seule une liste défile dans son bloc. */
+:root{--adw-card:#FAFAF8;--adw-soft:#F0F1F4;--adw-sh:0 1px 2px rgba(20,24,42,.05),0 12px 26px -16px rgba(20,24,42,.22);
+ --ic-b:#3E6FA8;--ic-v:#3F8A5C;--ic-l:#A8823F;--ic-p:#7A5BA8;--ic-o:#C2693A;--adw-rouge:#D9534F;--adw-sel:#1B2440}
+@media (prefers-color-scheme:dark){:root{--adw-card:#1A2134;--adw-soft:#242C42;--adw-sh:0 12px 26px -14px rgba(0,0,0,.6);
+ --ic-b:#7FA8DA;--ic-v:#7CC79A;--ic-l:#D9B26A;--ic-p:#B9A0E0;--ic-o:#E89A6E;--adw-sel:#F2EEE4}}
+
+html.adw body{padding-top:max(12px,env(safe-area-inset-top))}
+html.adw .wrap{max-width:900px}
+
+/* ---- en-tête : logo + ProClik ADMIN, bouton rond à droite ---- */
+html.adw header{margin:2px 0 14px}
+html.adw header svg{width:38px;height:38px;padding:7px;border-radius:50%;background:var(--adw-card);box-shadow:var(--adw-sh)}
+html.adw header h1{font-size:21px;font-weight:800;letter-spacing:-.02em}
+html.adw header h1 sup{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--n1-laiton);margin-left:3px;vertical-align:super}
+html.adw header small{display:none}
+html.adw #sortir{width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;background:var(--adw-card);box-shadow:var(--adw-sh)}
+html.adw #sortir svg{width:20px;height:20px;padding:0;background:none;box-shadow:none;border-radius:0}
+
+/* ---- cartes, boutons, champs ---- */
+html.adw .card{background:var(--adw-card);border-radius:22px;box-shadow:var(--adw-sh);padding:14px 14px}
+html.adw .card h2{font-size:15.5px;font-weight:800}
+html.adw .btn{box-shadow:none;border:1px solid var(--n1-line);background:var(--adw-card);border-radius:22px;font-weight:800}
+html.adw .btn.go{border:0;background:var(--n1-nuit);color:var(--n1-nuit-fg);box-shadow:none}
+html.adw .btn.sm{border-radius:18px}
+html.adw input.t,html.adw select.t,html.adw textarea.t{background:var(--adw-soft);box-shadow:none;border:1px solid transparent;border-radius:14px}
+html.adw input.t:focus,html.adw select.t:focus,html.adw textarea.t:focus{outline:none;border-color:var(--n1-nuit)}
+html.adw .res{background:var(--adw-soft);box-shadow:none}
+html.adw .sw{background:var(--adw-soft)}
+html.adw .pill{background:var(--adw-soft)}
+html.adw .back,html.adw #nouveau{display:none!important}
+html.adw #v-liste>.tabs{display:none}
+
+/* ---- connexion ---- */
+html.adw #v-login{max-width:420px;margin:8vh auto 0;text-align:left}
+html.adw #v-login h2{font-size:22px;letter-spacing:-.02em}
+html.adw #v-login .btn.go{border-radius:24px;min-height:50px}
+
+/* ---- grille de widgets (même grille que le chantier) ---- */
+.adw-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.adw-w{appearance:none;border:0;font:inherit;color:var(--n1-fg);text-align:left;background:var(--adw-card);border-radius:22px;padding:11px 12px;position:relative;overflow:hidden;cursor:pointer;min-width:0;box-shadow:var(--adw-sh);border:1.5px solid transparent}
+.adw-w[aria-selected=true]{border-color:var(--adw-sel)}
+.adw-M{grid-column:span 2;min-height:118px;display:flex;flex-direction:column;justify-content:space-between}
+.adw-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.adw-i{width:22px;height:22px;flex:none}
+.adw-n{font-size:34px;font-weight:300;letter-spacing:-.03em;line-height:1}
+.adw-n small{font-size:13px;margin-left:2px}
+.adw-cap{display:block;font-size:15px;font-weight:800;margin-top:10px;line-height:1.2}
+.adw-s{display:block;font-size:12.5px;font-weight:600;color:var(--n1-muted);line-height:1.3;margin-top:2px}
+.adw-s.al{color:var(--n1-alert)}.adw-s.w{color:var(--n1-warn)}.adw-s.ok{color:var(--n1-ok)}
+.adw-r{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 4px;min-height:84px;text-align:center}
+.adw-ri{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--adw-soft)}
+.adw-ri svg{width:22px;height:22px}
+.adw-rn{font-size:12px;font-weight:800;max-width:100%;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
+.adw-b{position:absolute;top:6px;right:7px;min-width:19px;height:19px;border-radius:10px;background:var(--adw-rouge);color:#fff;font-size:11px;font-weight:800;font-style:normal;display:grid;place-items:center;padding:0 5px}
+.adw-b.w{background:var(--n1-warn)}
+.adw-go .adw-ri{background:var(--n1-nuit);color:var(--n1-nuit-fg)}
+.c-b{color:var(--ic-b)}.c-v{color:var(--ic-v)}.c-l{color:var(--ic-l)}.c-p{color:var(--ic-p)}.c-o{color:var(--ic-o)}.c-n{color:var(--n1-fg)}
+
+/* anneau (mise en service) */
+.adw-ring{--p:0;width:62px;height:62px;border-radius:50%;background:conic-gradient(var(--n1-nuit) calc(var(--p)*1%),var(--adw-soft) 0);display:grid;place-items:center;flex:none}
+.adw-ring span{width:48px;height:48px;border-radius:50%;background:var(--adw-card);display:grid;place-items:center;font-size:15px;font-weight:400}
+.adw-M.adw-ms{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
+
+/* ---- bandeaux (double sécurité, alertes) en une ligne ---- */
+html.adw #deuxfa-bandeau .card,html.adw #alertes-bandeau .card{padding:10px 12px;border-width:1.5px!important;margin-bottom:10px}
+html.adw #deuxfa-bandeau .card p{display:none}
+html.adw #deuxfa-bandeau .card{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+html.adw #deuxfa-bandeau .card h2{flex:1 1 auto;margin:0;font-size:14px}
+html.adw #deuxfa-bandeau .card .btn{min-height:36px;padding:4px 14px;font-size:13px}
+
+/* ---- panneau du dessous : il défile seul, la page ne bouge pas ---- */
+.adw-pan{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:22px;scrollbar-width:thin}
+.adw-pan>.card:last-child,.adw-pan>div>.card:last-child{margin-bottom:0}
+
+/* ---- liste des clients : lignes comme Factures ---- */
+.adw-l{background:var(--adw-card);border-radius:22px;box-shadow:var(--adw-sh);padding:4px 14px}
+.adw-lt{display:flex;align-items:center;justify-content:space-between;padding:10px 0 6px;font-size:15.5px;font-weight:800}
+.adw-lt button{appearance:none;border:0;background:none;font:inherit;font-size:12.5px;font-weight:800;color:var(--n1-muted);cursor:pointer;padding:6px 0 6px 10px}
+.adw-li{appearance:none;border:0;background:none;font:inherit;color:inherit;width:100%;display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--n1-line);text-align:left;cursor:pointer}
+.adw-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--adw-soft);font-weight:800;font-size:14px;color:var(--ic-b);position:relative}
+.adw-av i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;border:2px solid var(--adw-card);background:var(--n1-ok)}
+.adw-av i.w{background:var(--n1-warn)}.adw-av i.al{background:var(--adw-rouge)}
+.adw-ln{flex:1;min-width:0}.adw-ln b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adw-ln span{display:block;font-size:12.5px;color:var(--n1-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adw-ln span.al{color:var(--n1-alert);font-weight:700}.adw-ln span.w{color:var(--n1-warn);font-weight:700}
+.adw-chev{color:var(--n1-muted);font-size:20px;flex:none}
+html.adw #liste>.card{display:none}
+
+/* ---- fiche client ---- */
+.adw-tete{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.adw-rd{appearance:none;border:0;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--adw-card);color:var(--n1-fg);cursor:pointer;box-shadow:var(--adw-sh)}
+.adw-rd svg{width:20px;height:20px}
+.adw-t{flex:1;min-width:0}
+.adw-t small{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--n1-muted)}
+.adw-t b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adw-dot{width:8px;height:8px;border-radius:50%;background:var(--n1-ok)}.adw-dot.w{background:var(--n1-warn)}.adw-dot.al{background:var(--adw-rouge)}
+html.adw #fiche>.card{display:none}
+html.adw #fiche>.card.adw-on{display:block}
+html.adw #fiche>.card.adw-on>h2:first-child{display:none}
+html.adw #fiche.adw-neuf>.card{display:block}
+html.adw #fiche.adw-neuf>.card>h2:first-child{display:block}
+
+@media (min-width:700px){
+ .adw-g{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+ .adw-M{grid-column:span 3;min-height:132px}
+ .adw-n{font-size:40px}
+ .adw-r{min-height:96px}.adw-ri{width:44px;height:44px}.adw-rn{font-size:13px}
+ .adw-t b{font-size:26px}
+}
+@media (max-width:360px){.adw-rn{font-size:11px}.adw-ri{width:34px;height:34px}.adw-r{min-height:74px}.adw-n{font-size:29px}}
+@media (min-width:700px){#adw-acc{grid-template-columns:repeat(4,minmax(0,1fr))}#adw-acc .adw-M{grid-column:span 2}}
+
+/* ===== l'intérieur des pages en widgets (2/12 suite) ===== */
+/* la carte de la rubrique devient un simple fond : ce sont ses champs qui sont des widgets */
+html.adw #fiche>.card.adw-z:has(.adw-fw,.mes){background:none;box-shadow:none;padding:0 2px;border-radius:0}
+html.adw .adw-h2x{display:none}
+html.adw .adw-z{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+html.adw .adw-z>*{grid-column:1/-1;min-width:0}
+html.adw .adw-z>h2{margin:6px 2px 0}
+html.adw .adw-fw{background:var(--adw-card);border-radius:18px;box-shadow:var(--adw-sh);padding:10px 12px 11px;min-width:0}
+html.adw #fiche>.card.adw-on.adw-z,html.adw #fiche.adw-neuf>.card.adw-z{display:grid}
+html.adw .adw-fw:not(.adw-fwo):not(.adw-fwr):not(.adw-fwl):not(:has(.row)){grid-column:span 1}
+html.adw .adw-fw label.f{display:block;margin:0 0 4px;font-size:12px;font-weight:700;color:var(--n1-muted);letter-spacing:0;text-transform:none}
+html.adw .adw-fw input.t,html.adw .adw-fw select.t{background:transparent;border:0;border-radius:0;padding:0;min-height:30px;font-size:17px;font-weight:600;width:100%;max-width:none!important;color:var(--n1-fg)}
+html.adw .adw-fw input.t:focus,html.adw .adw-fw select.t:focus{border:0;box-shadow:inset 0 -2px 0 var(--n1-nuit)}
+html.adw .adw-fw textarea.t{background:var(--adw-soft);margin-top:2px;font-size:15px}
+html.adw .adw-aide{font-size:11.5px!important;line-height:1.3;margin-top:4px!important;color:var(--n1-muted)}
+html.adw .adw-fwo .opts{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px}
+html.adw .adw-fwo .sw{background:var(--adw-soft);border-radius:14px;min-height:44px;font-size:13px;font-weight:700;box-shadow:none;border:1.5px solid transparent}
+html.adw .adw-fwo .sw:has(input:checked){background:var(--adw-card);border-color:var(--adw-sel)}
+html.adw .adw-fwr .res{background:var(--adw-soft)}
+/* longs textes : 2 lignes, toucher pour tout lire */
+html.adw .adw-cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+html.adw .adw-cl.adw-ouv{display:block;-webkit-line-clamp:unset}
+/* boutons : un seul gros bouton foncé, les autres à plat */
+html.adw .adw-z>.btn.go,html.adw .adw-z>button.go{min-height:48px;border-radius:24px}
+html.adw .adw-z>.btn:not(.go),html.adw .adw-z>button.btn:not(.go){justify-self:start}
+html.adw .adw-z>.row{display:flex;flex-wrap:wrap;gap:8px}
+html.adw .adw-z>.res,html.adw .adw-z>div:not(.adw-fw):not(.row):not(.err):not(:empty){background:var(--adw-card);border-radius:18px;box-shadow:var(--adw-sh);padding:10px 12px}
+html.adw .adw-z>p,html.adw .adw-z>.mu{margin:0;padding:0 6px}
+/* mise en service : étapes en lignes avec rond coché */
+html.adw .mes{background:var(--adw-card);border-radius:18px;box-shadow:var(--adw-sh);padding:10px 12px;margin:0}
+html.adw .mes input[type=checkbox]{appearance:none;-webkit-appearance:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--n1-line);flex:none;margin:0 10px 0 0;display:grid;place-items:center}
+html.adw .mes input[type=checkbox]:checked{background:var(--n1-ok);border-color:var(--n1-ok)}
+html.adw .mes input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+html.adw .mes .mu{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}
+/* pages Messages, Journal, Réglages, Cliky apprend */
+html.adw .adw-pc{border-radius:22px}
+html.adw .adw-pc .jl{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--n1-line)}
+html.adw .adw-pc .jl:first-of-type{border-top:0}
+html.adw .adw-pc .jl time{flex:none;min-width:46px;font-size:11.5px;font-weight:700;color:var(--n1-muted);padding-top:2px}
+html.adw #p-messages .jl span{background:var(--adw-soft);border-radius:4px 16px 16px 16px;padding:8px 11px;font-size:14px;line-height:1.35}
+html.adw .adw-pc .adw-fw{box-shadow:none;background:var(--adw-soft)}
+@media (min-width:700px){html.adw .adw-z{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ html.adw .adw-fw.adw-fwo,html.adw .adw-fw.adw-fwr{grid-column:span 4}}
+html.adw .adw-z div:not(.adw-fw):not(.opts):has(>.adw-fw + .adw-fw){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:auto;max-width:none!important;justify-self:stretch}
+html.adw .adw-z div:not(.adw-fw):has(>.adw-fw + .adw-fw)>:not(.adw-fw){grid-column:1/-1}
+@media (min-width:700px){html.adw .adw-z div:not(.adw-fw):not(.opts):has(>.adw-fw + .adw-fw){grid-template-columns:repeat(4,minmax(0,1fr))}}
+html.adw .adw-z .row>div>.adw-fw{height:100%;box-sizing:border-box}
+html.adw .adw-z>.row:has(.adw-fw){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:none;box-shadow:none;padding:0}
+html.adw .adw-fw .ck-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+html.adw .adw-fw .ck-g .adw-fw{background:var(--adw-soft);box-shadow:none}
+@media (min-width:700px){html.adw .adw-fw .ck-g{grid-template-columns:repeat(4,minmax(0,1fr))}}
