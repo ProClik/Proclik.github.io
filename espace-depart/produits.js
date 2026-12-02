@@ -289,19 +289,19 @@ function corps(){var p=F,pr=p.k==='prestation';
  return '<div class="cf-form pr-form dpw-form prf">'+
   '<div class="prf-id"><button type="button" class="pr-icone prf-ic'+(p.i?' on':'')+'" data-propen aria-expanded="'+(!!F.ouvert)+'" aria-label="'+(p.i?'Changer l\'icône':'Choisir une icône')+'"><span class="pr-ii">'+(icone(p.i)||IC.plus)+'</span></button>'+
    '<label class="prf-d"><small>'+(pr?'Prestation':'Désignation')+'</small><input id="pr-d" autocomplete="off" placeholder="'+(pr?'Ex. : Pose cloison simple peau':'Ex. : Plaque BA13 standard')+'" value="'+esc(p.d||'')+'"></label></div>'+
-  (F.ouvert?picker():'')+
   '<div class="seg pr-k prf-k" role="tablist" aria-label="Type">'+[['produit','Produit'],['prestation','Prestation']].map(function(s){return '<button type="button" role="tab" data-prk="'+s[0]+'" aria-selected="'+(p.k===s[0])+'">'+s[1]+'</button>'}).join('')+'</div>'+
   '<div class="dpw-mt prf-mt"><small>Prix HT, pour une unité</small><label class="dpw-mm"><input id="pr-p" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Prix HT" value="'+(p.p?(+p.p).toFixed(2).replace('.',','):'')+'"><span>€ HT</span></label>'+
    '<div class="pr-u prf-u" role="group" aria-label="Par">'+UNITES.map(function(u){return '<button type="button" data-pru="'+esc(u)+'" aria-pressed="'+(p.u===u)+'">'+(u==='u'?'l\'unité':esc(u))+'</button>'}).join('')+'</div></div>'+
   '<div class="dpw-g prf-g">'+cont+
    (pr?'<label class="dpw-r prf-r prf-x"><span>Comprend</span><input id="pr-x" autocomplete="off" placeholder="facultatif" value="'+esc(p.x||'')+'"></label>':'')+
+   '<button type="button" class="dpw-r prf-r prf-ir" data-propen aria-expanded="'+(!!F.ouvert)+'"><span>Icône</span><b>'+(p.i?'<i class="prf-im">'+icone(p.i)+'</i>'+esc(ICO[p.i][0]):'Choisir')+'</b><svg class="dpw-cc" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(F.ouvert?'M6 15l6-6 6 6':'M6 9l6 6 6-6')+'"/></svg></button>'+(F.ouvert?picker():'')+
    '<label class="dpw-r prf-r"><span>Famille</span><select id="pr-f">'+FAMS.map(function(f){return '<option'+(f===p.f?' selected':'')+'>'+esc(f)+'</option>'}).join('')+'</select></label></div>'+
   (CLIKY?'<div class="dp-opt">'+(window.PCTAG?PCTAG('cliky'):'<b>Option Cliky</b> ')+(p.c&&!p.neuf?'Vos changements comptent aussi pour vos prochains pré-devis.':'Ce produit rejoint aussi la base de Cliky, après vérification par ProClik.')+'</div>':'')+
   '</div>'}
 /* l'icône se devine pendant qu'on tape le nom (tant qu'on ne l'a pas choisie soi-même) */
 function devine(nom){return ORDRE.filter(function(k){return sansAcc(ICO[k][3]+' '+ICO[k][0]).split(/\s+/).some(function(w){return w.length>2&&sansAcc(nom).indexOf(w)>=0})})[0]}
 function brancher(){var qi=$('#pr-qi');if(qi)qi.addEventListener('input',function(){lireForm();F.qi=qi.value;var s=qi.selectionStart;rafraichir();var n=$('#pr-qi');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(e){}}});
- var d=$('#pr-d');if(d&&F.neuf)d.addEventListener('input',function(){if(F.imain)return;var m=devine(d.value);if(!m||m===F.i)return;F.i=m;F.f=ICO[m][2];var ii=$('.prf-ic .pr-ii');if(ii)ii.innerHTML=icone(m);var bt=$('.prf-ic');if(bt)bt.classList.add('on');var f=$('#pr-f');if(f)f.value=F.f});
+ var d=$('#pr-d');if(d&&F.neuf)d.addEventListener('input',function(){if(F.imain)return;var m=devine(d.value);if(!m||m===F.i)return;F.i=m;F.f=ICO[m][2];var ii=$('.prf-ic .pr-ii');if(ii)ii.innerHTML=icone(m);var ir=$('.prf-ir b');if(ir)ir.innerHTML='<i class="prf-im">'+icone(m)+'</i>'+esc(ICO[m][0]);var bt=$('.prf-ic');if(bt)bt.classList.add('on');var f=$('#pr-f');if(f)f.value=F.f});
  var pp=$('#pr-p'),qq=$('#pr-qq');[pp,qq].forEach(function(e){if(e)e.addEventListener('change',function(){var a=document.activeElement&&document.activeElement.id;lireForm();rafraichir();var n=a&&$('#'+a);if(n&&n!==e)n.focus()})})}
 function form(c,nom){var x=c&&liste().filter(function(p){return p.c===c})[0];
  F=x?{c:x.c,d:x.d,x:x.x||'',p:x.p,u:x.u||'u',i:icoDe(x),k:genre(x),f:famille(x),ex:x.ex,q:x.q,qu:x.qu}:{neuf:1,d:nom||'',u:'u',i:'',k:seg==='prestation'?'prestation':'produit',f:'Divers',ouvert:false};

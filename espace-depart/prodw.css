@@ -103,3 +103,10 @@ html body:not(#z):not(#y):not(#w):not(#v) #xsheet:not(#z):not(#y):not(#w) .prf .
 html body:not(#z):not(#y):not(#w):not(#v) #xsheet:not(#z):not(#y):not(#w) .prf .prf-soit b{color:var(--ic-v,#3F8A5C);font-weight:800}
 html body:not(#z):not(#y):not(#w):not(#v) #xsheet:not(#z):not(#y):not(#w) .prf .pr-cont:has(+.prf-soit){border-bottom:0!important}
 html body:not(#z):not(#y):not(#w):not(#v) #xsheet:not(#z):not(#y):not(#w) .prf :is(.prf-u,.prf-qu) button{width:auto!important;min-width:max-content!important;max-width:none!important;white-space:nowrap!important;aspect-ratio:auto!important}
+/* ligne « Icône » dans le bloc (Cyril : naturel sans réfléchir) */
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet:not(#z):not(#y):not(#w) .prf .prf-ir{width:100%;appearance:none;border:0!important;border-bottom:1px solid var(--line)!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--fg)!important;font:700 15px var(--f,inherit)!important;cursor:pointer;transform:none!important;text-align:left}
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet:not(#z):not(#y):not(#w) .prf .prf-ir b{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:8px;font-weight:600;color:var(--muted)}
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet:not(#z):not(#y):not(#w) .prf .prf-im{display:grid;place-items:center;color:var(--ic-l,#A8823F)}
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet:not(#z):not(#y):not(#w) .prf .prf-im svg{width:22px!important;height:22px!important}
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet:not(#z):not(#y):not(#w) .prf .prf-im svg *{stroke:var(--ic-l,#A8823F)!important}
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet:not(#z):not(#y):not(#w) .prf .prf-g .pr-pick{box-shadow:none!important;border-radius:0!important;padding:10px 0!important;border-bottom:1px solid var(--line)!important;background:none!important}
