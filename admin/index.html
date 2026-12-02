@@ -11,6 +11,7 @@
 <title>Admin ProClik</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../n1.css?v=2">
+<link rel="stylesheet" href="adw.css?v=1">
 <script src="../espace-depart/config.js?v=2"></script>
 <script src="/lib/qrcodejs-1.0.0/qrcode.min.js" defer></script>
 <style>
@@ -124,7 +125,7 @@ function api(ch,o){o=o||{};var h={};if(lj())h.Authorization='Bearer '+lj();if(o.
  return fetch(S+ch,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().catch(function(){return{ok:false,erreur:'Réponse illisible du service'}}).then(function(j){
   if(j&&j.reconnexion){sj('');vue('login');throw new Error('Connexion expirée, retapez votre code.')}
   if(!r.ok||!j.ok){var er=new Error(j.erreur||('Erreur '+r.status));er.j=j;throw er}return j})},function(){throw new Error('Pas de réseau, ou service injoignable.')})}
-window.PCADM={api:api,esc:esc,toast:toast};
+window.PCADM={api:api,esc:esc,toast:toast,donnees:function(){return DATA},courant:function(){return COUR}};
 function vue(v){['login','liste','fiche'].forEach(function(k){$('#v-'+k).hidden=k!==v});$('#sortir').hidden=v==='login';window.scrollTo(0,0)}
 
 /* ---------- connexion ---------- */
@@ -362,6 +363,6 @@ if(!S){vue('login');$('#aerr').textContent='Adresse du service ProClik absente.'
 else if(lj())charger().then(function(){if(!lj())vue('login')});else vue('login');
 })();
 </script>
-<script src="cliky.js?v=3"></script><script src="propositions.js?v=2"></script><script src="banc.js?v=1"></script><script src="donnees.js?v=7"></script>
+<script src="cliky.js?v=3"></script><script src="propositions.js?v=3"></script><script src="banc.js?v=1"></script><script src="donnees.js?v=7"></script><script src="adw.js?v=1"></script>
 </body>
 </html>
