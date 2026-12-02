@@ -147,7 +147,7 @@ function calBarre(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){r
   if(auj0&&now>H0)h+='<span class="pas" style="width:'+pc(Math.min(now,H1))+'"></span>';
   h+=L.map(function(e,k){var a=A.hm(e.s),b=A.hm(e.e||e.s)||a+60,nm=String(e.k==="pc"?e.t:F.nomEv(e)).replace(/^Chantier\s+/,""),c=F.chDe(e),jc=c&&c.st==="run"?jours(c):null,l=A.lieu(e)||"";
     var det=[l.split(",")[0],jc?"J"+jc.k+"/"+jc.n:""].filter(Boolean).join(" · ");
-    return '<span class="ev'+(k===nx?" nx":"")+(auj0&&b<now?" fini":"")+'" style="left:'+pc(a)+';width:calc('+pc(b)+' - '+pc(a)+' - 2px)" title="'+esc(A.hTxt(e.s)+" "+nm)+'"><i style="background:'+coulCli(e)+'"></i><span class="t"><b>'+A.hTxt(e.s)+" · "+esc(nm)+"</b>"+(det?"<small>"+esc(det)+"</small>":"")+"</span></span>"}).join("")+
+    return '<span role="button" tabindex="0" '+(c&&c.id?'data-chouv="'+esc(c.id)+'"':'data-accv="planning"')+' class="ev'+(k===nx?" nx":"")+(auj0&&b<now?" fini":"")+'" style="left:'+pc(a)+';width:calc('+pc(b)+' - '+pc(a)+' - 2px)" title="'+esc(A.hTxt(e.s)+" "+nm)+'"><i style="background:'+coulCli(e)+'"></i><span class="t"><b>'+A.hTxt(e.s)+" · "+esc(nm)+"</b>"+(det?"<small>"+esc(det)+"</small>":"")+"</span></span>"}).join("")+
     (auj0&&now>=H0&&now<=H1?'<span class="now" style="left:'+pc(now)+'"></span>':"")+'</div><div class="ep-cb-hr">';
   for(var m2=H0;m2<=H1;m2+=120)h+='<span style="left:'+pc(m2)+'">'+(m2/60)+" h</span>";
   return h+"</div></section>"}

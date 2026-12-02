@@ -71,3 +71,4 @@ html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev .t b,html body:not(#z) .f2ep .ep-cb 
 html body:not(#z) .f2ep .ep-cb .ep-cb-hr span{white-space:nowrap!important}
 html body:not(#z) .f2ep .ep-cb .ep-cb-b .now{top:0!important;bottom:0!important}
 html body:not(#z) .f2ep .ep-cb .ep-cb-b .now:before{top:-1px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev{cursor:pointer!important}
