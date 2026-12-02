@@ -1,0 +1,18 @@
+/* « Il vous reste » partout (Cyril 2/12), même ligne verte que le pré-devis (pdw.css .pdw-reste) */
+html body:not(#z):not(#y):not(#w):not(#v) .pcm-reste{appearance:none;font:inherit;width:100%;margin:0 0 12px!important;padding:10px 10px 10px 14px!important;display:flex!important;align-items:center;gap:8px;text-align:left;border-radius:18px!important;border:1px solid color-mix(in srgb,var(--ic-v,#3F8A5C) 30%,transparent)!important;background:color-mix(in srgb,var(--ic-v,#3F8A5C) 10%,transparent)!important;box-shadow:none!important;color:var(--fg)!important;cursor:pointer;transform:none!important;min-height:0!important;height:auto!important}
+.pcm-reste>span{flex:1;min-width:0;display:grid}
+.pcm-reste>span b{font-size:15px;font-weight:800}
+.pcm-reste>span small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcm-reste>strong{font-size:24px;font-weight:800;letter-spacing:-.01em;color:var(--ic-v,#3F8A5C);white-space:nowrap;display:grid;justify-items:end;line-height:1.05}
+.pcm-reste>strong em{font-style:normal;font-size:14px;font-weight:800}
+.pcm-reste>strong small{font-size:12px;font-weight:700;opacity:.9}
+.pcm-reste>i{font-style:normal;font-size:20px;color:var(--muted)}
+html body:not(#z):not(#y):not(#w):not(#v) .pcm-reste.neg{border-color:color-mix(in srgb,#C2413B 35%,transparent)!important;background:color-mix(in srgb,#C2413B 10%,transparent)!important}
+.pcm-reste.neg>strong{color:#C2413B}
+.pcm-d{display:grid;gap:0;padding:4px 16px!important}
+.pcm-l{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.pcm-l:last-child{border-bottom:0}.pcm-l b{white-space:nowrap}
+.pcm-t{font-weight:800}.pcm-t b{color:var(--ic-v,#3F8A5C);font-size:16px}.pcm-t.neg b{color:#C2413B}
+/* petite ligne dans les tuiles (chantier, devis, factures) */
+.pcm-kv b{color:var(--ic-v,#3F8A5C)!important}.pcm-kv.neg b{color:#C2413B!important}
+.pcm-pt{color:var(--muted)}.pcm-pt b{color:var(--ic-v,#3F8A5C);font-weight:800}.pcm-pt.neg b{color:#C2413B}
