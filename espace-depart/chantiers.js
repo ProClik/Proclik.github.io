@@ -36,6 +36,7 @@ var IC={
  mail:I('<path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/>'),
  route:I('<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>'),
  plus:I('<path d="M12 5v14M5 12h14"/>'),
+ refaire:I('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'),
  crayon:I('<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>'),
  cadenas:I('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
  micro:I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
@@ -395,16 +396,15 @@ function scanVoir(c,id){var d=(c.scans||[]).filter(function(x){return x.id===id}
 
 /* ---------- Travaux : avancement, avancement par ouvrage modifiable, point client, avis Google ---------- */
 function travaux(c){var a=avc(c),run=c.st!=='done';
- var h='<div class="card" id="ch-trav"><div class="row"><b>Avancement</b><b>'+a+' %</b></div><div class="prog" style="margin-top:10px"><i style="width:'+a+'%"></i></div></div>'+
- '<div class="card"><div class="row" style="margin-bottom:4px"><b>Avancement par ouvrage</b><small style="color:var(--muted)">pondéré</small></div><div class="ch-ouv">'+c.ouv.map(function(x,i){
-  var ed=edit&&edit.i===i;
-  return '<div class="ch-o"><span class="nm">'+esc(x[0])+' <small>'+x[1]+' % du chantier</small></span><span class="pc">'+(ed?edit.v:x[2])+' %</span>'+(!ed&&run?'<span class="bt">'+(x[3]?'<button type="button" class="ch-lock" data-odeb="'+i+'" title="Ligne validée" aria-label="Ligne validée, toucher deux fois pour débloquer">'+IC.cadenas+'<span>Validée</span></button>':'<button type="button" class="btn sm" data-omod="'+i+'">'+IC.crayon+'Modifier</button>')+'</span>':'<span></span>')+'<div class="prog"><i style="width:'+(ed?edit.v:x[2])+'%"></i></div>'+
-   (ed?'<div class="ch-ed"><div class="v"><button type="button" class="btn" data-ev="-5" aria-label="Moins 5 %">−</button><b>'+edit.v+' %</b><button type="button" class="btn" data-ev="5" aria-label="Plus 5 %">+</button></div>'+
-     '<input type="range" min="0" max="100" step="5" value="'+edit.v+'" id="ch-rg" aria-label="Avancement de la ligne">'+
-     '<div class="q">'+[0,25,50,75,100].map(function(v){return '<button type="button" class="btn" data-eq="'+v+'" aria-pressed="'+(edit.v===v)+'">'+v+' %</button>'}).join('')+'</div>'+
+ var h='<div class="card trw-av" id="ch-trav"><div class="trw-hd"><b>Avancement</b><span class="trw-n">'+a+'<small>%</small></span></div><div class="prog"><i style="width:'+a+'%"></i></div>'+
+ '<div class="ch-ouv trw-l">'+c.ouv.map(function(x,i){
+  var ed=edit&&edit.i===i,v=ed?edit.v:x[2];
+  return '<div class="ch-o trw-o'+(ed?' trw-ed':'')+(v>=100?' trw-fini':'')+'"><span class="nm">'+esc(x[0])+'<small>'+x[1]+' % du chantier</small></span><span class="pc">'+v+' %</span>'+(!ed&&run?'<span class="bt">'+(x[3]?'<button type="button" class="trw-rd trw-lk" data-odeb="'+i+'" title="Ligne validée, touchez deux fois pour la rouvrir" aria-label="Ligne validée, toucher deux fois pour débloquer">'+IC.cadenas+'<span class="trw-tip">Validée</span></button>':'<button type="button" class="trw-rd" data-omod="'+i+'" aria-label="Modifier '+esc(x[0])+'">'+IC.crayon+'</button>')+'</span>':'<span></span>')+'<div class="prog"><i style="width:'+v+'%"></i></div>'+
+   (ed?'<div class="ch-ed trw-edb"><div class="q">'+[0,25,50,75,100].map(function(w){return '<button type="button" class="btn" data-eq="'+w+'" aria-pressed="'+(edit.v===w)+'">'+w+' %</button>'}).join('')+'</div>'+
+     '<div class="trw-fin"><button type="button" class="trw-rd" data-ev="-5" aria-label="Moins 5 %">−</button><input type="range" min="0" max="100" step="5" value="'+edit.v+'" id="ch-rg" aria-label="Avancement de la ligne"><button type="button" class="trw-rd" data-ev="5" aria-label="Plus 5 %">+</button></div>'+
      '<div class="ok"><button type="button" class="btn" id="ch-eno">Annuler</button><button type="button" class="btn go" id="ch-eok">Valider</button></div></div>':
     '')+'</div>'}).join('')+'</div>'+
-  (run?'<p class="hint" style="margin-top:8px">Touchez « Modifier », réglez le pourcentage, puis « Valider » : la ligne se bloque pour ne pas la changer par erreur. Pour la rouvrir, touchez deux fois « Validée ».</p>':'')+'</div>';
+  '</div>';
  if(prevenir!=null)h+='<div class="card ch-prev" id="ch-prev"><b>Prévenir le client ?</b><span class="hint">Avancement passé à '+a+' %. Un point du jour est prêt avec ce changement.</span><div class="ok"><button type="button" class="btn" id="ch-pno">Non, pas cette fois</button><button type="button" class="btn go" id="ch-poui">Oui, préparer le message</button></div></div>';
  if(run)h+=pointCard(c);
  h+=avisCard(c);
@@ -417,15 +417,12 @@ function pointTexte(c){var o=dos(c),fait=c.ouv.filter(function(x){return x[2]>=1
  if(apres)t+='\nEnsuite : '+apres[0].toLowerCase()+'.';
  return t+'\n\nBonne soirée,\nJulien · Dupont Rénovation';}
 function pointCard(c){var txt=c.pointTxt||pointTexte(c);
- return '<div class="card" id="ch-pt"><div class="row" style="margin-bottom:8px"><b>Point du jour pour le client</b>'+(c.pointSent?'<span class="pill ok">Envoyé</span>':'<span class="pill todo">À valider</span>')+'</div>'+
-  '<textarea class="ch-sms" id="ch-ptt" aria-label="Message au client">'+esc(txt)+'</textarea>'+
-  '<p class="hint" style="margin:8px 0">Écrit à partir de l\'avancement. Vous le relisez et le changez avant l\'envoi.</p>'+
-  '<div class="row" style="gap:8px"><button class="btn" style="flex:1" id="ch-ptr">Refaire</button><button class="btn go" style="flex:1" id="ch-pts">'+(c.pointSent?'Renvoyer':'Envoyer le SMS')+'</button></div></div>';}
+ return '<div class="card trw-pt" id="ch-pt"><div class="trw-hd"><b>Point du jour pour le client</b>'+(c.pointSent?'<span class="pill ok">Envoyé</span>':'<span class="pill todo">À valider</span>')+'</div>'+
+  '<textarea class="ch-sms" id="ch-ptt" rows="4" aria-label="Message au client, à relire avant l\'envoi">'+esc(txt)+'</textarea>'+
+  '<div class="trw-act"><button type="button" class="trw-rd" id="ch-ptr" aria-label="Refaire le message" title="Refaire le message">'+IC.refaire+'</button><button type="button" class="btn go trw-go" id="ch-pts">'+(c.pointSent?'Renvoyer':'Envoyer le SMS')+'</button></div></div>';}
 var QUAND=[['jour','Le jour de la facture finale'],['lendemain','Le lendemain (conseillé)'],['3j','3 jours après']];
-function avisCard(c){var a=c.avis||(c.avis={on:true,quand:'lendemain'});
- return '<div class="card" id="ch-avis">'+(window.PCTAG?PCTAG('avis'):'')+'<div class="ch-sw"><span>Demander un avis Google<small>Part tout seul quand la facture finale est envoyée.</small></span><button type="button" class="ch-tg" role="switch" aria-checked="'+!!a.on+'" id="ch-avt" aria-label="Demander un avis Google"></button></div>'+
-  (a.on?'<div class="ch-quand">'+QUAND.map(function(q){return '<button type="button" class="btn" data-avq="'+q[0]+'" aria-pressed="'+(a.quand===q[0])+'">'+q[1]+'</button>'}).join('')+'</div>':'')+
-  (c.st==='done'?'<p class="hint" style="margin-top:8px">'+(a.on?'Chantier terminé : demande d\'avis envoyée après la facture finale.':'Pas de demande d\'avis pour ce chantier.')+'</p>':'')+'</div>';}
+function avisCard(c){var a=c.avis||(c.avis={on:true,quand:'lendemain'}),k=0;QUAND.forEach(function(q,i){if(q[0]===a.quand)k=i});var nx=QUAND[(k+1)%QUAND.length][0],lab=QUAND[k][1].replace(' (conseillé)','').replace('Le jour de la facture finale','Le jour même');
+ return '<div class="card trw-avis" id="ch-avis">'+(window.PCTAG?PCTAG('avis'):'')+'<div class="ch-sw"><span>'+(window.PCTAG?'':'Demander un avis Google')+'<small>'+(c.st==='done'?(a.on?'Envoyée après la facture finale.':'Pas de demande pour ce chantier.'):(a.on?'Après la facture finale :':'Désactivé pour ce chantier.'))+(a.on&&c.st!=='done'?' <button type="button" class="trw-q" data-avq="'+nx+'">'+lab.toLowerCase()+' ›</button>':'')+'</small></span><button type="button" class="ch-tg" role="switch" aria-checked="'+!!a.on+'" id="ch-avt" aria-label="Demander un avis Google"></button></div></div>';}
 
 /* ---------- Rappel automatique de facture de situation (Cyril 19/11 : gros chantiers ou chantiers longs), réglable ---------- */
 var SITR=[['mois','Chaque fin de mois'],['quinz','Toutes les 2 semaines'],['palier','À chaque palier de 25 %'],['non','Jamais']];
@@ -702,7 +699,7 @@ function lier(c){var id=c.id;
  /* travaux */
  $$('#chx [data-omod]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.omod;edit={i:i,v:c.ouv[i][2]};recharger('trav')})});
  $$('#chx [data-odeb]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.odeb;if(b.dataset.arm){c.ouv[i][3]=false;saveCH();edit={i:i,v:c.ouv[i][2]};recharger('trav');return}b.dataset.arm='1';b.lastChild.textContent='Encore pour débloquer';setTimeout(function(){if(b.isConnected){delete b.dataset.arm;b.lastChild.textContent='Validée'}},3500)})});
- var setV=function(v){edit.v=Math.max(0,Math.min(100,v));var o=$('#chx .ch-ed');if(!o)return;o.querySelector('.v b').textContent=edit.v+' %';var row=o.closest('.ch-o');row.querySelector('.pc').textContent=edit.v+' %';row.querySelector('.prog i').style.width=edit.v+'%';$('#ch-rg').value=edit.v;$$('#chx [data-eq]').forEach(function(x){x.setAttribute('aria-pressed',String(+x.dataset.eq===edit.v))})};
+ var setV=function(v){edit.v=Math.max(0,Math.min(100,v));var o=$('#chx .ch-ed');if(!o)return;var vb=o.querySelector('.v b');if(vb)vb.textContent=edit.v+' %';var row=o.closest('.ch-o');row.querySelector('.pc').textContent=edit.v+' %';row.querySelector('.prog i').style.width=edit.v+'%';$('#ch-rg').value=edit.v;$$('#chx [data-eq]').forEach(function(x){x.setAttribute('aria-pressed',String(+x.dataset.eq===edit.v))})};
  $$('#chx [data-ev]').forEach(function(b){b.addEventListener('click',function(){setV(edit.v+(+b.dataset.ev))})});
  $$('#chx [data-eq]').forEach(function(b){b.addEventListener('click',function(){setV(+b.dataset.eq)})});
  var rg=$('#ch-rg');if(rg)rg.addEventListener('input',function(){setV(+rg.value)});
