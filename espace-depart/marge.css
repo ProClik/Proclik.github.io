@@ -16,3 +16,7 @@ html body:not(#z):not(#y):not(#w):not(#v) .pcm-reste.neg{border-color:color-mix(
 /* petite ligne dans les tuiles (chantier, devis, factures) */
 .pcm-kv b{color:var(--ic-v,#3F8A5C)!important}.pcm-kv.neg b{color:#C2413B!important}
 .pcm-pt{color:var(--muted)}.pcm-pt b{color:var(--ic-v,#3F8A5C);font-weight:800}.pcm-pt.neg b{color:#C2413B}
+html body:not(#z):not(#y) .cf-li .tx small.pcm-li{display:block;color:var(--muted)!important}.pcm-li b{color:var(--ic-v,#3F8A5C);font-weight:800}.pcm-li.neg b{color:#C2413B}
+.pcm-li .pcm-v{color:var(--ic-v,#3F8A5C);font-weight:800}.pcm-li.neg .pcm-v{color:#C2413B}
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet .pcm-reste{flex:none!important;min-height:64px!important;overflow:visible!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pcm-reste>span small,html body:not(#z):not(#y):not(#w):not(#v) .pcm-reste>span b{display:block!important}

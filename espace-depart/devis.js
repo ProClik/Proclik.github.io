@@ -102,7 +102,10 @@ document.addEventListener('click',function(e){if(e.target.closest&&e.target.clos
 var AV=function(ic){return '<span class="cf-av cf-doc">'+ic+'</span>'};
 function lignePre(d){return '<button class="cf-li" type="button" data-dvo="'+d.id+'">'+AV(IC.pre)+'<span class="tx"><b>'+esc(d.client)+' · '+esc(d.ville)+'</b><small>'+esc(d.titre)+' · '+esc(d.recu)+'</small></span><span class="cf-m"><b>'+eur(X.tot(d).ht)+'</b><span class="pill '+(d.statut==='warn'?'warn':'todo')+'">'+(d.statut==='warn'?'Prix changé':'À valider')+'</span></span></button>'}
 function ligneFour(d){return '<button class="cf-li" type="button" data-dvo="'+d.id+'">'+AV(IC.four)+'<span class="tx"><b>'+esc(d.client)+' · '+esc(d.titre)+'</b><small>Demande envoyée à '+esc(d.four.n)+' · '+esc(d.four.env)+'</small></span><span class="cf-m"><span class="pill grey">Attente</span></span></button>'}
-function ligneVal(v){var s=STV[v.st]||STV.valide;return '<button class="cf-li" type="button" '+(v.cdv?'data-cdv="'+esc(v.id)+'"':'data-dvo="'+esc(v.id)+'"')+'>'+AV(IC.val)+'<span class="tx"><b>Devis '+esc(v.id)+' · '+esc(v.cli)+'</b><small>'+esc(v.t)+(v.d?' · '+esc(v.d):'')+'</small></span><span class="cf-m"><b>'+eur(v.ht)+'</b><span class="pill '+s[1]+'">'+s[0]+'</span></span></button>'}
+function ligneVal(v){var s=STV[v.st]||STV.valide;return '<button class="cf-li" type="button" '+(v.cdv?'data-cdv="'+esc(v.id)+'"':'data-dvo="'+esc(v.id)+'"')+'>'+AV(IC.val)+'<span class="tx"><b>Devis '+esc(v.id)+' · '+esc(v.cli)+'</b><small>'+esc(v.t)+(v.d?' · '+esc(v.d):'')+'</small>'+resteDv(v)+'</span><span class="cf-m"><b>'+eur(v.ht)+'</b><span class="pill '+s[1]+'">'+s[0]+'</span></span></button>'}
+/* 2/12 Cyril : « Il vous reste » sous chaque devis signé qui a son chantier (marge.js) */
+function resteDv(v){if(!window.PCMARGE||v.st!=='signed')return '';var C=X.CH||{},k=Object.keys(C).filter(function(k){return C[k]&&C[k].dv===v.id})[0];if(!k)return '';var m=PCMARGE.ch(C[k]);if(!m||!m.ht)return '';
+ return '<small class="pcm-li'+(m.reste<0?' neg':'')+'">il vous reste <span class="pcm-v">'+eur(m.reste).replace(/,\d\d/,'')+' HT · '+m.pct+' %</span></small>'}
 
 /* ---------- l'éditeur : un devis (pré-devis ou à la main) ou une facture à la main ---------- */
 /* doc : {L:[{d,u,q,p,pc,v}], tva, ...} ; mode : 'pre' (un devis de la liste), 'devis' ou 'facture' (à la main) */
