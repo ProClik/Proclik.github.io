@@ -66,3 +66,6 @@ html[data-theme=dark] body:not(#z) #f2m .f2m-g .gr4 em{border-color:#1E2640}
 
 /* 2/12 15h (Cyril) : icônes de la barre en TRAIT FIN */
 html.f2bar body .f2b .og:not(#z):not(.mid) .r svg.pci{-webkit-mask-image:var(--pci3,var(--pci))!important;mask-image:var(--pci3,var(--pci))!important}
+
+/* 2/12 15h25 (Cyril) : « Tout l'Espace » en trait fin, comme la barre du bas */
+html body:not(#z) #f2m .f2m-g .gr4 .r svg.pci,html body:not(#z) #f2m .f2m-sc .rond svg.pci{-webkit-mask-image:var(--pci3,var(--pci))!important;mask-image:var(--pci3,var(--pci))!important}
