@@ -133,19 +133,24 @@ function calBarre(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){r
   L.forEach(function(e){var a=A.hm(e.s),b=A.hm(e.e||e.s)||a+60;if(a<H0)H0=Math.floor(a/60)*60;if(b>H1)H1=Math.ceil(b/60)*60});
   var nx=-1;L.forEach(function(e,k){if(nx<0&&(!auj0||(A.hm(e.e||e.s)||A.hm(e.s)+60)>=now))nx=k});
   var pc=function(m){return ((m-H0)/(H1-H0)*100).toFixed(2)+"%"};
+  /* 2/12 16h (Cyril) : plus de ligne en dessous ; « Y aller » en haut à droite (pour le rendez-vous en cours ou le prochain),
+     plus de détails dans la barre : heure + nom + lieu / jour du chantier, le temps passé grisé, des repères toutes les 2 h */
+  var e0=nx>=0?L[nx]:null,l0=e0&&A.lieu(e0),go=auj0&&l0&&e0.k!=="pc";
   var h='<section class="ep-cal ep-c ep-cb">';
   if(calMode()==="barre-sem")h+='<div class="ep-cb-s">'+S.map(function(x){var a=x.iso===t,ev=x.L.filter(function(e){return e.k!=="free"}).length;
     return '<button type="button" data-f2="ep-j:'+x.iso+'" class="'+(a?"auj":"")+(x.iso===sel&&!a?" sel":"")+(x.iso<t?" pas":"")+'" aria-label="'+esc(x.j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))+(ev?", "+ev+" rendez-vous":", libre")+'"><small>'+JC[x.j.getDay()]+"</small><b>"+x.j.getDate()+"</b><i"+(ev?"":' class="o"')+"></i></button>"}).join("")+"</div>";
-  h+='<div class="ep-cb-h"><b>'+(auj0?"Ma journée":esc(cap1(dj.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))))+'</b><button type="button" class="ep-cb-to" data-accv="planning">Toute la semaine ›</button></div>';
+  h+='<div class="ep-cb-h"><button type="button" class="ep-cb-t" data-accv="planning">'+(auj0?"Ma journée":esc(cap1(dj.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))))+' <span>'+(L.length?L.length+" rendez-vous":"")+' ›</span></button>'+
+    (go?'<button type="button" class="ep-cb-go" data-gps="'+esc(l0)+'" aria-label="Y aller : '+esc(l0)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11.2 19.5 4.5l-6.7 15-1.9-6.4z"/></svg>Y aller</button>':"")+"</div>";
   if(!L.length)return h+'<div class="ep-cb-v"><span>'+(auj0?"Rien de prévu aujourd'hui.":"Rien de prévu ce jour-là.")+'</span><button type="button" class="ep-soft" data-f2cree="rdv">'+I("pl","i lt")+"Rendez-vous</button></div></section>";
-  h+='<div class="ep-cb-b">'+L.map(function(e,k){var a=A.hm(e.s),b=A.hm(e.e||e.s)||a+60,nm=e.k==="pc"?e.t:F.nomEv(e);
-    return '<span class="ev'+(k===nx?" nx":"")+'" style="left:'+pc(a)+';width:calc('+pc(b)+' - '+pc(a)+' - 2px)"><i style="background:'+coulCli(e)+'"></i>'+esc(String(nm).replace(/^Chantier\s+/,""))+"</span>"}).join("")+
+  h+='<div class="ep-cb-b">';
+  for(var m=H0+120;m<H1;m+=120)h+='<i class="tk" style="left:'+pc(m)+'"></i>';
+  if(auj0&&now>H0)h+='<span class="pas" style="width:'+pc(Math.min(now,H1))+'"></span>';
+  h+=L.map(function(e,k){var a=A.hm(e.s),b=A.hm(e.e||e.s)||a+60,nm=String(e.k==="pc"?e.t:F.nomEv(e)).replace(/^Chantier\s+/,""),c=F.chDe(e),jc=c&&c.st==="run"?jours(c):null,l=A.lieu(e)||"";
+    var det=[l.split(",")[0],jc?"J"+jc.k+"/"+jc.n:""].filter(Boolean).join(" · ");
+    return '<span class="ev'+(k===nx?" nx":"")+(auj0&&b<now?" fini":"")+'" style="left:'+pc(a)+';width:calc('+pc(b)+' - '+pc(a)+' - 2px)" title="'+esc(A.hTxt(e.s)+" "+nm)+'"><i style="background:'+coulCli(e)+'"></i><span class="t"><b>'+A.hTxt(e.s)+" · "+esc(nm)+"</b>"+(det?"<small>"+esc(det)+"</small>":"")+"</span></span>"}).join("")+
     (auj0&&now>=H0&&now<=H1?'<span class="now" style="left:'+pc(now)+'"></span>':"")+'</div><div class="ep-cb-hr">';
-  for(var m=H0;m<=H1;m+=180)h+="<span>"+(m/60)+" h</span>";h+="</div>";
-  var e=L[nx<0?L.length-1:nx],l=A.lieu(e),go=l&&e.k!=="pc"&&auj0,nm2=e.k==="pc"?e.t:F.nomEv(e),c=F.chDe(e),jc=c&&c.st==="run"?jours(c):null,apres=L.slice((nx<0?L.length-1:nx)+1);
-  h+='<div class="ep-cb-n"><span class="x"><b>'+A.hTxt(e.s)+' · <i style="background:'+coulCli(e)+'"></i>'+esc(nm2)+"</b><small>"+esc([e.w||l||"",jc&&!/jour \d/.test(e.w||"")?"jour "+jc.k+" sur "+jc.n:""].filter(Boolean).join(" · "))+(apres.length?" · puis "+A.hTxt(apres[0].s):"")+"</small></span>"+
-    (go?'<button type="button" class="ep-pill" data-gps="'+esc(l)+'" aria-label="Y aller : '+esc(l)+'">Y aller</button>':"")+"</div>";
-  return h+"</section>"}
+  for(var m2=H0;m2<=H1;m2+=120)h+='<span style="left:'+pc(m2)+'">'+(m2/60)+" h</span>";
+  return h+"</div></section>"}
 function cap1(t){return t.charAt(0).toUpperCase()+t.slice(1)}
 function calendrier(){if(!grand()&&!(innerWidth>=1000&&innerWidth>innerHeight)&&calMode()!=="anneaux")return calBarre();var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){return x.iso===SEL})?SEL:t,J=S.filter(function(x){return x.iso===sel})[0]||{j:auj(),L:A.evs(t)},dj=J.j;
   var h='<section class="ep-cal ep-c"><div class="ep-sem"><button type="button" class="ep-dt" data-accv="planning" aria-label="Ouvrir le planning"><span class="cap">'+JA[dj.getDay()]+"</span><b>"+dj.getDate()+"</b><small>"+MOIS[dj.getMonth()]+'<i class="ep-dt-go" aria-hidden="true">›</i></small></button><div class="ep-jrs">'+

@@ -44,3 +44,30 @@ html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-s .auj{background:#F2EEE4
 html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-s .auj small{color:#1B2440!important}
 html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-b{background:#232B44!important}
 html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-hr,html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-to,html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-n .x small{color:#8D94A8!important}
+/* 2/12 16h : barre plus riche, « Y aller » en haut à droite, plus de ligne en dessous */
+html body:not(#z) .f2ep .ep-cb .ep-cb-h{align-items:center!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-t{appearance:none!important;border:0!important;background:none!important;padding:0!important;font:inherit!important;font-size:15px!important;font-weight:800!important;color:var(--z-fg,#141A2E)!important;cursor:pointer!important;text-align:left!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-t span{font-size:12px!important;font-weight:700!important;color:var(--z-mut,#7A8090)!important;margin-left:4px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go{appearance:none!important;border:0!important;background:#1B2440!important;color:#fff!important;font:inherit!important;font-size:12.5px!important;font-weight:800!important;padding:7px 12px 7px 10px!important;border-radius:12px!important;display:flex!important;align-items:center!important;gap:6px!important;cursor:pointer!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go svg{width:14px!important;height:14px!important;fill:currentColor!important;stroke:none!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b{height:46px!important;overflow:hidden!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .tk{position:absolute!important;top:0!important;bottom:0!important;width:1px!important;background:rgba(27,36,64,.08)!important;display:block!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .pas{position:absolute!important;left:0!important;top:0!important;bottom:0!important;background:repeating-linear-gradient(135deg,rgba(27,36,64,.06) 0 4px,transparent 4px 8px)!important;display:block!important;border-radius:10px 0 0 10px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev{align-items:center!important;padding:0 7px 0 6px!important;gap:5px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev .t{display:flex!important;flex-direction:column!important;min-width:0!important;line-height:1.15!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev .t b{font-size:11px!important;font-weight:800!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev .t small{font-size:9.5px!important;font-weight:600!important;opacity:.75!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev.fini{opacity:.55!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-hr{position:relative!important;display:block!important;height:13px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-hr span{position:absolute!important;transform:translateX(-50%)!important;top:0!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-hr span:first-child{transform:none!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-hr span:last-child{transform:translateX(-100%)!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-t{color:#F2EEE4!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-go{background:#F2EEE4!important;color:#1B2440!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-b .tk{background:rgba(242,238,228,.08)!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-b .pas{background:repeating-linear-gradient(135deg,rgba(242,238,228,.06) 0 4px,transparent 4px 8px)!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev .t{background:none!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:inherit!important;width:auto!important;height:auto!important;position:static!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev .t b,html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev .t small{color:inherit!important;background:none!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-hr span{white-space:nowrap!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .now{top:0!important;bottom:0!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .now:before{top:-1px!important}
