@@ -123,3 +123,19 @@ html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-reste.neg{border-co
 /* 2/12 1h Cyril « pour ajouter je préfère la croix avec le bouton » : même forme que « + Ajouter » sous chaque travail */
 html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-b.pdw-on .vbtn.vadd{border:0!important;border-top:1px solid var(--pdw-line)!important;border-radius:0!important;background:transparent!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;font-size:14px!important;color:var(--pdw-nuit)!important}
 #vov-b.pdw-on .vbtn.vadd .pdw-pl{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;font-size:20px;font-weight:400;line-height:1}
+/* 2/12 Cyril : bouton agrandir → le pré-devis seul, en plein écran */
+#vov-b.pdw-on .vtrv>.vpart-h{position:relative;padding-right:44px}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-ag{position:absolute;top:-4px;right:-4px;width:36px;height:36px;padding:0!important;border-radius:50%!important;border:1px solid var(--pdw-line,rgba(20,24,42,.1))!important;background:transparent!important;box-shadow:none!important;color:var(--n1-nuit,#1B2440)!important;display:grid;place-items:center;cursor:pointer;transform:none!important}
+html[data-theme=dark] body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-ag{color:#F2EEE4!important}
+#vov-b.pdw-on .pdw-ag svg{width:17px;height:17px}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-l>.card.vtrv.pdw-pl-on{position:fixed!important;inset:0!important;z-index:2147483000!important;margin:0!important;border-radius:0!important;border:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))!important;background:var(--bg,#F2F2EF)!important;box-shadow:none!important}
+#vov-b.pdw-on .vtrv.pdw-pl-on .pdw-ag{display:none!important}
+#vov-b.pdw-on .vtrv.pdw-pl-on>.vpart-h{display:none!important}
+#vov-b.pdw-on .pdw-pl-h{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -16px 6px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg,#F2F2EF);border-bottom:1px solid var(--pdw-line,rgba(20,24,42,.1))}
+#vov-b.pdw-on .pdw-pl-h span{display:grid}
+#vov-b.pdw-on .pdw-pl-h b{font-size:20px;font-weight:800}
+#vov-b.pdw-on .pdw-pl-h small{font-size:13px;color:var(--muted);font-weight:600}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-pl-x{width:40px;height:40px;padding:0!important;border-radius:50%!important;border:1px solid var(--pdw-line,rgba(20,24,42,.1))!important;background:var(--pdw-card)!important;box-shadow:none!important;color:var(--fg)!important;display:grid;place-items:center;transform:none!important}
+#vov-b.pdw-on .pdw-pl-x svg{width:16px;height:16px;stroke-width:2.2}
+#vov-b.pdw-on .vtrv.pdw-pl-on .vtrv-g{background:var(--pdw-card);border:1px solid var(--pdw-line,rgba(20,24,42,.08));border-radius:18px;padding:0 12px;margin:0 0 10px}
+html.pdw-pl-html .vfoot{visibility:hidden}

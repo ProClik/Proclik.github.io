@@ -35,6 +35,9 @@ function resume(z){
   r.innerHTML='<span><b>Il vous reste</b><small>après matériaux'+(/Salari/.test(($('.vpc-e',z)||{}).textContent||'')?', frais, salariés':' et frais')+'</small></span><strong>'+val+'<small>'+(pc?pc.textContent.replace(' du prix',''):'')+'</small></strong><i aria-hidden="true">›</i>';
   hero.appendChild(r)}
  if(fil)hero.appendChild(fil);
+ /* 2/12 Cyril : « le pré-devis en entier sur une fenêtre qui s'ouvre en cliquant sur un bouton, et que ça » → bouton agrandir */
+ var vh=trv&&$('.vpart-h',trv);if(vh&&tot){var bx=document.createElement('button');bx.type='button';bx.className='pdw-ag';bx.setAttribute('data-pdw','plein');bx.setAttribute('aria-label','Voir le pré-devis en entier');
+  bx.innerHTML=SV('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>');vh.appendChild(bx)}
  if(!tot){var t1=$('.vtotc',z);if(t1)hero=null}
  /* « Modifier la demande » : la carte part, ses boutons restent (cachés) et les tuiles les touchent */
  var md=$('.vmd',z),rec=md&&$('[data-vrecalc]',md),fm=md&&$('[data-vmd="form"]',md),mu=md&&$('[data-vmd="murs"]',md),vc=$('details.vcli',z);
@@ -52,6 +55,15 @@ function resume(z){
  if(T||rec)z.appendChild(bas);
  if(md)z.appendChild(md);
 }
+/* plein écran : le bloc des travaux reste à sa place (les boutons gardent leurs actions), il passe juste devant tout, tous les travaux ouverts */
+var PL=null;
+function plein(on){var t=B&&$('.vpan[data-vpan="devis"] .vtrv',B);if(!t)return;
+ if(on){if(t.classList.contains('pdw-pl-on'))return;var tot=$('.pdw-h .vtrv-t b',B);
+  var h=document.createElement('div');h.className='pdw-pl-h';h.innerHTML='<span><b>Pré-devis</b><small>'+(tot?'Total HT '+tot.textContent:'')+'</small></span><button type="button" class="pdw-pl-x" data-pdw="plein-x" aria-label="Fermer">'+SV('<path d="M6 6l12 12M18 6L6 18"/>')+'</button>';
+  t.insertBefore(h,t.firstChild);PL=$$('details.vtrv-g',t).filter(function(d){return !d.open});PL.forEach(function(d){d.open=true});
+  t.classList.add('pdw-pl-on');document.documentElement.classList.add('pdw-pl-html');t.scrollTop=0}
+ else{var h2=$('.pdw-pl-h',t);if(h2)h2.remove();(PL||[]).forEach(function(d){d.open=false});PL=null;t.classList.remove('pdw-pl-on');document.documentElement.classList.remove('pdw-pl-html')}}
+document.addEventListener('pcv-afficher',function(){document.documentElement.classList.remove('pdw-pl-html');PL=null});
 function ajuster(){if(!B||!B.classList.contains('pdw-on'))return;var m=$('.vmenu',B);if(!m)return;
  var cs=getComputedStyle(B),H=B.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-m.offsetHeight-parseFloat(getComputedStyle(m).marginBottom||0)-12;
  $$('.vpan',B).forEach(function(z){z.style.height=Math.max(260,H)+'px';var w=$('.pdw-lw',z);if(w)fl(w)})}
@@ -76,6 +88,7 @@ function go(){var b=$('#vov-b');if(!b){return setTimeout(go,300)}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-pdw]');
  if(t&&B){var k=t.getAttribute('data-pdw');
   if(k==='form'||k==='murs'){var x=$('.pdw-cache [data-vmd="'+k+'"]',B);if(x)x.click();return}
+  if(k==='plein'||k==='plein-x'){plein(k==='plein');return}
   if(k==='reste'){var pc=$('details.vpc',B),l2=$('.vpan[data-vpan="devis"] .pdw-l',B);if(!pc||!l2)return;pc.open=true;var st=$('.vpc-st',pc)||pc;setTimeout(function(){l2.scrollTo({top:Math.max(0,st.getBoundingClientRect().top-l2.getBoundingClientRect().top+l2.scrollTop-8),behavior:'smooth'})},30);return}
   if(k==='cli'){var d=$('details.vcli',B),l=$('.vpan[data-vpan="devis"] .pdw-l',B);if(!d||!l)return;d.open=!d.open;t.setAttribute('aria-pressed',String(d.open));l.scrollTo({top:0,behavior:'smooth'});return}}
  if(e.target.closest&&e.target.closest('[data-vtabd]'))setTimeout(function(){ajuster()},30)});
