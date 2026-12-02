@@ -130,6 +130,35 @@ var ta=$('[data-tab=apprend]');if(ta)new MutationObserver(accueil).observe(ta,{c
 /* Les panneaux se remplissent après coup : on recale leur hauteur. */
 $$('.adw-pan').forEach(function(p){new MutationObserver(function(){clearTimeout(remplir.t);remplir.t=setTimeout(remplir,60)}).observe(p,{childList:true})});
 ['deuxfa-bandeau','alertes-bandeau'].forEach(function(id){var e=$('#'+id);if(e)new MutationObserver(function(){accueil()}).observe(e,{childList:true})});
+/* ---------- l'intérieur des pages en widgets (Cyril 2/12 : « tu as fait toutes les pages ? ») ----------
+   Chaque champ (titre + case + aide) devient un petit widget ; les interrupteurs deviennent des tuiles ;
+   les longs textes d'explication tiennent sur 2 lignes (toucher = tout lire). */
+function ad(e,c){if(e&&!e.classList.contains(c))e.classList.add(c)}
+function estCtrl(e){return e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)}
+function grouper(z){$$('label.f',z).forEach(function(l){if(l.parentNode.classList.contains('adw-fw'))return;
+  var w=d.createElement('div');w.className='adw-fw';l.parentNode.insertBefore(w,l);w.appendChild(l);
+  var n=w.nextSibling,vu=0;
+  while(n){var nx=n.nextSibling;
+   if(n.nodeType===3){if(!n.textContent.trim()){w.appendChild(n);n=nx;continue}break}
+   if(n.nodeType!==1)break;
+   if(n.matches('label.f,button,.btn,h2,h3,details,.err,#ares,.adw-fw,.ck-row,[id$=save]'))break;
+   if(vu&&!n.matches('.mu,datalist,small,.opts'))break;
+   if(estCtrl(n)||n.matches('.opts,.res,.row,.ck-g'))vu=1;
+   w.appendChild(n);n=nx}
+  var ct=[].filter.call(w.children,estCtrl)[0];if(ct&&(ct.type==='email'||ct.tagName==='TEXTAREA'||(ct.value||ct.placeholder||'').length>16||(l.textContent||'').length>30))w.classList.add('adw-fwl');
+  if($('.opts',w))w.classList.add('adw-fwo');if($('.ck-g,.row',w))w.classList.add('adw-fwl');if($('.res',w))w.classList.add('adw-fwr');
+  [].forEach.call(w.children,function(x){if(x.matches('.mu'))x.classList.add('adw-aide')})})}
+function textes(z){$$('p.mu,div.mu',z).forEach(function(p){if(p.classList.contains('adw-cl')||p.closest('.adw-fw'))return;
+  if(p.children.length>2||(p.textContent||'').length<=80)return;
+  p.classList.add('adw-cl');p.addEventListener('click',function(){p.classList.toggle('adw-ouv')})})}
+function zone(cd){if(!cd)return;ad(cd,'adw-z');
+ var t=$('h2',cd);if(t&&cd.closest('#fiche')&&!F.classList.contains('adw-neuf'))ad(t,'adw-h2x');
+ grouper(cd);textes(cd)}
+function zones(){var on=$('#fiche>.card.adw-on');if(on)zone(on);if(F&&F.classList.contains('adw-neuf'))$$('#fiche>.card').forEach(zone);
+ ['#p-reglages','#p-messages','#p-journal','#p-apprend'].forEach(function(s){var p=$(s);if(p&&!p.hidden)$$('.card',p).forEach(function(c){ad(c,'adw-pc');grouper(c);textes(c)})});
+ var lg=$('#v-login');if(lg&&!lg.hidden)grouper(lg)}
+new MutationObserver(function(){clearTimeout(zones.t);zones.t=setTimeout(zones,40)}).observe(d.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+zones();
 if(TABS)new MutationObserver(function(){accueil()}).observe(TABS,{attributes:true,subtree:true,attributeFilter:['aria-selected']});
 accueil();liste();
 })();
