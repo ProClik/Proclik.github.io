@@ -10,7 +10,11 @@ var ALIAS={cliky:"scanner"};
 function svg(k){var m=M[k];if(!m)return "";return '<svg class="pci" viewBox="0 0 24 24" aria-hidden="true" data-pci="'+k+'" style="--pci:url(&quot;'+m+'&quot;)"></svg>'}
 window.PCICO={svg:svg,a:function(k){return !!M[k]}};
 var st=document.createElement("style");
-st.textContent='svg.pci{background:currentColor!important;fill:none!important;stroke:none!important;-webkit-mask:var(--pci) center/contain no-repeat;mask:var(--pci) center/contain no-repeat}svg.pci:not([class*=" "]){display:inline-block;vertical-align:middle}';
+st.textContent='svg.pci{background:currentColor!important;fill:none!important;stroke:none!important;-webkit-mask:var(--pci) center/contain no-repeat;mask:var(--pci) center/contain no-repeat}svg.pci:not([class*=" "]){display:inline-block;vertical-align:middle}'+
+ /* 2/12 (Cyril « trop coloré ») : dans les pages, les icônes pleines sont bleu nuit (crème la nuit) ; la barre, le menu, les grandes icônes de fond, la corbeille et les alertes gardent leur couleur */
+ 'body svg.pci[data-pcc]:not(.ep-deco):not([data-pci=corbeille]):not([data-pci=alerte]):not(:is(.f2b,.f2m,nav.fam,.f2mic) *){color:#1B2440!important}'+
+ '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body svg.pci[data-pcc]:not(.ep-deco):not([data-pci=corbeille]):not([data-pci=alerte]):not(:is(.f2b,.f2m,nav.fam,.f2mic) *){color:#F2EEE4!important}}'+
+ ':root[data-theme=dark] body svg.pci[data-pcc]:not(.ep-deco):not([data-pci=corbeille]):not([data-pci=alerte]):not(:is(.f2b,.f2m,nav.fam,.f2mic) *){color:#F2EEE4!important}';
 document.head.appendChild(st);
 if(window.PCOPT&&PCOPT.liste)Object.keys(PCOPT.liste).forEach(function(k){if(M[k])PCOPT.liste[k].i=svg(k)});
 function nb(){[].forEach.call(document.querySelectorAll('nav.nav [id^="nb-"] .ico'),function(ic){var v=ic.parentNode.id.slice(3),k=ALIAS[v]||v;if(!M[k])return;
@@ -20,7 +24,11 @@ var B=window.PCBarre;if(B&&B.info){var i0=B.info;B.info=function(v){var r=i0.app
 /* icônes dans les pages */
 function change(s){if(s.hasAttribute("data-pci"))return;var k=SIG[s.innerHTML.replace(/\s+/g," ").trim()];if(!k||!M[k])return;
   s.setAttribute("data-pci",k);s.setAttribute("viewBox","0 0 24 24");s.classList.add("pci");s.style.setProperty("--pci",'url("'+M[k]+'")');s.innerHTML=""}
-function tout(r){if(r.tagName==="svg"||r.tagName==="SVG"){change(r);return}if(r.querySelectorAll)[].forEach.call(r.querySelectorAll("svg"),change)}
+/* seules les icônes qui étaient EN COULEUR passent en bleu nuit (data-pcc) : une icône blanche sur un bouton foncé reste blanche */
+function teinte(s){if(!s.classList.contains("pci")||s.hasAttribute("data-pct"))return;var c=(getComputedStyle(s).color.match(/[\d.]+/g)||[]).map(Number);if(c.length<3)return;s.setAttribute("data-pct","");
+  if(Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2])>40)s.setAttribute("data-pcc","")}
+function un(s){change(s);teinte(s)}
+function tout(r){if(r.tagName==="svg"||r.tagName==="SVG"){un(r);return}if(r.querySelectorAll)[].forEach.call(r.querySelectorAll("svg"),un)}
 tout(document.body||document.documentElement);
 var file=[],prevu=false;
 new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="childList"){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)file.push(n)});if(m.target&&m.target.tagName&&m.target.closest&&m.target.closest("svg"))file.push(m.target.closest("svg"))}});
