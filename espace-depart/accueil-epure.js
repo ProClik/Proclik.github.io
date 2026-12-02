@@ -290,8 +290,11 @@ function menuInfo(v){try{
   if(v==="options")return ["","Voir vos options"];
   if(v==="predevis")return ["","Préparés par Cliky"];
  }catch(e){}return ["",""]}
-function menuIco(v){if(v==="options")return '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>';var B=window.PCBarre,i=v==="reglages"?null:(B&&B.info(v));if(v==="reglages")return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';var svg=i&&i.ico?String(i.ico):'<svg viewBox="0 0 24 24">'+P.mod+"</svg>";return svg}
-function menuW(v,z){var mi=menuInfo(v),nom=(MCOURT[v]||(window.PCBarre&&PCBarre.info(v)||{}).nom||v),ico=menuIco(v),deco=ico.replace(/<svg[^>]*>/,'<svg class="ep-deco" viewBox="0 0 24 24" aria-hidden="true">'),at='data-f2="ep-m:'+v+'"';
+/* 2/12 (Cyril) : nouvelles icônes pleines (icones-pleines.js) pour les menus et les widgets qui représentent un menu */
+var PCI_W={de:"devis",dp:"depenses",ch:"chantiers",fa:"factures",sc:"scanner",pl:"creer"};
+function pci(k,cls){return window.PCICO&&PCICO.a(k)?PCICO.svg(k).replace('class="pci"','class="pci '+cls+'"'):""}
+function menuIco(v){if(window.PCICO&&PCICO.a(v))return PCICO.svg(v);if(v==="options")return '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>';var B=window.PCBarre,i=v==="reglages"?null:(B&&B.info(v));if(v==="reglages")return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';var svg=i&&i.ico?String(i.ico):'<svg viewBox="0 0 24 24">'+P.mod+"</svg>";return svg}
+function menuW(v,z){var mi=menuInfo(v),nom=(MCOURT[v]||(window.PCBarre&&PCBarre.info(v)||{}).nom||v),ico=menuIco(v),deco=/class="pci"/.test(ico)?ico.replace('class="pci"','class="pci ep-deco"'):ico.replace(/<svg[^>]*>/,'<svg class="ep-deco" viewBox="0 0 24 24" aria-hidden="true">'),at='data-f2="ep-m:'+v+'"';
   if(z==="S"||z==="L")return fiche("m-"+v,z);
   return deco+cap(esc(nom).toUpperCase())+(mi[0]?big(esc(mi[0])):'<span class="ep-mrd">'+ico+"</span>")+sub(esc(mi[1]))+'<span class="ep-fin">'+btn("Ouvrir",at)+"</span>"}
 var MTIT={demandes:"DEMANDES",afaire:"À FAIRE",chantiers:"CHANTIERS",scanner:"SCANNER",creer:"CRÉER",musique:"MUSIQUE"};
@@ -319,7 +322,7 @@ function fd(k){var o={};try{
     else if(mv==="planning"){o.n=String(semaineN());o.u="rdv";o.s="sur 7 jours"}
     else{o.vt=mi[1]||nom;o.s="Ouvrir"}}
  }catch(e){}return o}
-function fiche(k,z){var o=fd(k),deco=o.svg?String(o.svg).replace(/<svg[^>]*>/,'<svg class="ep-deco" viewBox="0 0 24 24" aria-hidden="true">'):'<svg class="ep-deco" viewBox="0 0 24 24" aria-hidden="true">'+(P[o.ic]||"")+"</svg>";
+function fiche(k,z){var o=fd(k),deco=o.svg&&/class="pci"/.test(o.svg)?String(o.svg).replace('class="pci"','class="pci ep-deco"'):o.svg?String(o.svg).replace(/<svg[^>]*>/,'<svg class="ep-deco" viewBox="0 0 24 24" aria-hidden="true">'):'<svg class="ep-deco" viewBox="0 0 24 24" aria-hidden="true">'+(P[o.ic]||"")+"</svg>";
   /* Mini (étroit) : le mot de l'unité passe sous le chiffre, comme « 1 en attente » sous le 1/2 d'un Petit ; € reste collé au chiffre */
   var etroit=z==="S"&&o.u&&o.u!=="€",ph=o.s?(o.f?"<em>"+esc(o.s)+"</em>":esc(o.s)):"";
   var corps=o.n?big(esc(o.n),o.u&&!etroit?esc(o.u):""):'<b class="ep-vt">'+esc(o.vt||"")+"</b>";
@@ -334,7 +337,7 @@ function menus(c){var B=window.PCBarre;if(!B||!B.TOUS)return "";var bas=(B.bas&&
   c.ordre.forEach(function(k){if(c.on[k]&&dispo(k)&&MW[k])pris[MW[k]]=1;if(c.on[k]&&/^m-/.test(k))pris[k.slice(2)]=1});
   var L=B.TOUS.filter(function(v){return !pris[v]&&v!=="micro"}),COURT={cadences:"Cadences",vehicules:"Véhicules",monequipe:"Équipe",options:"Options",reglages:"Réglages"};
   if(L.indexOf("reglages")<0)L.push("reglages");
-  return '<nav class="ep-menus" aria-label="Autres menus">'+L.map(function(v){var i=v==="reglages"?{ico:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10a2 2 0 1 1 0 4z"/></svg>',nom:"Réglages"}:B.info(v);
+  return '<nav class="ep-menus" aria-label="Autres menus">'+L.map(function(v){var bi=v==="reglages"||v==="options"?{nom:v==="reglages"?"Réglages":"Mes options"}:(window.PCBarre&&PCBarre.info(v)),i=bi&&window.PCICO&&PCICO.a(v)?{ico:PCICO.svg(v),nom:bi.nom}:v==="reglages"?{ico:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10a2 2 0 1 1 0 4z"/></svg>',nom:"Réglages"}:B.info(v);
     if(!i)return "";return '<button type="button" data-f2="ep-m:'+v+'"><span>'+i.ico+"</span>"+esc(COURT[v]||i.nom)+"</button>"}).join("")+"</nav>"}
 
 /* ---------- l'Accueil ---------- */
@@ -374,7 +377,8 @@ function html(){var c=conf(),h="";VU={};
     if(TR(k)){if(/^m-/.test(k))z=z==="L"?"L":"P";return '<section class="ep-w ep-'+z+' ep-trou"><button type="button" data-f2="ep-trou:'+k+'" aria-label="Mettre un widget ici">'+TROU+"<small>Mettre un widget ici</small></button></section>"}
     if(/^m-/.test(k)){z=z==="L"?"L":"P";return '<section class="ep-w ep-c ep-'+z+' ep-w-menu" data-epw="'+k+'">'+menuW(k.slice(2),z)+"</section>"}
     if(z==="L"&&BANDE[k])return '<section class="ep-w ep-c ep-L ep-w-'+k+'" data-epw="'+k+'">'+bande(k)+"</section>";
-    return '<section class="ep-w ep-c ep-'+z+' ep-w-'+k+'" data-epw="'+k+'">'+'<svg class="ep-deco'+(k==="chiffres"?" haut":"")+(/^(creer|ouetes|scanner|musique)$/.test(k)?" leg":"")+'" viewBox="0 0 24 24" aria-hidden="true">'+P[w[2]]+"</svg>"+W[k](z)+"</section>"}).join("")+VIDE.map(function(z){return '<section class="ep-w ep-'+z+' ep-trou ep-wvide"><button type="button" data-f2="ep-ed-plus" aria-label="Mettre un widget ici">'+TROU+(z==="P"?"<small>Mettre un widget ici</small>":"")+"</button></section>"}).join("")+"</div>";
+    var dcl="ep-deco"+(k==="chiffres"?" haut":"")+(/^(creer|ouetes|scanner|musique)$/.test(k)?" leg":"");
+    return '<section class="ep-w ep-c ep-'+z+' ep-w-'+k+'" data-epw="'+k+'">'+(pci(PCI_W[w[2]],dcl)||'<svg class="'+dcl+'" viewBox="0 0 24 24" aria-hidden="true">'+P[w[2]]+"</svg>")+W[k](z)+"</section>"}).join("")+VIDE.map(function(z){return '<section class="ep-w ep-'+z+' ep-trou ep-wvide"><button type="button" data-f2="ep-ed-plus" aria-label="Mettre un widget ici">'+TROU+(z==="P"?"<small>Mettre un widget ici</small>":"")+"</button></section>"}).join("")+"</div>";
   if(!window.PCSANSDEMO)h+='<p class="exn ep-ex">Chiffres d\'exemple</p>';
   /* la rangée de petites icônes des menus est retirée (Cyril 30/11 19h19) : les menus s'ouvrent avec le rond du milieu */
   return h}
@@ -422,7 +426,7 @@ addEventListener("resize",function(){requestAnimationFrame(ajuste)});
    Mini : icône en haut à gauche, chiffre en haut à droite, nom en bas. Mini large : icône + nom sur une ligne, puis le chiffre
    et la petite phrase seulement si elle tient en entière. */
 function nomT(t){t=String(t||"").trim().toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1)}
-function icoT(box){var dc=box.querySelector("svg.ep-deco");return dc?'<svg class="ep-ti-i" viewBox="0 0 24 24" aria-hidden="true">'+dc.innerHTML+"</svg>":""}
+function icoT(box){var dc=box.querySelector("svg.ep-deco");if(dc&&dc.classList.contains("pci"))return dc.outerHTML.replace(/class="[^"]*"/,'class="pci ep-ti-i"');return dc?'<svg class="ep-ti-i" viewBox="0 0 24 24" aria-hidden="true">'+dc.innerHTML+"</svg>":""}
 function enleve(x){if(x&&x.parentNode)x.parentNode.removeChild(x)}
 function titres(){var g=$(".ep-grille");if(!g)return;
   $$(".ep-fi-S",g).forEach(function(b){var c=b.querySelector(":scope>.cap");if(!c)return;var nom=nomT(c.textContent),n=b.querySelector(".ep-big"),vt=b.querySelector(".ep-vt");
