@@ -149,3 +149,74 @@ html body:not(#z) .f2ep .ep-e .ee-reste b{font-size:18px}
 html body:not(#z) .f2ep .ep-e.k2 .ee-go{padding:5px 10px;font-size:11px;margin-top:auto}
 html body:not(#z) .f2ep .ep-e .ee-s{margin-top:1px}
 html body:not(#z) .f2ep .ep-e .ee-dv{margin-top:9px}
+/* 2/12 20h25 corrections « DA » (pc-ep-da, 1 par défaut) */
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-mid small{margin:0 0 2px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-n{font-size:31px;color:var(--ee-ac);font-weight:400}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-n.neg{color:#C2453B}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-ln:first-of-type{margin-top:10px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-br{flex:1;height:auto;min-height:40px;max-height:64px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-cmp{margin-top:auto;padding-top:7px;border-top:1px solid var(--ee-line)}
+/* le laiton seulement pour ce qui presse */
+html body:not(#z) .f2ep .ep-e.da1 .ee-w-demandes .ee-l,html body:not(#z) .f2ep .ep-e.da1 .ee-w-afaire .ee-ck.l{color:var(--ee-fg)}
+html body:not(#z) .f2ep .ep-e.da1 .ee-w-demandes .ee-ch.l,html body:not(#z) .f2ep .ep-e.da1 .ee-w-afaire .ee-ch.l{background:var(--ee-soft);color:var(--ee-ac)}
+/* une seule action mise en avant, les autres en texte + petite flèche ronde, sans contour */
+html body:not(#z) .f2ep .ep-e.da1 .ee-go{box-shadow:none;background:none;padding:0;font-size:11.5px;color:var(--ee-fg);gap:6px;margin-top:auto}
+html body:not(#z) .f2ep .ep-e.da1 .ee-go i{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:var(--ee-soft);color:var(--ee-fg);font-size:13px;line-height:1;padding-bottom:2px;box-sizing:border-box}
+html body:not(#z) .f2ep .ep-e.da1 .ee-prim .ee-go{background:var(--ee-ac);color:var(--ee-card);padding:6px 8px 6px 12px;border-radius:999px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-prim .ee-go i{background:color-mix(in srgb,var(--ee-card) 22%,transparent);color:var(--ee-card)}
+/* frise : plus de hachures, rendez-vous en couleur nette */
+html body:not(#z) .f2ep:has(.ep-e.da1) .ep-cb .ep-cb-b .pas{background:rgba(27,36,64,.035)!important}
+html[data-theme=dark] body:not(#z) .f2ep:has(.ep-e.da1) .ep-cb .ep-cb-b .pas{background:rgba(242,238,228,.03)!important}
+html body:not(#z) .f2ep .ep-e.da1 .ee-cmp{white-space:nowrap}
+/* 2/12 21h bouton « Y aller » (pc-ep-ya) : 0 ancien, 1 pilule au trait, 2 texte + rond, 3 rond seul, 4 pilule pleine avec la ville */
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya1,html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya2,html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya3,html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya4{display:inline-flex!important;align-items:center!important;gap:6px!important;border-radius:999px!important;font-size:12px!important;line-height:1!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya1{background:transparent!important;color:var(--f2-act-j,#1B2440)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f2-act-j,#1B2440) 45%,transparent)!important;padding:6px 12px 6px 10px!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-go.ya1{color:var(--f2-act-n,#F2EEE4)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f2-act-n,#F2EEE4) 45%,transparent)!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya2{background:transparent!important;color:var(--z-fg,#141A2E)!important;padding:0!important;flex-direction:row-reverse!important;gap:7px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya2 svg,html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya3 svg{box-sizing:content-box!important;padding:7px!important;border-radius:50%!important;background:var(--f2-act-j,#1B2440)!important;color:#fff!important;width:13px!important;height:13px!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-go.ya2{color:#F2EEE4!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-go.ya2 svg,html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-go.ya3 svg{background:var(--f2-act-n,#F2EEE4)!important;color:#1B2440!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya3{background:transparent!important;padding:0!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya3 span{display:none!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya3 svg{padding:9px!important;width:15px!important;height:15px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya4{padding:6px 12px 6px 10px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go em{font-style:normal!important;font-weight:600!important;opacity:.7!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go em:before{content:"· "}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go em{color:inherit!important;background:none!important}
+
+/* 2/12 21h Cyril : couleurs d origine des rendez-vous ; points des jours = couleur de chaque chantier/client */
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-a > button > i{display:none!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-a em{display:flex!important;gap:2px!important;height:5px!important;margin-top:1px!important;justify-content:center!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-a em i{background:var(--c,#8A93A3)!important;width:5px!important;height:5px!important;border-radius:50%!important;margin:0!important;display:block!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-a .pas em i{opacity:.5}
+/* 2/12 21h05 Cyril : la journée reste en couleur pâle comme au départ, même le rendez-vous en cours (pas de bleu) */
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev.nx{background:#A9AFC0!important;color:#1B2440!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-b .ev.nx{background:#3A4460!important;color:#C9CEDA!important}
+/* proposition 2/12 21h (pc-ep-cal4=1) : fond pâle gardé, bord gauche couleur du chantier, largeur mini avec le nom */
+html body:not(#z) .f2ep .ep-cb .ep-cb-b.c4 .ev{min-width:66px!important;padding:0 5px 0 5px!important;gap:4px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-dans{font-weight:800;color:var(--f2-act-j,#1B2440)}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-dans{color:var(--f2-act-n,#F2EEE4)}
+/* variantes de la journée 2/12 21h15 (pc-ep-jv) */
+/* 1 · heure affichée sur le trait (Apple Calendrier) */
+html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv1,html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv4{overflow:visible!important;margin-top:24px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .now b{position:absolute;top:-19px;left:50%;transform:translateX(-50%);background:#A8823F;color:#fff;font-size:9.5px;font-weight:800;padding:2px 5px;border-radius:6px;white-space:nowrap;line-height:1.2}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-b .now b{background:#D4B483;color:#1B2440}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv1 .now:before,html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv4 .now:before{display:none!important}
+/* 2 · avancement : la partie passée du rendez-vous plus foncée (Structured) */
+html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv2 .ev,html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv4 .ev{background:linear-gradient(90deg,#959CB0 var(--p),#C4C8D4 var(--p))!important;opacity:1!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-b.jv2 .ev,html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-b.jv4 .ev{background:linear-gradient(90deg,#4A5573 var(--p),#2E3753 var(--p))!important}
+/* 3 · rendez-vous faits cochés et estompés (Rappels / Things) */
+html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv3 .ev.fini,html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv4 .ev.fini{opacity:.5!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv3 .ev.fini .t b:before,html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv4 .ev.fini .t b:before{content:"✓ ";font-weight:900}
+/* 2/12 21h20 Cyril : bouton mis en avant moins gros */
+html body:not(#z) .f2ep .ep-e.da1 .ee-prim .ee-go{padding:4px 5px 4px 10px;font-size:11px;gap:5px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-prim .ee-go i{width:16px;height:16px;font-size:11px}
+/* 2/12 21h25 façons de faire ressortir l action principale (pc-ep-prim) : 1 texte + rond plein, 2 pilule au trait, 3 petite pilule pleine sans rond, 4 comme les autres */
+html body:not(#z) .f2ep .ep-e.da1.pm1 .ee-prim .ee-go{background:none;color:var(--ee-fg);padding:0;font-size:11.5px;gap:6px}
+html body:not(#z) .f2ep .ep-e.da1.pm1 .ee-prim .ee-go i{width:19px;height:19px;font-size:13px;background:var(--ee-ac);color:var(--ee-card)}
+html body:not(#z) .f2ep .ep-e.da1.pm2 .ee-prim .ee-go{background:none;color:var(--ee-ac);box-shadow:inset 0 0 0 1.5px var(--ee-ac);padding:5px 10px;font-size:11px}
+html body:not(#z) .f2ep .ep-e.da1.pm2 .ee-prim .ee-go i{background:none;color:inherit;width:auto;height:auto;padding:0}
+html body:not(#z) .f2ep .ep-e.da1.pm3 .ee-prim .ee-go{padding:5px 10px;font-size:11px}
+html body:not(#z) .f2ep .ep-e.da1.pm3 .ee-prim .ee-go i{background:none;color:inherit;width:auto;height:auto;padding:0}
+html body:not(#z) .f2ep .ep-e.da1.pm4 .ee-prim .ee-go{background:none;color:var(--ee-fg);padding:0;font-size:11.5px;gap:6px}
+html body:not(#z) .f2ep .ep-e.da1.pm4 .ee-prim .ee-go i{width:19px;height:19px;font-size:13px;background:var(--ee-soft);color:var(--ee-fg)}
