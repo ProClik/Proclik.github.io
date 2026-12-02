@@ -343,7 +343,10 @@ function menus(c){var B=window.PCBarre;if(!B||!B.TOUS)return "";var bas=(B.bas&&
 /* ---------- l'Accueil ---------- */
 var SPAN={P:1,M:2,G:2};
 /* 2/12 (Cyril) : 5 rangées de widgets ; sur un petit téléphone (iPhone SE), 4 rangées sans celle du bas, et les autres plus grands */
-function RANGS(){return !grand()&&innerHeight<720?4:5}
+/* 2/12 (Cyril : widgets coupés sur iPhone) : on compte la hauteur VRAIMENT libre (sans l'encoche ni la barre du système, safe-area) */
+var SAFE=null;function safeH(){if(!SAFE){SAFE=document.createElement("div");SAFE.style.cssText="position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";document.body.appendChild(SAFE)}
+  var c=getComputedStyle(SAFE);return (parseFloat(c.paddingTop)||0)+(parseFloat(c.paddingBottom)||0)}
+function RANGS(){return !grand()&&innerHeight-safeH()<750?4:5}
 function html(){var c=conf(),h="";VU={};
   /* 30/11 18h33 (Cyril) : en haut à gauche le jour puis la météo ; à droite, au niveau de « Bonjour », le Scanner et le micro, toujours visibles */
   h+='<div class="ep-tete"><div><span class="date">'+esc(F.cap(F.jourTxt(auj())))+meteoHTML()+"</span><h1>"+esc(F.salut())+'</h1></div>'+
