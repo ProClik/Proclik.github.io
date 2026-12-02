@@ -279,28 +279,38 @@ function picker(){var fv=favoris(),ft=sansAcc(F.qi||'').trim(),L=ORDRE.filter(fu
   (ft?'':'<small class="pr-pl">Vos habituelles</small><div class="pr-ig">'+fv.map(btnI).join('')+'</div><small class="pr-pl">Toutes</small>')+
   '<div class="pr-ig">'+(L.length?L.filter(function(k){return ft||fv.indexOf(k)<0}).map(btnI).join(''):'<p class="hint">Aucune icône pour « '+esc(F.qi)+' ».</p>')+'<button type="button" class="pr-ib" data-prico=""><span class="pr-ii vide">∅</span><span>Sans icône</span></button></div></div>'}
 function btnI(k){return '<button type="button" class="pr-ib" data-prico="'+k+'" aria-pressed="'+(F.i===k)+'"><span class="pr-ii">'+icone(k)+'</span><span>'+esc(ICO[k][0])+'</span></button>'}
-function corps(){var p=F;
- return '<div class="cf-form pr-form">'+
-  '<button type="button" class="pr-icone'+(p.i?' on':'')+'" data-propen aria-expanded="'+(!!F.ouvert)+'"><span class="pr-ii">'+(icone(p.i)||IC.plus)+'</span><span class="tx"><b>'+(p.i?ICO[p.i][0]:'Choisir une icône')+'</b><small>'+(p.i?'touchez pour la changer':'pour le retrouver d\'un coup d\'œil · facultatif')+'</small></span><span class="go">'+(F.ouvert?'▴':'▾')+'</span></button>'+
+/* 2/12 Cyril : « Modifier et créer plus simple, plus compact, en une page » → même forme que la dépense en widgets :
+   l'icône ronde + le nom sur une ligne, le prix en grand avec les unités dessous, puis un bloc à lignes (une unité fait, famille). */
+function corps(){var p=F,pr=p.k==='prestation';
+ var cont=(!pr&&p.u!=='m²'&&p.u!=='ml')?(function(){var c=contenance(p)||{},qu=p.qu||c.u||'m²',qv=+p.q>0?+p.q:(c.auto?c.q:0);
+   return '<div class="dpw-r prf-r pr-cont"><span>Une unité fait</span><input id="pr-qq" inputmode="decimal" autocomplete="off" aria-label="Une unité fait" placeholder="'+(c.q?String(c.q).replace('.',','):'facultatif')+'" value="'+(+p.q>0?String(p.q).replace('.',','):'')+'">'+
+    '<span class="pr-u pr-qu prf-qu" role="group" aria-label="En">'+['m²','ml'].map(function(u){return '<button type="button" data-prqu="'+u+'" aria-pressed="'+(qu===u)+'">'+u+'</button>'}).join('')+'</span></div>'+
+    (qv>0&&p.p>0?'<div class="prf-soit">soit <b>'+prix(p.p/qv)+' / '+(+p.q>0?qu:c.u)+'</b>'+(c.auto&&!(+p.q>0)?' · trouvé dans le nom':'')+'</div>':'')})():'';
+ return '<div class="cf-form pr-form dpw-form prf">'+
+  '<div class="prf-id"><button type="button" class="pr-icone prf-ic'+(p.i?' on':'')+'" data-propen aria-expanded="'+(!!F.ouvert)+'" aria-label="'+(p.i?'Changer l\'icône':'Choisir une icône')+'"><span class="pr-ii">'+(icone(p.i)||IC.plus)+'</span></button>'+
+   '<label class="prf-d"><small>'+(pr?'Prestation':'Désignation')+'</small><input id="pr-d" autocomplete="off" placeholder="'+(pr?'Ex. : Pose cloison simple peau':'Ex. : Plaque BA13 standard')+'" value="'+esc(p.d||'')+'"></label></div>'+
   (F.ouvert?picker():'')+
-  '<div class="seg pr-k" role="tablist" aria-label="Type">'+[['produit','Produit'],['prestation','Prestation']].map(function(s){return '<button type="button" role="tab" data-prk="'+s[0]+'" aria-selected="'+(p.k===s[0])+'">'+s[1]+'</button>'}).join('')+'</div>'+
-  '<label>Désignation<input id="pr-d" autocomplete="off" placeholder="'+(p.k==='prestation'?'Ex. : Pose cloison simple peau':'Ex. : Plaque BA13 standard')+'" value="'+esc(p.d||'')+'"></label>'+
-  (p.k==='prestation'?'<label>Ce qu\'elle comprend <small>facultatif</small><textarea id="pr-x" rows="2" placeholder="Ex. : laine 45 mm, montant 48 accolé, hauteur 2,50 m">'+esc(p.x||'')+'</textarea></label>':'')+
-  '<div class="pr-pu"><label>Prix HT<input id="pr-p" inputmode="decimal" autocomplete="off" placeholder="0,00" value="'+(p.p?String(p.p).replace('.',','):'')+'"></label><span class="pr-par">par</span></div>'+
-  '<div class="pr-u" role="group" aria-label="Unité">'+UNITES.map(function(u){return '<button type="button" data-pru="'+esc(u)+'" aria-pressed="'+(p.u===u)+'">'+esc(u)+'</button>'}).join('')+'</div>'+
-  (p.k!=='prestation'&&p.u!=='m²'&&p.u!=='ml'?(function(){var c=contenance(p)||{},qu=p.qu||c.u||'m²';return '<div class="pr-cont"><label>Une unité fait <small>pour le prix au m² ou au ml · facultatif</small><input id="pr-qq" inputmode="decimal" autocomplete="off" placeholder="'+(c.q?String(c.q).replace('.',','):'Ex. : 3')+'" value="'+(+p.q>0?String(p.q).replace('.',','):'')+'"></label><div class="pr-u pr-qu" role="group" aria-label="En">'+['m²','ml'].map(function(u){return '<button type="button" data-prqu="'+u+'" aria-pressed="'+(qu===u)+'">'+u+'</button>'}).join('')+'</div>'+(c.auto&&!(+p.q>0)?'<small class="pr-cq">Trouvé dans le nom : '+String(c.q).replace('.',',')+' '+c.u+(p.p>0?' · soit '+prix(p.p/c.q)+' / '+c.u:'')+'</small>':'')+'</div>'})():'')+
-  '<label>Famille<select id="pr-f">'+FAMS.map(function(f){return '<option'+(f===p.f?' selected':'')+'>'+esc(f)+'</option>'}).join('')+'</select></label>'+
+  '<div class="seg pr-k prf-k" role="tablist" aria-label="Type">'+[['produit','Produit'],['prestation','Prestation']].map(function(s){return '<button type="button" role="tab" data-prk="'+s[0]+'" aria-selected="'+(p.k===s[0])+'">'+s[1]+'</button>'}).join('')+'</div>'+
+  '<div class="dpw-mt prf-mt"><small>Prix HT, pour une unité</small><label class="dpw-mm"><input id="pr-p" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Prix HT" value="'+(p.p?(+p.p).toFixed(2).replace('.',','):'')+'"><span>€ HT</span></label>'+
+   '<div class="pr-u prf-u" role="group" aria-label="Par">'+UNITES.map(function(u){return '<button type="button" data-pru="'+esc(u)+'" aria-pressed="'+(p.u===u)+'">'+(u==='u'?'l\'unité':esc(u))+'</button>'}).join('')+'</div></div>'+
+  '<div class="dpw-g prf-g">'+cont+
+   (pr?'<label class="dpw-r prf-r prf-x"><span>Comprend</span><input id="pr-x" autocomplete="off" placeholder="facultatif" value="'+esc(p.x||'')+'"></label>':'')+
+   '<label class="dpw-r prf-r"><span>Famille</span><select id="pr-f">'+FAMS.map(function(f){return '<option'+(f===p.f?' selected':'')+'>'+esc(f)+'</option>'}).join('')+'</select></label></div>'+
   (CLIKY?'<div class="dp-opt">'+(window.PCTAG?PCTAG('cliky'):'<b>Option Cliky</b> ')+(p.c&&!p.neuf?'Vos changements comptent aussi pour vos prochains pré-devis.':'Ce produit rejoint aussi la base de Cliky, après vérification par ProClik.')+'</div>':'')+
   '</div>'}
+/* l'icône se devine pendant qu'on tape le nom (tant qu'on ne l'a pas choisie soi-même) */
+function devine(nom){return ORDRE.filter(function(k){return sansAcc(ICO[k][3]+' '+ICO[k][0]).split(/\s+/).some(function(w){return w.length>2&&sansAcc(nom).indexOf(w)>=0})})[0]}
+function brancher(){var qi=$('#pr-qi');if(qi)qi.addEventListener('input',function(){lireForm();F.qi=qi.value;var s=qi.selectionStart;rafraichir();var n=$('#pr-qi');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(e){}}});
+ var d=$('#pr-d');if(d&&F.neuf)d.addEventListener('input',function(){if(F.imain)return;var m=devine(d.value);if(!m||m===F.i)return;F.i=m;F.f=ICO[m][2];var ii=$('.prf-ic .pr-ii');if(ii)ii.innerHTML=icone(m);var bt=$('.prf-ic');if(bt)bt.classList.add('on');var f=$('#pr-f');if(f)f.value=F.f});
+ var pp=$('#pr-p'),qq=$('#pr-qq');[pp,qq].forEach(function(e){if(e)e.addEventListener('change',function(){var a=document.activeElement&&document.activeElement.id;lireForm();rafraichir();var n=a&&$('#'+a);if(n&&n!==e)n.focus()})})}
 function form(c,nom){var x=c&&liste().filter(function(p){return p.c===c})[0];
- F=x?{c:x.c,d:x.d,x:x.x||'',p:x.p,u:x.u||'u',i:icoDe(x),k:genre(x),f:famille(x),ex:x.ex,q:x.q,qu:x.qu}:{neuf:1,d:nom||'',u:'u',i:'',k:seg==='prestation'?'prestation':'produit',f:'Divers',ouvert:!nom};
- if(F.neuf&&nom){var m=ORDRE.filter(function(k){return sansAcc(ICO[k][3]+' '+ICO[k][0]).split(/\s+/).some(function(w){return w.length>2&&sansAcc(nom).indexOf(w)>=0})})[0];if(m){F.i=m;F.f=ICO[m][2]}}
+ F=x?{c:x.c,d:x.d,x:x.x||'',p:x.p,u:x.u||'u',i:icoDe(x),k:genre(x),f:famille(x),ex:x.ex,q:x.q,qu:x.qu}:{neuf:1,d:nom||'',u:'u',i:'',k:seg==='prestation'?'prestation':'produit',f:'Divers',ouvert:false};
+ if(F.neuf&&nom){var m=devine(nom);if(m){F.i=m;F.f=ICO[m][2]}}
  ouvrir(!!x)}
 function ouvrir(modif,garder){if(!X)return;var h=corps();
- X.xopen(modif?'Modifier':'Créer un produit',modif?(F.k==='prestation'?'Prestation':'Produit')+' de votre base':'L\'icône d\'abord, puis le nom et le prix',h,(modif?'<button class="btn" data-prodsup="'+esc(F.c)+'">Supprimer</button>':'<button class="btn" data-xclose>Annuler</button>')+'<button class="btn go" data-prodok>Enregistrer</button>',function(){
-  var qi=$('#pr-qi');if(qi)qi.addEventListener('input',function(){lireForm();F.qi=qi.value;var s=qi.selectionStart;rafraichir();var n=$('#pr-qi');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(e){}}})},garder);}
+ X.xopen(modif?'Modifier':'Créer un produit',modif?(F.k==='prestation'?'Prestation':'Produit')+' de votre base':'Le nom, le prix, et c\'est rangé',h,(modif?'<button class="btn" data-prodsup="'+esc(F.c)+'">Supprimer</button>':'<button class="btn" data-xclose>Annuler</button>')+'<button class="btn go" data-prodok>Enregistrer</button>',brancher,garder);}
 function lireForm(){var g=function(id){var e=$(id);return e?e.value:null};var d=g('#pr-d');if(d!=null)F.d=d;var x=g('#pr-x');if(x!=null)F.x=x;var p=g('#pr-p');if(p!=null)F.p=num(p);var f=g('#pr-f');if(f!=null)F.f=f;var qq=g('#pr-qq');if(qq!=null)F.q=qq.trim()?num(qq):0}
-function rafraichir(){var z=$('.pr-form');if(z)z.outerHTML=corps();var qi=$('#pr-qi');if(qi)qi.addEventListener('input',function(){lireForm();F.qi=qi.value;var s=qi.selectionStart;rafraichir();var n=$('#pr-qi');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(e){}}})}
+function rafraichir(){var z=$('.pr-form');if(z)z.outerHTML=corps();brancher()}
 function ok(){lireForm();var d=(F.d||'').trim();
  if(!d){var e=$('#pr-d');if(e)e.focus();X.toast('Il manque la désignation','Le nom tel qu\'il apparaîtra sur le devis.');return}
  if(!(F.p>0)){var e2=$('#pr-p');if(e2)e2.focus();X.toast('Il manque le prix','Le prix HT, pour une unité.');return}
@@ -322,7 +332,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  else if(b.hasAttribute('data-prodsup')){retirer(a('data-prodsup'));X.xclose();vue();X.toast('Supprimé de votre base','Les devis déjà faits ne changent pas.');}
  else if(b.hasAttribute('data-prodmes'))X.toast('Mise en service','Démo : votre demande partira chez ProClik, qui vous rappelle pour préparer votre base avec vous.');
  else if(b.hasAttribute('data-propen')){lireForm();F.ouvert=!F.ouvert;F.qi='';rafraichir();}
- else if(b.hasAttribute('data-prico')){lireForm();F.i=a('data-prico');if(F.i)F.f=ICO[F.i][2];F.ouvert=false;F.qi='';rafraichir();}
+ else if(b.hasAttribute('data-prico')){lireForm();F.i=a('data-prico');F.imain=1;if(F.i)F.f=ICO[F.i][2];F.ouvert=false;F.qi='';rafraichir();}
  else if(b.hasAttribute('data-prk')){lireForm();F.k=a('data-prk');if(F.k==='prestation'&&F.u==='u')F.u='m²';rafraichir();}
  else if(b.hasAttribute('data-pru')){lireForm();F.u=a('data-pru');rafraichir();}
  else if(b.hasAttribute('data-prqu')){lireForm();F.qu=a('data-prqu');rafraichir();}
