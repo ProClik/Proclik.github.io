@@ -399,7 +399,7 @@ function accDA(){try{return localStorage.getItem("pc-ep-da")==="0"?"0":"1"}catch
 function yaMode(){try{var t=localStorage.getItem("pc-ep-ya");return /^[0-4]$/.test(t||"")?t:"1"}catch(e){return "1"}}
 function cal4(){try{return localStorage.getItem("pc-ep-cal4")!=="0"}catch(e){return true}}
 function jvMode(){try{var t=localStorage.getItem("pc-ep-jv");return /^[0-4]$/.test(t||"")?t:"0"}catch(e){return "0"}}
-function primMode(){try{var t=localStorage.getItem("pc-ep-prim");return /^[0-4]$/.test(t||"")?t:"2"}catch(e){return "2"}}
+function primMode(){try{var t=localStorage.getItem("pc-ep-prim");return /^[0-4]$/.test(t||"")?t:"1"}catch(e){return "1"}}
 function accTeinte(){try{var t=localStorage.getItem("pc-ep-teinte");return /^[1-4]$/.test(t||"")?t:"2"}catch(e){return "2"}}
 function accMode(){try{return localStorage.getItem("pc-ep-acc")||"e"}catch(e){return "e"}}
 /* 2/12 19h (Cyril : « on peut encore changer par rapport à la place qu'il y a, on aura moins de tailles qu'avant, c'est tout ») :
