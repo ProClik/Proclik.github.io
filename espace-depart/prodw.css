@@ -1,0 +1,52 @@
+/* Produits en widgets (Cyril 2/12), avec prodw.js : même style que Clients (tuiles A, liste dans un bloc qui défile seul). */
+#v-produits{--prw-card:#FAFAF8;--prw-om:0 1px 2px rgba(20,24,42,.05),0 12px 26px -16px rgba(20,24,42,.22);--prw-line:rgba(20,24,42,.06)}
+html[data-theme=dark] #v-produits{--prw-card:#1A2134;--prw-om:0 1px 2px rgba(0,0,0,.25),0 12px 26px -16px rgba(0,0,0,.6);--prw-line:rgba(255,255,255,.06)}
+/* en-tête comme Clients : le titre, le nombre à côté, le + rond à droite */
+html.f2on body:not(#z):not(#y) #v-produits:not(#z) .cf.pr>.cf-top{flex-direction:row!important;align-items:flex-end!important;justify-content:flex-start!important;gap:12px!important;padding-right:62px}
+html.f2on body:not(#z):not(#y) #v-produits:not(#z) .cf.pr>.cf-top .cf-n{margin-left:auto;padding-bottom:6px;font-size:13.5px}
+/* les onglets d'origine restent pour le fonctionnement, cachés */
+html body:not(#z):not(#y) #v-produits:not(#z) .cf.pr>.seg[role=tablist]{display:none!important}
+/* tuiles A */
+#v-produits .prw-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 12px}
+html body:not(#z):not(#y) #v-produits:not(#z) .prw-d{appearance:none;font:inherit;color:var(--fg);text-align:left;background:var(--prw-card);border:1px solid var(--prw-line);border-radius:18px;box-shadow:var(--prw-om);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer;transform:none}
+#v-produits .prw-h{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#v-produits .prw-i svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#v-produits .prw-n{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+#v-produits .prw-d b{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-produits .prw-d.c-l .prw-i{color:var(--ic-l,#A8823F)}#v-produits .prw-d.c-p .prw-i{color:var(--ic-p,#7A5BA8)}#v-produits .prw-d.c-b .prw-i{color:var(--ic-b,#3E6FA8)}
+html body:not(#z):not(#y) #v-produits:not(#z) .prw-d[aria-selected=true]{background:var(--n1-nuit,#1B2440);color:#fff;border-color:transparent}
+html[data-theme=dark] body:not(#z):not(#y) #v-produits:not(#z) .prw-d[aria-selected=true]{background:#F2EEE4;color:#1B2440}
+#v-produits .prw-d[aria-selected=true] b{color:inherit;opacity:.8}
+#v-produits .prw-d.c-l[aria-selected=true] .prw-i{color:var(--ic-l2,#D9B26A)}#v-produits .prw-d.c-p[aria-selected=true] .prw-i{color:var(--ic-p2,#B9A0E0)}#v-produits .prw-d.c-b[aria-selected=true] .prw-i{color:var(--ic-b2,#7FA8DA)}
+/* le bloc qui défile seul */
+#v-produits .prw-lw{position:relative;margin-top:12px}
+#v-produits .prw-l{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:22px}
+html body:not(#z):not(#y) #v-produits:not(#z) .prw-l>:first-child{margin-top:0!important}
+html.f2on body:not(#z):not(#y) #v-produits:not(#z) .prw-l>.f2p-fh{display:none!important}
+#v-produits .prw-lw::before,#v-produits .prw-lw::after{content:"";position:absolute;left:0;right:0;height:42px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:2}
+#v-produits .prw-lw::before{top:0;border-radius:22px 22px 0 0;background:linear-gradient(var(--prw-card),transparent)}
+#v-produits .prw-lw::after{bottom:0;border-radius:0 0 22px 22px;background:linear-gradient(transparent,var(--prw-card))}
+#v-produits .prw-lw.peut-h::before,#v-produits .prw-lw.peut-b::after{opacity:1}
+#v-produits .prw-fl{position:absolute;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;display:grid;place-items:center;background:var(--prw-card);box-shadow:var(--prw-om);color:var(--fg);z-index:3;pointer-events:none;opacity:0;transition:opacity .2s}
+#v-produits .prw-fl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#v-produits .prw-fl.h{top:6px}#v-produits .prw-fl.b{bottom:6px}
+#v-produits .prw-lw.peut-h .prw-fl.h,#v-produits .prw-lw.peut-b .prw-fl.b{opacity:.85}
+/* familles : liseré 1 px, icônes en couleur (laiton), comme les listes des autres pages */
+html.f2on body:not(#z):not(#y) #v-produits:not(#z) .f2p-acc .sec-h.pr-fam{background:var(--prw-card)!important}
+html.f2on body:not(#z):not(#y):not(#w) #v-produits:not(#z) .f2p-acc .sec-h.pr-fam .pr-fi{color:var(--ic-l,#A8823F)!important}
+html.f2on body:not(#z):not(#y):not(#w) #v-produits:not(#z) .f2p-acc .sec-h.pr-fam .pr-fi svg{width:23px!important;height:23px!important}
+html.f2on body:not(#z):not(#y):not(#w) #v-produits:not(#z) .prw-l .f2p-fh{display:none!important}
+/* le bloc va jusqu'à la barre : fond de carte + liseré 1 px, les lignes posées dedans */
+html body:not(#z):not(#y) #v-produits:not(#z) .prw-l{background:var(--prw-card);border:1px solid var(--prw-line);box-shadow:var(--prw-om)}
+html.f2on body:not(#z):not(#y):not(#w) #v-produits:not(#z) .prw-l .bk{margin:0!important;background:none!important;box-shadow:none!important}
+html.f2on body:not(#z):not(#y):not(#w) #v-produits:not(#z) .prw-l .sec-h.pr-fam{margin-top:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html.f2on body:not(#z):not(#y):not(#w) #v-produits:not(#z) .prw-l .bk:not(:last-child) .sec-h.pr-fam{border-bottom:1px solid var(--prw-line)!important}
+html body:not(#z):not(#y):not(#w) #v-produits:not(#z) .prw-l>.card,html body:not(#z):not(#y):not(#w) #v-produits:not(#z) .prw-l .bk>.card.cf-l{background:transparent!important;box-shadow:none!important;border:0!important;margin:0!important}
+/* page d'une famille : pas de tuiles (comme avant les onglets étaient cachés) ; prix à plat */
+html.f2on body:not(#z):not(#y) #v-produits:not(#z) .f2p-fam>.prw-t{display:none!important}
+html body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .pr-px{background:transparent!important;box-shadow:none!important;border:1px solid var(--prw-line)!important;border-radius:12px!important;transform:none!important}
+/* textes et cartes posés dans le bloc : un peu d'air */
+html body:not(#z):not(#y):not(#w) #v-produits:not(#z) .prw-l>.hint,html body:not(#z):not(#y):not(#w) #v-produits:not(#z) .prw-l>p{padding:10px 16px!important;margin:0!important}
+html body:not(#z):not(#y):not(#w) #v-produits:not(#z) .prw-l>.card.pr-info{padding:14px 16px!important;border-bottom:1px solid var(--prw-line)!important;border-radius:0!important;gap:12px}
+html body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .btn.sm{background:transparent!important;box-shadow:none!important;border:1px solid var(--n1-nuit,#1B2440)!important;color:var(--n1-nuit,#1B2440)!important;border-radius:999px!important;transform:none!important;margin-top:8px}
+html[data-theme=dark] body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z) .prw-l .btn.sm{border-color:#F2EEE4!important;color:#F2EEE4!important}
