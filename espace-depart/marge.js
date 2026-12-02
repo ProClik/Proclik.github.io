@@ -16,11 +16,11 @@ function cli(dos){var C=X.CH||{};return somme(Object.keys(C).filter(function(k){
 function html(m,cle,sous){if(!m||!m.ht)return '';var neg=m.reste<0;
  return '<button type="button" class="pcm-reste'+(neg?' neg':'')+'" data-pcm="'+(cle||'')+'"><span><b>Il vous reste</b><small>'+(sous||'après achats, frais et salariés')+'</small></span>'+
   '<strong><span>'+eur(m.reste)+' <em>HT</em></span><small>'+m.pct+' % du prix HT</small></strong><i aria-hidden="true">›</i></button>'}
-function detail(m,titre){var L=[['Vendu HT',m.ht,1],['Achats (matériaux, factures fournisseur)',-m.ach],['Frais (carburant, repas, outils, trajets)',-m.frais],['Salariés',-m.sal]];
+function detail(m,titre,c){var L=[['Vendu HT',m.ht,1],['Achats (matériaux, factures fournisseur)',-m.ach],['Frais (carburant, repas, outils, trajets)',-m.frais],['Salariés',-m.sal]];
  return '<div class="card pcm-d">'+L.map(function(l){return '<div class="pcm-l"><span>'+l[0]+'</span><b>'+(l[2]?'':'− ')+eur(Math.abs(l[1]))+'</b></div>'}).join('')+
   '<div class="pcm-l pcm-t'+(m.reste<0?' neg':'')+'"><span>Il vous reste</span><b>'+eur(m.reste)+' HT · '+m.pct+' %</b></div></div>'+
-  '<p class="hint">Tout en HT. Les achats et les frais sont ceux rangés dans ce chantier (Dépenses et factures fournisseur) : '+(m.fini?'chiffre définitif.':'le chiffre se met à jour à chaque nouvelle dépense.')+(m.sal?'':' Salariés : rien de compté pour l\'instant.')+'</p>'}
+  (c&&c.fact&&X.coutHTML?'<h3 class="pcm-h">Comparé au devis</h3><div class="card pcm-d">'+X.coutHTML(c,true)+'</div>':'')+'<p class="hint">Tout en HT. Les achats et les frais sont ceux rangés dans ce chantier (Dépenses et factures fournisseur) : '+(m.fini?'chiffre définitif.':'le chiffre se met à jour à chaque nouvelle dépense.')+(m.sal?'':' Salariés : rien de compté pour l\'instant.')+'</p>'}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pcm]');if(!b||!X.xopen)return;var k=b.getAttribute('data-pcm'),m,t;
- if(/^cli:/.test(k)){m=cli(k.slice(4));t='Tous ses chantiers'}else{var c=(X.CH||{})[k];m=ch(c);t=c?c.n:''}
- if(!m)return;X.xopen('Il vous reste',t,detail(m,t),'<button class="btn go" data-xclose>Fermer</button>',null,!!(document.getElementById('xsheet')||{classList:{contains:function(){}}}).classList.contains('on'))});
+ var c=null;if(/^cli:/.test(k)){m=cli(k.slice(4));t='Tous ses chantiers'}else{c=(X.CH||{})[k];m=ch(c);t=c?c.n:''}
+ if(!m)return;X.xopen('Il vous reste',t,detail(m,t,c),'<button class="btn go" data-xclose>Fermer</button>',null,!!(document.getElementById('xsheet')||{classList:{contains:function(){}}}).classList.contains('on'))});
 window.PCMARGE={ch:ch,cli:cli,somme:somme,html:html};})();

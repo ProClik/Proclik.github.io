@@ -49,3 +49,12 @@ html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z):not(#y):not(#
 html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z):not(#y):not(#w) .f2p-acc .sec-h.pr-fam .pr-fi,html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z):not(#y):not(#w) .f2p-acc .sec-h.pr-fam .pr-fi *{color:var(--pc-calme-ic)!important;stroke:var(--pc-calme-ic)!important}
 html body:not(#z):not(#y):not(#w):not(#v) #ch-fin:not(#z):not(#y) .btn[data-pf]:not(.go)::before{background:currentColor!important}
 html body:not(#z):not(#y):not(#w):not(#v) #ch-fin:not(#z):not(#y) #sit-reg .r{color:var(--pc-calme-ic)!important}
+/* 2/12 9h36 : retouches */
+.pcm-h{margin:16px 4px 8px;font-size:14px;font-weight:800;color:var(--muted)}
+html body:not(#z):not(#y):not(#w):not(#v) #ch-fin:not(#z):not(#y) #sit-reg .tx{flex:1;min-width:0}
+html body:not(#z):not(#y):not(#w):not(#v) #ch-fin:not(#z):not(#y) #sit-reg .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+html body:not(#z):not(#y):not(#w):not(#v) #ch-fin:not(#z):not(#y) #sit-reg .sit-m{flex:none;font-size:13px;font-weight:700;color:var(--muted)}
+html body:not(#z):not(#y):not(#w):not(#v) #ch-fin:not(#z):not(#y) #sit-reg{padding:10px 14px!important}
+html body:not(#z):not(#y):not(#w):not(#v):not(#u) #v-factures:not(#z):not(#y) .fvw-gt{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:14px 16px 6px!important;margin:0!important;min-height:0!important}
+html body:not(#z):not(#y):not(#w):not(#v):not(#u) #v-factures:not(#z):not(#y) .fvw-gt b{font-size:13px!important;font-weight:800!important;color:var(--muted)!important;display:flex;align-items:center;gap:6px}
+html body:not(#z):not(#y):not(#w):not(#v):not(#u) #v-factures:not(#z):not(#y) .fvw-gt span{font-size:12px!important}
