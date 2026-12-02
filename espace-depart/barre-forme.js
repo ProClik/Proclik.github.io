@@ -16,6 +16,8 @@ var I={x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   options:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>',
   d:'<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
   plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'};
+/* 2/12 (Cyril) : icônes pleines arrondies (icones-pleines.js) */
+I.widgets=I.options;if(window.PCICO){I.menu=PCICO.svg("menu");I.options=PCICO.svg("options");I.widgets=PCICO.svg("widgets");I.plus=PCICO.svg("creer");I.mic=PCICO.svg("micro");I.loupe=PCICO.svg("loupe")}
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var sa=function(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()};
 
@@ -28,7 +30,7 @@ var COURT={cadences:"Cadences",vehicules:"Véhicules",monequipe:"Équipe",option
 
 function dispo(v){if(v==="reglages")return true;if(v==="options")return !!$("#mo-bt");var b=$("#nb-"+v);return !!b&&!b.hidden}
 function info(v){if(v==="options")return {ico:I.options,nom:"Options"};
-  if(v==="creer")return {ico:I.plus,nom:"Créer"};if(v==="widgets")return {ico:I.options,nom:"Mes widgets"};var i=B.info(v);if(!i)return null;return {ico:i.ico,nom:COURT[v]||i.nom}}
+  if(v==="creer")return {ico:I.plus,nom:"Créer"};if(v==="widgets")return {ico:I.widgets,nom:"Mes widgets"};var i=B.info(v);if(!i)return null;return {ico:i.ico,nom:COURT[v]||i.nom}}
 function badge(v){var s=$("#nb-"+v+" .badge");var n=s&&!s.hidden?+(s.textContent||0)||0:0;return n}
 function optm(v){var b=$("#nb-"+v+" .pc-optm");return b?b.outerHTML:""}
 function agit(v){
