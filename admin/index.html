@@ -97,7 +97,7 @@ textarea.t{min-height:0;font:inherit;font-size:16px}
   <button class="btn sm" id="voirarch" type="button" style="width:100%" hidden></button>
  </div>
  <div id="p-messages" hidden><div id="messages"></div></div>
- <div id="p-apprend" hidden><div id="banc"></div><div id="apprend"></div></div>
+ <div id="p-apprend" hidden><div id="propositions"></div><div id="banc"></div><div id="apprend"></div></div>
  <div id="p-journal" hidden><div class="card" id="journal"></div></div>
  <div id="p-reglages" hidden><div id="reglages"></div></div>
 </section>
@@ -158,14 +158,14 @@ function rendreListe(){var tous=DATA.clients.filter(function(c){return !!c.archi
 function alertes(){api('/admin/alertes').then(function(j){var n=j.nouvelles||0,L=(j.alertes||[]).slice(0,n);if(!n){$('#alertes-bandeau').innerHTML='';return}
  $('#alertes-bandeau').innerHTML='<div class="card" style="border:1.5px solid var(--n1-alert)"><h2>⚠ '+(n>1?n+' alertes':'Une alerte')+' à regarder</h2>'+L.slice(0,5).map(function(a){return '<p style="margin:0 0 10px"><b>'+esc(a.titre)+'</b><br>'+esc(a.msg)+'.<br><span class="mu">'+esc(a.ou)+'</span><br><span class="pill w">'+esc(new Date(a.t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))+'</span>'+(a.mail==='envoyé'?'<span class="pill ok">e-mail envoyé</span>':'')+'</p>'}).join('')+(j.mail!=='branché'?'<p class="mu" style="margin:0 0 10px">E-mail d\'alerte pas encore branché (secret ALERTE_EMAIL).</p>':'')+'<button class="btn sm go" type="button" id="alok">C\'est réglé</button></div>';
  $('#alok').addEventListener('click',function(){api('/admin/alertes',{method:'POST',body:{}}).then(function(){$('#alertes-bandeau').innerHTML='';toast('Alertes marquées comme vues')},function(){})})},function(){})}
-function charger(){return api('/admin/clients').then(function(j){DATA=j;bandeau2fa();alertes();vue(COUR?'fiche':'liste');rendreListe();if(COUR){var c=DATA.clients.filter(function(x){return x.id===COUR})[0];if(c)fiche(c)}},function(e){if(lj())toast(e.message)})}
+function charger(){return api('/admin/clients').then(function(j){DATA=j;bandeau2fa();alertes();if(window.PCPROP)PCPROP.compter();vue(COUR?'fiche':'liste');rendreListe();if(COUR){var c=DATA.clients.filter(function(x){return x.id===COUR})[0];if(c)fiche(c)}},function(e){if(lj())toast(e.message)})}
 $('#liste').addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(!b)return;var c=DATA.clients.filter(function(x){return x.id===b.dataset.id})[0];if(c){COUR=c.id;fiche(c);vue('fiche')}});
 $('#voirarch').addEventListener('click',function(){ARCH=!ARCH;rendreListe()});
 $('#retour').addEventListener('click',function(){COUR=null;vue('liste');rendreListe()});
 $('#nouveau').addEventListener('click',function(){COUR=null;fiche(null);vue('fiche')});
 document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;
  [].forEach.call(document.querySelectorAll('[data-tab]'),function(x){x.setAttribute('aria-selected',x===b)});
- ['clients','messages','apprend','journal','reglages'].forEach(function(t){$('#p-'+t).hidden=b.dataset.tab!==t});if(b.dataset.tab==='apprend'){apprend();if(window.PCBANC)PCBANC()}if(b.dataset.tab==='journal')journal();if(b.dataset.tab==='messages')messages();if(b.dataset.tab==='reglages')reglages()});
+ ['clients','messages','apprend','journal','reglages'].forEach(function(t){$('#p-'+t).hidden=b.dataset.tab!==t});if(b.dataset.tab==='apprend'){apprend();if(window.PCPROP)PCPROP.charger($('#propositions'));if(window.PCBANC)PCBANC()}if(b.dataset.tab==='journal')journal();if(b.dataset.tab==='messages')messages();if(b.dataset.tab==='reglages')reglages()});
 
 /* ---------- fiche ---------- */
 function champ(id,lab,val,type,aide){return '<label class="f" for="'+id+'">'+lab+'</label><input class="t" id="'+id+'" type="'+(type||'text')+'" value="'+esc(val==null?'':val)+'"'+(type==='email'?' autocapitalize="off" autocorrect="off"':'')+(type==='number'?' inputmode="decimal"':'')+'>'+(aide?'<div class="mu" style="margin-top:4px">'+aide+'</div>':'')}
@@ -362,6 +362,6 @@ if(!S){vue('login');$('#aerr').textContent='Adresse du service ProClik absente.'
 else if(lj())charger().then(function(){if(!lj())vue('login')});else vue('login');
 })();
 </script>
-<script src="cliky.js?v=3"></script><script src="banc.js?v=1"></script><script src="donnees.js?v=7"></script>
+<script src="cliky.js?v=3"></script><script src="propositions.js?v=2"></script><script src="banc.js?v=1"></script><script src="donnees.js?v=7"></script>
 </body>
 </html>
