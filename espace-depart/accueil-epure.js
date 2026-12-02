@@ -123,7 +123,31 @@ function points(k,n){var h="";for(var i=1;i<=Math.min(n,8);i++)h+='<i class="'+(
 var SEL=null;
 function anneau(p,auj0,num,sel){var q=Math.min(p,100),tr=p>100;
   return '<span class="ep-an'+(auj0?" auj":"")+(sel&&!auj0?" sel":"")+'"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" class="a0"/><circle cx="17" cy="17" r="14" class="a1'+(tr?" tr":"")+'" stroke-dasharray="'+(q*0.88).toFixed(1)+' 88"'+(q?"":' style="display:none"')+'/></svg><b>'+num+"</b></span>"+(tr?'<i class="ep-trop" title="Journée trop pleine"></i>':'<i class="ep-trop o"></i>')}
-function calendrier(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){return x.iso===SEL})?SEL:t,J=S.filter(function(x){return x.iso===sel})[0]||{j:auj(),L:A.evs(t)},dj=J.j;
+/* 2/12 (Cyril : « le calendrier, on peut faire beaucoup mieux, moderne, moins de place, compris d'un coup d'œil ») :
+   sur téléphone, « Ma journée » = une barre de 7 h à 19 h, le prochain rendez-vous en bleu nuit, les autres plus clairs,
+   un petit point de la couleur du client à côté du nom ; le trait laiton = maintenant. Avec ou sans la bande des jours (pc-ep-cal). */
+function calMode(){try{return localStorage.getItem("pc-ep-cal")||"barre-sem"}catch(e){return "barre-sem"}}
+function coulCli(e){try{return (window.PCCOUL&&PCCOUL.ev(e))||"#8A93A3"}catch(_){return "#8A93A3"}}
+function calBarre(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){return x.iso===SEL})?SEL:t,J=S.filter(function(x){return x.iso===sel})[0]||{j:auj(),L:A.evs(t)},dj=J.j,auj0=sel===t;
+  var L=(J.L||[]).filter(function(e){return e.k!=="free"}),now=auj0?A.nowMin():-1,H0=7*60,H1=19*60;
+  L.forEach(function(e){var a=A.hm(e.s),b=A.hm(e.e||e.s)||a+60;if(a<H0)H0=Math.floor(a/60)*60;if(b>H1)H1=Math.ceil(b/60)*60});
+  var nx=-1;L.forEach(function(e,k){if(nx<0&&(!auj0||(A.hm(e.e||e.s)||A.hm(e.s)+60)>=now))nx=k});
+  var pc=function(m){return ((m-H0)/(H1-H0)*100).toFixed(2)+"%"};
+  var h='<section class="ep-cal ep-c ep-cb">';
+  if(calMode()==="barre-sem")h+='<div class="ep-cb-s">'+S.map(function(x){var a=x.iso===t,ev=x.L.filter(function(e){return e.k!=="free"}).length;
+    return '<button type="button" data-f2="ep-j:'+x.iso+'" class="'+(a?"auj":"")+(x.iso===sel&&!a?" sel":"")+(x.iso<t?" pas":"")+'" aria-label="'+esc(x.j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))+(ev?", "+ev+" rendez-vous":", libre")+'"><small>'+JC[x.j.getDay()]+"</small><b>"+x.j.getDate()+"</b><i"+(ev?"":' class="o"')+"></i></button>"}).join("")+"</div>";
+  h+='<div class="ep-cb-h"><b>'+(auj0?"Ma journée":esc(cap1(dj.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))))+'</b><button type="button" class="ep-cb-to" data-accv="planning">Toute la semaine ›</button></div>';
+  if(!L.length)return h+'<div class="ep-cb-v"><span>'+(auj0?"Rien de prévu aujourd'hui.":"Rien de prévu ce jour-là.")+'</span><button type="button" class="ep-soft" data-f2cree="rdv">'+I("pl","i lt")+"Rendez-vous</button></div></section>";
+  h+='<div class="ep-cb-b">'+L.map(function(e,k){var a=A.hm(e.s),b=A.hm(e.e||e.s)||a+60,nm=e.k==="pc"?e.t:F.nomEv(e);
+    return '<span class="ev'+(k===nx?" nx":"")+'" style="left:'+pc(a)+';width:calc('+pc(b)+' - '+pc(a)+' - 2px)"><i style="background:'+coulCli(e)+'"></i>'+esc(String(nm).replace(/^Chantier\s+/,""))+"</span>"}).join("")+
+    (auj0&&now>=H0&&now<=H1?'<span class="now" style="left:'+pc(now)+'"></span>':"")+'</div><div class="ep-cb-hr">';
+  for(var m=H0;m<=H1;m+=180)h+="<span>"+(m/60)+" h</span>";h+="</div>";
+  var e=L[nx<0?L.length-1:nx],l=A.lieu(e),go=l&&e.k!=="pc"&&auj0,nm2=e.k==="pc"?e.t:F.nomEv(e),c=F.chDe(e),jc=c&&c.st==="run"?jours(c):null,apres=L.slice((nx<0?L.length-1:nx)+1);
+  h+='<div class="ep-cb-n"><span class="x"><b>'+A.hTxt(e.s)+' · <i style="background:'+coulCli(e)+'"></i>'+esc(nm2)+"</b><small>"+esc([e.w||l||"",jc&&!/jour \d/.test(e.w||"")?"jour "+jc.k+" sur "+jc.n:""].filter(Boolean).join(" · "))+(apres.length?" · puis "+A.hTxt(apres[0].s):"")+"</small></span>"+
+    (go?'<button type="button" class="ep-pill" data-gps="'+esc(l)+'" aria-label="Y aller : '+esc(l)+'">Y aller</button>':"")+"</div>";
+  return h+"</section>"}
+function cap1(t){return t.charAt(0).toUpperCase()+t.slice(1)}
+function calendrier(){if(!grand()&&!(innerWidth>=1000&&innerWidth>innerHeight)&&calMode()!=="anneaux")return calBarre();var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){return x.iso===SEL})?SEL:t,J=S.filter(function(x){return x.iso===sel})[0]||{j:auj(),L:A.evs(t)},dj=J.j;
   var h='<section class="ep-cal ep-c"><div class="ep-sem"><button type="button" class="ep-dt" data-accv="planning" aria-label="Ouvrir le planning"><span class="cap">'+JA[dj.getDay()]+"</span><b>"+dj.getDate()+"</b><small>"+MOIS[dj.getMonth()]+'<i class="ep-dt-go" aria-hidden="true">›</i></small></button><div class="ep-jrs">'+
     S.map(function(x){var a=x.iso===t;return '<button type="button" data-f2="ep-j:'+x.iso+'" aria-label="'+esc(x.j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))+(x.L.length?", "+x.L.length+" rendez-vous":", libre")+(x.p>100?", journée trop pleine":"")+'"'+(x.iso===sel?' aria-pressed="true"':"")+'><span class="l">'+JC[x.j.getDay()]+"</span>"+anneau(x.p,a,x.j.getDate(),x.iso===sel)+"</button>"}).join("")+"</div></div>";
   var L=J.L,deb=0;if(sel===t&&A.moment()!=="soir"){var n=A.nowMin();L.forEach(function(e,k){if(!deb&&A.hm(e.e||e.s)<n)deb=k+1});if(deb>=L.length)deb=Math.max(0,L.length-2)}
