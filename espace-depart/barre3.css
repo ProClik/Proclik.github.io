@@ -5,7 +5,7 @@
  html.f2bar body .f2b .og:not(#z){font-size:0!important;gap:0!important;color:#A7ACB6!important;min-height:58px}
  html.f2bar body .f2b .og:not(#z).on{color:var(--nuit,#1B2440)!important}
  html.f2bar body .f2b .og:not(#z):not(.mid) .r{width:50px!important;height:44px!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
- html.f2bar body .f2b .og:not(#z):not(.mid) .r svg{width:40px!important;height:40px!important}
+ html.f2bar body .f2b .og:not(#z):not(.mid) .r svg{width:34px!important;height:34px!important}
  html.f2bar body .f2b .og:not(#z):not(.mid)::after{content:"";width:5px;height:5px;border-radius:50%;margin-top:4px;background:transparent}
  html.f2bar body .f2b .og:not(#z).on:not(.mid)::after{background:currentColor}
  html.f2bar body .f2b .og:not(#z).mid .r{width:58px!important;height:58px!important;border-radius:50%!important;background:var(--nuit,#1B2440)!important;color:#fff!important;border:0!important;box-shadow:0 0 0 4px #E4E6EA!important}
@@ -39,4 +39,12 @@ html body .clw-i svg.pci{width:31px!important;height:31px!important}
 html body .clw-ri svg.pci{width:28px!important;height:28px!important}
 html body .dvw-i svg.pci{width:33px!important;height:33px!important}
 html body .ent-ic svg.pci{width:24px!important;height:24px!important}
-html body .ep-ti svg.pci.ep-ti-i,html body .ep-mt svg.pci.ep-ti-i{width:21px!important;height:21px!important}
+
+/* Pré-devis (vrai) : onglet choisi en style B (fond clair + liseré) → nom et icône en bleu nuit, plus en blanc (Cyril 2/12) */
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true]{background:var(--card,#FAFAF8)!important;box-shadow:inset 0 0 0 1.5px #1B2440!important}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true] :is(span,b,svg){color:#1B2440!important}
+html[data-theme=dark] body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true]{background:var(--card,#1E2640)!important;box-shadow:inset 0 0 0 1.5px #F2EEE4!important}
+html[data-theme=dark] body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true] :is(span,b,svg){color:#F2EEE4!important}
+/* une couleur = une raison : les icônes des onglets et tuiles du pré-devis en bleu nuit */
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b .vmenu .dv-seg>button svg,html body:not(#z):not(#y):not(#w):not(#v) #vov-b .pdw-t .pdw-i svg{color:#1B2440!important}
+html[data-theme=dark] body:not(#z):not(#y):not(#w):not(#v) #vov-b .vmenu .dv-seg>button svg,html[data-theme=dark] body:not(#z):not(#y):not(#w):not(#v) #vov-b .pdw-t .pdw-i svg{color:#F2EEE4!important}

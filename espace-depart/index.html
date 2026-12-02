@@ -1118,9 +1118,9 @@ var AG={12:[['08:00','Chantier Mme Perrin, Crolles','Isolation des combles · te
  16:[['08:00','Chantier Cabinet Alpes Kiné','Bandes et joints · jour 3 sur 4','on'],['14:00','Visite M. Bernard, Domène','Demande au-dessus de votre seuil','visit'],['16:30','Libre','Il ne le restera pas longtemps.','free'],['17:30','Point ProClik · 20 min','Votre point de la semaine avec Cyril','']]};
 var COL={on:'var(--k-run)',done:'var(--k-done)',visit:'var(--k-visit)',free:'transparent','':'var(--k-pc)'};
 var curDay=16;
-function renderWeek(){$('#week').innerHTML=JOURS.map(function(j){return '<button aria-pressed="'+(j[1]===curDay)+'" data-d="'+j[1]+'">'+j[0]+'<b>'+j[1]+'</b><span class="bars">'+(AG[j[1]]||[]).filter(function(a){return a[3]!=='free'}).map(function(a){return '<i style="background:'+COL[a[3]]+'"></i>'}).join('')+'</span></button>'}).join('');
- $$('#week button').forEach(function(b){b.addEventListener('click',function(){curDay=+b.dataset.d;renderWeek();renderDay()})});}
-function renderDay(){var j=JOURS.filter(function(x){return x[1]===curDay})[0];$('#day-t').textContent={Lun:'Lundi',Mar:'Mardi',Mer:'Mercredi',Jeu:'Jeudi',Ven:'Vendredi'}[j[0]]+' '+curDay;
+function renderWeekDemo(){$('#week').innerHTML=JOURS.map(function(j){return '<button aria-pressed="'+(j[1]===curDay)+'" data-d="'+j[1]+'">'+j[0]+'<b>'+j[1]+'</b><span class="bars">'+(AG[j[1]]||[]).filter(function(a){return a[3]!=='free'}).map(function(a){return '<i style="background:'+COL[a[3]]+'"></i>'}).join('')+'</span></button>'}).join('');
+ $$('#week button').forEach(function(b){b.addEventListener('click',function(){curDay=+b.dataset.d;renderWeekDemo();renderDayDemo()})});}
+function renderDayDemo(){var j=JOURS.filter(function(x){return x[1]===curDay})[0];$('#day-t').textContent={Lun:'Lundi',Mar:'Mardi',Mer:'Mercredi',Jeu:'Jeudi',Ven:'Vendredi'}[j[0]]+' '+curDay;
  var L=AG[curDay]||[];$('#day-s').textContent=L.filter(function(a){return a[3]==='free'}).length+' créneau(x) libre(s)';
  $('#day').innerHTML=L.map(function(a,i){var cls=a[3]==='on'?' on':a[3]==='free'?' free tap':'';return '<div class="slot"><span class="h">'+a[0]+'</span><div class="b'+cls+'"'+(a[3]==='free'?' role="button" tabindex="0" data-free="'+i+'"':'')+'><b'+(a[3]==='free'?' style="color:var(--muted)"':'')+'>'+(a[3]==='free'?'Créneau libre':a[1])+'</b><small>'+(a[3]==='free'?(a[2]||'Touchez pour le proposer'):a[2])+'</small></div></div>'}).join('');
  $$('#day [data-free]').forEach(function(el){var f=function(){toast('Créneau proposé à Mme Durand',JOURS.filter(function(x){return x[1]===curDay})[0][0]+'. '+curDay+' · '+AG[curDay][+el.dataset.free][0]+(online()?' · SMS envoyé.':' · SMS envoyé au retour du réseau.'),function(){go('devis');open('0044')});if(!online()){Q.push({t:'sms'});save();netUI()}};el.addEventListener('click',f);el.addEventListener('keydown',function(e){if(e.key==='Enter')f()})});}
@@ -1145,7 +1145,7 @@ function renderPins(){var L=PINS.filter(function(p){return flt==='all'||p.k===fl
   if(!MAP)MAP=(window.ProClikCarte||ProClikMap)($('#pcmap'),{base:{lat:45.203,lon:5.839},radius:25,start:'full',pins:L,onPin:pinCard});else MAP.setPins(L);}
 $$('#flt button').forEach(function(b){b.addEventListener('click',function(){flt=b.dataset.f;$$('#flt button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});renderPins()})});
 $$('.seg button').forEach(function(b){b.addEventListener('click',function(){$$('.seg button').forEach(function(x){x.setAttribute('aria-selected',String(x===b))});$$('#v-planning .pv').forEach(function(p){p.hidden=p.id!=='p-'+b.dataset.seg});if(b.dataset.seg==='semaine')renderCalWeek();if(b.dataset.seg==='carte'&&MAP){MAP.redraw();if(!mapShown){mapShown=true;setTimeout(function(){MAP.zone()},350)}}})});
-renderWeek();renderDay();renderAplan();renderPins();
+renderAplan();renderPins();
 /* ---------- calendrier semaine / mois ---------- */
 var CK={run:['var(--k-run)','Chantier en cours'],plan:['var(--k-plan)','Chantier prévu'],done:['var(--k-done)','Chantier terminé'],visit:['var(--k-visit)','Visite'],pc:['var(--k-pc)','Point ProClik'],free:['var(--k-free)','Créneau libre']};
 var EV=[];
@@ -1255,6 +1255,21 @@ $$('.cal-key').forEach(function(x){x.innerHTML=calKey();});
 var calRz=0;addEventListener('resize',function(){clearTimeout(calRz);calRz=setTimeout(renderCalWeek,150)});
 var calMQ=matchMedia('(min-width:900px)');if(calMQ.addEventListener)calMQ.addEventListener('change',function(){renderCalWeek();});
 renderCalWeek();renderCalMonth();
+/* 2/12 (Cyril : « il manque les couleurs pour différencier les clients ou chantiers ») : la vue Jour montre les VRAIS rendez-vous
+   de la semaine (plus les exemples figés du 12 au 16), chacun avec la couleur de son client (couleurs.js) ou de son type */
+var jourSel=null;
+function renderWeek(){var L0=monday(jourSel||(jourSel=new Date(TODAY))),N=[0,1,2,3,4];if(evOf(addD(L0,5)).length||evOf(addD(L0,6)).length)N.push(5,6);
+ $('#week').innerHTML=N.map(function(i){var d=addD(L0,i),c=[],vu={};evOf(d).forEach(function(e){if(e.k==='free')return;var x=evC(e);if(!vu[x]){vu[x]=1;c.push(x)}});
+  return '<button aria-pressed="'+same(d,jourSel)+'" data-jd="'+iso(d)+'">'+JS[i]+'<b>'+d.getDate()+'</b><span class="bars">'+c.slice(0,3).map(function(x){return '<i style="background:'+x+'"></i>'}).join('')+'</span></button>'}).join('');
+ $$('#week button').forEach(function(b){b.addEventListener('click',function(){jourSel=new Date(b.dataset.jd+'T12:00:00');renderWeek();renderDay()})});}
+function renderDay(){var d=jourSel||(jourSel=new Date(TODAY)),L=evOf(d);
+ $('#day-t').textContent=JL[(d.getDay()+6)%7]+' '+d.getDate();
+ var nf=L.filter(function(e){return e.k==='free'}).length;$('#day-s').textContent=nf?nf+' créneau'+(nf>1?'x':'')+' libre'+(nf>1?'s':''):(L.length?L.length+' rendez-vous':'');
+ $('#day').innerHTML=L.length?L.map(function(e){var f=e.k==='free',on=e.k==='run'&&same(d,TODAY);
+  return '<div class="slot"><span class="h">'+e.s+'</span><div class="b'+(on?' on':'')+(f?' free':' jc')+'"'+(f?'':' style="--c:'+evC(e)+'"')+'><b'+(f?' style="color:var(--muted)"':'')+'>'+(f?'Créneau libre':esc2(e.t))+'</b><small>'+esc2(f?'':(e.w||CK[e.k][1]))+'</small></div></div>'}).join('')
+  :'<p class="hint">Rien de prévu ce jour-là.</p>';}
+var _rcw=renderCalWeek;renderCalWeek=function(){_rcw.apply(this,arguments);try{renderWeek();renderDay()}catch(_){}};
+renderWeek();renderDay();
 
 $('#to-plan').addEventListener('click',function(){go('planning')});
 /* ================= module v5 : fournisseurs, dossiers, chantiers, relances, voix, recherche, accueil guidé ================= */
@@ -1775,7 +1790,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <script src="profil.js?v=1"></script><script src="notifs.js?v=5"></script><script src="vue-prete.js?v=1"></script><script src="vrai.js?v=193"></script><script src="devis-simple.js?v=8"></script>
 <link rel="stylesheet" href="relief.css?v=18">
 <link rel="stylesheet" href="intro.css?v=18"><script src="intro.js?v=14"></script>
-<link rel="stylesheet" href="planning.css?v=17">
+<link rel="stylesheet" href="planning.css?v=19">
 <link rel="stylesheet" href="accueil.css?v=5">
 <script src="accueil.js?v=41"></script>
 <link rel="stylesheet" href="clients.css?v=23">
@@ -1798,7 +1813,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <script src="relief.js?v=4"></script>
 <link rel="stylesheet" href="barre.css?v=16">
 <script src="menus.js?v=3"></script>
-<script src="barre.js?v=24"></script><script src="icones-pleines.js?v=15"></script>
+<script src="barre.js?v=24"></script><script src="icones-pleines.js?v=16"></script>
 <script src="familles.js?v=7"></script>
 <link rel="stylesheet" href="reglages.css?v=4">
 <script src="reglages.js?v=7"></script>
@@ -1811,10 +1826,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <script src="titres.js?v=3"></script>
 <link rel="stylesheet" href="blocs.css?v=5"><script src="blocs.js?v=11"></script>
 <link rel="stylesheet" href="../n1.css?v=2"><link rel="stylesheet" href="style-n1.css?v=51"><script src="couleurs.js?v=3"></script>
-<link rel="stylesheet" href="accueil-forme.css?v=21"><script src="accueil-forme.js?v=30"></script><link rel="stylesheet" href="accueil-epure.css?v=35"><script src="accueil-epure.js?v=35"></script><script src="couleur-espace.js?v=3"></script>
+<link rel="stylesheet" href="accueil-forme.css?v=21"><script src="accueil-forme.js?v=30"></script><link rel="stylesheet" href="accueil-epure.css?v=35"><script src="accueil-epure.js?v=36"></script><script src="couleur-espace.js?v=3"></script>
 <link rel="stylesheet" href="barre-forme.css?v=12"><script src="barre-forme.js?v=10"></script>
 <link rel="stylesheet" href="ecrans-forme.css?v=10"><script src="ecrans-forme.js?v=14"></script>
-<link rel="stylesheet" href="achats-forme.css?v=5"><script src="achats-forme.js?v=2"></script><link rel="stylesheet" href="produits-forme.css?v=2"><script src="produits-forme.js?v=2"></script><link rel="stylesheet" href="prodw.css?v=7"><script src="prodw.js?v=4"></script><link rel="stylesheet" href="rgw.css?v=7"><script src="rgw.js?v=2"></script><link rel="stylesheet" href="tuiles-b.css?v=5"><link rel="stylesheet" href="barre3.css?v=5"><link rel="stylesheet" href="parler-forme.css?v=2"><script src="parler-forme.js?v=1"></script><script src="presentation-forme.js?v=2"></script>
+<link rel="stylesheet" href="achats-forme.css?v=5"><script src="achats-forme.js?v=2"></script><link rel="stylesheet" href="produits-forme.css?v=2"><script src="produits-forme.js?v=2"></script><link rel="stylesheet" href="prodw.css?v=7"><script src="prodw.js?v=4"></script><link rel="stylesheet" href="rgw.css?v=7"><script src="rgw.js?v=2"></script><link rel="stylesheet" href="tuiles-b.css?v=5"><link rel="stylesheet" href="barre3.css?v=6"><link rel="stylesheet" href="parler-forme.css?v=2"><script src="parler-forme.js?v=1"></script><script src="presentation-forme.js?v=2"></script>
 <link rel="stylesheet" href="pages-forme.css?v=21"><link rel="stylesheet" href="choix-forme.css?v=4"><link rel="stylesheet" href="predevis.css?v=2"><link rel="stylesheet" href="icones-couleur.css?v=7"><script src="roles.js?v=26"></script><script src="predevis.js?v=1"></script><link rel="stylesheet" href="pdw.css?v=8"><script src="pdw.js?v=6"></script>
 
 <script>/* 26/11 (Cyril) : copie de l'Espace sur l'appareil (sw.js), pour qu'il se rouvre tout de suite */if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){setTimeout(function(){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}},1500)});</script>
