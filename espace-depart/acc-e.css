@@ -220,3 +220,73 @@ html body:not(#z) .f2ep .ep-e.da1.pm3 .ee-prim .ee-go{padding:5px 10px;font-size
 html body:not(#z) .f2ep .ep-e.da1.pm3 .ee-prim .ee-go i{background:none;color:inherit;width:auto;height:auto;padding:0}
 html body:not(#z) .f2ep .ep-e.da1.pm4 .ee-prim .ee-go{background:none;color:var(--ee-fg);padding:0;font-size:11.5px;gap:6px}
 html body:not(#z) .f2ep .ep-e.da1.pm4 .ee-prim .ee-go i{width:19px;height:19px;font-size:13px;background:var(--ee-soft);color:var(--ee-fg)}
+/* 2/12 21h30 variantes du haut de l Accueil (pc-ep-tete) */
+html body:not(#z) .f2ep .ep-tete.tt1 .date{text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:800;color:var(--ee-l)}
+html body:not(#z) .f2ep .ep-tete.tt1 h1{font-size:30px;letter-spacing:-.035em}
+html body:not(#z) .f2ep .ep-tete .ep-ini{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--ee-ac);color:var(--ee-card);font-weight:800;font-size:18px}
+html body:not(#z) .f2ep .ep-tete.tt2 h1{font-size:21px}
+html body:not(#z) .f2ep .ep-tete.tt2 .date{font-size:12.5px}
+html body:not(#z) .f2ep .ep-tete.tt3 .date{display:inline-flex!important;padding:3px 9px;border-radius:999px;background:var(--ee-soft);font-size:11.5px;margin-bottom:3px}
+html body:not(#z) .f2ep .ep-tete.tt3 h1{font-size:22px}
+html body:not(#z) .f2ep .ep-tete.tt4 h1{font-size:24px}
+html body:not(#z) .f2ep .ep-tete.tt4 .date{font-size:12px}
+html body:not(#z) .f2ep .ep-tete .phr{display:block;font-size:12.5px;font-weight:700;color:var(--ee-fg);margin-top:2px}
+html body:not(#z) .f2ep .ep-tete .ep-act{display:flex;gap:12px;align-items:flex-end;flex:none}
+/* 2/12 21h35 hauts « modernes » (pc-ep-tete 5-8) */
+/* 5 · iOS : grand titre gras, Scanner + micro dans une seule capsule givrée */
+html body:not(#z) .f2ep .ep-tete.tt5 h1,html body:not(#z) .f2ep .ep-tete.tt8 h1{font-size:30px;letter-spacing:-.04em}
+html body:not(#z) .f2ep .ep-tete.tt5 .ep-act,html body:not(#z) .f2ep .ep-tete.tt6 .ep-act,html body:not(#z) .f2ep .ep-tete.tt8 .ep-act{gap:2px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--ee-card) 70%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ee-ac) 14%,transparent),0 6px 18px rgba(20,26,46,.06);align-self:center}
+html body:not(#z) .f2ep .ep-tete.tt5 .ep-hb,html body:not(#z) .f2ep .ep-tete.tt6 .ep-hb,html body:not(#z) .f2ep .ep-tete.tt8 .ep-hb{width:40px;height:40px;box-shadow:none;background:transparent;margin:0;align-self:center}
+html body:not(#z) .f2ep .ep-tete.tt5 .ep-hb.on,html body:not(#z) .f2ep .ep-tete.tt6 .ep-hb.on,html body:not(#z) .f2ep .ep-tete.tt8 .ep-hb.on{background:var(--ee-ac);color:var(--ee-card)}
+/* 6 · Revolut : « Bonjour · date » en petit, le prénom en très grand */
+html body:not(#z) .f2ep .ep-tete.tt6 h1{font-size:36px;letter-spacing:-.045em;line-height:1.05}
+html body:not(#z) .f2ep .ep-tete.tt6 .date{font-size:13px}
+/* 7 · Fitness : titre fin comme les chiffres, date en capitales espacées, ronds au trait */
+html body:not(#z) .f2ep .ep-tete.tt7 h1{font-size:32px!important;font-weight:300!important;letter-spacing:-.03em!important}
+html body:not(#z) .f2ep .ep-tete.tt7 .date{text-transform:uppercase;letter-spacing:.1em;font-size:10.5px;font-weight:800}
+html body:not(#z) .f2ep .ep-tete.tt7 .ep-hb{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ee-ac) 35%,transparent)!important;background:transparent!important;color:var(--ee-ac)!important}
+html body:not(#z) .f2ep .ep-tete.tt7 .ep-hb.on{background:var(--ee-ac)!important;color:var(--ee-card)!important;box-shadow:none!important}
+/* 8 · Wallet : léger voile de la couleur de l Espace derrière le haut */
+html body:not(#z) .f2ep .ep-tete.tt8{position:relative}
+html body:not(#z) .f2ep .ep-tete.tt8:before{content:"";position:absolute;left:-30px;right:-30px;top:-120px;bottom:-40px;background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--ee-ac) 30%,transparent),transparent 72%);z-index:-1;pointer-events:none}
+/* 2/12 21h40 Accueil allégé (pc-ep-lg) */
+html body:not(#z) .f2ep .ep-e.lg .ee-t{padding:14px 15px}
+html body:not(#z) .f2ep .ep-e.lg .ee-lb{display:block;font-size:12px;font-weight:700;color:var(--ee-mut);margin-top:2px}
+html body:not(#z) .f2ep .ep-e.lg .ee-lb.r{color:var(--ee-r)}
+html body:not(#z) .f2ep .ep-e.lg .ee-n.m{font-size:30px;margin:auto 0 0}
+html body:not(#z) .f2ep .ep-e.lg .ee-go{margin-top:12px}
+html body:not(#z) .f2ep .ep-e.lg .ee-big .ee-lb{margin-top:auto;font-size:13px}
+html body:not(#z) .f2ep .ep-e.lg .ee-big .ee-n{font-size:44px;font-weight:300;color:var(--ee-ac);letter-spacing:-.04em;margin-top:2px}
+html body:not(#z) .f2ep .ep-e.lg .ee-big .ee-n.neg{color:#C2453B}
+html body:not(#z) .f2ep .ep-e.lg2 .ee-r1{flex:1}
+html body:not(#z) .f2ep .ep-e.lg2 .ee-big{width:auto}
+html body:not(#z) .f2ep .ep-e.lg2 .ee-big .ee-n{font-size:48px}
+html body:not(#z) .f2ep .ep-e.lg2{gap:12px}
+html body:not(#z) .f2ep .ep-e.lg .ee-n{white-space:nowrap}
+html body:not(#z) .f2ep .ep-e.lg2 .ee-r2 .ee-n.m{font-size:25px}
+html body:not(#z) .f2ep .ep-e.lg2 .ee-r2 .ee-hh{font-size:12px}
+/* 3/12 0h20 Cyril (point 3) : rien sous 12-13 px sur l Accueil, lisible dans un camion */
+html body:not(#z) .f2ep .ep-cb .ep-cb-s small{font-size:12px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s b{font-size:16px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-hr{font-size:12px!important;height:15px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev .t b{font-size:12.5px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev .t small{font-size:11.5px!important;opacity:.85!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-t span{font-size:13px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go{font-size:13px!important}
+html body:not(#z) .f2ep .ep-e .ee-hh{font-size:14px}
+html body:not(#z) .f2ep .ep-e small,html body:not(#z) .f2ep .ep-e .ee-ck{font-size:13px}
+html body:not(#z) .f2ep .ep-e .ee-ln,html body:not(#z) .f2ep .ep-e .ee-big .ee-ln{font-size:13px}
+html body:not(#z) .f2ep .ep-e .ee-go,html body:not(#z) .f2ep .ep-e.da1 .ee-go{font-size:13px}
+html body:not(#z) .f2ep .ep-e .ee-br small{font-size:11px}
+html body:not(#z) .f2ep .ep-e .ee-n small{font-size:15px}
+html body:not(#z) .f2ep .ep-ex{font-size:12px!important}
+/* point 4 : « Il vous reste » dit de quoi il s agit */
+html body:not(#z) .f2ep .ep-e .ee-pr{display:block;font-size:12px;font-weight:700;color:var(--ee-mut);margin-top:1px}
+html body:not(#z) .f2ep .ep-e .ee-pr{white-space:nowrap;font-size:12px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-mid{gap:9px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-an{width:50px;height:50px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-ln{padding:1px 0}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-ln:first-of-type{margin-top:6px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-br{min-height:30px;max-height:42px;margin:5px 0 2px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-cmp{padding-top:5px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-cmp{font-size:12px!important;gap:6px}

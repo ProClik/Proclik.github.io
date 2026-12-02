@@ -400,6 +400,7 @@ function yaMode(){try{var t=localStorage.getItem("pc-ep-ya");return /^[0-4]$/.te
 function cal4(){try{return localStorage.getItem("pc-ep-cal4")!=="0"}catch(e){return true}}
 function jvMode(){try{var t=localStorage.getItem("pc-ep-jv");return /^[0-4]$/.test(t||"")?t:"0"}catch(e){return "0"}}
 function primMode(){try{var t=localStorage.getItem("pc-ep-prim");return /^[0-4]$/.test(t||"")?t:"1"}catch(e){return "1"}}
+function teteMode(){try{var t=localStorage.getItem("pc-ep-tete");return /^[0-8]$/.test(t||"")?t:"7"}catch(e){return "7"}}
 function accTeinte(){try{var t=localStorage.getItem("pc-ep-teinte");return /^[1-4]$/.test(t||"")?t:"2"}catch(e){return "2"}}
 function accMode(){try{return localStorage.getItem("pc-ep-acc")||"e"}catch(e){return "e"}}
 /* 2/12 19h (Cyril : « on peut encore changer par rapport à la place qu'il y a, on aura moins de tailles qu'avant, c'est tout ») :
@@ -413,7 +414,7 @@ function ewHTML(k,z){var ch=function(i,l){return '<span class="ee-ch'+(l?" "+l:"
   var go=function(t){return '<span class="ee-go"><span>'+esc(t)+'</span><i aria-hidden="true">›</i></span>'};
   if(k==="mois"){var S=serie(),enc=S.v[5]||0,av=S.v[4]||0,dp=depenses().tot,reste=enc-dp,pa=enc>0?Math.max(0,reste)/enc:0,mn=MOISL[auj().getMonth()],mp=MOISL[(auj().getMonth()+11)%12],ev=av?Math.round((enc-av)/av*100):null;
     var an='<svg class="ee-an" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" class="b"/><circle cx="22" cy="22" r="17" class="a" stroke-dasharray="'+(106.8*pa).toFixed(1)+' 107" transform="rotate(-90 22 22)"'+(pa?"":' style="display:none"')+"/></svg>";
-    if(accDA()==="1")return ['data-accv="factures"','<span class="ee-hh">'+ch("up")+esc(cap1(mn))+cv+"</span>"+'<span class="ee-mid">'+an+'<span><small>Il vous reste</small><b class="ee-n'+(reste<0?" neg":"")+'">'+eur(reste)+"<small> €</small></b></span></span>"+
+    if(accDA()==="1")return ['data-accv="factures"','<span class="ee-hh">'+ch("up")+esc(cap1(mn))+cv+"</span>"+'<span class="ee-mid">'+an+'<span><small>Il vous reste</small><b class="ee-n'+(reste<0?" neg":"")+'">'+eur(reste)+"<small> €</small></b><small class=\"ee-pr\">après dépenses, TTC</small></span></span>"+
       '<span class="ee-ln"><span><i class="ee-d a"></i>Encaissé</span><span>'+eu(enc)+'</span></span><span class="ee-ln"><span><i class="ee-d r"></i>Dépenses</span><span>'+(dp?"− ":"")+eu(dp)+"</span></span>"+
       '<span class="ee-br">'+S.v.map(function(v,i){var m=(auj().getMonth()+i+7)%12;return '<span'+(i===5?' class="on"':"")+'><i style="height:'+Math.max(4,Math.round(v/Math.max.apply(null,S.v.concat([1]))*100))+'%"></i><small>'+MOISL[m].charAt(0).toUpperCase()+"</small></span>"}).join("")+"</span>"+
       (ev===null?"":'<span class="ee-ln ee-cmp"><span>Par rapport à '+esc(mp)+'</span><span class="ee-ev'+(ev<0?" neg":"")+'">'+(ev<0?"↓ ":"↑ ")+Math.abs(ev)+" %</span></span>")];
@@ -439,10 +440,24 @@ function ewHTML(k,z){var ch=function(i,l){return '<span class="ee-ch'+(l?" "+l:"
   if(k==="factures"){var L=F.fa(),f3=factures();return ['data-accv="factures"',hh("",z!=="p")+'<b class="ee-n m">'+L.length+"</b>"+(f3.pret.length?'<small class="ee-l">'+f3.pret.length+" prête"+(f3.pret.length>1?"s":"")+"</small>"+go("Envoyer"):"<small>"+f3.att.length+" en attente</small>"+go("Voir"))]}
   if(k==="planning"){var nr=semaineN();return ['data-accv="planning"',hh("",z!=="p")+'<b class="ee-n m">'+nr+'</b><small>rendez-vous</small><small class="ee-s">sur 7 jours</small>'+go("Voir")]}
   return ["",""]}
-function accE(){var P0=placesE(),prim=(function(){var f=factures(),R=demandes(),u=Object.keys(P0).map(function(p){return P0[p]});if(f.ret&&u.indexOf("encaisser")>=0)return "encaisser";if(R.length&&u.indexOf("demandes")>=0)return "demandes";return u.indexOf("afaire")>=0?"afaire":""})(),t=function(pl,z,cls){var k=P0[pl],r=ewHTML(k,z);if(k===prim)cls=(cls?cls+" ":"")+"ee-prim";
+/* 2/12 21h35 Accueil allégé (pc-ep-lg 1/2) : chaque widget = 1 chiffre + 1 mot + 1 action, le détail en touchant */
+function lgMode(){try{var t=localStorage.getItem("pc-ep-lg");return /^[0-2]$/.test(t||"")?t:"0"}catch(e){return "0"}}
+function ewLite(k,z){var w=EW[k],ch=function(i,l){return '<span class="ee-ch'+(l?" "+l:"")+'">'+I(i)+"</span>"},go=function(t){return '<span class="ee-go"><span>'+esc(t)+'</span><i aria-hidden="true">›</i></span>'},
+  hh=function(l,t){return '<span class="ee-hh">'+ch(w[1],l)+esc(t||w[0])+"</span>"},n=function(v,u){return '<b class="ee-n m">'+v+(u?"<small> "+u+"</small>":"")+"</b>"},lb=function(t,c){return '<small class="ee-lb'+(c?" "+c:"")+'">'+esc(t)+"</small>"};
+  if(k==="mois"){var S=serie(),enc=S.v[5]||0,dp=depenses().tot,reste=enc-dp;return ['data-accv="factures"',hh("",cap1(MOISL[auj().getMonth()]))+lb("Il vous reste")+'<b class="ee-n'+(reste<0?" neg":"")+'">'+eur(reste)+"<small> €</small></b>"+go("Voir le détail")]}
+  if(k==="encaisser"){var f=factures();return ['data-accv="factures"',hh("r")+n(eur(f.tot),"€")+lb(f.ret?"en retard":f.tot?"attendu":"tout est encaissé",f.ret?"r":"")+go(f.ret?"Relancer":"Voir")]}
+  if(k==="demandes"){var R=demandes();return [R[0]?R[0].attr:'data-accv="devis"',hh("")+n(R.length)+lb(R.length>1?"nouvelles":R.length?"nouvelle":"aucune")+go(R.length?"Répondre":"Voir")]}
+  if(k==="afaire"){var AF=F.aFaire(A.donnees()).filter(function(x){return x[4]!=="suivre"}),tf=AF.reduce(function(s,x){return s+(x[0]||0)},0);return ['data-accv="'+(AF[0]?AF[0][5]:"devis")+'"',hh("")+n(tf)+lb(tf?"à faire":"tout est à jour")+go(tf?"Commencer":"Voir")]}
+  if(k==="chantiers"){var C=chantiers().L,c1=C[0];return [c1?'data-chouv="'+esc(c1.c.id)+'"':'data-accv="chantiers"',hh("")+n(C.length)+lb("en cours")+go("Voir")]}
+  if(k==="devis"){var v=devis();return ['data-accv="devis"',hh("")+n(v.att.length)+lb("en attente")+go(v.att.length?"Relancer":"Voir")]}
+  if(k==="depenses"){var x=depenses();return ['data-accv="depenses"',hh("")+n(eur(x.tot),"€")+lb("ce mois-ci")+go("Ajouter")]}
+  if(k==="factures"){var f3=factures();return ['data-accv="factures"',hh("")+n(f3.pret.length)+lb("à envoyer")+go(f3.pret.length?"Envoyer":"Voir")]}
+  if(k==="planning"){return ['data-accv="planning"',hh("")+n(semaineN())+lb("rendez-vous sur 7 jours")+go("Voir")]}
+  return ewHTML(k,z)}
+function accE(){var P0=placesE(),prim=(function(){var f=factures(),R=demandes(),u=Object.keys(P0).map(function(p){return P0[p]});if(f.ret&&u.indexOf("encaisser")>=0)return "encaisser";if(R.length&&u.indexOf("demandes")>=0)return "demandes";return u.indexOf("afaire")>=0?"afaire":""})(),lg=lgMode(),t=function(pl,z,cls){var k=P0[pl],r=lg!=="0"?ewLite(k,z):ewHTML(k,z);if(k===prim)cls=(cls?cls+" ":"")+"ee-prim";
     return '<button type="button" class="ee-t'+(cls?" "+cls:"")+(EDIT?" ee-ed":"")+" ee-w-"+k+'" data-eepl="'+pl+'" '+(EDIT?"":r[0])+">"+r[1]+(EDIT?'<span class="ee-chg">Changer</span>':"")+"</button>"};
-  return '<div class="ep-e t'+accTeinte()+" b"+accBord()+" k"+accBtn()+" rc"+accRacc()+" da"+accDA()+" pm"+primMode()+(EDIT?" ee-edit":"")+'"><div class="ee-r1">'+t("g","g","ee-big")+'<div class="ee-col">'+t("m1","m")+t("m2","m")+"</div></div>"+
-    '<div class="ee-r2">'+t("p1","p")+t("p2","p")+t("p3","p")+"</div></div>"}
+  return '<div class="ep-e t'+accTeinte()+" b"+accBord()+" k"+accBtn()+" rc"+accRacc()+" da"+accDA()+" pm"+primMode()+(EDIT?" ee-edit":"")+(lg!=="0"?" lg lg"+lg:"")+'">'+(lg==="2"?'<div class="ee-r1">'+t("g","g","ee-big")+'</div><div class="ee-r2">'+t("m1","p")+t("m2","p")+t("p1","p")+"</div></div>":'<div class="ee-r1">'+t("g","g","ee-big")+'<div class="ee-col">'+t("m1","m")+t("m2","m")+"</div></div>"+
+    '<div class="ee-r2">'+t("p1","p")+t("p2","p")+t("p3","p")+"</div></div>")}
 function choixE(pl){var P0=placesE(),cur=P0[pl],L=Object.keys(EW).filter(function(k){return k!=="mois"||pl==="g"});
   F.X.xopen("Choisir le widget",pl==="g"?"Pour la grande place":/^m/.test(pl)?"Pour cette place moyenne":"Pour cette petite place",
     '<div class="f2 f2ep"><div class="ee-pick">'+L.map(function(k){return '<button type="button" data-eek="'+k+'" aria-pressed="'+(k===cur)+'"><span class="ee-ch">'+I(EW[k][1])+"</span>"+esc(EW[k][0])+"</button>"}).join("")+"</div></div>",
@@ -462,11 +477,14 @@ function ajusteE(){var e=$(".ep-e");if(!e)return;var nb=$("#f2b"),bt=nb&&nb.getB
   var ex=$(".f2ep .ep-ex");e.style.height=Math.max(330,Math.floor(bt-e.getBoundingClientRect().top-14-(ex?ex.offsetHeight+4:0)))+"px"}
 function html(){var c=conf(),h="";VU={};
   /* 30/11 18h33 (Cyril) : en haut à gauche le jour puis la météo ; à droite, au niveau de « Bonjour », le Scanner et le micro, toujours visibles */
-  h+='<div class="ep-tete"><div><span class="date">'+esc(F.cap(F.jourTxt(auj())))+meteoHTML()+"</span><h1>"+esc(F.salut())+'</h1></div>'+
+  /* 2/12 21h30 variantes du haut (pc-ep-tete) : 0 actuel, 1 date en petites capitales, 2 rond initiale, 3 compact, 4 phrase du jour */
+  var tt=teteMode(),sal=F.salut(),dt=F.cap(F.jourTxt(auj())),ini=String(sal).trim().split(/\s+/).pop().charAt(0).toUpperCase(),
+    phr=(function(){try{var f=factures(),R=demandes(),p=[];if(f.ret)p.push(eur(f.ret)+" € en retard");if(R.length)p.push(R.length+" demande"+(R.length>1?"s":"")+" à voir");return p.length?p.join(" · "):"Rien d'urgent aujourd'hui"}catch(e){return ""}})();
+  h+='<div class="ep-tete tt'+tt+'">'+(tt==="2"?'<span class="ep-ini" aria-hidden="true">'+esc(ini)+"</span>":"")+'<div>'+(tt==="2"&&false?"":tt==="6"?'<span class="date">'+esc(String(sal).split(/\s+/).slice(0,-1).join(" "))+" · "+esc(dt)+meteoHTML()+"</span><h1>"+esc(String(sal).split(/\s+/).pop())+"</h1>":tt==="4"?"<h1>"+esc(sal)+'</h1><span class="date">'+esc(dt)+meteoHTML()+'</span><span class="phr">'+esc(phr)+"</span>":tt==="2"?"<h1>"+esc(sal)+'</h1><span class="date">'+esc(dt)+meteoHTML()+"</span>":'<span class="date">'+esc(dt)+meteoHTML()+"</span><h1>"+esc(sal)+"</h1>")+'</div>'+
     (EDIT?'<button type="button" class="ep-hb" data-f2="ep-ed-plus" aria-label="Ajouter un widget"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>'+
       '<button type="button" class="ep-ok" data-f2="ep-ed-ok">OK</button></div>':
-    '<button type="button" class="ep-hb" data-f2="doc" aria-label="Scanner un papier"><svg viewBox="0 0 24 24" aria-hidden="true">'+P.sc+'</svg></button>'+
-    '<button type="button" class="ep-hb on" data-f2="ep-mic" aria-label="Parler à ProClik (dictée)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>');
+    '<span class="ep-act"><button type="button" class="ep-hb" data-f2="doc" aria-label="Scanner un papier"><svg viewBox="0 0 24 24" aria-hidden="true">'+P.sc+'</svg></button>'+
+    '<button type="button" class="ep-hb on" data-f2="ep-mic" aria-label="Parler à ProClik (dictée)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span></div>');
   var vco=$("#vco");if(vco&&!vco.hidden){var sp=vco.querySelector("span");h+='<div class="demo-b"><span>'+(sp?sp.innerHTML:"<b>Mode démo.</b>")+'</span><button class="pill" type="button" data-f2="connexion" style="height:34px;padding:0 14px;font-size:12.5px">Se connecter</button></div>'}
   if(window.PCNEG&&PCNEG.accueilHTML)h+=PCNEG.accueilHTML();
   h+=calendrier();
@@ -561,7 +579,7 @@ function cpArtisan(){try{var art=lsG("pc-vrai-artisan",null)||{},id=lsG("pc-vrai
 var ICM={nuage:'<path d="M7 18h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.4A3.3 3.3 0 0 0 7 18z"/>',
   pluie:'<path d="M7 15h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.4A3.3 3.3 0 0 0 7 15z"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"/>',
   soleil:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'};
-var METEO_ON=false;/* Cyril 30/11 19h38 : « note-le, on le branchera plus tard » : prêt, mais pas encore branché */
+var METEO_ON=(function(){try{return localStorage.getItem("pc-ep-meteo-on")!=="0"}catch(e){return true}})();/* 2/12 21h29 Cyril : météo allumée (code postal de l entreprise, open-meteo, sans clé) *//* Cyril 30/11 19h38 : « note-le, on le branchera plus tard » : prêt, mais pas encore branché */
 function meteoHTML(){if(!METEO_ON)return "";var cp=cpArtisan(),m=METEO||lsG("pc-ep-meteo",null);if(!cp)return "";
   if(!m||m.cp!==cp||Date.now()-m.t>36e5){chargeMeteo();if(!m||m.cp!==cp)return ""}
   return '<span class="ep-met"> · <svg viewBox="0 0 24 24" aria-hidden="true">'+ICM[m.pluie?"pluie":m.soleil?"soleil":"nuage"]+"</svg><b>"+m.temp+"°</b></span>"}

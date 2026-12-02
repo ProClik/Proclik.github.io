@@ -69,3 +69,11 @@ html.f2bar body .f2b .og:not(#z):not(.mid) .r svg.pci{-webkit-mask-image:var(--p
 
 /* 2/12 15h25 (Cyril) : « Tout l'Espace » en trait fin, comme la barre du bas */
 html body:not(#z) #f2m .f2m-g .gr4 .r svg.pci,html body:not(#z) #f2m .f2m-sc .rond svg.pci{-webkit-mask-image:var(--pci3,var(--pci))!important;mask-image:var(--pci3,var(--pci))!important}
+/* 3/12 0h20 Cyril (point 1) : le nom sous chaque icône de la barre du bas, pour qu'un débutant comprenne */
+@media (max-width:899px){
+ html.f2bar body .f2b .og:not(#z):not(.mid){font-size:11.5px!important;font-weight:700!important;gap:1px!important;line-height:1.1!important;letter-spacing:-.01em}
+ html.f2bar body .f2b .og:not(#z):not(.mid) .r{height:34px!important}
+ html.f2bar body .f2b .og:not(#z):not(.mid) .r svg{width:28px!important;height:28px!important}
+ html.f2bar body .f2b .og:not(#z):not(.mid)::after{display:none}
+ html.f2bar body .f2b .og:not(#z).on:not(.mid){font-weight:800!important}
+}
