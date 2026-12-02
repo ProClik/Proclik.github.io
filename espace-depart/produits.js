@@ -238,7 +238,17 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(!(pv>0)){var e2=$('#bc-p');if(e2)e2.focus();X.toast('Il manque le prix','Le prix HT, pour '+(c==='unité'?'une unité':'1 '+parCond({cond:c}))+'.');return}
   envoyerBC({ajout:{d:d,cond:c,u:uniteDe(c),prix:pv,f:FB.f||'Ajoutés par vous'}},['Article ajouté','Cliky le connaît dès le prochain pré-devis.'])}
 });
-function ligne(p){var i=icoDe(p);return '<button class="cf-li pr-li" type="button" data-prod="'+esc(p.c)+'"><span class="cf-av pr-av'+(i?'':' vide')+'">'+(icone(i)||esc((p.d||'?').charAt(0).toUpperCase()))+'</span><span class="tx"><b>'+esc(p.d)+'</b><small>'+esc([p.x,famille(p)].filter(Boolean).join(' · '))+(p.ex?' · exemple':'')+'</small></span><span class="cf-m pr-px" data-prpx="'+esc(p.c)+'" title="Changer le prix"><b>'+prix(p.p)+'</b><small>/ '+esc(p.u||'u')+'</small></span></button>'}
+/* 2/12 Cyril : « le prix unitaire mais aussi au m² / ml ». Contenance d'une unité : q (nombre) + qu ('m²' ou 'ml'),
+   tapée dans la fiche, sinon devinée dans le nom : « 120 × 250 » (cm) = 3 m², « 3 m » ou « 300 cm » = 3 ml, « 10 m² » = 10 m². */
+function contenance(p){if(!p)return null;if(+p.q>0&&(p.qu==='m²'||p.qu==='ml'))return {q:+p.q,u:p.qu,auto:false};
+ if(p.u==='m²'||p.u==='ml'||p.k==='prestation')return null;var d=String(p.d||'').replace(/,/g,'.'),m;
+ if((m=/(\d+(?:\.\d+)?)\s*m²/i.exec(d)))return {q:+m[1],u:'m²',auto:true};
+ if((m=/(\d{2,4}(?:\.\d+)?)\s*[x×]\s*(\d{2,4}(?:\.\d+)?)(?!\s*mm)/i.exec(d))){var a=+m[1],b=+m[2];if(a>=20&&b>=20&&a<=1000&&b<=1000)return {q:Math.round(a*b)/10000,u:'m²',auto:true}}
+ if((m=/(\d+(?:\.\d+)?)\s*m(?![²m\w])/i.exec(d))&&+m[1]>0&&+m[1]<=20)return {q:+m[1],u:'ml',auto:true};
+ if((m=/(\d{2,4})\s*cm\b/i.exec(d))&&!/[x×]/.test(d)&&+m[1]>=50)return {q:+m[1]/100,u:'ml',auto:true};
+ return null}
+function prixPar(p){var c=contenance(p);if(!c||!(c.q>0)||!(+p.p>0))return '';return prix(+p.p/c.q)+' / '+c.u}
+function ligne(p){var i=icoDe(p);return '<button class="cf-li pr-li" type="button" data-prod="'+esc(p.c)+'"><span class="cf-av pr-av'+(i?'':' vide')+'">'+(icone(i)||esc((p.d||'?').charAt(0).toUpperCase()))+'</span><span class="tx"><b>'+esc(p.d)+'</b><small>'+esc([p.x,famille(p)].filter(Boolean).join(' · '))+(p.ex?' · exemple':'')+'</small></span><span class="cf-m pr-px" data-prpx="'+esc(p.c)+'" title="Changer le prix"><b>'+prix(p.p)+'</b><small>/ '+esc(p.u||'u')+'</small>'+(prixPar(p)?'<em class="pr-pm">'+prixPar(p)+'</em>':'')+'</span></button>'}
 function vue(){var v=$('#v-produits');if(!v)return;
  var L=chercher(q),P=L.filter(function(p){return genre(p)===(seg==='cliky'?'produit':seg)}),nP=liste().filter(function(p){return genre(p)==='produit'}).length,nS=liste().length-nP;
  var h='<div class="row cf-top"><h2>Produits</h2><span class="cf-n">'+liste().length+' dans votre base</span></div>'+
@@ -278,23 +288,24 @@ function corps(){var p=F;
   (p.k==='prestation'?'<label>Ce qu\'elle comprend <small>facultatif</small><textarea id="pr-x" rows="2" placeholder="Ex. : laine 45 mm, montant 48 accolé, hauteur 2,50 m">'+esc(p.x||'')+'</textarea></label>':'')+
   '<div class="pr-pu"><label>Prix HT<input id="pr-p" inputmode="decimal" autocomplete="off" placeholder="0,00" value="'+(p.p?String(p.p).replace('.',','):'')+'"></label><span class="pr-par">par</span></div>'+
   '<div class="pr-u" role="group" aria-label="Unité">'+UNITES.map(function(u){return '<button type="button" data-pru="'+esc(u)+'" aria-pressed="'+(p.u===u)+'">'+esc(u)+'</button>'}).join('')+'</div>'+
+  (p.k!=='prestation'&&p.u!=='m²'&&p.u!=='ml'?(function(){var c=contenance(p)||{},qu=p.qu||c.u||'m²';return '<div class="pr-cont"><label>Une unité fait <small>pour le prix au m² ou au ml · facultatif</small><input id="pr-qq" inputmode="decimal" autocomplete="off" placeholder="'+(c.q?String(c.q).replace('.',','):'Ex. : 3')+'" value="'+(+p.q>0?String(p.q).replace('.',','):'')+'"></label><div class="pr-u pr-qu" role="group" aria-label="En">'+['m²','ml'].map(function(u){return '<button type="button" data-prqu="'+u+'" aria-pressed="'+(qu===u)+'">'+u+'</button>'}).join('')+'</div>'+(c.auto&&!(+p.q>0)?'<small class="pr-cq">Trouvé dans le nom : '+String(c.q).replace('.',',')+' '+c.u+(p.p>0?' · soit '+prix(p.p/c.q)+' / '+c.u:'')+'</small>':'')+'</div>'})():'')+
   '<label>Famille<select id="pr-f">'+FAMS.map(function(f){return '<option'+(f===p.f?' selected':'')+'>'+esc(f)+'</option>'}).join('')+'</select></label>'+
   (CLIKY?'<div class="dp-opt">'+(window.PCTAG?PCTAG('cliky'):'<b>Option Cliky</b> ')+(p.c&&!p.neuf?'Vos changements comptent aussi pour vos prochains pré-devis.':'Ce produit rejoint aussi la base de Cliky, après vérification par ProClik.')+'</div>':'')+
   '</div>'}
 function form(c,nom){var x=c&&liste().filter(function(p){return p.c===c})[0];
- F=x?{c:x.c,d:x.d,x:x.x||'',p:x.p,u:x.u||'u',i:icoDe(x),k:genre(x),f:famille(x),ex:x.ex}:{neuf:1,d:nom||'',u:'u',i:'',k:seg==='prestation'?'prestation':'produit',f:'Divers',ouvert:!nom};
+ F=x?{c:x.c,d:x.d,x:x.x||'',p:x.p,u:x.u||'u',i:icoDe(x),k:genre(x),f:famille(x),ex:x.ex,q:x.q,qu:x.qu}:{neuf:1,d:nom||'',u:'u',i:'',k:seg==='prestation'?'prestation':'produit',f:'Divers',ouvert:!nom};
  if(F.neuf&&nom){var m=ORDRE.filter(function(k){return sansAcc(ICO[k][3]+' '+ICO[k][0]).split(/\s+/).some(function(w){return w.length>2&&sansAcc(nom).indexOf(w)>=0})})[0];if(m){F.i=m;F.f=ICO[m][2]}}
  ouvrir(!!x)}
 function ouvrir(modif,garder){if(!X)return;var h=corps();
  X.xopen(modif?'Modifier':'Créer un produit',modif?(F.k==='prestation'?'Prestation':'Produit')+' de votre base':'L\'icône d\'abord, puis le nom et le prix',h,(modif?'<button class="btn" data-prodsup="'+esc(F.c)+'">Supprimer</button>':'<button class="btn" data-xclose>Annuler</button>')+'<button class="btn go" data-prodok>Enregistrer</button>',function(){
   var qi=$('#pr-qi');if(qi)qi.addEventListener('input',function(){lireForm();F.qi=qi.value;var s=qi.selectionStart;rafraichir();var n=$('#pr-qi');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(e){}}})},garder);}
-function lireForm(){var g=function(id){var e=$(id);return e?e.value:null};var d=g('#pr-d');if(d!=null)F.d=d;var x=g('#pr-x');if(x!=null)F.x=x;var p=g('#pr-p');if(p!=null)F.p=num(p);var f=g('#pr-f');if(f!=null)F.f=f}
+function lireForm(){var g=function(id){var e=$(id);return e?e.value:null};var d=g('#pr-d');if(d!=null)F.d=d;var x=g('#pr-x');if(x!=null)F.x=x;var p=g('#pr-p');if(p!=null)F.p=num(p);var f=g('#pr-f');if(f!=null)F.f=f;var qq=g('#pr-qq');if(qq!=null)F.q=qq.trim()?num(qq):0}
 function rafraichir(){var z=$('.pr-form');if(z)z.outerHTML=corps();var qi=$('#pr-qi');if(qi)qi.addEventListener('input',function(){lireForm();F.qi=qi.value;var s=qi.selectionStart;rafraichir();var n=$('#pr-qi');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(e){}}})}
 function ok(){lireForm();var d=(F.d||'').trim();
  if(!d){var e=$('#pr-d');if(e)e.focus();X.toast('Il manque la désignation','Le nom tel qu\'il apparaîtra sur le devis.');return}
  if(!(F.p>0)){var e2=$('#pr-p');if(e2)e2.focus();X.toast('Il manque le prix','Le prix HT, pour une unité.');return}
  var neuf=!!F.neuf||!!F.ex,p={c:F.ex?'P'+Date.now().toString(36):(F.c||'P'+Date.now().toString(36)),d:d,u:F.u||'u',p:F.p,t:F.f,f:F.f,k:F.k};
- if(F.i)p.i=F.i;if(F.k==='prestation'&&(F.x||'').trim())p.x=F.x.trim();
+ if(F.i)p.i=F.i;if(F.k!=='prestation'&&+F.q>0&&p.u!=='m²'&&p.u!=='ml'){p.q=+F.q;p.qu=F.qu||(contenance(F)||{}).u||'m²'}if(F.k==='prestation'&&(F.x||'').trim())p.x=F.x.trim();
  if(F.ex)lsS('pc-prod-ex-'+F.c,1);
  if(neuf)ajouter(p);else enregistrer(p);
  X.xclose();seg=p.k;lsS('pc-prod-seg',seg);q='';vue();
@@ -302,7 +313,7 @@ function ok(){lireForm();var d=(F.d||'').trim();
  if(RAPPEL){var r=RAPPEL;RAPPEL=null;try{r(p)}catch(e){}}}
 
 /* ---------- clics ---------- */
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-prod],[data-prodnew],[data-prodseg],[data-prodok],[data-prodsup],[data-prodmes],[data-propen],[data-prico],[data-prk],[data-pru]');if(!b)return;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-prod],[data-prodnew],[data-prodseg],[data-prodok],[data-prodsup],[data-prodmes],[data-propen],[data-prico],[data-prk],[data-pru],[data-prqu]');if(!b)return;
  var a=function(n){return b.getAttribute(n)};
  if(b.hasAttribute('data-prodseg')){seg=a('data-prodseg');lsS('pc-prod-seg',seg);vue();}
  else if(b.hasAttribute('data-prodnew')){RAPPEL=null;form(null,a('data-prodnew')||'');}
@@ -314,6 +325,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  else if(b.hasAttribute('data-prico')){lireForm();F.i=a('data-prico');if(F.i)F.f=ICO[F.i][2];F.ouvert=false;F.qi='';rafraichir();}
  else if(b.hasAttribute('data-prk')){lireForm();F.k=a('data-prk');if(F.k==='prestation'&&F.u==='u')F.u='m²';rafraichir();}
  else if(b.hasAttribute('data-pru')){lireForm();F.u=a('data-pru');rafraichir();}
+ else if(b.hasAttribute('data-prqu')){lireForm();F.qu=a('data-prqu');rafraichir();}
 });
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[role=tab][data-v="produits"]');if(t)vue()});
 
