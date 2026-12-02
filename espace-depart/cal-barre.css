@@ -123,3 +123,25 @@ html[data-theme=dark] body:not(#z) .f2ep .ep-cb .j-e .vide u{background:#2C3550!
 html[data-theme=dark] body:not(#z) .f2ep .ep-cb .j-e .auj u{background:#F2EEE4!important}
 html[data-theme=dark] body:not(#z) .f2ep .ep-cb .j-e .sel u{background:#8D94A8!important}
 html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-ar{color:#F2EEE4!important}
+/* 2/12 17h35 : variantes de la 2 « chiffres seuls » (pc-ep-j2 a-g) */
+html body:not(#z) .f2ep .ep-cb .ep-cb-s em,html body:not(#z) .f2ep .ep-cb .ep-cb-s q{display:none!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s q:before,html body:not(#z) .f2ep .ep-cb .ep-cb-s q:after{content:none!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-b small{display:none!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-c .auj b{background:none!important;color:#1B2440!important;box-shadow:inset 0 0 0 2px #1B2440!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-d .auj b{background:#E3E6EE!important;color:#1B2440!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-e > button > i{display:none!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-e em{display:flex!important;gap:2px!important;height:5px!important;margin-top:1px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-e em i{background:var(--c,#8A93A3)!important;width:5px!important;height:5px!important;border-radius:50%!important;margin:0!important;display:block!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-f > button > i{display:none!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-f q{display:block!important;font-size:9.5px!important;font-weight:800!important;color:var(--z-mut,#7A8090)!important;height:11px!important;line-height:11px!important;font-style:normal!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-g small{order:2!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-g b{order:1!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-g > button > i{order:3!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-g .auj small{font-weight:900!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-c .auj b{background:none!important;color:#F2EEE4!important;box-shadow:inset 0 0 0 2px #F2EEE4!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-d .auj b{background:#36405C!important;color:#F2EEE4!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-f q{color:#8D94A8!important}
+html[data-theme] body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-e button em i,html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-e button em i{background:var(--c,#8A93A3)!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-s button > i.o{background:transparent!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j-b .auj > i:not(.o){background:#1B2440!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-s.j-b .auj > i:not(.o){background:#F2EEE4!important}
