@@ -28,3 +28,15 @@
  html[data-theme="dark"].f2bar body .f2b .og:not(#z).mid .r{background:#F2EEE4!important;color:#1B2440!important;box-shadow:0 0 0 4px #2A3352!important}
  html[data-theme="dark"].f2bar body .f2b .og:not(#z) .b{border-color:#1E2640}
 }
+
+/* Icônes des pages plus grosses (Cyril 2/12) */
+html body #chx .chw-p .chw-ri:not(#z){width:42px!important;height:42px!important}
+html body #chx .chw-p .chw-ri:not(#z) svg.pci{width:26px!important;height:26px!important}
+html body #chx .chw-p .chw-rc .chw-i.chw-ri:not(#z) svg.pci{width:26px!important;height:26px!important}
+html body .chw-i svg.pci{width:29px!important;height:29px!important}
+html body .chw-rd svg.pci{width:24px!important;height:24px!important}
+html body .clw-i svg.pci{width:31px!important;height:31px!important}
+html body .clw-ri svg.pci{width:28px!important;height:28px!important}
+html body .dvw-i svg.pci{width:33px!important;height:33px!important}
+html body .ent-ic svg.pci{width:24px!important;height:24px!important}
+html body .ep-ti svg.pci.ep-ti-i,html body .ep-mt svg.pci.ep-ti-i{width:21px!important;height:21px!important}
