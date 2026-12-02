@@ -383,6 +383,34 @@ var SPAN={P:1,M:2,G:2};
 var SAFE=null;function safeH(){if(!SAFE){SAFE=document.createElement("div");SAFE.style.cssText="position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";document.body.appendChild(SAFE)}
   var c=getComputedStyle(SAFE);return (parseFloat(c.paddingTop)||0)+(parseFloat(c.paddingBottom)||0)}
 function RANGS(){return !grand()&&innerHeight-safeH()<750?4:5}
+/* 2/12 18h30 (Cyril) : sur téléphone, sous le calendrier, une seule composition fixe (maquette E1 « Graphiques », couleurs C2) :
+   une grande tuile du mois (anneau encaissé / à encaisser, dépenses, « Il vous reste »), À encaisser et Demandes à droite,
+   puis À faire, Chantiers et Devis. Couleurs du calendrier : la couleur de l'Espace (--f2-act-j / --f2-act-n) et le laiton
+   pour ce qui attend. Toucher une tuile ouvre sa page. pc-ep-acc = "grille" remet les widgets à choisir. */
+function accMode(){try{return localStorage.getItem("pc-ep-acc")||"e"}catch(e){return "e"}}
+function accE(){var f=factures(),S=serie(),enc=S.v[5]||0,dp=depenses().tot,reste=enc-dp,tot=enc+f.tot,pa=tot?enc/tot:0,mn=MOISL[auj().getMonth()];
+  var ch=function(k){return '<span class="ee-ch">'+I(k)+"</span>"},eu=function(n){return eur(n)+" €"};
+  var an='<svg class="ee-an" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" class="b"/><circle cx="22" cy="22" r="17" class="a" stroke-dasharray="'+(106.8*pa).toFixed(1)+' 107" transform="rotate(-90 22 22)"'+(pa?"":' style="display:none"')+"/></svg>";
+  var h='<div class="ep-e"><div class="ee-r1"><button type="button" class="ee-t ee-big" data-accv="factures"><span class="ee-hh">'+ch("gr")+esc(cap1(mn))+'<i class="ee-cv">›</i></span>'+
+    '<span class="ee-mid">'+an+'<span><b class="ee-n">'+eur(enc)+"<small> €</small></b><small>encaissés</small></span></span>"+
+    '<span class="ee-ln"><span><i class="ee-d a"></i>Encaissé</span><span>'+eu(enc)+'</span></span><span class="ee-ln"><span><i class="ee-d l"></i>À encaisser</span><span>'+eu(f.tot)+'</span></span><span class="ee-ln"><span>Dépenses</span><span>'+(dp?"− ":"")+eu(dp)+"</span></span>"+
+    '<span class="ee-reste"><span>Il vous reste</span><b'+(reste<0?' class="neg"':"")+">"+eu(reste)+"</b></span></button>";
+  h+='<div class="ee-col"><button type="button" class="ee-t" data-accv="factures"><span class="ee-hh">'+ch("fa")+'À encaisser<i class="ee-cv">›</i></span><b class="ee-n m">'+eur(f.tot)+"<small> €</small></b>"+
+    (f.ret?'<small class="ee-l"><i class="ee-d l"></i>'+(f.ret>=f.tot?"en retard":eu(f.ret)+" en retard")+"</small>":"<small>"+(f.tot?"attendu":"tout est encaissé")+"</small>")+(f.ret?'<span class="ee-go">Relancer ›</span>':"")+"</button>";
+  var R=demandes();h+='<button type="button" class="ee-t" '+(R[0]?R[0].attr:'data-accv="devis"')+'><span class="ee-hh">'+ch("user")+'Demandes<i class="ee-cv">›</i></span><span class="ee-nl"><b class="ee-n m">'+R.length+"</b>"+(R.length?'<small class="ee-l">nouvelle'+(R.length>1?"s":"")+"</small>":"<small>aucune</small>")+"</span>"+
+    (R[0]?'<small class="ee-s">'+esc([R[0].n,String(R[0].q||"").split(" · ")[0]].filter(Boolean).join(" · "))+"</small>":"")+"</button></div></div>";
+  var AF=F.aFaire(A.donnees()),tf=AF.reduce(function(s,x){return s+(x[4]==="suivre"?0:(x[0]||0))},0);
+  h+='<div class="ee-r2"><button type="button" class="ee-t" data-accv="'+(AF[0]?AF[0][5]:"devis")+'"><span class="ee-hh">'+ch("ck")+"À faire</span><b class=\"ee-n m\">"+tf+"</b>"+
+    (AF.length?AF.slice(0,3).map(function(x,i){return '<small class="ee-ck'+(i?"":" l")+'"><i></i><span>'+esc(F.ligneAF(x))+"</span></small>"}).join(""):"<small>tout est à jour</small>")+"</button>";
+  var C=chantiers().L,c1=C[0],j1=c1&&jours(c1.c);
+  h+='<button type="button" class="ee-t" '+(c1?'data-chouv="'+esc(c1.c.id)+'"':'data-accv="chantiers"')+'><span class="ee-hh">'+ch("ch")+"Chantiers</span><b class=\"ee-n m\">"+C.length+"</b>"+
+    (c1?'<small class="ee-s f">'+esc(c1.c.n)+"</small>"+(j1?'<span class="ee-sg">'+Array.apply(null,Array(Math.min(j1.n,8))).map(function(_,i){return "<i"+(i<j1.k?' class="on"':"")+"></i>"}).join("")+'</span><small class="ee-s">jour '+j1.k+" sur "+j1.n+"</small>":'<small class="ee-s">'+c1.p+" %</small>"):"<small>aucun en cours</small>")+"</button>";
+  var v=devis(),pv=v.tot?v.sg/v.tot:0;
+  h+='<button type="button" class="ee-t" data-accv="devis"><span class="ee-hh">'+ch("de")+'Devis</span><span class="ee-dv"><svg class="ee-an p" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" class="b"/><circle cx="22" cy="22" r="17" class="a" stroke-dasharray="'+(106.8*pv).toFixed(1)+' 107" transform="rotate(-90 22 22)"'+(pv?"":' style="display:none"')+'/></svg><b class="ee-n s">'+v.sg+"/"+v.tot+"</b></span>"+
+    '<small class="ee-s">'+(v.tot?v.sg+" accepté"+(v.sg>1?"s":"")+"<br>"+v.att.length+" en attente":"aucun devis envoyé")+"</small></button></div></div>";
+  return h}
+function ajusteE(){var e=$(".ep-e");if(!e)return;var nb=$("#f2b"),bt=nb&&nb.getBoundingClientRect().height?nb.getBoundingClientRect().top:innerHeight;
+  var ex=$(".f2ep .ep-ex");e.style.height=Math.max(330,Math.floor(bt-e.getBoundingClientRect().top-14-(ex?ex.offsetHeight+4:0)))+"px"}
 function html(){var c=conf(),h="";VU={};
   /* 30/11 18h33 (Cyril) : en haut à gauche le jour puis la météo ; à droite, au niveau de « Bonjour », le Scanner et le micro, toujours visibles */
   h+='<div class="ep-tete"><div><span class="date">'+esc(F.cap(F.jourTxt(auj())))+meteoHTML()+"</span><h1>"+esc(F.salut())+'</h1></div>'+
@@ -393,6 +421,7 @@ function html(){var c=conf(),h="";VU={};
   var vco=$("#vco");if(vco&&!vco.hidden){var sp=vco.querySelector("span");h+='<div class="demo-b"><span>'+(sp?sp.innerHTML:"<b>Mode démo.</b>")+'</span><button class="pill" type="button" data-f2="connexion" style="height:34px;padding:0 14px;font-size:12.5px">Se connecter</button></div>'}
   if(window.PCNEG&&PCNEG.accueilHTML)h+=PCNEG.accueilHTML();
   h+=calendrier();
+  if(!grand()&&!EDIT&&accMode()==="e"){h+=accE();if(!window.PCSANSDEMO)h+='<p class="exn ep-ex">Chiffres d\'exemple</p>';return h}
   /* 1/12 8h53 (Cyril : « quand on supprime un widget, cette place en pointillés pour dire que c'est là qu'il faut mettre d'autres widgets ») :
      en mode modifier, un widget enlevé laisse sa place en pointillés, avec un + ; elle disparaît en touchant OK */
   var K=c.ordre.filter(function(k){return (c.on[k]||(EDIT&&TROUS.indexOf(k)>=0))&&dispo(k)}),TR=function(k){return EDIT&&!c.on[k]&&TROUS.indexOf(k)>=0},
@@ -425,7 +454,7 @@ function html(){var c=conf(),h="";VU={};
 /* les widgets prennent la place qui reste (téléphone) : on calcule la hauteur d'une ligne */
 /* 1/12 0h31 (Cyril : « le calendrier dépasse des autres widgets ») : en deux colonnes, le bas du calendrier
    s'aligne exactement sur le bas des widgets ; les rendez-vous qui ne tiennent plus s'en vont par la fin */
-function ajuste(){ajuste0();var g=$(".ep-grille"),cal=$(".f2ep .f2a>.ep-cal");if(!g||!cal||getComputedStyle(cal).gridColumnStart!=="1")return;
+function ajuste(){ajusteE();ajuste0();var g=$(".ep-grille"),cal=$(".f2ep .f2a>.ep-cal");if(!g||!cal||getComputedStyle(cal).gridColumnStart!=="1")return;
   var W=$$(".ep-w:not(.ep-hors)",g),bas=0;W.forEach(function(w){bas=Math.max(bas,w.getBoundingClientRect().bottom)});if(!bas)return;
   var hh=Math.max(0,Math.floor(bas-cal.getBoundingClientRect().top));cal.style.minHeight=hh+"px";cal.style.maxHeight=hh+"px";cal.style.alignSelf="start";
   var X=$$(".ep-jh2,.ep-rv.ep-suite",cal);while(X.length&&cal.scrollHeight>cal.clientHeight+1){enleve(X.pop());var l=X[X.length-1];if(l&&l.classList.contains("ep-jh2"))enleve(X.pop())}}
