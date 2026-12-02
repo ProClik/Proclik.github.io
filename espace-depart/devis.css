@@ -60,3 +60,149 @@ html body .btn.go.dv-arm{box-shadow:0 0 0 2px var(--acc),-6px -6px 14px var(--hi
 .dv-alerte{display:grid;gap:6px;border:1.5px solid rgba(217,83,79,.4)}.dv-alerte b{color:#C8463C;font-size:15.5px}.dv-alerte span{font-size:13.5px;color:var(--muted);line-height:1.45}
 #x-foot .btn.go[disabled]{opacity:.55;cursor:not-allowed}
 .cf-li.dv-li{cursor:default}
+
+/* 1/12 Cyril : Devis au style des widgets (comme les Clients) */
+#v-devis .dv{--dvw-card:#FAFAF8;--dvw-soft:#EBEBE7;--dvw-om:0 1px 2px rgba(20,24,42,.05),0 12px 26px -16px rgba(20,24,42,.22)}
+html[data-theme=dark] #v-devis .dv{--dvw-card:#1A2134;--dvw-soft:#242C42;--dvw-om:0 1px 2px rgba(0,0,0,.25),0 12px 26px -16px rgba(0,0,0,.6)}
+#v-devis .dvw-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
+html body:not(#z) #v-devis:not(#z) .dvw-t{appearance:none;border:0;font:inherit;color:var(--fg);text-align:left;background:var(--dvw-card);border-radius:20px;padding:10px;box-shadow:var(--dvw-om);min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+#v-devis .dvw-h{display:flex;justify-content:space-between;align-items:flex-start}
+#v-devis .dvw-i{color:var(--muted)}#v-devis .dvw-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#v-devis .dvw-n{font-size:30px;font-weight:300;letter-spacing:-.03em;line-height:1}
+#v-devis .dvw-t b{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#z) #v-devis:not(#z) .dvw-t[aria-selected="true"]{background:var(--n1-nuit,#1B2440);color:#fff}
+#v-devis .dvw-t[aria-selected="true"] .dvw-i{color:inherit;opacity:.75}
+html[data-theme=dark] body:not(#z) #v-devis:not(#z) .dvw-t[aria-selected="true"]{background:#F2EEE4;color:#1B2440}
+#v-devis .dvw-lw{position:relative}
+html body:not(#z) #v-devis:not(#z) .dv .card.lst.dvw-l{background:var(--dvw-card)!important;box-shadow:var(--dvw-om)!important;border:0!important;border-radius:22px!important;padding:4px 8px!important;overflow-y:auto!important;overscroll-behavior:contain;margin:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-content:flex-start!important}
+html body:not(#z) #v-devis:not(#z) .dv .card.lst.dvw-l .cf-li{background:none!important;border-radius:0!important;padding:8px 4px!important;border-bottom:1px solid var(--line)!important;min-height:0!important;flex:none!important}
+html body:not(#z) #v-devis:not(#z) .dv .card.lst.dvw-l .cf-li:last-child{border-bottom:0!important}
+#v-devis .dvw-l .cf-av{width:36px!important;height:36px!important;background:var(--dvw-soft)!important}
+#v-devis .dvw-lw::before,#v-devis .dvw-lw::after{content:"";position:absolute;left:0;right:0;height:44px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:2}
+#v-devis .dvw-lw::before{top:0;border-radius:22px 22px 0 0;background:linear-gradient(var(--dvw-card),rgba(250,250,248,0))}
+#v-devis .dvw-lw::after{bottom:0;border-radius:0 0 22px 22px;background:linear-gradient(rgba(250,250,248,0),var(--dvw-card))}
+html[data-theme=dark] #v-devis .dvw-lw::before{background:linear-gradient(var(--dvw-card),rgba(26,33,52,0))}html[data-theme=dark] #v-devis .dvw-lw::after{background:linear-gradient(rgba(26,33,52,0),var(--dvw-card))}
+#v-devis .dvw-lw.peut-h::before,#v-devis .dvw-lw.peut-b::after{opacity:1}
+#v-devis .dvw-fl{position:absolute;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;display:grid;place-items:center;background:var(--dvw-card);box-shadow:var(--dvw-om);color:var(--fg);z-index:3;pointer-events:none;opacity:0;transition:opacity .2s}
+#v-devis .dvw-fl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#v-devis .dvw-fl.h{top:6px}#v-devis .dvw-fl.b{bottom:6px}
+#v-devis .dvw-lw.peut-h .dvw-fl.h,#v-devis .dvw-lw.peut-b .dvw-fl.b{opacity:.9}
+html body:not(#z) #v-devis:not(#z) .dv .col>p.hint{display:none!important}
+html body:not(#z) #v-devis:not(#z) .dv .sec-h{margin:12px 2px 8px!important}
+@media (max-width:699px){html body:not(#z) #v-devis:not(#z) .dv .card.cf-hero{padding:16px 18px!important}}
+@media (min-width:700px){html body:not(#z) #v-devis:not(#z) .dvw-t{aspect-ratio:auto;min-height:96px;padding:14px}#v-devis .dvw-n{font-size:34px}}
+
+/* 1/12 Cyril : Factures au même style que Devis (copie des règles, pour ne pas toucher Devis bloqué) */
+#v-factures{--dvw-card:#FAFAF8;--dvw-soft:#EBEBE7;--dvw-om:0 1px 2px rgba(20,24,42,.05),0 12px 26px -16px rgba(20,24,42,.22)}
+html[data-theme=dark] #v-factures{--dvw-card:#1A2134;--dvw-soft:#242C42;--dvw-om:0 1px 2px rgba(0,0,0,.25),0 12px 26px -16px rgba(0,0,0,.6)}
+#v-factures .dvw-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
+html body:not(#z) #v-factures:not(#z) .dvw-t{appearance:none;border:0;font:inherit;color:var(--fg);text-align:left;background:var(--dvw-card);border-radius:20px;padding:10px;box-shadow:var(--dvw-om);min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+#v-factures .dvw-h{display:flex;justify-content:space-between;align-items:flex-start}
+#v-factures .dvw-i{color:var(--muted)}#v-factures .dvw-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#v-factures .dvw-n{font-size:30px;font-weight:300;letter-spacing:-.03em;line-height:1}
+#v-factures .dvw-t b{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#z) #v-factures:not(#z) .dvw-t[aria-selected="true"]{background:var(--n1-nuit,#1B2440);color:#fff}
+#v-factures .dvw-t[aria-selected="true"] .dvw-i{color:inherit;opacity:.75}
+html[data-theme=dark] body:not(#z) #v-factures:not(#z) .dvw-t[aria-selected="true"]{background:#F2EEE4;color:#1B2440}
+#v-factures .dvw-lw{position:relative}
+html body:not(#z) #v-factures:not(#z) .cf .card.lst.dvw-l{background:var(--dvw-card)!important;box-shadow:var(--dvw-om)!important;border:0!important;border-radius:22px!important;padding:4px 8px!important;overflow-y:auto!important;overscroll-behavior:contain;margin:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-content:flex-start!important}
+html body:not(#z) #v-factures:not(#z) .cf .card.lst.dvw-l .cf-li{background:none!important;border-radius:0!important;padding:8px 4px!important;border-bottom:1px solid var(--line)!important;min-height:0!important;flex:none!important}
+html body:not(#z) #v-factures:not(#z) .cf .card.lst.dvw-l .cf-li:last-child{border-bottom:0!important}
+#v-factures .dvw-l .cf-av{width:36px!important;height:36px!important;background:var(--dvw-soft)!important}
+#v-factures .dvw-lw::before,#v-factures .dvw-lw::after{content:"";position:absolute;left:0;right:0;height:44px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:2}
+#v-factures .dvw-lw::before{top:0;border-radius:22px 22px 0 0;background:linear-gradient(var(--dvw-card),rgba(250,250,248,0))}
+#v-factures .dvw-lw::after{bottom:0;border-radius:0 0 22px 22px;background:linear-gradient(rgba(250,250,248,0),var(--dvw-card))}
+html[data-theme=dark] #v-factures .dvw-lw::before{background:linear-gradient(var(--dvw-card),rgba(26,33,52,0))}html[data-theme=dark] #v-factures .dvw-lw::after{background:linear-gradient(rgba(26,33,52,0),var(--dvw-card))}
+#v-factures .dvw-lw.peut-h::before,#v-factures .dvw-lw.peut-b::after{opacity:1}
+#v-factures .dvw-fl{position:absolute;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;display:grid;place-items:center;background:var(--dvw-card);box-shadow:var(--dvw-om);color:var(--fg);z-index:3;pointer-events:none;opacity:0;transition:opacity .2s}
+#v-factures .dvw-fl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#v-factures .dvw-fl.h{top:6px}#v-factures .dvw-fl.b{bottom:6px}
+#v-factures .dvw-lw.peut-h .dvw-fl.h,#v-factures .dvw-lw.peut-b .dvw-fl.b{opacity:.9}
+html body:not(#z) #v-factures:not(#z) .cf p.fa-aide{display:none!important}
+html body:not(#z) #v-factures:not(#z) .cf .sec-h{margin:12px 2px 8px!important}
+@media (max-width:699px){html body:not(#z) #v-factures:not(#z) .cf .card.cf-hero{padding:16px 18px!important}}
+@media (min-width:700px){html body:not(#z) #v-factures:not(#z) .dvw-t{aspect-ratio:auto;min-height:96px;padding:14px}#v-factures .dvw-n{font-size:34px}}
+
+html body:not(#z) #v-factures:not(#z) .fvw-gt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 4px 4px;font-size:13px}
+html body:not(#z) #v-factures:not(#z) .fvw-gt b{font-weight:800}html body:not(#z) #v-factures:not(#z) .fvw-gt span{color:var(--muted);font-size:12px}
+html body:not(#z) #v-factures:not(#z) .fvw-gt i.rouge,html body:not(#z) #v-factures:not(#z) .dvw-t b i.rouge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#D9534F;color:#fff;font:800 10.5px/1 var(--f,inherit);font-style:normal;vertical-align:1px}
+html body:not(#z) #v-factures:not(#z) .fvw-v{margin:2px 4px 6px;font-size:13px;color:var(--muted)}
+html body:not(#z) #v-factures:not(#z) .card.lst.dvw-l .fvw-gt+.cf-li{border-top:0!important}
+html body:not(#z) #v-factures:not(#z) .card.lst.dvw-l .cf-li:has(+.fvw-gt){border-bottom:0!important}
+
+/* 1/12 Cyril : Devis du vrai Espace (#vd, vrai.js) au même style que la démo */
+#v-devis #vd{--dvw-card:#FAFAF8;--dvw-soft:#EBEBE7;--dvw-om:0 1px 2px rgba(20,24,42,.05),0 12px 26px -16px rgba(20,24,42,.22)}
+html[data-theme=dark] #v-devis #vd{--dvw-card:#1A2134;--dvw-soft:#242C42;--dvw-om:0 1px 2px rgba(0,0,0,.25),0 12px 26px -16px rgba(0,0,0,.6)}
+html body:not(#z) #v-devis:not(#z) #vd .dvw-f{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));margin:12px 0 0}
+html body:not(#z) #v-devis:not(#z) #vd .dvw-lw{margin-top:12px}
+html body:not(#z) #v-devis:not(#z) #vd .card.vsec.dvw-l{background:var(--dvw-card)!important;box-shadow:var(--dvw-om)!important;border:0!important;border-radius:22px!important;padding:4px 14px!important;overflow-y:auto!important;overscroll-behavior:contain;margin:0!important;display:block!important}
+html body:not(#z) #v-devis:not(#z) #vd .card.vsec.dvw-l>.vli{padding:11px 2px!important;border-bottom:1px solid var(--line)!important;margin:0!important}
+html body:not(#z) #v-devis:not(#z) #vd .card.vsec.dvw-l>.vli:last-of-type{border-bottom:0!important}
+html body:not(#z) #v-devis:not(#z) #vd .card.vsec.dvw-l>.vst{margin:14px 2px!important}
+html body:not(#z) #v-devis:not(#z) #vd .card.vsec.dvw-l>.pdv-gt{margin:14px 2px 6px!important}
+html body:not(#z) #v-devis:not(#z) #vd{position:relative}
+
+/* 1/12 Cyril : Factures du vrai Espace (#vfa, vrai.js rendreFa) au même style */
+html body:not(#z) #v-factures:not(#z) #vfa.fvw{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:12px 0 0!important}
+html body:not(#z) #v-factures:not(#z) #vfa .dvw-f{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));margin:0}
+html body:not(#z) #v-factures:not(#z) #vfa .dvw-lw{margin-top:12px}
+html body:not(#z) #v-factures:not(#z) #vfa .card.vsec.dvw-l{background:var(--dvw-card)!important;box-shadow:var(--dvw-om)!important;border:0!important;border-radius:22px!important;padding:4px 14px!important;overflow-y:auto!important;overscroll-behavior:contain;margin:0!important;display:block!important}
+html body:not(#z) #v-factures:not(#z) #vfa .card.vsec.dvw-l>.vli{padding:11px 2px!important;border-bottom:1px solid var(--line)!important;margin:0!important}
+html body:not(#z) #v-factures:not(#z) #vfa .card.vsec.dvw-l>.vli:last-of-type{border-bottom:0!important}
+html body:not(#z) #v-factures:not(#z) #vfa .card.vsec.dvw-l>.vst{margin:14px 2px!important}
+html.pcvrai body:not(#z) #v-factures:not(#z){position:relative}
+/* 23h34 Cyril : titres des groupes (À envoyer, Payées…) aussi gros qu'avant (19 px) */
+html body:not(#z) #v-factures:not(#z) .card.lst.dvw-l .fvw-gt{padding:14px 4px 6px!important;font-size:19px!important;align-items:center}
+html body:not(#z) #v-factures:not(#z) .card.lst.dvw-l .fvw-gt b{font-size:19px!important;font-weight:700!important;letter-spacing:-.02em}
+html body:not(#z) #v-factures:not(#z) .card.lst.dvw-l .fvw-gt span{font-size:13px!important}
+html body:not(#z) #v-factures:not(#z) .card.lst.dvw-l .fvw-gt i.rouge{min-width:22px;height:22px;border-radius:11px;font-size:12px;margin-left:4px}
+/* 23h40 Cyril : noms des tuiles À envoyer / En attente / Payées plus gros (le plus possible dans la tuile) */
+html body:not(#z) #v-factures:not(#z) #vfa .dvw-t b{font-size:15.5px!important;font-weight:800!important;letter-spacing:-.02em;white-space:nowrap;overflow:visible}
+@media (max-width:359px){html body:not(#z) #v-factures:not(#z) #vfa .dvw-t b{font-size:14px!important}}
+@media (min-width:700px){html body:not(#z) #v-factures:not(#z) #vfa .dvw-t b{font-size:18px!important}}
+/* 23h45 : lignes de factures au style widgets, montants sous les nombres, total en bas */
+html body:not(#z) #v-factures:not(#z) #vfa .fvr{appearance:none;border:0;background:none;font:inherit;color:var(--fg);text-align:left;width:100%;display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+html body:not(#z) #v-factures:not(#z) #vfa .fvr-i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--dvw-soft)}
+html body:not(#z) #v-factures:not(#z) #vfa .fvr-i svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html body:not(#z) #v-factures:not(#z) #vfa .fvr-t{flex:1;min-width:0;display:grid;gap:2px}
+html body:not(#z) #v-factures:not(#z) #vfa .fvr-t b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#z) #v-factures:not(#z) #vfa .fvr-t small,html body:not(#z) #v-factures:not(#z) #vfa .fvr-m small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#z) #v-factures:not(#z) #vfa .fvr-m{flex:none;display:grid;justify-items:end;gap:2px}html body:not(#z) #v-factures:not(#z) #vfa .fvr-m b{font-size:15.5px;font-weight:800;white-space:nowrap}
+html body:not(#z) #v-factures:not(#z) #vfa .fvr-tot{display:flex;justify-content:space-between;align-items:baseline;padding:12px 2px 10px;font-size:14px;color:var(--muted)}html body:not(#z) #v-factures:not(#z) #vfa .fvr-tot b{font-size:16px;color:var(--fg);font-weight:800}
+html body:not(#z) #v-factures:not(#z) #vfa .dvw-m{font-size:13px;font-weight:700;color:var(--muted);margin-top:auto;white-space:nowrap}
+html body:not(#z) #v-factures:not(#z) #vfa .dvw-t[aria-selected=true] .dvw-m{color:inherit;opacity:.75}
+html body:not(#z) #v-factures:not(#z) #vfa .dvw-m+b{margin-top:2px}
+/* 23h50 Cyril : on voit qu'on peut ouvrir le PDF */
+html body:not(#z) #v-factures:not(#z) #vfa .fvr-pdf{flex:none;width:34px;display:grid;justify-items:center;gap:1px;color:var(--muted);margin-left:2px}
+html body:not(#z) #v-factures:not(#z) #vfa .fvr-pdf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body:not(#z) #v-factures:not(#z) #vfa .fvr-pdf i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em}
+html body:not(#z) #v-factures:not(#z) #vfa .fvr{gap:10px}
+html body:not(#z) #v-factures:not(#z) #vfa .fvr-p{font-style:normal;font-size:11px;font-weight:800;color:#B5651D;background:rgba(194,105,58,.14);border-radius:999px;padding:2px 8px}
+html[data-theme=dark] body:not(#z) #v-factures:not(#z) #vfa .fvr-p{color:#E89A6E;background:rgba(232,154,110,.16)}
+
+/* 2/12 : lignes et montants du Devis du vrai Espace, comme Factures (bloqué) */
+html body:not(#z) #v-devis:not(#z) #vd .fvr{appearance:none;border:0;background:none;font:inherit;color:var(--fg);text-align:left;width:100%;display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+html body:not(#z) #v-devis:not(#z) #vd .fvr-i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--dvw-soft)}
+html body:not(#z) #v-devis:not(#z) #vd .fvr-i svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html body:not(#z) #v-devis:not(#z) #vd .fvr-t{flex:1;min-width:0;display:grid;gap:2px}
+html body:not(#z) #v-devis:not(#z) #vd .fvr-t b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#z) #v-devis:not(#z) #vd .fvr-t small,html body:not(#z) #v-devis:not(#z) #vd .fvr-m small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#z) #v-devis:not(#z) #vd .fvr-m{flex:none;display:grid;justify-items:end;gap:2px}html body:not(#z) #v-devis:not(#z) #vd .fvr-m b{font-size:15.5px;font-weight:800;white-space:nowrap}
+html body:not(#z) #v-devis:not(#z) #vd .fvr-tot{display:flex;justify-content:space-between;align-items:baseline;padding:12px 2px 10px;font-size:14px;color:var(--muted)}html body:not(#z) #v-devis:not(#z) #vd .fvr-tot b{font-size:16px;color:var(--fg);font-weight:800}
+html body:not(#z) #v-devis:not(#z) #vd .dvw-m{font-size:13px;font-weight:700;color:var(--muted);margin-top:auto;white-space:nowrap}
+html body:not(#z) #v-devis:not(#z) #vd .dvw-t[aria-selected=true] .dvw-m{color:inherit;opacity:.75}
+html body:not(#z) #v-devis:not(#z) #vd .dvw-m+b{margin-top:2px}
+html body:not(#z) #v-devis:not(#z) #vd .fvr-pdf{flex:none;width:34px;display:grid;justify-items:center;gap:1px;color:var(--muted);margin-left:2px}
+html body:not(#z) #v-devis:not(#z) #vd .fvr-pdf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body:not(#z) #v-devis:not(#z) #vd .fvr-pdf i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em}
+html body:not(#z) #v-devis:not(#z) #vd .fvr{gap:10px}
+html body:not(#z) #v-devis:not(#z) #vd .fvr-p{font-style:normal;font-size:11px;font-weight:800;color:#B5651D;background:rgba(194,105,58,.14);border-radius:999px;padding:2px 8px}
+html[data-theme=dark] body:not(#z) #v-devis:not(#z) #vd .fvr-p{color:#E89A6E;background:rgba(232,154,110,.16)}
+html body:not(#z) #v-devis:not(#z) #vd .dvw-t b{font-size:15.5px!important;font-weight:800!important;letter-spacing:-.02em;white-space:nowrap}
+@media (max-width:359px){html body:not(#z) #v-devis:not(#z) #vd .dvw-t b{font-size:14px!important}}
+@media (min-width:700px){html body:not(#z) #v-devis:not(#z) #vd .dvw-t b{font-size:18px!important}}
+/* 2/12 0h01 Cyril choisit B : tuiles moins hautes (plus carrées), plus de place pour la liste — Devis et Factures */
+html body:not(#z) :is(#v-devis,#v-factures):not(#z) .dvw-f .dvw-t{aspect-ratio:auto!important;min-height:0!important;padding:10px 12px!important;gap:2px!important}
+html body:not(#z) :is(#v-devis,#v-factures):not(#z) .dvw-f .dvw-t b{margin-top:8px}
+html body:not(#z) :is(#v-devis,#v-factures):not(#z) .dvw-f .dvw-t .dvw-m{margin-top:6px!important}
+html body:not(#z) :is(#v-devis,#v-factures):not(#z) .dvw-f .dvw-t .dvw-m+b{margin-top:0}

@@ -64,3 +64,114 @@
 .dp-tot3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .dp-tot3 small{display:block;font-size:12px;color:var(--muted)}.dp-tot3 b{font-size:17px;font-weight:800}.dp-tot3 span{font-size:15px;font-weight:700}
 .dp-pj{text-align:right;font-size:11px!important;color:var(--muted)}
+
+/* 2/12 Cyril : Dépenses au style des widgets : mêmes règles que Factures (tuiles, liste qui défile seule, titres de groupes) */
+#v-depenses{--dvw-card:#FAFAF8;--dvw-soft:#EBEBE7;--dvw-om:0 1px 2px rgba(20,24,42,.05),0 12px 26px -16px rgba(20,24,42,.22)}
+html[data-theme=dark] #v-depenses{--dvw-card:#1A2134;--dvw-soft:#242C42;--dvw-om:0 1px 2px rgba(0,0,0,.25),0 12px 26px -16px rgba(0,0,0,.6)}
+#v-depenses .dvw-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
+html body:not(#z) #v-depenses:not(#z) .dvw-t{appearance:none;border:0;font:inherit;color:var(--fg);text-align:left;background:var(--dvw-card);border-radius:20px;padding:10px;box-shadow:var(--dvw-om);min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+#v-depenses .dvw-h{display:flex;justify-content:space-between;align-items:flex-start}
+#v-depenses .dvw-i{color:var(--muted)}#v-depenses .dvw-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#v-depenses .dvw-n{font-size:30px;font-weight:300;letter-spacing:-.03em;line-height:1}
+#v-depenses .dvw-t b{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#z) #v-depenses:not(#z) .dvw-t[aria-selected="true"]{background:var(--n1-nuit,#1B2440);color:#fff}
+#v-depenses .dvw-t[aria-selected="true"] .dvw-i{color:inherit;opacity:.75}
+html[data-theme=dark] body:not(#z) #v-depenses:not(#z) .dvw-t[aria-selected="true"]{background:#F2EEE4;color:#1B2440}
+#v-depenses .dvw-lw{position:relative}
+html body:not(#z) #v-depenses:not(#z) .cf .card.lst.dvw-l{background:var(--dvw-card)!important;box-shadow:var(--dvw-om)!important;border:0!important;border-radius:22px!important;padding:4px 8px!important;overflow-y:auto!important;overscroll-behavior:contain;margin:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-content:flex-start!important}
+html body:not(#z) #v-depenses:not(#z) .cf .card.lst.dvw-l .cf-li{background:none!important;border-radius:0!important;padding:8px 4px!important;border-bottom:1px solid var(--line)!important;min-height:0!important;flex:none!important}
+html body:not(#z) #v-depenses:not(#z) .cf .card.lst.dvw-l .cf-li:last-child{border-bottom:0!important}
+#v-depenses .dvw-l .cf-av{width:36px!important;height:36px!important;background:var(--dvw-soft)!important}
+#v-depenses .dvw-lw::before,#v-depenses .dvw-lw::after{content:"";position:absolute;left:0;right:0;height:44px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:2}
+#v-depenses .dvw-lw::before{top:0;border-radius:22px 22px 0 0;background:linear-gradient(var(--dvw-card),rgba(250,250,248,0))}
+#v-depenses .dvw-lw::after{bottom:0;border-radius:0 0 22px 22px;background:linear-gradient(rgba(250,250,248,0),var(--dvw-card))}
+html[data-theme=dark] #v-depenses .dvw-lw::before{background:linear-gradient(var(--dvw-card),rgba(26,33,52,0))}html[data-theme=dark] #v-depenses .dvw-lw::after{background:linear-gradient(rgba(26,33,52,0),var(--dvw-card))}
+#v-depenses .dvw-lw.peut-h::before,#v-depenses .dvw-lw.peut-b::after{opacity:1}
+#v-depenses .dvw-fl{position:absolute;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;display:grid;place-items:center;background:var(--dvw-card);box-shadow:var(--dvw-om);color:var(--fg);z-index:3;pointer-events:none;opacity:0;transition:opacity .2s}
+#v-depenses .dvw-fl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#v-depenses .dvw-fl.h{top:6px}#v-depenses .dvw-fl.b{bottom:6px}
+#v-depenses .dvw-lw.peut-h .dvw-fl.h,#v-depenses .dvw-lw.peut-b .dvw-fl.b{opacity:.9}
+html body:not(#z) #v-depenses:not(#z) .cf p.fa-aide{display:none!important}
+html body:not(#z) #v-depenses:not(#z) .cf .sec-h{margin:12px 2px 8px!important}
+@media (max-width:699px){html body:not(#z) #v-depenses:not(#z) .cf .card.cf-hero{padding:16px 18px!important}}
+@media (min-width:700px){html body:not(#z) #v-depenses:not(#z) .dvw-t{aspect-ratio:auto;min-height:96px;padding:14px}#v-depenses .dvw-n{font-size:34px}}
+
+html body:not(#z) #v-depenses:not(#z) .fvw-gt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 4px 4px;font-size:13px}
+html body:not(#z) #v-depenses:not(#z) .fvw-gt b{font-weight:800}html body:not(#z) #v-depenses:not(#z) .fvw-gt span{color:var(--muted);font-size:12px}
+html body:not(#z) #v-depenses:not(#z) .fvw-gt i.rouge,html body:not(#z) #v-depenses:not(#z) .dvw-t b i.rouge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#D9534F;color:#fff;font:800 10.5px/1 var(--f,inherit);font-style:normal;vertical-align:1px}
+html body:not(#z) #v-depenses:not(#z) .fvw-v{margin:2px 4px 6px;font-size:13px;color:var(--muted)}
+html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .fvw-gt+.cf-li{border-top:0!important}
+html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .cf-li:has(+.fvw-gt){border-bottom:0!important}
+html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .fvw-gt{padding:14px 4px 6px!important;font-size:19px!important;align-items:center}
+html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .fvw-gt b{font-size:19px!important;font-weight:700!important;letter-spacing:-.02em}
+html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .fvw-gt span{font-size:13px!important}
+html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .fvw-gt i.rouge{min-width:22px;height:22px;border-radius:11px;font-size:12px;margin-left:4px}
+html body:not(#z) #v-depenses:not(#z) .dvw-f{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+html body:not(#z) #v-depenses:not(#z) .dvw-f .dvw-t{aspect-ratio:auto!important;min-height:0!important;padding:10px 12px!important;gap:2px!important}
+html body:not(#z) #v-depenses:not(#z) .dvw-t b{font-size:14px!important;font-weight:800!important;letter-spacing:-.02em;white-space:nowrap;margin-top:8px}
+html body:not(#z) #v-depenses:not(#z) .dvw-m{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#z) #v-depenses:not(#z) .dvw-t[aria-selected=true] .dvw-m{color:inherit;opacity:.75}
+html body:not(#z) #v-depenses:not(#z) .dvw-lw{margin-top:12px}
+html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .cf-li{gap:10px}
+html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .tx b{font-size:15px}
+html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .tx small{font-size:12.5px}
+html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .cf-m b{font-size:15px;font-weight:800}
+html body:not(#z) #v-depenses:not(#z) .dpw-bar{margin:0 4px 4px;height:5px}
+html body:not(#z) #v-depenses:not(#z) .dpw-rien{display:grid;gap:4px;padding:22px 8px;text-align:center}html body:not(#z) #v-depenses:not(#z) .dpw-rien span{font-size:13px;color:var(--muted)}
+/* le mois : une ligne simple au-dessus des tuiles */
+html body:not(#z) #v-depenses:not(#z) .dpw-mois{background:none!important;box-shadow:none!important;padding:0!important;margin:0 0 10px!important}
+html body:not(#z) #v-depenses:not(#z) .dpw-mois .dp-fl{width:38px;height:38px;font-size:20px;background:var(--dvw-card);box-shadow:var(--dvw-om)}
+html body:not(#z) #v-depenses:not(#z) .dpw-mois .dp-fl[disabled]{box-shadow:none;background:none}
+html body:not(#z) #v-depenses:not(#z) .dpw-mois .dp-mt b{font-size:18px}
+html body:not(#z) #v-depenses:not(#z) .dp-bas{margin-top:10px!important}
+html body:not(#z) #v-depenses:not(#z) .dvw-t b{font-size:13.5px!important;letter-spacing:-.03em}
+@media (max-width:389px){html body:not(#z) #v-depenses:not(#z) .dvw-t b{font-size:12.5px!important}}
+@media (min-width:700px){html body:not(#z) #v-depenses:not(#z) .dvw-t b{font-size:17px!important}}
+html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .fvw-gt{background:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important}
+/* 2/12 Cyril : plus de « Tout voir » (les tuiles montrent tout) ; Comptable = une ligne-widget */
+html body:not(#z) #v-depenses:not(#z) .dpw-cpt{appearance:none;border:0;font:inherit;color:var(--fg);text-align:left;width:100%;display:flex;align-items:center;gap:12px;background:var(--dvw-card);border-radius:20px;box-shadow:var(--dvw-om);padding:10px 14px;cursor:pointer;margin-top:10px!important}
+html body:not(#z) #v-depenses:not(#z) .dpw-ci{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--dvw-soft);color:var(--ic-p)}
+html body:not(#z) #v-depenses:not(#z) .dpw-ci svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body:not(#z) #v-depenses:not(#z) .dpw-ct{flex:1;min-width:0;display:grid;gap:1px}
+html body:not(#z) #v-depenses:not(#z) .dpw-ct b{font-size:15px;font-weight:800}
+html body:not(#z) #v-depenses:not(#z) .dpw-ct small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#z) #v-depenses:not(#z) .dpw-cc{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* 2/12 Cyril : formulaire « Ajouter une dépense » au style des widgets */
+#xsheet .dpw-form{--w-card:#FAFAF8;--w-soft:#EBEBE7;--w-om:0 1px 2px rgba(20,24,42,.05),0 12px 26px -16px rgba(20,24,42,.22);gap:12px!important}
+html[data-theme=dark] #xsheet .dpw-form{--w-card:#1A2134;--w-soft:#242C42;--w-om:0 1px 2px rgba(0,0,0,.25),0 12px 26px -16px rgba(0,0,0,.6)}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-photo{background:var(--w-card)!important;box-shadow:var(--w-om)!important;border:0!important;border-radius:22px!important;padding:12px 14px!important;margin:0!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-photo .dp-pi{width:44px;height:44px;background:var(--w-soft)!important;box-shadow:none!important;color:var(--ic-o)!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-photo .dp-pt{flex:1}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dpw-cc{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* le montant, en grand, dans son widget */
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dpw-mt{background:var(--w-card);box-shadow:var(--w-om);border-radius:22px;padding:12px 16px 10px;display:grid;gap:2px;text-align:center}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dpw-mt>small{font-size:12.5px;font-weight:700;color:var(--muted)}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dpw-mm{display:flex!important;align-items:baseline;justify-content:center;gap:8px;margin:0!important;padding:0!important;font-weight:700!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dpw-mm input{width:6.2ch!important;min-width:0;flex:none;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;height:auto!important;min-height:0!important;text-align:right;font:300 40px/1.15 var(--f,inherit)!important;letter-spacing:-.03em;color:var(--fg)!important;outline:none}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dpw-mm span{font-size:17px;font-weight:700;color:var(--muted)}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-ttc{margin:0!important;font-size:12px!important}
+/* C'est… : 5 tuiles sur une ligne, icône en couleur */
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-q{gap:6px!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-q>span{font-size:13px;font-weight:800;margin-left:4px}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-cats{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;flex-wrap:nowrap!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-cats button{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:6px!important;width:auto!important;height:auto!important;min-height:0!important;padding:11px 2px 9px!important;border:0!important;border-radius:18px!important;background:var(--w-card)!important;box-shadow:var(--w-om)!important;color:var(--fg)!important;font:800 11px/1.1 var(--f,inherit)!important;margin:0!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-cats svg{width:24px!important;height:24px!important;stroke-width:1.8!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form [data-dpcat=mat] svg{color:var(--ic-l)}html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form [data-dpcat=carb] svg{color:var(--ic-b)}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form [data-dpcat=repas] svg{color:var(--ic-o)}html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form [data-dpcat=outil] svg{color:var(--ic-p)}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form [data-dpcat=autre] svg{color:var(--muted)}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-cats button[aria-pressed=true]{background:var(--n1-nuit,#1B2440)!important;color:#fff!important}
+html[data-theme=dark] body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-cats button[aria-pressed=true]{background:#F2EEE4!important;color:#1B2440!important}
+/* Chantier, Date, Où, TVA : un seul bloc à lignes */
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dpw-g{background:var(--w-card);box-shadow:var(--w-om);border-radius:22px;padding:2px 16px}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dpw-r{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin:0!important;padding:0!important;min-height:50px;border-bottom:1px solid var(--line);font-size:15px!important;font-weight:700!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dpw-r:last-child{border-bottom:0}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dpw-r>span{flex:none}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dpw-r :is(input,select){flex:1;min-width:0;width:auto!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;height:48px!important;min-height:0!important;text-align:right;text-align-last:right;font:600 15px var(--f,inherit)!important;color:var(--muted)!important;-webkit-appearance:none;appearance:none}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form details.dpw-r{display:block!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form details.dpw-r summary{display:flex;justify-content:space-between;align-items:center;min-height:50px;color:var(--fg)!important;font-size:15px!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form details.dpw-r summary b{font-weight:600;color:var(--muted)}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form details.dpw-r .seg{margin:0 0 10px}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-opt{background:none!important;box-shadow:none!important;padding:0 6px!important;font-size:12px!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dpw-r :is(input,select):focus{outline:none!important;box-shadow:none!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form .dp-cats svg{width:26px!important;height:26px!important;stroke-width:1.6!important;fill:none!important;stroke:currentColor!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html body:not(#z):not(#y):not(#w) #xsheet:not(#z):not(#y):not(#w) .dpw-form [data-dpcat=autre] svg{color:var(--ic-v)}

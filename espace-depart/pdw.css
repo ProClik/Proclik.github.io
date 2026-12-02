@@ -1,0 +1,143 @@
+/* Pré-devis en widgets (Cyril 2/12), avec pdw.js. Même style que Clients/Devis : cartes claires, chiffres gras, liste dans un bloc
+   qui défile seul (flèche + léger flou), tuiles « juste l'icône en couleur ». La barre d'onglets n'est pas touchée. */
+#vov-b.pdw-on{--pdw-card:#FAFAF8;--pdw-soft:#EBEBE7;--pdw-om:0 1px 2px rgba(20,24,42,.05),0 12px 26px -16px rgba(20,24,42,.22);overflow:hidden!important}
+html[data-theme=dark] #vov-b.pdw-on{--pdw-card:#1A2134;--pdw-soft:#242C42;--pdw-om:0 1px 2px rgba(0,0,0,.25),0 12px 26px -16px rgba(0,0,0,.6)}
+#vov-b.pdw-on>.vpan{display:flex!important;flex-direction:column;gap:10px;min-height:0}
+#vov-b.pdw-on>.vpan[hidden]{display:none!important}
+/* --- le bloc qui défile seul --- */
+#vov-b.pdw-on .pdw-lw{position:relative;flex:1 1 auto;min-height:0;display:flex}
+#vov-b.pdw-on .pdw-l{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;gap:12px;align-content:start;border-radius:22px;padding:0 0 4px}
+#vov-b.pdw-on .pdw-lw::before,#vov-b.pdw-on .pdw-lw::after{content:"";position:absolute;left:0;right:0;height:42px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:2}
+#vov-b.pdw-on .pdw-lw::before{top:0;border-radius:22px 22px 0 0;background:linear-gradient(var(--bg,#F2F2EF),transparent)}
+#vov-b.pdw-on .pdw-lw::after{bottom:0;border-radius:0 0 22px 22px;background:linear-gradient(transparent,var(--bg,#F2F2EF))}
+#vov-b.pdw-on .pdw-lw.peut-h::before,#vov-b.pdw-on .pdw-lw.peut-b::after{opacity:1}
+#vov-b.pdw-on .pdw-fl{position:absolute;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;display:grid;place-items:center;background:var(--pdw-card);box-shadow:var(--pdw-om);color:var(--fg);z-index:3;pointer-events:none;opacity:0;transition:opacity .2s}
+#vov-b.pdw-on .pdw-fl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#vov-b.pdw-on .pdw-fl.h{top:6px}#vov-b.pdw-on .pdw-fl.b{bottom:6px}
+#vov-b.pdw-on .pdw-lw.peut-h .pdw-fl.h,#vov-b.pdw-on .pdw-lw.peut-b .pdw-fl.b{opacity:.85}
+/* cartes du bloc : claires, liseré 1 px */
+html body:not(#z) #vov-b.pdw-on .pdw-l>.card{background:var(--pdw-card)!important;border:1px solid rgba(20,24,42,.06)!important;box-shadow:var(--pdw-om)!important;border-radius:22px!important;margin:0!important}
+html[data-theme=dark] body:not(#z) #vov-b.pdw-on .pdw-l>.card{border-color:rgba(255,255,255,.06)!important}
+/* --- Résumé : le widget Total --- */
+html body:not(#z) #vov-b.pdw-on .pdw-h{flex:none;margin:0!important;padding:14px 16px 12px!important;border-radius:22px!important;background:var(--pdw-card)!important;border:1px solid rgba(20,24,42,.06)!important;box-shadow:var(--pdw-om)!important;display:block}
+html body:not(#z) #vov-b.pdw-on .pdw-h .vtrv-t{position:static!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+#vov-b.pdw-on .pdw-h .vtrv-t>span{font-size:12.5px;font-weight:600;color:var(--muted)}
+#vov-b.pdw-on .pdw-h .vtrv-t>b{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+#vov-b.pdw-on .pdw-h .vtrv-s{margin:2px 0 0!important;font-size:12.5px;color:var(--muted);text-align:left!important;line-height:1.35}
+/* les 3 étapes, en petit sous le total */
+html body:not(#z) #vov-b.pdw-on .pdw-h .vfil{display:flex!important;gap:6px;margin:10px 0 0!important;padding:0!important;grid-template-columns:none!important}
+html body:not(#z) #vov-b.pdw-on .pdw-h .vfil-e{flex:1 1 0;min-width:0;display:flex!important;flex-direction:row!important;align-items:center;gap:5px;padding:5px 7px!important;margin:0!important;border-radius:12px!important;border:0!important;box-shadow:none!important;background:var(--pdw-soft)!important;text-align:left!important;min-height:0!important}
+html body:not(#z) #vov-b.pdw-on .pdw-h .vfil-e i{flex:none;width:18px!important;height:18px!important;font-size:10.5px!important;line-height:18px!important;margin:0!important}
+#vov-b.pdw-on .pdw-h .vfil-e b{font-size:11.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#vov-b.pdw-on .pdw-h .vfil-e small{display:none!important}
+html body:not(#z) #vov-b.pdw-on .pdw-h .vfil-e.cur{background:var(--n1-nuit,#1B2440)!important;color:#fff!important}
+html[data-theme=dark] body:not(#z) #vov-b.pdw-on .pdw-h .vfil-e.cur{background:#F2EEE4!important;color:#1B2440!important}
+/* --- Résumé : le bloc des travaux --- */
+#vov-b.pdw-on .vtrv>.opt-tag,#vov-b.pdw-on .vtrv>.vpart-h small{display:none!important}
+#vov-b.pdw-on .vtrv>.vpart-h h3{font-size:15px!important;margin:0 0 2px!important}
+html body:not(#z) #vov-b.pdw-on .pdw-l>.card.vtrv{padding:12px 14px 6px!important}
+#vov-b.pdw-on .pdw-l>p.vst{font-size:12px!important;padding:0 6px!important;margin:0!important}
+#vov-b.pdw-on .pdw-l>.cl-sup{margin:0 auto 6px!important}
+/* --- Résumé : en bas, Recalculer (si la demande a changé) et 3 tuiles --- */
+#vov-b.pdw-on .pdw-b{flex:none;display:grid;gap:8px}
+#vov-b.pdw-on .pdw-b .pdw-mod{margin:0!important;padding:0 4px!important;font-size:12.5px!important}
+#vov-b.pdw-on .pdw-b .pdw-rec{width:100%;margin:0!important}
+#vov-b.pdw-on .pdw-tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body:not(#z) #vov-b.pdw-on .pdw-t{appearance:none;font:inherit;color:var(--fg);text-align:left;background:var(--pdw-card)!important;border:1px solid rgba(20,24,42,.06)!important;border-radius:18px!important;box-shadow:var(--pdw-om)!important;padding:9px 10px 8px!important;min-height:0!important;margin:0!important;display:flex;flex-direction:column;align-items:flex-start;gap:3px;cursor:pointer;transform:none!important}
+html[data-theme=dark] body:not(#z) #vov-b.pdw-on .pdw-t{border-color:rgba(255,255,255,.06)!important}
+#vov-b.pdw-on .pdw-t b{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#vov-b.pdw-on .pdw-i svg{width:26px;height:26px;display:block}
+html body:not(#z) #vov-b.pdw-on .pdw-t.c-b .pdw-i svg{color:var(--ic-b,#3E6FA8)!important}html body:not(#z) #vov-b.pdw-on .pdw-t.c-l .pdw-i svg{color:var(--ic-l,#A8823F)!important}html body:not(#z) #vov-b.pdw-on .pdw-t.c-p .pdw-i svg{color:var(--ic-p,#7A5BA8)!important}
+#vov-b.pdw-on .pdw-t:disabled{opacity:.45;cursor:default}
+html body:not(#z) #vov-b.pdw-on .pdw-t[aria-pressed=true]{background:var(--n1-nuit,#1B2440)!important;color:#fff}
+html body:not(#z) #vov-b.pdw-on .pdw-t[aria-pressed=true] .pdw-i{color:inherit;opacity:.8}
+@media (min-width:700px){#vov-b.pdw-on .pdw-h .vtrv-t>b{font-size:40px}#vov-b.pdw-on .pdw-t b{font-size:14px}#vov-b.pdw-on .pdw-i svg{width:30px;height:30px}}
+html body:not(#z) #vov-b.pdw-on .pdw-h .vfil-e.cur i{background:#fff!important;color:#1B2440!important;border-color:#fff!important}
+html[data-theme=dark] body:not(#z) #vov-b.pdw-on .pdw-h .vfil-e.cur i{background:#1B2440!important;color:#F2EEE4!important;border-color:#1B2440!important}
+html body:not(#z) #vov-b.pdw-on .pdw-h .vfil-e.cur b{color:inherit!important}
+#vov-b.pdw-on .vtrv-g>summary i{font-size:12px!important;line-height:1.35}
+html body:not(#z) #vov-b.pdw-on .vtrv-g>summary{padding:10px 0!important}
+/* « Voir comme le client » : s'ouvre par la tuile, en haut du bloc */
+#vov-b.pdw-on .pdw-l>details.vcli:not([open]){display:none}
+html body:not(#z) #vov-b.pdw-on .pdw-h .vfil-e{flex:1 1 auto}
+#vov-b.pdw-on .pdw-h .vfil-e b{font-size:11px!important}
+/* --- Barre Résumé / Matériaux / Pose / Client / Plan / Docs en tuiles (Cyril 2/12 « Pourquoi les menus ne sont pas en widget ? »).
+   Mêmes dessins d'icônes (validés), en couleur ; tuile choisie = bleu nuit (crème la nuit). --- */
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu{margin:0 0 10px!important;padding:0!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;gap:6px!important;border-radius:0!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button{background:var(--pdw-card)!important;border:1px solid rgba(20,24,42,.06)!important;box-shadow:var(--pdw-om)!important;border-radius:16px!important;padding:9px 2px 7px!important;margin:0!important;min-height:0!important;outline:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;color:var(--fg)!important;transform:none!important}
+html[data-theme=dark] body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button{border-color:rgba(255,255,255,.06)!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button svg{width:24px!important;height:24px!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button span{font-size:10.5px!important;font-weight:700!important;color:var(--fg)!important;letter-spacing:-.01em}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>[data-vtabd=devis] svg{color:var(--ic-v)!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>[data-vtabd=mat] svg{color:var(--ic-l)!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>[data-vtabd=mo] svg{color:var(--ic-p)!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>[data-vtabd=client] svg{color:var(--ic-b)!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>.vtab-plan svg{color:var(--ic-o)!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>[data-vtabd=docs] svg{color:var(--ic-b)!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true]{background:var(--n1-nuit,#1B2440)!important;border-color:transparent!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true] span{color:#fff!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true] svg{color:#fff!important}
+html[data-theme=dark] body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true]{background:#F2EEE4!important}
+html[data-theme=dark] body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button[aria-selected=true] :is(span,svg){color:#1B2440!important}
+html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button i.r{top:3px!important;right:5px!important}
+@media (min-width:700px){html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button span{font-size:12.5px!important}html body:not(#z):not(#y):not(#w) #vov-b.pdw-on .vmenu .dv-seg>button svg{width:28px!important;height:28px!important}}
+/* --- 2/12 1h Cyril : boutons qui « font ancien » (Fermer, Afficher, Ajouter, corbeille, Envoyer la liste…) au style widgets :
+   à plat, liseré 1 px, coins arrondis, plus de relief ; ronds cerclés bleu nuit pour les petites actions. --- */
+.pdw-ov{--pdw-card:#FAFAF8;--pdw-line:rgba(20,24,42,.10);--pdw-nuit:var(--n1-nuit,#1B2440)}
+html[data-theme=dark] .pdw-ov{--pdw-card:#1A2134;--pdw-line:rgba(255,255,255,.12);--pdw-nuit:#F2EEE4}
+/* Fermer en haut : un rond avec une croix, comme la fiche client */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-x{width:40px!important;height:40px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:0!important;color:var(--fg)!important;background:var(--pdw-card)!important;border:1px solid var(--pdw-line)!important;box-shadow:0 1px 2px rgba(20,24,42,.05),0 8px 18px -12px rgba(20,24,42,.25)!important;display:grid!important;place-items:center!important;transform:none!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-x::before{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-x::after{display:none!important}
+/* bas de page : Fermer et Valider à plat */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vfoot{border-top:0!important;background:transparent!important;box-shadow:none!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov :is(.vfoot,#vov-b.pdw-on) .vbtn{border-radius:18px!important;box-shadow:none!important;transform:none!important;background:var(--pdw-card)!important;border:1px solid var(--pdw-line)!important;color:var(--fg)!important;font-weight:700!important;text-shadow:none!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov :is(.vfoot,#vov-b.pdw-on) .vbtn.go{background:var(--pdw-nuit)!important;border-color:transparent!important;color:var(--pdw-card)!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov :is(.vfoot,#vov-b.pdw-on) .vbtn::before,html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov :is(.vfoot,#vov-b.pdw-on) .vbtn::after{box-shadow:none!important}
+/* « + Ajouter un matériau / de la main-d'œuvre » : une ligne-widget */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-b.pdw-on .vbtn.vadd{justify-content:center!important;background:transparent!important;border:1px dashed var(--pdw-line)!important;color:var(--pdw-nuit)!important}
+/* Afficher / Réduire : petit contour bleu nuit, à plat */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vred{background:transparent!important;border:1px solid var(--pdw-nuit)!important;color:var(--pdw-nuit)!important;box-shadow:none!important;padding:5px 12px!important}
+/* corbeille de chaque ligne : petit rond cerclé */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vtrv-sup{width:32px!important;min-width:32px!important;height:32px!important;padding:0!important;border-radius:50%!important;border:1px solid var(--pdw-line)!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vtrv-sup svg{width:16px!important;height:16px!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vtrv-sup.arme{background:#C2413B!important;border-color:#C2413B!important;color:#fff!important;width:auto!important;border-radius:16px!important;padding:0 10px!important}
+/* « + Ajouter » sous chaque travail : rond cerclé bleu nuit */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vtrv-add{color:var(--pdw-nuit)!important;border-top:1px solid var(--pdw-line)!important;font-size:13.5px!important}
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov .vtrv-add span{width:26px!important;height:26px!important;border-width:1.5px!important;font-size:18px!important}
+/* total collé en bas de Matériaux / Pose : liseré 1 px au lieu du gros trait */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-b.pdw-on .pdw-l .vtrv-t{border-top:1px solid var(--pdw-line)!important;box-shadow:none!important;background:var(--pdw-card)!important}
+/* petits « Modifier » des points à vérifier, « Saisir le prix » : à plat */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov :is(.vmod,.vmod2){box-shadow:none!important;background:transparent!important;border:1px solid var(--pdw-nuit)!important;color:var(--pdw-nuit)!important;border-radius:999px!important;transform:none!important}
+/* « Il vous reste » : la marge après tout déduit, en grand dans le widget Total (Cyril 2/12, très important) */
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-reste{appearance:none;font:inherit;width:100%;margin:10px 0 0!important;padding:9px 10px 9px 12px!important;display:flex!important;align-items:center;gap:8px;text-align:left;border-radius:16px!important;border:1px solid color-mix(in srgb,var(--ic-v,#3F8A5C) 30%,transparent)!important;background:color-mix(in srgb,var(--ic-v,#3F8A5C) 10%,transparent)!important;box-shadow:none!important;color:var(--fg)!important;cursor:pointer;transform:none!important}
+#vov-b.pdw-on .pdw-reste>span{flex:1;min-width:0;display:grid}
+#vov-b.pdw-on .pdw-reste>span b{font-size:14.5px;font-weight:800}
+#vov-b.pdw-on .pdw-reste>span small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vov-b.pdw-on .pdw-reste>strong{font-size:24px;font-weight:800;letter-spacing:-.01em;color:var(--ic-v,#3F8A5C);white-space:nowrap;display:grid;justify-items:end;line-height:1.05}
+#vov-b.pdw-on .pdw-reste>strong small{font-size:12px;font-weight:700;opacity:.9}
+#vov-b.pdw-on .pdw-reste>i{font-style:normal;font-size:20px;color:var(--muted)}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-reste.neg{border-color:color-mix(in srgb,#C2413B 35%,transparent)!important;background:color-mix(in srgb,#C2413B 10%,transparent)!important}
+#vov-b.pdw-on .pdw-reste.neg>strong{color:#C2413B}
+/* 2/12 1h Cyril « pour ajouter je préfère la croix avec le bouton » : même forme que « + Ajouter » sous chaque travail */
+html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-b.pdw-on .vbtn.vadd{border:0!important;border-top:1px solid var(--pdw-line)!important;border-radius:0!important;background:transparent!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;font-size:14px!important;color:var(--pdw-nuit)!important}
+#vov-b.pdw-on .vbtn.vadd .pdw-pl{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;font-size:20px;font-weight:400;line-height:1}
+/* 2/12 Cyril : bouton agrandir → le pré-devis seul, en plein écran */
+#vov-b.pdw-on .vtrv>.vpart-h{position:relative;padding-right:44px}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-ag{position:absolute;top:-4px;right:-4px;width:36px;height:36px;padding:0!important;border-radius:50%!important;border:1px solid var(--pdw-line,rgba(20,24,42,.1))!important;background:transparent!important;box-shadow:none!important;color:var(--n1-nuit,#1B2440)!important;display:grid;place-items:center;cursor:pointer;transform:none!important}
+html[data-theme=dark] body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-ag{color:#F2EEE4!important}
+#vov-b.pdw-on .pdw-ag svg{width:17px;height:17px}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-l>.card.vtrv.pdw-pl-on{position:fixed!important;inset:0!important;z-index:2147483000!important;margin:0!important;border-radius:0!important;border:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))!important;background:var(--bg,#F2F2EF)!important;box-shadow:none!important}
+#vov-b.pdw-on .vtrv.pdw-pl-on .pdw-ag{display:none!important}
+#vov-b.pdw-on .vtrv.pdw-pl-on>.vpart-h{display:none!important}
+#vov-b.pdw-on .pdw-pl-h{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -16px 6px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg,#F2F2EF);border-bottom:1px solid var(--pdw-line,rgba(20,24,42,.1))}
+#vov-b.pdw-on .pdw-pl-h span{display:grid}
+#vov-b.pdw-on .pdw-pl-h b{font-size:20px;font-weight:800}
+#vov-b.pdw-on .pdw-pl-h small{font-size:13px;color:var(--muted);font-weight:600}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-pl-x{width:40px;height:40px;padding:0!important;border-radius:50%!important;border:1px solid var(--pdw-line,rgba(20,24,42,.1))!important;background:var(--pdw-card)!important;box-shadow:none!important;color:var(--fg)!important;display:grid;place-items:center;transform:none!important}
+#vov-b.pdw-on .pdw-pl-x svg{width:16px;height:16px;stroke-width:2.2}
+#vov-b.pdw-on .vtrv.pdw-pl-on .vtrv-g{background:var(--pdw-card);border:1px solid var(--pdw-line,rgba(20,24,42,.08));border-radius:18px;padding:0 12px;margin:0 0 10px}
+html.pdw-pl-html .vfoot{visibility:hidden}
+/* 2/12 Cyril : « on ne sait pas si c'est HT ou TTC » → « HT » écrit à côté du montant */
+#vov-b.pdw-on .pdw-reste>strong em{font-style:normal;font-size:14px;font-weight:800}

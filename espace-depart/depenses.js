@@ -34,11 +34,12 @@ var IC={photo:I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="
  compta:I('<path d="M6 3h12v18H6z"/><path d="M9 7h6M9 11h6M9 15h3"/><path d="M14 17l1.5 1.5L18 16"/>'),
  chantier:I('<path d="M3 20h18M6 20V10l6-4 6 4v10"/><path d="M10 20v-5h4v5"/>')};
 /* Ce que c'est : cinq choix, pas un de plus */
-var CAT={mat:['Matériaux',I('<path d="M3 8l9-4 9 4-9 4z"/><path d="M3 8v8l9 4 9-4V8"/><path d="M12 12v8"/>'),20],
- carb:['Carburant',I('<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15"/><path d="M4 20h11M7 8h5"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/>'),20],
- repas:['Repas',I('<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1-3 4-3 7h3"/>'),10],
- outil:['Outillage',I('<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5l3-3a4 4 0 0 1-3 3z"/>'),20],
- autre:['Autre',I('<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>'),20]};
+/* 2/12 Cyril : icônes redessinées au trait fin et arrondi d'aujourd'hui (briques, pompe, couverts, clé, étiquette) */
+var CAT={mat:['Matériaux',I('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9.3h18M3 14.7h18M9 4v5.3M15 4v5.3M12 9.3v5.4M9 14.7V20M15 14.7V20"/>'),20],
+ carb:['Carburant',I('<path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M3 20h12M4 10h10"/><path d="M14 13h1.5a1.5 1.5 0 0 1 1.5 1.5V17a1.5 1.5 0 0 0 3 0V9.2a2 2 0 0 0-.6-1.4L17 5.5"/>'),20],
+ repas:['Repas',I('<path d="M4 3v6a2.5 2.5 0 0 0 2.5 2.5v0A2.5 2.5 0 0 0 9 9V3M6.5 3v18"/><path d="M19.5 15V3a4.5 4.5 0 0 0-4.5 4.5V13a2 2 0 0 0 2 2h2.5zm0 0v6"/>'),10],
+ outil:['Outillage',I('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.4-3.4a6 6 0 0 1-7.9 7.9l-6.5 6.5a2.1 2.1 0 0 1-3-3l6.5-6.5a6 6 0 0 1 7.9-7.9z"/>'),20],
+ autre:['Autre',I('<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.2"/>'),20]};
 var ORD=['mat','carb','repas','outil','autre'];
 
 /* ---------- les dépenses tapées, dictées ou photographiées (exemples fictifs) ---------- */
@@ -53,7 +54,9 @@ var DEP=X.lsGet('pc-dep1',null)||(window.PCDEMO?PCDEMO.deep(DEP0):DEP0);
 /* Chaque dépense a sa vraie date (j, AAAA-MM-JJ) : les anciennes « jeu. 29/10 » sont relues une fois */
 DEP.forEach(function(x){if(x.j)return;var m=/(\d{1,2})\/(\d{1,2})/.exec(x.d||''),n=new Date(),y=n.getFullYear();if(!m){x.j=isoJ(n);return}if(+m[2]>n.getMonth()+1)y--;x.j=y+'-'+p2(+m[2])+'-'+p2(+m[1])});
 function save(){X.lsSet('pc-dep1',DEP)}
-window.PCDEP={liste:function(){return DEP}};
+window.PCDEP={liste:function(){return DEP},
+ /* 1/12 : une facture fournisseur scannée dans un chantier arrive aussi ici, rattachée au chantier */
+ ajoute:function(x){var n=new Date();x.id=x.id||'d'+Date.now().toString(36);x.j=x.j||isoJ(n);x.d=x.d||jourDe(x.j);DEP.unshift(x);save();return x}};
 function dep(id){return DEP.filter(function(x){return x.id===id})[0]}
 var ht=function(x){return x.ht!=null?r2(x.ht):r2(x.ttc/(1+x.tva/100))};
 var lib=function(x){return x.ou||(x.cat?CAT[x.cat][0]:'Ticket à ranger')};
@@ -74,27 +77,48 @@ var somme=function(L){var t=0;L.forEach(function(x){t+=x.ht});return r2(t)};
 function ligne(x,ici){var c=x.ch&&CH[x.ch];
  return '<button class="cf-li" type="button" data-dep="'+esc(x.id)+'"><span class="cf-av cf-doc">'+CAT[x.cat||'autre'][1]+'</span><span class="tx"><b>'+esc(x.ou)+'</b><small>'+esc([x.d||'achat du chantier',ici?'':c?c.n:'Frais généraux'].filter(Boolean).join(' · '))+'</small></span><span class="cf-m"><b>'+eur(x.ht)+'</b></span></button>'}
 function duMois(L,m){return L.filter(function(x){return x.j&&moisDe(x.j)===m})}
+/* 2/12 Cyril : Dépenses au style des widgets (comme Devis et Factures) : le mois sur une ligne, 3 tuiles avec leur nombre
+   (Chantiers, Frais généraux, À ranger), puis une seule liste dans un bloc qui défile seul jusqu'à la barre du bas. */
+var SEG='',SEGC=0;
+var ICS={ch:IC.chantier,fg:I('<path d="M4 7.5h15a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 19 20H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 7.5V6a2 2 0 0 1 2-2h10.5v3.5"/><path d="M16 13.8h1.5"/>'),rg:IC.photo};
+var FLH='<i class="dvw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="dvw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i>';
 function vue(){var vrai=document.documentElement.classList.contains('pcvrai'),T=tout(),L=duMois(T,MOIS),R=DEP.filter(function(x){return x.ranger}),auj=moisDe(isoJ(new Date()));
  var ch=L.filter(function(x){return x.ch}),fg=L.filter(function(x){return !x.ch});
+ if(vrai)R=R.filter(function(x){return !/^d[1-6]$/.test(x.id)});
+ /* tant que l'artisan n'a pas choisi : ce qui est à ranger d'abord, sinon les chantiers */
+ if(!SEGC)SEG=R.length?'rg':ch.length?'ch':'fg';
+ var gt=function(t,d){return '<div class="fvw-gt"><b>'+t+'</b><span>'+d+'</span></div>'};
  var h=(vrai?'<div class="vexemple"><b>Exemple</b> : vos vraies dépenses s\'afficheront ici dès le branchement. Vous pouvez déjà essayer, rien n\'est envoyé.</div>':'')+
-  '<div class="dp-mois"><button type="button" class="dp-fl" data-depmois="-1" aria-label="Mois précédent">‹</button><div class="dp-mt"><b>'+nomMois(MOIS)+'</b><small>'+(L.length?eur(somme(L))+' HT · '+L.length+' dépense'+(L.length>1?'s':''):'aucune dépense')+(MOIS===auj?' · mois en cours':'')+'</small></div><button type="button" class="dp-fl" data-depmois="1" aria-label="Mois suivant"'+(MOIS>=auj?' disabled':'')+'>›</button></div>'+
+
   '<div class="grid2"><div class="col">'+
   '<button class="btn go cf-go" type="button" data-depadd><span class="lab"><span class="ic">'+IC.photo+'</span><span>Ajouter une dépense</span></span></button>'+
-  '<p class="dp-aide">Une photo du ticket, ou le montant hors taxes tapé, ou dicté au micro. C\'est rangé.</p>'+
-  (R.length?'<div class="sec-h dp-sh"><h2>À ranger</h2><span>il manque le chantier</span></div><div class="card lst cf-l dp-c">'+R.map(function(x){return '<button class="cf-li" type="button" data-depadd="'+x.id+'"><span class="cf-av cf-doc">'+IC.photo+'</span><span class="tx"><b>'+esc(x.lu||'Ticket photographié')+'</b><small>'+esc(x.j?jourDe(x.j):x.d)+(x.src==='cliky'?' · lu par Cliky':'')+'</small></span><span class="cf-m"><span class="pill todo">À ranger</span></span></button>'}).join('')+'</div>':'')+
-  '</div><div class="col">';
- var K=Object.keys(CH).filter(function(k){return ch.some(function(x){return x.ch===k})});
- if(K.length)h+='<div class="sec-h dp-sh"><h2>Par chantier</h2><span>'+eur(somme(ch))+' HT</span></div><div class="card lst cf-l dp-c">'+K.map(function(k){var c=CH[k],s=somme(ch.filter(function(x){return x.ch===k})),tot=somme(T.filter(function(x){return x.ch===k})),p=c.prev||0,pc=p?Math.min(100,Math.round(tot/p*100)):0;
-  return '<button class="cf-li dp-ch" type="button" data-depch="'+k+'"><span class="cf-av cf-doc">'+IC.chantier+'</span><span class="tx"><b>'+esc(c.n)+'</b>'+(p?'<span class="dp-bar'+(tot>p?' trop':'')+'"><i style="width:'+pc+'%"></i></span>':'')+'</span><span class="cf-m"><b>'+eur(s)+'</b></span></button>'}).join('')+'</div>';
- var C=ORD.map(function(k){return [k,fg.filter(function(x){return (x.cat||'autre')===k})]}).filter(function(z){return z[1].length});
- if(C.length)h+='<div class="sec-h dp-sh"><h2>Frais généraux</h2><span>'+eur(somme(fg))+' HT</span></div><div class="card lst cf-l dp-c">'+C.map(function(z){return '<button class="cf-li" type="button" data-depcat="'+z[0]+'"><span class="cf-av cf-doc">'+CAT[z[0]][1]+'</span><span class="tx"><b>'+CAT[z[0]][0]+'</b><small>'+z[1].length+' ticket'+(z[1].length>1?'s':'')+'</small></span><span class="cf-m"><b>'+eur(somme(z[1]))+'</b></span></button>'}).join('')+'</div>';
- if(!L.length)h+='<div class="card cf-rien"><b>Rien en '+JM[+MOIS.split('-')[1]-1]+' pour l\'instant</b><span>'+(MOIS===auj?'Le premier ticket du mois se range ici. Les mois précédents sont derrière la flèche ‹.':'Aucune dépense ce mois-là.')+'</span></div>';
- h+='<div class="cf-main dp-bas"><button type="button" class="btn sm" data-deptout>'+IC.liste+'Tout voir</button><button type="button" class="btn sm" data-depcompta>'+IC.compta+'Comptable</button></div>'+
+  '</div><div class="col">'+
+  '<div class="dp-mois dpw-mois"><button type="button" class="dp-fl" data-depmois="-1" aria-label="Mois précédent">‹</button><div class="dp-mt"><b>'+nomMois(MOIS)+'</b><small>'+(L.length?eur(somme(L))+' HT · '+L.length+' dépense'+(L.length>1?'s':''):'aucune dépense')+'</small></div><button type="button" class="dp-fl" data-depmois="1" aria-label="Mois suivant"'+(MOIS>=auj?' disabled':'')+'>›</button></div>'+
+  '<div class="dvw-f" role="tablist" aria-label="Dépenses">'+[['ch','Chantiers',ch.length,somme(ch)],['fg','Frais',fg.length,somme(fg)],['rg','À ranger',R.length,null]].map(function(z){
+   return '<button type="button" class="dvw-t" role="tab" data-depseg="'+z[0]+'" aria-selected="'+(SEG===z[0])+'"><span class="dvw-h"><span class="dvw-i">'+ICS[z[0]]+'</span><span class="dvw-n">'+z[2]+'</span></span><b>'+z[1]+'</b>'+(z[3]!=null?'<span class="dvw-m">'+eur(z[3])+' HT</span>':'<span class="dvw-m">'+(z[2]?'sans chantier':'tout est rangé')+'</span>')+'</button>'}).join('')+'</div>';
+ var li='';
+ if(SEG==='rg')li=R.map(function(x){return '<button class="cf-li" type="button" data-depadd="'+x.id+'"><span class="cf-av cf-doc">'+IC.photo+'</span><span class="tx"><b>'+esc(x.lu||'Ticket photographié')+'</b><small>'+esc(x.j?jourDe(x.j):x.d)+(x.src==='cliky'?' · lu par Cliky':'')+'</small></span><span class="cf-m"><span class="pill todo">À ranger</span></span></button>'}).join('');
+ else if(SEG==='ch')li=Object.keys(CH).filter(function(k){return ch.some(function(x){return x.ch===k})}).map(function(k){var c=CH[k],G=ch.filter(function(x){return x.ch===k}),tot=somme(T.filter(function(x){return x.ch===k})),p=c.prev||0,pc=p?Math.min(100,Math.round(tot/p*100)):0;
+   return '<div class="fvw-gt"><b>'+esc(c.n)+'</b><span>'+eur(somme(G))+' HT</span></div>'+(p?'<span class="dp-bar dpw-bar'+(tot>p?' trop':'')+'" title="'+pc+' % du prévu"><i style="width:'+pc+'%"></i></span>':'')+G.map(function(x){return ligne(x,1)}).join('')}).join('');
+ else li=ORD.map(function(k){return [k,fg.filter(function(x){return (x.cat||'autre')===k})]}).filter(function(z){return z[1].length}).map(function(z){return gt(CAT[z[0]][0],eur(somme(z[1]))+' HT')+z[1].map(function(x){return ligne(x,1)}).join('')}).join('');
+ if(!li)li='<div class="dpw-rien"><b>'+(SEG==='rg'?'Tout est rangé':'Rien en '+JM[+MOIS.split('-')[1]-1]+' pour l\'instant')+'</b><span>'+(SEG==='rg'?'Les tickets sans chantier arrivent ici.':MOIS===auj?'Touchez l\'appareil photo pour le premier ticket du mois.':'Aucune dépense ce mois-là.')+'</span></div>';
+ h+='<div class="dvw-lw"><div class="card lst cf-l dvw-l">'+li+'</div>'+FLH+'</div>'+
+  '<button type="button" class="dp-bas dpw-cpt" data-depcompta><span class="dpw-ci">'+IC.compta+'</span><span class="dpw-ct"><b>Pour le comptable</b><small>'+(CPT.on?'Dossier de '+JM[+MOIS.split('-')[1]-1]+' · '+(CPT.env[MOIS]?'envoyé':'se prépare tout seul'):'Option à cocher si vous en avez un')+'</small></span><svg class="dpw-cc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'+
   '<span class="exemple">Exemples de démonstration · montants fictifs</span></div></div>';
  var v=$('#v-depenses');if(!v)return;var c2=v.querySelector(':scope>.cf');if(!c2){c2=document.createElement('div');c2.className='cf';v.appendChild(c2)}c2.innerHTML=h;
- /* 25/11 (Cyril : « plus de fausses notifications ») : connecté, les tickets d'exemple (d1…d6) ne font plus de pastille */
- if(vrai)R=R.filter(function(x){return !/^d[1-6]$/.test(x.id)});
- var b=$('#badge-d');if(b){b.textContent=R.length;b.hidden=!R.length}}
+ var b=$('#badge-d');if(b){b.textContent=R.length;b.hidden=!R.length}
+ listeFixe();setTimeout(listeFixe,30)}
+/* La liste descend jusqu'à la barre du bas et défile seule (flèche et fondu quand il y a la suite) */
+function listeFixe(){var l=[].filter.call(document.querySelectorAll('#v-depenses .dvw-l'),function(x){return x.offsetParent})[0];if(!l)return;l.style.maxHeight=l.style.minHeight='';var w=l.parentNode;
+ var fl=function(){w.classList.toggle('peut-h',l.scrollTop>4);w.classList.toggle('peut-b',l.scrollTop+l.clientHeight<l.scrollHeight-4)};
+ if(!l._fl){l._fl=1;l.addEventListener('scroll',fl,{passive:true})}
+ var bb=document.getElementById('f2b'),r=bb&&bb.getBoundingClientRect(),bas=r&&r.height>0&&r.top>100?r.top:innerHeight,v=$('#v-depenses'),
+  sous=[].reduce.call(v.querySelectorAll('.dp-bas,.exemple'),function(t,e){return t+(e.offsetParent?e.offsetHeight+10:0)},0),
+  hh=Math.floor(bas-l.getBoundingClientRect().top-12-sous);
+ if(hh>120){l.style.maxHeight=l.style.minHeight=hh+'px';var tr=document.documentElement.scrollHeight-innerHeight;if(tr>0&&hh-tr>120)l.style.maxHeight=l.style.minHeight=(hh-tr)+'px'}fl()}
+window.PCDPF=listeFixe;
+addEventListener('resize',function(){listeFixe()});
+if(window.ResizeObserver)setTimeout(function(){var v=$('#v-depenses');if(v)new ResizeObserver(function(){requestAnimationFrame(listeFixe)}).observe(v)},0);
 
 /* ---------- le dossier du comptable (option) ---------- */
 var CPT=X.lsGet('pc-compta1',null)||{on:false,mail:'',env:{}};
@@ -142,18 +166,19 @@ var F={};
 function form(id){var pre=/^ch:/.test(id||'')?id.slice(3):null,mo=/^mois:/.test(id||'')?id.slice(5):null;if(pre||mo)id=null;var x=id&&dep(id);
  var jd=x&&x.j?x.j:mo?(mo===moisDe(isoJ(new Date()))?isoJ(new Date()):isoJ(finMois(mo))):isoJ(new Date());F={id:id||null,cat:x&&x.cat||null,tva:x?x.tva:20,img:x&&x.img||null,ph:x&&x.ph||0,src:x?x.src:'main'};
  var K=Object.keys(CH).filter(function(k){return CH[k].st!=='done'}).concat(Object.keys(CH).filter(function(k){return CH[k].st==='done'}));
- var h='<div class="cf-form dp-form">'+
+ /* 2/12 Cyril : le formulaire au style des widgets : la photo, le montant en grand, 5 tuiles « C'est… », puis un bloc Chantier / Date / Où / TVA */
+ var h='<div class="cf-form dp-form dpw-form">'+
   '<label class="dp-photo'+(F.img||F.ph?' on':'')+'" id="dp-photo"><input type="file" accept="image/*" capture="environment" id="dp-file" hidden>'+
-   (F.img?'<img alt="" src="'+F.img+'">':'<span class="dp-pi">'+IC.photo+'</span>')+'<span class="dp-pt"><b>'+(F.img||F.ph?'Ticket en photo':'Prendre le ticket en photo')+'</b><small>'+(F.img||F.ph?'touchez pour la refaire':'ticket, facture, reçu')+'</small></span></label>'+
+   (F.img?'<img alt="" src="'+F.img+'">':'<span class="dp-pi">'+IC.photo+'</span>')+'<span class="dp-pt"><b>'+(F.img||F.ph?'Ticket en photo':'Prendre le ticket en photo')+'</b><small>'+(F.img||F.ph?'touchez pour la refaire':'ticket, facture, reçu')+'</small></span><svg class="dpw-cc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></label>'+
   (x&&x.ranger&&x.lu?'<div class="airead dp-lu">✓ Lu par Cliky : '+esc(x.lu)+'</div>':'')+
-  '<label>Montant payé <small>hors taxes (HT)</small><input id="dp-m" inputmode="decimal" placeholder="0,00" autocomplete="off" value="'+(x&&x.ttc?fr(ht(x)):'')+'"></label>'+
-  '<p class="dp-ttc" id="dp-ttc"></p>'+
+  '<div class="dpw-mt"><small>Montant payé, hors taxes</small><label class="dpw-mm"><input id="dp-m" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Montant hors taxes" value="'+(x&&x.ttc?fr(ht(x)):'')+'"><span>€ HT</span></label><p class="dp-ttc" id="dp-ttc"></p></div>'+
   '<div class="dp-q"><span>C\'est…</span><div class="dp-cats">'+ORD.map(function(k){return '<button type="button" data-dpcat="'+k+'" aria-pressed="'+(F.cat===k)+'">'+CAT[k][1]+'<span>'+CAT[k][0]+'</span></button>'}).join('')+'</div></div>'+
-  '<label>Pour quel chantier<select id="dp-ch"><option value="">Aucun : frais généraux</option>'+K.map(function(k){return '<option value="'+k+'"'+((x?x.ch:pre)===k?' selected':'')+'>'+esc(CH[k].n)+(CH[k].st==='done'?' (terminé)':'')+'</option>'}).join('')+'</select></label>'+
-  '<label>Date<input id="dp-j" type="date" value="'+jd+'" max="'+isoJ(new Date())+'"></label>'+
-  '<label>Où <small>facultatif</small><input id="dp-ou" autocomplete="off" placeholder="Ex. : Station du Versoud" value="'+esc(x&&x.ou||'')+'"></label>'+
-  '<details class="dp-tva"><summary>TVA : <b id="dp-tv">'+String(F.tva).replace('.',',')+' %</b> · changer</summary><div class="seg" role="tablist">'+[0,5.5,10,20].map(function(t){return '<button type="button" role="tab" data-dptva="'+t+'" aria-selected="'+(t===F.tva)+'">'+String(t).replace('.',',')+' %</button>'}).join('')+'</div></details>'+
-  '<p class="hint">Vous pouvez aussi dicter : touchez le micro, « 72 euros de gazole ».</p>'+
+  '<div class="dpw-g">'+
+  '<label class="dpw-r"><span>Chantier</span><select id="dp-ch"><option value="">Aucun (frais généraux)</option>'+K.map(function(k){return '<option value="'+k+'"'+((x?x.ch:pre)===k?' selected':'')+'>'+esc(CH[k].n)+(CH[k].st==='done'?' (terminé)':'')+'</option>'}).join('')+'</select></label>'+
+  '<label class="dpw-r"><span>Date</span><input id="dp-j" type="date" value="'+jd+'" max="'+isoJ(new Date())+'"></label>'+
+  '<label class="dpw-r"><span>Où</span><input id="dp-ou" autocomplete="off" placeholder="facultatif" value="'+esc(x&&x.ou||'')+'"></label>'+
+  '<details class="dp-tva dpw-r"><summary><span>TVA</span><b id="dp-tv">'+String(F.tva).replace('.',',')+' %</b></summary><div class="seg" role="tablist">'+[0,5.5,10,20].map(function(t){return '<button type="button" role="tab" data-dptva="'+t+'" aria-selected="'+(t===F.tva)+'">'+String(t).replace('.',',')+' %</button>'}).join('')+'</div></details>'+
+  '</div>'+
   '<div class="dp-opt">'+(window.PCTAG?PCTAG('cliky'):'<b>Option Cliky</b> ')+'Le ticket photographié est lu tout seul, montant et magasin remplis. Sans l\'option, vous tapez ou dictez le montant.</div></div>';
  X.xopen(x?(x.ranger?'Ranger le ticket':'Modifier la dépense'):'Ajouter une dépense',x&&x.ranger?'Il ne manque que le chantier':'Trois choses, et c\'est rangé',h,'<button class="btn" data-xclose>Annuler</button><button class="btn go" data-depok>Enregistrer</button>',function(){
   var f=$('#dp-file');if(f)f.addEventListener('change',function(){if(f.files&&f.files[0])photo(f.files[0])});
@@ -181,7 +206,7 @@ function ok(){var m=num($('#dp-m').value);
  X.toast(neuf?'Dépense ajoutée : '+eur(m)+' HT':'Dépense rangée',x.ch?'Rangée dans le chantier '+CH[x.ch].n+', son coût réel est à jour.':'Rangée dans les frais généraux.');}
 
 /* ---------- clics ---------- */
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-dep],[data-depadd],[data-depok],[data-dpcat],[data-dptva],[data-depch],[data-depcat],[data-deptout],[data-depcompta],[data-depsup],[data-depvoirch],[data-depmois],[data-cpok],[data-cpm],[data-cpsend],[data-cpann],[data-cpreg],[data-xback2]');if(!b)return;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-dep],[data-depadd],[data-depok],[data-dpcat],[data-dptva],[data-depch],[data-depcat],[data-deptout],[data-depcompta],[data-depsup],[data-depvoirch],[data-depmois],[data-depseg],[data-cpok],[data-cpm],[data-cpsend],[data-cpann],[data-cpreg],[data-xback2]');if(!b)return;
  var a=function(n){return b.getAttribute(n)};
  if(b.hasAttribute('data-dep'))fiche(a('data-dep'));
  else if(b.hasAttribute('data-depadd'))form(a('data-depadd'));
@@ -192,12 +217,13 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  else if(b.hasAttribute('data-depcat')){var t=a('data-depcat');liste(CAT[t][0],'Frais généraux, hors chantier',tout().filter(function(x){return !x.ch&&(x.cat||'autre')===t}));}
  else if(b.hasAttribute('data-deptout'))liste('Dépenses de '+nomMois(MOIS).toLowerCase(),'Chantiers et frais généraux',duMois(tout(),MOIS).concat(tout().filter(function(x){return !x.j})));
  else if(b.hasAttribute('data-depcompta'))comptable();
+ else if(b.hasAttribute('data-depseg')){SEG=a('data-depseg');SEGC=1;vue();}
  else if(b.hasAttribute('data-depmois')){var n2=decaler(MOIS,+a('data-depmois'));if(n2<=moisDe(isoJ(new Date()))){MOIS=n2;vue();}}
- else if(b.hasAttribute('data-cpok')){var on=$('#cp-on').checked,ml=$('#cp-m').value.trim();if(on&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ml)){$('#cp-m').focus();X.toast('Il manque l\'adresse','Celle de votre comptable, pour lui envoyer le dossier.');return}CPT.on=on;CPT.mail=ml;saveC();X.xclose();if(on){comptable();X.toast('C\'est réglé','Le dossier se préparera tout seul à la fin de chaque mois.')}else X.toast('Option non cochée','Vos dépenses restent rangées ici, mois par mois.');}
+ else if(b.hasAttribute('data-cpok')){var on=$('#cp-on').checked,ml=$('#cp-m').value.trim();if(on&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ml)){$('#cp-m').focus();X.toast('Il manque l\'adresse','Celle de votre comptable, pour lui envoyer le dossier.');return}CPT.on=on;CPT.mail=ml;saveC();X.xclose();vue();if(on){comptable();X.toast('C\'est réglé','Le dossier se préparera tout seul à la fin de chaque mois.')}else X.toast('Option non cochée','Vos dépenses restent rangées ici, mois par mois.');}
  else if(b.hasAttribute('data-cpreg')){var wason=CPT.on;CPT.on=false;comptable();CPT.on=wason;setTimeout(function(){var c=$('#cp-on');if(c)c.checked=wason},0);}
  else if(b.hasAttribute('data-cpm')){ARMEC='';dossier(a('data-cpm'));}
  else if(b.hasAttribute('data-cpann')){var m3=ARMEC;ARMEC='';X.xclose();comptable();dossier(m3);}
- else if(b.hasAttribute('data-cpsend')){var m4=a('data-cpsend');if(ARMEC!==m4){ARMEC=m4;X.xclose();comptable();dossier(m4);return}ARMEC='';CPT.env[m4]=new Date().toLocaleDateString('fr-FR');saveC();X.xclose();comptable();X.toast('Dossier de '+nomMois(m4).toLowerCase()+' envoyé','Démo : rien n\'est parti. En vrai, votre comptable reçoit le PDF et les photos.');}
+ else if(b.hasAttribute('data-cpsend')){var m4=a('data-cpsend');if(ARMEC!==m4){ARMEC=m4;X.xclose();comptable();dossier(m4);return}ARMEC='';CPT.env[m4]=new Date().toLocaleDateString('fr-FR');saveC();vue();X.xclose();comptable();X.toast('Dossier de '+nomMois(m4).toLowerCase()+' envoyé','Démo : rien n\'est parti. En vrai, votre comptable reçoit le PDF et les photos.');}
  else if(b.hasAttribute('data-xback2')){ARMEC='';X.xclose();comptable();}
  else if(b.hasAttribute('data-depsup')){var x=dep(a('data-depsup'));if(x){DEP=DEP.filter(function(z){return z!==x});x.del=1;save();syncCH(x);}X.xclose();vue();X.toast('Dépense supprimée','Elle ne compte plus nulle part.');}
  else if(b.hasAttribute('data-depvoirch')){var c2=a('data-depvoirch');X.xclose();X.go('chantiers');X.showCh(c2);}

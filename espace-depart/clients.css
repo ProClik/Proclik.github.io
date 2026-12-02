@@ -184,3 +184,187 @@ html body .cf .cl-seg button{overflow:visible}
 .vcorb2 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .vcorb2 i{font-style:normal;min-width:24px;height:24px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;background:#C2413B;color:#fff;font:800 13px/1 var(--f,inherit)}
 .vcorb2.plein{border-color:#C2413B}
+
+/* 1/12 Cyril : fiche client au style du chantier (widgets : cartes claires, petites tuiles à pastille colorée) */
+#xsheet .cl-f{--clw-card:#FAFAF8;--clw-soft:#EBEBE7;--clw-om:0 1px 2px rgba(20,24,42,.05),0 12px 26px -16px rgba(20,24,42,.22)}
+html[data-theme=dark] #xsheet .cl-f{--clw-card:#1A2134;--clw-soft:#242C42;--clw-om:0 1px 2px rgba(0,0,0,.25),0 12px 26px -16px rgba(0,0,0,.6)}
+#xsheet .cl-f{display:flex!important;flex-direction:column;gap:8px!important}
+#xsheet .cl-f .clw-g{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important;margin:0!important}
+html body:not(#z) #xsheet .cl-f .clw:not(#z){appearance:none;border:0!important;font:inherit;color:var(--fg)!important;text-align:left;background:var(--clw-card)!important;border-radius:22px!important;padding:11px 12px!important;box-shadow:var(--clw-om)!important;min-width:0;margin:0!important;text-decoration:none;min-height:0!important;height:auto!important}
+#xsheet .cl-f .clw-id{grid-column:1/-1;display:grid!important;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}
+#xsheet .cl-f .clw-id>.cf-av{width:46px;height:46px;font-size:16px;margin:0}
+#xsheet .cl-f .clw-id .cl-id{display:block;min-width:0}
+#xsheet .cl-f .clw-id .cl-id b{display:block!important;font-size:17px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xsheet .cl-f .clw-id .cl-id small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+html body:not(#z) #xsheet .cl-f .clw-id .kv:not(#z){grid-column:1/-1;display:grid!important;grid-template-columns:auto 1fr;gap:3px 12px;margin:6px 0 0!important;padding:8px 0 0!important;border-top:1px solid var(--line);background:none!important;box-shadow:none!important;border-radius:0!important;font-size:12.5px}
+#xsheet .cl-f .clw-id .kv span{color:var(--muted);font-weight:700}
+#xsheet .cl-f .clw-id .kv b{font-weight:700;text-align:right;min-width:0;overflow-wrap:anywhere}
+#xsheet .cl-f .clw-r{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 4px!important;min-height:70px!important;text-align:center!important;cursor:pointer}
+#xsheet .cl-f .clw-r[disabled]{opacity:.4;cursor:default}
+#xsheet .cl-f .clw-ri{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--clw-soft)}
+#xsheet .cl-f .clw-ri svg{width:19px!important;height:19px!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#xsheet .cl-f .clw-ri.c1{color:#3E6FA8}#xsheet .cl-f .clw-ri.c3{color:#3F8A5C}#xsheet .cl-f .clw-ri.c4{color:#A8823F}#xsheet .cl-f .clw-ri.c5{color:#7A5BA8}
+html[data-theme=dark] #xsheet .cl-f .clw-ri.c1{color:#7FA8DA}html[data-theme=dark] #xsheet .cl-f .clw-ri.c3{color:#7CC79A}html[data-theme=dark] #xsheet .cl-f .clw-ri.c4{color:#D9B26A}html[data-theme=dark] #xsheet .cl-f .clw-ri.c5{color:#B9A0E0}
+#xsheet .cl-f .clw-rn{font-size:11px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#xsheet .cl-f .clw-ou{display:flex!important;flex-direction:column;gap:2px}
+#xsheet .cl-f .clw-ou small{font-size:12px;font-weight:700;color:var(--muted)}
+#xsheet .cl-f .clw-ou b{font-size:15px;font-weight:800}
+#xsheet .cl-f .clw-ou .btn.cf-in{margin-top:8px!important;width:100%}
+#xsheet .cl-f .clw-d3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+#xsheet .cl-f .clw-dt{display:flex!important;flex-direction:column;justify-content:space-between;gap:8px;min-height:84px!important;cursor:pointer}
+#xsheet .cl-f .clw-h{display:flex;justify-content:space-between;align-items:flex-start;width:100%}
+#xsheet .cl-f .clw-i{color:var(--muted)}#xsheet .cl-f .clw-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#xsheet .cl-f .clw-n{font-size:26px;font-weight:300;letter-spacing:-.03em;line-height:1}
+#xsheet .cl-f .clw-dt b{font-size:13px;font-weight:800;line-height:1.2}
+html body:not(#z) #xsheet .cl-f .clw-dt[aria-selected="true"]:not(#z){background:var(--n1-nuit,#1B2440)!important;color:var(--n1-nuit-fg,#fff)!important}
+#xsheet .cl-f .clw-dt[aria-selected="true"] .clw-i{color:inherit;opacity:.75}
+html[data-theme=dark] body:not(#z) #xsheet .cl-f .clw-dt[aria-selected="true"]:not(#z){background:#F2EEE4!important;color:#1B2440!important}
+@media (min-width:700px){#xsheet .cl-f .clw-id{grid-column:span 4}}
+/* contrat d'entretien en widget (une ligne quand il n'y en a pas) */
+html body:not(#z) #xsheet .cl-f .ent-bloc:not(#z){background:var(--clw-card)!important;border:0!important;border-radius:22px!important;padding:11px 12px!important;box-shadow:var(--clw-om)!important;margin:0!important;display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:8px}
+#xsheet .cl-f .ent-bloc .ent-bt b{font-size:14px!important}
+#xsheet .cl-f .ent-bloc .ent-ic{width:34px;height:34px}
+#xsheet .cl-f .ent-bloc .ent-v{display:none}
+#xsheet .cl-f .ent-bloc .lst{grid-column:1/-1}
+html body:not(#z) #xsheet .cl-f .ent-bloc .ent-add:not(#z){min-height:36px!important;height:36px!important;padding:0 12px!important;font-size:12.5px!important}
+#xsheet .cl-f .ent-bloc .lst~.ent-add{grid-column:1/-1}
+#xsheet .cl-f .clw-ou{gap:0!important}
+html body:not(#z) #xsheet .cl-f .clw-ou .btn.cf-in:not(#z){margin-top:8px!important;min-height:46px!important;height:46px!important}
+#xsheet .cl-f .ent-bloc .ent-bt{min-width:0}#xsheet .cl-f .ent-bloc .ent-bt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px!important}
+html body:not(#z) #xsheet .cl-f .ent-bloc .ent-add:not(#z){font-size:12px!important;padding:0 10px!important;gap:4px!important}
+html body:not(#z) #xsheet .cl-f .cl-docs>.card:not(#z){background:var(--clw-card)!important;border:0!important;border-radius:22px!important;box-shadow:var(--clw-om)!important}
+/* 1/12 20h37 Cyril : téléphone = Pré-devis / Devis / Factures en tuiles carrées ; iPad droit = moins étiré (deux colonnes) */
+@media (max-width:699px){
+ html body:not(#z) #xsheet .cl-f .clw-dt:not(#z){aspect-ratio:1/1;min-height:0!important;padding:12px!important;display:flex!important;flex-direction:column;justify-content:space-between}
+ #xsheet .cl-f .clw-dt .clw-h{flex-direction:column;gap:6px}
+ #xsheet .cl-f .clw-dt .clw-i svg{width:24px;height:24px}
+ #xsheet .cl-f .clw-dt .clw-n{font-size:34px}
+ #xsheet .cl-f .clw-dt b{font-size:12.5px}
+}
+@media (min-width:700px){
+ #xsheet .cl-f{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;align-items:stretch}
+ #xsheet .cl-f>*{grid-column:1/-1}
+ #xsheet .cl-f .clw-g{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:10px!important}
+ #xsheet .cl-f .clw-g .clw-id{grid-column:1;grid-row:1/3;align-content:start}
+ #xsheet .cl-f .clw-g .clw-r{min-height:84px!important}
+ #xsheet .cl-f .clw-ou:has(+.ent-bloc),#xsheet .cl-f .clw-ou+.ent-bloc{grid-column:auto}
+ html body:not(#z) #xsheet .cl-f .clw-ou+.ent-bloc:not(#z){grid-template-columns:1fr;align-content:space-between}
+ #xsheet .cl-f .clw-ou+.ent-bloc .ent-add{justify-self:start}
+ #xsheet .cl-f .clw-ou .btn.cf-in{margin-top:auto!important}
+ #xsheet .cl-f .clw-d3{gap:10px}
+ html body:not(#z) #xsheet .cl-f .clw-dt:not(#z){min-height:96px!important}
+}
+@media (min-width:700px){
+ #xsheet .cl-f{max-width:720px;margin-left:auto!important;margin-right:auto!important;width:100%}
+ html body:not(#z) #xsheet .cl-f .clw-dt:not(#z){aspect-ratio:4/3;min-height:0!important;padding:14px!important}
+ #xsheet .cl-f .clw-dt .clw-h{flex-direction:column;gap:8px}
+ #xsheet .cl-f .clw-dt .clw-n{font-size:38px}
+ #xsheet .cl-f .clw-dt .clw-i svg{width:26px;height:26px}
+ #xsheet .cl-f .clw-dt b{font-size:14px}
+}
+
+/* 1/12 Cyril : liste des clients au style du chantier (tuiles-filtres avec leur nombre, liste dans un widget, nom + où on en est) */
+#v-clients .cl{--clw-card:#FAFAF8;--clw-soft:#EBEBE7;--clw-om:0 1px 2px rgba(20,24,42,.05),0 12px 26px -16px rgba(20,24,42,.22)}
+html[data-theme=dark] #v-clients .cl{--clw-card:#1A2134;--clw-soft:#242C42;--clw-om:0 1px 2px rgba(0,0,0,.25),0 12px 26px -16px rgba(0,0,0,.6)}
+#v-clients .cl .clw-f{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 10px!important;background:none!important;box-shadow:none!important;padding:0!important}
+#v-clients .cl .clw-f4{grid-template-columns:repeat(4,minmax(0,1fr))}
+html body:not(#z) #v-clients .cl .clw-dt:not(#z){appearance:none;border:0!important;font:inherit;color:var(--fg)!important;text-align:left;background:var(--clw-card)!important;border-radius:20px!important;padding:10px!important;box-shadow:var(--clw-om)!important;min-width:0;margin:0!important;aspect-ratio:1/1;min-height:0!important;height:auto!important;display:flex!important;flex-direction:column;justify-content:space-between;cursor:pointer}
+#v-clients .cl .clw-dt .clw-h{display:flex;flex-direction:column;gap:4px}
+#v-clients .cl .clw-dt .clw-i{color:var(--muted)}#v-clients .cl .clw-dt .clw-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#v-clients .cl .clw-dt .clw-n{font-size:30px;font-weight:300;letter-spacing:-.03em;line-height:1}
+#v-clients .cl .clw-dt b{font-size:12px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#z) #v-clients .cl .clw-dt[aria-selected="true"]:not(#z){background:var(--n1-nuit,#1B2440)!important;color:var(--n1-nuit-fg,#fff)!important}
+#v-clients .cl .clw-dt[aria-selected="true"] .clw-i{color:inherit;opacity:.75}
+html[data-theme=dark] body:not(#z) #v-clients .cl .clw-dt[aria-selected="true"]:not(#z){background:#F2EEE4!important;color:#1B2440!important}
+html body:not(#z) #v-clients .cl .cf-cherche:not(#z){background:var(--clw-card)!important;box-shadow:var(--clw-om)!important;border:0!important;border-radius:20px!important}
+html body:not(#z) #v-clients .cl .clw-l:not(#z){background:var(--clw-card)!important;box-shadow:var(--clw-om)!important;border:0!important;border-radius:22px!important;padding:4px 6px!important;margin-top:10px}
+html body:not(#z) #v-clients .cl .clw-l .cf-li:not(#z){background:none!important;border-radius:0!important;padding:9px 8px!important;border-bottom:1px solid var(--line)!important;min-height:0}
+html body:not(#z) #v-clients .cl .clw-l .cf-li:last-child:not(#z){border-bottom:0!important}
+#v-clients .cl .clw-l .cf-av{width:38px!important;height:38px!important;font-size:14px;background:var(--clw-soft)!important}
+#v-clients .cl .clw-l .cf-av svg{width:19px!important;height:19px!important}
+#v-clients .cl .clw-l .tx b{font-size:15px!important;font-weight:800}
+#v-clients .cl .clw-l .tx small{font-size:12.5px!important;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#v-clients .cl .clw-l .tx small.on{color:var(--fg);font-weight:700}
+#v-clients .cl .clw-pt{display:inline-block;width:7px;height:7px;border-radius:50%;background:#A8823F;margin-right:6px;vertical-align:middle;position:relative;top:-1px}
+@media (min-width:700px){
+ #v-clients .cl .clw-f,#v-clients .cl .clw-f4{max-width:none}
+ html body:not(#z) #v-clients .cl .clw-dt:not(#z){aspect-ratio:auto;min-height:96px!important;padding:14px!important}
+ #v-clients .cl .clw-dt .clw-n{font-size:34px}
+ html body:not(#z) #v-clients .cl .clw-l:not(#z){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;padding:6px 10px!important}
+ html body:not(#z) #v-clients .cl .clw-l .cf-li:nth-last-child(2):nth-child(odd):not(#z){border-bottom:0!important}
+}
+html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l{background:var(--clw-card)!important;box-shadow:var(--clw-om)!important;border:0!important;border-radius:22px!important;padding:4px 8px!important;margin-top:12px!important}
+@media (max-width:699px){
+ html body:not(#z) #v-clients .cl .clw-dt:not(#z){aspect-ratio:auto;min-height:86px!important;padding:10px!important;gap:4px}
+ #v-clients .cl .clw-dt .clw-h{flex-direction:row;justify-content:space-between;align-items:flex-start}
+ #v-clients .cl .clw-dt .clw-n{font-size:26px}
+ #v-clients .cl .clw-dt .clw-i svg{width:20px;height:20px}
+ #v-clients .cl .clw-f4 .clw-dt b{font-size:11px}
+}
+html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l .cf-li{padding:8px 6px!important;min-height:0!important;gap:12px}
+html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l .cf-li .tx{gap:1px!important}
+/* téléphone : seule la liste défile */
+@media (max-width:699px){
+ html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l{overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ #v-clients .cl>p.hint{display:none!important}#v-clients .cl>.exemple{margin-top:6px!important}
+}
+/* iPad / PC : la liste remplit l'écran, avec la ville et les travaux en plus (1/12 Cyril « trop vide ») */
+#v-clients .cl .clw-l .clw-pl{display:none!important}
+html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l{overflow-y:auto!important;overscroll-behavior:contain}
+@media (min-width:700px){
+ #v-clients .cl .clw-l .clw-pl{display:block!important}
+ #v-clients .cl>p.hint{display:none!important}
+ html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l{align-content:start}
+ html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l .cf-li{padding:14px 8px!important;gap:14px}
+ #v-clients .cl .clw-l .cf-av{width:48px!important;height:48px!important;font-size:16px}
+ #v-clients .cl .clw-l .tx b{font-size:16.5px!important}
+ #v-clients .cl .clw-l .tx small{font-size:13.5px!important}
+}
+/* 1/12 20h57 Cyril : au moins 6 clients en entier sur téléphone + flèche et léger flou en haut / en bas quand on peut défiler */
+#v-clients .cl .clw-lw{position:relative;margin-top:10px}
+html body:not(#z) #v-clients:not(#z) .cl .clw-lw .card.lst.clw-l{margin-top:0!important}
+.clw-lw::before,.clw-lw::after{content:"";position:absolute;left:0;right:0;height:46px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:2}
+.clw-lw::before{top:0;border-radius:22px 22px 0 0;background:linear-gradient(var(--clw-card),rgba(250,250,248,0))}
+.clw-lw::after{bottom:0;border-radius:0 0 22px 22px;background:linear-gradient(rgba(250,250,248,0),var(--clw-card))}
+html[data-theme=dark] .clw-lw::before{background:linear-gradient(var(--clw-card),rgba(26,33,52,0))}
+html[data-theme=dark] .clw-lw::after{background:linear-gradient(rgba(26,33,52,0),var(--clw-card))}
+.clw-lw.peut-h::before,.clw-lw.peut-b::after{opacity:1}
+.clw-fl{position:absolute;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;display:grid;place-items:center;background:var(--clw-card);box-shadow:var(--clw-om);color:var(--fg);z-index:3;pointer-events:none;opacity:0;transition:opacity .2s}
+.clw-fl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.clw-fl.h{top:6px}.clw-fl.b{bottom:6px}
+.clw-lw.peut-h .clw-fl.h,.clw-lw.peut-b .clw-fl.b{opacity:.85}
+@media (max-width:699px){
+ #v-clients .cl .clw-f{margin:8px 0 0!important;gap:7px}
+ html body:not(#z) #v-clients .cl .clw-dt:not(#z){min-height:64px!important;padding:8px 9px!important}
+ #v-clients .cl .clw-dt .clw-n{font-size:22px}
+ #v-clients .cl .clw-dt .clw-i svg{width:18px;height:18px}
+ html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l .cf-li{padding:6px 4px!important}
+ #v-clients .cl .clw-l .cf-av{width:34px!important;height:34px!important;font-size:13px}
+ #v-clients .cl .clw-l .tx b{font-size:14.5px!important}
+ #v-clients .cl .clw-l .tx small{font-size:12px!important}
+ #v-clients .cl>.exemple{margin-top:4px!important;font-size:11px!important}
+ html body:not(#z) #v-clients:not(#z) .cl .cf-cherche{min-height:44px!important;height:44px!important}
+}
+/* 1/12 21h04 Cyril : les tuiles restent carrées sur téléphone */
+@media (max-width:699px){
+ html body:not(#z) #v-clients .cl .clw-dt:not(#z){aspect-ratio:1/1;min-height:0!important;padding:9px!important}
+ #v-clients .cl .clw-dt .clw-n{font-size:24px}
+ #v-clients .cl .clw-f{margin:6px 0 0!important}
+ html body:not(#z) #v-clients:not(#z) .cl .card.lst.clw-l .cf-li{padding:5px 4px!important}
+}
+#v-clients .cl .clw-l .clw-gr{color:var(--muted)}#v-clients .cl .clw-l .clw-gr svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* 2/12 Cyril : tuiles A (façon Apple Rappels) sur téléphone : pleine largeur, basses, icône en couleur + chiffre en gras, nom dessous */
+@media (max-width:699px){
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet .cl-f .clw-d3,html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-f.clw-f4{grid-template-columns:repeat(var(--nc,3),minmax(0,1fr))!important;justify-content:stretch!important;gap:10px!important}
+html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-f.clw-f4{--nc:4;gap:8px!important}
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet .cl-f .clw-dt,html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-dt{width:auto!important;aspect-ratio:auto!important;min-height:0!important;padding:10px 12px!important;gap:8px!important;border-radius:18px!important}
+html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-dt{padding:10px!important}
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet .cl-f .clw-dt .clw-h,html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-dt .clw-h{flex-direction:row!important;justify-content:space-between!important;align-items:center!important}
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet .cl-f .clw-i,html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-i{opacity:1!important}
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet .cl-f .clw-i svg,html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-i svg{width:26px!important;height:26px!important;stroke-width:1.8!important}
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet .cl-f .clw-n,html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-n{font-size:24px!important;font-weight:800!important;letter-spacing:-.02em}
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet .cl-f .clw-dt b,html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-dt b{font-size:12.5px!important;color:var(--muted)}
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet .cl-f .clw-dt[aria-selected=true] b,html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-dt[aria-selected=true] b{color:inherit;opacity:.8}
+html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-dt{padding:10px 8px!important}
+html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-dt b{font-size:12px!important;letter-spacing:-.01em}
+}

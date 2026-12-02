@@ -1,0 +1,93 @@
+/* 1/12 23h20 Cyril : sur les pages en widgets, les icônes plus grosses et en couleur (juste l'icône, pas le fond).
+   Couleurs du chantier : bleu, vert, laiton, violet (+ orange). La nuit, les mêmes en plus clair. */
+:root{--ic-b:#3E6FA8;--ic-v:#3F8A5C;--ic-l:#A8823F;--ic-p:#7A5BA8;--ic-o:#C2693A;
+ --ic-b2:#7FA8DA;--ic-v2:#7CC79A;--ic-l2:#D9B26A;--ic-p2:#B9A0E0;--ic-o2:#E89A6E}
+html[data-theme=dark]{--ic-b:#7FA8DA;--ic-v:#7CC79A;--ic-l:#D9B26A;--ic-p:#B9A0E0;--ic-o:#E89A6E}
+/* sur une tuile choisie (fond bleu nuit, crème la nuit) */
+html[data-theme=dark]{--ic-b2:#3E6FA8;--ic-v2:#3F8A5C;--ic-l2:#A8823F;--ic-p2:#7A5BA8;--ic-o2:#C2693A}
+
+/* --- tailles --- */
+html body:not(#z) :is(#v-clients,#xsheet,#v-devis,#v-planning):not(#z) :is(.clw-dt .clw-i,.dvw-t .dvw-i) svg{width:28px!important;height:28px!important}
+html body:not(#z) #v-planning:not(#z) .seg.pl-tu .pl-i svg{width:28px!important;height:28px!important}
+html body:not(#z) #xsheet:not(#z) .cl-f .clw-ri{width:40px!important;height:40px!important}
+html body:not(#z) #xsheet:not(#z) .cl-f .clw-ri svg{width:24px!important;height:24px!important}
+html body:not(#z) :is(#v-clients,#v-devis):not(#z) :is(.clw-l,.dvw-l) .cf-av svg{width:23px!important;height:23px!important}
+@media (min-width:700px){html body:not(#z) :is(#v-clients,#xsheet,#v-devis,#v-planning):not(#z) :is(.clw-dt .clw-i,.dvw-t .dvw-i,.pl-i) svg{width:30px!important;height:30px!important}}
+
+/* --- couleurs : tuiles --- */
+html body:not(#z) #v-clients:not(#z) [data-clseg=tous] .clw-i{color:var(--ic-b)!important;opacity:1!important}
+html body:not(#z) #v-clients:not(#z) [data-clseg=suivre] .clw-i{color:var(--ic-l)!important;opacity:1!important}
+html body:not(#z) #v-clients:not(#z) [data-clseg=pro] .clw-i{color:var(--ic-p)!important;opacity:1!important}
+html body:not(#z) #v-clients:not(#z) [data-clseg=ent] .clw-i{color:var(--ic-v)!important;opacity:1!important}
+html body:not(#z) #xsheet:not(#z) [data-cfseg=pre] .clw-i{color:var(--ic-l)!important;opacity:1!important}
+html body:not(#z) #xsheet:not(#z) [data-cfseg=dv] .clw-i{color:var(--ic-v)!important;opacity:1!important}
+html body:not(#z) #xsheet:not(#z) [data-cfseg=fa] .clw-i{color:var(--ic-b)!important;opacity:1!important}
+html body:not(#z) #v-planning:not(#z) .pl-tu [data-seg=jour] .pl-i{color:var(--ic-b)!important}
+html body:not(#z) #v-planning:not(#z) .pl-tu [data-seg=semaine] .pl-i{color:var(--ic-v)!important}
+html body:not(#z) #v-planning:not(#z) .pl-tu [data-seg=mois] .pl-i{color:var(--ic-l)!important}
+html body:not(#z) #v-planning:not(#z) .pl-tu [data-seg=carte] .pl-i{color:var(--ic-o)!important}
+html body:not(#z) #v-planning:not(#z) .pl-tu [data-seg=equipe] .pl-i{color:var(--ic-p)!important}
+html body:not(#z) #v-devis:not(#z) [data-dvseg=pre] .dvw-i,html body:not(#z) #v-devis:not(#z) [data-vdseg=env] .dvw-i{color:var(--ic-l)!important;opacity:1!important}
+html body:not(#z) #v-devis:not(#z) [data-dvseg=four] .dvw-i,html body:not(#z) #v-devis:not(#z) [data-vdseg=ref] .dvw-i{color:var(--ic-o)!important;opacity:1!important}
+html body:not(#z) #v-devis:not(#z) [data-vdseg=sent] .dvw-i{color:var(--ic-b)!important;opacity:1!important}
+html body:not(#z) #v-devis:not(#z) [data-dvseg=val] .dvw-i,html body:not(#z) #v-devis:not(#z) [data-vdseg=acc] .dvw-i{color:var(--ic-v)!important;opacity:1!important}
+/* tuile choisie : la même couleur, en plus clair sur le bleu nuit (plus foncé sur le crème, la nuit) */
+html body:not(#z) #v-clients:not(#z) [aria-selected=true][data-clseg=tous] .clw-i,html body:not(#z) #xsheet:not(#z) [aria-selected=true][data-cfseg=fa] .clw-i,html body:not(#z) #v-devis:not(#z) [aria-selected=true][data-vdseg=sent] .dvw-i{color:var(--ic-b2)!important}
+html body:not(#z) #v-clients:not(#z) [aria-selected=true][data-clseg=suivre] .clw-i,html body:not(#z) #xsheet:not(#z) [aria-selected=true][data-cfseg=pre] .clw-i,html body:not(#z) #v-devis:not(#z) :is([aria-selected=true][data-dvseg=pre],[aria-selected=true][data-vdseg=env]) .dvw-i{color:var(--ic-l2)!important}
+html body:not(#z) #v-clients:not(#z) [aria-selected=true][data-clseg=pro] .clw-i{color:var(--ic-p2)!important}
+html body:not(#z) #v-clients:not(#z) [aria-selected=true][data-clseg=ent] .clw-i,html body:not(#z) #xsheet:not(#z) [aria-selected=true][data-cfseg=dv] .clw-i,html body:not(#z) #v-devis:not(#z) :is([aria-selected=true][data-dvseg=val],[aria-selected=true][data-vdseg=acc]) .dvw-i{color:var(--ic-v2)!important}
+html body:not(#z) #v-devis:not(#z) :is([aria-selected=true][data-dvseg=four],[aria-selected=true][data-vdseg=ref]) .dvw-i{color:var(--ic-o2)!important}
+html body:not(#z) #v-planning:not(#z) .pl-tu [aria-selected=true][data-seg=jour] .pl-i{color:var(--ic-b2)!important}
+html body:not(#z) #v-planning:not(#z) .pl-tu [aria-selected=true][data-seg=semaine] .pl-i{color:var(--ic-v2)!important}
+html body:not(#z) #v-planning:not(#z) .pl-tu [aria-selected=true][data-seg=mois] .pl-i{color:var(--ic-l2)!important}
+html body:not(#z) #v-planning:not(#z) .pl-tu [aria-selected=true][data-seg=carte] .pl-i{color:var(--ic-o2)!important}
+html body:not(#z) #v-planning:not(#z) .pl-tu [aria-selected=true][data-seg=equipe] .pl-i{color:var(--ic-p2)!important}
+
+/* --- couleurs : icônes des listes --- */
+html body:not(#z) #v-clients:not(#z) .clw-gr.g-pro{color:var(--ic-p)!important}
+html body:not(#z) #v-clients:not(#z) .clw-gr.g-ent{color:var(--ic-v)!important}
+html body:not(#z) #v-clients:not(#z) .clw-gr.g-sui{color:var(--ic-l)!important}
+html body:not(#z) #v-clients:not(#z) .clw-gr.g-per{color:var(--ic-b)!important}
+html body:not(#z) #v-devis:not(#z):has([data-dvseg=pre][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-l)!important}
+html body:not(#z) #v-devis:not(#z):has([data-dvseg=four][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-o)!important}
+html body:not(#z) #v-devis:not(#z):has([data-dvseg=val][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-v)!important}
+/* l'icône (svg) prend la couleur de son rond */
+html body:not(#z) :is(#v-clients,#v-devis):not(#z) :is(.clw-gr,.dvw-l .cf-av) svg{color:inherit!important}
+/* Factures */
+html body:not(#z) #v-factures:not(#z) .dvw-t .dvw-i svg{width:28px!important;height:28px!important}
+html body:not(#z) #v-factures:not(#z) [data-cseg=fa] .dvw-i{color:var(--ic-b)!important;opacity:1!important}
+html body:not(#z) #v-factures:not(#z) [data-cseg=ac] .dvw-i{color:var(--ic-l)!important;opacity:1!important}
+html body:not(#z) #v-factures:not(#z) [data-cseg=rc] .dvw-i{color:var(--ic-p)!important;opacity:1!important}
+html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-cseg=fa] .dvw-i{color:var(--ic-b2)!important}
+html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-cseg=ac] .dvw-i{color:var(--ic-l2)!important}
+html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-cseg=rc] .dvw-i{color:var(--ic-p2)!important}
+html body:not(#z) #v-factures:not(#z):has([data-cseg=fa][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-b)!important}
+html body:not(#z) #v-factures:not(#z):has([data-cseg=ac][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-l)!important}
+html body:not(#z) #v-factures:not(#z):has([data-cseg=rc][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-p)!important}
+html body:not(#z) #v-factures:not(#z) .dvw-l .cf-av svg{color:inherit!important;width:23px!important;height:23px!important}
+@media (min-width:700px){html body:not(#z) #v-factures:not(#z) .dvw-t .dvw-i svg{width:30px!important;height:30px!important}}
+html body:not(#z) #v-factures:not(#z) [data-vfseg=env] .dvw-i{color:var(--ic-l)!important;opacity:1!important}
+html body:not(#z) #v-factures:not(#z) [data-vfseg=att] .dvw-i{color:var(--ic-b)!important;opacity:1!important}
+html body:not(#z) #v-factures:not(#z) [data-vfseg=pay] .dvw-i{color:var(--ic-v)!important;opacity:1!important}
+html body:not(#z) #v-factures:not(#z) [data-vfseg=aut] .dvw-i{color:var(--ic-o)!important;opacity:1!important}
+html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-vfseg=env] .dvw-i{color:var(--ic-l2)!important}
+html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-vfseg=att] .dvw-i{color:var(--ic-b2)!important}
+html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-vfseg=pay] .dvw-i{color:var(--ic-v2)!important}
+html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-vfseg=aut] .dvw-i{color:var(--ic-o2)!important}
+html body:not(#z) #v-factures:not(#z):has([data-vfseg=env][aria-selected=true]) #vfa .fvr-i{color:var(--ic-l)}
+html body:not(#z) #v-factures:not(#z):has([data-vfseg=att][aria-selected=true]) #vfa .fvr-i{color:var(--ic-b)}
+html body:not(#z) #v-factures:not(#z):has([data-vfseg=pay][aria-selected=true]) #vfa .fvr-i{color:var(--ic-v)}
+html body:not(#z) #v-factures:not(#z):has([data-vfseg=aut][aria-selected=true]) #vfa .fvr-i{color:var(--ic-o)}
+html body:not(#z) #v-devis:not(#z):has([data-vdseg=env][aria-selected=true]) #vd .fvr-i{color:var(--ic-l)}
+html body:not(#z) #v-devis:not(#z):has([data-vdseg=sent][aria-selected=true]) #vd .fvr-i{color:var(--ic-b)}
+html body:not(#z) #v-devis:not(#z):has([data-vdseg=acc][aria-selected=true]) #vd .fvr-i{color:var(--ic-v)}
+html body:not(#z) #v-devis:not(#z):has([data-vdseg=ref][aria-selected=true]) #vd .fvr-i{color:var(--ic-o)}
+/* 2/12 Dépenses en widgets : icônes en couleur (Chantiers bleu, Frais généraux vert, À ranger orange) + lignes par catégorie */
+html body:not(#z) #v-depenses:not(#z) .dvw-i svg{width:26px!important;height:26px!important;stroke-width:1.8!important}
+html body:not(#z) #v-depenses:not(#z) [data-depseg=ch] .dvw-i{color:var(--ic-b)!important;opacity:1!important}
+html body:not(#z) #v-depenses:not(#z) [data-depseg=fg] .dvw-i{color:var(--ic-v)!important;opacity:1!important}
+html body:not(#z) #v-depenses:not(#z) [data-depseg=rg] .dvw-i{color:var(--ic-o)!important;opacity:1!important}
+html body:not(#z) #v-depenses:not(#z) [data-depseg=ch][aria-selected=true] .dvw-i{color:var(--ic-b2)!important}
+html body:not(#z) #v-depenses:not(#z) [data-depseg=fg][aria-selected=true] .dvw-i{color:var(--ic-v2)!important}
+html body:not(#z) #v-depenses:not(#z) [data-depseg=rg][aria-selected=true] .dvw-i{color:var(--ic-o2)!important}
+html body:not(#z) #v-depenses:not(#z) .dvw-l .cf-av{color:var(--ic-l)!important}

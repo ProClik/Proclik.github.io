@@ -93,13 +93,17 @@ var ICP={tous:I('<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/>
  ok:I('<path d="M5 12l5 5 9-10"/>'),
  kbis:I('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M12 11v6M9 14l3-3 3 3"/>')};
 function avatar(o){return '<span class="cf-av'+(estPro(o)?' cf-doc':'')+'">'+(estPro(o)?ICP.pro:esc(init(o.n)))+'</span>'}
+/* 1/12 Cyril : dans la liste, chaque client porte l'icône de son groupe (Pros, Entretiens, À suivre, sinon un client) */
+function aEnt(k){try{return entOn()&&PCENT.liste().some(function(c){return c.cle===k})}catch(e){return false}}
+function icoGr(pro,k,suivre){var g=pro?'pro':aEnt(k)?'ent':suivre?'sui':'per';return '<span class="cf-av cf-doc clw-gr g-'+g+'">'+(pro?ICP.pro:aEnt(k)?window.PCENT_IC:suivre?ICP.suivre:IC.perso)+'</span>'}
 function ligneCli(k){var o=DOS[k],e=etat(k);
- return '<button class="cf-li" type="button" data-cli="'+k+'">'+avatar(o)+'<span class="tx"><b>'+esc(o.n)+'</b><small>'+esc(o.v||'')+(o.t?' · '+esc(o.t):'')+'</small><small class="cf-et'+(e[1]?' on':'')+'">'+esc(e[0])+'</small></span><span class="go">›</span></button>'}
+ return '<button class="cf-li" type="button" data-cli="'+k+'">'+icoGr(estPro(o),k,e[1])+'<span class="tx"><b>'+esc(o.n)+'</b><small class="clw-pl">'+esc(o.v||'')+(o.t?' · '+esc(o.t):'')+'</small><small class="cf-et'+(e[1]?' on':'')+'">'+(e[1]?'<i class="clw-pt"></i>':'')+esc(e[0])+'</small></span><span class="go">›</span></button>'}
 var filtre='',cseg='tous';
 function entOn(){return !!(window.PCENT&&PCENT.on())}
 function menuClients(n){if(entOn())n.ent=PCENT.urgents().length;else if(cseg==='ent')cseg='tous';
- return '<div class="seg cf-seg dv-seg cl-seg'+(entOn()?' cl-seg4':'')+'" role="tablist" aria-label="Clients">'+[['tous','Tous'],['suivre','À suivre'],['pro','Pros']].concat(entOn()?[['ent','Entretiens']]:[]).map(function(x){
-  return '<button role="tab" data-clseg="'+x[0]+'" aria-selected="'+(cseg===x[0])+'">'+(x[0]==='ent'?window.PCENT_IC:ICP[x[0]])+'<span>'+x[1]+'</span>'+(n[x[0]]?'<i class="cl-nb'+(x[0]==='suivre'||x[0]==='ent'?' on':'')+'">'+n[x[0]]+'</i>':'')+'</button>'}).join('')+'</div>'}
+ /* 1/12 Cyril : liste des clients au style du chantier : les filtres deviennent des tuiles avec leur nombre */
+ return '<div class="clw-d3 clw-f'+(entOn()?' clw-f4':'')+'" role="tablist" aria-label="Clients">'+[['tous','Tous'],['suivre','À suivre'],['pro','Pros']].concat(entOn()?[['ent','Entretiens']]:[]).map(function(x){
+  return '<button type="button" class="clw clw-dt" role="tab" data-clseg="'+x[0]+'" aria-selected="'+(cseg===x[0])+'"><span class="clw-h"><span class="clw-i">'+(x[0]==='ent'?window.PCENT_IC:ICP[x[0]])+'</span><span class="clw-n">'+(n[x[0]]||0)+'</span></span><b>'+x[1]+'</b></button>'}).join('')+'</div>'}
 /* Contrats d'entretien (entretiens.js, Cyril 17/11) : même en-tête et même menu, la liste des contrats à la place des clients */
 function vueEnt(n,txt){poser('#v-clients','<div class="cl"><div class="row cf-top"><h2>Clients</h2><span class="cf-n">'+txt+'</span></div>'+menuClients(n)+PCENT.vue()+'</div>')}
 function enTete(n,txt){return '<div class="row cf-top"><h2>Clients</h2><span class="cf-n">'+txt+'</span></div>'+
@@ -114,9 +118,9 @@ function vueClients(){var vrai=document.documentElement.classList.contains('pcvr
  var K=tous.filter(function(k){return cseg==='suivre'?etat(k)[1]:cseg==='pro'?estPro(DOS[k]):1}).filter(function(k){var o=DOS[k];return !filtre||(o.n+' '+(o.v||'')+' '+(o.t||'')).toLowerCase().indexOf(filtre)>=0});
  if(cseg!=='suivre')K.sort(function(x,y){return nom(x).localeCompare(nom(y),'fr')});
  var h='<div class="cl">'+enTete(n,tous.length+' clients')+
-  (K.length?'<div class="card lst cf-l">'+K.map(ligneCli).join('')+'</div>':'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':cseg==='suivre'?'Rien à suivre : tout le monde est servi.':'Aucun client ici pour l\'instant.')+'</p>')+
+  (K.length?'<div class="clw-lw"><div class="card lst cf-l clw-l">'+K.map(ligneCli).join('')+'</div><i class="clw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="clw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div>':'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':cseg==='suivre'?'Rien à suivre : tout le monde est servi.':'Aucun client ici pour l\'instant.')+'</p>')+
   '<p class="hint">'+AIDE[cseg]+'</p><span class="exemple">Clients fictifs de démonstration</span></div>';
- poser('#v-clients',h);ecoute();}
+ poser('#v-clients',h);ecoute();listeFixeV();}
 function ecoute(){var q=$('#cf-q');if(q)q.addEventListener('input',function(){filtre=q.value.trim().toLowerCase();var p=q.selectionStart;vueClients();var n=$('#cf-q');n.focus();try{n.setSelectionRange(p,p)}catch(e){}});}
 
 /* Vraies demandes : un client par contact (demandes GHL + clients VosFactures + clients ajoutés ici) ; toucher un client ouvre SA FICHE, plus la page du pré-devis */
@@ -134,33 +138,45 @@ function chargerVC(cb){var V=window.PCV;if(!V||!V.api||Date.now()-vcCharge<60000
   (x.clients||[]).forEach(function(c){if(c.contact)M[c.contact]=c});loc.forEach(function(c){if(!M[c.contact])M[c.contact]=c});
   lsW(KVC,Object.keys(M).map(function(k){return M[k]}));if($('#v-clients .cl'))clientsVrais();if(cb)cb()},function(){});}
 function ligneVC(c){var o={n:c.nom,type:c.type};
- return '<button class="cf-li" type="button" data-cvf="'+esc(c.contact)+'">'+avatar(o)+'<span class="tx"><b>'+esc(c.nom)+'</b><small>'+esc([c.ville,c.demande].filter(Boolean).join(' · '))+'</small>'+(c.etape?'<small class="cf-et on">'+esc(c.etape)+'</small>':'')+'</span><span class="go">›</span></button>'}
+ return '<button class="cf-li" type="button" data-cvf="'+esc(c.contact)+'">'+icoGr(c.type==='pro',c.contact,c.suivre)+'<span class="tx"><b>'+esc(c.nom)+'</b>'+(c.etape?'<small class="clw-pl">'+esc([c.ville,c.demande].filter(Boolean).join(' · '))+'</small>':'')+'<small class="cf-et'+(c.etape?' on':'')+'">'+(c.etape?'<i class="clw-pt"></i>'+esc(c.etape):esc([c.ville,c.demande].filter(Boolean).join(' · ')))+'</small></span><span class="go">›</span></button>'}
 function clientsVrais(){chargerVC();var R=vraisClients(),C=R.liste;
  var n={tous:C.length,suivre:C.filter(function(c){return c.suivre}).length,pro:C.filter(function(c){return c.type==='pro'}).length};
  if(cseg==='ent'&&entOn())return vueEnt(n,R.charge?C.length+' client'+(C.length>1?'s':''):'Chargement…');
  var K=C.filter(function(c){return cseg==='suivre'?c.suivre:cseg==='pro'?c.type==='pro':1}).filter(function(c){return !filtre||((c.nom||'')+' '+(c.ville||'')+' '+(c.demande||'')).toLowerCase().indexOf(filtre)>=0})
   .sort(function(x,y){return String(x.nom||'').replace(/^(M\.|Mme)\s+/,'').localeCompare(String(y.nom||'').replace(/^(M\.|Mme)\s+/,''),'fr')});
  var h='<div class="cl">'+enTete(n,R.charge?C.length+' client'+(C.length>1?'s':''):'Chargement…')+
-  (K.length?'<div class="card lst cf-l">'+K.map(ligneVC).join('')+'</div>':(R.charge?'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':'Aucun client ici pour l\'instant.')+'</p>':''))+
+  (K.length?'<div class="clw-lw"><div class="card lst cf-l clw-l">'+K.map(ligneVC).join('')+'</div><i class="clw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="clw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div>':(R.charge?'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':'Aucun client ici pour l\'instant.')+'</p>':''))+
   '<p class="hint">'+AIDE[cseg]+' Les clients ajoutés ici sont créés aussi dans VosFactures.</p></div>';
- poser('#v-clients',h);ecoute();}
+ poser('#v-clients',h);ecoute();listeFixeV();}
 function poser(sel,h){var v=$(sel);if(!v)return;var c=v.querySelector(':scope>.cf');if(!c){c=document.createElement('div');c.className='cf';v.appendChild(c)}c.innerHTML=h}
+/* 1/12 Cyril : sur téléphone, la page Clients tient sur un écran ; seule la liste des clients défile */
+function listeFixe(){var l=$('#v-clients .clw-l');if(!l)return;l.style.maxHeight=l.style.minHeight='';if(!l.offsetParent)return;
+ var nav=[document.getElementById('f2b'),document.querySelector('nav.nav')].filter(function(x){return x&&x.getBoundingClientRect().height>0})[0],nr=nav&&nav.getBoundingClientRect(),bas=nr&&nr.height>0&&nr.top>100?nr.top:innerHeight,t=l.getBoundingClientRect().top+(window.scrollY||0);
+ var ex=$('#v-clients .cl>.exemple'),h=Math.floor(bas-t-12-(ex?ex.offsetHeight+10:0));if(h<=160)return;l.style.maxHeight=l.style.minHeight=h+'px';var de=document.documentElement,trop=de.scrollHeight-innerHeight;if(trop>0&&h-trop>160)l.style.maxHeight=l.style.minHeight=(h-trop)+'px'}
+/* petite flèche + léger flou en haut / en bas quand on peut encore monter / descendre (Cyril 1/12 20h57) */
+function listeFl(){var l=$('#v-clients .clw-l'),w=l&&l.parentNode;if(!l||!w.classList.contains('clw-lw'))return;
+ w.classList.toggle('peut-h',l.scrollTop>4);w.classList.toggle('peut-b',l.scrollTop+l.clientHeight<l.scrollHeight-4);
+ if(!l._fl){l._fl=1;l.addEventListener('scroll',listeFl,{passive:true})}}
+var lfT;function listeFixeV(){clearTimeout(lfT);lfT=setTimeout(function(){listeFixe();listeFl()},60)}
+window.addEventListener('resize',listeFixeV);
 
 /* ---------- la fiche d'un client ---------- */
 var fseg=null;
 function telLien(t){var s=String(t||'').replace(/[^\d+]/g,'');return s.length>=6?s:''}
 function actions(o){var t=telLien(o.tel),m=o.mail,adr=o.adr||[o.rue,o.cp,o.v].filter(Boolean).join(' '),demo=!o.vrai&&o.tel&&!t;
- var b=function(on,href,ic,txt,attr){if(demo&&/^(tel|sms):/.test(href))return '<button type="button" class="btn sm" data-'+(href.charAt(0)==='t'?'call':'sms')+'>'+ic+'<span>'+txt+'</span></button>';return on?'<a class="btn sm" href="'+href+'"'+(attr||'')+'>'+ic+'<span>'+txt+'</span></a>':'<button type="button" class="btn sm" disabled>'+ic+'<span>'+txt+'</span></button>'};
- return '<div class="cf-act cl-act">'+b(t,'tel:'+t,IC.tel,'Appeler')+b(t,'sms:'+t,IC.sms,'SMS')+b(m,'mailto:'+encodeURIComponent(m||''),ICP.mail,'Mail')+
+ /* 1/12 Cyril : la fiche client au style du chantier (widgets) : 4 petites tuiles à pastille colorée */
+ var tu=function(ic,txt,col){return '<span class="clw-ri '+col+'">'+ic+'</span><span class="clw-rn">'+txt+'</span>'};
+ var b=function(on,href,ic,txt,col){if(demo&&/^(tel|sms):/.test(href))return '<button type="button" class="clw clw-r" data-'+(href.charAt(0)==='t'?'call':'sms')+'>'+tu(ic,txt,col)+'</button>';return on?'<a class="clw clw-r" href="'+href+'">'+tu(ic,txt,col)+'</a>':'<button type="button" class="clw clw-r" disabled>'+tu(ic,txt,col)+'</button>'};
+ return b(t,'tel:'+t,IC.tel,'Appeler','c3')+b(t,'sms:'+t,IC.sms,'SMS','c1')+b(m,'mailto:'+encodeURIComponent(m||''),ICP.mail,'Mail','c4')+
   /* Itinéraire : le choix du GPS (Google Maps, Waze, Plans) s'ouvre, gps.js */
-  (adr?'<button type="button" class="btn sm" data-gps="'+esc(adr+(o.cp?'':', Isère'))+'">'+IC.route+'<span>Itinéraire</span></button>':'<button type="button" class="btn sm" disabled>'+IC.route+'<span>Itinéraire</span></button>')+'</div>'}
+  (adr?'<button type="button" class="clw clw-r" data-gps="'+esc(adr+(o.cp?'':', Isère'))+'">'+tu(IC.route,'Itinéraire','c5')+'</button>':'<button type="button" class="clw clw-r" disabled>'+tu(IC.route,'Itinéraire','c5')+'</button>')}
 function coord(o){var adr=o.adr||[o.rue,[o.cp,o.v].filter(Boolean).join(' ')].filter(Boolean).join(', ');
- return '<div class="card cl-fiche">'+avatar(o)+'<div class="cl-id"><b>'+esc(o.n)+'</b><span class="pill grey">'+(estPro(o)?'Professionnel':'Particulier')+'</span></div>'+
+ return '<div class="clw-g"><div class="clw clw-id">'+avatar(o)+'<span class="cl-id"><b>'+esc(o.n)+'</b><small>'+(estPro(o)?'Professionnel':'Particulier')+(o.v?' · '+esc(o.v):'')+'</small></span>'+
   '<div class="kv">'+(o.entreprise&&o.entreprise!==o.n?'<span>Entreprise</span><b>'+esc(o.entreprise)+'</b>':'')+(estPro(o)&&(o.prenom||o.nom)?'<span>Contact</span><b>'+esc([o.prenom,o.nom].filter(Boolean).join(' '))+'</b>':'')+
-  '<span>Adresse</span><b>'+esc(adr||'—')+'</b><span>Téléphone</span><b>'+esc(o.tel||'—')+'</b><span>E-mail</span><b>'+esc(o.mail||'—')+'</b>'+
-  (o.siret?'<span>SIRET</span><b>'+esc(o.siret)+'</b>':'')+(o.kbis?'<span>Kbis</span><b>'+(/^https:/.test(o.kbis)?'<a href="'+esc(o.kbis)+'" target="_blank" rel="noopener">Voir le Kbis</a>':esc(o.kbis))+'</b>':'')+'</div></div>'+actions(o)}
-function menuFiche(n,sel){sel=sel||fseg;return '<div class="seg cf-seg dv-seg cl-seg" role="tablist" aria-label="Documents du client">'+[['pre','Pré-devis',I('<path d="M13 21H6V3h8l4 4v4"/><path d="M14 3v4h4M9 9h4M9 13h3"/><path d="M19.5 13.5l-5.5 5.5-.6 2.6 2.6-.6 5.5-5.5z"/>')],['dv','Devis validés',ICP.ok],['fa','Factures',IC.fact]].map(function(x){
-  return '<button role="tab" data-cfseg="'+x[0]+'" aria-selected="'+(sel===x[0])+'">'+x[2]+'<span>'+x[1]+'</span>'+(n[x[0]]?'<i class="cl-nb">'+n[x[0]]+'</i>':'')+'</button>'}).join('')+'</div>'}
+  '<span>Adresse</span><b>'+esc(adr||'—')+'</b>'+
+  (o.siret?'<span>SIRET</span><b>'+esc(o.siret)+'</b>':'')+(o.kbis?'<span>Kbis</span><b>'+(/^https:/.test(o.kbis)?'<a href="'+esc(o.kbis)+'" target="_blank" rel="noopener">Voir le Kbis</a>':esc(o.kbis))+'</b>':'')+'</div></div>'+actions(o)+'</div>'}
+function menuFiche(n,sel){sel=sel||fseg;return '<div class="clw-d3" role="tablist" aria-label="Documents du client">'+[['pre','Pré-devis',I('<path d="M13 21H6V3h8l4 4v4"/><path d="M14 3v4h4M9 9h4M9 13h3"/><path d="M19.5 13.5l-5.5 5.5-.6 2.6 2.6-.6 5.5-5.5z"/>')],['dv','Devis validés',ICP.ok],['fa','Factures',IC.fact]].map(function(x){
+  return '<button type="button" class="clw clw-dt" role="tab" data-cfseg="'+x[0]+'" aria-selected="'+(sel===x[0])+'"><span class="clw-h"><span class="clw-i">'+x[2]+'</span><span class="clw-n">'+(n[x[0]]||0)+'</span></span><b>'+x[1]+'</b></button>'}).join('')+'</div>'}
 var FK=null;
 function ficheClient(k,keep){var o=DOS[k];if(!o)return;FK=k;var F=faDe(k),V=dvDe(k),e=etat(k);
  var P=V.filter(function(v){return v.st==='avalider'||v.st==='brouillon'}),S=V.filter(function(v){return v.st==='signe'||v.st==='envoye'});
@@ -176,7 +192,7 @@ function ficheClient(k,keep){var o=DOS[k];if(!o)return;FK=k;var F=faDe(k),V=dvDe
  else if(o.ch&&CH[o.ch])go='<button class="btn go" data-ch="'+o.ch+'">Voir le chantier</button>';
  else if(o.k==='visite')go='<button class="btn go" data-dos="'+k+'">Préparer la visite</button>';
  else go='<button class="btn go" data-cnew="devis|'+k+'">Faire un devis</button>';
- var h='<div class="cf cl-f">'+coord(o)+'<div class="card cf-ou"><small>Où on en est</small><b>'+esc(e[0])+'</b>'+go.replace('class="btn go"','class="btn go cf-in"')+'</div>'+(entOn()?PCENT.bloc({cle:k,nom:o.n,tel:o.tel,ville:o.v}):'')+menuFiche({pre:P.length,dv:S.length,fa:F.length})+'<div class="cl-docs">'+corps+'</div>';
+ var h='<div class="cf cl-f">'+coord(o)+'<div class="clw clw-ou"><small>Où on en est</small><b>'+esc(e[0])+'</b>'+go.replace('class="btn go"','class="btn go cf-in"')+'</div>'+(entOn()?PCENT.bloc({cle:k,nom:o.n,tel:o.tel,ville:o.v}):'')+menuFiche({pre:P.length,dv:S.length,fa:F.length})+'<div class="cl-docs">'+corps+'</div>';
  if(o.hist&&o.hist.length)h+='<details class="xsec cl-hist"><summary>Historique</summary><div class="card"><ul class="tl">'+o.hist.map(function(x,i,a){return '<li class="'+(i===a.length-1?'last':'')+'"><small>'+esc(x[0])+'</small>'+esc(x[1])+'</li>'}).join('')+'</ul></div></details>';
  if(o.chat&&(o.chat.length||o.ph.length))h+='<button type="button" class="btn sm cf-tout" data-dos="'+k+'">Sa demande complète : conversation, photos ›</button>';
  h+=supBouton('data-csup="'+k+'"')+'</div>';
@@ -259,18 +275,31 @@ function vueFactures(){
   '<button class="btn go cf-go" type="button" data-cnew="facture"><span class="lab"><span class="ic">'+IC.plus+'</span><span>Nouvelle facture</span></span></button>'+
   '<p class="hint fa-aide">Les factures se préparent aussi toutes seules : l\'acompte quand le client signe, la facture finale à la fin du chantier. Vous vérifiez, puis vous envoyez.</p>'+
   '</div><div class="col">'+
-  '<div class="seg cf-seg dv-seg" role="tablist" aria-label="Factures">'+[['fa','Factures',IC.fact],['ac','Acomptes',IC.acompte],['rc','Reçues',IC.recue]].map(function(x){var n=x[0]==='rc'?0:nEnv(x[0]);return '<button role="tab" data-cseg="'+x[0]+'" aria-selected="'+(seg===x[0])+'">'+x[2]+'<span>'+x[1]+'</span>'+(n?'<i class="rouge">'+n+'</i>':'')+'</button>'}).join('')+'</div>';
+  /* 1/12 Cyril : Factures au style des widgets : 3 tuiles carrées avec leur nombre, puis une seule liste dans un bloc qui défile seul */
+  '<div class="dvw-f" role="tablist" aria-label="Factures">'+[['fa','Factures',IC.fact],['ac','Acomptes',IC.acompte],['rc','Reçues',IC.recue]].map(function(x){var n=x[0]==='rc'?RC.length:FA.filter(K(x[0])).length,e=x[0]==='rc'?0:nEnv(x[0]);return '<button type="button" class="dvw-t" role="tab" data-cseg="'+x[0]+'" aria-selected="'+(seg===x[0])+'"><span class="dvw-h"><span class="dvw-i">'+x[2]+'</span><span class="dvw-n">'+n+'</span></span><b>'+x[1]+(e?' <i class="rouge">'+e+'</i>':'')+'</b></button>'}).join('')+'</div>';
+ var gt=function(t,n,r){return '<div class="fvw-gt"><b>'+t+(r&&n?' <i class="rouge">'+n+'</i>':'')+'</b><span>'+(r||!n?'':n)+'</span></div>'};
  if(seg==='fa'||seg==='ac'){var L=FA.filter(K(seg)),P=L.filter(function(f){return f.st==='pret'}),A=L.filter(function(f){return f.st==='attente'}),Y=L.filter(function(f){return f.st==='payee'});
-  h+=(P.length?'<div class="card fa-env"><div class="fa-env-h sec-h"><h2>À envoyer <i class="rouge">'+P.length+'</i></h2><span>vérifiez, puis envoyez</span></div><div class="cf-l fa-l">'+P.map(function(f){return ligneFa(f)}).join('')+'</div></div>':'<div class="card fa-env vide"><div class="fa-env-h sec-h"><h2>À envoyer</h2><span>rien en attente</span></div><p class="hint">Tout est parti. '+(seg==='ac'?'Une facture d\'acompte se crée toute seule quand le client signe le devis.':'La prochaine se préparera toute seule.')+'</p></div>')+
-   (A.length?'<div class="sec-h"><h2>En attente de paiement</h2><span>relances automatiques</span></div><div class="card lst cf-l">'+A.map(function(f){return ligneFa(f)}).join('')+'</div>':'')+
-   (Y.length?'<div class="sec-h"><h2>Payées</h2><span>les plus récentes</span></div><div class="card lst cf-l">'+Y.map(function(f){return ligneFa(f)}).join('')+'</div>':'');}
- else h+='<div class="sec-h"><h2>Reçues des fournisseurs</h2><span>arrivées toutes seules</span></div><div class="card lst cf-l">'+RC.map(ligneRc).join('')+'</div><p class="hint">Depuis le 1<sup>er</sup> septembre 2026, vos fournisseurs peuvent vous envoyer des factures électroniques. Elles arrivent ici et se rangent dans le bon chantier.</p>';
+  h+='<div class="dvw-lw"><div class="card lst cf-l dvw-l fvw-l">'+
+   gt('À envoyer',P.length,1)+(P.length?P.map(function(f){return ligneFa(f)}).join(''):'<p class="fvw-v">Tout est parti. '+(seg==='ac'?'L\'acompte se crée tout seul quand le client signe.':'La prochaine se préparera toute seule.')+'</p>')+
+   (A.length?gt('En attente de paiement',A.length)+A.map(function(f){return ligneFa(f)}).join(''):'')+
+   (Y.length?gt('Payées',Y.length)+Y.map(function(f){return ligneFa(f)}).join(''):'')+
+   '</div>'+'<i class="dvw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="dvw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i>'+'</div>';}
+ else h+='<div class="dvw-lw"><div class="card lst cf-l dvw-l fvw-l">'+gt('Reçues des fournisseurs',RC.length)+RC.map(ligneRc).join('')+'</div>'+'<i class="dvw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="dvw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i>'+'</div>';
  /* 27/11 compte sans démo : seulement les vraies factures (cadre du haut) et « Nouvelle facture », pas de liste d'exemple */
- if(window.PCSANSDEMO){var cut=h.indexOf('<div class="seg cf-seg');if(cut>0)h=h.slice(0,cut)+'</div></div>'}else
+ if(window.PCSANSDEMO){var cut=h.indexOf('<div class="dvw-f"');if(cut>0)h=h.slice(0,cut)+'</div></div>'}else
  h+='<span class="exemple">Exemples de démonstration · rien n\'est envoyé</span></div></div>';
- poser('#v-factures',h);
+ poser('#v-factures',h);faFixe();setTimeout(faFixe,30);
  if(!document.documentElement.classList.contains('pcvrai')){var b=$('#badge-f'),n=nEnv('fa')+nEnv('ac');if(b){b.textContent=n;b.hidden=!n}}}
 
+/* la liste des factures s'arrête au-dessus de la barre du bas, flèche + flou quand on peut défiler (comme Devis, 1/12) */
+function faFixe(){var l=[].filter.call(document.querySelectorAll('#v-factures .dvw-l'),function(x){return x.offsetParent})[0];if(!l)return;l.style.maxHeight=l.style.minHeight='';var w=l.parentNode;
+ var fl=function(){w.classList.toggle('peut-h',l.scrollTop>4);w.classList.toggle('peut-b',l.scrollTop+l.clientHeight<l.scrollHeight-4)};
+ if(!l._fl){l._fl=1;l.addEventListener('scroll',fl,{passive:true})}
+ var b=document.getElementById('f2b'),r=b&&b.getBoundingClientRect(),bas=r&&r.height>0&&r.top>100?r.top:innerHeight,ex=$('#v-factures .exemple'),
+ h=Math.floor(bas-l.getBoundingClientRect().top-12-(ex&&ex.offsetParent?ex.offsetHeight+10:0));
+ if(h>120){l.style.maxHeight=l.style.minHeight=h+'px';var tr=document.documentElement.scrollHeight-innerHeight;if(tr>0&&h-tr>120)l.style.maxHeight=l.style.minHeight=(h-tr)+'px'}fl()}
+window.PCFAF=faFixe;
+(function(){var t,w0=0;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(faFixe,80)});var v=document.getElementById('v-factures');if(v&&window.ResizeObserver)new ResizeObserver(function(){var w=v.offsetWidth;if(w&&w!==w0){w0=w;clearTimeout(t);t=setTimeout(faFixe,40)}else if(!w)w0=0}).observe(v)})();
 /* Aperçu de la facture, tel que le client la recevra (le vrai PDF viendra de VosFactures) */
 function pdfFa(f){var t=ftot(f),c=DOS[f.cli],st=f.st==='payee'?['Payée','ok']:f.st==='attente'?['Envoyée','sent']:['À vérifier','draft'];
  return '<div class="pdf" role="document"><span class="stamp s-'+st[1]+'">'+st[0]+'</span><div class="pdf-h"><div><b>Dupont Rénovation</b><span>[Adresse] · [Téléphone]</span><span>SIRET [numéro] · TVA [numéro]</span></div><div class="r"><span class="pdf-t">'+(f.ty==='ac'?'FACTURE D\'ACOMPTE':'FACTURE')+'</span><span>N° '+(f.st==='pret'?'donné à l\'envoi':'[numéro VosFactures]')+'</span><span>'+esc(f.env||'Date d\'envoi')+'</span></div></div>'+

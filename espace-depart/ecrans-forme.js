@@ -12,7 +12,7 @@ suit();setInterval(suit,2000);
 
 /* Lot 3 : Réglages, Cadences, Véhicules, Équipe, Mes plans… s'ouvrent en VRAIE PAGE (maquettes du 21/11), plus en feuille du bas.
    La barre du bas reste visible ; « C'est bon / Fermer » du bas disparaît quand il ne fait que fermer (le × en haut reste). */
-var root=d.documentElement,PAGES={"Votre espace":"Réglages","Mes cadences":0,"Mes véhicules":0,"Mon équipe":0,"Mes plans":0,"Mes réglages":0,"Votre couleur":0,"Pour quel client ?":0};
+var root=d.documentElement,PAGES={"Votre espace":"Réglages","Mes cadences":0,"Mes véhicules":0,"Mon équipe":0,"Mes plans":0,"Mes réglages":0,"Votre couleur":0,"Pour quel client ?":0,"Créer un produit":0};
 /* nom affiché d'une page (undefined = pas une page) ; le plan dessiné (« 📐 Nom ») est une page sans barre du bas, comme la maquette */
 var PL=/^📐 /;
 function nom(s){if(PAGES.hasOwnProperty(s))return PAGES[s]||s;if(PL.test(s))return s.replace(PL,"");if($("#x-in #pl-frame"))return s.trim()}

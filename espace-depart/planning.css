@@ -192,3 +192,104 @@ html body .pcx-plein-b svg{display:block;margin:auto}
 html body .pcx-plein-b .f,html body .pcx-plein .pcx-plein-b .o{display:none}
 html body .pcx-plein .pcx-plein-b .f{display:inline}
 html body .pcx-plein .pcx-plein-b{color:var(--accx)}
+
+/* 1/12 Cyril : Planning au style des widgets (vues en tuiles, semaine dans un bloc qui s'arrête au-dessus de la barre) */
+#v-planning{--plw-card:#FAFAF8;--plw-om:0 1px 2px rgba(20,24,42,.05),0 12px 26px -16px rgba(20,24,42,.22)}
+html[data-theme=dark] #v-planning{--plw-card:#1A2134;--plw-om:0 1px 2px rgba(0,0,0,.25),0 12px 26px -16px rgba(0,0,0,.6)}
+html body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;width:100%;flex:1 1 100%;overflow:visible!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important}
+html body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu>button{appearance:none;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;height:auto!important;min-height:0!important;aspect-ratio:1/1;padding:6px 2px!important;border:0!important;border-radius:18px!important;background:var(--plw-card)!important;box-shadow:var(--plw-om)!important;color:var(--fg)!important;font-size:11.5px!important;font-weight:800!important;min-width:0!important;flex:none!important}
+html body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu>button[aria-selected="true"]{background:var(--n1-nuit,#1B2440)!important;color:#fff!important}
+html[data-theme=dark] body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu>button[aria-selected="true"]{background:#F2EEE4!important;color:#1B2440!important}
+html body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu>button>*{color:inherit!important}
+#v-planning .seg.pl-tu .pl-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+#v-planning .seg.pl-tu .pl-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html body:not(#z) #v-planning:not(#z) #p-semaine .wkc{background:var(--plw-card)!important;box-shadow:var(--plw-om)!important;border-radius:22px!important;padding:8px 6px 6px!important;overflow:hidden!important}
+html body:not(#z) #v-planning:not(#z) #p-semaine .wkc-s{max-height:none!important;overflow:visible!important}
+html body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col{background:transparent!important}
+html body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div:not(:first-child){background:transparent!important}
+html body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy{background:var(--n1-nuit,#1B2440)!important}
+html[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy{background:#F2EEE4!important}
+html body:not(#z) #v-planning:not(#z) #p-semaine>.hint{display:none!important}
+@media (min-width:700px){html body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu{grid-template-columns:repeat(5,minmax(0,110px))!important}html body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu>button{aspect-ratio:auto;min-height:74px!important;font-size:13px!important}}
+@media (max-width:699px){
+ html body:not(#z) #v-planning:not(#z) #p-semaine .cal-key{display:none!important}
+ html body:not(#z) #v-planning:not(#z) #p-semaine{margin-top:8px!important}
+ html body:not(#z) #v-planning:not(#z) #p-semaine .cal-top{margin-bottom:8px!important;flex-wrap:nowrap!important;align-items:center!important}
+ html body:not(#z) #v-planning:not(#z) #p-semaine #wk-t{font-size:17px!important;white-space:nowrap;margin:0!important}
+ html body:not(#z) #v-planning:not(#z) #p-semaine .cal-nav button{height:36px!important;min-height:36px!important}
+ html body:not(#z) #v-planning:not(#z) #p-semaine .cal-nav button.nb{width:36px!important;min-width:36px!important}
+ html body:not(#z) #v-planning:not(#z) #p-semaine #wk-today{padding:0 12px!important;font-size:13px!important}
+}
+html[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy,html[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy *{color:#1B2440!important}
+/* 1/12 Cyril : Jour, Mois, Carte, Équipe : un bloc qui défile seul, flèche + léger flou */
+.plw-w{position:relative}
+.plw-s{overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.plw-w::before,.plw-w::after{content:"";position:absolute;left:0;right:0;height:44px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+.plw-w::before{top:0;background:linear-gradient(var(--plw-fd,#F4F3EF),transparent)}
+.plw-w::after{bottom:0;background:linear-gradient(transparent,var(--plw-fd,#F4F3EF))}
+.plw-w.peut-h::before,.plw-w.peut-b::after{opacity:1}
+.plw-fl{position:absolute;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;display:grid;place-items:center;background:var(--plw-card,#FAFAF8);box-shadow:0 1px 2px rgba(20,24,42,.08),0 8px 18px -10px rgba(20,24,42,.3);color:var(--fg);z-index:4;pointer-events:none;opacity:0;transition:opacity .2s}
+.plw-fl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.plw-fl.h{top:6px}.plw-fl.b{bottom:6px}
+.plw-w.peut-h .plw-fl.h,.plw-w.peut-b .plw-fl.b{opacity:.9}
+.plw-w:has(>.pv[hidden]){display:contents}
+@media (max-width:699px){
+ html body:not(#z) #v-planning:not(#z) #p-mois .cal-key,html body:not(#z) #v-planning:not(#z) #p-carte .hint,html body:not(#z) #v-planning:not(#z) #p-carte .legend{display:none!important}
+ html body:not(#z) #v-planning:not(#z) #p-mois .cal-top{flex-wrap:nowrap!important;align-items:center!important}
+ html body:not(#z) #v-planning:not(#z) #p-mois #mo-t{font-size:17px!important;white-space:nowrap;margin:0!important}
+ html body:not(#z) #v-planning:not(#z) #p-mois .cal-nav button{height:36px!important;min-height:36px!important}
+ html body:not(#z) #v-planning:not(#z) #p-mois .cal-nav button.nb{width:36px!important;min-width:36px!important}
+ html body:not(#z) #v-planning:not(#z) :is(#p-jour,#p-mois,#p-carte,#p-equipe){margin-top:8px!important}
+}
+html body:not(#z) #v-planning:not(#z) #p-carte .col>.hint{display:none!important}
+/* 1/12 21h19 Cyril : un liseré de couleur à gauche de chaque case du planning */
+html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free){box-shadow:inset 2px 0 0 var(--c),0 1px 2px rgba(20,24,42,.06),0 6px 14px -10px rgba(20,24,42,.3)!important;padding-left:7px!important}
+html.f2on[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free){box-shadow:inset 2px 0 0 var(--c)!important}
+html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free)::before{left:7px!important}
+html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev:not(.free):is(.court,.f2c) b,html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev.f2c small{padding-left:11px}
+/* 1/12 21h23 Cyril : la vue Jour tient sur une seule page (téléphone) */
+@media (max-width:699px){
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #week{margin:0!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #week>*{padding-top:5px!important;padding-bottom:5px!important;min-height:0!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #week>* b{font-size:17px!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .grid2{margin-top:8px!important;gap:6px!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .sec-h.sec-h.sec-h{margin:0 2px 4px!important;min-height:0!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .sec-h.sec-h.sec-h h2{font-size:15px!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .grid2.grid2>.col{gap:4px!important;margin:0!important;padding:0!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .sec-h.sec-h.sec-h{height:auto!important;padding:0!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .sec-h.sec-h.sec-h>*{margin:0!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #day .slot{grid-template-columns:44px 1fr;gap:6px;margin:0 0 4px!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #day .slot .h{font-size:12.5px!important;padding-top:7px}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #day .slot .b{padding:5px 12px!important;border-radius:15px!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #day .slot .b b{font-size:14px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #day .slot .b small{font-size:12px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #aplan>*{padding-top:6px!important;padding-bottom:6px!important;min-height:0!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour #aplan small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .grid2 .hint{display:none!important}
+}
+/* 1/12 21h23 : Jour et Équipe resserrés sur téléphone */
+@media (max-width:699px){
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .sec-h.sec-h.sec-h .ti-ic{display:none!important}
+ html.f2on body:not(#z) #v-planning:not(#z) #p-jour .sec-h.sec-h.sec-h>span{font-size:11.5px!important;padding:3px 9px!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe>.opt-tag{display:none!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe>.cal-top{margin:6px 0!important;align-items:center!important;flex-wrap:nowrap!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe>.cal-top h3{font-size:15px!important;line-height:1.2!important;margin:0!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe>.cal-top .cal-nav button{height:34px!important;min-height:34px!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe>.cal-top .cal-nav button.nb{width:34px!important;min-width:34px!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe>.cal-top .cal-nav button:not(.nb){padding:0 10px!important;font-size:12.5px!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-dem{padding:10px 12px!important;margin:6px 0!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-dem h4{font-size:12.5px!important;margin:0 0 4px!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-dm{display:grid!important;grid-template-columns:1fr auto;gap:8px;align-items:center}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-dm .tx{font-size:12px!important;line-height:1.3}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-dm .tx b{font-size:14px!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-dm .tx>*:nth-child(n+3){display:none!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-db{display:flex!important;flex-direction:column;gap:6px}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eq-db button{height:34px!important;min-height:34px!important;padding:0 12px!important;font-size:13px!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eqj-days{margin:6px 0!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eqj-d{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important}
+ html body:not(#z) #v-planning:not(#z) #p-equipe .eqj-sum{margin:4px 0!important}
+}
+html body:not(#z) #v-planning:not(#z) #p-equipe .plw-q>*:first-child{margin-top:0!important}html body:not(#z) #v-planning:not(#z) #p-equipe .plw-q{display:flex;flex-direction:column;gap:10px}
+/* 1/12 21h34 Cyril : le liseré le plus fin possible (1 px, droit, sans arrondi qui l'épaissit) */
+html.f2on body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev.ev:not(.free){box-shadow:0 1px 2px rgba(20,24,42,.06),0 6px 14px -10px rgba(20,24,42,.3)!important;background-image:linear-gradient(var(--c),var(--c))!important;background-size:.5px calc(100% - 14px)!important;background-position:0 7px!important;background-repeat:no-repeat!important}
+html.f2on[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col .ev.ev:not(.free){box-shadow:none!important}

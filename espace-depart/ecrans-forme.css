@@ -167,3 +167,14 @@ html.f2on body:not(#z) #v-planning:not(#z) #flt>button{height:36px!important;bor
 html.f2on body:not(#z) #v-planning:not(#z) #flt>button[aria-pressed="true"]{background:var(--z-nuit)!important;color:var(--z-sur)!important;border-color:transparent!important}
 html.f2on body:not(#z) #v-planning:not(#z) #pcmap{border-radius:26px!important;overflow:hidden;box-shadow:var(--z-ombre)!important;border:0!important}
 html.f2on body:not(#z) #v-planning:not(#z) #p-carte .card{background:var(--z-tile)!important;box-shadow:var(--z-ombre)!important;border:0!important;border-radius:22px!important}
+/* 1/12 20h58 Cyril : le bouton rond un peu plus gros, avec juste un « + », sur toutes les pages */
+html.f2on body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits):not(#z) .btn.go.cf-go.oi-a{width:56px!important;height:56px!important;top:0}
+html.f2on body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits):not(#z) .btn.go.cf-go.oi-a svg{display:none!important}
+html.f2on body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits):not(#z) .btn.go.cf-go.oi-a .ic{display:block!important;width:24px!important;height:24px!important;background:linear-gradient(currentColor,currentColor) center/24px 2.6px no-repeat,linear-gradient(currentColor,currentColor) center/2.6px 24px no-repeat!important;border-radius:2px}
+html.f2on body:not(#z) #v-planning:not(#z) #ev-add{width:56px!important;height:56px!important}
+html.f2on body:not(#z) #v-planning:not(#z) #ev-add svg{display:none!important}
+html.f2on body:not(#z) #v-planning:not(#z) #ev-add .ic{display:block!important;width:24px!important;height:24px!important;background:linear-gradient(currentColor,currentColor) center/24px 2.6px no-repeat,linear-gradient(currentColor,currentColor) center/2.6px 24px no-repeat!important;border-radius:2px}
+/* 1/12 21h01 Cyril : plus de fond bleu, juste le tour du bouton en bleu nuit (crème la nuit) */
+html.f2on body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits,#v-planning):not(#z) :is(.btn.go.cf-go.oi-a,#ev-add){background:var(--z-tile,#FAFAF8)!important;color:#1B2440!important;box-shadow:inset 0 0 0 2.2px #1B2440,0 1px 2px rgba(20,24,42,.05),0 10px 22px -14px rgba(20,24,42,.25)!important;border:0!important}
+html.f2on[data-theme="dark"] body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits,#v-planning):not(#z) :is(.btn.go.cf-go.oi-a,#ev-add){background:transparent!important;color:#F2EEE4!important;box-shadow:inset 0 0 0 2.2px #F2EEE4!important}
+html.f2on body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits,#v-planning):not(#z) :is(.btn.go.cf-go.oi-a,#ev-add){width:50px!important;height:50px!important}
