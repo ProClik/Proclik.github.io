@@ -39,3 +39,13 @@ html body:not(#z):not(#y):not(#w):not(#v) #ch-fin:not(#z):not(#y) .btn[data-pf=s
 html body:not(#z):not(#y):not(#w):not(#v) #ch-fin:not(#z):not(#y) .btn[data-pf=solde]{--pcm-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h9l4 4v14H6z'/%3E%3Cpath d='M9 13l2.5 2.5L16 11'/%3E%3C/svg%3E")}
 html body:not(#z):not(#y):not(#w):not(#v) #ch-fin:not(#z):not(#y) .btn[data-pf]::after{content:"\203A";flex:none;margin-left:auto;font-size:20px;line-height:1;opacity:.6}
 html body:not(#z):not(#y):not(#w):not(#v) #ch-fin:not(#z):not(#y) .btn[data-pf]{justify-content:flex-start!important;text-align:left!important;padding-left:18px!important}
+/* 2/12 8h50 Cyril d'accord : une couleur = une raison. Tuiles en couleur ; listes et boutons en bleu nuit (crème la nuit) ;
+   vert = l'argent qui vous reste / payé, orange = à faire, rouge = alerte, laiton = logo et étape en cours. */
+:root{--pc-calme-ic:var(--n1-nuit,#1B2440)}html[data-theme=dark]{--pc-calme-ic:#F2EEE4}
+html body:not(#z):not(#y):not(#w):not(#v) #xsheet.rgw-on button.pk{--rgw-c:var(--pc-calme-ic)!important}
+html body:not(#z):not(#y):not(#w):not(#v) :is(#v-factures,#v-devis,#v-clients,#xsheet):not(#u) .cf-li .cf-av.cf-doc,html body:not(#z):not(#y):not(#w):not(#v) :is(#v-factures,#v-devis,#v-clients,#xsheet):not(#u) .cf-li .cf-av.cf-doc *{color:var(--pc-calme-ic)!important;stroke:var(--pc-calme-ic)!important}
+html body:not(#z):not(#y):not(#w):not(#v) #v-devis:not(#u) .cf-li>.cf-av:not(.clw-gr),html body:not(#z):not(#y):not(#w):not(#v) #v-devis:not(#u) .cf-li>.cf-av:not(.clw-gr) *{color:var(--pc-calme-ic)!important;stroke:var(--pc-calme-ic)!important}
+html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z):not(#y):not(#w) .prw-l .pr-li .pr-av,html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z):not(#y):not(#w) .prw-l .pr-li .pr-av svg,html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z):not(#y):not(#w) .prw-l .pr-li .pr-av svg *{color:var(--pc-calme-ic)!important;stroke:var(--pc-calme-ic)!important}
+html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z):not(#y):not(#w) .f2p-acc .sec-h.pr-fam .pr-fi,html.f2on body:not(#z):not(#y):not(#w):not(#v) #v-produits:not(#z):not(#y):not(#w) .f2p-acc .sec-h.pr-fam .pr-fi *{color:var(--pc-calme-ic)!important;stroke:var(--pc-calme-ic)!important}
+html body:not(#z):not(#y):not(#w):not(#v) #ch-fin:not(#z):not(#y) .btn[data-pf]:not(.go)::before{background:currentColor!important}
+html body:not(#z):not(#y):not(#w):not(#v) #ch-fin:not(#z):not(#y) #sit-reg .r{color:var(--pc-calme-ic)!important}
