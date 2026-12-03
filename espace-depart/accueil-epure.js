@@ -474,7 +474,10 @@ function choixE(pl){var P0=placesE(),cur=P0[pl],L=Object.keys(EW).filter(functio
     if(Date.now()-BLOQ<600){e.preventDefault();e.stopPropagation();return}
     if(EDIT){e.preventDefault();e.stopPropagation();choixE(el.getAttribute("data-eepl"))}},true)})();
 function ajusteE(){var e=$(".ep-e");if(!e)return;var nb=$("#f2b"),bt=nb&&nb.getBoundingClientRect().height?nb.getBoundingClientRect().top:innerHeight;
-  var ex=$(".f2ep .ep-ex");e.style.height=Math.max(330,Math.floor(bt-e.getBoundingClientRect().top-14-(ex?ex.offsetHeight+4:0)))+"px"}
+  var ex=$(".f2ep .ep-ex");e.style.height=Math.max(330,Math.floor(bt-e.getBoundingClientRect().top-14-(ex?ex.offsetHeight+4:0)))+"px";
+  /* 3/12 8h45 Cyril : « pas de défilement, sur aucune page » : si la page dépasse encore (marge de la barre, petit écran), on reprend la différence sur les widgets */
+  var se=d.scrollingElement||d.documentElement,trop=se.scrollHeight-innerHeight;
+  if(trop>0){var h0=e.getBoundingClientRect().height,h1=Math.max(215,Math.floor(h0-trop));e.style.height=h1+"px";e.classList.toggle("ee-serre",h1<330);e.classList.toggle("ee-serre2",h1<270)}else e.classList.remove("ee-serre","ee-serre2")}
 function html(){var c=conf(),h="";VU={};
   /* 30/11 18h33 (Cyril) : en haut à gauche le jour puis la météo ; à droite, au niveau de « Bonjour », le Scanner et le micro, toujours visibles */
   /* 2/12 21h30 variantes du haut (pc-ep-tete) : 0 actuel, 1 date en petites capitales, 2 rond initiale, 3 compact, 4 phrase du jour */
