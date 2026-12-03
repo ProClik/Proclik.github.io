@@ -37,31 +37,17 @@ function partie(z,k,l){var lw=l.parentNode,G=$$('details.vtrv-g',l),tt=$$('.vtrv
  if(G.length){var ap=document.createElement('button');ap.type='button';ap.className='card pdw-ap';ap.setAttribute('data-pdw','plein');ap.setAttribute('aria-label','Voir et modifier');ap.innerHTML=rangs(G);z.insertBefore(ap,lw)}}
 /* 3/12 12h32 Cyril « Et plan ? » : l'onglet Plan a sa page sous les menus, comme les autres : le plan en petit (étage par étage),
    pièces / m² au sol / fenêtres / portes, « Ouvrir le plan » et « Vos murs ». Toucher le dessin ouvre aussi le plan. */
-function aire(P){var a=0;for(var i=0;i<P.length;i++){var p=P[i],q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1]}return Math.abs(a)/2}
-function dessin(f){var X=[],Y=[];(f.pieces||[]).forEach(function(pc){(pc.points||[]).forEach(function(p){X.push(p[0]);Y.push(p[1])})});if(!X.length)return '';
- var x0=Math.min.apply(0,X),y0=Math.min.apply(0,Y),w=Math.max.apply(0,X)-x0||1,h=Math.max.apply(0,Y)-y0||1,m=Math.max(w,h)*.04,e=function(n){return Math.round(n*100)/100};
- return '<svg class="pdw-pm" viewBox="'+e(x0-m)+' '+e(y0-m)+' '+e(w+2*m)+' '+e(h+2*m)+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+(f.pieces||[]).map(function(pc){var P=pc.points||[];if(P.length<3)return '';var cx=0,cy=0;P.forEach(function(p){cx+=p[0];cy+=p[1]});cx/=P.length;cy/=P.length;var A=aire(P),fs=Math.max(w,h)*.035;
-  return '<polygon points="'+P.map(function(p){return e(p[0])+','+e(p[1])}).join(' ')+'"/>'+(A>Math.max(w,h)*Math.max(w,h)*.02?'<text x="'+e(cx)+'" y="'+e(cy)+'" font-size="'+e(fs)+'">'+String(pc.nom||'').replace(/[&<>]/g,'')+'</text><text class="m2" x="'+e(cx)+'" y="'+e(cy+fs*1.25)+'" font-size="'+e(fs*.8)+'">'+String(Math.round(A*10)/10).replace('.',',')+' m²</text>':'')}).join('')+'</svg>'}
-/* 3/12 12h34 Cyril « voir le plan d'un coup d'œil et faire défiler toutes les vues, juste la visualisation, rien d'autre ici » :
-   on glisse d'une vue à l'autre : chaque étage vu de dessus, puis les murs de chaque pièce vus de face. Toucher un dessin ouvre le plan. */
-function murs(pc,H){var P=pc.points||[],M=pc.murs||[],L=[];for(var i=0;i<P.length;i++){var a=P[i],b=P[(i+1)%P.length];L.push({l:Math.hypot(b[0]-a[0],b[1]-a[1]),o:(M[i]&&M[i].ouvertures)||[],n:String.fromCharCode(65+i)})}
- /* 2 rangées de murs (A B / C D) pour qu'ils soient grands à l'écran */
- var k=L.length>=4?Math.ceil(L.length/2):L.length,Rg=[L.slice(0,k),L.slice(k)].filter(function(r){return r.length}),g=.6,h=H||2.5,rh=h+1.3,e=function(n){return Math.round(n*100)/100};
- var W=Math.max.apply(0,Rg.map(function(r){return r.reduce(function(t,m){return t+m.l},0)+g*(r.length-1)})),HT=Rg.length*rh-.5,fs=Math.max(.22,Math.min(W,HT)*.07);
- var out='';Rg.forEach(function(r,ri){var x=0,y=ri*rh;r.forEach(function(m){out+='<rect x="'+e(x)+'" y="'+e(y)+'" width="'+e(m.l)+'" height="'+e(h)+'"/>'+
-  m.o.map(function(o){var w=+o.w||.9,oh=+o.h||1,al=+o.al||0,px=x+Math.max(0,Math.min(m.l-w,(+o.p||0)));return '<rect class="'+(/porte/i.test(o.k||'')?'po':'fe')+'" x="'+e(px)+'" y="'+e(y+h-al-oh)+'" width="'+e(w)+'" height="'+e(oh)+'"/>'}).join('')+
-  '<text class="m2" x="'+e(x+m.l/2)+'" y="'+e(y+h+fs*1.3)+'" font-size="'+e(fs)+'">'+m.n+' · '+String(Math.round(m.l*100)/100).replace('.',',')+' m</text>';x+=m.l+g})});
- return '<svg class="pdw-pm" viewBox="-0.3 -0.3 '+e(W+.6)+' '+e(HT+.6)+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+out+'</svg>'}
+/* 3/12 12h45 Cyril « avec les vrais plans bien sûr » : la page Plan montre les VRAIS dessins de l'appli
+   (plan.html en mode vues : chaque étage vu de dessus, puis chaque mur vu de face), qu'on fait glisser. Toucher = ouvrir le plan. */
 function pagePlan(){var V=window.PCV&&PCV.planCour?PCV.planCour():{},P=V.plan,F=(P&&P.floors||[]).filter(function(f){return (f.pieces||[]).length});
  var z=$('.vpan[data-vpan="plan"]',B);if(!z){z=document.createElement('div');z.className='vpan pdw-plan';z.setAttribute('data-vpan','plan');z.hidden=true;var last=$$(':scope > .vpan',B).pop();if(last)last.after(z);else B.appendChild(z)}
  if(!F.length){z.innerHTML='<button type="button" class="card pdw-pc pdw-vide" data-pdwp="ouvrir"><b>Pas encore de plan</b><span>Touchez pour le dessiner</span></button>';return z}
- var nm=function(x){return String(x||'').replace(/[&<>]/g,'')},S=[];
- F.forEach(function(f,i){var sf=(f.pieces||[]).reduce(function(t,pc){return t+aire(pc.points||[])},0);S.push({t:nm(f.nom||('Étage '+(i+1))),s:'vu de dessus · '+String(Math.round(sf*10)/10).replace('.',',')+' m²',d:dessin(f)})});
- F.forEach(function(f){(f.pieces||[]).forEach(function(pc){if((pc.points||[]).length>2)S.push({t:nm(pc.nom||'Pièce'),s:'murs vus de face'+(F.length>1?' · '+nm(f.nom):''),d:murs(pc,+f.hauteur_m||2.5)})})});
- z.innerHTML='<div class="pdw-car">'+S.map(function(v){return '<button type="button" class="card pdw-pc" data-pdwp="ouvrir" aria-label="'+v.t+' : ouvrir le plan"><span class="pdw-vt"><b>'+v.t+'</b><small>'+v.s+'</small></span>'+v.d+'</button>'}).join('')+'</div>'+
-  '<div class="pdw-pts" aria-hidden="true">'+S.map(function(_,i){return '<i'+(i===(MEM.vue||0)?' class="on"':'')+'></i>'}).join('')+'</div>';
- var c=$('.pdw-car',z);c.addEventListener('scroll',function(){var n=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));if(n!==MEM.vue){MEM.vue=n;$$('.pdw-pts i',z).forEach(function(d,k){d.classList.toggle('on',k===n)})}},{passive:true});
- if(MEM.vue)requestAnimationFrame(function(){c.scrollLeft=MEM.vue*c.clientWidth});return z}
+ var C=PCV.planCharge?PCV.planCharge():{},k=(C.id||'')+'|'+JSON.stringify(P).length,f=$('iframe.pdw-pv',z);if(f&&f.getAttribute('data-k')===k)return z;
+ z.innerHTML='<div class="card pdw-pc pdw-pvc"><iframe class="pdw-pv" title="Vues du plan" data-k="'+k.replace(/"/g,'')+'" src="plan.html?embed=1&attendre=1&vues=1&v=86&chantier=c-'+encodeURIComponent(C.id||'')+'&cn='+encodeURIComponent(C.nom||'')+(MEM.vue?'&vue='+MEM.vue:'')+'"></iframe></div>';return z}
+addEventListener('message',function(e){var f=B&&$('iframe.pdw-pv',B);if(!f||e.source!==f.contentWindow)return;var d=e.data||{};
+ if(d.type==='proclik-plan-ready'){var C=window.PCV&&PCV.planCharge?PCV.planCharge():{};f.contentWindow.postMessage({type:'proclik-plan-load',plan:C.plan,prenom:C.prenom||'',nouveau:false},'*')}
+ else if(d.type==='proclik-plan-vue')MEM.vue=d.vue;
+ else if(d.type==='proclik-plan-ouvrir'){var o=$('.vmenu .vtab-plan',B);if(o){o._pdwGo=1;o.click();o._pdwGo=0}}});
 function montrePlan(){var z=pagePlan();$$(':scope > .vpan',B).forEach(function(x){x.hidden=x!==z});$$('.vmenu [data-vtabd]',B).forEach(function(b){b.setAttribute('aria-selected','false')});var bt=$('.vmenu .vtab-plan',B);if(bt)bt.setAttribute('aria-selected','true');MEM.plan=1;ajuster()}
 function resume(z){
  var trv=$('.vtrv',z);

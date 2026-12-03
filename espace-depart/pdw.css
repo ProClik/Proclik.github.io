@@ -297,3 +297,6 @@ html body #vov-b.pdw-on .pdw-l.pdw-pl-on>details.vcli{display:block!important;ma
 #vov-b.pdw-on>.vpan.pdw-plan{min-width:0;width:100%;max-width:100%;overflow:hidden}
 #vov-b.pdw-on .pdw-car{width:100%;min-width:0}
 #vov-b.pdw-on .pdw-car>.pdw-pc{width:100%;max-width:100%}
+/* 3/12 12h45 : les vrais dessins du plan dans la page Plan */
+#vov-b.pdw-on .pdw-pvc{padding:8px 6px 6px!important;cursor:default}
+#vov-b.pdw-on .pdw-pv{flex:1 1 auto;min-height:0;width:100%;height:100%;border:0;display:block;background:transparent}
