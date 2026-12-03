@@ -366,7 +366,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  e.preventDefault();e.stopImmediatePropagation();editPrix(t.closest('.pr-li'),t.getAttribute('data-prpx'))},true);
 
 /* ---------- pour les autres écrans ---------- */
-window.PCPROD={fourMail:function(nom){var f=fourNom(nom);return f&&f.email||''},deposer:function(contact){if(!X)return;chargerBC();deposer('',contact)},lire:function(f,four,o){if(!X||!f)return;chargerBC();LF=four||'';LO=o||null;LC=(o&&o.contact)||'';lireDoc(f);
+window.PCPROD={b64:function(f){return fichierB64(f)},fourMail:function(nom){var f=fourNom(nom);return f&&f.email||''},deposer:function(contact){if(!X)return;chargerBC();deposer('',contact)},lire:function(f,four,o){if(!X||!f)return;chargerBC();LF=four||'';LO=o||null;LC=(o&&o.contact)||'';lireDoc(f);
   /* 3/12 : la fenêtre de Cliky fermée (validée ou annulée) → document suivant */
   if(o&&o.fini){var ouverte=function(){var z=document.querySelector('.bc-lu'),sh=z&&z.closest('#xsheet');return !!z&&(!sh||sh.classList.contains('on'))};var mo=new MutationObserver(function(){if(ouverte())return;mo.disconnect();var fn=o.fini;o.fini=null;if(fn)setTimeout(fn,450)});setTimeout(function(){mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})},300)}},cliky:function(){chargerBC();return BC.articles||[]},parCond:parCond,icone:icone,icones:function(){return ORDRE.map(function(k){return {i:k,nom:ICO[k][0],famille:ICO[k][2]}})},liste:liste,chercher:chercher,ajouter:ajouter,famille:famille,iconeDe:function(p){return icone(icoDe(p))},editPrix:editPrix,
  creer:function(nom,rappel){if(!X)return;RAPPEL=typeof rappel==='function'?rappel:null;form(null,nom||'')}};
