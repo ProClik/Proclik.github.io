@@ -62,7 +62,7 @@ document.addEventListener('pc-achats',function(e){var x=e.detail||{};if(CUR&&x.c
 
 /* 2. Vos prix ont bougé depuis ce pré-devis (aperçu du recalcul, rien n'est écrit) */
 function hausse(id){var P=V();P.api('/espace/recalcul',{method:'POST',body:{contact:id}}).then(function(x){if(!CUR||CUR.id!==id)return;var b=$('#vsu-h');if(!b)return;
- var a=x.avant&&x.avant.total_ht,n=x.apres&&x.apres.total_ht;if(!(a>0)||n==null)return;var d=n-a;if(Math.abs(d)<Math.max(1,a*0.005))return;
+ var a=x.avant&&x.avant.total_ht,n=x.apres&&x.apres.total_ht,hv=P.hausseVue&&P.hausseVue(x);if(hv){a=hv.a;n=hv.n}if(!(a>0)||n==null)return;var d=n-a;if(Math.abs(d)<Math.max(1,a*0.005))return;
  var M=((x.changements||{}).modifiees||[]).filter(function(l){return l.avant.quantite===l.apres.quantite}).sort(function(p,q){return Math.abs(q.apres.total-q.avant.total)-Math.abs(p.apres.total-p.avant.total)}).slice(0,3);
  b.innerHTML='<div class="card vsec vsu-h" role="status">'+tag()+'<h3>'+(d>0?'Vos prix ont augmenté':'Vos prix ont baissé')+' depuis ce pré-devis</h3><p class="vst" style="padding:0">Avec vos prix d\'aujourd\'hui : '+eur(a)+' → <b>'+eur(n)+' HT</b> ('+pct(d/a*100)+'). Le client n\'a pas encore signé : c\'est le moment de le revoir.</p>'+
   (M.length?'<ul>'+M.map(function(l){return '<li>'+esc(l.libelle)+' : '+eur(l.avant.total)+' → '+eur(l.apres.total)+'</li>'}).join('')+'</ul>':'')+'<button type="button" class="vbtn go" data-vsurc style="width:100%">↻ Recalculer avec les prix d\'aujourd\'hui</button></div>'},function(){})}
