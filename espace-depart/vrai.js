@@ -524,10 +524,38 @@ function vueClient(p){grpFour();var art=lsG(KA)||{},k=COUR&&COUR.contact||{},L=[
  var G=[],M={};L.forEach(function(x){var g=x.l.groupe||AUTRE_G,v=(+x.l.total||0)*(x.c==='materiaux'?1+tm:1)*(1+tf);if(!M[g]){M[g]={t:g,v:0};G.push(M[g])}M[g].v+=v});
  var rg=function(g){var k=ORDRE_G.indexOf(g.t);return g.t===AUTRE_G?999:k<0?500:k};G.sort(function(a,b){return rg(a)-rg(b)});
  var K=1+ajC()/100;G.forEach(function(g){g.v*=K});var ht=Math.round((G.reduce(function(a,g){return a+g.v},0)+(t.deplacement||0)*(1+tf)*K)*100)/100,tv=Math.round(ht*10)/100;
- return '<details class="vcli"><summary>Voir comme le client</summary><div class="vcli-p"><div class="vcli-h"><b>'+esc(art.entreprise||'Votre entreprise')+'</b><span>Devis pour '+esc(k.nom||'le client')+'</span></div>'+
+ return '<details class="vcli"><summary><span class="vcli-ent"><span>Voir comme le client</span><span class="vcli-art" data-vcli-art role="button">Ma version complète</span></span></summary><div class="vcli-p"><div class="vcli-h"><b>'+esc(art.entreprise||'Votre entreprise')+'</b><span>Devis pour '+esc(k.nom||'le client')+'</span></div>'+
   G.map(function(g){return '<div class="vcli-l"><span>'+esc(g.t)+'</span><b>'+eur(Math.round(g.v*100)/100)+'</b></div>'}).join('')+
   '<div class="vcli-l vcli-t"><span>Total HT</span><b>'+eur(ht)+'</b></div><div class="vcli-l"><span>TVA 10 %</span><b>'+eur(tv)+'</b></div><div class="vcli-l vcli-t"><span>Total TTC</span><b>'+eur(Math.round((ht+tv)*100)/100)+'</b></div>'+
   '<p class="vst" style="padding:8px 0 0">Aperçu seulement : le vrai devis se crée à la validation. Rien n\'est envoyé.</p></div></details>'}
+/* 4/12 Cyril « Ça je le veux maintenant dans l'Espace, et la même chose pour l'artisan avec tous les détails, téléchargeable » :
+   les chiffres du pré-devis pour la fenêtre « Voir comme le client » et son PDF (vue-devis.js). Mêmes calculs que « Pré-devis par travaux » :
+   prix client = achat (+ marge sur les matériaux) + frais généraux, × la remise ou le supplément du client. Côté artisan : achats, marge, pose,
+   jours, frais de chantier et « Il vous reste ». */
+function devisDonnees(){var d=COUR,p=d&&d.pre_devis&&d.pre_devis[0];if(!p||!p.lue||!ED)return null;grpFour();
+ var k=d.contact||{},o=d.opportunites&&d.opportunites[0]||{},art=lsG(KA)||{},idt=(lsG('pc-vrai-jeton',null)?art.identite:lsG('pc-identite',{}))||{};
+ var t=p.totaux||{},s=function(A){return A.reduce(function(a,l){return a+(l.off?0:+l.total||0)},0)},sm0=s(p.materiaux),so0=s(p.main_oeuvre),tm=sm0>0&&t.marge?t.marge/sm0:0,b0=sm0*(1+tm)+so0+(t.deplacement||0),tf=b0>0&&t.frais_generaux?t.frais_generaux/b0:0;
+ var aj=ajC(),K=1+aj/100,r=function(n){return Math.round(n*100)/100};
+ var JP=window.PCJR&&PCJR.joursPose?PCJR.joursPose():{m:'h',h:0,hj:8,j:0},prixJour=JP.m==='j'?JP.j:(JP.h||+t.taux_horaire||0)*(JP.hj||8);
+ var jrs=function(po){if(!(prixJour>0)||!po.length)return 0;return Math.max(.5,Math.round(po.reduce(function(a,l){return a+(+l.total||0)},0)/prixJour*2)/2)};
+ var G=[],M={};['materiaux','main_oeuvre'].forEach(function(c){ED[c].forEach(function(l){if(l.off)return;var g=l.groupe||AUTRE_G;if(!M[g]){M[g]={t:g,L:[]};G.push(M[g])}
+  var v=(+l.total||0)*(c==='materiaux'?1+tm:1)*(1+tf),b=c==='materiaux'?besoinL(l,c):null;
+  M[g].L.push({lib:l.libelle||'',q:+l.quantite||0,u:l.unite||'',m2:+l.m2||0,pu:+l.pu||0,achat:r(+l.total||0),vente:r(v*K),v0:v,cat:c==='materiaux'?'f':'p',av:!!l.a_verifier,besoin:b&&b.v>0?{v:b.v,u:b.u}:null})})});
+ var rg=function(g){var i=ORDRE_G.indexOf(g.t);return g.t===AUTRE_G?999:i<0?500:i};G.sort(function(a,b){return rg(a)-rg(b)});
+ var m2g=function(po){var S={};po.forEach(function(x){if(/m²|m2/.test(x.u)){var n=x.lib.replace(/\s*\(.*$/,'');S[n]=(S[n]||0)+x.q}});var m=0;for(var n in S)m=Math.max(m,S[n]);return m};
+ G.forEach(function(g){var f=g.L.filter(function(x){return x.cat==='f'}),po=g.L.filter(function(x){return x.cat==='p'}),sum=function(A,k){return r(A.reduce(function(a,x){return a+x[k]},0))};
+  g.v0=g.L.reduce(function(a,x){return a+x.v0},0);g.v=r(g.v0*K);g.fv=sum(f,'vente');g.pv=sum(po,'vente');g.fa=sum(f,'achat');g.pa=sum(po,'achat');
+  var pm=m2g(po),u='m²';if(!pm)f.forEach(function(x){if(x.besoin&&x.besoin.u==='m²')pm=Math.max(pm,x.besoin.v)});if(!pm){u='ml';po.forEach(function(x){if(x.u==='ml')pm+=x.q});if(!pm)f.forEach(function(x){if(x.besoin&&x.besoin.u==='ml')pm=Math.max(pm,x.besoin.v)})}
+  g.mes=pm?{v:r(pm),u:u}:null;g.jours=jrs(ED.main_oeuvre.filter(function(l){return !l.off&&(l.groupe||AUTRE_G)===g.t}))});
+ G=G.filter(function(g){return g.v>0});
+ var dep=r((t.deplacement||0)*(1+tf)*K),ht0=r(G.reduce(function(a,g){return a+g.v0},0)+(t.deplacement||0)*(1+tf)),ht=r(ht0*K),tva=r(ht*10/100),ach=r(s(ED.materiaux));
+ var jN=jrs(ED.main_oeuvre.filter(function(l){return !l.off})),rc=resteCalc(ht,ach,jN),te=totauxEd(p);
+ var ok=lsG(vokCle(p))||[],av=(p.a_verifier||[]).map(function(x,i){return ok.indexOf(i)<0?vcourt(x).q:null}).filter(Boolean);
+ return {entreprise:art.entreprise||'Votre entreprise',artisan:{prenom:art.prenom||'',nom:art.nom||'',tel:idt.telephone||idt.tel||art.tel||'',email:idt.email||art.email||'',adresse:[idt.adresse,idt.cp||idt.codePostal,idt.ville].filter(Boolean).join(' '),siret:idt.siret||''},
+  client:{nom:k.nom||'',prenom:k.prenom||'',ville:k.ville||'',adresse:[k.adresse,k.cp,k.ville].filter(Boolean).join(' '),tel:k.telephone||k.tel||'',email:k.email||''},
+  titre:o.titre||'',le:p.le||'',date:new Date(),travaux:G,deplacement:dep,ht:ht,ht0:ht0,aj:aj,tva:tva,ttc:r(ht+tva),tauxTva:10,
+  artisanDetail:{achats:ach,marge:r(te.marge*K+(ht-ht0)),pose:te.main_oeuvre,frais_generaux:te.frais_generaux,deplacement:te.deplacement,jours:jN,reste:rc,prixJour:prixJour,av:av,hyp:(p.hypotheses||[]).slice(0,12)},
+  plan:PCV.planCharge()}}
 /* Prix pour ce client (Cyril 25/11) : l'artisan choisit son prix final par rapport au prix calculé (habitués, nouveaux clients, petits chantiers).
    Même réglage que « Prix pour ce client » à la création du devis (garderAj : gardé sur l'appareil et envoyé au service). */
 function fraisJ(){return window.PCHabitudes&&PCHabitudes.fraisJour?PCHabitudes.fraisJour():{total:0}}
@@ -1243,7 +1271,7 @@ function hausseVue(x){var p=COUR&&COUR.pre_devis&&COUR.pre_devis[0],np=x&&x.pre_
  return {a:r2(totauxEd(p,E0).total_ht),n:r2(totauxEd(p,E1).total_ht),L:L,E:E1}}
 /* « Mettre vos prix d'aujourd'hui » : seuls les prix changent, vos quantités et vos retouches restent */
 function prendrePrix(np){if(!ED||!COUR||!np)return false;var P=prixJour(np),n=0;['materiaux','main_oeuvre'].forEach(function(k){ED[k]=auxPrixJour(ED[k],P).map(function(l){if('_av' in l){n++;delete l._av}return l})});if(!n)return false;garderEd();afficher(COUR);return n}
-window.PCV={nouveauDevis:function(k,t){nouveauDevis(k,t)},planCharge:function(){var D=COUR&&COUR.demande,k=COUR&&COUR.contact||{};return {plan:vfPlan(D),prenom:k.prenom||'',id:k.id||'',nom:k.nom||''}},planCour:function(){var D=COUR&&COUR.demande,P=D&&D.details&&D.details.plan,pm=lsG(clePm());return {plan:(pm&&pm.plan)||P||null,modif:!!(pm&&pm.plan),corrige:!!(D&&D.plan_corrige_le),client:!!(D&&D.details&&D.details.plan_client)}},hausseVue:hausseVue,prendrePrix:prendrePrix,clients:function(){return clientsListe()},apresDevis:function(){DSEG='env';charger();chargerFa()},api:function(c,o){return SERVICE?api(c,o):Promise.reject(new Error('Service ProClik pas encore réglé.'))},ouvrirDemande:ouvrirDemande,pdf:pdfDoc,
+window.PCV={devisDonnees:function(){try{return devisDonnees()}catch(e){console.error('devisDonnees',e);return null}},nouveauDevis:function(k,t){nouveauDevis(k,t)},planCharge:function(){var D=COUR&&COUR.demande,k=COUR&&COUR.contact||{};return {plan:vfPlan(D),prenom:k.prenom||'',id:k.id||'',nom:k.nom||''}},planCour:function(){var D=COUR&&COUR.demande,P=D&&D.details&&D.details.plan,pm=lsG(clePm());return {plan:(pm&&pm.plan)||P||null,modif:!!(pm&&pm.plan),corrige:!!(D&&D.plan_corrige_le),client:!!(D&&D.details&&D.details.plan_client)}},hausseVue:hausseVue,prendrePrix:prendrePrix,clients:function(){return clientsListe()},apresDevis:function(){DSEG='env';charger();chargerFa()},api:function(c,o){return SERVICE?api(c,o):Promise.reject(new Error('Service ProClik pas encore réglé.'))},ouvrirDemande:ouvrirDemande,pdf:pdfDoc,
  /* 30/11 Cyril « modifier les produits ou la pose quand on veut » depuis le pré-devis du plan : ouvre la demande puis « Modifier la ligne » (changer de produit, base, nouveau produit) */
  modifierLigne:function(c,lib){ouvrirDemande(c,function(){if(!ED)return;var r=null;['materiaux','main_oeuvre'].forEach(function(k){ED[k].forEach(function(l,i){if(!r&&l.libelle===lib)r=k+'|'+i})});if(r)ligneV(r)})},
  planClient:function(c){if(!c)return;if(!lsG(KJ)){connexion();return}ouvrir(icv('plan')+'Plan du client<small>Chargement…</small>','<p class="vst">Lecture du plan dessiné par le client…</p>');api('/espace/demande?c='+encodeURIComponent(c)).then(function(x){afficher(x.demande);voirPlan()},function(e){ouvrir('Plan du client<small>Impossible de l\'ouvrir</small>','<div class="verr">'+esc(e.message)+'</div>','<button class="vbtn" type="button" data-vfermer>Fermer</button>')})},
