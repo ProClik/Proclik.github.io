@@ -225,3 +225,23 @@ html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{mi
 html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{min-height:80px!important}
 @media (max-height:700px){html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{min-height:70px!important}}
 @media (min-width:700px){html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{min-height:120px!important}}
+/* 3/12 10h55 : la liste prend toute la place jusqu'aux tuiles, avec le détail de chaque travail */
+#vov-b.pdw-on .vpan[data-vpan="devis"]>.pdw-b{margin-top:0}
+#vov-b.pdw-on .pdw-ap{margin:10px 0!important}
+#vov-b.pdw-on .pdw-ap-r{display:block;padding:10px 0}
+#vov-b.pdw-on .pdw-ap-t{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#vov-b.pdw-on .pdw-ap-t>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vov-b.pdw-on .pdw-ap-t>b{flex:none;font-weight:800;font-variant-numeric:tabular-nums}
+#vov-b.pdw-on .pdw-ap-d{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;font-weight:600;color:var(--muted)}
+#vov-b.pdw-on .pdw-ap-d .vnw{white-space:nowrap}
+#vov-b.pdw-on .pdw-ap-v{font-style:normal;color:var(--brass,#A8823F);font-weight:700}
+#vov-b.pdw-on .pdw-ap-r .vbar{display:block;height:4px;border-radius:4px;margin-top:7px;background:linear-gradient(90deg,var(--z-nuit,#1B2440) var(--w),rgba(20,24,42,.08) var(--w))}
+:root[data-theme="dark"] #vov-b.pdw-on .pdw-ap-r .vbar{background:linear-gradient(90deg,#F2EEE4 var(--w),rgba(255,255,255,.1) var(--w))}
+@media (min-width:700px){#vov-b.pdw-on .pdw-ap-r{font-size:16px}#vov-b.pdw-on .pdw-ap-d{font-size:13.5px}}
+#vov-b.pdw-on .pdw-lw.pdw-mini{position:absolute!important;left:0;right:0;bottom:0}
+#vov-b.pdw-on .pdw-ap-d>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vov-b.pdw-on .pdw-ap-d2{display:none!important}
+#vov-b.pdw-on .pdw-ap-r{padding:8px 0}
+#vov-b.pdw-on .pdw-ap-r .vbar{margin-top:5px;height:3px}
+@media (min-width:700px){#vov-b.pdw-on .pdw-ap-d2{display:block!important}#vov-b.pdw-on .pdw-ap-r{padding:11px 0}}
+@media (max-width:699px){#vov-b.pdw-on .pdw-ap-r{padding:6px 0}#vov-b.pdw-on .pdw-ap-r .vbar{margin-top:4px}#vov-b.pdw-on .pdw-ap-plus{padding:5px 0 0;font-size:12.5px}#vov-b.pdw-on .pdw-ap{padding:4px 16px!important}}

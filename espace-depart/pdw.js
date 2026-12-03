@@ -69,7 +69,9 @@ function resume(z){
     sans défiler (ce qui ne tient pas = « + N autres travaux ») ; un toucher ouvre aussi tout le pré-devis */
  if(G.length){var ap=document.createElement('button');ap.type='button';ap.className='card pdw-ap';ap.setAttribute('data-pdw','plein');ap.setAttribute('aria-label','Voir et modifier le pré-devis');
   ap.innerHTML='<span class="pdw-ap-l">'+G.map(function(d){var sm=$(':scope > summary',d),b=sm&&$(':scope > b',sm),pr=sm&&$(':scope > span:not(.vgck)',sm);
-   return '<span class="pdw-ap-r'+(d.classList.contains('off')?' off':'')+'"><span>'+(b?b.innerHTML:'')+'</span><b>'+(pr?pr.innerHTML:'')+'</b></span>'}).join('')+'<span class="pdw-ap-plus" hidden></span></span>';
+   /* 3/12 10h55 Cyril « prends toute la page et mets plus de détail » : sous chaque travail, fourniture / pose, jours, prix au m², marge, la barre de sa part du total et les points à vérifier */
+   var it=sm&&$(':scope > i',sm),bar=sm&&$(':scope > .vbar',sm),nv=$$('.vtrv-l',d).filter(function(x){return /à vérifier/.test(x.textContent)}).length;
+   return '<span class="pdw-ap-r'+(d.classList.contains('off')?' off':'')+'"><span class="pdw-ap-t"><span>'+(b?b.innerHTML:'')+'</span><b>'+(pr?pr.innerHTML:'')+'</b></span>'+(it?'<small class="pdw-ap-d"><span class="pdw-ap-d1">'+it.innerHTML.split(/<br\s*\/?>/i)[0]+(nv?' · <em class="pdw-ap-v">'+nv+' à vérifier</em>':'')+'</span>'+(it.innerHTML.split(/<br\s*\/?>/i)[1]?'<span class="pdw-ap-d2">'+it.innerHTML.split(/<br\s*\/?>/i)[1]+'</span>':'')+'</small>':'')+(bar?bar.outerHTML:'')+'</span>'}).join('')+'<span class="pdw-ap-plus" hidden></span></span>';
   z.insertBefore(ap,lw)}
  /* 3/12 Cyril : « je ne vois pas le bouton » (il était sur le titre des travaux, parti plus bas) : il passe dans le widget Total, à droite du montant, toujours visible */
  if(bx&&!vm){bx.classList.add('pdw-ag-f');if(hero)hero.appendChild(bx);else l.parentNode.appendChild(bx)}
@@ -108,7 +110,7 @@ function placeAg(){var b=B&&$('.pdw-h .vtrv-t>b',B),x=B&&$('.pdw-h>.pdw-ag-f',B)
 /* lignes de la carte : on garde celles qui tiennent, « + N autres travaux » pour le reste */
 function apFit(){var a=B&&$('.pdw-ap',B);if(!a)return;var L=$('.pdw-ap-l',a),R=$$('.pdw-ap-r',a),pl=$('.pdw-ap-plus',a);a.classList.toggle('pdw-ap-vide',false);R.forEach(function(r){r.hidden=false});pl.hidden=true;
  var bas=L.getBoundingClientRect().bottom+.5,trop=function(){var x=pl.hidden?R[R.length-1]:pl;return x.getBoundingClientRect().bottom>bas},n=0;
- for(var i=R.length-1;i>=0&&trop();i--){R[i].hidden=true;n++;pl.hidden=false;pl.textContent=n===R.length?'Touchez pour voir les '+n+' travaux':'+ '+n+' autre'+(n>1?'s':'')+' travau'+(n>1?'x':'')}if(trop())pl.hidden=true;a.classList.toggle('pdw-ap-vide',R.every(function(r){return r.hidden}))}
+ for(var i=R.length-1;i>=0&&trop();i--){R[i].hidden=true;n++;pl.hidden=false;pl.textContent=n===R.length?'Touchez pour voir les '+n+' travaux':'+ '+n+' autre'+(n>1?'s travaux':' travail')}if(trop())pl.hidden=true;a.classList.toggle('pdw-ap-vide',R.every(function(r){return r.hidden}))}
 function ajuster(){if(!B||!B.classList.contains('pdw-on'))return;placeAg();var m=$('.vmenu',B);if(!m)return;
  var cs=getComputedStyle(B),H=B.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-m.offsetHeight-parseFloat(getComputedStyle(m).marginBottom||0)-12;
  $$('.vpan',B).forEach(function(z){z.style.height=Math.max(260,H)+'px';var w=$('.pdw-lw',z);if(w)fl(w)});apFit()}
