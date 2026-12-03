@@ -494,7 +494,13 @@ function cadAction(a){var p=COUR&&COUR.pre_devis&&COUR.pre_devis[0];if(!p||!ED)r
  if(a==='ok'){var L=cadLignes().filter(function(x){return !CADSEL.non[x.i]});L.forEach(function(x){ED.main_oeuvre[x.i]=cadLigne(ED.main_oeuvre[x.i],x.c.r)});garderEd();toastV('Votre cadence est appliquée',L.length+' ligne'+(L.length>1?'s':'')+' de main-d\'œuvre recalculée'+(L.length>1?'s':'')+'.');return retour()}
  if(a==='raz'){ED.main_oeuvre=ED.main_oeuvre.map(function(l){if(!l.cad)return l;return cadInv(l)});lsS(cadCle(p),1);garderEd();toastV('Calcul normal remis','Pour la main-d\'œuvre de votre cadence.');return retour()}}
 /* Ce qui manque encore du fournisseur : on ne valide pas tant que tous les prix ne sont pas là (Cyril, 2/11) */
-function manque(p){p=p||(COUR&&COUR.pre_devis[0]);if(!p||!p.lue||!ED)return [];return (p.attente||[]).map(function(a,i){return [a,i]}).filter(function(x){return !ED.four[x[1]]})}
+/* 3/12 Cyril : « j'ai rempli les prix manquants, et à la fin il me propose encore de rentrer les prix ». Un prix tapé directement sur la ligne
+   (Fenêtre aluminium, Parquet…) compte aussi : la ligne chiffrée dont les mots se retrouvent dans le poste en attente le règle. */
+function motsF(t){return sans(t).split(/[^a-z0-9]+/).filter(function(w){return w.length>=4&&!/^(pose|avec|sans|pour|fourniture|combles|etage|chutes|piece|flottante|standard|ouvrant|fixe)$/.test(w)})}
+function reglesParLigne(p){var A=p.attente||[],R={},L=(ED.materiaux||[]).filter(function(l){return !l.off&&+l.pu>0&&l.four==null}).map(function(l){return {m:motsF(l.libelle),n:/^(u|unité|unités|pièce|pièces)$/i.test(l.unite||'')?Math.max(1,Math.round(+l.quantite||1)):1}});
+ A.forEach(function(a,i){if(ED.four[i])return;var at=' '+motsF(a.libelle).join(' ')+' ';for(var k=0;k<L.length;k++){var x=L[k];if(!x.n||!x.m.length)continue;var ok=x.m.filter(function(w){return at.indexOf(' '+w+' ')>=0});
+  if(ok.length&&ok.some(function(w){return w.length>=5})&&ok.length*2>=x.m.length){R[i]=1;x.n--;break}}});return R}
+function manque(p){p=p||(COUR&&COUR.pre_devis[0]);if(!p||!p.lue||!ED)return [];var R=reglesParLigne(p);return (p.attente||[]).map(function(a,i){return [a,i]}).filter(function(x){return !ED.four[x[1]]&&!R[x[1]]})}
 /* Mêmes taux que le serveur (calcul/vosfactures.js, lignesDevis) : marge sur les matériaux, frais généraux sur tout */
 function totauxEd(p,E){E=E||ED;var t=p.totaux||{},s=function(L){return L.reduce(function(a,l){return a+(l.off?0:+l.total||0)},0)},sm0=s(p.materiaux),so0=s(p.main_oeuvre),tm=sm0>0&&t.marge?t.marge/sm0:0,b0=sm0*(1+tm)+so0+(t.deplacement||0),tf=b0>0&&t.frais_generaux?t.frais_generaux/b0:0;
  var sm=s(E.materiaux),so=s(E.main_oeuvre),mg=sm*tm,b=sm+mg+so+(t.deplacement||0),fg=b*tf,r=function(x){return Math.round(x*100)/100};
