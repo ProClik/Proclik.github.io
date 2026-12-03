@@ -217,3 +217,11 @@ html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{mi
 @media (max-height:700px){html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{min-height:74px!important}}
 @media (min-width:700px){html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{min-height:120px!important}}
 #vov-b.pdw-on .vpan[data-vpan="devis"]>.pdw-b{margin-top:auto}
+
+#vov-b.pdw-on .pdw-ap{padding:6px 18px!important}
+#vov-b.pdw-on .pdw-ap-l>.pdw-ap-r:first-child{border-top:0}
+#vov-b.pdw-on .pdw-ap-plus{padding:9px 0 2px}
+#vov-b.pdw-on .pdw-ap.pdw-ap-vide{display:none!important}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{min-height:80px!important}
+@media (max-height:700px){html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{min-height:70px!important}}
+@media (min-width:700px){html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{min-height:120px!important}}
