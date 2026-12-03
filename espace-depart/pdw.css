@@ -251,3 +251,14 @@ html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{mi
 html body #vov-b.pdw-on .pdw-l.pdw-pl-on>details.vcli{display:block!important;margin:0 0 10px;background:var(--pdw-card,#fff);border:1px solid var(--pdw-line,rgba(20,24,42,.08));border-radius:18px;padding:0 14px}
 #vov-b.pdw-on .pdw-l.pdw-pl-on>details.vcli>summary{display:flex!important;align-items:center;gap:10px;min-height:48px;font-weight:700;font-size:15px;cursor:pointer;list-style:none}
 #vov-b.pdw-on .pdw-l.pdw-pl-on>details.vcli>summary::-webkit-details-marker{display:none}
+/* 3/12 11h24 : Matériaux / Pose comme le Résumé ; Client / Docs sans défilement + « Tout voir » */
+#vov-b.pdw-on .pdw-h2{flex:none}
+#vov-b.pdw-on .pdw-h2 .vtrv-s{margin:2px 0 0}
+#vov-b.pdw-on .pdw-env{flex:none;margin:0!important}
+#vov-b.pdw-on .pdw-lw.pdw-cut>.pdw-l{overflow:hidden!important}
+#vov-b.pdw-on .pdw-lw.pdw-cut>.pdw-l.pdw-pl-on{overflow-y:auto!important}
+#vov-b.pdw-on .pdw-lw.pdw-cut>.pdw-fl{display:none!important}
+#vov-b.pdw-on .pdw-tout{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;appearance:none;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--z-nuit,#1B2440);color:#fff;font:800 14.5px var(--f,inherit);box-shadow:0 6px 18px -6px rgba(14,19,34,.4);cursor:pointer}
+#vov-b.pdw-on .pdw-tout[hidden]{display:none}
+#vov-b.pdw-on .pdw-tout i{font-style:normal;font-size:19px;line-height:1}
+:root[data-theme="dark"] #vov-b.pdw-on .pdw-tout{background:#F2EEE4;color:#1B2440}
