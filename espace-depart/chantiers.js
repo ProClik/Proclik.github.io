@@ -356,6 +356,28 @@ function chwRemplir(){var g=$('#chx .chw-g');if(!g)return;g.style.height='';g.st
  if(libre>8){g.style.height=(r.height+Math.min(libre-14,110))+'px';g.style.alignContent='stretch'}}
 addEventListener('resize',function(){if(cur&&!ong)chwRemplir()});
 
+/* 3/12 (Cyril « oui » : bon de livraison comparé à la commande + lignes lues dans les Fournitures) :
+   les lignes lues par Cliky sur une facture ou un bon de livraison sont rapprochées des Fournitures du chantier.
+   Trouvée : passe « livré » (ou « commandé · X livrées, Y manquantes » s'il en manque). Pas trouvée : ajoutée, « livré », « lu par Cliky ». */
+function motsF(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').split(' ').filter(function(w){return w.length>1&&!/^(de|du|la|le|les|en|et|pour|avec|sans|un|une|mm|cm|ml|m2|u|pce|pcs|unite|unites|lot|x)$/.test(w)})}
+function procheF(a,b){var A=motsF(a),B=motsF(b);if(!A.length||!B.length)return 0;var n=0;A.forEach(function(w){if(B.some(function(v){return v===w||(w.length>3&&v.indexOf(w)===0)||(v.length>3&&w.indexOf(v)===0)}))n++});return n/Math.min(A.length,B.length)}
+function qteF(t){var m=String(t||'').replace(',','.').match(/[\d.]+/);return m?+m[0]:0}
+function rapproche(c,lignes){var F=c.four||[],pris={},R={ok:[],manque:[],plus:[]};
+ (lignes||[]).filter(function(l){return +l.quantite>0&&!/livraison|transport|frais de port|\bport\b|eco-?participation|écoparticipation|remise|acompte/i.test(l.designation||'')}).forEach(function(l){
+  var nom=l.article||l.designation,best=-1,sc=0;F.forEach(function(x,i){if(pris[i])return;var v=Math.max(procheF(nom,x[0]),procheF(l.designation,x[0]));if(v>sc){sc=v;best=i}});
+  if(best>=0&&sc>=.6){pris[best]=1;var x=F[best],bes=qteF(x[1]),q=+l.quantite;if(bes&&q+1e-9<bes)R.manque.push({i:best,x:x,q:q,bes:bes,l:l});else R.ok.push({i:best,x:x,q:q,l:l})}
+  else R.plus.push({l:l,q:+l.quantite})});
+ return R}
+function rapprocheHTML(R,bl){var n=R.ok.length+R.manque.length+R.plus.length;if(!n)return '';var h='<br><b>Fournitures</b>';
+ if(R.ok.length)h+='<br>✓ '+R.ok.length+' ligne'+(R.ok.length>1?'s':'')+' de la commande '+(bl?'livrée'+(R.ok.length>1?'s':''):'reçue'+(R.ok.length>1?'s':''))+' : '+R.ok.map(function(o){return esc(o.x[0])}).join(', ');
+ if(R.manque.length)h+='<br><span style="color:#B4632B">⚠ Il en manque : '+R.manque.map(function(o){return esc(o.x[0])+' ('+fr(o.q)+' sur '+fr(o.bes)+')'}).join(', ')+'</span>';
+ if(R.plus.length)h+='<br>+ '+R.plus.length+' ajouté'+(R.plus.length>1?'s':'')+' aux Fournitures : '+R.plus.map(function(o){return esc(o.l.designation)}).join(', ');
+ return h}
+function rapprocheFaire(c,R){c.four=c.four||[];
+ R.ok.forEach(function(o){o.x[2]='livré'});
+ R.manque.forEach(function(o){var m=Math.round((o.bes-o.q)*100)/100;o.x[1]=fr(o.bes)+' u · '+fr(o.q)+' livrée'+(o.q>1?'s':'')+', '+fr(m)+' manquante'+(m>1?'s':'');o.x[2]='commandé'});
+ R.plus.forEach(function(o){c.four.push([o.l.designation,fr(o.q)+' '+(o.l.conditionnement&&!/^\d/.test(o.l.conditionnement)?o.l.conditionnement:'u'),'livré','cliky'])})}
+
 /* ---------- le Scanner du chantier ---------- */
 var SCTY={bl:['Bon de livraison',PW.truck,'photo ou PDF'],ff:['Facture fournisseur',PW.fact,'va aussi dans Dépenses'],df:['Devis fournisseur',PW.dev,'prix à reporter'],autre:['Autre document',PW.docs,'PV, plan, photo…']};
 var SCN=null;
@@ -423,9 +445,10 @@ function scanRanger(c){var L=(SCN&&SCN.L)||[];if(!L.length)return;scanMt();
     et le document (si l'artisan ne l'avait pas tapé), le fournisseur lu aussi. */
  if(cliky()&&ty!=='autre'&&window.PCPROD&&PCPROD.lire){var k=0;(function suivant(){if(k>=L.length)return;var x=L[k],d=D[k];k++;
   PCPROD.lire(x.f,fo,{contact:c.dos||'',fini:suivant,
-   resume:function(lu,ht){var dd=lu&&lu.document||{},four=d.fo||dd.fournisseur||'';return esc(t[0]+(four?' · '+four:''))+(ty==='ff'?'<br>'+(d.mt?'Dépense : '+eur(d.mt)+' TTC (votre montant)':ht>0?'Dépense : <b>'+eur(Math.round(ht*1.2*100)/100)+' TTC</b> ('+eur(ht)+' HT lu par Cliky)':'Montant non lu : à compléter dans Dépenses'):'')+(L.length>1?'<br><small>Document '+k+' sur '+L.length+'</small>':'')},
+   resume:function(lu,ht){var dd=lu&&lu.document||{},four=d.fo||dd.fournisseur||'';return esc(t[0]+(four?' · '+four:''))+(ty==='ff'?'<br>'+(d.mt?'Dépense : '+eur(d.mt)+' TTC (votre montant)':ht>0?'Dépense : <b>'+eur(Math.round(ht*1.2*100)/100)+' TTC</b> ('+eur(ht)+' HT lu par Cliky)':'Montant non lu : à compléter dans Dépenses'):'')+(ty!=='df'?rapprocheHTML(rapproche(c,lu&&lu.lignes),ty==='bl'):'')+(L.length>1?'<br><small>Document '+k+' sur '+L.length+'</small>':'')},
    ok:function(lu,ht){var dd=lu&&lu.document||{};if(!d.fo&&dd.fournisseur)d.fo=dd.fournisseur;if(dd.numero)d.num=dd.numero;
     if(ty==='ff'&&!d.mt&&ht>0)d.mt=Math.round(ht*1.2*100)/100;
+    if(ty!=='df'){var R=rapproche(c,lu&&lu.lignes);if(R.ok.length||R.manque.length||R.plus.length){rapprocheFaire(c,R);d.four={ok:R.ok.length,manque:R.manque.length,plus:R.plus.length}}}
     try{saveCH()}catch(_){}
     if(ty==='ff'&&window.PCDEP){var p=(PCDEP.liste()||[]).filter(function(z){return z.doc===d.id})[0];if(p){if(!p.ttc&&ht>0){p.ht=ht;p.ttc=d.mt}if(dd.fournisseur&&(!p.ou||p.ou==='Facture fournisseur'))p.ou=dd.fournisseur;if(PCDEP.garde)PCDEP.garde()}}
     try{recharger('docs')}catch(_){}}})})()}}
