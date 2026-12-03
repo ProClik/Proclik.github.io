@@ -178,3 +178,25 @@ html body:not(#z) .pdw-ov.pdw-sans-t>#vov-b.pdw-on{padding-top:calc(10px + env(s
    (-webkit-overflow-scrolling) : pendant le plein écran, les blocs qui l'entourent ne défilent plus et ne le retiennent plus */
 html.pdw-pl-html body #vov-b.pdw-on,html.pdw-pl-html body #vov-b.pdw-on :is(.vpan,.pdw-lw,.pdw-l,.vsu):has(.pdw-pl-on){overflow:visible!important;-webkit-overflow-scrolling:auto!important;transform:none!important;contain:none!important;filter:none!important;will-change:auto!important;-webkit-mask:none!important;mask:none!important}
 html.pdw-pl-html body .vov.pdw-ov{transform:none!important;contain:none!important;filter:none!important}
+
+/* 3/12 Cyril : Résumé sans bloc qui défile ; carte « Le pré-devis » qui ouvre tout en grand */
+#vov-b.pdw-on .pdw-lw.pdw-mini{flex:0 0 0!important;height:0!important;min-height:0!important;overflow:hidden;visibility:hidden;margin:0!important}
+#vov-b.pdw-on .pdw-lw.pdw-mini .pdw-pl-on{visibility:visible}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-l.pdw-pl-on{position:fixed!important;inset:0!important;z-index:2147483000!important;margin:0!important;max-height:none!important;height:auto!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))!important;background:var(--bg,#F2F2EF)!important;-webkit-mask:none!important;mask:none!important;display:block!important;visibility:visible}
+#vov-b.pdw-on .pdw-l.pdw-pl-on .vtrv>.vpart-h,#vov-b.pdw-on .pdw-l.pdw-pl-on .pdw-ag{display:none!important}
+#vov-b.pdw-on .pdw-l.pdw-pl-on .vtrv-g{background:var(--pdw-card);border:1px solid var(--pdw-line,rgba(20,24,42,.08));border-radius:18px;padding:0 12px;margin:0 0 10px}
+#vov-b.pdw-on .pdw-l.pdw-pl-on>.pdw-pl-h{position:sticky;top:0;z-index:3;background:var(--bg,#F2F2EF);margin:0 -16px 10px;padding-left:16px;padding-right:16px}
+#vov-b.pdw-on .pdw-ap{appearance:none;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%;margin:12px 0;padding:16px 18px!important;border-radius:22px!important;border:1px solid var(--pdw-line,rgba(20,24,42,.08))!important;background:var(--pdw-card,#fff)!important;color:var(--fg)!important;font:inherit;cursor:pointer;box-shadow:none!important;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#vov-b.pdw-on .pdw-ap-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#vov-b.pdw-on .pdw-ap-h b{font-size:17px;font-weight:800}
+#vov-b.pdw-on .pdw-ap-h small{font-size:13px;color:var(--muted);font-weight:600}
+#vov-b.pdw-on .pdw-ap-l{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+#vov-b.pdw-on .pdw-ap-r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--pdw-line,rgba(20,24,42,.08));font-size:15px;font-weight:700}
+#vov-b.pdw-on .pdw-ap-r[hidden],#vov-b.pdw-on .pdw-ap-plus[hidden]{display:none}
+#vov-b.pdw-on .pdw-ap-r>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vov-b.pdw-on .pdw-ap-r>b{flex:none;font-weight:800;font-variant-numeric:tabular-nums}
+#vov-b.pdw-on .pdw-ap-r.off{opacity:.5}
+#vov-b.pdw-on .pdw-ap-plus{padding:8px 0 0;font-size:13.5px;color:var(--muted);font-weight:600;border-top:1px solid var(--pdw-line,rgba(20,24,42,.08))}
+#vov-b.pdw-on .pdw-ap-go{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;background:var(--z-nuit,#1B2440);color:#fff;font-weight:800;font-size:15.5px}
+#vov-b.pdw-on .pdw-ap-go i{font-style:normal;font-size:20px;line-height:1}
+:root[data-theme="dark"] #vov-b.pdw-on .pdw-ap-go{background:#F2EEE4;color:#1B2440}
