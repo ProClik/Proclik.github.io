@@ -290,3 +290,23 @@ html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-ln:first-of-type{margin-top:6px}
 html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-br{min-height:30px;max-height:42px;margin:5px 0 2px}
 html body:not(#z) .f2ep .ep-e.da1 .ee-cmp{padding-top:5px}
 html body:not(#z) .f2ep .ep-e.da1 .ee-cmp{font-size:12px!important;gap:6px}
+/* 3/12 8h30 Cyril : en haut à droite, plus de jour/nuit ni d options (ils sont dans « Tout l Espace ») ; repère démo / en direct plus petit et clair */
+@media (max-width:899px){
+ html body header.head #theme,html body header.head #mo-bt{display:none!important}
+}
+html body:not(#z) header.head .chip-demo{background:none!important;box-shadow:none!important;border:0!important;padding:0 2px!important;font-size:11.5px!important;font-weight:700!important;letter-spacing:0!important;color:var(--z-mut,#7A8090)!important;text-transform:lowercase;display:inline-flex!important;align-items:center;gap:6px}
+html body:not(#z) header.head .chip-demo::first-letter{text-transform:uppercase}
+html body:not(#z) header.head .chip-demo:before{content:"";width:7px;height:7px;border-radius:50%;background:#A8823F;flex:none}
+html.pcvrai body:not(#z) header.head .chip-demo:before{background:#2F9E6B;box-shadow:0 0 0 3px rgba(47,158,107,.18)}
+html[data-theme=dark] body:not(#z) header.head .chip-demo:before{background:#D4B483}
+html[data-theme=dark].pcvrai body:not(#z) header.head .chip-demo:before{background:#4CC38A}
+/* Scanner et micro plus gros */
+html body:not(#z) .f2ep .f2a .ep-tete .ep-hb{width:54px;height:54px}
+html body:not(#z) .f2ep .ep-tete .ep-hb svg{width:25px;height:25px}
+/* bouton Jour/Nuit dans « Tout l Espace » */
+.f2m .tete .f2m-th{margin-left:auto;margin-right:10px;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;border:0;background:var(--tile2,#EEEFF2);color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.f2m .tete .f2m-th svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme=dark] .f2m .tete .f2m-th{background:rgba(242,238,228,.1)}
+html body:not(#z) header.head .chip-demo{font-size:0!important;text-transform:none}
+html body:not(#z) header.head .chip-demo:after{content:"Démo";font-size:12px;font-weight:700}
+html.pcvrai body:not(#z) header.head .chip-demo:after{content:"En direct"}
