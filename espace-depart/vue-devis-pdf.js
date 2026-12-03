@@ -9,6 +9,9 @@ var SP=' ';
 function nb(v){return PCVueDevis.nb(v,true,SP)}
 function eur(v){return nb(v)+SP+'€'}
 var q=function(v){return PCVueDevis.q(v)};
+/* TVA choisie pour ce client (4/12) : « Sans TVA » = auto-entrepreneur, mention art. 293 B */
+function tvaL(D){return D.tauxTva?'TVA '+q(D.tauxTva)+' % '+eur(D.tva):'TVA non applicable, art. 293 B du CGI'}
+function ttcN(D){return D.tauxTva?'Total TTC':'Total'}
 window.PDFDEVIS=function(D,MODE,IMG,POL){
  var J=window.jspdf.jsPDF,doc=new J({unit:'pt',format:'a4',compress:true}),art=MODE==='art';
  [['300','light'],['500','normal'],['700','bold']].forEach(function(f,i){doc.addFileToVFS('Manrope-'+f[0]+'.ttf',POL[i]);doc.addFont('Manrope-'+f[0]+'.ttf','Manrope',f[1])});
@@ -35,16 +38,16 @@ window.PDFDEVIS=function(D,MODE,IMG,POL){
  F('light',54);T(l1,M,M+60);F('bold',54);var L2=coupe(l2,CW,2);L2.forEach(function(l,i){T(l,M,M+116+i*56)});
  var yw=M+116+Math.max(1,L2.length)*56+12;F('normal',11,C.mut);T(art?'Chantier de':'Pour',M,yw);var pw2=tw(art?'Chantier de ':'Pour ');F('bold',11,C.ink);T(cn,M+pw2,yw);F('normal',11,C.mut);if(D.client.ville)T(D.client.ville,M,yw+17);
  var cb=H-M-120,h3=cb-(yw+44)-14;var i3=img('3d')[0];if(i3&&i3.imgG)pose({img:i3.imgG},-20,yw+44,W+40,h3);else if(i3)pose(i3,0,yw+44,W,h3);
- var bw=CW*.58;RR(M,cb,bw,120,22,C.ink);F('normal',8.5,C.dk2);T(art?'Il vous reste':'Total TTC',M+20,cb+20);
+ var bw=CW*.58;RR(M,cb,bw,120,22,C.ink);F('normal',8.5,C.dk2);T(art?'Il vous reste':ttcN(D),M+20,cb+20);
  if(art){gros(D.artisanDetail.reste.reste,M+20,cb+44,30,D.artisanDetail.reste.reste<0?'#FF8A7A':'#C9A46A',C.dk3);F('normal',8.5,C.dk2);T('sur '+eur(D.ht)+' HT · '+Math.round(D.artisanDetail.reste.reste/(D.ht||1)*100)+' % du prix',M+20,cb+92)}
- else{gros(D.ttc,M+20,cb+44,30,'#FFFFFF',C.dk3);F('normal',8.5,C.dk2);T(eur(D.ht)+' HT · TVA '+D.tauxTva+' %',M+20,cb+92)}
+ else{gros(D.ttc,M+20,cb+44,30,'#FFFFFF',C.dk3);F('normal',8.5,C.dk2);T(D.tauxTva?eur(D.ht)+' HT · TVA '+q(D.tauxTva)+' %':'TVA non applicable, art. 293 B du CGI',M+20,cb+92)}
  var ks=art?[['Prix HT',eur(D.ht)],['Achats',eur(D.artisanDetail.achats)],['Travail',D.artisanDetail.jours?PCVueDevis.jours(D.artisanDetail.jours):'–']]:PCVueDevis.cles(D).map(function(k){return [k.t.charAt(0).toUpperCase()+k.t.slice(1),k.v]});
  var kx=M+bw+10,kw=CW-bw-10,kh=(120-12)/3;ks.slice(0,3).forEach(function(k,i){var y=cb+i*(kh+6);RR(kx,y,kw,kh,14,C.w);F('normal',9,C.mut);T(un(k[0],kw*.5),kx+14,y+kh/2-5);F('bold',12.5,C.ink);T(k[1],kx+kw-14,y+kh/2-7,{a:'right'})});
  /* ---------- en un coup d'œil ---------- */
  var G=D.travaux.slice().sort(function(a,b){return b.v-a.v}),tot=G.reduce(function(a,g){return a+g.v},0)||1;
  var PAL=['#0E0F11','#2B2D32',C.lai,'#5B5E66','#8A8D94','#B4B6BB','#CFD0D3','#DEDFE1'];var coul=function(i){return PAL[Math.min(i,PAL.length-1)]};
  page();var y=titre(art?'Le chantier':'Votre projet',art?'en un coup d\'œil':'en un coup d\'œil',M+56,art?'Prix client HT par travail, ce que vous achetez et ce qu\'il vous reste.':D.travaux.length+' travau'+(D.travaux.length>1?'x':'')+', fourniture et pose comprises. Les quantités viennent du plan et des mesures.');
- RR(M,y,CW,150,20,C.w);F('normal',9,C.mut);T(art?'Prix HT':'Total TTC',M+22,y+22);gros(art?D.ht:D.ttc,M+22,y+42,44,C.ink,C.mut2);F('normal',9.5,C.mut);T(art?'TTC '+eur(D.ttc)+' · il vous reste '+eur(D.artisanDetail.reste.reste):eur(D.ht)+' HT · TVA '+D.tauxTva+' % '+eur(D.tva),M+22,y+98);
+ RR(M,y,CW,150,20,C.w);F('normal',9,C.mut);T(art?'Prix HT':ttcN(D),M+22,y+22);gros(art?D.ht:D.ttc,M+22,y+42,44,C.ink,C.mut2);F('normal',9.5,C.mut);T(art?(D.tauxTva?'TTC '+eur(D.ttc):'Sans TVA')+' · il vous reste '+eur(D.artisanDetail.reste.reste):(D.tauxTva?eur(D.ht)+' HT · ':'')+tvaL(D),M+22,y+98);
  var bx=M+22,bwid=CW-44;G.forEach(function(g,i){var w=Math.max(3,bwid*g.v/tot)-2;doc.setFillColor(coul(i));doc.roundedRect(bx,y+122,w,9,i===0?4.5:0,i===0?4.5:0,'F');bx+=w+2});
  y+=160;var rh=Math.min(34,(H-M-110-y)/Math.max(1,G.length));RR(M,y,CW,rh*G.length+12,20,C.w);
  G.forEach(function(g,i){var yy=y+6+i*rh;doc.setFillColor(coul(i));doc.circle(M+24,yy+rh/2,3.8,'F');F('bold',10.5,C.ink);T(un(g.t,CW-200),M+38,yy+rh/2-6);F('bold',8.5,C.mut);T(Math.round(g.v/tot*100)+' %',W-M-110,yy+rh/2-5,{a:'right'});F('bold',10.5,C.ink);T(eur(g.v),W-M-18,yy+rh/2-6,{a:'right'});
@@ -65,7 +68,7 @@ window.PDFDEVIS=function(D,MODE,IMG,POL){
   if(R2.carb)lig.push(['Carburant',R2.cb?R2.cb.km+' km · '+PCVueDevis.jours(R2.jC):'','−'+eur(R2.carb)]);if(R2.peage)lig.push(['Péage','','−'+eur(R2.peage)]);if(R2.park)lig.push(['Parking','','−'+eur(R2.park)]);if(R2.repas)lig.push(['Repas',PCVueDevis.jours(R2.jN),'−'+eur(R2.repas)]);if(R2.autres)lig.push(['Autres frais','','−'+eur(R2.autres)]);if(R2.sal)lig.push(['Salariés',(R2.eq-1)+' × '+PCVueDevis.jours(R2.jC),'−'+eur(R2.sal)]);
   var lh=30,hh=lig.length*lh+70;RR(M,yv,CW,hh,20,C.w);lig.forEach(function(l,i){var yy=yv+10+i*lh;F('normal',10.5,C.i2);T(l[0],M+20,yy+8);if(l[1]){F('normal',8,C.mut);T(l[1],M+20+tw(l[0])*1.05+60,yy+10)}F('bold',10.5,C.ink);T(l[2],W-M-20,yy+8,{a:'right'});doc.setDrawColor(C.line);doc.setLineWidth(.8);doc.line(M+16,yy+lh,W-M-16,yy+lh)});
   var yr=yv+10+lig.length*lh+14;F('bold',12,C.ink);T('Il vous reste',M+20,yr);F('normal',8.5,C.mut);T('pour votre main-d\'œuvre et votre bénéfice · '+Math.round(R2.reste/(D.ht||1)*100)+' % du prix',M+20,yr+17);gros(R2.reste,W-M-20,yr-4,20,R2.reste<0?C.red:C.lai,C.mut2,'right');
-  yv+=hh+12;var cp=[['Matériaux (achat)',eur(A.achats)],['Marge sur les matériaux',eur(A.marge)],['Main-d\'œuvre',eur(A.pose)],['Déplacement',eur(A.deplacement)],['Frais généraux',eur(A.frais_generaux)],['Total HT',eur(D.ht)],['TVA '+D.tauxTva+' %',eur(D.tva)],['Total TTC',eur(D.ttc)]];
+  yv+=hh+12;var cp=[['Matériaux (achat)',eur(A.achats)],['Marge sur les matériaux',eur(A.marge)],['Main-d\'œuvre',eur(A.pose)],['Déplacement',eur(A.deplacement)],['Frais généraux',eur(A.frais_generaux)],['Total HT',eur(D.ht)],[D.tauxTva?'TVA '+q(D.tauxTva)+' %':'Sans TVA (art. 293 B)',eur(D.tva)],[ttcN(D),eur(D.ttc)]];
   var ch2=cp.length*22+44;RR(M,yv,CW,ch2,20,C.w);F('bold',10.5,C.ink);T('Comment le prix est fait',M+20,yv+16);cp.forEach(function(c,i){var yy=yv+40+i*22,g=/^Total/.test(c[0]);F(g?'bold':'normal',9.5,g?C.ink:C.i2);T(c[0],M+20,yy);T(c[1],W-M-20,yy,{a:'right'})});
   yv+=ch2+12;if(A.jours&&yv+60<H-M-20){RR(M,yv,CW,52,16,C.w);F('normal',9,C.mut);T('Temps de travail',M+20,yv+12);F('bold',12,C.ink);T('Environ '+PCVueDevis.jours(A.jours)+(R2.eq>1?', soit '+PCVueDevis.jours(R2.jC)+' de chantier à '+R2.eq:''),M+20,yv+27)}
   /* par travail */
@@ -96,7 +99,7 @@ window.PDFDEVIS=function(D,MODE,IMG,POL){
  for(var r0=0;r0<reste.length;r0+=6){page();var yq=titre(r0?'Les plans':'Murs, électricité',r0?'(suite)':'et plafond',M+56,r0?'':'Chaque mur vu de face avec les prises, interrupteurs et fenêtres à leur place'+(art?', puis ce qui passe dans les murs':'')+'. Cotes en cm.'),P6=reste.slice(r0,r0+6),cw3=(CW-8)/2,rh3=(H-M-30-yq-16)/3;
   P6.forEach(function(v,i){carte(v,M+(i%2)*(cw3+8),yq+Math.floor(i/2)*(rh3+8),cw3,rh3,String(r0+i+1+(v3||vt?0:0)))})}
  /* ---------- bon pour accord (client) ---------- */
- if(!art){page();var yb=titre('Bon','pour accord',M+56,'Pour accepter cette proposition, datez et signez ci-dessous.');RR(M,yb,CW,146,22,C.ink);F('normal',9,C.dk2);T('Montant à accepter',M+22,yb+22);gros(D.ttc,M+22,yb+44,40,'#FFFFFF',C.dk3,null,' TTC');F('normal',9.5,C.dk2);T(eur(D.ht)+' HT · TVA '+D.tauxTva+' % '+eur(D.tva),M+22,yb+104);
+ if(!art){page();var yb=titre('Bon','pour accord',M+56,'Pour accepter cette proposition, datez et signez ci-dessous.');RR(M,yb,CW,146,22,C.ink);F('normal',9,C.dk2);T('Montant à accepter',M+22,yb+22);gros(D.ttc,M+22,yb+44,40,'#FFFFFF',C.dk3,null,D.tauxTva?' TTC':'');F('normal',9.5,C.dk2);T((D.tauxTva?eur(D.ht)+' HT · ':'')+tvaL(D),M+22,yb+104);
   yb+=158;var c2w=(CW-8)/2,inf=[['Proposition du',dt],['Votre contact',[D.artisan.prenom,D.artisan.nom].filter(Boolean).join(' ')||D.entreprise]];if(D.artisan.tel||D.artisan.email)inf[1][1]+=' · '+(D.artisan.tel||D.artisan.email);
   inf.forEach(function(x,i){var xx=M+i*(c2w+8);RR(xx,yb,c2w,52,16,C.w);F('normal',8,C.mut);T(x[0],xx+16,yb+13);F('bold',10,C.ink);T(un(x[1],c2w-32),xx+16,yb+28)});
   yb+=62;var sh=H-M-30-yb;[['L\'entreprise',D.entreprise,'Date et signature'],['Le client',cn,'« Bon pour accord », date et signature']].forEach(function(x,i){var xx=M+i*(c2w+8);RR(xx,yb,c2w,sh,16,C.w);F('bold',11,C.ink);T(x[0],xx+16,yb+18);F('normal',8.5,C.mut);T(un(x[1],c2w-32),xx+16,yb+34);
