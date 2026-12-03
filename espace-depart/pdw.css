@@ -174,3 +174,7 @@ html body:not(#z) .pdw-ov.pdw-sans-t>#vov-b.pdw-on{padding-top:calc(10px + env(s
 #vov-b.pdw-on .pdw-h .pdw-nom b{font-size:16px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vov-b.pdw-on .pdw-h .pdw-nom small{font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vov-b.pdw-on .pdw-h .pdw-nom small:empty{display:none}
+/* 3/12 Cyril « l'agrandissement n'ouvre pas de page » (iPhone) : Safari garde un élément « fixe » prisonnier d'un bloc qui défile au doigt
+   (-webkit-overflow-scrolling) : pendant le plein écran, les blocs qui l'entourent ne défilent plus et ne le retiennent plus */
+html.pdw-pl-html body #vov-b.pdw-on,html.pdw-pl-html body #vov-b.pdw-on :is(.vpan,.pdw-lw,.pdw-l,.vsu):has(.pdw-pl-on){overflow:visible!important;-webkit-overflow-scrolling:auto!important;transform:none!important;contain:none!important;filter:none!important;will-change:auto!important;-webkit-mask:none!important;mask:none!important}
+html.pdw-pl-html body .vov.pdw-ov{transform:none!important;contain:none!important;filter:none!important}
