@@ -738,3 +738,8 @@ html body:not(#z):not(#y) #chx .trw-edb .ok{display:flex;gap:8px}
 html[data-theme=dark] body:not(#z):not(#y) #chx .trw-b1,html[data-theme=dark] body:not(#z):not(#y) #chx .trw-c[aria-pressed="true"]{border-color:#F2EEE4;color:#F2EEE4}
 html[data-theme=dark] body:not(#z):not(#y) #chx .trw-rg{background:linear-gradient(to right,#F2EEE4 var(--p,0%),var(--line) var(--p,0%))}
 html[data-theme=dark] body:not(#z):not(#y) #chx .trw-rg::-webkit-slider-thumb{border-color:#F2EEE4}
+
+/* 3/12 (Cyril, iPhone : « Prendre en photo » et « Choisir un fichier » n'ouvraient rien) : le vrai champ fichier est posé
+   par-dessus tout le bouton, invisible ; le doigt touche directement le champ, sans passer par le libellé. */
+.chs-b .btn{position:relative;overflow:hidden}
+.chs-b .chs-in{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;font-size:0;z-index:2}

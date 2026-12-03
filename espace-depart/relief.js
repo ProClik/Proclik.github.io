@@ -23,7 +23,9 @@
   document.addEventListener("click",function(e){
     var n=e.target.closest(".nav button");
     if(n){document.querySelectorAll(".nav button.vient").forEach(function(x){x.classList.remove("vient")});n.classList.add("vient")}
-    if(ios&&(e.target.closest(GROS)||e.target.closest(PETIT))){try{lab.click()}catch(_){}}
+    /* 3/12 : pas de « tic » sur un bouton qui ouvre l'appareil photo ou les fichiers (iPhone : le faux clic gênait l'ouverture) */
+    var g=e.target.closest(GROS)||e.target.closest(PETIT);
+    if(ios&&g&&!(e.target.type==="file"||(g.querySelector&&g.querySelector('input[type="file"]')))){try{lab.click()}catch(_){}}
   },true);
 })();
 
