@@ -1,8 +1,10 @@
 /* Cyril 3/12 : formulaire, plan et « Vos murs » ouverts depuis une demande.
    Tout tient dans l'écran (pas de défilement), plus de gros bouton en bas :
    « ‹ Demande » au trait et la croix en haut, au style des pages en widgets. */
+html[data-theme=dark] .vov{--cd-line:rgba(255,255,255,.14)}
 .vov.vcadre{--cd-card:#FAFAF8;--cd-line:rgba(20,24,42,.12);--cd-nuit:var(--n1-nuit,#1B2440)}
-html[data-theme=dark] .vov.vcadre{--cd-card:#1A2134;--cd-line:rgba(255,255,255,.14);--cd-nuit:#F2EEE4}
+html[data-theme=dark] html[data-theme=dark] .vov{--cd-line:rgba(255,255,255,.14)}
+.vov.vcadre{--cd-card:#1A2134;--cd-line:rgba(255,255,255,.14);--cd-nuit:#F2EEE4}
 html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-b{display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:6px max(6px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))!important;max-width:none!important;gap:0!important}
 html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-b>iframe{flex:1 1 0!important;min-height:0!important;height:auto!important;width:100%!important}
 html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-f{display:none!important}
@@ -13,16 +15,18 @@ html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-r{appearance:none;fle
 html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-r::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M10 3L5 8l5 5' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M10 3L5 8l5 5' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-r:active{background:var(--cd-line)}
 /* Fermer : rond au trait avec une croix */
-html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-x{flex:none;width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:0!important;color:var(--fg)!important;background:transparent!important;border:1px solid var(--cd-line)!important;box-shadow:none!important;display:grid!important;place-items:center!important;transform:none!important}
-html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-x::before{content:"";width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;position:static!important;inset:auto!important;box-shadow:none!important;opacity:1!important;border-radius:0!important}
-html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-x::after{display:none!important}
+/* 3/12 Cyril « boutons au même style partout » : la croix ronde au trait sur toutes les fenêtres (sauf l'écran de connexion) */
+html body:not(#z):not(#y):not(#w):not(#v) .vov:not(:has(.vlog)) #vov-x{flex:none;width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:0!important;color:var(--fg)!important;background:transparent!important;border:1px solid var(--cd-line,rgba(20,24,42,.12))!important;box-shadow:none!important;display:grid!important;place-items:center!important;transform:none!important}
+html body:not(#z):not(#y):not(#w):not(#v) .vov:not(:has(.vlog)) #vov-x::before{content:"";width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;position:static!important;inset:auto!important;box-shadow:none!important;opacity:1!important;border-radius:0!important}
+html body:not(#z):not(#y):not(#w):not(#v) .vov:not(:has(.vlog)) #vov-x::after{display:none!important}
 /* téléphone couché : en-tête sur une ligne, sans la phrase du dessous */
 @media (max-height:520px){
  html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre .pcov-h{padding-top:max(6px,env(safe-area-inset-top,0px))!important;padding-bottom:6px!important;min-height:0!important}
  html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-t small{display:none!important}
  html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-t{font-size:15px!important}
  html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre :is(#vov-r,#vov-x){height:32px!important}
- html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-x{width:32px!important}
+ /* 3/12 Cyril « boutons au même style partout » : la croix ronde au trait sur toutes les fenêtres (sauf l'écran de connexion) */
+html body:not(#z):not(#y):not(#w):not(#v) .vov:not(:has(.vlog)) #vov-x{width:32px!important}
 }
 /* Page Devis (Cyril 3/12) : la liste descend jusqu'à la barre du bas ; le vide réservé sous la page n'est plus utile tant qu'elle est calée */
 html body:not(#z) .app:has(#v-devis:not([hidden]) .dvw-lw.dvfx){padding-bottom:0!important}
