@@ -364,15 +364,30 @@ function scanChantier(c,ty){SCN={ty:ty||'bl',f:null,data:null,nom:'',mime:''};
   '<div class="chs-4">'+Object.keys(SCTY).map(function(k){var t=SCTY[k];return '<button type="button" class="chs-t" data-chst="'+k+'" aria-pressed="'+(k===SCN.ty)+'">'+SVG(t[1])+'<b>'+t[0]+'</b><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
   '<div id="chs-ff" class="chs-ff" hidden><label>Fournisseur<input id="chs-fo" autocomplete="off" placeholder="Point P, Gedimat…"></label><label>Montant TTC<input id="chs-mt" inputmode="decimal" placeholder="0,00"></label></div>'+
   '<div id="chs-ap" class="chs-ap"></div>'+
-  '<div class="chs-b"><label class="btn go chs-go">'+SVG(PW.cam)+'Prendre en photo<input type="file" accept="image/*" capture="environment" id="chs-cam" class="chs-in"></label>'+
-  '<label class="btn chs-alt">'+SVG(PW.dl)+'Choisir un fichier (PDF, photo)<input type="file" accept="image/*,application/pdf" id="chs-fi" class="chs-in"></label></div>'+
+  '<div class="chs-b"><button type="button" class="btn go chs-go" data-chsf="cam">'+SVG(PW.cam)+'Prendre en photo</button>'+
+  '<button type="button" class="btn chs-alt" data-chsf="fi">'+SVG(PW.dl)+'Choisir un fichier (PDF, photo)</button></div>'+
   (cliky()?'<p class="hint chs-n">Avec Cliky, les prix d\'une facture, d\'un devis ou d\'un bon de livraison sont lus et mis à jour dans vos produits.</p>':'')+
   '<p class="hint chs-n">'+SVG('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/>',14)+' Bientôt : les envoyer par e-mail à votre adresse ProClik.</p>',
   '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="chs-ok" disabled>Ranger dans le chantier</button>',function(){
   function majTy(){$$('[data-chst]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.chst===SCN.ty))});var ff=$('#chs-ff');if(ff)ff.hidden=SCN.ty!=='ff'}
   $$('[data-chst]').forEach(function(b){b.addEventListener('click',function(){SCN.ty=b.dataset.chst;majTy()})});majTy();
-  ['#chs-cam','#chs-fi'].forEach(function(s){$(s).addEventListener('change',function(){var f=this.files&&this.files[0];if(f)scanLire(f)})});
+  $$('[data-chsf]').forEach(scanBouton);
   $('#chs-ok').addEventListener('click',function(){scanRanger(c)})})}
+/* 3/12 (Cyril, iPhone : « Prendre en photo » et « Choisir un fichier » n'ouvraient rien, même après la 1re correction) :
+   plus de champ fichier dans un libellé. Un vrai bouton ouvre le champ fichier du téléphone DIRECTEMENT au moment où le doigt
+   se lève (touchend = geste de l'utilisateur, accepté par l'iPhone), sans attendre un « clic » que l'iPhone n'envoie pas
+   toujours dans les fenêtres (voir toucher-sur.js). Souris / clavier : le clic normal. */
+var SCF={};
+function scanChamp(k){var i=SCF[k];if(i&&i.isConnected)return i;i=document.createElement('input');i.type='file';
+ i.accept=k==='cam'?'image/*':'image/*,application/pdf';if(k==='cam')i.setAttribute('capture','environment');
+ i.setAttribute('aria-hidden','true');i.tabIndex=-1;i.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0';
+ i.addEventListener('change',function(){var f=i.files&&i.files[0];if(f)scanLire(f)});document.body.appendChild(i);return SCF[k]=i}
+function scanBouton(b){var k=b.getAttribute('data-chsf'),x0=0,y0=0,dernier=0;
+ function ouvre(){var i=scanChamp(k);try{i.value=''}catch(_){}dernier=Date.now();i.click()}
+ b.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+ b.addEventListener('touchend',function(e){var t=e.changedTouches&&e.changedTouches[0];if(!t||Math.abs(t.clientX-x0)>12||Math.abs(t.clientY-y0)>12)return;
+  if(e.cancelable)e.preventDefault();ouvre()},{passive:false});
+ b.addEventListener('click',function(){if(Date.now()-dernier<1500)return;ouvre()})}
 function scanLire(f){SCN.f=f;SCN.nom=f.name||'document';SCN.mime=f.type||'';var ap=$('#chs-ap'),ok=$('#chs-ok');
  if(/^image\//.test(f.type)){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=1400,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
    try{SCN.data=cv.toDataURL('image/jpeg',.7)}catch(e){SCN.data=r.result}SCN.mime='image/jpeg';if(ap)ap.innerHTML='<img alt="Aperçu du document" src="'+SCN.data+'">';if(ok)ok.disabled=false};im.onerror=function(){X.toast('Image illisible','Essayez avec une autre.')};im.src=r.result};r.readAsDataURL(f);return}
