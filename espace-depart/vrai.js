@@ -649,9 +649,12 @@ document.addEventListener('keydown',function(e){var b=e.target.closest&&e.target
    Les prix déjà saisis sans travail sont rangés de la même façon. */
 function grpAtt(fo){var p=COUR&&COUR.pre_devis&&COUR.pre_devis[0],a=p&&p.attente&&p.attente[fo];if(!a||!ED)return '';if(a.groupe)return a.groupe;
  var m=motsF(a.libelle),best='',sc=0;['materiaux','main_oeuvre'].forEach(function(c){(ED[c]||[]).forEach(function(l){if(!l.groupe||l.four!=null)return;var w=motsF(l.libelle),n=m.filter(function(x){return w.indexOf(x)>=0}).length;if(n>sc){sc=n;best=l.groupe}})});
- if(best)return best;var T=titresGroupes(),R=[[/fen[eê]tre|velux|baie|chassis|ch[aâ]ssis/i,/fen[eê]tre/i],[/porte/i,/porte/i],[/carrelage|parquet|stratifi|sol/i,/sol/i]];
- for(var i=0;i<R.length;i++)if(R[i][0].test(a.libelle)){var t=T.filter(function(g){return R[i][1].test(g)})[0];if(t)return t}return ''}
-function grpFour(){if(!ED)return;(ED.materiaux||[]).forEach(function(l){if(l.four!=null&&!l.groupe){var g=grpAtt(l.four);if(g)l.groupe=g}})}
+ if(best)return best;return grpMot(a.libelle)}
+/* 3/12 23h23 Cyril « la fenêtre se met dans Autres travaux » : sur ce pré-devis, même la pose et la dépose de la fenêtre n'avaient pas de travail.
+   Une ligne sans travail est rangée d'après ses mots : dans le travail du même nom s'il existe, sinon dans un nouveau (Fenêtres, Sols…). */
+var MOTS_G=[[/fen[eê]tre de toit|velux|tabatière/i,/toit/i,'Fenêtres de toit'],[/fen[eê]tre|porte-fen[eê]tre|baie vitr|ch[aâ]ssis|oscillo|volet/i,/fen[eê]tre(?!s? de toit)/i,'Fenêtres'],[/\bporte|bloc-porte|huisserie/i,/porte/i,'Portes'],[/plinthe/i,/plinthe/i,'Plinthes'],[/parquet|carrelage|stratifi|sous-couche|ragr[ée]age|\bsols?\b|lino|vinyle/i,/\bsols?\b|parquet|carrelage/i,'Sols'],[/nettoyage|protection|[ée]vacuation|benne|d[ée]chets|gravats/i,/nettoyage|protection|[ée]vacuation/i,'Protection, nettoyage et évacuation']];
+function grpMot(lib){var T=titresGroupes();for(var i=0;i<MOTS_G.length;i++)if(MOTS_G[i][0].test(lib||'')){var t=T.filter(function(g){return MOTS_G[i][1].test(g)})[0];return t||MOTS_G[i][2]}return ''}
+function grpFour(){if(!ED||!titresGroupes().length)return;['materiaux','main_oeuvre'].forEach(function(c){(ED[c]||[]).forEach(function(l){if(l.groupe&&l.groupe!==AUTRE_G)return;var g=l.four!=null?grpAtt(l.four):grpMot(l.libelle);if(g)l.groupe=g})})}
 function groupes(L){grpFour();var G=[],M={};L.forEach(function(l,i){var g=l.groupe||AUTRE_G;if(!M[g]){M[g]={t:g,L:[],s:0};G.push(M[g])}M[g].L.push([l,i]);M[g].s+=l.off?0:+l.total||0});
  var a=G.filter(function(g){return g.t===AUTRE_G});return G.filter(function(g){return g.t!==AUTRE_G}).concat(a)}
 function titresGroupes(){if(!ED)return [];var v={},o=[];['materiaux','main_oeuvre'].forEach(function(c){(ED[c]||[]).forEach(function(l){if(l.groupe&&!v[l.groupe]){v[l.groupe]=1;o.push(l.groupe)}})});return o}
@@ -991,6 +994,8 @@ function ligneVok(ref){var lib=$('#vl-l').value.trim(),q=nb($('#vl-q').value),pu
  var l={libelle:lib,quantite:q,unite:$('#vl-u').value.trim(),pu:pu,total:Math.round(q*pu*100)/100},vg=$('#vl-g');
  var av0=/^[f+]/.test(ref)?null:T()[ref.split('|')[0]][+ref.split('|')[1]];
  if(vg&&vg.value)l.groupe=vg.value;else if(av0&&av0.groupe)l.groupe=av0.groupe;
+ /* 3/12 Cyril « c'est moi qui l'ai ajoutée » : une ligne ajoutée à la main sans travail choisi va dans le travail de ses mots (Pose fenêtre → Fenêtres) */
+ if((!l.groupe||l.groupe===AUTRE_G)&&!av0){var gm=grpMot(lib);if(gm)l.groupe=gm}
  /* m² : produit choisi dans la base Cliky (rouleau de x m²), sinon même produit qu'avant à la même surface par unité */
  if(VLB)l.besoin=VLB;
  var pm=VLB&&VLB.u==='m²'&&VLPU>0&&l.unite!=='m²'?VLPU:SUGM2!=null?SUGM2:(av0&&av0.m2&&av0.quantite&&av0.libelle===lib&&av0.unite===l.unite?av0.m2/av0.quantite:0);if(pm>0)l.m2=Math.round(q*pm*100)/100;
