@@ -364,8 +364,8 @@ function scanChantier(c,ty){SCN={ty:ty||'bl',f:null,data:null,nom:'',mime:''};
   '<div class="chs-4">'+Object.keys(SCTY).map(function(k){var t=SCTY[k];return '<button type="button" class="chs-t" data-chst="'+k+'" aria-pressed="'+(k===SCN.ty)+'">'+SVG(t[1])+'<b>'+t[0]+'</b><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
   '<div id="chs-ff" class="chs-ff" hidden><label>Fournisseur<input id="chs-fo" autocomplete="off" placeholder="Point P, Gedimat…"></label><label>Montant TTC<input id="chs-mt" inputmode="decimal" placeholder="0,00"></label></div>'+
   '<div id="chs-ap" class="chs-ap"></div>'+
-  '<div class="chs-b"><label class="btn go chs-go">'+SVG(PW.cam)+'Prendre en photo<input type="file" accept="image/*" capture="environment" id="chs-cam" hidden></label>'+
-  '<label class="btn chs-alt">'+SVG(PW.dl)+'Choisir un fichier (PDF, photo)<input type="file" accept="image/*,application/pdf" id="chs-fi" hidden></label></div>'+
+  '<div class="chs-b"><label class="btn go chs-go">'+SVG(PW.cam)+'Prendre en photo<input type="file" accept="image/*" capture="environment" id="chs-cam" class="chs-in"></label>'+
+  '<label class="btn chs-alt">'+SVG(PW.dl)+'Choisir un fichier (PDF, photo)<input type="file" accept="image/*,application/pdf" id="chs-fi" class="chs-in"></label></div>'+
   (cliky()?'<p class="hint chs-n">Avec Cliky, les prix d\'une facture, d\'un devis ou d\'un bon de livraison sont lus et mis à jour dans vos produits.</p>':'')+
   '<p class="hint chs-n">'+SVG('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/>',14)+' Bientôt : les envoyer par e-mail à votre adresse ProClik.</p>',
   '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="chs-ok" disabled>Ranger dans le chantier</button>',function(){
