@@ -598,8 +598,9 @@ function travauxHTML(p,haut,bas){if(!ED)return '';var L=[];['materiaux','main_oe
  /* Point 3 : poids du travail dans le total (petite barre) ; point 5 : prix au m² quand la pose est comptée en m². */
  var TOT=0;G.forEach(function(g){TOT+=g.v});TOT=TOT||1;
  /* m² du travail : une pose coupée mur par mur (« Pose doublage (Mur 1) », « (Mur 2) »…) est additionnée ; entre poses différentes, la plus grande
-    (Cyril 26/11 : doublage affiché à 189,79 €/m² car un seul mur comptait). */
- var m2g=function(po){var S={};po.forEach(function(x){if(!x.l.off&&/m²|m2/.test(x.l.unite||'')){var k=String(x.l.libelle||'').replace(/\s*\([^)]*\)\s*$/,'').replace(/\s*\([^)]*\)\s*$/,'');S[k]=(S[k]||0)+(+x.l.quantite||0)}});var m=0;for(var k in S)m=Math.max(m,S[k]);return m};
+    (Cyril 26/11 : doublage affiché à 189,79 €/m² car un seul mur comptait).
+    3/12 : avec le plan, le mur porte le nom de sa pièce entre parenthèses, d'où la coupe dès la 1re parenthèse. */
+ var m2g=function(po){var S={};po.forEach(function(x){if(!x.l.off&&/m²|m2/.test(x.l.unite||'')){var k=String(x.l.libelle||'').replace(/\s*\(.*$/,'');/* 3/12 Cyril « 15 m² alors que c'est beaucoup plus » : « Pose doublage (Mur 1 du plan (Salon)) » a 2 parenthèses, tout ce qui suit la 1re est retiré */S[k]=(S[k]||0)+(+x.l.quantite||0)}});var m=0;for(var k in S)m=Math.max(m,S[k]);return m};
  var mesG=function(po,f){var pm=m2g(po),un='m²';if(!pm)f.forEach(function(x){var b=!x.l.off&&besoinL(x.l,'materiaux');if(b&&b.u==='m²')pm=Math.max(pm,b.s)});
     /* 3/12 Cyril « Plinthes : il n'y a pas de ml » : un travail au mètre affiche ses ml */
     if(!pm){un='ml';po.forEach(function(x){if(!x.l.off&&x.l.unite==='ml')pm+=+x.l.quantite||0});if(!pm)f.forEach(function(x){var b=!x.l.off&&besoinL(x.l,'materiaux');if(b&&b.u==='ml')pm=Math.max(pm,b.s)})}
