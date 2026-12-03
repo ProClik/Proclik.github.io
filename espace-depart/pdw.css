@@ -245,3 +245,9 @@ html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{mi
 #vov-b.pdw-on .pdw-ap-r .vbar{margin-top:5px;height:3px}
 @media (min-width:700px){#vov-b.pdw-on .pdw-ap-d2{display:block!important}#vov-b.pdw-on .pdw-ap-r{padding:11px 0}}
 @media (max-width:699px){#vov-b.pdw-on .pdw-ap-r{padding:6px 0}#vov-b.pdw-on .pdw-ap-r .vbar{margin-top:4px}#vov-b.pdw-on .pdw-ap-plus{padding:5px 0 0;font-size:12.5px}#vov-b.pdw-on .pdw-ap{padding:4px 16px!important}}
+/* 3/12 11h04 : Formulaire + Vos murs dans l'onglet Client */
+#vov-b.pdw-on .pdw-tr-cli{flex:none;grid-template-columns:repeat(2,minmax(0,1fr))}
+#vov-b.pdw-on .pdw-tr-t{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--muted);margin:2px 2px -2px}
+html body #vov-b.pdw-on .pdw-l.pdw-pl-on>details.vcli{display:block!important;margin:0 0 10px;background:var(--pdw-card,#fff);border:1px solid var(--pdw-line,rgba(20,24,42,.08));border-radius:18px;padding:0 14px}
+#vov-b.pdw-on .pdw-l.pdw-pl-on>details.vcli>summary{display:flex!important;align-items:center;gap:10px;min-height:48px;font-weight:700;font-size:15px;cursor:pointer;list-style:none}
+#vov-b.pdw-on .pdw-l.pdw-pl-on>details.vcli>summary::-webkit-details-marker{display:none}

@@ -8,7 +8,7 @@
 (function(){
 'use strict';
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
-var B=null,MEM={id:'',tab:'',top:{}};
+var TD='',B=null,MEM={id:'',tab:'',top:{}};
 var SV=function(p){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'};
 var IC={form:SV('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
  murs:SV('<rect x="3" y="4" width="18" height="16" rx="1.5"/><rect x="6.5" y="8" width="5" height="5" rx=".5"/><path d="M14.5 20v-7h3.5v7"/>'),
@@ -52,8 +52,10 @@ function resume(z){
  var md=$('.vmd',z),rec=md&&$('[data-vrecalc]',md),fm=md&&$('[data-vmd="form"]',md),mu=md&&$('[data-vmd="murs"]',md),vc=$('details.vcli',z);
  var note=md&&$('.vst',md);
  var bas=document.createElement('div');bas.className='pdw-b';
- var T='';if(fm)T+=tuile('form','Formulaire',IC.form,false,'c-b');if(mu)T+=tuile('murs','Vos murs',IC.murs,mu.disabled,'c-l');if(vc)T+=tuile('cli','Vue client',IC.cli,false,'c-p');
- if(T)bas.innerHTML='<div class="pdw-tr">'+T+'</div>';
+ var T='';if(fm)T+=tuile('form','Formulaire',IC.form,false,'c-b');if(mu)T+=tuile('murs','Vos murs',IC.murs,mu.disabled,'c-l');/* 3/12 11h04 Cyril (choix « dans les onglets qui vont avec ») : Formulaire et Vos murs vont dans l'onglet Client (la demande du client),
+    Vue client reste dans la grande fenêtre du pré-devis ; le Résumé n'a plus de tuiles en bas */
+ TD=T;T='';
+ 
  if(rec){rec.classList.add('pdw-rec');if(note&&/modifié/.test(note.textContent)){note.classList.add('pdw-mod');bas.insertBefore(note,bas.firstChild)}bas.insertBefore(rec,bas.firstChild)}
  if(md){md.hidden=true;md.classList.add('pdw-cache')}
  /* le reste de la page (note, supprimer) rejoint le bloc */
@@ -118,7 +120,8 @@ function ranger(){B=$('#vov-b');if(!B)return;var pans=$$(':scope > .vpan',B);
  var ov=B.parentNode;if(!$(':scope > .vmenu',B)||!pans.length){B.classList.remove('pdw-on');if(ov)ov.classList.remove('pdw-ov','pdw-sans-t');return}if(ov)ov.classList.add('pdw-ov');
  if(B.getAttribute('data-pdw')==='1')return;B.setAttribute('data-pdw','1');B.classList.add('pdw-on');
  var id=cid();if(id!==MEM.id){MEM={id:id,top:{}}}
- pans.forEach(function(z){var k=z.getAttribute('data-vpan');if(k==='devis')resume(z);else bloc(z)});
+ TD='';pans.forEach(function(z){var k=z.getAttribute('data-vpan');if(k==='devis')resume(z);else bloc(z)});
+ var zc=TD&&$('.vpan[data-vpan="client"]',B);if(zc){var dt=document.createElement('div');dt.className='pdw-tr pdw-tr-cli';dt.innerHTML='<b class="pdw-tr-t">La demande du client</b>'+TD;zc.insertBefore(dt,zc.firstChild)}
  /* ce qui reste sous les onglets (pas de Résumé) rejoint le 1er bloc */
  var l1=$('.vpan .pdw-l',B);$$('#vov-b > p.vst, #vov-b > .cl-sup').forEach(function(x){if(l1)l1.appendChild(x)});
  /* « + Ajouter un matériau / de la main-d'œuvre » : rond cerclé avec la croix + le texte (Cyril 2/12) */
