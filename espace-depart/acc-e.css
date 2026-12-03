@@ -330,3 +330,15 @@ html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-nl small,html body:not(#z) .f2ep .ep
 html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-r2 .ee-dv .ee-an{display:none}
 html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-col .ee-n.m{font-size:20px}
 html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-col .ee-t{column-gap:6px}
+
+/* 3/12 8h50 : marge du bas = la barre seulement ; lignes cachées quand elles ne rentrent pas */
+html.f2bar body:not(#z) .app:has(.ep-e){padding-bottom:var(--ep-pb,96px)!important}
+html body:not(#z) .f2ep .ep-e .ee-cache{display:none!important}
+html body:not(#z) .f2ep .ep-e .ee-t{overflow:hidden;min-width:0}
+html body:not(#z) .f2ep .ep-e .ee-hh{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#z) .f2ep .ep-e .ee-hh{max-width:100%;flex:none}
+html body:not(#z) .f2ep .ep-e .ee-t.ee-mini{padding-top:7px;padding-bottom:7px}
+html body:not(#z) .f2ep .ep-e .ee-t.ee-mini .ee-ch{display:none}
+html body:not(#z) .f2ep .ep-e .ee-t.ee-mini .ee-n{font-size:18px!important;margin:2px 0 0!important}
+html body:not(#z) .f2ep .ep-e .ee-t.ee-mini .ee-go{padding-top:2px!important;padding-bottom:2px!important}
+html body:not(#z) .f2ep .ep-e .ee-t>*{flex-shrink:0}
