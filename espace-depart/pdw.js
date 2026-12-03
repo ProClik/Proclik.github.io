@@ -43,7 +43,7 @@ function pagePlan(){var V=window.PCV&&PCV.planCour?PCV.planCour():{},P=V.plan,F=
  var z=$('.vpan[data-vpan="plan"]',B);if(!z){z=document.createElement('div');z.className='vpan pdw-plan';z.setAttribute('data-vpan','plan');z.hidden=true;var last=$$(':scope > .vpan',B).pop();if(last)last.after(z);else B.appendChild(z)}
  if(!F.length){z.innerHTML='<button type="button" class="card pdw-pc pdw-vide" data-pdwp="ouvrir"><b>Pas encore de plan</b><span>Touchez pour le dessiner</span></button>';return z}
  var C=PCV.planCharge?PCV.planCharge():{},k=(C.id||'')+'|'+JSON.stringify(P).length,f=$('iframe.pdw-pv',z);if(f&&f.getAttribute('data-k')===k)return z;
- z.innerHTML='<div class="card pdw-pc pdw-pvc"><iframe class="pdw-pv" title="Vues du plan" data-k="'+k.replace(/"/g,'')+'" src="plan.html?embed=1&attendre=1&vues=1&v=86&chantier=c-'+encodeURIComponent(C.id||'')+'&cn='+encodeURIComponent(C.nom||'')+(MEM.vue?'&vue='+MEM.vue:'')+'"></iframe></div>';return z}
+ z.innerHTML='<div class="card pdw-pc pdw-pvc"><iframe class="pdw-pv" title="Vues du plan" data-k="'+k.replace(/"/g,'')+'" src="plan.html?embed=1&attendre=1&vues=1&v=88&chantier=c-'+encodeURIComponent(C.id||'')+'&cn='+encodeURIComponent(C.nom||'')+(MEM.vue?'&vue='+MEM.vue:'')+'"></iframe></div>';return z}
 addEventListener('message',function(e){var f=B&&$('iframe.pdw-pv',B);if(!f||e.source!==f.contentWindow)return;var d=e.data||{};
  if(d.type==='proclik-plan-ready'){var C=window.PCV&&PCV.planCharge?PCV.planCharge():{};f.contentWindow.postMessage({type:'proclik-plan-load',plan:C.plan,prenom:C.prenom||'',nouveau:false},'*')}
  else if(d.type==='proclik-plan-vue')MEM.vue=d.vue;

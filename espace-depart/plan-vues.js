@@ -28,6 +28,11 @@ html.vues #fx{position:fixed;inset:0;padding:0!important;overflow:hidden!importa
 #pv .pts i.on{background:var(--fg,#1B2440);width:18px;border-radius:4px}
 :root[data-theme="dark"] #pv .pts i{background:rgba(242,238,228,.25)}:root[data-theme="dark"] #pv .pts i.on{background:#F2EEE4}
 #pv #svg .pl{stroke:none}
+#pv .dz{overflow:hidden;position:relative}
+#pv .dz>svg{transform-origin:0 0}
+#pv .zr{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;gap:6px;appearance:none;border:0;border-radius:999px;height:40px;padding:0 16px 0 12px;background:var(--fg,#1B2440);color:var(--bg,#fff);font:800 13px var(--f);box-shadow:0 4px 14px -4px rgba(0,0,0,.35);cursor:pointer}
+#pv .zr[hidden]{display:none}
+#pv .zr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #pv .att{margin:auto;font:600 14px var(--f);color:var(--muted)}
 `;
 document.head.appendChild(st);
@@ -59,10 +64,26 @@ function construire(){const P=window.PKPLAN,FX=window.PKFACES;if(!P||!FX)return;
  const fx=$("fx");if(!fx)return;fx.hidden=false;
  fx.innerHTML=`<div id="pv">${S.length?`<div class="car">${S.map((v,i)=>`<div class="sl" data-i="${i}" role="button" aria-label="${esc(v.t)} : ouvrir le plan"><div class="vt"><b>${esc(v.t)}</b><small>${esc(v.s)}</small></div><div class="dz">${v.d}</div></div>`).join("")}</div><div class="pts" aria-hidden="true">${S.map((_,i)=>`<i${i===VUE?' class="on"':""}></i>`).join("")}</div>`:`<p class="att">Pas encore de plan</p>`}</div>`;
  const c=fx.querySelector(".car");if(!c)return;
- c.addEventListener("scroll",()=>{const n=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));if(n!==VUE){VUE=n;fx.querySelectorAll(".pts i").forEach((d,k)=>d.classList.toggle("on",k===n));try{parent.postMessage({type:"proclik-plan-vue",vue:n},"*")}catch(e){}}},{passive:true});
- c.addEventListener("click",e=>{if(e.target.closest(".sl"))try{parent.postMessage({type:"proclik-plan-ouvrir"},"*")}catch(x){}});
+ c.addEventListener("scroll",()=>{const n=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));if(n!==VUE){const q=fx.querySelectorAll("#pv .dz")[VUE];if(q&&q._raz)q._raz();VUE=n;fx.querySelectorAll(".pts i").forEach((d,k)=>d.classList.toggle("on",k===n));try{parent.postMessage({type:"proclik-plan-vue",vue:n},"*")}catch(e){}}},{passive:true});
+ c.addEventListener("click",e=>{if(e.target.closest(".zr"))return;const z=e.target.closest(".dz");if(z&&(z._z&&z._z.s>1.02||Date.now()-(z._t||0)<400))return;if(e.target.closest(".sl"))try{parent.postMessage({type:"proclik-plan-ouvrir"},"*")}catch(x){}});
+ fx.querySelectorAll("#pv .dz").forEach(zoom);
  if(VUE)requestAnimationFrame(()=>{c.scrollLeft=VUE*c.clientWidth});
  try{parent.postMessage({type:"proclik-plan-vues",n:S.length},"*")}catch(e){}}
+/* 3/12 14h Cyril « on peut zoomer dessus ? » : deux doigts pour zoomer, un doigt pour se déplacer une fois zoomé,
+   « Revenir » (Cyril 14h01, ou toucher deux fois) pour revoir le dessin entier. Sans zoom, un doigt fait glisser d'une vue à l'autre comme avant. */
+function zoom(z){const sv=z.querySelector("svg");if(!sv)return;z._z={s:1,x:0,y:0};z.insertAdjacentHTML("beforeend",'<button type="button" class="zr" hidden aria-label="Revenir au dessin entier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Revenir</button>');const bt=z.querySelector(".zr");
+ const ap=()=>{const Z=z._z,w=z.clientWidth,h=z.clientHeight;Z.s=Math.max(1,Math.min(6,Z.s));Z.x=Math.min(0,Math.max(w*(1-Z.s),Z.x));Z.y=Math.min(0,Math.max(h*(1-Z.s),Z.y));
+  sv.style.transform=Z.s>1.001?`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`:"";bt.hidden=!(Z.s>1.02)};
+ const raz=()=>{z._z={s:1,x:0,y:0};ap()};z._raz=raz;
+ const at=(s,cx,cy)=>{const Z=z._z,r=z.getBoundingClientRect(),px=cx-r.left,py=cy-r.top,k=s/Z.s;Z.x=px-(px-Z.x)*k;Z.y=py-(py-Z.y)*k;Z.s=s;ap()};
+ let T=null,dt=0;
+ z.addEventListener("touchstart",e=>{const t=e.touches;if(t.length===2){const d=Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);T={m:2,d,s:z._z.s};e.preventDefault()}else if(t.length===1){T={m:1,x:t[0].clientX,y:t[0].clientY,zx:z._z.x,zy:z._z.y};const n=Date.now();if(n-dt<300){z._z.s>1.02?raz():at(2.5,t[0].clientX,t[0].clientY);z._t=n;e.preventDefault();T=null}dt=n}},{passive:false});
+ z.addEventListener("touchmove",e=>{if(!T)return;const t=e.touches;if(T.m===2&&t.length===2){e.preventDefault();const d=Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);at(T.s*d/T.d,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2);z._t=Date.now()}
+  else if(T.m===1&&t.length===1&&z._z.s>1.02){e.preventDefault();z._z.x=T.zx+t[0].clientX-T.x;z._z.y=T.zy+t[0].clientY-T.y;ap();z._t=Date.now()}},{passive:false});
+ z.addEventListener("touchend",e=>{if(!e.touches.length)T=null});
+ z.addEventListener("wheel",e=>{if(!e.ctrlKey&&z._z.s<=1.02)return;e.preventDefault();if(e.ctrlKey)at(z._z.s*Math.exp(-e.deltaY/200),e.clientX,e.clientY);else{z._z.x-=e.deltaX;z._z.y-=e.deltaY;ap()}},{passive:false});
+ z.addEventListener("gesturestart",e=>e.preventDefault());
+ bt.addEventListener("click",e=>{e.stopPropagation();raz();z._t=Date.now()})}
 const v0=+(new URLSearchParams(location.search).get("vue")||0);if(v0>0)VUE=v0;
 /* le plan arrive de l'Espace (parfois avant ce fichier) : on attend qu'il ait ses pièces, puis on dessine les vues une fois */
 let FAIT=0;const go=()=>{if(FAIT)return;FAIT=1;setTimeout(()=>{try{construire()}catch(x){console.error("plan-vues",x)}},350)};
