@@ -1,0 +1,2 @@
+Manrope (Mikhail Sharanda), instances statiques 300/500/700 (latin + latin-ext) pour le PDF de « Voir comme le client ».
+Licence SIL Open Font License 1.1 : https://openfontlicense.org — même police que fonts/manrope-latin.woff2.
