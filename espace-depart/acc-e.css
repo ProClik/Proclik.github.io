@@ -310,3 +310,23 @@ html[data-theme=dark] .f2m .tete .f2m-th{background:rgba(242,238,228,.1)}
 html body:not(#z) header.head .chip-demo{font-size:0!important;text-transform:none}
 html body:not(#z) header.head .chip-demo:after{content:"Démo";font-size:12px;font-weight:700}
 html.pcvrai body:not(#z) header.head .chip-demo:after{content:"En direct"}
+/* 3/12 8h45 petit écran (iPhone SE…) : les widgets se resserrent pour que la page ne défile jamais */
+html body:not(#z) .f2ep .ep-e.ee-serre{gap:8px}
+html body:not(#z) .f2ep .ep-e.ee-serre .ee-r1,html body:not(#z) .f2ep .ep-e.ee-serre .ee-col{gap:8px}
+html body:not(#z) .f2ep .ep-e.ee-serre .ee-t{padding:9px 11px}
+html body:not(#z) .f2ep .ep-e.ee-serre .ee-br,html body:not(#z) .f2ep .ep-e.ee-serre .ee-cmp,html body:not(#z) .f2ep .ep-e.ee-serre .ee-ln,html body:not(#z) .f2ep .ep-e.ee-serre .ee-s,html body:not(#z) .f2ep .ep-e.ee-serre .ee-sg,html body:not(#z) .f2ep .ep-e.ee-serre .ee-ck:nth-of-type(n+2){display:none}
+html body:not(#z) .f2ep .ep-e.ee-serre .ee-n.m{font-size:23px;margin:5px 0 2px}
+html body:not(#z) .f2ep .ep-e.ee-serre .ee-big .ee-an{width:42px;height:42px}
+html body:not(#z) .f2ep .ep-e.ee-serre .ee-col small.ee-l.r,html body:not(#z) .f2ep .ep-e.ee-serre .ee-pr,html body:not(#z) .f2ep .ep-e.ee-serre .ee-dv+small{display:none}
+html body:not(#z) .f2ep .ep-e.ee-serre .ee-hh{font-size:13px}
+html body:not(#z) .f2ep .ep-e.ee-serre .ee-go{margin-top:auto}
+html body:not(#z) .f2ep .ep-e.ee-serre~.ep-ex{display:none!important}
+/* très petit écran : chiffre et action sur la même ligne */
+html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-ck{display:none}
+html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-col .ee-t,html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-r2 .ee-t{flex-direction:row;flex-wrap:wrap;align-content:flex-start;column-gap:8px}
+html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-col .ee-hh,html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-r2 .ee-hh{width:100%}
+html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-col .ee-go,html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-r2 .ee-go{margin-top:0;align-self:center}
+html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-nl small,html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-r2 small:not(.ee-go){display:none}
+html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-r2 .ee-dv .ee-an{display:none}
+html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-col .ee-n.m{font-size:20px}
+html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-col .ee-t{column-gap:6px}
