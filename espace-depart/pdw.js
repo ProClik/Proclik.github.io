@@ -62,12 +62,11 @@ function resume(z){
     À la place, la carte « Le pré-devis » (les travaux et leur prix, sans défiler) ; un toucher ouvre tout le pré-devis en grand,
     pour le voir et le modifier (le bloc reste dans la page, caché, et passe devant tout quand on l'ouvre). */
  var lw=l.parentNode,G=$$('details.vtrv-g',l);lw.classList.add('pdw-mini');
- if(G.length){var ap=document.createElement('button');ap.type='button';ap.className='card pdw-ap';ap.setAttribute('data-pdw','plein');
-  ap.innerHTML='<span class="pdw-ap-h"><b>Le pré-devis</b><small>'+G.length+' travau'+(G.length>1?'x':'')+'</small></span><span class="pdw-ap-l">'+G.map(function(d){var sm=$(':scope > summary',d),b=sm&&$(':scope > b',sm),pr=sm&&$(':scope > span:not(.vgck)',sm);
-   return '<span class="pdw-ap-r'+(d.classList.contains('off')?' off':'')+'"><span>'+(b?b.innerHTML:'')+'</span><b>'+(pr?pr.innerHTML:'')+'</b></span>'}).join('')+'<span class="pdw-ap-plus" hidden></span></span><span class="pdw-ap-go">Voir et modifier le pré-devis<i aria-hidden="true">›</i></span>';
-  z.insertBefore(ap,lw)}
+ /* 3/12 10h47 Cyril : « dans le même bloc que le prix pour gagner de la place » : le bouton va dans le widget du prix (il remplace « Agrandir ») */
+ var vm=null;if(G.length&&hero){vm=document.createElement('button');vm.type='button';vm.className='pdw-vm';vm.setAttribute('data-pdw','plein');
+  vm.innerHTML='<span>Voir et modifier le pré-devis</span><small>'+G.length+' travau'+(G.length>1?'x':'')+'</small><i aria-hidden="true">›</i>';hero.appendChild(vm)}
  /* 3/12 Cyril : « je ne vois pas le bouton » (il était sur le titre des travaux, parti plus bas) : il passe dans le widget Total, à droite du montant, toujours visible */
- if(bx){bx.classList.add('pdw-ag-f');if(hero)hero.appendChild(bx);else l.parentNode.appendChild(bx)}
+ if(bx&&!vm){bx.classList.add('pdw-ag-f');if(hero)hero.appendChild(bx);else l.parentNode.appendChild(bx)}
  $$('#vov-b > p.vst, #vov-b > .cl-sup').forEach(function(x){l.appendChild(x)});
  if(vc)l.insertBefore(vc,l.firstChild);
  if(hero)z.insertBefore(hero,z.firstChild);

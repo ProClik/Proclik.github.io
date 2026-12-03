@@ -200,3 +200,20 @@ html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-l.pdw-pl-on{positio
 #vov-b.pdw-on .pdw-ap-go{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;background:var(--z-nuit,#1B2440);color:#fff;font-weight:800;font-size:15.5px}
 #vov-b.pdw-on .pdw-ap-go i{font-style:normal;font-size:20px;line-height:1}
 :root[data-theme="dark"] #vov-b.pdw-on .pdw-ap-go{background:#F2EEE4;color:#1B2440}
+
+/* 3/12 10h47 Cyril : bouton dans le widget du prix ; menus plus gros en 2 rangées de 3 */
+#vov-b.pdw-on .pdw-vm{appearance:none;display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 0;min-height:50px;padding:0 18px!important;border:0!important;border-radius:999px!important;background:var(--z-nuit,#1B2440)!important;color:#fff!important;font:800 15.5px var(--f,inherit)!important;box-shadow:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#vov-b.pdw-on .pdw-vm span{flex:1 1 auto;text-align:left}
+#vov-b.pdw-on .pdw-vm small{flex:none;font-size:12.5px;font-weight:600;opacity:.75}
+#vov-b.pdw-on .pdw-vm i{font-style:normal;font-size:22px;line-height:1}
+:root[data-theme="dark"] #vov-b.pdw-on .pdw-vm{background:#F2EEE4!important;color:#1B2440!important}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{padding:12px 4px 10px!important;border-radius:18px!important;gap:6px!important;width:auto!important}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button svg{width:30px!important;height:30px!important}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button span{font-size:13.5px!important}
+#vov-b.pdw-on .pdw-vm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:430px){#vov-b.pdw-on .pdw-vm small{display:none}}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{min-height:92px!important;justify-content:center!important}
+@media (max-height:700px){html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{min-height:74px!important}}
+@media (min-width:700px){html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .vmenu .dv-seg>button{min-height:120px!important}}
+#vov-b.pdw-on .vpan[data-vpan="devis"]>.pdw-b{margin-top:auto}
