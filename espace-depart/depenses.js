@@ -56,6 +56,9 @@ DEP.forEach(function(x){if(x.j)return;var m=/(\d{1,2})\/(\d{1,2})/.exec(x.d||'')
 function save(){X.lsSet('pc-dep1',DEP)}
 window.PCDEP={liste:function(){return DEP},
  /* 1/12 : une facture fournisseur scannée dans un chantier arrive aussi ici, rattachée au chantier */
+ garde:function(){save()},
+ /* 3/12 : une facture rangée deux fois → sa dépense en double est retirée */
+ retireDoc:function(doc){var n=DEP.length;for(var i=DEP.length-1;i>=0;i--)if(DEP[i].doc===doc)DEP.splice(i,1);if(DEP.length!==n)save()},
  ajoute:function(x){var n=new Date();x.id=x.id||'d'+Date.now().toString(36);x.j=x.j||isoJ(n);x.d=x.d||jourDe(x.j);DEP.unshift(x);save();return x}};
 function dep(id){return DEP.filter(function(x){return x.id===id})[0]}
 var ht=function(x){return x.ht!=null?r2(x.ht):r2(x.ttc/(1+x.tva/100))};

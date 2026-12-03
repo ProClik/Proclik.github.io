@@ -91,7 +91,7 @@ function vWrite(){var C=comptes();
   (cliky?'<button type="button" class="btn rs-cl" data-rs="cliky">'+IC.cliky+'<span>Cliky l\'écrit pour moi</span></button>':'')+'</div>'+
   (F.cl?'<p class="hint">Cliky a écrit ce texte à partir de votre dernier chantier. Relisez-le, changez ce que vous voulez.</p>':'')+'</div>'+
   '<div class="card rs-bl"><span class="rs-l">Photos</span><div class="rs-ph">'+F.ph.map(function(u,i){return '<span class="rs-th"><img alt="Photo '+(i+1)+'" src="'+u+'"><button type="button" data-rs="phx" data-i="'+i+'" aria-label="Retirer la photo">×</button></span>'}).join('')+
-  (F.ph.length<4?'<label class="rs-add">'+IC.photo+'<span>Photo</span><input type="file" accept="image/*" id="rs-f" hidden></label>':'')+'</div><p class="hint">Les photos de vos chantiers font les meilleurs posts : avant / après.</p></div>'+
+  (F.ph.length<4?'<button type="button" class="rs-add" id="rs-f">'+IC.photo+'<span>Photos</span></button>':'')+'</div><p class="hint">Les photos de vos chantiers font les meilleurs posts : avant / après.</p></div>'+
   '<div class="card rs-bl"><span class="rs-l">Où publier</span>'+RS.map(function(r){var on=F.r.indexOf(r.k)>=0,li=!!C[r.k];
    return '<div class="rs-ln">'+pastille(r.k)+'<span class="tx"><b>'+r.nom+'</b><small>'+(li?r.ou:'Pas encore relié')+'</small></span>'+
     (li?'<button type="button" class="ch-tg" role="switch" aria-checked="'+on+'" data-rs="rs" data-k="'+r.k+'" aria-label="Publier sur '+r.nom+'"></button>':'<button type="button" class="btn sm" data-rs="relier" data-k="'+r.k+'">Relier</button>')+'</div>'}).join('')+'</div>'+
@@ -130,7 +130,8 @@ function vue(){var v=$('#v-reseaux');if(!v)return;
  var c=v.querySelector(':scope>.cf');if(!c){v.innerHTML='';c=document.createElement('div');c.className='cf rs';v.appendChild(c)}c.innerHTML=h;
  var t=$('#rs-t');if(t)t.addEventListener('input',function(){F.t=t.value});
  var dt=$('#rs-dt');if(dt)dt.addEventListener('change',function(){F.dt=dt.value});
- var f=$('#rs-f');if(f)f.addEventListener('change',function(){var x=f.files&&f.files[0];if(!x)return;var r=new FileReader();r.onload=function(){reduire(r.result,function(u){F.ph.push(u);vue()})};r.readAsDataURL(x)});
+ /* 3/12 (Cyril) : plusieurs photos d'un coup (jusqu'à 4 en tout) */
+ var f=$('#rs-f');if(f&&window.PCFICHIER)PCFICHIER(f,'rs','image/*',false,true,function(L){L.slice(0,Math.max(0,4-F.ph.length)).forEach(function(x){var r=new FileReader();r.onload=function(){reduire(r.result,function(u){if(F.ph.length<4)F.ph.push(u);vue()})};r.readAsDataURL(x)});if(L.length>4-F.ph.length)X.toast('4 photos au plus','Les premières sont gardées.')});
  majBadge()}
 function aller(e){ecran=e;if(e!=='write')F=null;vue();window.scrollTo(0,0)}
 /* photo réduite à 900 px pour rester légère sur l'appareil */
