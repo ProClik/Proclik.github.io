@@ -474,10 +474,22 @@ function choixE(pl){var P0=placesE(),cur=P0[pl],L=Object.keys(EW).filter(functio
     if(Date.now()-BLOQ<600){e.preventDefault();e.stopPropagation();return}
     if(EDIT){e.preventDefault();e.stopPropagation();choixE(el.getAttribute("data-eepl"))}},true)})();
 function ajusteE(){var e=$(".ep-e");if(!e)return;var nb=$("#f2b"),bt=nb&&nb.getBoundingClientRect().height?nb.getBoundingClientRect().top:innerHeight;
-  var ex=$(".f2ep .ep-ex");e.style.height=Math.max(330,Math.floor(bt-e.getBoundingClientRect().top-14-(ex?ex.offsetHeight+4:0)))+"px";
+  /* 3/12 8h50 Cyril : « trop d'espace en bas » : sur l'Accueil, la marge du bas = juste la hauteur de la barre (au lieu de 96 px fixes) */
+  root.style.setProperty("--ep-pb",Math.max(8,Math.ceil(innerHeight-bt+6))+"px");
+  var ex=$(".f2ep .ep-ex");e.style.height=Math.max(330,Math.floor(bt-e.getBoundingClientRect().top-8-(ex?ex.offsetHeight+4:0)))+"px";
   /* 3/12 8h45 Cyril : « pas de défilement, sur aucune page » : si la page dépasse encore (marge de la barre, petit écran), on reprend la différence sur les widgets */
   var se=d.scrollingElement||d.documentElement,trop=se.scrollHeight-innerHeight;
-  if(trop>0){var h0=e.getBoundingClientRect().height,h1=Math.max(215,Math.floor(h0-trop));e.style.height=h1+"px";e.classList.toggle("ee-serre",h1<330);e.classList.toggle("ee-serre2",h1<270)}else e.classList.remove("ee-serre","ee-serre2")}
+  if(trop>0){var h0=e.getBoundingClientRect().height,h1=Math.max(215,Math.floor(h0-trop));e.style.height=h1+"px";e.classList.toggle("ee-serre",h1<330);e.classList.toggle("ee-serre2",h1<270)}else e.classList.remove("ee-serre","ee-serre2");
+  /* 3/12 8h50 Cyril : « dans les blocs les choses se montent dessus ou dépassent » : dans chaque widget, on cache les lignes secondaires (de la moins utile à la plus utile) tant que ça ne rentre pas */
+  $$(".ee-t",e).forEach(function(t){$$(".ee-cache",t).forEach(function(x){x.classList.toggle("ee-cache",false)});
+    /* titre trop long pour la tuile (« Chantiers » en petite place) : la police baisse un peu au lieu d'être coupée */
+    var hh=$(".ee-hh",t);if(hh){hh.style.fontSize="";hh.style.gap="";var fs=parseFloat(getComputedStyle(hh).fontSize);while(hh.scrollWidth>hh.clientWidth+1&&fs>11){fs-=.5;hh.style.fontSize=fs+"px";hh.style.gap="5px"}}
+    var ord=[".ee-cmp",".ee-br",".ee-ck:not(.l)",".ee-sg",".ee-s",".ee-ln",".ee-pr",".ee-ck",".ee-dv+small","small.ee-l.r","small:not(.ee-go):not(.ee-l)"],deb=function(){var b=t.getBoundingClientRect(),cs=getComputedStyle(t),lim=b.bottom-parseFloat(cs.paddingBottom)*.4,kids=$$("*",t).filter(function(x){return x.offsetParent&&x.getBoundingClientRect().height>0});
+      if(t.scrollHeight>t.clientHeight+parseFloat(cs.paddingBottom)*.6)return true;if(kids.some(function(x){return x.getBoundingClientRect().bottom>lim}))return true;
+      var bl=$$(":scope>*",t).filter(function(x){return x.offsetParent&&getComputedStyle(x).position!=="absolute"});for(var i=1;i<bl.length;i++){if(bl[i].getBoundingClientRect().top<bl[i-1].getBoundingClientRect().bottom-1&&bl[i].getBoundingClientRect().left<bl[i-1].getBoundingClientRect().right-1)return true}return false};
+    for(var i=0;i<ord.length&&deb();i++){var L=$$(ord[i],t).filter(function(x){return x.offsetParent});while(L.length&&deb())L.pop().classList.add("ee-cache")}
+    /* toujours trop serré (très petit écran) : on retire le petit carré d'icône du titre et le chiffre rapetisse, l'action reste entière */
+    t.classList.toggle("ee-mini",false);if(deb())t.classList.add("ee-mini")})}
 function html(){var c=conf(),h="";VU={};
   /* 30/11 18h33 (Cyril) : en haut à gauche le jour puis la météo ; à droite, au niveau de « Bonjour », le Scanner et le micro, toujours visibles */
   /* 2/12 21h30 variantes du haut (pc-ep-tete) : 0 actuel, 1 date en petites capitales, 2 rond initiale, 3 compact, 4 phrase du jour */
