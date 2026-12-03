@@ -604,8 +604,7 @@ function travauxHTML(p,haut,bas){if(!ED)return '';var L=[];['materiaux','main_oe
  var mesG=function(po,f){var pm=m2g(po),un='m²';if(!pm)f.forEach(function(x){var b=!x.l.off&&besoinL(x.l,'materiaux');if(b&&b.u==='m²')pm=Math.max(pm,b.s)});
     /* 3/12 Cyril « Plinthes : il n'y a pas de ml » : un travail au mètre affiche ses ml */
     if(!pm){un='ml';po.forEach(function(x){if(!x.l.off&&x.l.unite==='ml')pm+=+x.l.quantite||0});if(!pm)f.forEach(function(x){var b=!x.l.off&&besoinL(x.l,'materiaux');if(b&&b.u==='ml')pm=Math.max(pm,b.s)})}
-    /* « et unité aussi » : sinon le nombre de pièces posées (fenêtres, portes, prises…) */
-    if(!pm){un='u';var U=/^(u|unité|unités|pièce|pièces|pce)$/i;po.forEach(function(x){if(!x.l.off&&U.test(x.l.unite||''))pm+=+x.l.quantite||0});if(!pm)f.forEach(function(x){if(!x.l.off&&U.test(x.l.unite||''))pm+=+x.l.quantite||0})}
+    /* 3/12 Cyril « enlève ces unités, ça veut rien dire » : plus de « · 10 u » dans le titre d'un travail, seulement m² ou ml */
     return {v:pm,u:un}};
  var JP=window.PCJR&&PCJR.joursPose?PCJR.joursPose():{m:'h',h:0,hj:8,j:0},prixJour=JP.m==='j'?JP.j:(JP.h||+t.taux_horaire||0)*(JP.hj||8);
  var joursN=function(po){po=po.filter(function(x){return !x.l.off});if(!(prixJour>0)||!po.length)return 0;return Math.max(.5,Math.round(po.reduce(function(a,x){return a+(+x.l.total||0)},0)/prixJour*2)/2)};
