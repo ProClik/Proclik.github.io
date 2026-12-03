@@ -756,3 +756,4 @@ html[data-theme=dark] body:not(#z):not(#y) #chx .trw-rg::-webkit-slider-thumb{bo
 .ph-1{position:relative}.ph-1 .chs-del{position:absolute;top:8px;right:8px;background:var(--card)}
 .ph-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:30vh;overflow:auto}.ph-g span{position:relative;display:block;aspect-ratio:1}
 .ph-g img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}.ph-g .chs-del{position:absolute;top:3px;right:3px;width:24px;height:24px;font-size:15px;background:var(--card)}
+#mq-mail{text-decoration:none!important;display:flex;align-items:center;justify-content:center}

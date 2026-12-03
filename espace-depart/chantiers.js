@@ -435,6 +435,11 @@ function scanListe(){var L=SCN.L||[],ap=$('#chs-ap'),ok=$('#chs-ok'),plus=L.leng
 function scanRanger(c){var L=(SCN&&SCN.L)||[];if(!L.length)return;scanMt();
  var t=SCTY[SCN.ty],ty=SCN.ty,fo=(($('#chs-fo')||{}).value||'').trim(),mt1=nb2(($('#chs-mt')||{}).value),n0=Date.now(),D=L.map(function(x,k){
   return {id:'sc'+(n0+k).toString(36),ty:ty,t:t[0],n:x.nom,fo:fo,mt:(L.length>1?nb2(x.mt):mt1)||0,d:maint(),j:auj(),mime:x.mime,data:x.data}});
+ /* 3/12 : le même fichier exactement déjà rangé (ici ou dans un autre chantier) → pas rangé deux fois */
+ var dej=[];D=D.filter(function(d){var z=null;Object.keys(CH).some(function(k){return (CH[k].scans||[]).some(function(y){if(y.data===d.data){z={c:CH[k],s:y};return true}return false})});if(z){dej.push(z);return false}return true});
+ if(dej.length&&!D.length){X.toast('Déjà rangé','Ce document est déjà dans '+dej[0].c.n+' depuis le '+dej[0].s.d+'.');return}
+ if(dej.length)X.toast(dej.length+' document'+(dej.length>1?'s':'')+' déjà rangé'+(dej.length>1?'s':''),'Pas rangé'+(dej.length>1?'s':'')+' une 2e fois.');
+ L=L.filter(function(x){return D.some(function(d){return d.data===x.data})});
  c.scans=c.scans||[];var avant=c.scans.slice();c.scans=D.slice().reverse().concat(c.scans);
  try{saveCH()}catch(e){c.scans=avant;X.toast('Plus de place sur cet appareil',(D.length>1?'Les documents n\'ont pas pu être gardés':'Le document n\'a pas pu être gardé')+'. Supprimez d\'anciennes photos ou prenez des photos plus légères.');return}
  if(ty==='ff'&&window.PCDEP&&PCDEP.ajoute)D.forEach(function(d){PCDEP.ajoute({cat:'mat',ou:d.fo||'Facture fournisseur',ttc:d.mt,tva:20,ch:c.id,src:'photo',ph:1,doc:d.id})});
@@ -443,15 +448,49 @@ function scanRanger(c){var L=(SCN&&SCN.L)||[];if(!L.length)return;scanMt();
  /* 3/12 (Cyril : « c'est Cliky qui lit les documents, remplit pour l'artisan, il n'a plus qu'à confirmer, le chantier se remplit tout seul ») :
     avec Cliky, chaque document est lu l'un après l'autre ; le chantier est déjà choisi ; à « Valider », le montant lu remplit la dépense
     et le document (si l'artisan ne l'avait pas tapé), le fournisseur lu aussi. */
- if(cliky()&&ty!=='autre'&&window.PCPROD&&PCPROD.lire){var k=0;(function suivant(){if(k>=L.length)return;var x=L[k],d=D[k];k++;
+ if(cliky()&&ty!=='autre'&&window.PCPROD&&PCPROD.lire){var k=0,MQ=[];(function suivant(){if(k>=L.length){if(MQ.length)setTimeout(function(){manquants(c,MQ)},500);return}var x=L[k],d=D[k];k++;
   PCPROD.lire(x.f,fo,{contact:c.dos||'',fini:suivant,
-   resume:function(lu,ht){var dd=lu&&lu.document||{},four=d.fo||dd.fournisseur||'';return esc(t[0]+(four?' · '+four:''))+(ty==='ff'?'<br>'+(d.mt?'Dépense : '+eur(d.mt)+' TTC (votre montant)':ht>0?'Dépense : <b>'+eur(Math.round(ht*1.2*100)/100)+' TTC</b> ('+eur(ht)+' HT lu par Cliky)':'Montant non lu : à compléter dans Dépenses'):'')+(ty!=='df'?rapprocheHTML(rapproche(c,lu&&lu.lignes),ty==='bl'):'')+(L.length>1?'<br><small>Document '+k+' sur '+L.length+'</small>':'')},
-   ok:function(lu,ht){var dd=lu&&lu.document||{};if(!d.fo&&dd.fournisseur)d.fo=dd.fournisseur;if(dd.numero)d.num=dd.numero;
-    if(ty==='ff'&&!d.mt&&ht>0)d.mt=Math.round(ht*1.2*100)/100;
-    if(ty!=='df'){var R=rapproche(c,lu&&lu.lignes);if(R.ok.length||R.manque.length||R.plus.length){rapprocheFaire(c,R);d.four={ok:R.ok.length,manque:R.manque.length,plus:R.plus.length}}}
+   resume:function(lu,ht){var dd=lu&&lu.document||{},four=d.fo||dd.fournisseur||'',m=montantsLu(dd,ht),dbl=doublon(c,d,dd),hz=hausse(lu);
+    if(dbl){setTimeout(function(){$$('[data-bclp],[data-bcln]').forEach(function(i){i.checked=false});var a0=$('[data-bclc=""]');if(a0)a0.click()},0);return '<span style="color:#B4632B"><b>⚠ Déjà rangée</b> le '+esc(dbl.s.d)+' dans '+esc(dbl.c.n)+' ('+esc(four)+' n° '+esc(dd.numero)+').</span><br>À « Valider », ce double est retiré : la dépense ne compte pas deux fois.';}
+    return esc(t[0]+(four?' · '+four:''))+(ty==='ff'?'<br>'+(d.mt?'Dépense : '+eur(d.mt)+' TTC (votre montant)':m.ttc>0?'Dépense : <b>'+eur(m.ttc)+' TTC</b> ('+eur(m.ht)+' HT · TVA '+fr(m.tva)+' %'+(m.lu?', lus sur la facture':', TVA supposée')+')':'Montant non lu : à compléter dans Dépenses'):'')+
+     (hz>0.5?'<br><span style="color:#B4632B">↗ Prix en hausse sur ce document : <b>+'+eur(hz)+' HT</b> par rapport à vos prix. Votre marge sur ce chantier baisse d\'autant.</span>':'')+
+     (ty!=='df'?rapprocheHTML(rapproche(c,lu&&lu.lignes),ty==='bl'):'')+(L.length>1?'<br><small>Document '+k+' sur '+L.length+'</small>':'')},
+   ok:function(lu,ht){var dd=lu&&lu.document||{},m=montantsLu(dd,ht);
+    /* 3/12 doublon (même fournisseur + même numéro déjà rangé) : on retire ce double et sa dépense */
+    if(doublon(c,d,dd)){c.scans=(c.scans||[]).filter(function(z){return z.id!==d.id});try{saveCH()}catch(_){}if(window.PCDEP&&PCDEP.retireDoc)PCDEP.retireDoc(d.id);try{recharger('docs')}catch(_){}setTimeout(function(){X.toast('Double retiré','Cette facture était déjà rangée : rien n\'est compté deux fois.')},700);return}
+    if(!d.fo&&dd.fournisseur)d.fo=dd.fournisseur;if(dd.numero)d.num=dd.numero;if(dd.fournisseur)d.fol=dd.fournisseur;
+    if(ty==='ff'&&!d.mt&&m.ttc>0)d.mt=m.ttc;
+    var hz=hausse(lu);if(hz>0.5)d.hausse=Math.round(hz*100)/100;
+    if(ty!=='df'){var R=rapproche(c,lu&&lu.lignes);if(R.ok.length||R.manque.length||R.plus.length){rapprocheFaire(c,R);d.four={ok:R.ok.length,manque:R.manque.length,plus:R.plus.length}}
+     if(R.manque.length)MQ.push({fo:d.fo||dd.fournisseur||'',num:dd.numero||'',L:R.manque.map(function(o){return {n:o.x[0],q:Math.round((o.bes-o.q)*100)/100}})})}
     try{saveCH()}catch(_){}
-    if(ty==='ff'&&window.PCDEP){var p=(PCDEP.liste()||[]).filter(function(z){return z.doc===d.id})[0];if(p){if(!p.ttc&&ht>0){p.ht=ht;p.ttc=d.mt}if(dd.fournisseur&&(!p.ou||p.ou==='Facture fournisseur'))p.ou=dd.fournisseur;if(PCDEP.garde)PCDEP.garde()}}
-    try{recharger('docs')}catch(_){}}})})()}}
+    if(ty==='ff'&&window.PCDEP){var p=(PCDEP.liste()||[]).filter(function(z){return z.doc===d.id})[0];if(p){if(!p.ttc&&m.ttc>0){p.ht=m.ht;p.ttc=m.ttc;p.tva=m.tva}if(dd.fournisseur&&(!p.ou||p.ou==='Facture fournisseur'))p.ou=dd.fournisseur;if(PCDEP.garde)PCDEP.garde()}}
+    try{recharger('docs')}catch(_){}
+    if(hz>0.5)setTimeout(function(){X.toast('Prix en hausse : +'+eur(hz)+' HT','Votre marge sur '+c.n+' baisse d\'autant. Les nouveaux prix sont dans vos produits si vous les avez cochés.')},900)}})})()}}
+/* 3/12 (Cyril « ok pour tous ») ---------------------------------------------------------------
+   TVA : le TTC et le taux lus sur la facture ; sinon taux 20 % supposé (et dit). */
+function montantsLu(dd,ht){ht=+ht||+dd.total_ht||0;var ttc=+dd.total_ttc||0,tva=+dd.tva_taux||0,lu=!!(ttc&&tva);
+ if(!tva&&ttc&&ht){var r=(ttc/ht-1)*100;tva=[5.5,10,20].reduce(function(a,b){return Math.abs(b-r)<Math.abs(a-r)?b:a},20);lu=true}
+ if(!tva)tva=20;if(!ttc&&ht)ttc=Math.round(ht*(1+tva/100)*100)/100;if(!ht&&ttc)ht=Math.round(ttc/(1+tva/100)*100)/100;
+ return {ht:ht,ttc:ttc,tva:tva,lu:lu}}
+/* Doublon : même fournisseur et même numéro de facture déjà rangés (dans n'importe quel chantier) */
+function doublon(c,d,dd){if(!dd||!dd.numero)return null;var n=normF2(dd.numero),f=normF2(dd.fournisseur||d.fo);if(!n)return null;var r=null;
+ Object.keys(CH).some(function(k){var cc=CH[k];return (cc.scans||[]).some(function(z){if(z.id===d.id||!z.num)return false;
+  if(normF2(z.num)===n&&(!f||!normF2(z.fol||z.fo)||normF2(z.fol||z.fo).indexOf(f.split(' ')[0])===0||f.indexOf(normF2(z.fol||z.fo).split(' ')[0])===0)){r={c:cc,s:z};return true}return false})});return r}
+function normF2(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+/* Hausse : lignes retrouvées dans la base dont le prix lu est plus cher → combien en plus sur ce document (HT) */
+function hausse(lu){return Math.round(((lu&&lu.lignes)||[]).reduce(function(s,l){var av=+l.avant,ap=+l.apres,q=+l.quantite,pu=+l.prix_ht;
+ if(!(av>0&&ap>av&&q>0&&pu>0))return s;return s+q*pu*(1-av/ap)},0)*100)/100}
+/* Manquants du bon de livraison : relancer le fournisseur (e-mail prêt) ou prévoir la livraison au planning */
+function manquants(c,MQ){var tout=[];MQ.forEach(function(m){m.L.forEach(function(x){tout.push(x)})});var fo=MQ[0].fo,nums=MQ.map(function(m){return m.num}).filter(Boolean);
+ var em=(window.PCPROD&&PCPROD.fourMail&&PCPROD.fourMail(fo))||'';
+ var corps='Bonjour,\n\nSur '+(nums.length?'votre bon de livraison n° '+nums.join(', '):'votre dernière livraison')+' pour le chantier '+c.n+(c.v?' ('+c.v+')':'')+', il manque :\n'+tout.map(function(x){return '- '+x.n+' : '+fr(x.q)}).join('\n')+'\n\nPouvez-vous me dire quand ils seront livrés ?\n\nMerci,';
+ X.xopen('Il manque '+tout.length+' article'+(tout.length>1?'s':''),(fo?fo+' · ':'')+c.n,
+  '<div class="card lst">'+tout.map(function(x){return '<div class="it"><span class="tx"><b>'+esc(x.n)+'</b><small>'+fr(x.q)+' manquant'+(x.q>1?'s':'')+'</small></span></div>'}).join('')+'</div><p class="hint" style="margin-top:10px">Ils restent « commandé » dans les Fournitures du chantier.</p>',
+  '<button class="btn" id="mq-liv">Prévoir la livraison</button><a class="btn go" id="mq-mail" href="mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent('Articles manquants · '+c.n)+'&body='+encodeURIComponent(corps)+'">Relancer '+(fo?esc(fo.split(' ').slice(0,2).join(' ')):'le fournisseur')+'</a>',function(){
+  $('#mq-liv').addEventListener('click',function(){X.xclose();var dm=new Date(X.TODAY);dm.setDate(dm.getDate()+1);var iso=dm.getFullYear()+'-'+('0'+(dm.getMonth()+1)).slice(-2)+'-'+('0'+dm.getDate()).slice(-2);
+   setTimeout(function(){if(window.PCPLAN&&PCPLAN.fiche)PCPLAN.fiche({ty:'liv',ch:c.id,d:iso,s:'08:00'})},350)});
+  $('#mq-mail').addEventListener('click',function(){setTimeout(function(){X.xclose()},300)})})}
 function nb2(s){var n=parseFloat(String(s||'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0}
 function scansHTML(c){var L=c.scans||[];if(!L.length)return '';
  return '<div><div class="sec-h"><h2>Scannés</h2><span>'+L.length+'</span></div><div class="card lst cf-l ch-docs">'+L.map(function(d){var t=SCTY[d.ty]||SCTY.autre;
