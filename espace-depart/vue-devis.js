@@ -68,7 +68,7 @@ function haut(){var art=MODE==='art',ini=(D.entreprise.match(/\b[A-Za-zÀ-ÿ0-9]
   return '<div class="vdv-top"><div class="vdv-r1"><div class="vdv-ttl"><h1>'+T[0]+'</h1><p>'+T[1]+'</p></div>'+mode+x+'</div></div>'}
  var cn=[D.client.prenom,D.client.nom].filter(Boolean).join(' ')||'Votre client',sub=[D.client.ville,dateFr(D.date)].filter(Boolean).join(' · ');
  var R=D.artisanDetail.reste,tot=art?'<div><small>Il vous reste</small><b class="'+(R.reste<0?'neg':'l')+'">'+eurC(R.reste)+'</b></div><span>sur '+esc(eur(D.ht))+' HT<br>'+Math.round(R.reste/(D.ht||1)*100)+' % du prix</span>'
-  :'<div><small>'+(D.tauxTva?'Total TTC':'Total')+'</small><b>'+eurC(D.ttc)+'</b></div><span>'+(D.tauxTva?esc(eur(D.ht))+' HT<br>TVA '+q(D.tauxTva)+' % · '+esc(eur(D.tva)):'Sans TVA<br>art. 293 B du CGI')+'</span>';
+  :'<div><small>'+(D.tauxTva?'Total TTC':'Total')+'</small><b>'+eurC(D.ttc)+'</b></div><span>'+(D.tauxTva?esc(eur(D.ht))+' HT<br>'+esc(D.tvaTxt)+' · '+esc(eur(D.tva)):'Sans TVA<br>art. 293 B du CGI')+'</span>';
  return '<div class="vdv-top noir"><div class="vdv-r1"><div class="vdv-ent"><i>'+esc(ini)+'</i><b>'+esc(D.entreprise)+'</b></div>'+mode+x+'</div>'+
   '<p class="vdv-kick">'+(art?'Pour vous · pas pour le client':'Proposition')+(D.titre?' · '+esc(D.titre):'')+'</p><p class="vdv-cn">'+esc(cn)+'</p><p class="vdv-sub">'+esc(sub)+'</p><div class="vdv-tot">'+tot+'</div></div>'}
 function img3d(){var v=deSorte('3d')[0];return v?'<img alt="La maison en 3D" src="'+srcV(v)+'">':VUES?'<p class="vdv-att">Pas encore de plan dessiné</p>':'<p class="vdv-att">Préparation des dessins…</p>'}
@@ -86,7 +86,7 @@ function pageDet(){var art=MODE==='art';
  var h='<div class="vdv-card vdv-lst">'+D.travaux.map(function(g,i){return '<button type="button" class="vdv-li" data-vdv-g="'+i+'"><span class="t"><b>'+esc(g.t)+'</b><small>'+esc(sousT(g))+'</small></span><span class="p">'+esc(eur(g.v))+'</span><span class="c" aria-hidden="true">›</span></button>'}).join('')+
   (D.deplacement>0?'<div class="vdv-li"><span class="t"><b>Déplacement</b></span><span class="p">'+esc(eur(D.deplacement))+'</span><span class="c"></span></div>':'')+'</div>';
  if(art){var R=D.artisanDetail.reste;h+='<div class="vdv-card vdv-sum"><span><b>Total HT</b><small>il vous reste '+esc(eur(R.reste))+(D.artisanDetail.jours?' · '+esc(jours(D.artisanDetail.jours))+' de travail':'')+'</small></span><em>'+esc(eur(D.ht))+'</em></div>'}
- else h+='<div class="vdv-card vdv-sum"><span><b>'+(D.tauxTva?'Total TTC':'Total')+'</b><small>'+(D.tauxTva?esc(eur(D.ht))+' HT · TVA '+q(D.tauxTva)+' % '+esc(eur(D.tva)):'Sans TVA (art. 293 B du CGI)')+'</small></span><em>'+esc(eur(D.ttc))+'</em></div>';
+ else h+='<div class="vdv-card vdv-sum"><span><b>'+(D.tauxTva?'Total TTC':'Total')+'</b><small>'+(D.tauxTva?esc(eur(D.ht))+' HT · '+esc(D.tvaTxt)+' '+esc(eur(D.tva)):'Sans TVA (art. 293 B du CGI)')+'</small></span><em>'+esc(eur(D.ttc))+'</em></div>';
  return h}
 function pagePla(){if(!VUES)return '<div class="vdv-card vdv-pl"><p class="vdv-att" style="margin:auto">Préparation des dessins du plan…</p></div>';
  var S=sortes();if(!S.length)return '<div class="vdv-card vdv-pl"><p class="vdv-att" style="margin:auto">Pas encore de plan dessiné pour ce client.</p></div>';

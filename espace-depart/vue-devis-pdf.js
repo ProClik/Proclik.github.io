@@ -10,7 +10,7 @@ function nb(v){return PCVueDevis.nb(v,true,SP)}
 function eur(v){return nb(v)+SP+'€'}
 var q=function(v){return PCVueDevis.q(v)};
 /* TVA choisie pour ce client (4/12) : « Sans TVA » = auto-entrepreneur, mention art. 293 B */
-function tvaL(D){return D.tauxTva?'TVA '+q(D.tauxTva)+' % '+eur(D.tva):'TVA non applicable, art. 293 B du CGI'}
+function tvaL(D){return D.tauxTva?(D.tvaL||[]).filter(function(x){return x.t>0}).map(function(x){return 'TVA '+q(x.t)+' % '+eur(x.tva)}).join(' · '):'TVA non applicable, art. 293 B du CGI'}
 function ttcN(D){return D.tauxTva?'Total TTC':'Total'}
 window.PDFDEVIS=function(D,MODE,IMG,POL){
  var J=window.jspdf.jsPDF,doc=new J({unit:'pt',format:'a4',compress:true}),art=MODE==='art';
@@ -40,7 +40,7 @@ window.PDFDEVIS=function(D,MODE,IMG,POL){
  var cb=H-M-120,h3=cb-(yw+44)-14;var i3=img('3d')[0];if(i3&&i3.imgG)pose({img:i3.imgG},-20,yw+44,W+40,h3);else if(i3)pose(i3,0,yw+44,W,h3);
  var bw=CW*.58;RR(M,cb,bw,120,22,C.ink);F('normal',8.5,C.dk2);T(art?'Il vous reste':ttcN(D),M+20,cb+20);
  if(art){gros(D.artisanDetail.reste.reste,M+20,cb+44,30,D.artisanDetail.reste.reste<0?'#FF8A7A':'#C9A46A',C.dk3);F('normal',8.5,C.dk2);T('sur '+eur(D.ht)+' HT · '+Math.round(D.artisanDetail.reste.reste/(D.ht||1)*100)+' % du prix',M+20,cb+92)}
- else{gros(D.ttc,M+20,cb+44,30,'#FFFFFF',C.dk3);F('normal',8.5,C.dk2);T(D.tauxTva?eur(D.ht)+' HT · TVA '+q(D.tauxTva)+' %':'TVA non applicable, art. 293 B du CGI',M+20,cb+92)}
+ else{gros(D.ttc,M+20,cb+44,30,'#FFFFFF',C.dk3);F('normal',8.5,C.dk2);T(D.tauxTva?eur(D.ht)+' HT · '+D.tvaTxt:'TVA non applicable, art. 293 B du CGI',M+20,cb+92)}
  var ks=art?[['Prix HT',eur(D.ht)],['Achats',eur(D.artisanDetail.achats)],['Travail',D.artisanDetail.jours?PCVueDevis.jours(D.artisanDetail.jours):'–']]:PCVueDevis.cles(D).map(function(k){return [k.t.charAt(0).toUpperCase()+k.t.slice(1),k.v]});
  var kx=M+bw+10,kw=CW-bw-10,kh=(120-12)/3;ks.slice(0,3).forEach(function(k,i){var y=cb+i*(kh+6);RR(kx,y,kw,kh,14,C.w);F('normal',9,C.mut);T(un(k[0],kw*.5),kx+14,y+kh/2-5);F('bold',12.5,C.ink);T(k[1],kx+kw-14,y+kh/2-7,{a:'right'})});
  /* ---------- en un coup d'œil ---------- */
@@ -68,7 +68,7 @@ window.PDFDEVIS=function(D,MODE,IMG,POL){
   if(R2.carb)lig.push(['Carburant',R2.cb?R2.cb.km+' km · '+PCVueDevis.jours(R2.jC):'','−'+eur(R2.carb)]);if(R2.peage)lig.push(['Péage','','−'+eur(R2.peage)]);if(R2.park)lig.push(['Parking','','−'+eur(R2.park)]);if(R2.repas)lig.push(['Repas',PCVueDevis.jours(R2.jN),'−'+eur(R2.repas)]);if(R2.autres)lig.push(['Autres frais','','−'+eur(R2.autres)]);if(R2.sal)lig.push(['Salariés',(R2.eq-1)+' × '+PCVueDevis.jours(R2.jC),'−'+eur(R2.sal)]);
   var lh=30,hh=lig.length*lh+70;RR(M,yv,CW,hh,20,C.w);lig.forEach(function(l,i){var yy=yv+10+i*lh;F('normal',10.5,C.i2);T(l[0],M+20,yy+8);if(l[1]){F('normal',8,C.mut);T(l[1],M+20+tw(l[0])*1.05+60,yy+10)}F('bold',10.5,C.ink);T(l[2],W-M-20,yy+8,{a:'right'});doc.setDrawColor(C.line);doc.setLineWidth(.8);doc.line(M+16,yy+lh,W-M-16,yy+lh)});
   var yr=yv+10+lig.length*lh+14;F('bold',12,C.ink);T('Il vous reste',M+20,yr);F('normal',8.5,C.mut);T('pour votre main-d\'œuvre et votre bénéfice · '+Math.round(R2.reste/(D.ht||1)*100)+' % du prix',M+20,yr+17);gros(R2.reste,W-M-20,yr-4,20,R2.reste<0?C.red:C.lai,C.mut2,'right');
-  yv+=hh+12;var cp=[['Matériaux (achat)',eur(A.achats)],['Marge sur les matériaux',eur(A.marge)],['Main-d\'œuvre',eur(A.pose)],['Déplacement',eur(A.deplacement)],['Frais généraux',eur(A.frais_generaux)],['Total HT',eur(D.ht)],[D.tauxTva?'TVA '+q(D.tauxTva)+' %':'Sans TVA (art. 293 B)',eur(D.tva)],[ttcN(D),eur(D.ttc)]];
+  yv+=hh+12;var cp=[['Matériaux (achat)',eur(A.achats)],['Marge sur les matériaux',eur(A.marge)],['Main-d\'œuvre',eur(A.pose)],['Déplacement',eur(A.deplacement)],['Frais généraux',eur(A.frais_generaux)],['Total HT',eur(D.ht)],[D.tauxTva?D.tvaTxt:'Sans TVA (art. 293 B)',eur(D.tva)],[ttcN(D),eur(D.ttc)]];
   var ch2=cp.length*22+44;RR(M,yv,CW,ch2,20,C.w);F('bold',10.5,C.ink);T('Comment le prix est fait',M+20,yv+16);cp.forEach(function(c,i){var yy=yv+40+i*22,g=/^Total/.test(c[0]);F(g?'bold':'normal',9.5,g?C.ink:C.i2);T(c[0],M+20,yy);T(c[1],W-M-20,yy,{a:'right'})});
   yv+=ch2+12;if(A.jours&&yv+60<H-M-20){RR(M,yv,CW,52,16,C.w);F('normal',9,C.mut);T('Temps de travail',M+20,yv+12);F('bold',12,C.ink);T('Environ '+PCVueDevis.jours(A.jours)+(R2.eq>1?', soit '+PCVueDevis.jours(R2.jC)+' de chantier à '+R2.eq:''),M+20,yv+27)}
   /* par travail */
