@@ -418,7 +418,17 @@ function scanRanger(c){var L=(SCN&&SCN.L)||[];if(!L.length)return;scanMt();
  if(ty==='ff'&&window.PCDEP&&PCDEP.ajoute)D.forEach(function(d){PCDEP.ajoute({cat:'mat',ou:d.fo||'Facture fournisseur',ttc:d.mt,tva:20,ch:c.id,src:'photo',ph:1,doc:d.id})});
  var sansMt=D.filter(function(d){return !d.mt}).length,n=D.length;X.xclose();recharger('docs');
  X.toast(n>1?n+' documents rangés dans le chantier':t[0]+' rangé'+(ty==='ff'?'e':'')+' dans le chantier',ty==='ff'?(sansMt?'Ajouté'+(n>1?'es':'e')+' aussi aux Dépenses : pensez '+(sansMt>1?'aux montants':'au montant')+'.':'Ajouté'+(n>1?'es':'e')+' aussi aux Dépenses.'):'');
- if(cliky()&&ty!=='autre'&&window.PCPROD&&PCPROD.lire)L.forEach(function(x,k){setTimeout(function(){PCPROD.lire(x.f,fo)},400+k*1200)})}
+ /* 3/12 (Cyril : « c'est Cliky qui lit les documents, remplit pour l'artisan, il n'a plus qu'à confirmer, le chantier se remplit tout seul ») :
+    avec Cliky, chaque document est lu l'un après l'autre ; le chantier est déjà choisi ; à « Valider », le montant lu remplit la dépense
+    et le document (si l'artisan ne l'avait pas tapé), le fournisseur lu aussi. */
+ if(cliky()&&ty!=='autre'&&window.PCPROD&&PCPROD.lire){var k=0;(function suivant(){if(k>=L.length)return;var x=L[k],d=D[k];k++;
+  PCPROD.lire(x.f,fo,{contact:c.dos||'',fini:suivant,
+   resume:function(lu,ht){var dd=lu&&lu.document||{},four=d.fo||dd.fournisseur||'';return esc(t[0]+(four?' · '+four:''))+(ty==='ff'?'<br>'+(d.mt?'Dépense : '+eur(d.mt)+' TTC (votre montant)':ht>0?'Dépense : <b>'+eur(Math.round(ht*1.2*100)/100)+' TTC</b> ('+eur(ht)+' HT lu par Cliky)':'Montant non lu : à compléter dans Dépenses'):'')+(L.length>1?'<br><small>Document '+k+' sur '+L.length+'</small>':'')},
+   ok:function(lu,ht){var dd=lu&&lu.document||{};if(!d.fo&&dd.fournisseur)d.fo=dd.fournisseur;if(dd.numero)d.num=dd.numero;
+    if(ty==='ff'&&!d.mt&&ht>0)d.mt=Math.round(ht*1.2*100)/100;
+    try{saveCH()}catch(_){}
+    if(ty==='ff'&&window.PCDEP){var p=(PCDEP.liste()||[]).filter(function(z){return z.doc===d.id})[0];if(p){if(!p.ttc&&ht>0){p.ht=ht;p.ttc=d.mt}if(dd.fournisseur&&(!p.ou||p.ou==='Facture fournisseur'))p.ou=dd.fournisseur;if(PCDEP.garde)PCDEP.garde()}}
+    try{recharger('docs')}catch(_){}}})})()}}
 function nb2(s){var n=parseFloat(String(s||'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0}
 function scansHTML(c){var L=c.scans||[];if(!L.length)return '';
  return '<div><div class="sec-h"><h2>Scannés</h2><span>'+L.length+'</span></div><div class="card lst cf-l ch-docs">'+L.map(function(d){var t=SCTY[d.ty]||SCTY.autre;

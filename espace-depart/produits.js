@@ -176,7 +176,7 @@ function envoyerBC(corps,msg){$$('[data-bcok],[data-bcaok],[data-bcori],[data-bc
  return PCV.api('/espace/base',{method:'POST',body:corps}).then(function(x){majBC(x);BC.etat='ok';X.xclose();vue();X.toast(msg[0],msg[1])},
   function(e){$$('[data-bcok],[data-bcaok],[data-bcori],[data-bcsup],[data-bcluok]').forEach(function(x){x.disabled=false});X.toast('Pas enregistré',e.message)})}
 /* ---------- Cliky lit une facture, un devis ou un bon de livraison du fournisseur (17/11) ---------- */
-var LU=null;
+var LU=null,LO=null;/* LO (3/12, Scanner du chantier) : {contact, ok(LU,montantHT), fini} : Cliky remplit le chantier, l'artisan confirme */
 function fichierB64(f){return new Promise(function(ok,ko){
  if(f.type==='application/pdf'){if(f.size>3.5*1048576)return ko(new Error('PDF trop lourd (3,5 Mo au plus) : envoyez une photo de chaque page.'));var r=new FileReader();r.onload=function(){ok(String(r.result))};r.onerror=function(){ko(new Error('Fichier illisible'))};return r.readAsDataURL(f)}
  var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.85))};
@@ -200,7 +200,8 @@ function afficherLu(){var z=$('.bc-lu');if(!z||!LU)return;var d=LU.document||{},
  if(nv.length)h+='<p class="bc-lab">'+nv.length+' produit'+(nv.length>1?'s':'')+' pas encore dans votre base</p><p class="hint">'+(fo?'Cochés : ils seront rangés chez '+esc(fo.nom)+'.':'Cochez ceux que vous reprenez souvent.')+'</p>'+
   nv.map(function(l,i){return '<label class="bc-lp"><input type="checkbox" data-bcln="'+i+'"'+(fo&&l.sur!==false&&!(+l.quantite<0)?' checked':'')+'><span><b>'+esc(l.designation)+'</b><small>'+esc([l.cond_lu,l.famille,l.reference?'réf. '+l.reference:''].filter(Boolean).join(' · '))+'</small>'+(+l.quantite<0?'<em>Retour de marchandise (rendu) : pas coché, cochez seulement pour garder ce prix</em>':'')+(l.compare?'<em class="bc-cmp">'+(Math.abs(l.prix_ht-l.compare)<0.005?'Même prix':l.prix_ht<l.compare?'Moins cher':'Plus cher')+' que chez '+esc(l.chez||'votre autre fournisseur')+' ('+prix(l.compare)+')</em>':'')+'</span><i><b>'+prix(l.prix_ht)+'</b><small>'+esc(l.cond_lu||'')+'</small></i></label>'}).join('');
  if(autres.length)h+='<details class="bc-hors"><summary>'+autres.length+' ligne'+(autres.length>1?'s':'')+' non reprise'+(autres.length>1?'s':'')+' (frais, lignes sans prix)</summary>'+autres.map(function(l){return '<p>'+esc(l.designation)+'</p>'}).join('')+'</details>';
- h+='<div class="bc-luf"><button class="btn go" type="button" data-bcluok>'+(ch.length||nv.length?'Enregistrer ce qui est coché':'Enregistrer')+'</button></div>';
+ if(LO&&LO.resume)h+='<p class="bc-lab">Dans le chantier</p><p class="hint bc-rempli">'+LO.resume(LU,montantLu())+'</p>';
+ h+='<div class="bc-luf"><button class="btn go" type="button" data-bcluok>'+(LO?'Valider':ch.length||nv.length?'Enregistrer ce qui est coché':'Enregistrer')+'</button></div>';
  z.innerHTML=h;LU.ch=ch;LU.nv=nv}
 /* Marge réelle (17/11) : la facture est rangée dans le chantier choisi, pour comparer le matériel prévu au matériel payé */
 function montantLu(){var d=LU&&LU.document||{};if(+d.total_ht>0)return +d.total_ht;return Math.round((LU&&LU.lignes||[]).reduce(function(s,l){return s+((+l.quantite>0&&+l.prix_ht>0)?l.quantite*l.prix_ht:0)},0)*100)/100}
@@ -216,6 +217,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  if(b.hasAttribute('data-bclire')){deposer(b.getAttribute('data-bclire')||'','')}
  else{var M=$$('[data-bclp]').filter(function(c){return c.checked}).map(function(c){var l=LU.ch[+c.getAttribute('data-bclp')];return {code:l.code,prix:l.apres}});
   var N=$$('[data-bcln]').filter(function(c){return c.checked}).map(function(c){var l=LU.nv[+c.getAttribute('data-bcln')],cd=l.cond_lu||'unité';return {d:l.designation,cond:cd,u:l.u||uniteDe(cd),pu:l.pu||undefined,prix:l.prix_ht,f:l.famille||'Ajoutés par vous'}});
+  if(LO&&LO.ok){try{LO.ok(LU,montantLu())}catch(_){}LO.ok=null;if(!M.length&&!N.length&&!LC){X.xclose();X.toast('Rangé dans le chantier','');return}}
   if(!M.length&&!N.length&&!LC){X.toast('Rien de coché','Cochez les prix ou les produits à garder, ou choisissez un chantier.');return}var d=LU.document||{},src=[d.type,d.fournisseur,d.numero].filter(Boolean).join(' ');
   if(LC){b.disabled=true;rangerAchat().then(function(){b.disabled=false;LC='';if(!M.length&&!N.length){X.xclose();X.toast('Rangé dans le chantier',prix(montantLu())+' HT de matériel payé')}else suite()},function(e){b.disabled=false;X.toast('Pas rangé dans le chantier',e.message)});return}
   suite();function suite(){
@@ -356,7 +358,9 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  e.preventDefault();e.stopImmediatePropagation();editPrix(t.closest('.pr-li'),t.getAttribute('data-prpx'))},true);
 
 /* ---------- pour les autres écrans ---------- */
-window.PCPROD={deposer:function(contact){if(!X)return;chargerBC();deposer('',contact)},lire:function(f,four){if(!X||!f)return;chargerBC();LF=four||'';LC='';lireDoc(f)},cliky:function(){chargerBC();return BC.articles||[]},parCond:parCond,icone:icone,icones:function(){return ORDRE.map(function(k){return {i:k,nom:ICO[k][0],famille:ICO[k][2]}})},liste:liste,chercher:chercher,ajouter:ajouter,famille:famille,iconeDe:function(p){return icone(icoDe(p))},editPrix:editPrix,
+window.PCPROD={deposer:function(contact){if(!X)return;chargerBC();deposer('',contact)},lire:function(f,four,o){if(!X||!f)return;chargerBC();LF=four||'';LO=o||null;LC=(o&&o.contact)||'';lireDoc(f);
+  /* 3/12 : la fenêtre de Cliky fermée (validée ou annulée) → document suivant */
+  if(o&&o.fini){var ouverte=function(){var z=document.querySelector('.bc-lu'),sh=z&&z.closest('#xsheet');return !!z&&(!sh||sh.classList.contains('on'))};var mo=new MutationObserver(function(){if(ouverte())return;mo.disconnect();var fn=o.fini;o.fini=null;if(fn)setTimeout(fn,450)});setTimeout(function(){mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})},300)}},cliky:function(){chargerBC();return BC.articles||[]},parCond:parCond,icone:icone,icones:function(){return ORDRE.map(function(k){return {i:k,nom:ICO[k][0],famille:ICO[k][2]}})},liste:liste,chercher:chercher,ajouter:ajouter,famille:famille,iconeDe:function(p){return icone(icoDe(p))},editPrix:editPrix,
  creer:function(nom,rappel){if(!X)return;RAPPEL=typeof rappel==='function'?rappel:null;form(null,nom||'')}};
 vue();
 })();
