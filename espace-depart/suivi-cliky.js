@@ -62,10 +62,10 @@ document.addEventListener('pc-achats',function(e){var x=e.detail||{};if(CUR&&x.c
 
 /* 2. Vos prix ont bougé depuis ce pré-devis (aperçu du recalcul, rien n'est écrit) */
 function hausse(id){var P=V();P.api('/espace/recalcul',{method:'POST',body:{contact:id}}).then(function(x){if(!CUR||CUR.id!==id)return;var b=$('#vsu-h');if(!b)return;
- var a=x.avant&&x.avant.total_ht,n=x.apres&&x.apres.total_ht,hv=P.hausseVue&&P.hausseVue(x);if(hv){a=hv.a;n=hv.n}if(!(a>0)||n==null)return;var d=n-a;if(Math.abs(d)<Math.max(1,a*0.005))return;
- var M=((x.changements||{}).modifiees||[]).filter(function(l){return l.avant.quantite===l.apres.quantite}).sort(function(p,q){return Math.abs(q.apres.total-q.avant.total)-Math.abs(p.apres.total-p.avant.total)}).slice(0,3);
+ var a=x.avant&&x.avant.total_ht,n=x.apres&&x.apres.total_ht,hv=P.hausseVue&&P.hausseVue(x);if(hv){a=hv.a;n=hv.n;CUR.np=x.pre_devis}if(!(a>0)||n==null)return;var d=n-a;if(Math.abs(d)<Math.max(1,a*0.005))return;
+ var M=hv&&hv.L?hv.L.slice(0,3):((x.changements||{}).modifiees||[]).filter(function(l){return l.avant.quantite===l.apres.quantite}).sort(function(p,q){return Math.abs(q.apres.total-q.avant.total)-Math.abs(p.apres.total-p.avant.total)}).slice(0,3);
  b.innerHTML='<div class="card vsec vsu-h" role="status">'+tag()+'<h3>'+(d>0?'Vos prix ont augmenté':'Vos prix ont baissé')+' depuis ce pré-devis</h3><p class="vst" style="padding:0">Avec vos prix d\'aujourd\'hui : '+eur(a)+' → <b>'+eur(n)+' HT</b> ('+pct(d/a*100)+'). Le client n\'a pas encore signé : c\'est le moment de le revoir.</p>'+
-  (M.length?'<ul>'+M.map(function(l){return '<li>'+esc(l.libelle)+' : '+eur(l.avant.total)+' → '+eur(l.apres.total)+'</li>'}).join('')+'</ul>':'')+'<button type="button" class="vbtn go" data-vsurc style="width:100%">↻ Recalculer avec les prix d\'aujourd\'hui</button></div>'},function(){})}
+  (M.length?'<ul>'+M.map(function(l){return '<li>'+esc(l.libelle)+' : '+eur(l.avant.total)+' → '+eur(l.apres.total)+'</li>'}).join('')+'</ul>':'')+(hv&&P.prendrePrix?'<button type="button" class="vbtn go" data-vsupx style="width:100%">↻ Mettre vos prix d\'aujourd\'hui</button><p class="vst" style="padding:6px 0 0">Seuls les prix changent : vos quantités et vos retouches restent.</p>':'<button type="button" class="vbtn go" data-vsurc style="width:100%">↻ Recalculer avec les prix d\'aujourd\'hui</button>')+'</div>'},function(){})}
 
 /* 3. Trois gammes */
 function gammes(btn){var P=V();if(!CUR)return;btn.disabled=true;btn.textContent='Cliky prépare les gammes…';var id=CUR.id;
@@ -111,11 +111,12 @@ document.addEventListener('pcv-ligne',function(e){var x=e.detail||{},av=x.avant,
  d._a={code:a.c,prix:pc,d:a.d};document.body.appendChild(d);clearTimeout(d._t);d._t=setTimeout(function(){if(d.parentNode)d.remove()},15000)});
 
 /* ---------- les boutons ---------- */
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vsuf],[data-vsux],[data-vsurc],[data-vsgg],[data-vsgp],[data-vsgc],[data-vsuq],[data-vsuqc],[data-vsuro],[data-vsurn]');if(!b)return;var P=V();if(!P)return;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vsuf],[data-vsux],[data-vsurc],[data-vsupx],[data-vsgg],[data-vsgp],[data-vsgc],[data-vsuq],[data-vsuqc],[data-vsuro],[data-vsurn]');if(!b)return;var P=V();if(!P)return;
  if(b.hasAttribute('data-vsuf')){if(window.PCPROD&&PCPROD.deposer){document.documentElement.classList.add('vsu-dep');PCPROD.deposer(CUR.id)}else P.toast('Pas encore prêt','Ouvrez une fois l\'onglet Produits.')}
  else if(b.hasAttribute('data-vsux')){if(!b.classList.contains('arme')){b.classList.add('arme');b.textContent='Oui, retirer';return}var id=CUR.id;
   P.api('/espace/achats',{method:'POST',body:{contact:id,supprimer:b.getAttribute('data-vsux')}}).then(function(x){if(CUR&&CUR.id===id)rendreAchats(x)},function(e){P.toast('Pas retiré',e.message)})}
  else if(b.hasAttribute('data-vsurc'))P.recalc();
+ else if(b.hasAttribute('data-vsupx')){var k=CUR&&CUR.np&&P.prendrePrix(CUR.np);if(k)P.toast('Prix mis à jour',k+' ligne'+(k>1?'s':'')+' au prix d\'aujourd\'hui. Quantités et retouches gardées.')}
  else if(b.hasAttribute('data-vsgg'))gammes(b);
  else if(b.hasAttribute('data-vsgp')){var g=CUR.G&&CUR.G[+b.getAttribute('data-vsgp')];if(g&&g.pre_devis){P.prendre(g.pre_devis);P.toast('Gamme '+g.nom+' reprise',eur(g.total_ht)+' HT · vous pouvez encore modifier chaque ligne')}}
  else if(b.hasAttribute('data-vsgc'))copier(texteGammes(),'Collez-le dans un SMS ou un e-mail.');
