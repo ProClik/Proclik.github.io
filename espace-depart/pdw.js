@@ -25,6 +25,11 @@ function resume(z){
  var trv=$('.vtrv',z);
  var hero=document.createElement('div');hero.className='card pdw-h';
  var tot=trv&&$('.vtrv-t',trv),sous=trv&&$('.vtrv-s',trv),fil=$('.vfil',z);
+ /* 3/12 Cyril : « le nom du client prend trop de place, le regrouper avec le prix » : le nom (+ travaux · ville sur une ligne) passe en haut du widget Total,
+    l'en-tête de la fenêtre disparaît (on ferme avec « Fermer » en bas) */
+ var vt=$('#vov-t'),nm=vt&&vt.firstChild&&vt.firstChild.nodeType===3?vt.firstChild.textContent.trim():(vt?vt.textContent:''),sm=vt&&$('small',vt);
+ if(tot&&nm){var no=document.createElement('div');no.className='pdw-nom';var st=sm?sm.textContent.replace(new RegExp('^\\s*'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[–-]\\s*'),''):'';
+  no.innerHTML='<b></b><small></small>';no.firstChild.textContent=nm;no.lastChild.textContent=st;hero.appendChild(no);hero.classList.add('pdw-h-nom');if(B&&B.parentNode)B.parentNode.classList.add('pdw-sans-t')}
  if(tot)hero.appendChild(tot);if(sous)hero.appendChild(sous);
  /* 2/12 Cyril : « la marge finale après tout déduit clairement affichée et visible, très important » → ligne « Il vous reste » en grand
     sous le total (même calcul que « Ce qu'il vous reste » : prix HT − matériaux − frais de chantier − salariés). Un toucher ouvre le détail. */
@@ -80,11 +85,13 @@ document.addEventListener('click',function(e){var s=e.target.closest&&e.target.c
  if(!L||!L.matches||!L.matches('.vpan[data-vpan="devis"] .pdw-l'))return;
  e.preventDefault();if(!d.classList.contains('pdw-pl-on'))plein(true,d)},true);
 document.addEventListener('pcv-afficher',function(){document.documentElement.classList.remove('pdw-pl-html');PL=null});
-function ajuster(){if(!B||!B.classList.contains('pdw-on'))return;var m=$('.vmenu',B);if(!m)return;
+/* « Agrandir » aligné sur le montant, quelle que soit la hauteur du nom au-dessus */
+function placeAg(){var b=B&&$('.pdw-h .vtrv-t>b',B),x=B&&$('.pdw-h>.pdw-ag-f',B);if(b&&x&&b.offsetParent===x.offsetParent)x.style.top=(b.offsetTop+Math.round((b.offsetHeight-x.offsetHeight)/2))+'px'}
+function ajuster(){if(!B||!B.classList.contains('pdw-on'))return;placeAg();var m=$('.vmenu',B);if(!m)return;
  var cs=getComputedStyle(B),H=B.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-m.offsetHeight-parseFloat(getComputedStyle(m).marginBottom||0)-12;
  $$('.vpan',B).forEach(function(z){z.style.height=Math.max(260,H)+'px';var w=$('.pdw-lw',z);if(w)fl(w)})}
 function ranger(){B=$('#vov-b');if(!B)return;var pans=$$(':scope > .vpan',B);
- var ov=B.parentNode;if(!$(':scope > .vmenu',B)||!pans.length){B.classList.remove('pdw-on');if(ov)ov.classList.remove('pdw-ov');return}if(ov)ov.classList.add('pdw-ov');
+ var ov=B.parentNode;if(!$(':scope > .vmenu',B)||!pans.length){B.classList.remove('pdw-on');if(ov)ov.classList.remove('pdw-ov','pdw-sans-t');return}if(ov)ov.classList.add('pdw-ov');
  if(B.getAttribute('data-pdw')==='1')return;B.setAttribute('data-pdw','1');B.classList.add('pdw-on');
  var id=cid();if(id!==MEM.id){MEM={id:id,top:{}}}
  pans.forEach(function(z){var k=z.getAttribute('data-vpan');if(k==='devis')resume(z);else bloc(z)});
@@ -96,7 +103,7 @@ function ranger(){B=$('#vov-b');if(!B)return;var pans=$$(':scope > .vpan',B);
  pans.forEach(function(z){var l=$('.pdw-l',z),t=MEM.top[z.getAttribute('data-vpan')];if(l&&t)l.scrollTop=t});
  requestAnimationFrame(ajuster)}
 function go(){var b=$('#vov-b');if(!b){return setTimeout(go,300)}
- new MutationObserver(function(){if(b.getAttribute('data-pdw')==='1'&&!$(':scope > .vmenu',b)){b.removeAttribute('data-pdw');b.classList.remove('pdw-on');b.parentNode.classList.remove('pdw-ov')}
+ new MutationObserver(function(){if(b.getAttribute('data-pdw')==='1'&&!$(':scope > .vmenu',b)){b.removeAttribute('data-pdw');b.classList.remove('pdw-on');b.parentNode.classList.remove('pdw-ov','pdw-sans-t')}
   if(b.getAttribute('data-pdw')!=='1')ranger()}).observe(b,{childList:true});
  /* vrai.js remplace tout le contenu à chaque retouche : on repart à zéro */
  document.addEventListener('pcv-afficher',function(){b.removeAttribute('data-pdw');setTimeout(ranger,0)});

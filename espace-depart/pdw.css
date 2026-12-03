@@ -167,3 +167,10 @@ html body:not(#z) #vov-b.pdw-on .pdw-h .vfil.pdw-cache{display:none!important}
 #vov-b.pdw-on .pdw-l>details.card:not(.pdw-pl-on)>summary::after,#vov-b.pdw-on .pdw-l>:not(.vtrv)>details:not(.pdw-pl-on)>summary::after{content:"";display:inline-block;vertical-align:middle;margin-left:8px;flex:none;width:16px;height:16px;border:0!important;transform:none!important;background:var(--muted,#858893);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/%3E%3C/svg%3E") center/contain no-repeat}
 #vov-b.pdw-on .pdw-l details>summary{list-style:none}
 #vov-b.pdw-on .pdw-l details>summary::-webkit-details-marker{display:none}
+/* 3/12 Cyril : nom du client dans le widget Total, plus d'en-tête au-dessus des onglets */
+html body:not(#z) .pdw-ov.pdw-sans-t>.pcov-h{display:none!important}
+html body:not(#z) .pdw-ov.pdw-sans-t>#vov-b.pdw-on{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
+#vov-b.pdw-on .pdw-h .pdw-nom{display:grid;gap:1px;padding:0 0 9px;margin:0 0 9px;border-bottom:1px solid var(--pdw-line,rgba(20,24,42,.1));min-width:0}
+#vov-b.pdw-on .pdw-h .pdw-nom b{font-size:16px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vov-b.pdw-on .pdw-h .pdw-nom small{font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vov-b.pdw-on .pdw-h .pdw-nom small:empty{display:none}
