@@ -34,10 +34,14 @@ function resume(z){
   var r=document.createElement('button');r.type='button';r.className='pdw-reste'+(neg?' neg':'');r.setAttribute('data-pdw','reste');
   r.innerHTML='<span><b>Il vous reste</b><small>après matériaux'+(/Salari/.test(($('.vpc-e',z)||{}).textContent||'')?', frais, salariés':' et frais')+'</small></span><strong><span>'+val+' <em>HT</em></span><small>'+(pc?pc.textContent.replace(' du prix',' du prix HT'):'')+'</small></strong><i aria-hidden="true">›</i>';
   hero.appendChild(r)}
- if(fil)hero.appendChild(fil);
+ /* 3/12 Cyril : « gagner de la place... enlever ou rapetisser la chronologie » : une petite ligne en haut à droite du widget, 3 traits + l'étape en cours */
+ if(fil){var E=$$('.vfil-e',fil),ci=E.findIndex(function(e){return e.classList.contains('cur')}),et=document.createElement('div');et.className='pdw-et';
+  var lab=ci>=0?($('b',E[ci])||{}).textContent||'':'Terminé';
+  et.innerHTML='<span class="pdw-et-d" aria-hidden="true">'+E.map(function(e,i){return '<i class="'+(e.classList.contains('ok')?'ok':i===ci?'cur':'')+'"></i>'}).join('')+'</span><span>'+lab+'</span>';
+  fil.hidden=true;fil.classList.add('pdw-cache');hero.appendChild(fil);hero.appendChild(et);hero.classList.add('pdw-h-et')}
  /* 2/12 Cyril : « le pré-devis en entier sur une fenêtre qui s'ouvre en cliquant sur un bouton, et que ça » → bouton agrandir */
- var vh=trv&&$('.vpart-h',trv);if(vh&&tot){var bx=document.createElement('button');bx.type='button';bx.className='pdw-ag';bx.setAttribute('data-pdw','plein');bx.setAttribute('aria-label','Voir le pré-devis en entier');
-  bx.innerHTML=SV('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>');vh.appendChild(bx)}
+ var vh=trv&&$('.vpart-h',trv),bx=null;if(vh&&tot){bx=document.createElement('button');bx.type='button';bx.className='pdw-ag';bx.setAttribute('data-pdw','plein');bx.setAttribute('aria-label','Voir le pré-devis en entier');
+  bx.innerHTML=SV('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>')+'<span>Agrandir</span>'}
  if(!tot){var t1=$('.vtotc',z);if(t1)hero=null}
  /* « Modifier la demande » : la carte part, ses boutons restent (cachés) et les tuiles les touchent */
  var md=$('.vmd',z),rec=md&&$('[data-vrecalc]',md),fm=md&&$('[data-vmd="form"]',md),mu=md&&$('[data-vmd="murs"]',md),vc=$('details.vcli',z);
@@ -49,6 +53,8 @@ function resume(z){
  if(md){md.hidden=true;md.classList.add('pdw-cache')}
  /* le reste de la page (note, supprimer) rejoint le bloc */
  var l=bloc(z);
+ /* 3/12 Cyril : « je ne vois pas le bouton » (il était sur le titre des travaux, parti plus bas) : il passe dans le widget Total, à droite du montant, toujours visible */
+ if(bx){bx.classList.add('pdw-ag-f');if(hero)hero.appendChild(bx);else l.parentNode.appendChild(bx)}
  $$('#vov-b > p.vst, #vov-b > .cl-sup').forEach(function(x){l.appendChild(x)});
  if(vc)l.insertBefore(vc,l.firstChild);
  if(hero)z.insertBefore(hero,z.firstChild);
