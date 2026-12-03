@@ -134,9 +134,11 @@ function api(chemin,opt){opt=opt||{};var j=lsG(KJ),h={};if(j)h.Authorization='Be
 
 /* ---------- panneau plein écran (même style que le plan) ---------- */
 var ov=document.createElement('div');ov.className='pcov vov';ov.hidden=true;ov.setAttribute('role','dialog');
-ov.innerHTML='<div class="pcov-h"><b id="vov-t"></b><button class="pcov-x" id="vov-x" type="button">Fermer</button></div><div class="pcbody" id="vov-b"></div><div class="vfoot" id="vov-f" hidden></div>';
+ov.innerHTML='<div class="pcov-h"><b id="vov-t"></b><button class="pcov-r" id="vov-r" type="button" data-vretour hidden>Demande</button><button class="pcov-x" id="vov-x" type="button">Fermer</button></div><div class="pcbody" id="vov-b"></div><div class="vfoot" id="vov-f" hidden></div>';
 document.body.appendChild(ov);
-function ouvrir(titre,html,foot){$('#vov-b').style.padding='';$('#vov-b').style.maxWidth='';$('#vov-t').innerHTML=titre;$('#vov-b').innerHTML=html;var f=$('#vov-f');f.innerHTML=foot||'';f.hidden=!foot;ov.hidden=false;document.body.style.overflow='hidden';$('#vov-b').scrollTop=0}
+/* Cyril 3/12 : formulaire, plan et Vos murs tiennent en entier, sans défilement ; le retour à la demande passe en petit bouton en haut, à côté de la croix. */
+function cadre(){ov.classList.add('vcadre');$('#vov-r').hidden=false;$('#vov-b').style.padding='';$('#vov-b').style.maxWidth='';$('#vov-b').scrollTop=0}
+function ouvrir(titre,html,foot){ov.classList.remove('vcadre');$('#vov-r').hidden=true;$('#vov-b').style.padding='';$('#vov-b').style.maxWidth='';$('#vov-t').innerHTML=titre;$('#vov-b').innerHTML=html;var f=$('#vov-f');f.innerHTML=foot||'';f.hidden=!foot;ov.hidden=false;document.body.style.overflow='hidden';$('#vov-b').scrollTop=0}
 function fermer(){if(planFini())return;ov.hidden=true;document.body.style.overflow='';if(/#c=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 $('#vov-x').addEventListener('click',fermer);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)fermer()});
@@ -393,8 +395,8 @@ var COUR=null;
    Les retouches de l'artisan restent sur cet appareil (une sauvegarde par client). */
 var VPNEW=false;
 function voirPlan(nouveau){var D=COUR&&COUR.demande,P=D&&D.details&&D.details.plan,pm=lsG(clePm());if(!P&&!pm&&!nouveau)return;var k=COUR.contact||{},nom=k.nom||'le client',moi=!P;VPNEW=moi;
- VPOUV=1;VPMOD=0;ouvrir(icv('plan')+'Plan de '+esc(nom)+(moi?'<small>Dessiné par vous · le pré-devis le reprend quand vous recalculez</small>':'<small>Dessiné par le client avec sa demande · tailles à confirmer à la visite</small>'),'<iframe id="vplanf" title="Plan du client" allow="microphone" style="flex:none;width:100%;height:calc(100vh - 150px);min-height:420px;border:0;border-radius:14px;background:var(--card)" src="plan.html?embed=1&attendre=1&v=84&chantier=c-'+encodeURIComponent(k.id||'')+'&cn='+encodeURIComponent(nom||'')+'"></iframe>','<button class="vbtn" type="button" data-vretour>← Retour à la demande</button>');
- $('#vov-b').style.padding='8px';$('#vov-b').style.maxWidth='none';$('#vplanf').style.setProperty('height','calc(100vh - 150px)','important')}
+ VPOUV=1;VPMOD=0;ouvrir(icv('plan')+'Plan de '+esc(nom)+(moi?'<small>Dessiné par vous · le pré-devis le reprend quand vous recalculez</small>':'<small>Dessiné par le client avec sa demande · tailles à confirmer à la visite</small>'),'<iframe id="vplanf" title="Plan du client" allow="microphone" style="width:100%;border:0;border-radius:14px;background:var(--card)" src="plan.html?embed=1&attendre=1&v=84&chantier=c-'+encodeURIComponent(k.id||'')+'&cn='+encodeURIComponent(nom||'')+'"></iframe>');cadre();
+ }
 addEventListener('message',function(e){var f=document.getElementById('vplanf');if(!f||e.source!==f.contentWindow)return;var d=e.data||{};
  if(d.type==='proclik-plan-ready'){var D=COUR&&COUR.demande,k=COUR&&COUR.contact||{};f.contentWindow.postMessage({type:'proclik-plan-load',plan:vfPlan(D),prenom:k.prenom||'',nouveau:VPNEW},'*')}
  /* Plan retouché par l'artisan : gardé ici jusqu'au recalcul (sauf s'il est identique au plan déjà recalculé) */
@@ -702,18 +704,18 @@ function recalcHTML(d){var D=d&&d.demande,p=d&&d.pre_devis&&d.pre_devis[0];if(!D
  return '<div class="card vsec vmd"><b class="vmd-t">Modifier la demande</b><p class="vst" style="padding:2px 0 12px">'+(ch.length?'Vous avez modifié '+modListe(ch)+'. Le pré-devis n\'en tient pas encore compte.':'Reprenez les réponses, le plan ou les murs, puis recalculez le pré-devis.')+'</p>'+
   '<div class="vmd-l">'+b('form','Formulaire',ICMD.form)+b(aP?'plan':'plannew','Plan',ICV.plan)+b('murs','Vos murs',ICMD.murs,!aP)+'</div>'+
   (ch.length?'<button class="vbtn go" type="button" data-vrecalc style="width:100%;margin-top:14px">'+icv('recalc')+'Recalculer le pré-devis</button>':'')+'</div>'}
-function modOuvrir(t,id,src){ouvrir(t,'<iframe id="'+id+'" title="'+esc(t.replace(/<[^>]*>/g,''))+'" allow="camera; microphone" style="flex:none;width:100%;height:calc(100vh - 150px);min-height:420px;border:0;border-radius:14px;background:var(--card)" src="'+src+'"></iframe>','<button class="vbtn" type="button" data-vretour>← Retour à la demande</button>');
- $('#vov-b').style.padding='8px';$('#vov-b').style.maxWidth='none';$('#'+id).style.setProperty('height','calc(100vh - 150px)','important')}
+function modOuvrir(t,id,src){ouvrir(t,'<iframe id="'+id+'" title="'+esc(t.replace(/<[^>]*>/g,''))+'" allow="camera; microphone" style="width:100%;border:0;border-radius:14px;background:var(--card)" src="'+src+'"></iframe>');cadre();
+ }
 function modDemande(k){if(!COUR)return;var nom=(COUR.contact&&COUR.contact.nom)||'ce client';
  if(k==='plan')return voirPlan();if(k==='plannew')return voirPlan(true);
  if(k==='form'){var D=COUR.demande||{},R=demR(),det=R.details||{},c=D.contact||{},kc=COUR.contact||{},cp=function(x){try{return JSON.parse(JSON.stringify(x))}catch(e){return x}};
   var S={travaux:(R.travaux||[]).slice(),logement:cp(R.logement||{}),contact:{prenom:c.prenom||kc.prenom||'',nom:c.nom||'',tel:c.telephone||kc.telephone||'',email:c.email||kc.email||''},projet:cp(D.projet||{}),simple:cp(det.simple||{})};
   Object.keys(det).forEach(function(x){if(x!=='plan'&&x!=='simple'&&det[x]&&typeof det[x]==='object')S[x]=cp(det[x])});
   FREP=S;
-  return modOuvrir(icv('liste')+'Réponses de '+esc(nom)+'<small>Touchez une partie pour la changer, puis « Enregistrer les réponses »</small>','vformf','../devis/index.html?pro=1&reprise=1&v=1')}
+  return modOuvrir(icv('liste')+'Réponses de '+esc(nom)+'<small>Touchez une partie pour la changer, puis « Enregistrer les réponses »</small>','vformf','../devis/index.html?pro=1&reprise=1&v=2')}
  if(k==='murs'){var pm=lsG(clePm()),P=(pm&&pm.plan)||vfPlan(COUR.demande);if(!P||!P.floors){toastV('Pas de plan','Dessinez d\'abord le plan : les murs se posent dessus.');return}
   MUV={P:P,P2:null,murs:null,sols:null};
-  return modOuvrir(icv('plan')+'Vos murs · '+esc(nom)+'<small>Les murs vus de face, avec ce que le client a déjà mis</small>','vmursf','../devis/murs.html?embed=1&esp=1&v=64')}}
+  return modOuvrir(icv('plan')+'Vos murs · '+esc(nom)+'<small>Les murs vus de face, avec ce que le client a déjà mis</small>','vmursf','../devis/murs.html?embed=1&esp=1&v=65')}}
 /* Le plan passe par le plan du formulaire (caché) : il donne la forme des pièces pour « Vos murs » et y range les sols et plafonds répondus. */
 function planVia(P,sols){return new Promise(function(ok){var f=document.createElement('iframe'),fin=0,env=0,t=setTimeout(function(){done(null)},9000);
  f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:1000px;height:700px;opacity:0;pointer-events:none;border:0';
