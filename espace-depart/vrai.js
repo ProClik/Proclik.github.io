@@ -519,7 +519,7 @@ function filEtapes(p){var m=manque(p).length,ok=lsG(vokCle(p))||[],r=(p.a_verifi
  var E=[['Prix fournisseur',m?m+' à saisir':'faits',!m],['Vérification',r?r+' point'+(r>1?'s':''):'faite',!r],['Devis','prêt à créer',false]],cur=E.findIndex(function(e){return !e[2]});
  return '<div class="vfil">'+E.map(function(e,i){return '<div class="vfil-e'+(e[2]?' ok':i===cur?' cur':'')+'"><i>'+(e[2]?'✓':i+1)+'</i><b>'+e[0]+'</b><small>'+(i===2&&cur<2?'ensuite':e[1])+'</small></div>'}).join('')+'</div>'}
 /* Point 4 : « Voir comme le client » (aperçu simple du devis, rien n'est envoyé). */
-function vueClient(p){var art=lsG(KA)||{},k=COUR&&COUR.contact||{},L=[];['materiaux','main_oeuvre'].forEach(function(c){ED[c].forEach(function(l){if(!l.off)L.push({l:l,c:c})})});
+function vueClient(p){grpFour();var art=lsG(KA)||{},k=COUR&&COUR.contact||{},L=[];['materiaux','main_oeuvre'].forEach(function(c){ED[c].forEach(function(l){if(!l.off)L.push({l:l,c:c})})});
  var t=p.totaux||{},s=function(A){return A.reduce(function(a,l){return a+(l.off?0:+l.total||0)},0)},sm0=s(p.materiaux),so0=s(p.main_oeuvre),tm=sm0>0&&t.marge?t.marge/sm0:0,b0=sm0*(1+tm)+so0+(t.deplacement||0),tf=b0>0&&t.frais_generaux?t.frais_generaux/b0:0;
  var G=[],M={};L.forEach(function(x){var g=x.l.groupe||AUTRE_G,v=(+x.l.total||0)*(x.c==='materiaux'?1+tm:1)*(1+tf);if(!M[g]){M[g]={t:g,v:0};G.push(M[g])}M[g].v+=v});
  var rg=function(g){var k=ORDRE_G.indexOf(g.t);return g.t===AUTRE_G?999:k<0?500:k};G.sort(function(a,b){return rg(a)-rg(b)});
@@ -586,7 +586,7 @@ function prixClient(ht0,a,mb0,mb,ht,jN){var f=function(v){return (v>0?'+':v<0?'�
 function refaireResume(v){garderAj(v);var b=$('#vov-b'),y=b?b.scrollTop:0;afficher(COUR);if(b)b.scrollTop=y}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vajr]');if(!b)return;refaireResume(+b.getAttribute('data-vajr'))});
 document.addEventListener('change',function(e){if(!e.target||e.target.id!=='vajr')return;var v=parseFloat(String(e.target.value||'0').replace(',','.').replace('−','-'));if(!isFinite(v))v=0;if(v<-50||v>50){toastV('Entre −50 % et +50 %','');return}refaireResume(Math.round(v*10)/10)});
-function travauxHTML(p,haut,bas){if(!ED)return '';var L=[];['materiaux','main_oeuvre'].forEach(function(c){ED[c].forEach(function(l,i){L.push({l:l,c:c,i:i})})});
+function travauxHTML(p,haut,bas){if(!ED)return '';grpFour();var L=[];['materiaux','main_oeuvre'].forEach(function(c){ED[c].forEach(function(l,i){L.push({l:l,c:c,i:i})})});
  if(!L.some(function(x){return x.l.groupe}))return '';
  var t=p.totaux||{},s=function(A){return A.reduce(function(a,l){return a+(l.off?0:+l.total||0)},0)},sm0=s(p.materiaux),so0=s(p.main_oeuvre),tm=sm0>0&&t.marge?t.marge/sm0:0,b0=sm0*(1+tm)+so0+(t.deplacement||0),tf=b0>0&&t.frais_generaux?t.frais_generaux/b0:0;
  var vente=function(x){return x.l.off?0:(+x.l.total||0)*(x.c==='materiaux'?1+tm:1)*(1+tf)},venteL=function(x){return (+x.l.total||0)*(x.c==='materiaux'?1+tm:1)*(1+tf)},G=[],M={};
@@ -644,7 +644,15 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 document.addEventListener('keydown',function(e){var b=e.target.closest&&e.target.closest('[data-vgck]');if(!b||(e.key!==' '&&e.key!=='Enter'))return;e.preventDefault();e.stopPropagation();vgBasc(b)},true);
 (function(){var c=document.createElement('style');c.textContent='.vtrv-g>summary.vg3 .vg-m2{font:inherit;font-weight:800;color:inherit;white-space:nowrap}.vtrv-g>summary.vg3{grid-template-columns:auto 1fr auto}.vtrv-g>summary.vg3>.vgck{grid-column:1;grid-row:1/span 2;align-self:center;margin-left:-6px}.vtrv-g>summary.vg3>b{grid-column:2}.vtrv-g>summary.vg3>span{grid-column:3}.vtrv-g>summary.vg3>i{grid-column:2/-1!important}.vtrv-g>summary.vg3>.vbar{grid-column:2/-1}.vgck.oui .vck-b,.vgck.mix .vck-b{background:var(--n1-nuit,#1B2440)}.vgck.oui .vck-b::after{content:"";width:6px;height:11px;border:solid var(--n1-fond,#fff);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}.vgck.mix .vck-b::after{content:"";width:11px;height:2.5px;border-radius:2px;background:var(--n1-fond,#fff)}:root[data-theme="dark"] .vgck.oui .vck-b,:root[data-theme="dark"] .vgck.mix .vck-b{background:#E9E4D8}:root[data-theme="dark"] .vgck.oui .vck-b::after{border-color:#1B2440}:root[data-theme="dark"] .vgck.mix .vck-b::after{background:#1B2440}.vtrv-g.off>summary>b,.vtrv-g.off>summary>span,.vtrv-g.off>summary>i{opacity:.5}';document.head.appendChild(c)})();
 (function(){var c=document.createElement('style');c.textContent='.vck-r{display:flex;align-items:center;gap:6px}.vck-r>.vtrv-l{flex:1;min-width:0}.vck{flex:none;position:relative;display:grid;place-items:center;width:38px;height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}.vck input{position:absolute;opacity:0;width:1px;height:1px}.vck-b{width:24px;height:24px;border-radius:8px;border:2px solid var(--n1-nuit,#1B2440);display:grid;place-items:center;box-sizing:border-box}.vck input:checked+.vck-b{background:var(--n1-nuit,#1B2440)}.vck input:checked+.vck-b::after{content:"";width:6px;height:11px;border:solid var(--n1-fond,#fff);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}.vck input:focus-visible+.vck-b{outline:2px solid var(--n1-laiton,#A8823F);outline-offset:2px}:root[data-theme="dark"] .vck-b{border-color:#E9E4D8}:root[data-theme="dark"] .vck input:checked+.vck-b{background:#E9E4D8}:root[data-theme="dark"] .vck input:checked+.vck-b::after{border-color:#1B2440}.vck-r.off .vtrv-l>span,.vck-r.off .vtrv-l>b{opacity:.5}.vck-r.off .vtrv-l>b{text-decoration:line-through}';document.head.appendChild(c)})();
-function groupes(L){var G=[],M={};L.forEach(function(l,i){var g=l.groupe||AUTRE_G;if(!M[g]){M[g]={t:g,L:[],s:0};G.push(M[g])}M[g].L.push([l,i]);M[g].s+=l.off?0:+l.total||0});
+/* 3/12 23h11 Cyril « le prix fournisseur d'une fenêtre ne va pas dans les lignes fenêtres du Résumé » : la ligne du prix fournisseur
+   prend le travail de l'article attendu (« Fenêtre F1 … » → Fenêtres, comme « Pose fenêtre F1 »), au lieu d'« Autres travaux ».
+   Les prix déjà saisis sans travail sont rangés de la même façon. */
+function grpAtt(fo){var p=COUR&&COUR.pre_devis&&COUR.pre_devis[0],a=p&&p.attente&&p.attente[fo];if(!a||!ED)return '';if(a.groupe)return a.groupe;
+ var m=motsF(a.libelle),best='',sc=0;['materiaux','main_oeuvre'].forEach(function(c){(ED[c]||[]).forEach(function(l){if(!l.groupe||l.four!=null)return;var w=motsF(l.libelle),n=m.filter(function(x){return w.indexOf(x)>=0}).length;if(n>sc){sc=n;best=l.groupe}})});
+ if(best)return best;var T=titresGroupes(),R=[[/fen[eê]tre|velux|baie|chassis|ch[aâ]ssis/i,/fen[eê]tre/i],[/porte/i,/porte/i],[/carrelage|parquet|stratifi|sol/i,/sol/i]];
+ for(var i=0;i<R.length;i++)if(R[i][0].test(a.libelle)){var t=T.filter(function(g){return R[i][1].test(g)})[0];if(t)return t}return ''}
+function grpFour(){if(!ED)return;(ED.materiaux||[]).forEach(function(l){if(l.four!=null&&!l.groupe){var g=grpAtt(l.four);if(g)l.groupe=g}})}
+function groupes(L){grpFour();var G=[],M={};L.forEach(function(l,i){var g=l.groupe||AUTRE_G;if(!M[g]){M[g]={t:g,L:[],s:0};G.push(M[g])}M[g].L.push([l,i]);M[g].s+=l.off?0:+l.total||0});
  var a=G.filter(function(g){return g.t===AUTRE_G});return G.filter(function(g){return g.t!==AUTRE_G}).concat(a)}
 function titresGroupes(){if(!ED)return [];var v={},o=[];['materiaux','main_oeuvre'].forEach(function(c){(ED[c]||[]).forEach(function(l){if(l.groupe&&!v[l.groupe]){v[l.groupe]=1;o.push(l.groupe)}})});return o}
 /* Onglets Matériaux et Main-d'œuvre (Cyril 25/11 « à mettre à niveau ») : même présentation que le Résumé.
@@ -966,7 +974,7 @@ function ligneVok(ref){var lib=$('#vl-l').value.trim(),q=nb($('#vl-q').value),pu
  /* m² : produit choisi dans la base Cliky (rouleau de x m²), sinon même produit qu'avant à la même surface par unité */
  if(VLB)l.besoin=VLB;
  var pm=VLB&&VLB.u==='m²'&&VLPU>0&&l.unite!=='m²'?VLPU:SUGM2!=null?SUGM2:(av0&&av0.m2&&av0.quantite&&av0.libelle===lib&&av0.unite===l.unite?av0.m2/av0.quantite:0);if(pm>0)l.m2=Math.round(q*pm*100)/100;
- if(/^f\|/.test(ref)){var fo=+ref.slice(2);l.four=fo;ED.four[fo]=1;ED.materiaux.push(l)}
+ if(/^f\|/.test(ref)){var fo=+ref.slice(2);l.four=fo;if(!l.groupe){var g0=grpAtt(fo);if(g0)l.groupe=g0}ED.four[fo]=1;ED.materiaux.push(l)}
  else if(ref.charAt(0)==='+')T()[ref.slice(1)==='materiaux'?'materiaux':'main_oeuvre'].push(l);
  else{var c=ref.split('|')[0],i=+ref.split('|')[1],av=T()[c][i];if(av&&av.four!=null)l.four=av.four;T()[c][i]=l}
  var U=usage(),kk=lib.toLowerCase();U[kk]=(U[kk]||0)+1;lsS('pc-base-usage',U);
