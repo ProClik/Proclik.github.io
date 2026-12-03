@@ -128,7 +128,7 @@ html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-b.pdw-on .vbtn.vadd{borde
 html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-ag{position:absolute;top:-4px;right:-4px;width:36px;height:36px;padding:0!important;border-radius:50%!important;border:1px solid var(--pdw-line,rgba(20,24,42,.1))!important;background:transparent!important;box-shadow:none!important;color:var(--n1-nuit,#1B2440)!important;display:grid;place-items:center;cursor:pointer;transform:none!important}
 html[data-theme=dark] body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-ag{color:#F2EEE4!important}
 #vov-b.pdw-on .pdw-ag svg{width:17px;height:17px}
-html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-l>.card.vtrv.pdw-pl-on{position:fixed!important;inset:0!important;z-index:2147483000!important;margin:0!important;border-radius:0!important;border:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))!important;background:var(--bg,#F2F2EF)!important;box-shadow:none!important}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-l .pdw-pl-on{position:fixed!important;inset:0!important;z-index:2147483000!important;margin:0!important;border-radius:0!important;border:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))!important;background:var(--bg,#F2F2EF)!important;box-shadow:none!important}
 #vov-b.pdw-on .vtrv.pdw-pl-on .pdw-ag{display:none!important}
 #vov-b.pdw-on .vtrv.pdw-pl-on>.vpart-h{display:none!important}
 #vov-b.pdw-on .pdw-pl-h{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -16px 6px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg,#F2F2EF);border-bottom:1px solid var(--pdw-line,rgba(20,24,42,.1))}
@@ -158,3 +158,12 @@ html.pdw-pl-html #vov-b.pdw-on .pdw-ag-f{display:none!important}
 html[data-theme=dark] #vov-b.pdw-on .pdw-et-d i{background:rgba(255,255,255,.18)}
 html[data-theme=dark] #vov-b.pdw-on .pdw-et-d i.ok,html[data-theme=dark] #vov-b.pdw-on .pdw-et-d i.cur{background:#F2EEE4}
 html body:not(#z) #vov-b.pdw-on .pdw-h .vfil.pdw-cache{display:none!important}
+/* 3/12 Cyril : chaque bloc dépliable du Résumé s'ouvre seul en plein écran (titre + croix en haut) */
+#vov-b.pdw-on .pdw-l details.pdw-pl-on>summary{display:none!important}
+#vov-b.pdw-on .pdw-l details.pdw-pl-on{display:block!important}
+#vov-b.pdw-on .pdw-l details.pdw-pl-on>.pdw-pl-h{margin-bottom:12px}
+#vov-b.pdw-on .pdw-l details.pdw-pl-on>:not(.pdw-pl-h):not(summary){margin-bottom:8px}
+/* le titre d'un bloc dépliable montre qu'il s'ouvre en grand : petite flèche d'agrandissement au lieu du chevron */
+#vov-b.pdw-on .pdw-l>details.card:not(.pdw-pl-on)>summary::after,#vov-b.pdw-on .pdw-l>:not(.vtrv)>details:not(.pdw-pl-on)>summary::after{content:"";display:inline-block;vertical-align:middle;margin-left:8px;flex:none;width:16px;height:16px;border:0!important;transform:none!important;background:var(--muted,#858893);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/%3E%3C/svg%3E") center/contain no-repeat}
+#vov-b.pdw-on .pdw-l details>summary{list-style:none}
+#vov-b.pdw-on .pdw-l details>summary::-webkit-details-marker{display:none}

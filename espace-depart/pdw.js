@@ -63,12 +63,22 @@ function resume(z){
 }
 /* plein écran : le bloc des travaux reste à sa place (les boutons gardent leurs actions), il passe juste devant tout, tous les travaux ouverts */
 var PL=null;
-function plein(on){var t=B&&$('.vpan[data-vpan="devis"] .vtrv',B);if(!t)return;
- if(on){if(t.classList.contains('pdw-pl-on'))return;var tot=$('.pdw-h .vtrv-t b',B);
-  var h=document.createElement('div');h.className='pdw-pl-h';h.innerHTML='<span><b>Pré-devis</b><small>'+(tot?'Total HT '+tot.textContent:'')+'</small></span><button type="button" class="pdw-pl-x" data-pdw="plein-x" aria-label="Fermer">'+SV('<path d="M6 6l12 12M18 6L6 18"/>')+'</button>';
-  t.insertBefore(h,t.firstChild);PL=$$('details.vtrv-g',t).filter(function(d){return !d.open});PL.forEach(function(d){d.open=true});
-  t.classList.add('pdw-pl-on');document.documentElement.classList.add('pdw-pl-html');t.scrollTop=0}
- else{var h2=$('.pdw-pl-h',t);if(h2)h2.remove();(PL||[]).forEach(function(d){d.open=false});PL=null;t.classList.remove('pdw-pl-on');document.documentElement.classList.remove('pdw-pl-html')}}
+/* 3/12 Cyril : « chacun puisse s'ouvrir dans une fenêtre séparée pour n'avoir que ça sur la page » : chaque bloc dépliable du Résumé
+   (Il manque le devis du fournisseur, Le détail du calcul…) s'ouvre aussi en plein écran, seul, avec son titre et la croix. */
+function titre(t){var s=$(':scope > summary',t),b=s&&($('b',s)||s);return b?b.textContent.replace(/\s+/g,' ').trim():''}
+function plein(on,el){var trv=B&&$('.vpan[data-vpan="devis"] .vtrv',B);
+ if(on){var t=el||trv;if(!t||t.classList.contains('pdw-pl-on'))return;var tot=$('.pdw-h .vtrv-t b',B),est=t===trv;
+  var h=document.createElement('div');h.className='pdw-pl-h';h.innerHTML='<span><b>'+(est?'Pré-devis':titre(t))+'</b><small>'+(tot?'Total HT '+tot.textContent:'')+'</small></span><button type="button" class="pdw-pl-x" data-pdw="plein-x" aria-label="Fermer">'+SV('<path d="M6 6l12 12M18 6L6 18"/>')+'</button>';
+  var g=est?$$('details.vtrv-g',t).filter(function(d){return !d.open}):[];g.forEach(function(d){d.open=true});
+  var avant=t.tagName==='DETAILS'?t.open:null;if(avant!==null)t.open=true;
+  var s=$(':scope > summary',t);if(s)s.after(h);else t.insertBefore(h,t.firstChild);
+  PL={t:t,g:g,o:avant};t.classList.add('pdw-pl-on');document.documentElement.classList.add('pdw-pl-html');t.scrollTop=0}
+ else{if(!PL)return;var u=PL.t,h2=$(':scope > .pdw-pl-h',u);if(h2)h2.remove();PL.g.forEach(function(d){d.open=false});if(PL.o!==null)u.open=PL.o;u.classList.remove('pdw-pl-on');PL=null;document.documentElement.classList.remove('pdw-pl-html')}}
+/* un toucher sur le titre d'un bloc dépliable du Résumé l'ouvre en plein écran (au lieu de le déplier dans la liste) */
+document.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('summary');if(!s||!B)return;var d=s.parentNode;
+ if(!d||d.tagName!=='DETAILS'||d.classList.contains('vcli')||d.closest('.vtrv')||!d.parentNode)return;var L=d.parentNode.matches('.vpan[data-vpan="devis"] .pdw-l')?d.parentNode:d.parentNode.parentNode;
+ if(!L||!L.matches||!L.matches('.vpan[data-vpan="devis"] .pdw-l'))return;
+ e.preventDefault();if(!d.classList.contains('pdw-pl-on'))plein(true,d)},true);
 document.addEventListener('pcv-afficher',function(){document.documentElement.classList.remove('pdw-pl-html');PL=null});
 function ajuster(){if(!B||!B.classList.contains('pdw-on'))return;var m=$('.vmenu',B);if(!m)return;
  var cs=getComputedStyle(B),H=B.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-m.offsetHeight-parseFloat(getComputedStyle(m).marginBottom||0)-12;
