@@ -182,7 +182,7 @@ html.nt-aide #nt-aide #legend{display:flex!important;flex-wrap:wrap;gap:6px 12px
 function ensure(){if($("nt-card"))return;const st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
  const c=document.createElement("div");c.id="nt-card";c.hidden=true;c.setAttribute("role","dialog");c.setAttribute("aria-label","Notes de chantier");document.body.appendChild(c);
  c.addEventListener("click",onClick);c.addEventListener("input",e=>{if(e.target.id==="nt-tx"&&N&&N.cur){N.cur.txt=e.target.value;ckUpd()}});
- const fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.id="nt-file";fi.hidden=true;document.body.appendChild(fi);fi.addEventListener("change",()=>{const f=fi.files&&fi.files[0];fi.value="";photo(f)})}
+ const fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.multiple=true;/* 3/12 Cyril : plusieurs photos d'un coup */fi.id="nt-file";fi.hidden=true;document.body.appendChild(fi);fi.addEventListener("change",()=>{const L=[].slice.call(fi.files||[]);fi.value="";L.forEach(photo)})}
 function overlay(on){let o=$("nt-ov");if(!on){if(o)o.remove();return}if(o)return;const b=$("board");if(!b)return;o=document.createElement("div");o.id="nt-ov";b.appendChild(o);
  let d=null;o.addEventListener("pointerdown",e=>{d={x:e.clientX,y:e.clientY,id:e.pointerId}});o.addEventListener("pointerup",e=>{if(!d||e.pointerId!==d.id)return;const m=Math.hypot(e.clientX-d.x,e.clientY-d.y);d=null;if(m>12)return;tap(e)})}
 function tap(e){const P=K(),p=P.pt(e);

@@ -80,3 +80,4 @@
 .rs-logos{display:flex;gap:10px;justify-content:center;margin-top:4px}
 /* compteur de nouveaux messages sur l'onglet */
 .rs-nb{margin-left:6px}
+button.rs-add{background:none;font-family:inherit;cursor:pointer;width:100%}

@@ -359,7 +359,7 @@ addEventListener('resize',function(){if(cur&&!ong)chwRemplir()});
 /* ---------- le Scanner du chantier ---------- */
 var SCTY={bl:['Bon de livraison',PW.truck,'photo ou PDF'],ff:['Facture fournisseur',PW.fact,'va aussi dans Dépenses'],df:['Devis fournisseur',PW.dev,'prix à reporter'],autre:['Autre document',PW.docs,'PV, plan, photo…']};
 var SCN=null;
-function scanChantier(c,ty){SCN={ty:ty||'bl',f:null,data:null,nom:'',mime:''};
+function scanChantier(c,ty){SCN={ty:ty||'bl',L:[]};
  X.xopen('Scanner pour ce chantier','Rangé dans les Documents de '+c.n,
   '<div class="chs-4">'+Object.keys(SCTY).map(function(k){var t=SCTY[k];return '<button type="button" class="chs-t" data-chst="'+k+'" aria-pressed="'+(k===SCN.ty)+'">'+SVG(t[1])+'<b>'+t[0]+'</b><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
   '<div id="chs-ff" class="chs-ff" hidden><label>Fournisseur<input id="chs-fo" autocomplete="off" placeholder="Point P, Gedimat…"></label><label>Montant TTC<input id="chs-mt" inputmode="decimal" placeholder="0,00"></label></div>'+
@@ -369,7 +369,7 @@ function scanChantier(c,ty){SCN={ty:ty||'bl',f:null,data:null,nom:'',mime:''};
   (cliky()?'<p class="hint chs-n">Avec Cliky, les prix d\'une facture, d\'un devis ou d\'un bon de livraison sont lus et mis à jour dans vos produits.</p>':'')+
   '<p class="hint chs-n">'+SVG('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/>',14)+' Bientôt : les envoyer par e-mail à votre adresse ProClik.</p>',
   '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="chs-ok" disabled>Ranger dans le chantier</button>',function(){
-  function majTy(){$$('[data-chst]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.chst===SCN.ty))});var ff=$('#chs-ff');if(ff)ff.hidden=SCN.ty!=='ff'}
+  function majTy(){$$('[data-chst]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.chst===SCN.ty))});var ff=$('#chs-ff');if(ff)ff.hidden=SCN.ty!=='ff';if(SCN.L&&SCN.L.length>1)scanListe()}
   $$('[data-chst]').forEach(function(b){b.addEventListener('click',function(){SCN.ty=b.dataset.chst;majTy()})});majTy();
   $$('[data-chsf]').forEach(scanBouton);
   $('#chs-ok').addEventListener('click',function(){scanRanger(c)})})}
@@ -378,29 +378,47 @@ function scanChantier(c,ty){SCN={ty:ty||'bl',f:null,data:null,nom:'',mime:''};
    se lève (touchend = geste de l'utilisateur, accepté par l'iPhone), sans attendre un « clic » que l'iPhone n'envoie pas
    toujours dans les fenêtres (voir toucher-sur.js). Souris / clavier : le clic normal. */
 var SCF={};
-function scanChamp(k){var i=SCF[k];if(i&&i.isConnected)return i;i=document.createElement('input');i.type='file';
- i.accept=k==='cam'?'image/*':'image/*,application/pdf';if(k==='cam')i.setAttribute('capture','environment');
+/* champ fichier du téléphone, créé une fois par sorte (k), ouvert au toucher ; cb(liste de fichiers) */
+function champFichier(k,accept,cam,multi,cb){var i=SCF[k];if(!i||!i.isConnected){i=document.createElement('input');i.type='file';
  i.setAttribute('aria-hidden','true');i.tabIndex=-1;i.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0';
- i.addEventListener('change',function(){var f=i.files&&i.files[0];if(f)scanLire(f)});document.body.appendChild(i);return SCF[k]=i}
-function scanBouton(b){var k=b.getAttribute('data-chsf'),x0=0,y0=0,dernier=0;
- function ouvre(){var i=scanChamp(k);try{i.value=''}catch(_){}dernier=Date.now();i.click()}
+ i.addEventListener('change',function(){var L=[].slice.call(i.files||[]);if(L.length&&i._cb)i._cb(L)});document.body.appendChild(i);SCF[k]=i}
+ i.accept=accept;if(cam)i.setAttribute('capture','environment');else i.removeAttribute('capture');i.multiple=!!multi;i._cb=cb;return i}
+function boutonFichier(b,k,accept,cam,multi,cb){var x0=0,y0=0,dernier=0;
+ function ouvre(){var i=champFichier(k,accept,cam,typeof multi==='function'?multi():multi,cb);try{i.value=''}catch(_){}dernier=Date.now();i.click()}
  b.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
  b.addEventListener('touchend',function(e){var t=e.changedTouches&&e.changedTouches[0];if(!t||Math.abs(t.clientX-x0)>12||Math.abs(t.clientY-y0)>12)return;
   if(e.cancelable)e.preventDefault();ouvre()},{passive:false});
  b.addEventListener('click',function(){if(Date.now()-dernier<1500)return;ouvre()})}
-function scanLire(f){SCN.f=f;SCN.nom=f.name||'document';SCN.mime=f.type||'';var ap=$('#chs-ap'),ok=$('#chs-ok');
+window.PCFICHIER=boutonFichier;
+function scanBouton(b){var k=b.getAttribute('data-chsf');
+ boutonFichier(b,'scan-'+k,k==='cam'?'image/*':'image/*,application/pdf',k==='cam',k!=='cam',function(L){L.forEach(scanLire)})}
+/* 3/12 (Cyril : « on devrait pouvoir mettre plusieurs fichiers d'un coup ») : « Choisir un fichier » prend plusieurs fichiers,
+   « Prendre en photo » ajoute une photo à chaque fois. Un seul document : même aperçu qu'avant. Plusieurs : une ligne par
+   document (petite vue, nom, ×) ; facture fournisseur = un montant par facture sur sa ligne, chacune va dans Dépenses. */
+function scanLire(f){var L=SCN.L=SCN.L||[];
  if(/^image\//.test(f.type)){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=1400,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
-   try{SCN.data=cv.toDataURL('image/jpeg',.7)}catch(e){SCN.data=r.result}SCN.mime='image/jpeg';if(ap)ap.innerHTML='<img alt="Aperçu du document" src="'+SCN.data+'">';if(ok)ok.disabled=false};im.onerror=function(){X.toast('Image illisible','Essayez avec une autre.')};im.src=r.result};r.readAsDataURL(f);return}
- if(f.size>2.5e6){X.toast('PDF trop lourd','Au-delà de 2,5 Mo : prenez plutôt le document en photo.');return}
- var r2=new FileReader();r2.onload=function(){SCN.data=r2.result;if(ap)ap.innerHTML='<div class="chs-pdf">'+SVG(PW.docs,22)+'<b>'+esc(SCN.nom)+'</b><small>'+Math.round(f.size/1024)+' Ko</small></div>';if(ok)ok.disabled=false};r2.readAsDataURL(f)}
-function scanRanger(c){if(!SCN||!SCN.data)return;var t=SCTY[SCN.ty],fo=($('#chs-fo')||{}).value||'',mt=nb2(($('#chs-mt')||{}).value);
- var d={id:'sc'+Date.now().toString(36),ty:SCN.ty,t:t[0],n:SCN.nom,fo:fo.trim(),mt:mt||0,d:maint(),j:auj(),mime:SCN.mime,data:SCN.data};
- c.scans=c.scans||[];c.scans.unshift(d);
- try{saveCH()}catch(e){c.scans.shift();X.toast('Plus de place sur cet appareil','Le document n\'a pas pu être gardé. Supprimez d\'anciennes photos ou prenez une photo plus légère.');return}
- if(SCN.ty==='ff'&&window.PCDEP&&PCDEP.ajoute)PCDEP.ajoute({cat:'mat',ou:d.fo||'Facture fournisseur',ttc:d.mt,tva:20,ch:c.id,src:'photo',ph:1,doc:d.id});
- var f=SCN.f,ty=SCN.ty;X.xclose();recharger('docs');
- X.toast(t[0]+' rangé'+(ty==='ff'?'e':'')+' dans le chantier',ty==='ff'?(d.mt?'Ajoutée aussi aux Dépenses.':'Ajoutée aussi aux Dépenses : pensez au montant.'):'');
- if(cliky()&&ty!=='autre'&&window.PCPROD&&PCPROD.lire)setTimeout(function(){PCPROD.lire(f,d.fo)},400)}
+   var dt;try{dt=cv.toDataURL('image/jpeg',.7)}catch(e){dt=r.result}L.push({f:f,nom:f.name||'photo',mime:'image/jpeg',data:dt,ko:Math.round(dt.length*.75/1024),mt:''});scanListe()};im.onerror=function(){X.toast('Image illisible','Essayez avec une autre.')};im.src=r.result};r.readAsDataURL(f);return}
+ if(f.size>2.5e6){X.toast('PDF trop lourd','« '+(f.name||'document')+' » dépasse 2,5 Mo : prenez-le plutôt en photo.');return}
+ var r2=new FileReader();r2.onload=function(){L.push({f:f,nom:f.name||'document',mime:f.type||'',data:r2.result,ko:Math.round(f.size/1024),mt:''});scanListe()};r2.readAsDataURL(f)}
+function scanMt(){var L=SCN.L||[];$$('#chs-ap [data-chsmt]').forEach(function(i){var x=L[+i.dataset.chsmt];if(x)x.mt=i.value})}
+function scanListe(){var L=SCN.L||[],ap=$('#chs-ap'),ok=$('#chs-ok'),plus=L.length>1,ff=SCN.ty==='ff';if(!ap)return;scanMt();
+ var mtg=$('#chs-mt'),lm=mtg&&mtg.closest('label');if(lm)lm.hidden=plus;var ffb=$('#chs-ff');if(ffb)ffb.classList.toggle('un',plus);
+ if(!L.length)ap.innerHTML='';
+ else if(!plus)ap.innerHTML=/^image\//.test(L[0].mime)?'<img alt="Aperçu du document" src="'+L[0].data+'">':'<div class="chs-pdf">'+SVG(PW.docs,22)+'<b>'+esc(L[0].nom)+'</b><small>'+L[0].ko+' Ko</small></div>';
+ else ap.innerHTML='<div class="chs-n2">'+L.length+' documents</div><div class="chs-l">'+L.map(function(x,k){return '<div class="chs-r">'+(/^image\//.test(x.mime)?'<img alt="" src="'+x.data+'">':'<span class="chs-ic">'+SVG(PW.docs,18)+'</span>')+
+   '<span class="chs-x"><b>'+esc(x.nom)+'</b><small>'+x.ko+' Ko</small></span>'+(ff?'<input data-chsmt="'+k+'" inputmode="decimal" placeholder="€ TTC" aria-label="Montant TTC de '+esc(x.nom)+'" value="'+esc(x.mt||'')+'">':'')+
+   '<button type="button" class="chs-del" data-chsdel="'+k+'" aria-label="Retirer '+esc(x.nom)+'">×</button></div>'}).join('')+'</div>';
+ $$('#chs-ap [data-chsdel]').forEach(function(b){b.addEventListener('click',function(){scanMt();L.splice(+b.dataset.chsdel,1);scanListe()})});
+ if(ok){ok.disabled=!L.length;ok.textContent=plus?'Ranger les '+L.length+' documents':'Ranger dans le chantier'}}
+function scanRanger(c){var L=(SCN&&SCN.L)||[];if(!L.length)return;scanMt();
+ var t=SCTY[SCN.ty],ty=SCN.ty,fo=(($('#chs-fo')||{}).value||'').trim(),mt1=nb2(($('#chs-mt')||{}).value),n0=Date.now(),D=L.map(function(x,k){
+  return {id:'sc'+(n0+k).toString(36),ty:ty,t:t[0],n:x.nom,fo:fo,mt:(L.length>1?nb2(x.mt):mt1)||0,d:maint(),j:auj(),mime:x.mime,data:x.data}});
+ c.scans=c.scans||[];var avant=c.scans.slice();c.scans=D.slice().reverse().concat(c.scans);
+ try{saveCH()}catch(e){c.scans=avant;X.toast('Plus de place sur cet appareil',(D.length>1?'Les documents n\'ont pas pu être gardés':'Le document n\'a pas pu être gardé')+'. Supprimez d\'anciennes photos ou prenez des photos plus légères.');return}
+ if(ty==='ff'&&window.PCDEP&&PCDEP.ajoute)D.forEach(function(d){PCDEP.ajoute({cat:'mat',ou:d.fo||'Facture fournisseur',ttc:d.mt,tva:20,ch:c.id,src:'photo',ph:1,doc:d.id})});
+ var sansMt=D.filter(function(d){return !d.mt}).length,n=D.length;X.xclose();recharger('docs');
+ X.toast(n>1?n+' documents rangés dans le chantier':t[0]+' rangé'+(ty==='ff'?'e':'')+' dans le chantier',ty==='ff'?(sansMt?'Ajouté'+(n>1?'es':'e')+' aussi aux Dépenses : pensez '+(sansMt>1?'aux montants':'au montant')+'.':'Ajouté'+(n>1?'es':'e')+' aussi aux Dépenses.'):'');
+ if(cliky()&&ty!=='autre'&&window.PCPROD&&PCPROD.lire)L.forEach(function(x,k){setTimeout(function(){PCPROD.lire(x.f,fo)},400+k*1200)})}
 function nb2(s){var n=parseFloat(String(s||'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0}
 function scansHTML(c){var L=c.scans||[];if(!L.length)return '';
  return '<div><div class="sec-h"><h2>Scannés</h2><span>'+L.length+'</span></div><div class="card lst cf-l ch-docs">'+L.map(function(d){var t=SCTY[d.ty]||SCTY.autre;
@@ -565,16 +583,22 @@ function photos(c){var ck=cliky();
   ((c.ph||[]).length?'<div class="ch-ph">'+c.ph.map(function(p){var mine=p.length>2;return '<figure><span class="im"'+(p[2]?' style="background-image:url('+p[2]+')"':'')+'></span><figcaption><b>'+esc(p[0])+'</b>'+(mine?(p[1]?'<small>'+esc(p[1])+'</small>':'')+'<small>'+esc(p[3]||'')+'</small>':ck?'<span class="ck">Cliky : '+esc(p[1])+'</span>':'')+'</figcaption></figure>'}).join('')+'</div>':'<p class="hint">Aucune photo pour l\'instant.</p>')+
   (ck?'<p class="hint" style="margin-top:10px">Avec Cliky, les photos sont aussi analysées (hauteur estimée, défauts repérés).</p>':'')+'</div>';}
 var PH=null;
-function photoSheet(c){PH={img:null,pc:pieces(c)[0]||'Tout le chantier'};
+function photoSheet(c){PH={L:[],pc:pieces(c)[0]||'Tout le chantier'};
  X.xopen('Nouvelle photo',c.n,'<div class="col" style="gap:12px">'+
-  '<div class="ch-pick"><label>'+IC.photo+'Prendre une photo<input type="file" accept="image/*" capture="environment" id="ph-cam"></label><label>'+IC.docs+'Choisir une photo<input type="file" accept="image/*" id="ph-gal"></label></div>'+
+  '<div class="ch-pick"><button type="button" data-phf="cam">'+IC.photo+'Prendre une photo</button><button type="button" data-phf="gal">'+IC.docs+'Choisir des photos</button></div>'+
   '<div id="ph-ap"></div><b style="font-size:14px">Quelle pièce ?</b>'+choixPieces(c,PH.pc,'pp')+
   '<textarea class="ch-txt" id="ph-n" style="min-height:70px" placeholder="Une note sous la photo (facultatif)" aria-label="Note sous la photo"></textarea></div>',
   '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="ph-ok">Ajouter la photo</button>',function(){
   lierPieces(c,'pp',function(p){PH.pc=p});
-  ['#ph-cam','#ph-gal'].forEach(function(s){$(s).addEventListener('change',function(){var f=this.files&&this.files[0];if(f)reduire(f,function(u){PH.img=u;$('#ph-ap').innerHTML='<img class="ch-apercu" alt="Aperçu de la photo" src="'+u+'">'})})});
-  $('#ph-ok').addEventListener('click',function(){if(!PH.img){X.toast('Prenez ou choisissez une photo d\'abord','');return}
-   c.ph=c.ph||[];c.ph.push([PH.pc,$('#ph-n').value.trim(),PH.img,maint()]);saveCH();attente('photo');X.xclose();recharger('photo');X.toast('Photo ajoutée',PH.pc+(cliky()?' · Cliky l\'analyse.':''));});});}
+  /* 3/12 (Cyril : plusieurs fichiers d'un coup, partout) : plusieurs photos à la fois, une petite vue chacune avec ×, toutes dans la même pièce */
+  function vue(){var L=PH.L,ap=$('#ph-ap'),ok=$('#ph-ok');if(!ap)return;
+   ap.innerHTML=L.length===1?'<div class="ph-1"><img class="ch-apercu" alt="Aperçu de la photo" src="'+L[0]+'"><button type="button" class="chs-del" data-phdel="0" aria-label="Retirer la photo">×</button></div>':
+    L.length?'<div class="ph-g">'+L.map(function(u,k){return '<span><img alt="" src="'+u+'"><button type="button" class="chs-del" data-phdel="'+k+'" aria-label="Retirer la photo '+(k+1)+'">×</button></span>'}).join('')+'</div>':'';
+   $$('#ph-ap [data-phdel]').forEach(function(b){b.addEventListener('click',function(){L.splice(+b.dataset.phdel,1);vue()})});
+   if(ok)ok.textContent=L.length>1?'Ajouter les '+L.length+' photos':'Ajouter la photo'}
+  $$('[data-phf]').forEach(function(b){var cam=b.dataset.phf==='cam';boutonFichier(b,'ph-'+b.dataset.phf,'image/*',cam,!cam,function(F){F.forEach(function(f){reduire(f,function(u){PH.L.push(u);vue()})})})});
+  $('#ph-ok').addEventListener('click',function(){if(!PH.L.length){X.toast('Prenez ou choisissez une photo d\'abord','');return}
+   var n=PH.L.length,note=$('#ph-n').value.trim(),q=maint();c.ph=c.ph||[];PH.L.forEach(function(u){c.ph.push([PH.pc,note,u,q])});saveCH();attente('photo');X.xclose();recharger('photo');X.toast(n>1?n+' photos ajoutées':'Photo ajoutée',PH.pc+(cliky()?' · Cliky l\'analyse.':''));});});}
 function reduire(f,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=640,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);try{cb(cv.toDataURL('image/jpeg',.72))}catch(e){cb(r.result)}};im.onerror=function(){X.toast('Photo illisible','Essayez avec une autre.')};im.src=r.result};r.readAsDataURL(f);}
 
 /* ---------- Documents : pré-devis, devis, factures d'acompte, factures ---------- */
