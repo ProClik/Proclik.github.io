@@ -128,7 +128,7 @@ html body:not(#z):not(#y):not(#w):not(#v) .pdw-ov #vov-b.pdw-on .vbtn.vadd{borde
 html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-ag{position:absolute;top:-4px;right:-4px;width:36px;height:36px;padding:0!important;border-radius:50%!important;border:1px solid var(--pdw-line,rgba(20,24,42,.1))!important;background:transparent!important;box-shadow:none!important;color:var(--n1-nuit,#1B2440)!important;display:grid;place-items:center;cursor:pointer;transform:none!important}
 html[data-theme=dark] body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-ag{color:#F2EEE4!important}
 #vov-b.pdw-on .pdw-ag svg{width:17px;height:17px}
-html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-l>.card.vtrv.pdw-pl-on{position:fixed!important;inset:0!important;z-index:2147483000!important;margin:0!important;border-radius:0!important;border:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))!important;background:var(--bg,#F2F2EF)!important;box-shadow:none!important}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-l .pdw-pl-on{position:fixed!important;inset:0!important;z-index:2147483000!important;margin:0!important;border-radius:0!important;border:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))!important;background:var(--bg,#F2F2EF)!important;box-shadow:none!important}
 #vov-b.pdw-on .vtrv.pdw-pl-on .pdw-ag{display:none!important}
 #vov-b.pdw-on .vtrv.pdw-pl-on>.vpart-h{display:none!important}
 #vov-b.pdw-on .pdw-pl-h{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -16px 6px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg,#F2F2EF);border-bottom:1px solid var(--pdw-line,rgba(20,24,42,.1))}
@@ -141,3 +141,36 @@ html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-pl-x{width:40px;hei
 html.pdw-pl-html .vfoot{visibility:hidden}
 /* 2/12 Cyril : « on ne sait pas si c'est HT ou TTC » → « HT » écrit à côté du montant */
 #vov-b.pdw-on .pdw-reste>strong em{font-style:normal;font-size:14px;font-weight:800}
+/* 3/12 Cyril : « Agrandir » toujours visible, dans le widget Total à droite du montant (avant : sur le titre des travaux, souvent plus bas) */
+#vov-b.pdw-on .pdw-h{position:relative}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-ag.pdw-ag-f{top:44px;right:14px;z-index:4;width:auto;height:32px;padding:0 12px 0 10px!important;border-radius:999px!important;display:inline-flex!important;align-items:center;gap:6px;background:var(--pdw-card)!important;font:700 12.5px var(--f,inherit)!important;color:var(--fg)!important;box-shadow:none!important}
+html body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-ag.pdw-ag-f span{display:inline}
+#vov-b.pdw-on .pdw-ag.pdw-ag-f svg{width:15px;height:15px}
+html[data-theme=dark] body:not(#z):not(#y):not(#w):not(#v) #vov-b.pdw-on .pdw-ag.pdw-ag-f{color:#F2EEE4!important}
+html.pdw-pl-html #vov-b.pdw-on .pdw-ag-f{display:none!important}
+/* les 3 étapes en une petite ligne en haut à droite du widget Total */
+#vov-b.pdw-on .pdw-h.pdw-h-et{position:relative}
+#vov-b.pdw-on .pdw-h .pdw-et{position:absolute;top:15px;right:16px;display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--muted);max-width:60%;white-space:nowrap}
+#vov-b.pdw-on .pdw-h .pdw-et>span:last-child{overflow:hidden;text-overflow:ellipsis}
+#vov-b.pdw-on .pdw-et-d{display:flex;gap:3px;flex:none}
+#vov-b.pdw-on .pdw-et-d i{width:12px;height:4px;border-radius:2px;background:rgba(20,24,42,.14)}
+#vov-b.pdw-on .pdw-et-d i.ok,#vov-b.pdw-on .pdw-et-d i.cur{background:var(--n1-nuit,#1B2440)}
+html[data-theme=dark] #vov-b.pdw-on .pdw-et-d i{background:rgba(255,255,255,.18)}
+html[data-theme=dark] #vov-b.pdw-on .pdw-et-d i.ok,html[data-theme=dark] #vov-b.pdw-on .pdw-et-d i.cur{background:#F2EEE4}
+html body:not(#z) #vov-b.pdw-on .pdw-h .vfil.pdw-cache{display:none!important}
+/* 3/12 Cyril : chaque bloc dépliable du Résumé s'ouvre seul en plein écran (titre + croix en haut) */
+#vov-b.pdw-on .pdw-l details.pdw-pl-on>summary{display:none!important}
+#vov-b.pdw-on .pdw-l details.pdw-pl-on{display:block!important}
+#vov-b.pdw-on .pdw-l details.pdw-pl-on>.pdw-pl-h{margin-bottom:12px}
+#vov-b.pdw-on .pdw-l details.pdw-pl-on>:not(.pdw-pl-h):not(summary){margin-bottom:8px}
+/* le titre d'un bloc dépliable montre qu'il s'ouvre en grand : petite flèche d'agrandissement au lieu du chevron */
+#vov-b.pdw-on .pdw-l>details.card:not(.pdw-pl-on)>summary::after,#vov-b.pdw-on .pdw-l>:not(.vtrv)>details:not(.pdw-pl-on)>summary::after{content:"";display:inline-block;vertical-align:middle;margin-left:8px;flex:none;width:16px;height:16px;border:0!important;transform:none!important;background:var(--muted,#858893);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/%3E%3C/svg%3E") center/contain no-repeat}
+#vov-b.pdw-on .pdw-l details>summary{list-style:none}
+#vov-b.pdw-on .pdw-l details>summary::-webkit-details-marker{display:none}
+/* 3/12 Cyril : nom du client dans le widget Total, plus d'en-tête au-dessus des onglets */
+html body:not(#z) .pdw-ov.pdw-sans-t>.pcov-h{display:none!important}
+html body:not(#z) .pdw-ov.pdw-sans-t>#vov-b.pdw-on{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
+#vov-b.pdw-on .pdw-h .pdw-nom{display:grid;gap:1px;padding:0 0 9px;margin:0 0 9px;border-bottom:1px solid var(--pdw-line,rgba(20,24,42,.1));min-width:0}
+#vov-b.pdw-on .pdw-h .pdw-nom b{font-size:16px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vov-b.pdw-on .pdw-h .pdw-nom small{font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vov-b.pdw-on .pdw-h .pdw-nom small:empty{display:none}

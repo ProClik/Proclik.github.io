@@ -1,0 +1,12 @@
+/* Cyril 3/12 : formulaire et « Vos murs » ouverts depuis l'Espace = boutons au style des pages en widgets
+   (au trait fin, sans relief ; bleu nuit plein sans ombre pour l'action). Chargé seulement dans l'Espace (html.espb). */
+html.espb{--eb-line:rgba(20,24,42,.16)}
+html.espb[data-theme="dark"]{--eb-line:rgba(255,255,255,.18)}
+/* formulaire */
+html.espb body :is(.btn:not(.go),.btn.ghost,#bc-no,#bc-ok,#pf-later,#theme,button.add,.rf-v,.e2-tb){background:transparent!important;box-shadow:inset 0 0 0 1px var(--eb-line)!important;transform:none!important;text-shadow:none!important}
+html.espb body :is(.btn.go,#go,#pf-done,#pf-fs,#pf-ask-ok){box-shadow:none!important;transform:none!important}
+html.espb body :is(.btn,#bc-no,#bc-ok,#pf-later,#pf-done,#go)::after{box-shadow:none!important}
+html.espb body :is(.btn:not(.go),.btn.ghost,#bc-no,#bc-ok,#pf-later,button.add,.rf-v,.e2-tb):active{background:var(--eb-line)!important}
+/* Vos murs : outils (prises, interrupteurs…) */
+html.espb.esp body .btn{box-shadow:inset 0 0 0 1px var(--eb-line)!important;background:transparent!important}
+html.espb.esp body .btn:active,html.espb.esp body .btn[aria-pressed="true"]{background:var(--eb-line)!important}

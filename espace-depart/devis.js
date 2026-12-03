@@ -93,6 +93,9 @@ function listeFixe(){var l=[].filter.call(document.querySelectorAll('#v-devis .d
  if(!l.offsetParent){return}var b=document.getElementById('f2b'),r=b&&b.getBoundingClientRect(),bas=r&&r.height>0&&r.top>100?r.top:innerHeight,
  ex=$('#v-devis .dv .exemple'),h=Math.floor(bas-l.getBoundingClientRect().top-12-(ex&&ex.offsetParent?ex.offsetHeight+10:0));
  /* le bloc va jusqu'à la barre, comme Clients (Cyril 1/12 : « la même chose de partout ») */
+ 
+ /* 3/12 Cyril : « descendre plus vers la barre » : le bloc va jusqu'à 12 px de la barre ; le vide gardé sous la page pour la barre (padding de .app) est retiré tant que le bloc est calé (classe dvfx, devis.css) */
+ w.classList.toggle('dvfx',h>120);
  if(h>120){l.style.maxHeight=l.style.minHeight=h+'px';var tr=document.documentElement.scrollHeight-innerHeight;if(tr>0&&h-tr>120)l.style.maxHeight=l.style.minHeight=(h-tr)+'px'}fl()}
 window.PCDVL=listeFixe;
 var lfD;addEventListener('resize',function(){clearTimeout(lfD);lfD=setTimeout(listeFixe,80)});

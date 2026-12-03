@@ -25,6 +25,11 @@ function resume(z){
  var trv=$('.vtrv',z);
  var hero=document.createElement('div');hero.className='card pdw-h';
  var tot=trv&&$('.vtrv-t',trv),sous=trv&&$('.vtrv-s',trv),fil=$('.vfil',z);
+ /* 3/12 Cyril : « le nom du client prend trop de place, le regrouper avec le prix » : le nom (+ travaux · ville sur une ligne) passe en haut du widget Total,
+    l'en-tête de la fenêtre disparaît (on ferme avec « Fermer » en bas) */
+ var vt=$('#vov-t'),nm=vt&&vt.firstChild&&vt.firstChild.nodeType===3?vt.firstChild.textContent.trim():(vt?vt.textContent:''),sm=vt&&$('small',vt);
+ if(tot&&nm){var no=document.createElement('div');no.className='pdw-nom';var st=sm?sm.textContent.replace(new RegExp('^\\s*'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[–-]\\s*'),''):'';
+  no.innerHTML='<b></b><small></small>';no.firstChild.textContent=nm;no.lastChild.textContent=st;hero.appendChild(no);hero.classList.add('pdw-h-nom');if(B&&B.parentNode)B.parentNode.classList.add('pdw-sans-t')}
  if(tot)hero.appendChild(tot);if(sous)hero.appendChild(sous);
  /* 2/12 Cyril : « la marge finale après tout déduit clairement affichée et visible, très important » → ligne « Il vous reste » en grand
     sous le total (même calcul que « Ce qu'il vous reste » : prix HT − matériaux − frais de chantier − salariés). Un toucher ouvre le détail. */
@@ -34,10 +39,14 @@ function resume(z){
   var r=document.createElement('button');r.type='button';r.className='pdw-reste'+(neg?' neg':'');r.setAttribute('data-pdw','reste');
   r.innerHTML='<span><b>Il vous reste</b><small>après matériaux'+(/Salari/.test(($('.vpc-e',z)||{}).textContent||'')?', frais, salariés':' et frais')+'</small></span><strong><span>'+val+' <em>HT</em></span><small>'+(pc?pc.textContent.replace(' du prix',' du prix HT'):'')+'</small></strong><i aria-hidden="true">›</i>';
   hero.appendChild(r)}
- if(fil)hero.appendChild(fil);
+ /* 3/12 Cyril : « gagner de la place... enlever ou rapetisser la chronologie » : une petite ligne en haut à droite du widget, 3 traits + l'étape en cours */
+ if(fil){var E=$$('.vfil-e',fil),ci=E.findIndex(function(e){return e.classList.contains('cur')}),et=document.createElement('div');et.className='pdw-et';
+  var lab=ci>=0?($('b',E[ci])||{}).textContent||'':'Terminé';
+  et.innerHTML='<span class="pdw-et-d" aria-hidden="true">'+E.map(function(e,i){return '<i class="'+(e.classList.contains('ok')?'ok':i===ci?'cur':'')+'"></i>'}).join('')+'</span><span>'+lab+'</span>';
+  fil.hidden=true;fil.classList.add('pdw-cache');hero.appendChild(fil);hero.appendChild(et);hero.classList.add('pdw-h-et')}
  /* 2/12 Cyril : « le pré-devis en entier sur une fenêtre qui s'ouvre en cliquant sur un bouton, et que ça » → bouton agrandir */
- var vh=trv&&$('.vpart-h',trv);if(vh&&tot){var bx=document.createElement('button');bx.type='button';bx.className='pdw-ag';bx.setAttribute('data-pdw','plein');bx.setAttribute('aria-label','Voir le pré-devis en entier');
-  bx.innerHTML=SV('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>');vh.appendChild(bx)}
+ var vh=trv&&$('.vpart-h',trv),bx=null;if(vh&&tot){bx=document.createElement('button');bx.type='button';bx.className='pdw-ag';bx.setAttribute('data-pdw','plein');bx.setAttribute('aria-label','Voir le pré-devis en entier');
+  bx.innerHTML=SV('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>')+'<span>Agrandir</span>'}
  if(!tot){var t1=$('.vtotc',z);if(t1)hero=null}
  /* « Modifier la demande » : la carte part, ses boutons restent (cachés) et les tuiles les touchent */
  var md=$('.vmd',z),rec=md&&$('[data-vrecalc]',md),fm=md&&$('[data-vmd="form"]',md),mu=md&&$('[data-vmd="murs"]',md),vc=$('details.vcli',z);
@@ -49,6 +58,8 @@ function resume(z){
  if(md){md.hidden=true;md.classList.add('pdw-cache')}
  /* le reste de la page (note, supprimer) rejoint le bloc */
  var l=bloc(z);
+ /* 3/12 Cyril : « je ne vois pas le bouton » (il était sur le titre des travaux, parti plus bas) : il passe dans le widget Total, à droite du montant, toujours visible */
+ if(bx){bx.classList.add('pdw-ag-f');if(hero)hero.appendChild(bx);else l.parentNode.appendChild(bx)}
  $$('#vov-b > p.vst, #vov-b > .cl-sup').forEach(function(x){l.appendChild(x)});
  if(vc)l.insertBefore(vc,l.firstChild);
  if(hero)z.insertBefore(hero,z.firstChild);
@@ -57,18 +68,30 @@ function resume(z){
 }
 /* plein écran : le bloc des travaux reste à sa place (les boutons gardent leurs actions), il passe juste devant tout, tous les travaux ouverts */
 var PL=null;
-function plein(on){var t=B&&$('.vpan[data-vpan="devis"] .vtrv',B);if(!t)return;
- if(on){if(t.classList.contains('pdw-pl-on'))return;var tot=$('.pdw-h .vtrv-t b',B);
-  var h=document.createElement('div');h.className='pdw-pl-h';h.innerHTML='<span><b>Pré-devis</b><small>'+(tot?'Total HT '+tot.textContent:'')+'</small></span><button type="button" class="pdw-pl-x" data-pdw="plein-x" aria-label="Fermer">'+SV('<path d="M6 6l12 12M18 6L6 18"/>')+'</button>';
-  t.insertBefore(h,t.firstChild);PL=$$('details.vtrv-g',t).filter(function(d){return !d.open});PL.forEach(function(d){d.open=true});
-  t.classList.add('pdw-pl-on');document.documentElement.classList.add('pdw-pl-html');t.scrollTop=0}
- else{var h2=$('.pdw-pl-h',t);if(h2)h2.remove();(PL||[]).forEach(function(d){d.open=false});PL=null;t.classList.remove('pdw-pl-on');document.documentElement.classList.remove('pdw-pl-html')}}
+/* 3/12 Cyril : « chacun puisse s'ouvrir dans une fenêtre séparée pour n'avoir que ça sur la page » : chaque bloc dépliable du Résumé
+   (Il manque le devis du fournisseur, Le détail du calcul…) s'ouvre aussi en plein écran, seul, avec son titre et la croix. */
+function titre(t){var s=$(':scope > summary',t),b=s&&($('b',s)||s);return b?b.textContent.replace(/\s+/g,' ').trim():''}
+function plein(on,el){var trv=B&&$('.vpan[data-vpan="devis"] .vtrv',B);
+ if(on){var t=el||trv;if(!t||t.classList.contains('pdw-pl-on'))return;var tot=$('.pdw-h .vtrv-t b',B),est=t===trv;
+  var h=document.createElement('div');h.className='pdw-pl-h';h.innerHTML='<span><b>'+(est?'Pré-devis':titre(t))+'</b><small>'+(tot?'Total HT '+tot.textContent:'')+'</small></span><button type="button" class="pdw-pl-x" data-pdw="plein-x" aria-label="Fermer">'+SV('<path d="M6 6l12 12M18 6L6 18"/>')+'</button>';
+  var g=est?$$('details.vtrv-g',t).filter(function(d){return !d.open}):[];g.forEach(function(d){d.open=true});
+  var avant=t.tagName==='DETAILS'?t.open:null;if(avant!==null)t.open=true;
+  var s=$(':scope > summary',t);if(s)s.after(h);else t.insertBefore(h,t.firstChild);
+  PL={t:t,g:g,o:avant};t.classList.add('pdw-pl-on');document.documentElement.classList.add('pdw-pl-html');t.scrollTop=0}
+ else{if(!PL)return;var u=PL.t,h2=$(':scope > .pdw-pl-h',u);if(h2)h2.remove();PL.g.forEach(function(d){d.open=false});if(PL.o!==null)u.open=PL.o;u.classList.remove('pdw-pl-on');PL=null;document.documentElement.classList.remove('pdw-pl-html')}}
+/* un toucher sur le titre d'un bloc dépliable du Résumé l'ouvre en plein écran (au lieu de le déplier dans la liste) */
+document.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('summary');if(!s||!B)return;var d=s.parentNode;
+ if(!d||d.tagName!=='DETAILS'||d.classList.contains('vcli')||d.closest('.vtrv')||!d.parentNode)return;var L=d.parentNode.matches('.vpan[data-vpan="devis"] .pdw-l')?d.parentNode:d.parentNode.parentNode;
+ if(!L||!L.matches||!L.matches('.vpan[data-vpan="devis"] .pdw-l'))return;
+ e.preventDefault();if(!d.classList.contains('pdw-pl-on'))plein(true,d)},true);
 document.addEventListener('pcv-afficher',function(){document.documentElement.classList.remove('pdw-pl-html');PL=null});
-function ajuster(){if(!B||!B.classList.contains('pdw-on'))return;var m=$('.vmenu',B);if(!m)return;
+/* « Agrandir » aligné sur le montant, quelle que soit la hauteur du nom au-dessus */
+function placeAg(){var b=B&&$('.pdw-h .vtrv-t>b',B),x=B&&$('.pdw-h>.pdw-ag-f',B);if(b&&x&&b.offsetParent===x.offsetParent)x.style.top=(b.offsetTop+Math.round((b.offsetHeight-x.offsetHeight)/2))+'px'}
+function ajuster(){if(!B||!B.classList.contains('pdw-on'))return;placeAg();var m=$('.vmenu',B);if(!m)return;
  var cs=getComputedStyle(B),H=B.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-m.offsetHeight-parseFloat(getComputedStyle(m).marginBottom||0)-12;
  $$('.vpan',B).forEach(function(z){z.style.height=Math.max(260,H)+'px';var w=$('.pdw-lw',z);if(w)fl(w)})}
 function ranger(){B=$('#vov-b');if(!B)return;var pans=$$(':scope > .vpan',B);
- var ov=B.parentNode;if(!$(':scope > .vmenu',B)||!pans.length){B.classList.remove('pdw-on');if(ov)ov.classList.remove('pdw-ov');return}if(ov)ov.classList.add('pdw-ov');
+ var ov=B.parentNode;if(!$(':scope > .vmenu',B)||!pans.length){B.classList.remove('pdw-on');if(ov)ov.classList.remove('pdw-ov','pdw-sans-t');return}if(ov)ov.classList.add('pdw-ov');
  if(B.getAttribute('data-pdw')==='1')return;B.setAttribute('data-pdw','1');B.classList.add('pdw-on');
  var id=cid();if(id!==MEM.id){MEM={id:id,top:{}}}
  pans.forEach(function(z){var k=z.getAttribute('data-vpan');if(k==='devis')resume(z);else bloc(z)});
@@ -80,7 +103,7 @@ function ranger(){B=$('#vov-b');if(!B)return;var pans=$$(':scope > .vpan',B);
  pans.forEach(function(z){var l=$('.pdw-l',z),t=MEM.top[z.getAttribute('data-vpan')];if(l&&t)l.scrollTop=t});
  requestAnimationFrame(ajuster)}
 function go(){var b=$('#vov-b');if(!b){return setTimeout(go,300)}
- new MutationObserver(function(){if(b.getAttribute('data-pdw')==='1'&&!$(':scope > .vmenu',b)){b.removeAttribute('data-pdw');b.classList.remove('pdw-on');b.parentNode.classList.remove('pdw-ov')}
+ new MutationObserver(function(){if(b.getAttribute('data-pdw')==='1'&&!$(':scope > .vmenu',b)){b.removeAttribute('data-pdw');b.classList.remove('pdw-on');b.parentNode.classList.remove('pdw-ov','pdw-sans-t')}
   if(b.getAttribute('data-pdw')!=='1')ranger()}).observe(b,{childList:true});
  /* vrai.js remplace tout le contenu à chaque retouche : on repart à zéro */
  document.addEventListener('pcv-afficher',function(){b.removeAttribute('data-pdw');setTimeout(ranger,0)});

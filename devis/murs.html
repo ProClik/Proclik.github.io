@@ -839,7 +839,7 @@ $("add").addEventListener("click",ev=>{const b=ev.target.closest("[data-add]");i
  const it={k,w,x:0,face};let px=null;for(const ww of [w,...c.w.slice().sort((a,b)=>a-b)]){it.w=ww;px=place(it,REP(k)?0:(M.L-ww)/2);if(px!=null)break}
  if(px==null){$("dock").classList.remove("open");if(/^prise/.test(k)&&k!=="prisept"&&avail().includes("prisept")){const b2=document.createElement("button");b2.dataset.add="prisept";$("add").appendChild(b2);b2.click();b2.remove();toast("Plus de place en bas : <b>on la met au-dessus du plan de travail</b>",3200);return}toast("Plus de place à cette hauteur. <b>Touchez un meuble</b> pour le réduire ou le retirer",3600);return}snap();it.x=R(px);if(face===1&&c.deux)it.x=M.L-it.x-w;if(REP(k)){it.lock=true;it.askN=true;it.pulse=Date.now()}M.items.push(it);sel=M.items.length-1;$("dock").classList.remove("open");draw()});
 $("undo").onclick=undo;
-try{if(sessionStorage.getItem("pk-rotok"))document.documentElement.classList.add("rotok")}catch(e){}if(/[?&]esp=1/.test(location.search))document.documentElement.classList.add("esp");
+try{if(sessionStorage.getItem("pk-rotok"))document.documentElement.classList.add("rotok")}catch(e){}if(/[?&]esp=1/.test(location.search)){document.documentElement.classList.add("esp","espb");const l=document.createElement("link");l.rel="stylesheet";l.href="esp-boutons.css?v=1";document.head.appendChild(l)}
 $("pf-rot-x").onclick=()=>{document.documentElement.classList.add("rotok");try{sessionStorage.setItem("pk-rotok","1")}catch(e){}draw()};
 matchMedia("(orientation:landscape)").addEventListener("change",e=>{if(e.matches&&TOUCH)setTimeout(()=>toast("<b>Parfait !</b> Le mur est bien plus grand comme ça",2200),300)});
 addEventListener("pointerdown",()=>{const c=$("coach");if(c)c.hidden=true},true);
