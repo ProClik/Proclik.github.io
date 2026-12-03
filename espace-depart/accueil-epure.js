@@ -123,7 +123,47 @@ function points(k,n){var h="";for(var i=1;i<=Math.min(n,8);i++)h+='<i class="'+(
 var SEL=null;
 function anneau(p,auj0,num,sel){var q=Math.min(p,100),tr=p>100;
   return '<span class="ep-an'+(auj0?" auj":"")+(sel&&!auj0?" sel":"")+'"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" class="a0"/><circle cx="17" cy="17" r="14" class="a1'+(tr?" tr":"")+'" stroke-dasharray="'+(q*0.88).toFixed(1)+' 88"'+(q?"":' style="display:none"')+'/></svg><b>'+num+"</b></span>"+(tr?'<i class="ep-trop" title="Journée trop pleine"></i>':'<i class="ep-trop o"></i>')}
-function calendrier(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){return x.iso===SEL})?SEL:t,J=S.filter(function(x){return x.iso===sel})[0]||{j:auj(),L:A.evs(t)},dj=J.j;
+/* 2/12 (Cyril : « le calendrier, on peut faire beaucoup mieux, moderne, moins de place, compris d'un coup d'œil ») :
+   sur téléphone, « Ma journée » = une barre de 7 h à 19 h, le prochain rendez-vous en bleu nuit, les autres plus clairs,
+   un petit point de la couleur du client à côté du nom ; le trait laiton = maintenant. Avec ou sans la bande des jours (pc-ep-cal). */
+function calMode(){try{return localStorage.getItem("pc-ep-cal")||"barre-sem"}catch(e){return "barre-sem"}}
+function jMode(){try{return localStorage.getItem("pc-ep-jours")||"b"}catch(e){return "b"}}
+function j2Mode(){try{return localStorage.getItem("pc-ep-j2")||"a"}catch(e){return "a"}}
+function coulCli(e){try{return (window.PCCOUL&&PCCOUL.ev(e))||"#8A93A3"}catch(_){return "#8A93A3"}}
+function calBarre(){var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){return x.iso===SEL})?SEL:t,J=S.filter(function(x){return x.iso===sel})[0]||{j:auj(),L:A.evs(t)},dj=J.j,auj0=sel===t;
+  var L=(J.L||[]).filter(function(e){return e.k!=="free"}),now=auj0?A.nowMin():-1,H0=7*60,H1=19*60;
+  L.forEach(function(e){var a=A.hm(e.s),b=A.hm(e.e||e.s)||a+60;if(a<H0)H0=Math.floor(a/60)*60;if(b>H1)H1=Math.ceil(b/60)*60});
+  /* 2/12 20h55 Cyril : le trait de l heure doit toujours se voir, même tôt le matin ou le soir */
+  if(auj0&&now>=0){if(now<H0+15)H0=Math.max(0,Math.floor((now-30)/60)*60);if(now>H1-15)H1=Math.min(1440,Math.ceil((now+30)/60)*60)}
+  var nx=-1;L.forEach(function(e,k){if(nx<0&&(!auj0||(A.hm(e.e||e.s)||A.hm(e.s)+60)>=now))nx=k});
+  var pc=function(m){return ((m-H0)/(H1-H0)*100).toFixed(2)+"%"};
+  /* 2/12 16h (Cyril) : plus de ligne en dessous ; « Y aller » en haut à droite (pour le rendez-vous en cours ou le prochain),
+     plus de détails dans la barre : heure + nom + lieu / jour du chantier, le temps passé grisé, des repères toutes les 2 h */
+  var e0=nx>=0?L[nx]:null,l0=e0&&A.lieu(e0),go=auj0&&l0&&e0.k!=="pc";
+  var h='<section class="ep-cal ep-c ep-cb">';
+  /* 2/12 17h (Cyril : « plusieurs façons minimalistes ») : dessin de la rangée des jours au choix (pc-ep-jours) :
+     a pastilles, b chiffres seuls (aujourd'hui dans un rond), c trait sous aujourd'hui, d une seule ligne, e mini barres de charge,
+     f flèches ‹ › autour du titre (pas de rangée). */
+  var jm=jMode(),ix=S.map(function(x){return x.iso}).indexOf(sel);
+  if(calMode()==="barre-sem"&&jm!=="f")h+='<div class="ep-cb-s j-'+jm+(jm==="b"?" j2-"+j2Mode():"")+'">'+S.map(function(x){var a=x.iso===t,LL=x.L.filter(function(e){return e.k!=="free"}),ev=LL.length;
+    return '<button type="button" data-f2="ep-j:'+x.iso+'" class="'+(a?"auj":"")+(x.iso===sel&&!a?" sel":"")+(x.iso<t?" pas":"")+(ev?"":" vide")+'" aria-label="'+esc(x.j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))+(ev?", "+ev+" rendez-vous":", libre")+'"><u style="height:'+(ev?Math.min(16,5+ev*4):2)+'px"></u><small>'+JC[x.j.getDay()]+"</small><b>"+x.j.getDate()+"</b><i"+(ev?"":' class="o"')+"></i><em>"+LL.slice(0,3).map(function(e){return '<i style="--c:'+coulCli(e)+'"></i>'}).join("")+"</em><q>"+(ev||"")+"</q></button>"}).join("")+"</div>";
+  var fl=calMode()==="barre-sem"&&jm==="f",fb=function(k,s){var x=S[ix+k];return '<button type="button" class="ep-cb-ar"'+(x?' data-f2="ep-j:'+x.iso+'"':" disabled")+' aria-label="'+(k<0?"Jour d'avant":"Jour d'après")+'">'+s+"</button>"};
+  h+='<div class="ep-cb-h">'+(fl?'<span class="ep-cb-fl">'+fb(-1,"‹"):"")+'<button type="button" class="ep-cb-t" data-accv="planning">'+(auj0?"Ma journée":esc(cap1(dj.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))))+' <span>'+(L.length?L.length+" rendez-vous":"")+(fl?"":" ›")+'</span></button>'+(fl?fb(1,"›")+"</span>":"")+
+    (go?'<button type="button" class="ep-cb-go ya'+yaMode()+'" data-gps="'+esc(l0)+'" aria-label="Y aller : '+esc(l0)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11.2 19.5 4.5l-6.7 15-1.9-6.4z"/></svg><span>Y aller</span>'+(yaMode()==="4"?'<em>'+esc(String(l0).split(",")[0].replace(/^\d+[\s,]*/,"").split(" ").slice(-1)[0])+"</em>":"")+'</button>':"")+"</div>";
+  if(!L.length)return h+'<div class="ep-cb-v"><span>'+(auj0?"Rien de prévu aujourd'hui.":"Rien de prévu ce jour-là.")+'</span><button type="button" class="ep-soft" data-f2cree="rdv">'+I("pl","i lt")+"Rendez-vous</button></div></section>";
+  var jv=jvMode();h+='<div class="ep-cb-b'+(cal4()?" c4":"")+" jv"+jv+'">';
+  /* variantes 2/12 21h15 (pc-ep-jv) : 1 heure affichée, 2 avancement, 3 rendez-vous faits cochés, 4 tout */
+  for(var m=H0+120;m<H1;m+=120)h+='<i class="tk" style="left:'+pc(m)+'"></i>';
+  if(auj0&&now>H0)h+='<span class="pas" style="width:'+pc(Math.min(now,H1))+'"></span>';
+  h+=L.map(function(e,k){var a=A.hm(e.s),b=A.hm(e.e||e.s)||a+60,nm=String(e.k==="pc"?e.t:F.nomEv(e)).replace(/^Chantier\s+/,""),c=F.chDe(e),jc=c&&c.st==="run"?jours(c):null,l=A.lieu(e)||"";
+    var det=[l.split(",")[0],jc?"J"+jc.k+"/"+jc.n:""].filter(Boolean).join(" · ");
+    return '<span role="button" tabindex="0" '+(c&&c.id?'data-chouv="'+esc(c.id)+'"':'data-accv="planning"')+' class="ev'+(k===nx?" nx":"")+(auj0&&b<now?" fini":"")+'" style="--p:'+(auj0?Math.round(Math.max(0,Math.min(1,(now-a)/Math.max(1,b-a)))*100):0)+'%;--c:'+coulCli(e)+';left:'+(cal4()?"min("+pc(a)+",calc(100% - 66px))":pc(a))+';width:calc('+pc(b)+' - '+pc(a)+' - 2px)" title="'+esc(A.hTxt(e.s)+" "+nm)+'"><i style="background:'+coulCli(e)+'"></i><span class="t">'+(function(){/* 2/12 21h10 Cyril : début et fin écrits sur le rendez-vous ; bloc court = heures puis nom */var hh=e.e?A.hTxt(e.s)+" – "+A.hTxt(e.e):A.hTxt(e.s);if((b-a)/(H1-H0)<.25)return "<b>"+A.hTxt(e.s)+"</b><small>"+esc(nm)+"</small>";return "<b>"+hh+" · "+esc(nm)+"</b>"+(det?"<small>"+esc(det)+"</small>":"")})()+"</span></span>"}).join("")+
+    (auj0&&now>=H0&&now<=H1?'<span class="now" style="left:'+pc(now)+'">'+(jv==="1"||jv==="4"?"<b>"+Math.floor(now/60)+"\u00a0h\u00a0"+String(now%60).padStart(2,"0")+"</b>":"")+'</span>':"")+'</div><div class="ep-cb-hr">';
+  if(cal4())[H0,Math.round((H0+H1)/120)*60,H1].forEach(function(m2){h+='<span style="left:'+pc(m2)+'">'+(m2/60)+" h</span>"});
+  else for(var m2=H0;m2<=H1;m2+=120)h+='<span style="left:'+pc(m2)+'">'+(m2/60)+" h</span>";
+  return h+"</div></section>"}
+function cap1(t){return t.charAt(0).toUpperCase()+t.slice(1)}
+function calendrier(){if(!grand()&&!(innerWidth>=1000&&innerWidth>innerHeight)&&calMode()!=="anneaux")return calBarre();var S=semaine(),t=A.iso(auj()),sel=SEL&&S.some(function(x){return x.iso===SEL})?SEL:t,J=S.filter(function(x){return x.iso===sel})[0]||{j:auj(),L:A.evs(t)},dj=J.j;
   var h='<section class="ep-cal ep-c"><div class="ep-sem"><button type="button" class="ep-dt" data-accv="planning" aria-label="Ouvrir le planning"><span class="cap">'+JA[dj.getDay()]+"</span><b>"+dj.getDate()+"</b><small>"+MOIS[dj.getMonth()]+'<i class="ep-dt-go" aria-hidden="true">›</i></small></button><div class="ep-jrs">'+
     S.map(function(x){var a=x.iso===t;return '<button type="button" data-f2="ep-j:'+x.iso+'" aria-label="'+esc(x.j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))+(x.L.length?", "+x.L.length+" rendez-vous":", libre")+(x.p>100?", journée trop pleine":"")+'"'+(x.iso===sel?' aria-pressed="true"':"")+'><span class="l">'+JC[x.j.getDay()]+"</span>"+anneau(x.p,a,x.j.getDate(),x.iso===sel)+"</button>"}).join("")+"</div></div>";
   var L=J.L,deb=0;if(sel===t&&A.moment()!=="soir"){var n=A.nowMin();L.forEach(function(e,k){if(!deb&&A.hm(e.e||e.s)<n)deb=k+1});if(deb>=L.length)deb=Math.max(0,L.length-2)}
@@ -347,16 +387,108 @@ var SPAN={P:1,M:2,G:2};
 var SAFE=null;function safeH(){if(!SAFE){SAFE=document.createElement("div");SAFE.style.cssText="position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";document.body.appendChild(SAFE)}
   var c=getComputedStyle(SAFE);return (parseFloat(c.paddingTop)||0)+(parseFloat(c.paddingBottom)||0)}
 function RANGS(){return !grand()&&innerHeight-safeH()<750?4:5}
+/* 2/12 18h30 (Cyril) : sur téléphone, sous le calendrier, une seule composition fixe (maquette E1 « Graphiques », couleurs C2) :
+   une grande tuile du mois (anneau encaissé / à encaisser, dépenses, « Il vous reste »), À encaisser et Demandes à droite,
+   puis À faire, Chantiers et Devis. Couleurs du calendrier : la couleur de l'Espace (--f2-act-j / --f2-act-n) et le laiton
+   pour ce qui attend. Toucher une tuile ouvre sa page. pc-ep-acc = "grille" remet les widgets à choisir. */
+P.up='<path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/>';
+function accBord(){try{var t=localStorage.getItem("pc-ep-bord");return /^[0-3]$/.test(t||"")?t:"2"}catch(e){return "2"}}
+function accBtn(){try{var t=localStorage.getItem("pc-ep-btn");return /^[0-4]$/.test(t||"")?t:"2"}catch(e){return "2"}}
+function accRacc(){try{return localStorage.getItem("pc-ep-racc")==="0"?"0":"1"}catch(e){return "1"}}
+function accDA(){try{return localStorage.getItem("pc-ep-da")==="0"?"0":"1"}catch(e){return "1"}}
+function yaMode(){try{var t=localStorage.getItem("pc-ep-ya");return /^[0-4]$/.test(t||"")?t:"1"}catch(e){return "1"}}
+function cal4(){try{return localStorage.getItem("pc-ep-cal4")!=="0"}catch(e){return true}}
+function jvMode(){try{var t=localStorage.getItem("pc-ep-jv");return /^[0-4]$/.test(t||"")?t:"0"}catch(e){return "0"}}
+function primMode(){try{var t=localStorage.getItem("pc-ep-prim");return /^[0-4]$/.test(t||"")?t:"1"}catch(e){return "1"}}
+function teteMode(){try{var t=localStorage.getItem("pc-ep-tete");return /^[0-8]$/.test(t||"")?t:"7"}catch(e){return "7"}}
+function accTeinte(){try{var t=localStorage.getItem("pc-ep-teinte");return /^[1-4]$/.test(t||"")?t:"2"}catch(e){return "2"}}
+function accMode(){try{return localStorage.getItem("pc-ep-acc")||"e"}catch(e){return "e"}}
+/* 2/12 19h (Cyril : « on peut encore changer par rapport à la place qu'il y a, on aura moins de tailles qu'avant, c'est tout ») :
+   6 places fixes (1 grande, 2 moyennes à droite, 3 petites en bas) ; appui long = modifier, toucher une place = choisir son widget. pc-ep-e */
+var EPL=[["g","mois"],["m1","encaisser"],["m2","demandes"],["p1","afaire"],["p2","chantiers"],["p3","devis"]];
+var EW={mois:["Le mois","up"],encaisser:["À encaisser","fa"],demandes:["Demandes","user"],afaire:["À faire","ck"],chantiers:["Chantiers","ch"],devis:["Devis","de"],depenses:["Dépenses","dp"],factures:["Factures","fa"],planning:["Planning","jo"]};
+function placesE(){var c=lsG("pc-ep-e",null)||{},o={};EPL.forEach(function(p){o[p[0]]=EW[c[p[0]]]?c[p[0]]:p[1]});if(o.g!=="mois"&&o.m1==="mois")o.m1="encaisser";return o}
+function court(t){return String(t||"").replace(/\s+(à|a)\s+(valider|vérifier|envoyer|ranger|commander|suivre)\b.*$/i,"").replace(/^(Cabinet|Société|SARL|SAS|Entreprise)\s+/i,"").replace(/\s+manquantes?$/i,"")}
+function ewHTML(k,z){var ch=function(i,l){return '<span class="ee-ch'+(l?" "+l:"")+'">'+I(i)+"</span>"},eu=function(n){return eur(n)+" €"},cv='<i class="ee-cv">›</i>',w=EW[k],hh=function(l,c){return '<span class="ee-hh">'+ch(w[1],l)+esc(w[0])+(c?cv:"")+"</span>"};
+  /* 2/12 19h15 : plus de doublon avec « À encaisser », un chiffre qui colle aux lignes, textes entiers, une action par widget */
+  var go=function(t){return '<span class="ee-go"><span>'+esc(t)+'</span><i aria-hidden="true">›</i></span>'};
+  if(k==="mois"){var S=serie(),enc=S.v[5]||0,av=S.v[4]||0,dp=depenses().tot,reste=enc-dp,pa=enc>0?Math.max(0,reste)/enc:0,mn=MOISL[auj().getMonth()],mp=MOISL[(auj().getMonth()+11)%12],ev=av?Math.round((enc-av)/av*100):null;
+    var an='<svg class="ee-an" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" class="b"/><circle cx="22" cy="22" r="17" class="a" stroke-dasharray="'+(106.8*pa).toFixed(1)+' 107" transform="rotate(-90 22 22)"'+(pa?"":' style="display:none"')+"/></svg>";
+    if(accDA()==="1")return ['data-accv="factures"','<span class="ee-hh">'+ch("up")+esc(cap1(mn))+cv+"</span>"+'<span class="ee-mid">'+an+'<span><small>Il vous reste</small><b class="ee-n'+(reste<0?" neg":"")+'">'+eur(reste)+"<small> €</small></b><small class=\"ee-pr\">après dépenses, TTC</small></span></span>"+
+      '<span class="ee-ln"><span><i class="ee-d a"></i>Encaissé</span><span>'+eu(enc)+'</span></span><span class="ee-ln"><span><i class="ee-d r"></i>Dépenses</span><span>'+(dp?"− ":"")+eu(dp)+"</span></span>"+
+      '<span class="ee-br">'+S.v.map(function(v,i){var m=(auj().getMonth()+i+7)%12;return '<span'+(i===5?' class="on"':"")+'><i style="height:'+Math.max(4,Math.round(v/Math.max.apply(null,S.v.concat([1]))*100))+'%"></i><small>'+MOISL[m].charAt(0).toUpperCase()+"</small></span>"}).join("")+"</span>"+
+      (ev===null?"":'<span class="ee-ln ee-cmp"><span>Par rapport à '+esc(mp)+'</span><span class="ee-ev'+(ev<0?" neg":"")+'">'+(ev<0?"↓ ":"↑ ")+Math.abs(ev)+" %</span></span>")];
+    return ['data-accv="factures"','<span class="ee-hh">'+ch("up")+esc(cap1(mn))+cv+"</span>"+'<span class="ee-mid">'+an+'<span><b class="ee-n">'+eur(enc)+"<small> €</small></b><small>encaissés</small></span></span>"+
+      '<span class="ee-ln"><span><i class="ee-d r"></i>Dépenses</span><span>'+(dp?"− ":"")+eu(dp)+"</span></span>"+
+      '<span class="ee-br">'+S.v.map(function(v,i){var m=(auj().getMonth()+i+7)%12;return '<span'+(i===5?' class="on"':"")+'><i style="height:'+Math.max(4,Math.round(v/Math.max.apply(null,S.v.concat([1]))*100))+'%"></i><small>'+MOISL[m].charAt(0).toUpperCase()+"</small></span>"}).join("")+"</span>"+
+      (ev===null?"":'<span class="ee-ln"><span>Par rapport à '+esc(mp)+'</span><span class="ee-ev'+(ev<0?" neg":"")+'">'+(ev<0?"↓ ":"↑ ")+Math.abs(ev)+" %</span></span>")+
+      '<span class="ee-reste"><span><i class="ee-d a"></i>Il vous reste</span><b'+(reste<0?' class="neg"':"")+">"+eu(reste)+"</b></span>"]}
+  if(k==="encaisser"){var f2=factures();return ['data-accv="factures"',hh("r",z!=="p")+'<b class="ee-n m">'+eur(f2.tot)+"<small> €</small></b>"+
+    (f2.ret?'<small class="ee-l r"><i class="ee-d r"></i>'+(f2.ret>=f2.tot?"en retard":eu(f2.ret)+" en retard")+"</small>":"<small>"+(f2.tot?"attendu":"tout est encaissé")+"</small>")+go(f2.ret?"Relancer":"Voir")]}
+  if(k==="demandes"){var R=demandes();return [R[0]?R[0].attr:'data-accv="devis"',hh("l",z!=="p")+'<span class="ee-nl"><b class="ee-n m">'+R.length+"</b>"+(R.length?'<small class="ee-l">nouvelle'+(R.length>1?"s":"")+"</small>":"<small>aucune</small>")+"</span>"+
+    (R[0]?'<small class="ee-s">'+esc(R[0].n||"")+"</small>"+go("Répondre"):"")]}
+  if(k==="afaire"){var AF=F.aFaire(A.donnees()).filter(function(x){return x[4]!=="suivre"}),tf=AF.reduce(function(s,x){return s+(x[0]||0)},0),n=z==="g"?6:2,vu=AF.slice(0,n),re=tf-vu.reduce(function(s,x){return s+(x[0]||0)},0);
+    var lab=function(x){return x[1]==="fournisseur"?x[0]+" prix à demander":court(F.ligneAF(x))};
+    return ['data-accv="'+(AF[0]?AF[0][5]:"devis")+'"',hh("l",z!=="p")+'<b class="ee-n m">'+tf+"</b>"+(AF.length?vu.map(function(x,i){return '<small class="ee-ck'+(i?"":" l")+'"><i></i><span>'+esc(lab(x))+"</span></small>"}).join("")+(re>0?go("+ "+re+" autre"+(re>1?"s":"")):go("Commencer")):"<small>tout est à jour</small>")]}
+  if(k==="chantiers"){var C=chantiers().L,c1=C[0],j1=c1&&jours(c1.c);
+    return [c1?'data-chouv="'+esc(c1.c.id)+'"':'data-accv="chantiers"',hh("",z!=="p")+'<b class="ee-n m">'+C.length+"</b>"+
+      (c1?'<small class="ee-s f">'+esc(court(c1.c.n))+"</small>"+(j1?'<span class="ee-sg">'+Array.apply(null,Array(Math.min(j1.n,8))).map(function(_,i){return "<i"+(i<j1.k?' class="on"':"")+"></i>"}).join("")+'</span><small class="ee-s">jour '+j1.k+" sur "+j1.n+"</small>":'<small class="ee-s">'+c1.p+" %</small>")+go("Voir"):"<small>aucun en cours</small>")]}
+  if(k==="devis"){var v=devis(),pv=v.tot?v.sg/v.tot:0;
+    return ['data-accv="devis"',hh("",z!=="p")+'<span class="ee-dv"><svg class="ee-an p" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" class="b"/><circle cx="22" cy="22" r="17" class="a" stroke-dasharray="'+(106.8*pv).toFixed(1)+' 107" transform="rotate(-90 22 22)"'+(pv?"":' style="display:none"')+'/></svg><b class="ee-n s">'+v.sg+"/"+v.tot+"</b></span>"+
+      '<small class="ee-s">'+(v.tot?v.sg+" accepté"+(v.sg>1?"s":""):"aucun devis envoyé")+"</small>"+(v.att.length?go("Relancer"):go("Voir"))]}
+  if(k==="depenses"){var x=depenses();return ['data-accv="depenses"',hh("",z!=="p")+'<b class="ee-n m">'+eur(x.tot)+"<small> €</small></b><small>en "+MOISL[auj().getMonth()]+"</small>"+go(x.ar?"Ranger "+x.ar:"Ajouter")]}
+  if(k==="factures"){var L=F.fa(),f3=factures();return ['data-accv="factures"',hh("",z!=="p")+'<b class="ee-n m">'+L.length+"</b>"+(f3.pret.length?'<small class="ee-l">'+f3.pret.length+" prête"+(f3.pret.length>1?"s":"")+"</small>"+go("Envoyer"):"<small>"+f3.att.length+" en attente</small>"+go("Voir"))]}
+  if(k==="planning"){var nr=semaineN();return ['data-accv="planning"',hh("",z!=="p")+'<b class="ee-n m">'+nr+'</b><small>rendez-vous</small><small class="ee-s">sur 7 jours</small>'+go("Voir")]}
+  return ["",""]}
+/* 2/12 21h35 Accueil allégé (pc-ep-lg 1/2) : chaque widget = 1 chiffre + 1 mot + 1 action, le détail en touchant */
+function lgMode(){try{var t=localStorage.getItem("pc-ep-lg");return /^[0-2]$/.test(t||"")?t:"0"}catch(e){return "0"}}
+function ewLite(k,z){var w=EW[k],ch=function(i,l){return '<span class="ee-ch'+(l?" "+l:"")+'">'+I(i)+"</span>"},go=function(t){return '<span class="ee-go"><span>'+esc(t)+'</span><i aria-hidden="true">›</i></span>'},
+  hh=function(l,t){return '<span class="ee-hh">'+ch(w[1],l)+esc(t||w[0])+"</span>"},n=function(v,u){return '<b class="ee-n m">'+v+(u?"<small> "+u+"</small>":"")+"</b>"},lb=function(t,c){return '<small class="ee-lb'+(c?" "+c:"")+'">'+esc(t)+"</small>"};
+  if(k==="mois"){var S=serie(),enc=S.v[5]||0,dp=depenses().tot,reste=enc-dp;return ['data-accv="factures"',hh("",cap1(MOISL[auj().getMonth()]))+lb("Il vous reste")+'<b class="ee-n'+(reste<0?" neg":"")+'">'+eur(reste)+"<small> €</small></b>"+go("Voir le détail")]}
+  if(k==="encaisser"){var f=factures();return ['data-accv="factures"',hh("r")+n(eur(f.tot),"€")+lb(f.ret?"en retard":f.tot?"attendu":"tout est encaissé",f.ret?"r":"")+go(f.ret?"Relancer":"Voir")]}
+  if(k==="demandes"){var R=demandes();return [R[0]?R[0].attr:'data-accv="devis"',hh("")+n(R.length)+lb(R.length>1?"nouvelles":R.length?"nouvelle":"aucune")+go(R.length?"Répondre":"Voir")]}
+  if(k==="afaire"){var AF=F.aFaire(A.donnees()).filter(function(x){return x[4]!=="suivre"}),tf=AF.reduce(function(s,x){return s+(x[0]||0)},0);return ['data-accv="'+(AF[0]?AF[0][5]:"devis")+'"',hh("")+n(tf)+lb(tf?"à faire":"tout est à jour")+go(tf?"Commencer":"Voir")]}
+  if(k==="chantiers"){var C=chantiers().L,c1=C[0];return [c1?'data-chouv="'+esc(c1.c.id)+'"':'data-accv="chantiers"',hh("")+n(C.length)+lb("en cours")+go("Voir")]}
+  if(k==="devis"){var v=devis();return ['data-accv="devis"',hh("")+n(v.att.length)+lb("en attente")+go(v.att.length?"Relancer":"Voir")]}
+  if(k==="depenses"){var x=depenses();return ['data-accv="depenses"',hh("")+n(eur(x.tot),"€")+lb("ce mois-ci")+go("Ajouter")]}
+  if(k==="factures"){var f3=factures();return ['data-accv="factures"',hh("")+n(f3.pret.length)+lb("à envoyer")+go(f3.pret.length?"Envoyer":"Voir")]}
+  if(k==="planning"){return ['data-accv="planning"',hh("")+n(semaineN())+lb("rendez-vous sur 7 jours")+go("Voir")]}
+  return ewHTML(k,z)}
+function accE(){var P0=placesE(),prim=(function(){var f=factures(),R=demandes(),u=Object.keys(P0).map(function(p){return P0[p]});if(f.ret&&u.indexOf("encaisser")>=0)return "encaisser";if(R.length&&u.indexOf("demandes")>=0)return "demandes";return u.indexOf("afaire")>=0?"afaire":""})(),lg=lgMode(),t=function(pl,z,cls){var k=P0[pl],r=lg!=="0"?ewLite(k,z):ewHTML(k,z);if(k===prim)cls=(cls?cls+" ":"")+"ee-prim";
+    return '<button type="button" class="ee-t'+(cls?" "+cls:"")+(EDIT?" ee-ed":"")+" ee-w-"+k+'" data-eepl="'+pl+'" '+(EDIT?"":r[0])+">"+r[1]+(EDIT?'<span class="ee-chg">Changer</span>':"")+"</button>"};
+  return '<div class="ep-e t'+accTeinte()+" b"+accBord()+" k"+accBtn()+" rc"+accRacc()+" da"+accDA()+" pm"+primMode()+(EDIT?" ee-edit":"")+(lg!=="0"?" lg lg"+lg:"")+'">'+(lg==="2"?'<div class="ee-r1">'+t("g","g","ee-big")+'</div><div class="ee-r2">'+t("m1","p")+t("m2","p")+t("p1","p")+"</div></div>":'<div class="ee-r1">'+t("g","g","ee-big")+'<div class="ee-col">'+t("m1","m")+t("m2","m")+"</div></div>"+
+    '<div class="ee-r2">'+t("p1","p")+t("p2","p")+t("p3","p")+"</div></div>")}
+function choixE(pl){var P0=placesE(),cur=P0[pl],L=Object.keys(EW).filter(function(k){return k!=="mois"||pl==="g"});
+  F.X.xopen("Choisir le widget",pl==="g"?"Pour la grande place":/^m/.test(pl)?"Pour cette place moyenne":"Pour cette petite place",
+    '<div class="f2 f2ep"><div class="ee-pick">'+L.map(function(k){return '<button type="button" data-eek="'+k+'" aria-pressed="'+(k===cur)+'"><span class="ee-ch">'+I(EW[k][1])+"</span>"+esc(EW[k][0])+"</button>"}).join("")+"</div></div>",
+    '<button class="btn go" data-xclose style="width:100%">Fermer</button>',function(){$$("[data-eek]").forEach(function(b){b.onclick=function(){var c=lsG("pc-ep-e",null)||{},P1=placesE();
+      /* le widget déjà ailleurs échange sa place avec celui d'ici : pas de doublon */
+      Object.keys(P1).forEach(function(p){if(P1[p]===b.dataset.eek&&p!==pl)c[p]=P1[pl]});c[pl]=b.dataset.eek;lsS("pc-ep-e",c);var x=$("[data-xclose]");if(x)x.click();if(window.PCF2Rendre)PCF2Rendre()}})})}
+/* appui long sur une tuile = modifier ; en modification, toucher une tuile = choisir son widget */
+(function(){var lp=null;
+  d.addEventListener("pointerdown",function(e){var el=e.target.closest&&e.target.closest(".ep-e .ee-t");if(!el||EDIT)return;var p={x:e.clientX,y:e.clientY};
+    lp={p:p,t:setTimeout(function(){lp=null;BLOQ=Date.now();edition(true)},480)}},true);
+  d.addEventListener("pointermove",function(e){if(lp&&Math.abs(e.clientX-lp.p.x)+Math.abs(e.clientY-lp.p.y)>8){clearTimeout(lp.t);lp=null}},true);
+  var fin=function(){if(lp){clearTimeout(lp.t);lp=null}};d.addEventListener("pointerup",fin,true);d.addEventListener("pointercancel",fin,true);
+  d.addEventListener("click",function(e){var el=e.target.closest&&e.target.closest(".ep-e .ee-t");if(!el)return;
+    if(Date.now()-BLOQ<600){e.preventDefault();e.stopPropagation();return}
+    if(EDIT){e.preventDefault();e.stopPropagation();choixE(el.getAttribute("data-eepl"))}},true)})();
+function ajusteE(){var e=$(".ep-e");if(!e)return;var nb=$("#f2b"),bt=nb&&nb.getBoundingClientRect().height?nb.getBoundingClientRect().top:innerHeight;
+  var ex=$(".f2ep .ep-ex");e.style.height=Math.max(330,Math.floor(bt-e.getBoundingClientRect().top-14-(ex?ex.offsetHeight+4:0)))+"px"}
 function html(){var c=conf(),h="";VU={};
   /* 30/11 18h33 (Cyril) : en haut à gauche le jour puis la météo ; à droite, au niveau de « Bonjour », le Scanner et le micro, toujours visibles */
-  h+='<div class="ep-tete"><div><span class="date">'+esc(F.cap(F.jourTxt(auj())))+meteoHTML()+"</span><h1>"+esc(F.salut())+'</h1></div>'+
+  /* 2/12 21h30 variantes du haut (pc-ep-tete) : 0 actuel, 1 date en petites capitales, 2 rond initiale, 3 compact, 4 phrase du jour */
+  var tt=teteMode(),sal=F.salut(),dt=F.cap(F.jourTxt(auj())),ini=String(sal).trim().split(/\s+/).pop().charAt(0).toUpperCase(),
+    phr=(function(){try{var f=factures(),R=demandes(),p=[];if(f.ret)p.push(eur(f.ret)+" € en retard");if(R.length)p.push(R.length+" demande"+(R.length>1?"s":"")+" à voir");return p.length?p.join(" · "):"Rien d'urgent aujourd'hui"}catch(e){return ""}})();
+  h+='<div class="ep-tete tt'+tt+'">'+(tt==="2"?'<span class="ep-ini" aria-hidden="true">'+esc(ini)+"</span>":"")+'<div>'+(tt==="2"&&false?"":tt==="6"?'<span class="date">'+esc(String(sal).split(/\s+/).slice(0,-1).join(" "))+" · "+esc(dt)+meteoHTML()+"</span><h1>"+esc(String(sal).split(/\s+/).pop())+"</h1>":tt==="4"?"<h1>"+esc(sal)+'</h1><span class="date">'+esc(dt)+meteoHTML()+'</span><span class="phr">'+esc(phr)+"</span>":tt==="2"?"<h1>"+esc(sal)+'</h1><span class="date">'+esc(dt)+meteoHTML()+"</span>":'<span class="date">'+esc(dt)+meteoHTML()+"</span><h1>"+esc(sal)+"</h1>")+'</div>'+
     (EDIT?'<button type="button" class="ep-hb" data-f2="ep-ed-plus" aria-label="Ajouter un widget"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>'+
       '<button type="button" class="ep-ok" data-f2="ep-ed-ok">OK</button></div>':
-    '<button type="button" class="ep-hb" data-f2="doc" aria-label="Scanner un papier"><svg viewBox="0 0 24 24" aria-hidden="true">'+P.sc+'</svg></button>'+
-    '<button type="button" class="ep-hb on" data-f2="ep-mic" aria-label="Parler à ProClik (dictée)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>');
+    '<span class="ep-act"><button type="button" class="ep-hb" data-f2="doc" aria-label="Scanner un papier"><svg viewBox="0 0 24 24" aria-hidden="true">'+P.sc+'</svg></button>'+
+    '<button type="button" class="ep-hb on" data-f2="ep-mic" aria-label="Parler à ProClik (dictée)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span></div>');
   var vco=$("#vco");if(vco&&!vco.hidden){var sp=vco.querySelector("span");h+='<div class="demo-b"><span>'+(sp?sp.innerHTML:"<b>Mode démo.</b>")+'</span><button class="pill" type="button" data-f2="connexion" style="height:34px;padding:0 14px;font-size:12.5px">Se connecter</button></div>'}
   if(window.PCNEG&&PCNEG.accueilHTML)h+=PCNEG.accueilHTML();
   h+=calendrier();
+  if(!grand()&&accMode()==="e"){h+=accE();if(!window.PCSANSDEMO)h+='<p class="exn ep-ex">Chiffres d\'exemple</p>';return h}
   /* 1/12 8h53 (Cyril : « quand on supprime un widget, cette place en pointillés pour dire que c'est là qu'il faut mettre d'autres widgets ») :
      en mode modifier, un widget enlevé laisse sa place en pointillés, avec un + ; elle disparaît en touchant OK */
   var K=c.ordre.filter(function(k){return (c.on[k]||(EDIT&&TROUS.indexOf(k)>=0))&&dispo(k)}),TR=function(k){return EDIT&&!c.on[k]&&TROUS.indexOf(k)>=0},
@@ -389,7 +521,7 @@ function html(){var c=conf(),h="";VU={};
 /* les widgets prennent la place qui reste (téléphone) : on calcule la hauteur d'une ligne */
 /* 1/12 0h31 (Cyril : « le calendrier dépasse des autres widgets ») : en deux colonnes, le bas du calendrier
    s'aligne exactement sur le bas des widgets ; les rendez-vous qui ne tiennent plus s'en vont par la fin */
-function ajuste(){ajuste0();var g=$(".ep-grille"),cal=$(".f2ep .f2a>.ep-cal");if(!g||!cal||getComputedStyle(cal).gridColumnStart!=="1")return;
+function ajuste(){ajusteE();ajuste0();var g=$(".ep-grille"),cal=$(".f2ep .f2a>.ep-cal");if(!g||!cal||getComputedStyle(cal).gridColumnStart!=="1")return;
   var W=$$(".ep-w:not(.ep-hors)",g),bas=0;W.forEach(function(w){bas=Math.max(bas,w.getBoundingClientRect().bottom)});if(!bas)return;
   var hh=Math.max(0,Math.floor(bas-cal.getBoundingClientRect().top));cal.style.minHeight=hh+"px";cal.style.maxHeight=hh+"px";cal.style.alignSelf="start";
   var X=$$(".ep-jh2,.ep-rv.ep-suite",cal);while(X.length&&cal.scrollHeight>cal.clientHeight+1){enleve(X.pop());var l=X[X.length-1];if(l&&l.classList.contains("ep-jh2"))enleve(X.pop())}}
@@ -447,7 +579,7 @@ function cpArtisan(){try{var art=lsG("pc-vrai-artisan",null)||{},id=lsG("pc-vrai
 var ICM={nuage:'<path d="M7 18h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.4A3.3 3.3 0 0 0 7 18z"/>',
   pluie:'<path d="M7 15h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.4A3.3 3.3 0 0 0 7 15z"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"/>',
   soleil:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'};
-var METEO_ON=false;/* Cyril 30/11 19h38 : « note-le, on le branchera plus tard » : prêt, mais pas encore branché */
+var METEO_ON=(function(){try{return localStorage.getItem("pc-ep-meteo-on")!=="0"}catch(e){return true}})();/* 2/12 21h29 Cyril : météo allumée (code postal de l entreprise, open-meteo, sans clé) *//* Cyril 30/11 19h38 : « note-le, on le branchera plus tard » : prêt, mais pas encore branché */
 function meteoHTML(){if(!METEO_ON)return "";var cp=cpArtisan(),m=METEO||lsG("pc-ep-meteo",null);if(!cp)return "";
   if(!m||m.cp!==cp||Date.now()-m.t>36e5){chargeMeteo();if(!m||m.cp!==cp)return ""}
   return '<span class="ep-met"> · <svg viewBox="0 0 24 24" aria-hidden="true">'+ICM[m.pluie?"pluie":m.soleil?"soleil":"nuage"]+"</svg><b>"+m.temp+"°</b></span>"}
@@ -533,7 +665,7 @@ function musique(){var pr=lsG("pc-ep-musique","");F.X.xopen("Ma musique","Choisi
 function agir(v){
   if(v==="perso"){perso();return true}
   if(v==="ep-ed-ok"){edition(false);return true}
-  if(v==="ep-ed-plus"){ajouter();return true}
+  if(v==="ep-ed-plus"){if($(".ep-e"))choixE("p3");else ajouter();return true}
   if(v.indexOf("ep-trou:")===0){ajouter(v.slice(8));return true}
   if(v==="ep-mic"){var sp=$("#speak");if(sp)sp.click();return true}
   if(v==="ep-musique"){musique();return true}

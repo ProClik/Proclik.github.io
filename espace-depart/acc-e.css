@@ -1,0 +1,312 @@
+/* 2/12 18h30 (Cyril) : Accueil téléphone, composition E1 « Graphiques » aux couleurs du calendrier (C2) :
+   la couleur de l'Espace (--f2-act-j / --f2-act-n) partout, le laiton pour ce qui attend. */
+html body:not(#z) .f2ep{--ee-ac:var(--f2-act-j,#1B2440);--ee-l:#A8823F;--ee-card:var(--z-card,#FBFBFA);--ee-soft:#EEEFF2;--ee-fg:var(--z-fg,#141A2E);--ee-mut:var(--z-mut,#7A8090);--ee-line:rgba(27,36,64,.08)}
+html[data-theme=dark] body:not(#z) .f2ep{--ee-ac:var(--f2-act-n,#F2EEE4);--ee-l:#D4B483;--ee-card:#1B2440;--ee-soft:#2A3350;--ee-fg:#F2EEE4;--ee-mut:#8D94A8;--ee-line:rgba(242,238,228,.08)}
+html body:not(#z) .f2ep .ep-e{display:flex;flex-direction:column;gap:10px;margin-top:10px;height:420px}
+html body:not(#z) .f2ep .ep-e .ee-r1{flex:1.55;display:flex;gap:10px;min-height:0}
+html body:not(#z) .f2ep .ep-e .ee-r2{flex:1;display:flex;gap:10px;min-height:0}
+html body:not(#z) .f2ep .ep-e .ee-col{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+html body:not(#z) .f2ep .ep-e .ee-t{appearance:none;border:0;font:inherit;text-align:left;cursor:pointer;flex:1;min-width:0;min-height:0;overflow:hidden;background:var(--ee-card);color:var(--ee-fg);border-radius:22px;padding:12px 13px;display:flex;flex-direction:column;align-items:stretch;box-shadow:0 1px 2px rgba(20,26,46,.04),0 6px 18px rgba(20,26,46,.05);position:relative}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e .ee-t{box-shadow:none}
+html body:not(#z) .f2ep .ep-e .ee-big{flex:1.2}
+html body:not(#z) .f2ep .ep-e .ee-hh{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13px;white-space:nowrap;min-width:0}
+html body:not(#z) .f2ep .ep-e .ee-ch{width:26px;height:26px;border-radius:8px;background:var(--ee-soft);color:var(--ee-ac);display:flex;align-items:center;justify-content:center;flex:none}
+html body:not(#z) .f2ep .ep-e .ee-ch svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html body:not(#z) .f2ep .ep-e .ee-cv{margin-left:auto;width:20px;height:20px;border-radius:50%;background:var(--ee-soft);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--ee-mut);font-style:normal;flex:none}
+html body:not(#z) .f2ep .ep-e .ee-n{font-size:28px;font-weight:300;letter-spacing:-.5px;line-height:1;color:var(--ee-fg);display:block}
+html body:not(#z) .f2ep .ep-e .ee-n small{font-size:14px;color:var(--ee-mut);font-weight:400}
+html body:not(#z) .f2ep .ep-e .ee-n.m{font-size:25px;margin-top:9px}
+html body:not(#z) .f2ep .ep-e .ee-n.s{font-size:21px}
+html body:not(#z) .f2ep .ep-e small{font-size:11.5px;font-weight:700;color:var(--ee-mut);line-height:1.35;display:block}
+html body:not(#z) .f2ep .ep-e .ee-mid{display:flex;align-items:center;gap:11px;margin-top:10px}
+html body:not(#z) .f2ep .ep-e .ee-mid small{margin-top:3px}
+html body:not(#z) .f2ep .ep-e .ee-an{width:70px;height:70px;flex:none}
+html body:not(#z) .f2ep .ep-e .ee-an.p{width:40px;height:40px}
+html body:not(#z) .f2ep .ep-e .ee-an circle{fill:none;stroke-width:6.5}
+html body:not(#z) .f2ep .ep-e .ee-an .b{stroke:var(--ee-l)}
+html body:not(#z) .f2ep .ep-e .ee-an .a{stroke:var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e .ee-an.p .b{stroke:var(--ee-soft)}
+html body:not(#z) .f2ep .ep-e .ee-an.p .a{stroke-linecap:round}
+html body:not(#z) .f2ep .ep-e .ee-ln{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;padding:2.5px 0;color:var(--ee-fg)}
+html body:not(#z) .f2ep .ep-e .ee-big .ee-ln:first-of-type{margin-top:9px}
+html body:not(#z) .f2ep .ep-e .ee-ln>span:first-child{color:var(--ee-mut);display:flex;align-items:center;gap:5px}
+html body:not(#z) .f2ep .ep-e .ee-d{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none;background:var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e .ee-d.l{background:var(--ee-l)}
+html body:not(#z) .f2ep .ep-e .ee-reste{margin-top:auto;border-top:1px solid var(--ee-line);padding-top:8px;display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:800}
+html body:not(#z) .f2ep .ep-e .ee-reste b{font-size:19px;font-weight:700;color:var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e .ee-reste b.neg{color:#C2453B}
+html body:not(#z) .f2ep .ep-e .ee-l{color:var(--ee-l);display:flex;align-items:center;gap:5px}
+html body:not(#z) .f2ep .ep-e .ee-go{margin-top:auto;font-size:12px;font-weight:800;color:var(--ee-fg)}
+html body:not(#z) .f2ep .ep-e .ee-nl{display:flex;align-items:baseline;gap:6px;margin-top:9px}
+html body:not(#z) .f2ep .ep-e .ee-nl .ee-n{margin:0}
+html body:not(#z) .f2ep .ep-e .ee-s{margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#z) .f2ep .ep-e .ee-s.f{color:var(--ee-fg)}
+html body:not(#z) .f2ep .ep-e .ee-r2 .ee-n.m{margin:8px 0 5px}
+html body:not(#z) .f2ep .ep-e .ee-ck{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;font-size:11px;padding:1px 0}
+html body:not(#z) .f2ep .ep-e .ee-ck i{width:11px;height:11px;border-radius:4px;border:1.8px solid currentColor;flex:none}
+html body:not(#z) .f2ep .ep-e .ee-ck.l{color:var(--ee-l)}
+html body:not(#z) .f2ep .ep-e .ee-sg{display:flex;gap:3px;margin-top:6px}
+html body:not(#z) .f2ep .ep-e .ee-sg i{flex:1;height:6px;border-radius:3px;background:var(--ee-soft)}
+html body:not(#z) .f2ep .ep-e .ee-sg i.on{background:var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e .ee-dv{display:flex;align-items:center;gap:8px;margin-top:8px}
+html body:not(#z) .f2ep .ep-e .ee-r2 .ee-t>small.ee-s:last-child{margin-top:auto}
+html body:not(#z) .f2ep .ep-e .ee-t:active{transform:scale(.98)}
+html body:not(#z) .f2ep .ep-e .ee-n small{display:inline}
+html body:not(#z) .f2ep .ep-e .ee-big,html body:not(#z) .f2ep .ep-e .ee-col{width:0}
+html body:not(#z) .f2ep .ep-e .ee-r2 .ee-t{width:0}
+html body:not(#z) .f2ep .ep-e .ee-ck span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* 2/12 18h55 (Cyril : « pas les mêmes couleurs que la maquette ») : couleurs recopiées de la maquette C2 */
+html body:not(#z) .f2ep .ep-e .ee-big .ee-an .b{stroke-opacity:.75}
+html body:not(#z) .f2ep .ep-e .ee-ch.l{background:color-mix(in srgb,var(--ee-l) 15%,transparent);color:var(--ee-l)}
+html body:not(#z) .f2ep .ep-e .ee-ck{color:var(--ee-fg);font-size:11.5px}
+html body:not(#z) .f2ep .ep-e .ee-ck.l{color:var(--ee-l)}
+html body:not(#z) .f2ep .ep-e .ee-ln{font-size:12px}
+/* 2/12 19h (Cyril) : 4 jeux de couleurs au choix (pc-ep-teinte) : 1 tout couleur de l'Espace, 2 + laiton (défaut), 3 + rouge pour le retard, 4 nuances
+   --ee-r = l'argent qui attend (retard, à encaisser) ; --ee-o = ce qui attend une action (demandes, à faire) */
+html body:not(#z) .f2ep .ep-e{--ee-r:var(--ee-l);--ee-o:var(--ee-l)}
+html body:not(#z) .f2ep .ep-e.t1{--ee-r:var(--ee-ac);--ee-o:var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e.t3{--ee-r:#C2453B;--ee-o:#6B7390}
+html body:not(#z) .f2ep .ep-e.t4{--ee-r:#A9AFC0;--ee-o:#6B7390}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e.t3{--ee-r:#E8736A;--ee-o:#A9AFC0}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e.t4{--ee-r:#5A6380;--ee-o:#A9AFC0}
+html body:not(#z) .f2ep .ep-e .ee-big .ee-an .b{stroke:var(--ee-r)}
+html body:not(#z) .f2ep .ep-e .ee-d.r{background:var(--ee-r)}
+html body:not(#z) .f2ep .ep-e .ee-l{color:var(--ee-o)}
+html body:not(#z) .f2ep .ep-e .ee-l.r{color:var(--ee-r)}
+html body:not(#z) .f2ep .ep-e .ee-ck.l{color:var(--ee-o)}
+html body:not(#z) .f2ep .ep-e .ee-ch.l{background:color-mix(in srgb,var(--ee-o) 15%,transparent);color:var(--ee-o)}
+html body:not(#z) .f2ep .ep-e .ee-ch.r{background:color-mix(in srgb,var(--ee-r) 15%,transparent);color:var(--ee-r)}
+html body:not(#z) .f2ep .ep-e.t1 .ee-ch.l,html body:not(#z) .f2ep .ep-e.t1 .ee-ch.r{background:var(--ee-soft)}
+/* 2/12 19h05 : places fixes, widget au choix (appui long) */
+html body:not(#z) .f2ep .ep-e .ee-fin{margin-top:auto}
+html body:not(#z) .f2ep .ep-e.ee-edit .ee-t{box-shadow:inset 0 0 0 1.5px var(--ee-ac);animation:eeTremble .32s ease-in-out infinite alternate}
+html body:not(#z) .f2ep .ep-e.ee-edit .ee-t:nth-child(2n){animation-delay:-.16s}
+html body:not(#z) .f2ep .ep-e .ee-chg{position:absolute;right:8px;bottom:8px;font-size:11px;font-weight:800;padding:5px 9px;border-radius:9px;background:var(--ee-ac);color:var(--z-card,#fff)}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e .ee-chg{color:#1B2440}
+@keyframes eeTremble{from{transform:rotate(-.5deg)}to{transform:rotate(.5deg)}}
+@media (prefers-reduced-motion:reduce){html body:not(#z) .f2ep .ep-e.ee-edit .ee-t{animation:none}}
+.f2ep .ee-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f2ep .ee-pick button{appearance:none;border:0;font:inherit;font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:14px;background:var(--z-soft,#F1F2F4);color:var(--z-fg,#141A2E);cursor:pointer;text-align:left}
+.f2ep .ee-pick button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--f2-act-j,#1B2440)}
+html[data-theme=dark] .f2ep .ee-pick button{background:#232B44;color:#F2EEE4}
+html[data-theme=dark] .f2ep .ee-pick button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--f2-act-n,#F2EEE4)}
+.f2ep .ee-pick .ee-ch{width:28px;height:28px;border-radius:9px;background:var(--z-card,#fff);display:flex;align-items:center;justify-content:center;flex:none}
+.f2ep .ee-pick .ee-ch svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html body:not(#z) .f2ep .ep-e .ee-chg{top:9px;bottom:auto;right:9px;padding:4px 8px;font-size:10.5px}
+html body:not(#z) .f2ep .ep-e.ee-edit .ee-cv{visibility:hidden}
+.f2ep .ee-pick button[aria-pressed=true]{background:var(--z-card,#fff)!important;color:var(--z-fg,#141A2E)!important}
+html[data-theme=dark] .f2ep .ee-pick button[aria-pressed=true]{background:#1B2440!important;color:#F2EEE4!important}
+/* 2/12 19h15 contours (pc-ep-bord) : 1 = 1 px couleur Espace, 2 = 1 px adouci, 3 = très fin ; 0 = sans */
+html body:not(#z) .f2ep .ep-e.b1 .ee-t{box-shadow:inset 0 0 0 1px var(--ee-ac),0 6px 18px rgba(20,26,46,.04)}
+html body:not(#z) .f2ep .ep-e.b2 .ee-t{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ee-ac) 35%,transparent),0 6px 18px rgba(20,26,46,.04)}
+html body:not(#z) .f2ep .ep-e.b3 .ee-t{box-shadow:inset 0 0 0 .6px var(--ee-ac),0 6px 18px rgba(20,26,46,.04)}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e.b1 .ee-t{box-shadow:inset 0 0 0 1px var(--ee-ac)}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e.b2 .ee-t{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ee-ac) 35%,transparent)}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e.b3 .ee-t{box-shadow:inset 0 0 0 .6px var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e .ee-ev{color:var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e .ee-ev.neg{color:#C2453B}
+html body:not(#z) .f2ep .ep-e .ee-reste>span{display:flex;align-items:center;gap:5px}
+html body:not(#z) .f2ep .ep-e .ee-go{padding-top:4px;white-space:nowrap}
+html body:not(#z) .f2ep .ep-e.ee-edit.ee-edit .ee-t{box-shadow:inset 0 0 0 1.5px var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e .ee-br{flex:1;min-height:34px;max-height:70px;display:flex;gap:5px;align-items:stretch;margin:8px 0 2px}
+html body:not(#z) .f2ep .ep-e .ee-br>span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+html body:not(#z) .f2ep .ep-e .ee-br i{width:100%;border-radius:4px;background:color-mix(in srgb,var(--ee-ac) 18%,transparent)}
+html body:not(#z) .f2ep .ep-e .ee-br .on i{background:var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e .ee-br small{font-size:9.5px;font-weight:700;color:var(--ee-mut);line-height:1}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e .ee-br i{background:color-mix(in srgb,var(--ee-ac) 22%,transparent)}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e .ee-br .on i{background:var(--ee-ac)}
+/* 2/12 19h25 boutons d'action (pc-ep-btn) : 0 texte, 1 pilule douce, 2 pilule au trait, 3 pilule pleine, 4 texte + rond flèche */
+html body:not(#z) .f2ep .ep-e .ee-go{display:inline-flex;align-items:center;gap:4px;align-self:flex-start}
+html body:not(#z) .f2ep .ep-e .ee-go i{font-style:normal}
+html body:not(#z) .f2ep .ep-e.k1 .ee-go,html body:not(#z) .f2ep .ep-e.k2 .ee-go,html body:not(#z) .f2ep .ep-e.k3 .ee-go{padding:6px 11px 6px 12px;border-radius:999px;font-size:11.5px;line-height:1}
+html body:not(#z) .f2ep .ep-e.k1 .ee-go{background:color-mix(in srgb,var(--ee-ac) 10%,transparent);color:var(--ee-ac)}
+html[data-theme=dark] body:not(#z) .f2ep .ep-e.k1 .ee-go{background:color-mix(in srgb,var(--ee-ac) 16%,transparent)}
+html body:not(#z) .f2ep .ep-e.k2 .ee-go{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ee-ac) 45%,transparent);color:var(--ee-ac)}
+html body:not(#z) .f2ep .ep-e.k3 .ee-go{background:var(--ee-ac);color:var(--ee-card)}
+html body:not(#z) .f2ep .ep-e.k4 .ee-go{align-self:stretch;justify-content:space-between}
+html body:not(#z) .f2ep .ep-e.k4 .ee-go i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ee-ac);color:var(--ee-card);font-size:15px;line-height:1;padding-bottom:2px;box-sizing:border-box}
+/* calendrier en raccord (pc-ep-racc, 1 par défaut) : même carte, même contour B */
+html body:not(#z) .f2ep:has(.ep-e.rc1) .ep-cal.ep-cb{background:var(--ee-card,#fff)!important;border-radius:22px!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f2-act-j,#1B2440) 35%,transparent),0 6px 18px rgba(20,26,46,.04)!important}
+html[data-theme=dark] body:not(#z) .f2ep:has(.ep-e.rc1) .ep-cal.ep-cb{background:var(--ee-card)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f2-act-n,#F2EEE4) 35%,transparent)!important}
+/* 2/12 20h20 proportions : une seule taille de chiffre par rangée, titres et pastilles plus petits, sans chevron, boutons plus fins */
+html body:not(#z) .f2ep .ep-e .ee-cv{display:none}
+html body:not(#z) .f2ep .ep-e .ee-hh{font-size:12.5px;gap:6px}
+html body:not(#z) .f2ep .ep-e .ee-ch{width:22px;height:22px;border-radius:7px}
+html body:not(#z) .f2ep .ep-e .ee-ch svg{width:13px;height:13px}
+html body:not(#z) .f2ep .ep-e .ee-n.m,html body:not(#z) .f2ep .ep-e .ee-n.s,html body:not(#z) .f2ep .ep-e .ee-r2 .ee-n.m{font-size:26px;margin:9px 0 3px}
+html body:not(#z) .f2ep .ep-e .ee-nl{margin-top:9px}
+html body:not(#z) .f2ep .ep-e .ee-nl .ee-n.m{margin:0}
+html body:not(#z) .f2ep .ep-e .ee-dv{margin-top:6px;gap:7px}
+html body:not(#z) .f2ep .ep-e .ee-dv .ee-n.s{margin:0}
+html body:not(#z) .f2ep .ep-e .ee-an.p{width:30px;height:30px}
+html body:not(#z) .f2ep .ep-e .ee-big .ee-n{font-size:30px}
+html body:not(#z) .f2ep .ep-e .ee-big .ee-an{width:58px;height:58px}
+html body:not(#z) .f2ep .ep-e .ee-big .ee-ln{font-size:11.5px}
+html body:not(#z) .f2ep .ep-e .ee-br{height:50px;flex:none;max-height:none;margin:8px 0 4px}
+html body:not(#z) .f2ep .ep-e .ee-br>span{position:relative;height:100%;padding-bottom:13px;box-sizing:border-box}
+html body:not(#z) .f2ep .ep-e .ee-br small{position:absolute;bottom:0;left:0;right:0;text-align:center}
+html body:not(#z) .f2ep .ep-e .ee-reste b{font-size:18px}
+html body:not(#z) .f2ep .ep-e.k2 .ee-go{padding:5px 10px;font-size:11px;margin-top:auto}
+html body:not(#z) .f2ep .ep-e .ee-s{margin-top:1px}
+html body:not(#z) .f2ep .ep-e .ee-dv{margin-top:9px}
+/* 2/12 20h25 corrections « DA » (pc-ep-da, 1 par défaut) */
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-mid small{margin:0 0 2px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-n{font-size:31px;color:var(--ee-ac);font-weight:400}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-n.neg{color:#C2453B}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-ln:first-of-type{margin-top:10px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-br{flex:1;height:auto;min-height:40px;max-height:64px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-cmp{margin-top:auto;padding-top:7px;border-top:1px solid var(--ee-line)}
+/* le laiton seulement pour ce qui presse */
+html body:not(#z) .f2ep .ep-e.da1 .ee-w-demandes .ee-l,html body:not(#z) .f2ep .ep-e.da1 .ee-w-afaire .ee-ck.l{color:var(--ee-fg)}
+html body:not(#z) .f2ep .ep-e.da1 .ee-w-demandes .ee-ch.l,html body:not(#z) .f2ep .ep-e.da1 .ee-w-afaire .ee-ch.l{background:var(--ee-soft);color:var(--ee-ac)}
+/* une seule action mise en avant, les autres en texte + petite flèche ronde, sans contour */
+html body:not(#z) .f2ep .ep-e.da1 .ee-go{box-shadow:none;background:none;padding:0;font-size:11.5px;color:var(--ee-fg);gap:6px;margin-top:auto}
+html body:not(#z) .f2ep .ep-e.da1 .ee-go i{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:var(--ee-soft);color:var(--ee-fg);font-size:13px;line-height:1;padding-bottom:2px;box-sizing:border-box}
+html body:not(#z) .f2ep .ep-e.da1 .ee-prim .ee-go{background:var(--ee-ac);color:var(--ee-card);padding:6px 8px 6px 12px;border-radius:999px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-prim .ee-go i{background:color-mix(in srgb,var(--ee-card) 22%,transparent);color:var(--ee-card)}
+/* frise : plus de hachures, rendez-vous en couleur nette */
+html body:not(#z) .f2ep:has(.ep-e.da1) .ep-cb .ep-cb-b .pas{background:rgba(27,36,64,.035)!important}
+html[data-theme=dark] body:not(#z) .f2ep:has(.ep-e.da1) .ep-cb .ep-cb-b .pas{background:rgba(242,238,228,.03)!important}
+html body:not(#z) .f2ep .ep-e.da1 .ee-cmp{white-space:nowrap}
+/* 2/12 21h bouton « Y aller » (pc-ep-ya) : 0 ancien, 1 pilule au trait, 2 texte + rond, 3 rond seul, 4 pilule pleine avec la ville */
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya1,html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya2,html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya3,html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya4{display:inline-flex!important;align-items:center!important;gap:6px!important;border-radius:999px!important;font-size:12px!important;line-height:1!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya1{background:transparent!important;color:var(--f2-act-j,#1B2440)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f2-act-j,#1B2440) 45%,transparent)!important;padding:6px 12px 6px 10px!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-go.ya1{color:var(--f2-act-n,#F2EEE4)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f2-act-n,#F2EEE4) 45%,transparent)!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya2{background:transparent!important;color:var(--z-fg,#141A2E)!important;padding:0!important;flex-direction:row-reverse!important;gap:7px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya2 svg,html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya3 svg{box-sizing:content-box!important;padding:7px!important;border-radius:50%!important;background:var(--f2-act-j,#1B2440)!important;color:#fff!important;width:13px!important;height:13px!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-go.ya2{color:#F2EEE4!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-go.ya2 svg,html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-go.ya3 svg{background:var(--f2-act-n,#F2EEE4)!important;color:#1B2440!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya3{background:transparent!important;padding:0!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya3 span{display:none!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya3 svg{padding:9px!important;width:15px!important;height:15px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya4{padding:6px 12px 6px 10px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go em{font-style:normal!important;font-weight:600!important;opacity:.7!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go em:before{content:"· "}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go em{color:inherit!important;background:none!important}
+
+/* 2/12 21h Cyril : couleurs d origine des rendez-vous ; points des jours = couleur de chaque chantier/client */
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-a > button > i{display:none!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-a em{display:flex!important;gap:2px!important;height:5px!important;margin-top:1px!important;justify-content:center!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-a em i{background:var(--c,#8A93A3)!important;width:5px!important;height:5px!important;border-radius:50%!important;margin:0!important;display:block!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s.j2-a .pas em i{opacity:.5}
+/* 2/12 21h05 Cyril : la journée reste en couleur pâle comme au départ, même le rendez-vous en cours (pas de bleu) */
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev.nx{background:#A9AFC0!important;color:#1B2440!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-b .ev.nx{background:#3A4460!important;color:#C9CEDA!important}
+/* proposition 2/12 21h (pc-ep-cal4=1) : fond pâle gardé, bord gauche couleur du chantier, largeur mini avec le nom */
+html body:not(#z) .f2ep .ep-cb .ep-cb-b.c4 .ev{min-width:66px!important;padding:0 5px 0 5px!important;gap:4px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-dans{font-weight:800;color:var(--f2-act-j,#1B2440)}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-dans{color:var(--f2-act-n,#F2EEE4)}
+/* variantes de la journée 2/12 21h15 (pc-ep-jv) */
+/* 1 · heure affichée sur le trait (Apple Calendrier) */
+html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv1,html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv4{overflow:visible!important;margin-top:24px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .now b{position:absolute;top:-19px;left:50%;transform:translateX(-50%);background:#A8823F;color:#fff;font-size:9.5px;font-weight:800;padding:2px 5px;border-radius:6px;white-space:nowrap;line-height:1.2}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-b .now b{background:#D4B483;color:#1B2440}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv1 .now:before,html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv4 .now:before{display:none!important}
+/* 2 · avancement : la partie passée du rendez-vous plus foncée (Structured) */
+html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv2 .ev,html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv4 .ev{background:linear-gradient(90deg,#959CB0 var(--p),#C4C8D4 var(--p))!important;opacity:1!important}
+html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-b.jv2 .ev,html[data-theme=dark] body:not(#z) .f2ep .ep-cb .ep-cb-b.jv4 .ev{background:linear-gradient(90deg,#4A5573 var(--p),#2E3753 var(--p))!important}
+/* 3 · rendez-vous faits cochés et estompés (Rappels / Things) */
+html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv3 .ev.fini,html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv4 .ev.fini{opacity:.5!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv3 .ev.fini .t b:before,html body:not(#z) .f2ep .ep-cb .ep-cb-b.jv4 .ev.fini .t b:before{content:"✓ ";font-weight:900}
+/* 2/12 21h20 Cyril : bouton mis en avant moins gros */
+html body:not(#z) .f2ep .ep-e.da1 .ee-prim .ee-go{padding:4px 5px 4px 10px;font-size:11px;gap:5px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-prim .ee-go i{width:16px;height:16px;font-size:11px}
+/* 2/12 21h25 façons de faire ressortir l action principale (pc-ep-prim) : 1 texte + rond plein, 2 pilule au trait, 3 petite pilule pleine sans rond, 4 comme les autres */
+html body:not(#z) .f2ep .ep-e.da1.pm1 .ee-prim .ee-go{background:none;color:var(--ee-fg);padding:0;font-size:11.5px;gap:6px}
+html body:not(#z) .f2ep .ep-e.da1.pm1 .ee-prim .ee-go i{width:19px;height:19px;font-size:13px;background:var(--ee-ac);color:var(--ee-card)}
+html body:not(#z) .f2ep .ep-e.da1.pm2 .ee-prim .ee-go{background:none;color:var(--ee-ac);box-shadow:inset 0 0 0 1.5px var(--ee-ac);padding:5px 10px;font-size:11px}
+html body:not(#z) .f2ep .ep-e.da1.pm2 .ee-prim .ee-go i{background:none;color:inherit;width:auto;height:auto;padding:0}
+html body:not(#z) .f2ep .ep-e.da1.pm3 .ee-prim .ee-go{padding:5px 10px;font-size:11px}
+html body:not(#z) .f2ep .ep-e.da1.pm3 .ee-prim .ee-go i{background:none;color:inherit;width:auto;height:auto;padding:0}
+html body:not(#z) .f2ep .ep-e.da1.pm4 .ee-prim .ee-go{background:none;color:var(--ee-fg);padding:0;font-size:11.5px;gap:6px}
+html body:not(#z) .f2ep .ep-e.da1.pm4 .ee-prim .ee-go i{width:19px;height:19px;font-size:13px;background:var(--ee-soft);color:var(--ee-fg)}
+/* 2/12 21h30 variantes du haut de l Accueil (pc-ep-tete) */
+html body:not(#z) .f2ep .ep-tete.tt1 .date{text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:800;color:var(--ee-l)}
+html body:not(#z) .f2ep .ep-tete.tt1 h1{font-size:30px;letter-spacing:-.035em}
+html body:not(#z) .f2ep .ep-tete .ep-ini{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--ee-ac);color:var(--ee-card);font-weight:800;font-size:18px}
+html body:not(#z) .f2ep .ep-tete.tt2 h1{font-size:21px}
+html body:not(#z) .f2ep .ep-tete.tt2 .date{font-size:12.5px}
+html body:not(#z) .f2ep .ep-tete.tt3 .date{display:inline-flex!important;padding:3px 9px;border-radius:999px;background:var(--ee-soft);font-size:11.5px;margin-bottom:3px}
+html body:not(#z) .f2ep .ep-tete.tt3 h1{font-size:22px}
+html body:not(#z) .f2ep .ep-tete.tt4 h1{font-size:24px}
+html body:not(#z) .f2ep .ep-tete.tt4 .date{font-size:12px}
+html body:not(#z) .f2ep .ep-tete .phr{display:block;font-size:12.5px;font-weight:700;color:var(--ee-fg);margin-top:2px}
+html body:not(#z) .f2ep .ep-tete .ep-act{display:flex;gap:12px;align-items:flex-end;flex:none}
+/* 2/12 21h35 hauts « modernes » (pc-ep-tete 5-8) */
+/* 5 · iOS : grand titre gras, Scanner + micro dans une seule capsule givrée */
+html body:not(#z) .f2ep .ep-tete.tt5 h1,html body:not(#z) .f2ep .ep-tete.tt8 h1{font-size:30px;letter-spacing:-.04em}
+html body:not(#z) .f2ep .ep-tete.tt5 .ep-act,html body:not(#z) .f2ep .ep-tete.tt6 .ep-act,html body:not(#z) .f2ep .ep-tete.tt8 .ep-act{gap:2px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--ee-card) 70%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ee-ac) 14%,transparent),0 6px 18px rgba(20,26,46,.06);align-self:center}
+html body:not(#z) .f2ep .ep-tete.tt5 .ep-hb,html body:not(#z) .f2ep .ep-tete.tt6 .ep-hb,html body:not(#z) .f2ep .ep-tete.tt8 .ep-hb{width:40px;height:40px;box-shadow:none;background:transparent;margin:0;align-self:center}
+html body:not(#z) .f2ep .ep-tete.tt5 .ep-hb.on,html body:not(#z) .f2ep .ep-tete.tt6 .ep-hb.on,html body:not(#z) .f2ep .ep-tete.tt8 .ep-hb.on{background:var(--ee-ac);color:var(--ee-card)}
+/* 6 · Revolut : « Bonjour · date » en petit, le prénom en très grand */
+html body:not(#z) .f2ep .ep-tete.tt6 h1{font-size:36px;letter-spacing:-.045em;line-height:1.05}
+html body:not(#z) .f2ep .ep-tete.tt6 .date{font-size:13px}
+/* 7 · Fitness : titre fin comme les chiffres, date en capitales espacées, ronds au trait */
+html body:not(#z) .f2ep .ep-tete.tt7 h1{font-size:32px!important;font-weight:300!important;letter-spacing:-.03em!important}
+html body:not(#z) .f2ep .ep-tete.tt7 .date{text-transform:uppercase;letter-spacing:.1em;font-size:10.5px;font-weight:800}
+html body:not(#z) .f2ep .ep-tete.tt7 .ep-hb{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ee-ac) 35%,transparent)!important;background:transparent!important;color:var(--ee-ac)!important}
+html body:not(#z) .f2ep .ep-tete.tt7 .ep-hb.on{background:var(--ee-ac)!important;color:var(--ee-card)!important;box-shadow:none!important}
+/* 8 · Wallet : léger voile de la couleur de l Espace derrière le haut */
+html body:not(#z) .f2ep .ep-tete.tt8{position:relative}
+html body:not(#z) .f2ep .ep-tete.tt8:before{content:"";position:absolute;left:-30px;right:-30px;top:-120px;bottom:-40px;background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--ee-ac) 30%,transparent),transparent 72%);z-index:-1;pointer-events:none}
+/* 2/12 21h40 Accueil allégé (pc-ep-lg) */
+html body:not(#z) .f2ep .ep-e.lg .ee-t{padding:14px 15px}
+html body:not(#z) .f2ep .ep-e.lg .ee-lb{display:block;font-size:12px;font-weight:700;color:var(--ee-mut);margin-top:2px}
+html body:not(#z) .f2ep .ep-e.lg .ee-lb.r{color:var(--ee-r)}
+html body:not(#z) .f2ep .ep-e.lg .ee-n.m{font-size:30px;margin:auto 0 0}
+html body:not(#z) .f2ep .ep-e.lg .ee-go{margin-top:12px}
+html body:not(#z) .f2ep .ep-e.lg .ee-big .ee-lb{margin-top:auto;font-size:13px}
+html body:not(#z) .f2ep .ep-e.lg .ee-big .ee-n{font-size:44px;font-weight:300;color:var(--ee-ac);letter-spacing:-.04em;margin-top:2px}
+html body:not(#z) .f2ep .ep-e.lg .ee-big .ee-n.neg{color:#C2453B}
+html body:not(#z) .f2ep .ep-e.lg2 .ee-r1{flex:1}
+html body:not(#z) .f2ep .ep-e.lg2 .ee-big{width:auto}
+html body:not(#z) .f2ep .ep-e.lg2 .ee-big .ee-n{font-size:48px}
+html body:not(#z) .f2ep .ep-e.lg2{gap:12px}
+html body:not(#z) .f2ep .ep-e.lg .ee-n{white-space:nowrap}
+html body:not(#z) .f2ep .ep-e.lg2 .ee-r2 .ee-n.m{font-size:25px}
+html body:not(#z) .f2ep .ep-e.lg2 .ee-r2 .ee-hh{font-size:12px}
+/* 3/12 0h20 Cyril (point 3) : rien sous 12-13 px sur l Accueil, lisible dans un camion */
+html body:not(#z) .f2ep .ep-cb .ep-cb-s small{font-size:12px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-s b{font-size:16px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-hr{font-size:12px!important;height:15px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev .t b{font-size:12.5px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-b .ev .t small{font-size:11.5px!important;opacity:.85!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-t span{font-size:13px!important}
+html body:not(#z) .f2ep .ep-cb .ep-cb-go{font-size:13px!important}
+html body:not(#z) .f2ep .ep-e .ee-hh{font-size:14px}
+html body:not(#z) .f2ep .ep-e small,html body:not(#z) .f2ep .ep-e .ee-ck{font-size:13px}
+html body:not(#z) .f2ep .ep-e .ee-ln,html body:not(#z) .f2ep .ep-e .ee-big .ee-ln{font-size:13px}
+html body:not(#z) .f2ep .ep-e .ee-go,html body:not(#z) .f2ep .ep-e.da1 .ee-go{font-size:13px}
+html body:not(#z) .f2ep .ep-e .ee-br small{font-size:11px}
+html body:not(#z) .f2ep .ep-e .ee-n small{font-size:15px}
+html body:not(#z) .f2ep .ep-ex{font-size:12px!important}
+/* point 4 : « Il vous reste » dit de quoi il s agit */
+html body:not(#z) .f2ep .ep-e .ee-pr{display:block;font-size:12px;font-weight:700;color:var(--ee-mut);margin-top:1px}
+html body:not(#z) .f2ep .ep-e .ee-pr{white-space:nowrap;font-size:12px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-mid{gap:9px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-an{width:50px;height:50px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-ln{padding:1px 0}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-ln:first-of-type{margin-top:6px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-big .ee-br{min-height:30px;max-height:42px;margin:5px 0 2px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-cmp{padding-top:5px}
+html body:not(#z) .f2ep .ep-e.da1 .ee-cmp{font-size:12px!important;gap:6px}
+/* 3/12 8h30 Cyril : en haut à droite, plus de jour/nuit ni d options (ils sont dans « Tout l Espace ») ; repère démo / en direct plus petit et clair */
+@media (max-width:899px){
+ html body header.head #theme,html body header.head #mo-bt{display:none!important}
+}
+html body:not(#z) header.head .chip-demo{background:none!important;box-shadow:none!important;border:0!important;padding:0 2px!important;font-size:11.5px!important;font-weight:700!important;letter-spacing:0!important;color:var(--z-mut,#7A8090)!important;text-transform:lowercase;display:inline-flex!important;align-items:center;gap:6px}
+html body:not(#z) header.head .chip-demo::first-letter{text-transform:uppercase}
+html body:not(#z) header.head .chip-demo:before{content:"";width:7px;height:7px;border-radius:50%;background:#A8823F;flex:none}
+html.pcvrai body:not(#z) header.head .chip-demo:before{background:#2F9E6B;box-shadow:0 0 0 3px rgba(47,158,107,.18)}
+html[data-theme=dark] body:not(#z) header.head .chip-demo:before{background:#D4B483}
+html[data-theme=dark].pcvrai body:not(#z) header.head .chip-demo:before{background:#4CC38A}
+/* Scanner et micro plus gros */
+html body:not(#z) .f2ep .f2a .ep-tete .ep-hb{width:54px;height:54px}
+html body:not(#z) .f2ep .ep-tete .ep-hb svg{width:25px;height:25px}
+/* bouton Jour/Nuit dans « Tout l Espace » */
+.f2m .tete .f2m-th{margin-left:auto;margin-right:10px;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;border:0;background:var(--tile2,#EEEFF2);color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.f2m .tete .f2m-th svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme=dark] .f2m .tete .f2m-th{background:rgba(242,238,228,.1)}
+html body:not(#z) header.head .chip-demo{font-size:0!important;text-transform:none}
+html body:not(#z) header.head .chip-demo:after{content:"Démo";font-size:12px;font-weight:700}
+html.pcvrai body:not(#z) header.head .chip-demo:after{content:"En direct"}

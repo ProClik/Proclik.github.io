@@ -78,7 +78,9 @@ function bloc(g){if(!g.v.length)return "";var k=Math.min(5,g.v.length);
 function scanner(){var b=$("#nb-cliky");if(!b||b.hidden)return "";var ic=$(".ico",b);
   return '<button type="button" class="f2m-sc" data-f2m="cliky"><span class="rond">'+(ic?ic.innerHTML:"")+'</span><span class="x"><b>Scanner</b><span>Un prix, un plan, une facture… Cliky s\'en occupe</span></span>'+I.d+"</button>"}
 function contenu(){var G=groupes(),h="";
-  h+='<div class="tete"><b>Tout l\'Espace</b><button type="button" class="xr" data-f2m="x" aria-label="Fermer">'+I.x+"</button></div>";
+  /* 3/12 8h30 Cyril : jour/nuit quitte le haut de l'Accueil et vient ici */
+  var nuit=d.documentElement.getAttribute("data-theme")==="dark";
+  h+='<div class="tete"><b>Tout l\'Espace</b><button type="button" class="f2m-th" data-f2th="1" aria-pressed="'+nuit+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(nuit?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')+"</svg>"+(nuit?"Jour":"Nuit")+'</button><button type="button" class="xr" data-f2m="x" aria-label="Fermer">'+I.x+"</button></div>";
   h+='<label class="cherche">'+I.loupe+'<input type="search" id="f2m-q" autocomplete="off" enterkeyhint="go" placeholder="Chercher ou dire un écran…"><button type="button" class="mic2" id="f2m-mic" aria-label="Dire le nom d\'un écran">'+I.mic+"</button></label>";
   h+='<div class="defile">'+scanner();
   /* 26/11 Cyril : « les menus et options doivent tenir sans faire défiler » : les familles se rangent côte à côte sur 5 colonnes
@@ -105,7 +107,8 @@ function dictee(mic,inp){var SR=window.SpeechRecognition||window.webkitSpeechRec
     ec.onresult=function(ev){var t="";for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;inp.value=t.replace(/[.?!]$/,"");filtre(inp.value);
       if(ev.results[ev.results.length-1].isFinal){var v=$$(".defile [data-f2m]:not([hidden])",pan);if(v.length===1){setTimeout(function(){ferme();agit(v[0].dataset.f2m)},350)}}};
     ec.onend=ec.onerror=function(){mic.classList.remove("on");ec=null};try{ec.start()}catch(_){ec=null;mic.classList.remove("on")}})}
-pan.addEventListener("click",function(e){var b=e.target.closest("[data-f2m]");if(!b)return;var v=b.dataset.f2m;ferme();/* 29/11 (Cyril : « le titre de Factures le fait toujours ») : pour un écran ou une page, le panneau s'en va d'un coup, sinon son titre s'effaçait par-dessus celui du nouvel écran */if(v!=="x"&&v!=="options"&&v!=="micro"){pan.hidden=true;scrim.hidden=true;mic.hidden=true}/* 29/11 : l'écran choisi s'ouvre tout de suite sous le panneau qui s'efface (avant : 0,12 s d'Accueil entre les deux) */if(v!=="x")agit(v)});
+pan.addEventListener("click",function(e){var th=e.target.closest("[data-f2th]");if(th){e.stopPropagation();var t=$("#theme");if(t)t.click();setTimeout(contenu,60);return}
+  var b=e.target.closest("[data-f2m]");if(!b)return;var v=b.dataset.f2m;ferme();/* 29/11 (Cyril : « le titre de Factures le fait toujours ») : pour un écran ou une page, le panneau s'en va d'un coup, sinon son titre s'effaçait par-dessus celui du nouvel écran */if(v!=="x"&&v!=="options"&&v!=="micro"){pan.hidden=true;scrim.hidden=true;mic.hidden=true}/* 29/11 : l'écran choisi s'ouvre tout de suite sous le panneau qui s'efface (avant : 0,12 s d'Accueil entre les deux) */if(v!=="x")agit(v)});
 scrim.addEventListener("click",ferme);
 d.addEventListener("keydown",function(e){if(e.key==="Escape"&&ouvert)ferme()});
 
