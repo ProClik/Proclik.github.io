@@ -102,6 +102,7 @@ css.textContent=[
 '.vedit{position:relative;padding-right:96px!important}.vedit .vmod{position:absolute;right:0;top:50%;transform:translateY(-50%);appearance:none;cursor:pointer;min-height:38px;font:800 12.5px var(--f,inherit);padding:8px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--accx,var(--fg))}.vedit.fige{padding-right:0!important}',
 '.vedit .x{margin-right:0}.vli.vv.vedit{padding-right:92px!important}',
 '.vadd{width:100%;margin-top:8px;border:1.5px dashed var(--line);background:transparent}',
+'details.vald>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}details.vald>summary::-webkit-details-marker{display:none}details.vald>summary>b{flex:1;min-width:0;color:var(--warn);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details.vald>summary>em{flex:none;font-style:normal;font-size:12.5px;font-weight:700;color:var(--warn);padding:2px 0;min-width:22px;text-align:center;box-sizing:border-box;border-radius:999px;border:1px solid currentColor}details.vald>summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px);transition:transform .2s}details.vald[open]>summary::after{transform:rotate(225deg) translate(-2px,-1px)}details.vald:not([open]){gap:0}'+
 '.valerte .vedit{padding-right:126px!important}.valerte{display:grid;gap:6px;background:var(--warn-bg)!important;color:var(--fg)}.valerte>b{color:var(--warn);font-size:15.5px}.valerte>span{font-size:13.5px;line-height:1.45}.valerte .vedit{border-top:1px solid rgba(0,0,0,.08)}',
 '.vsug{display:grid;gap:6px}.vsug-t{font-size:12.5px;color:var(--muted);font-weight:700}',
 '.vsug-i{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}',
@@ -685,8 +686,9 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
  if(a.id==='vmsg-sms')location.href='sms:'+String(k.telephone||'').replace(/\s/g,'')+'?&body='+encodeURIComponent(txt);
  else location.href='mailto:'+(k.email||'')+'?subject='+encodeURIComponent('Votre demande de devis')+'&body='+encodeURIComponent(txt)});
 function alerteFour(p){var M=manque(p);if(!M.length)return '';
- return '<div class="card valerte" role="alert"><b>'+icv('alerte')+'Il manque le devis du fournisseur</b><span>Tapez ses prix ici pour pouvoir valider.</span>'+
-  M.map(function(x){return '<div class="vli vedit"><span>'+esc(x[0].libelle.replace(/\s*\((fourniture)\)\s*$/i,''))+'</span><button type="button" class="vmod" data-vlg="f|'+x[1]+'">Saisir le prix</button></div>'}).join('')+'</div>'}
+ /* 3/12 Cyril : « Il manque le devis fournisseur devrait être sur une ligne dépliable » : une ligne (titre + nombre de prix), un toucher l'ouvre */
+ return '<details class="card valerte vald"><summary><b>'+icv('alerte')+'Il manque le devis du fournisseur</b><em aria-label="'+M.length+' prix à saisir">'+M.length+'</em></summary><span>Tapez ses prix ici pour pouvoir valider.</span>'+
+  M.map(function(x){return '<div class="vli vedit"><span>'+esc(x[0].libelle.replace(/\s*\((fourniture)\)\s*$/i,''))+'</span><button type="button" class="vmod" data-vlg="f|'+x[1]+'">Saisir le prix</button></div>'}).join('')+'</details>'}
 var ONG=[['devis','Résumé','lig'],['mat','Matériaux','mat'],['mo','Pose','mo'],['client','Client','cli'],['docs','Docs','doc']];
 /* Cyril 1/12 : « Sur le pré-devis, une fois validé, on devrait pouvoir reprendre le formulaire / le plan / Vos murs comme on le souhaite
    et ensuite recalculer le pré-devis ». Une carte, trois ronds, puis « Recalculer ». Les changements restent sur l'appareil jusqu'au
