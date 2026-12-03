@@ -24,3 +24,5 @@ html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-x::after{display:none
  html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre :is(#vov-r,#vov-x){height:32px!important}
  html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-x{width:32px!important}
 }
+/* Page Devis (Cyril 3/12) : la liste descend jusqu'à la barre du bas ; le vide réservé sous la page n'est plus utile tant qu'elle est calée */
+html body:not(#z) .app:has(#v-devis:not([hidden]) .dvw-lw.dvfx){padding-bottom:0!important}
