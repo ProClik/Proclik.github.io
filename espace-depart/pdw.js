@@ -77,8 +77,8 @@ function plein(on,el){var trv=B&&$('.vpan[data-vpan="devis"] .vtrv',B);
   var g=est?$$('details.vtrv-g',t).filter(function(d){return !d.open}):[];g.forEach(function(d){d.open=true});
   var avant=t.tagName==='DETAILS'?t.open:null;if(avant!==null)t.open=true;
   var s=$(':scope > summary',t);if(s)s.after(h);else t.insertBefore(h,t.firstChild);
-  PL={t:t,g:g,o:avant};t.classList.add('pdw-pl-on');document.documentElement.classList.add('pdw-pl-html');t.scrollTop=0}
- else{if(!PL)return;var u=PL.t,h2=$(':scope > .pdw-pl-h',u);if(h2)h2.remove();PL.g.forEach(function(d){d.open=false});if(PL.o!==null)u.open=PL.o;u.classList.remove('pdw-pl-on');PL=null;document.documentElement.classList.remove('pdw-pl-html')}}
+  PL={t:t,g:g,o:avant};MEM.pl=est?'trv':titre(t);t.classList.add('pdw-pl-on');document.documentElement.classList.add('pdw-pl-html');t.scrollTop=0}
+ else{if(!PL)return;var u=PL.t,h2=$(':scope > .pdw-pl-h',u);if(h2)h2.remove();PL.g.forEach(function(d){d.open=false});if(PL.o!==null)u.open=PL.o;u.classList.remove('pdw-pl-on');PL=null;MEM.pl=null;document.documentElement.classList.remove('pdw-pl-html')}}
 /* un toucher sur le titre d'un bloc dépliable du Résumé l'ouvre en plein écran (au lieu de le déplier dans la liste) */
 document.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('summary');if(!s||!B)return;var d=s.parentNode;
  if(!d||d.tagName!=='DETAILS'||d.classList.contains('vcli')||d.closest('.vtrv')||!d.parentNode)return;var L=d.parentNode.matches('.vpan[data-vpan="devis"] .pdw-l')?d.parentNode:d.parentNode.parentNode;
@@ -101,6 +101,9 @@ function ranger(){B=$('#vov-b');if(!B)return;var pans=$$(':scope > .vpan',B);
  $$('.vbtn.vadd',B).forEach(function(b){var t=b.textContent.replace(/^\s*[＋+]\s*/,'');b.innerHTML='<span class="pdw-pl" aria-hidden="true">+</span>'+t});
  ajuster();
  pans.forEach(function(z){var l=$('.pdw-l',z),t=MEM.top[z.getAttribute('data-vpan')];if(l&&t)l.scrollTop=t});
+ /* 3/12 Cyril « Fermer revient d'où on vient » : après une ligne modifiée depuis un bloc en plein écran, on retrouve ce bloc en plein écran */
+ if(MEM.pl){var R=$('.vpan[data-vpan="devis"]',B),cible=null,tv=R&&$('.vtrv',R);if(R&&!R.hidden){if(MEM.pl==='trv')cible=tv;else $$('.pdw-l details',R).forEach(function(d){if(!cible&&!d.closest('.vtrv')&&titre(d)===MEM.pl)cible=d})}
+  var k=MEM.pl;MEM.pl=null;if(cible)plein(true,cible===tv?null:cible);else MEM.pl=k}
  requestAnimationFrame(ajuster)}
 function go(){var b=$('#vov-b');if(!b){return setTimeout(go,300)}
  new MutationObserver(function(){if(b.getAttribute('data-pdw')==='1'&&!$(':scope > .vmenu',b)){b.removeAttribute('data-pdw');b.classList.remove('pdw-on');b.parentNode.classList.remove('pdw-ov','pdw-sans-t')}

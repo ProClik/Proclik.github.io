@@ -139,9 +139,11 @@ ov.innerHTML='<div class="pcov-h"><b id="vov-t"></b><button class="pcov-r" id="v
 document.body.appendChild(ov);
 /* Cyril 3/12 : formulaire, plan et Vos murs tiennent en entier, sans défilement ; le retour à la demande passe en petit bouton en haut, à côté de la croix. */
 function cadre(){ov.classList.add('vcadre');$('#vov-r').hidden=false;$('#vov-b').style.padding='';$('#vov-b').style.maxWidth='';$('#vov-b').scrollTop=0}
-function ouvrir(titre,html,foot){ov.classList.remove('vcadre');$('#vov-r').hidden=true;$('#vov-b').style.padding='';$('#vov-b').style.maxWidth='';$('#vov-t').innerHTML=titre;$('#vov-b').innerHTML=html;var f=$('#vov-f');f.innerHTML=foot||'';f.hidden=!foot;ov.hidden=false;document.body.style.overflow='hidden';$('#vov-b').scrollTop=0}
+function ouvrir(titre,html,foot){ov.classList.remove('vcadre');document.documentElement.classList.remove('pdw-pl-html');$('#vov-r').hidden=true;$('#vov-b').style.padding='';$('#vov-b').style.maxWidth='';$('#vov-t').innerHTML=titre;$('#vov-b').innerHTML=html;var f=$('#vov-f');f.innerHTML=foot||'';f.hidden=!foot;ov.hidden=false;document.body.style.overflow='hidden';$('#vov-b').scrollTop=0}
 function fermer(){if(planFini())return;ov.hidden=true;document.body.style.overflow='';if(/#c=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-$('#vov-x').addEventListener('click',fermer);
+/* 3/12 Cyril : « Fermer » revient à l'écran d'où on vient (ex. Modifier la ligne → l'onglet Matériaux du pré-devis), pas à l'Accueil ni au Résumé.
+   S'il y a un retour sur l'écran (« ‹ Retour », « Annuler »…), la croix fait la même chose ; sinon elle ferme. */
+$('#vov-x').addEventListener('click',function(){var r=$('#vov-f [data-vretour]')||$('#vov-b [data-vretour]');if(r&&!ov.classList.contains('vcadre')&&COUR){retour();return}fermer()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)fermer()});
 
 /* ---------- connexion : e-mail + mot de passe (un seul Espace pour tous, Cyril 15/11) ----------
