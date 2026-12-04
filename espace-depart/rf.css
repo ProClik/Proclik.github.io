@@ -844,3 +844,5 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-t b{font-size:13px!important;line-height:1.15!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-sec{margin-top:6px!important;margin-bottom:4px!important}
 }
+/* 4/12 22h05 Cyril « oui » : la petite phrase « Exemples de démonstration » ne se montre plus au-dessus de la barre (téléphone, nouveau style) */
+@media (max-width:700px){html.rf.rfpg-on body:not(#z):not(#y) .exemple{display:none!important}}
