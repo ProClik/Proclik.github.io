@@ -130,8 +130,12 @@ function afaire(){var L=choses(),n=L.length,g;
     g='<div class="rftl" style="padding:22px;height:100%"><span class="rfic" style="width:48px;height:48px;background:var(--rf-blk);color:#fff">'+I.ok+'</span><div class="rf-bot"><b style="font-size:26px;letter-spacing:-.02em">Tout est à jour</b><small style="font-size:14px;margin-top:6px">Rien à faire de plus aujourd’hui.</small>'+
      (dm?'<div style="display:flex;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid rgba(128,128,128,.16);font-size:13.5px;color:var(--rf-mute)"><span style="color:var(--rf-ink);font-weight:500">Demain</span> '+esc(hh(dm.s))+" · "+esc(dm.t)+"</div>":"")+"</div></div>";
     return '<div class="rfg rfga" style="grid-template-columns:1fr">'+g+"</div>"}
-  if(n===1)return '<div class="rfg rfga" style="grid-template-columns:1fr">'+tuile(L[0],1)+"</div>";
-  if(n===2)return '<div class="rfg rfga">'+tuile(L[0],1)+tuile(L[1],1)+"</div>";
+  /* Cyril 4/12 13h20 (une seule chose à faire = une tuile géante, « écrasé, pas adapté ») : 1 ou 2 choses gardent une taille normale,
+     la place restante montre demain et « le reste est à jour » */
+  if(n<=2){var dm2=evs(iso(plus(auj(),1))),d0=dm2[0],cal='<svg viewBox="0 0 24 24" class="rfi" aria-hidden="true">'+(RFICM.planning||"")+"</svg>";
+    var tD='<button type="button" class="rftl" data-rfgo="planning"><span class="rf-top"><span class="rfic">'+cal+'</span></span><span class="rf-bot"><b>Demain</b><small>'+(d0?esc(hh(d0.s))+" · "+esc(d0.t)+(dm2.length>1?" · +"+(dm2.length-1):""):"Rien de prévu")+"</small></span></button>";
+    var tA='<div class="rftl"><span class="rf-top"><span class="rfic">'+I.ok+'</span></span><span class="rf-bot"><b>Le reste est à jour</b><small>Rien d’autre aujourd’hui</small></span></div>';
+    return '<div class="rfg rfga" style="grid-template-rows:1fr 1fr">'+(n===1?tuile(L[0],1).replace('class="rftl','style="grid-column:span 2" class="rftl'):tuile(L[0])+tuile(L[1]))+tD+tA+"</div>"}
   if(n===3)return '<div class="rfg rfga" style="grid-template-rows:1fr 1fr">'+tuile(L[0],1).replace('class="rftl','style="grid-row:span 2" class="rftl')+tuile(L[1])+tuile(L[2])+"</div>";
   return '<div class="rfg rfga" style="grid-template-rows:1fr 1fr">'+L.slice(0,n>4?3:4).map(function(a){return tuile(a)}).join("")+(n>4?pile(L.slice(3)):"")+"</div>"}
 function accueil(){var D=jours14(),j=D[SEL],dm=A.donnees(),demo=!!dm.demo;
@@ -184,6 +188,7 @@ PCEP.apres=function(){if(!tel())return oApres.apply(this,arguments);var w=$(".rf
   if(d.fonts&&d.fonts.ready)d.fonts.ready.then(function(){remplir();centre($(".rfa .rfwk"),SEL)})};
 PCEP.agir=function(v,el){if(tel()&&v&&String(v).indexOf("rf")===0)return true;return oAgir.apply(this,arguments)};
 /* les gestes de l'Accueil (le reste passe par les vrais boutons : data-f2, data-accv) */
+d.addEventListener("click",function(e){var g=e.target.closest(".rfa [data-rfgo]");if(!g)return;var n=d.getElementById("nb-"+g.dataset.rfgo);if(n){e.preventDefault();n.click()}});
 d.addEventListener("click",function(e){if(!tel())return;var a=e.target.closest(".rfa [data-rf]");if(!a)return;var v=a.dataset.rf;
   if(v.indexOf("j:")===0){e.stopPropagation();jour(+v.slice(2));return}
   if(v.indexOf("ya:")===0){e.stopPropagation();if(window.PCGPS)PCGPS.ouvrir(v.slice(3));return}
@@ -377,6 +382,9 @@ var PG={
 if(/[?&]rfpg=1\b/.test(location.search))lsS("pc-rf-pg",true);if(/[?&]rfpg=0\b/.test(location.search))lsS("pc-rf-pg",false);
 if(!lsG("pc-rf-pg",false))PG={};
 root.classList.toggle("rfpg-on",!!lsG("pc-rf-pg",false));
+/* la barre d'état de l'iPhone prend la couleur du bloc noir (le noir monte jusqu'en haut) */
+(function(){var m=d.querySelector('meta[name="theme-color"]');if(!m){m=d.createElement("meta");m.name="theme-color";d.head.appendChild(m)}
+ var f=function(){if(!tel())return;m.content=root.getAttribute("data-theme")==="dark"?"#1C1C1E":"#262628"};f();new MutationObserver(f).observe(root,{attributes:true,attributeFilter:["data-theme"]})})();
 /* une fenêtre qui prend tout l'écran (fiche, Réglages, Mes plans…) a son haut en bloc noir, comme une page */
 /* les fenêtres pleine page (fiche client, pré-devis, facture, Réglages, Mes plans) : l'essentiel aussi dans le bloc noir du haut (Cyril 4/12 10h35) */
 function xsHero(x){var xi=$("#x-in",x),hd=$(".xhead",x);if(!xi||!hd)return;var o=null,act="",bk=$("#x-back",x),sous=bk&&!bk.hidden;

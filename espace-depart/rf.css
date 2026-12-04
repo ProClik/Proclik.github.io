@@ -577,3 +577,10 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sh
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xpl svg{width:20px;height:20px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rfmore{color:#AEAEB2}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-xhon .rf-cache{display:none!important}
+/* Cyril 4/12 13h20 : « le noir du bloc monte droit jusqu'en haut » → le bloc touche le haut de l'écran et les bords, arrondi seulement en bas */
+html.rf body:not(#z):not(#y):not(#x) :is(.rfa,.rfpgh,#f2m.rfm,#rfpl) .rfb:not(.rf-x0){margin:0 -16px!important;border-radius:0 0 36px 36px!important;padding-top:calc(max(env(safe-area-inset-top),14px) + 10px)!important}
+/* sous la barre d'état (heure, batterie) : toujours le noir du bloc, sur tous les écrans */
+html.rf.rfpg-on body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#262628;z-index:2147483100;pointer-events:none}
+html.rf.rfpg-on[data-theme=dark] body::before{background:#1C1C1E}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z){margin-left:-16px!important;margin-right:-16px!important;padding-left:16px!important;padding-right:16px!important}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x){padding-top:0!important;margin-top:0!important}
