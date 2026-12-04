@@ -100,16 +100,24 @@ function tuile(k,v,t,c,pt){return '<div'+(c?' class="'+c+'"':'')+'><span class="
 /* 4/12 Cyril : la marge sur le matériel se règle aussi ici (vrai.js PCV.marge) */
 function mgRow(){if(PUB)return '';var P=window.PCV&&PCV.marge&&PCV.mgC?PCV:null;if(!P)return '';var c=+P.mgC()||0,o=P.mgO(),b=P.mgBase(),f=function(v){return String(Math.round(v*10)/10).replace('.',',')+' %'};
  return '<div class="pj"><span class="l"><b>Marge</b><small>'+(o!=null?'<button type="button" data-vdv-mg="m">remettre '+esc(f(b))+'</button>':'mes tarifs')+'</small></span><button type="button" class="pm" data-vdv-mg="'+Math.max(0,Math.round(c)-1)+'" aria-label="Baisser de 1 %">−</button><b class="v">'+esc(f(c))+'</b><button type="button" class="pm" data-vdv-mg="'+(Math.round(c)+1)+'" aria-label="Monter de 1 %">+</button></div>'}
+/* 4/12 Cyril : les frais généraux se règlent aussi ici, pour ce client (vrai.js PCV.fg) */
+function fgRow(){if(PUB)return '';var P=window.PCV&&PCV.fg&&PCV.fgC?PCV:null;if(!P)return '';var c=+P.fgC()||0,o=P.fgO(),b=P.fgBase(),f=function(v){return String(Math.round(v*10)/10).replace('.',',')+' %'};
+ return '<div class="pj"><span class="l"><b>Frais généraux</b><small>'+(o!=null?'<button type="button" data-vdv-fg="m">remettre '+esc(f(b))+'</button>':'mes tarifs · sur tout')+'</small></span><button type="button" class="pm" data-vdv-fg="'+Math.max(0,Math.round(c)-1)+'" aria-label="Baisser de 1 %">−</button><b class="v">'+esc(f(c))+'</b><button type="button" class="pm" data-vdv-fg="'+Math.min(50,Math.round(c)+1)+'" aria-label="Monter de 1 %">+</button></div>'}
 function pjRow(A){if(PUB)return '';var P=window.PCV&&PCV.prixJour&&PCV.pjBase?PCV:null,c=+A.prixJour||0;if(!P||!(c>0))return '';var o=P.pjO(),r10=function(v){return Math.max(10,Math.round(v/10)*10)};
  return '<div class="pj"><span class="l"><b>Prix par jour</b><small>'+(o?'<button type="button" data-vdv-pj="m">remettre '+esc(nb(P.pjBase(),false))+' €</button>':'Mes cadences')+'</small></span><button type="button" class="pm" data-vdv-pj="'+r10(c-10)+'" aria-label="Baisser de 10 €">−</button><b class="v">'+esc(nb(c,false))+' €</b><button type="button" class="pm" data-vdv-pj="'+r10(c+10)+'" aria-label="Monter de 10 €">+</button></div>'}
 function pageRes(){var art=MODE==='art',h='';
  /* 4/12 Cyril : côté artisan, séparer le matériel et la main-d'œuvre, et voir la pose « moins le reste » pour se rendre compte des jours */
  if(art){var A=D.artisanDetail,R=A.reste,fv=0,pv=0;D.travaux.forEach(function(g){fv+=+g.fv||0;pv+=+g.pv||0});
-  var cell=function(t,v,c){return '<div'+(c?' class="'+c+'"':'')+'><b>'+v+'</b><small>'+t+'</small></div>'},jr=A.jours||0;
+  var tf=+A.tf||0,rM=fv-A.achats,fgM=Math.min(Math.max(0,rM),fv-fv/(1+tf)),mgM=Math.round((rM-fgM)*100)/100,fgP=pv-pv/(1+tf),pcT=function(t){return String(Math.round(t*1000)/10).replace('.',',')+' %'},rJ=0;
+  var cell=function(t,v,c){return '<div'+(c?' class="'+c+'"':'')+'><b>'+v+'</b><small>'+t+'</small></div>'},jr=A.jours||0;rJ=jr?(pv-(R.frais||0)-(R.sal||0))/jr:0;
   var fr=[R.frais?'frais de chantier −'+eur(R.frais):'',R.sal?'salariés −'+eur(R.sal):'',D.deplacement>0?'déplacement '+eur(D.deplacement):'',D.aj?(D.aj<0?'remise ':'supplément ')+q(Math.abs(D.aj))+' % compris':''].filter(Boolean);
   h+='<div class="vdv-card vdv-mo">'+
-   '<p class="hd"><span class="ro">'+ico('euro')+'</span>Matériel</p><div class="g3">'+cell('prix client',esc(eur(fv)))+cell(D.achatTtc?'acheté TTC':'acheté','−'+esc(eur(A.achats)))+cell('reste matériel',esc(eur(fv-A.achats)),'f')+'</div>'+mgRow()+
-   '<p class="hd"><span class="ro">'+ico('jours')+'</span>Main-d\'œuvre</p><div class="g3">'+cell('pose',esc(eur(pv)))+cell('de travail',jr?'≈ '+esc(jours(jr)):'–')+cell('reste / jour',jr?esc(eur(R.reste/jr)):'–','f')+'</div>'+pjRow(A)+
+   '<p class="hd"><span class="ro">'+ico('euro')+'</span>Matériel</p><div class="g3">'+cell('prix client',esc(eur(fv)))+cell(D.achatTtc?'acheté TTC':'acheté','−'+esc(eur(A.achats)))+cell('reste matériel',esc(eur(fv-A.achats)),'f')+'</div>'+
+   /* 4/12 Cyril « c'est quoi reste matériel alors que la marge est à 0 € ? » : dire d'où vient ce reste (marge + frais généraux de vos tarifs) */
+   (fgM>=.005?'<p class="ex">= marge '+esc(eur(Math.max(0,fv-A.achats-fgM)))+' + frais généraux '+esc(pcT(tf))+' '+esc(eur(fgM))+'</p>':'')+mgRow()+
+   /* 4/12 Cyril « pourquoi le prix de la journée n'est pas le même que reste/jour ? » : reste / jour = la pose seule, moins les frais de chantier, divisée par les jours */
+   '<p class="hd"><span class="ro">'+ico('jours')+'</span>Main-d\'œuvre</p><div class="g3">'+cell('pose',esc(eur(pv)))+cell('de travail',jr?'≈ '+esc(jours(jr)):'–')+cell('reste / jour',jr?esc(eur(rJ)):'–','f')+'</div>'+
+   (jr&&A.prixJour>0?'<p class="ex">≈ '+esc(nb(A.prixJour,false))+' €/jour'+(fgP>=.5?' + frais généraux '+Math.round(fgP/jr)+' €':'')+((R.frais||0)+(R.sal||0)>=.5?' − chantier '+Math.round(((R.frais||0)+(R.sal||0))/jr)+' €':'')+'</p>':'')+pjRow(A)+fgRow()+
    (fr.length?'<p class="fr">'+esc(fr.join(' · '))+'</p>':'')+'</div>';
   h+='<div class="vdv-card vdv-3d"><span class="vdv-tag">La maison en 3D</span>'+img3d()+'</div>';
   var n=PUB?0:A.av.length;if(n)h+='<button type="button" class="vdv-avb" data-vdv-tab="det"><span class="ro">'+ico('av')+'</span><span class="t"><b>'+n+' chose'+(n>1?'s':'')+' à vérifier</b><small>avant d\'envoyer au client</small></span><span class="pt">À voir</span></button>'}
@@ -268,6 +276,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
  if((b=t.closest('[data-vdv-lok]'))){try{PCV.ligneOk(b.getAttribute('data-vdv-lok'))}catch(x){}majD();dessiner();verif();return}
  if((b=t.closest('[data-vdv-vmod]'))){var X3=ligneDe(b.getAttribute('data-vdv-vmod'));VERIF=false;verif();if(X3){feuille(X3.gi);KP={ref:X3.l.ref,c:'q',t:q(X3.l.q),neuf:true};clavier()}return}
  if((b=t.closest('[data-vdv-mg]'))){try{PCV.marge(b.getAttribute('data-vdv-mg'))}catch(x){console.error(x)}var nm=PCV.devisDonnees&&PCV.devisDonnees();if(nm){D=nm;PRET=null;LIENS={}}dessiner();return}
+ if((b=t.closest('[data-vdv-fg]'))){try{PCV.fg(b.getAttribute('data-vdv-fg'))}catch(x){console.error(x)}var nf=PCV.devisDonnees&&PCV.devisDonnees();if(nf){D=nf;PRET=null;LIENS={}}dessiner();return}
  if((b=t.closest('[data-vdv-pj]'))){var v=b.getAttribute('data-vdv-pj');try{PCV.prixJour(v==='m'?null:+v)}catch(x){console.error(x)}var nd=PCV.devisDonnees&&PCV.devisDonnees();if(nd){D=nd;PRET=null}dessiner();return}
  if((b=t.closest('[data-vdv-mode]'))){MODE=b.getAttribute('data-vdv-mode');PRET=null;ENVR=false;ENVE='';dessiner();return}
  if((b=t.closest('[data-vdv-tab]'))){TAB=b.getAttribute('data-vdv-tab');SH=null;VERIF=false;KP=null;dessiner();return}
