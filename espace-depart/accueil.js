@@ -174,7 +174,8 @@
   /* Agenda : la semaine en pastilles, puis les rendez-vous du jour choisi (exemple du Planning) */
   var JS=["Lun","Mar","Mer","Jeu","Ven","Sam"],KN={ent:"Entretien",run:"Chantier",plan:"Chantier prévu",done:"Chantier",visit:"Visite",pc:"Point ProClik",free:"Libre"};
   function evs(iso){var E=(window.PCX&&PCX.EV)||[];return E.filter(function(e){return e.d===iso&&e.k!=="free"}).sort(function(a,b){return a.s<b.s?-1:1})}
-  var iso=function(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)};
+  var iso=function(d){if(!d||!d.getFullYear||isNaN(d))return ""; /* 5/12 Cyril : plantage « d.getFullYear » en scannant une facture (date vide) */
+    return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)};
   R.agenda=function(t){var auj=PCDEMO.today(),lun=new Date(auj);lun.setDate(auj.getDate()-((auj.getDay()+6)%7));
     var sel=acc._jour||iso(auj),j=[],k;for(k=0;k<6;k++){var d=new Date(lun);d.setDate(lun.getDate()+k);j.push(d)}
     var ds=new Date(sel+"T12:00:00"),L=evs(sel),max=t==="m"?1:3;
