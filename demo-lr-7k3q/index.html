@@ -88,7 +88,8 @@ footer .pc{display:inline-flex;align-items:center;gap:7px}footer .pc b{color:#1B
 .reveal.on{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}}
 @media (max-width:699px){.hero{min-height:0;padding-bottom:185px}.p2{min-height:0}}
-</style></head><body>
+</style><style id="pc-logo-c">/* logo ProClik graphite (Cyril 4/12) */:root{--pc-logo:#262628}:root[data-theme="dark"]{--pc-logo:#F4F4F5}</style>
+</head><body>
 <div class="ex">Site d'exemple réalisé par ProClik · entreprise, contenus et coordonnées fictifs</div>
 <header class="nav"><div class="bar"><a class="marque" href="#haut">Lauzière<b></b></a>
 <nav aria-label="Menu"><a href="#metiers">Métiers</a><a href="#methode">Méthode</a><a href="#suivi">Suivi</a><a href="#contact">Contact</a></nav>
@@ -122,7 +123,7 @@ footer .pc{display:inline-flex;align-items:center;gap:7px}footer .pc b{color:#1B
 <div class="contact reveal"><div><h3>Lauzière Rénovation</h3><p>Isère<br>[téléphone] · [e-mail]</p><p style="margin-top:10px">Devis gratuit après visite.</p><a class="btn" href="demande.html">Décrire mon projet</a></div>
 <div><h3>Espace de l'équipe</h3><p>Planning, plan des chantiers, matériel, photos : toute l'équipe retrouve sa journée sur son téléphone.</p><a class="btn" href="espace.html">Ouvrir l'Espace</a></div></div></div></section>
 </div></main>
-<footer><div class="in"><span>Lauzière Rénovation · entreprise fictive, pour l'exemple</span><span class="pc"><svg viewBox="16 -1.5 80 92" aria-hidden="true"><path d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z" fill="#1B2440"/><circle cx="56" cy="42.82" r="4.71" fill="#A8823F"/></svg>Site et espace par <b>ProClik</b></span></div></footer>
+<footer><div class="in"><span>Lauzière Rénovation · entreprise fictive, pour l'exemple</span><span class="pc"><svg viewBox="16 -1.5 80 92" aria-hidden="true"><path d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z" fill="var(--pc-logo,#262628)"/><circle cx="56" cy="42.82" r="4.71" fill="#A8823F"/></svg>Site et espace par <b>ProClik</b></span></div></footer>
 <script>
 (function(){var r=[].slice.call(document.querySelectorAll('.reveal'));if(!('IntersectionObserver' in window)){r.forEach(function(e){e.classList.add('on')});return}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});r.forEach(function(e){io.observe(e)})})();

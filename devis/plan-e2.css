@@ -5,20 +5,20 @@
    - murs foncés et nets, fond clair comme le formulaire ;
    - plus de bouton « Plein écran » (on tourne le téléphone). */
 html:root:root:root{
-  --bg:#F3F3F1;--surface:#F3F3F1;--fg:#17181D;--muted:#575A63;--line:rgba(23,24,29,.10);
-  --paper:#FAFAF8;--dot:#DCDDD8;--wall:#17181D;
-  --pe-tile:#FFFFFF;--pe-line:rgba(23,24,29,.10);--pe-nuit:#1B2440;--pe-onnuit:#FFFFFF;--laiton:#A8823F;
+  --bg:#F3F3F1;--surface:#F3F3F1;--fg:#18181A;--muted:#5A5A5C;--line:rgba(24,24,26,.10);
+  --paper:#FAFAF8;--dot:#DCDDD8;--wall:#18181A;
+  --pe-tile:#FFFFFF;--pe-line:rgba(24,24,26,.10);--pe-nuit:#262628;--pe-onnuit:#FFFFFF;--laiton:#A8823F;
   --up:0 0 0 1px var(--pe-line);--up-s:0 0 0 1px var(--pe-line);--up-xs:0 0 0 1px var(--pe-line);--shadow:0 0 0 1px var(--pe-line);
   --in:inset 0 0 0 1px var(--pe-line);--in-s:inset 0 0 0 1px var(--pe-line);
   --hi:transparent;--lo:transparent;--ihi:transparent;--ilo:transparent}
 @media (prefers-color-scheme:dark){html:root:root:root:not([data-theme="light"]){
-  --bg:#0F1117;--surface:#0F1117;--fg:#F0F1F4;--muted:#B9BDC8;--line:rgba(255,255,255,.10);
-  --paper:#14161D;--dot:#2A2D36;--wall:#E6E7EA;
-  --pe-tile:#191C24;--pe-line:rgba(255,255,255,.10);--pe-nuit:#EFEBE2;--pe-onnuit:#17181D;--laiton:#D4B483}}
+  --bg:#111113;--surface:#111113;--fg:#F1F1F3;--muted:#BDBDBF;--line:rgba(255,255,255,.10);
+  --paper:#161618;--dot:#2D2D2F;--wall:#E7E7E9;
+  --pe-tile:#1C1C1E;--pe-line:rgba(255,255,255,.10);--pe-nuit:#EFEBE2;--pe-onnuit:#18181A;--laiton:#D4B483}}
 html:root:root:root[data-theme="dark"]{
-  --bg:#0F1117;--surface:#0F1117;--fg:#F0F1F4;--muted:#B9BDC8;--line:rgba(255,255,255,.10);
-  --paper:#14161D;--dot:#2A2D36;--wall:#E6E7EA;
-  --pe-tile:#191C24;--pe-line:rgba(255,255,255,.10);--pe-nuit:#EFEBE2;--pe-onnuit:#17181D;--laiton:#D4B483}
+  --bg:#111113;--surface:#111113;--fg:#F1F1F3;--muted:#BDBDBF;--line:rgba(255,255,255,.10);
+  --paper:#161618;--dot:#2D2D2F;--wall:#E7E7E9;
+  --pe-tile:#1C1C1E;--pe-line:rgba(255,255,255,.10);--pe-nuit:#EFEBE2;--pe-onnuit:#18181A;--laiton:#D4B483}
 html body{background:var(--bg)}
 /* Ce qui se touche : fond carte, liseré fin, pas d'ombre portée */
 html body button:not(.okgo):not(.go):not([class*="nuit"]),html body .qk button,html body .chip{text-shadow:none}
@@ -146,7 +146,7 @@ html body .opp.acts .pd-x{width:40px;height:40px;border-radius:20px;background:n
 html.client.gd body #clbanner #clb-b.okgo{display:none!important}
 html.client body:has(#gdw:not([hidden])) #clbanner #clb-b.okgo{display:none!important}
 /* ===== Exemples animés, style « Épure » (choix de Cyril, 22/11) ===== */
-html body .gdw{background:rgba(10,12,18,.34);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+html body .gdw{background:rgba(12,12,14,.34);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 html body .gdw .gd-in{background:var(--bg)!important;color:var(--fg)!important;border-radius:28px!important;box-shadow:0 0 0 1px var(--pe-line),0 30px 60px -30px rgba(0,0,0,.5)!important;animation:gdin .55s cubic-bezier(.2,1.1,.3,1) both}
 @keyframes gdin{from{opacity:0;transform:translateY(40px) scale(.98)}}
 @media (max-width:560px) and (orientation:portrait){html body .gdw{place-items:end center!important;padding:0!important}html body .gdw .gd-in{width:100%!important;border-radius:28px 28px 0 0!important;padding-bottom:env(safe-area-inset-bottom,0px)}html body .gdw .gd-in::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--pe-line);margin:8px auto 0}}

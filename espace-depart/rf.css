@@ -802,3 +802,5 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #jr-mv .vh-g .jr-row{margin-top:2px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #jr-eq .jr-s{padding:7px 0!important}
 }
+/* logo ProClik en haut au centre du bloc noir (Cyril 4/12, taille 3) */
+html.rf .rfblk .rflogo{display:flex;justify-content:center;margin:-2px 0 8px;pointer-events:none}html.rf .rfblk .rflogo svg{width:28px;height:28px;display:block}

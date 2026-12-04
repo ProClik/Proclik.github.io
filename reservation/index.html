@@ -114,8 +114,9 @@ footer{margin-top:28px;display:flex;flex-direction:column;align-items:center;gap
 @media (prefers-reduced-motion:reduce){.pas{animation:none}.rond svg{animation:none;stroke-dashoffset:0}}
 
 /* couleur de l'anneau du logo (choix de Cyril 9/11) : bleu nuit le jour, crème la nuit */
-:root{--pc-anneau:#1B2440}:root[data-theme="dark"]{--pc-anneau:#F2EEE4}path.pcf{fill:var(--pc-anneau)!important}.nv .r{stroke:var(--pc-anneau)!important}.nv .f{fill:var(--pc-anneau)!important}
-</style></head><body>
+:root{--pc-anneau:#262628}:root[data-theme="dark"]{--pc-anneau:#F4F4F5}path.pcf{fill:var(--pc-anneau)!important}.nv .r{stroke:var(--pc-anneau)!important}.nv .f{fill:var(--pc-anneau)!important}
+</style><style id="pc-logo-c">/* logo ProClik graphite (Cyril 4/12) */:root{--pc-logo:#262628}:root[data-theme="dark"]{--pc-logo:#F4F4F5}</style>
+</head><body>
 <div class="page">
   <header>
     <span class="mono" aria-hidden="true">SN</span>
@@ -160,7 +161,7 @@ footer{margin-top:28px;display:flex;flex-direction:column;align-items:center;gap
 
   <footer>
     <span class="ex">Démo · exemple fictif · rien n'est envoyé</span>
-    <a class="pc" href="../" aria-label="ProClik"><span class="g"><svg viewBox="10 4 80 92" aria-hidden="true"><path class="pcf" d="M24.50 50.00A25.50 25.50 0 1 1 75.50 50.00A25.50 25.50 0 1 1 24.50 50.00ZM57.73 67.72A19.34 19.34 0 1 0 42.27 67.72A3.92 3.92 0 0 0 47.76 64.13L47.76 61.21A2.24 2.24 0 0 1 52.24 61.21L52.24 64.13A3.92 3.92 0 0 0 57.73 67.72Z" style="fill:var(--fg);stroke:none"/><circle class="pcf pcg" cx="50.0" cy="48.32" r="4.71" style="fill:var(--acc);stroke:none"/></svg></span>RÉSERVATION PAR PROCLIK</a>
+    <a class="pc" href="../" aria-label="ProClik"><span class="g"><svg viewBox="10 4 80 92" aria-hidden="true"><path class="pcf" d="M24.50 50.00A25.50 25.50 0 1 1 75.50 50.00A25.50 25.50 0 1 1 24.50 50.00ZM57.73 67.72A19.34 19.34 0 1 0 42.27 67.72A3.92 3.92 0 0 0 47.76 64.13L47.76 61.21A2.24 2.24 0 0 1 52.24 61.21L52.24 64.13A3.92 3.92 0 0 0 57.73 67.72Z" style="fill:var(--pc-logo,#262628);stroke:none"/><circle class="pcf pcg" cx="50.0" cy="48.32" r="4.71" style="fill:var(--acc);stroke:none"/></svg></span>RÉSERVATION PAR PROCLIK</a>
   </footer>
 </div>
 <script>
