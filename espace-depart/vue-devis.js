@@ -30,6 +30,14 @@ function icT(t){t=String(t||'').toLowerCase();return /fen[êe]tres? de toit|velu
 /* PUB = fiche ouverte depuis un lien (fiche.html) : lecture seule, chiffres et images reçus tout prêts */
 var PUB=null,ENVO=false,ENVP=false,ENVR=false,ENVE='',LIENS={},MSGE={};
 var D=null,MODE='cli',TAB='res',VK='3d',VI={},OV=null,SH=null,VUES=null,VKEY='',ATTENTE=[],PDFV=false,MEM={};
+/* 4/12 Cyril (pré-devis v2 « c'est bien, go ») : côté « Vous », la fenêtre devient le pré-devis lui-même : on touche une ligne,
+   la fenêtre du bas change la quantité ou le prix (l'effet se voit avant d'enregistrer), on ajoute une ligne, on crée le devis. */
+var KP=null,CRE=0,CREP=false,VERIF=false;
+function edit(){return !PUB&&MODE==='art'&&!!(window.PCV&&PCV.ligneMod)}
+function majD(){var n=window.PCV&&PCV.devisDonnees&&PCV.devisDonnees();if(n){D=n;PRET=null;LIENS={}}}
+/* quitter la fenêtre pour un écran du pré-devis, et y revenir au même endroit ensuite */
+function versPredevis(fn){var g=SH,m=MODE,t=TAB;fermer();window.__vdvR=function(){ouvrir(m);TAB=t;dessiner();if(g!=null&&D&&D.travaux[g])feuille(g)};fn()}
+function avLignes(){var R=[];(D.travaux||[]).forEach(function(g,gi){g.L.forEach(function(l){if(l.av)R.push({g:gi,l:l})})});return R}
 /* ---------- dessins du plan : plan.html?export=1 caché, une fois par plan ---------- */
 function planVues(cb){if(PUB){VUES=PUB.vues;return cb&&cb(VUES)}
  var C=D&&D.plan||{},P=C.plan,ok=P&&(P.floors||[]).some(function(f){return (f.pieces||[]).length});
@@ -81,7 +89,7 @@ function haut(){var art=MODE==='art';
  var cn=[D.client.prenom,D.client.nom].filter(Boolean).join(' ')||'Votre client';
  var sub=TAB==='res'?(art?(PUB?'Détail complet':'Pour vous seulement'):D.entreprise)+(D.titre?' · '+D.titre:''):TAB==='det'?(art?'Achats, pose et jours · touchez un travail':'Touchez un travail pour voir le détail'):'Glissez pour voir chaque vue';
  var h='<div class="vdv-top"><div class="vdv-r1"><div class="vdv-ttl"><h1 class="nw">'+esc(cn)+'</h1><p class="nw">'+esc(sub)+'</p></div>'+x+'</div>'+mode;
- if(TAB==='res'){var R=art?D.artisanDetail.reste:{reste:0},pc=Math.max(0,Math.min(100,Math.round(R.reste/(D.ht||1)*100)));
+ if(TAB==='res'||TAB==='det'){var R=art?D.artisanDetail.reste:{reste:0},pc=Math.max(0,Math.min(100,Math.round(R.reste/(D.ht||1)*100)));
   /* 4/12 Cyril : le prix total en grand, « il vous reste » à droite */
   h+=art?'<div class="vdv-tot"><div><small>'+(D.tauxTva?'Total HT':'Total · sans TVA')+'</small><b>'+eurC(D.ht)+'</b></div><span>Il vous reste<br><em class="'+(R.reste<0?'neg':'')+'">'+esc(eur(R.reste))+'</em> · '+pc+' %</span></div><div class="vdv-bar" aria-hidden="true"><i style="width:'+pc+'%"></i></div>'
    :'<div class="vdv-tot"><div><small>'+(D.tauxTva?'Total TTC':'Total')+'</small><b>'+eurC(D.ttc)+'</b></div><span>'+(D.tauxTva?esc(eur(D.ht))+' HT<br>TVA '+esc(eur(D.tva)):'Sans TVA<br>art. 293 B du CGI')+'</span></div>'}
@@ -111,8 +119,11 @@ function pageRes(){var art=MODE==='art',h='';
 function pageDet(){var art=MODE==='art';
  var h='<div class="vdv-card vdv-lst">'+D.travaux.map(function(g,i){return '<button type="button" class="vdv-li" data-vdv-g="'+i+'"><span class="ro">'+ico(icT(g.t))+'</span><span class="t"><b>'+esc(g.t)+'</b><small>'+esc(sousT(g))+'</small></span><span class="p">'+esc(eur(g.v))+'</span></button>'}).join('')+
   (D.deplacement>0?'<div class="vdv-li"><span class="ro">'+ico('res')+'</span><span class="t"><b>Déplacement</b></span><span class="p">'+esc(eur(D.deplacement))+'</span></div>':'')+'</div>';
- if(art){var R=D.artisanDetail.reste;h+='<div class="vdv-card vdv-sum"><span><b>Total HT</b><small>il vous reste '+esc(eur(R.reste))+(D.artisanDetail.jours?' · '+esc(jours(D.artisanDetail.jours))+' de travail':'')+'</small></span><em>'+esc(eur(D.ht))+'</em></div>'}
- else h+='<div class="vdv-card vdv-sum"><span><b>'+(D.tauxTva?'Total TTC':'Total')+'</b><small>'+(D.tauxTva?esc(eur(D.ht))+' HT · TVA '+esc(eur(D.tva)):'Sans TVA (art. 293 B du CGI)')+'</small></span><em>'+esc(eur(D.ttc))+'</em></div>';
+ /* le total est maintenant dans le bloc noir ; ce qui est à vérifier passe en tuile noire au-dessus des travaux */
+ if(art&&!PUB){var AL=avLignes(),AP=(D.artisanDetail.av||[]),n=AL.length||AP.length;
+  n=AL.length+AP.length;if(n){var noms=AL.map(function(x){return x.l.lib}).concat(AP).slice(0,2).map(function(t){t=String(t);return t.length>34?t.slice(0,32)+'…':t});
+   h='<button type="button" class="vdv-urg" data-vdv-av="1"><span class="ro">'+n+'</span><span class="t"><b>'+n+' chose'+(n>1?'s':'')+' à vérifier</b><small>'+esc(noms.join(' · '))+'</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P.ch+'"/></svg></button>'+h}}
+ if(edit())h+='<button type="button" class="vdv-add" data-vdv-add="">+ Ajouter une ligne</button>';
  return h}
 function pagePla(){if(!VUES)return '<div class="vdv-card vdv-pl"><p class="vdv-att" style="margin:auto">Préparation des dessins du plan…</p></div>';
  var S=sortes();if(!S.length)return '<div class="vdv-card vdv-pl"><p class="vdv-att" style="margin:auto">Pas encore de plan dessiné pour ce client.</p></div>';
@@ -125,7 +136,7 @@ function dessiner(){if(!OV)return;var bd=TAB==='det'?pageDet():TAB==='pla'?pageP
  OV.innerHTML=haut()+'<div class="vdv-bd">'+bd+'</div><div class="vdv-ft"><div class="vdv-tabs" role="tablist">'+[['res','Résumé'],['det','Détail'],['pla','Plans']].map(function(t){return '<button type="button" role="tab" data-vdv-tab="'+t[0]+'" aria-selected="'+(t[0]===TAB)+'">'+ico(t[0])+'<span>'+t[1]+'</span></button>'}).join('')+'</div>'+
   (PUB?'<button type="button" class="vdv-pdf'+(PRET?' pret':'')+'" data-vdv="pdf"'+(PDFV?' disabled':'')+' aria-label="'+(PDFV?'Préparation du PDF':PRET?'Enregistrer le PDF':'Télécharger le PDF')+'">'+IC.dl+'</button>'
    :'<button type="button" class="vdv-pdf'+(PRET||ENVR?' pret':'')+'" data-vdv="env" aria-label="Envoyer : lien ou PDF">'+ico('env')+'</button>')+'</div>';
- if(SH!=null)feuille(SH,true);else if(ENVO)envoi();
+ if(SH!=null)feuille(SH,true);else if(ENVO)envoi();if(VERIF&&SH==null)verif();
  requestAnimationFrame(ajuster)}
 /* rien ne dépasse : la liste se resserre, et ne défile seule qu'en dernier recours */
 function ajuster(){/* Résumé « Vous » sur petit écran : d'abord la ligne des frais, puis la 3D (elle reste dans Plans) */
@@ -139,15 +150,43 @@ function feuille(i,re){var g=D.travaux[i];if(!g)return;SH=i;var old=OV&&$('.vdv-
  else{if(f.length)ch.push(['','Fourniture '+eur(g.fv)]);if(p.length)ch.push(['','Pose '+eur(g.pv)]);if(g.mes&&g.v>0)ch.push(['l',eur(g.v/g.mes.v)+' HT/'+g.mes.u])}
  var it=function(l){var qu=l.m2&&!/m²/.test(l.u)?q(l.m2)+' m²':q(l.q)+' '+l.u;
   if(!art)return '<div class="vdv-it"><i class="'+(l.cat==='p'?'p':'')+'"></i><span class="tx">'+esc(l.lib)+'</span><em>'+esc(qu)+'</em></div>';
+  if(edit()&&l.ref)return '<button type="button" class="vdv-it ed'+(l.av?' avl':'')+'" data-vdv-l="'+esc(l.ref)+'"><i class="'+(l.cat==='p'?'p':'')+'"></i><span class="tx">'+esc(l.lib)+'<small>'+esc(q(l.q)+' '+l.u+(l.pu?' × '+eur(l.pu):'')+(l.m2&&!/m²/.test(l.u)?' · soit '+q(l.m2)+' m²':''))+'</small>'+(l.av?'<small class="av">à vérifier</small>':'')+'</span><em><b>'+esc(eur(l.vente))+'</b>achat '+esc(eur(l.achat))+'</em><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P.ch+'"/></svg></button>';
   return '<div class="vdv-it"><i class="'+(l.cat==='p'?'p':'')+'"></i><span class="tx">'+esc(l.lib)+'<small>'+esc(q(l.q)+' '+l.u+(l.pu?' × '+eur(l.pu):'')+(l.m2&&!/m²/.test(l.u)?' · soit '+q(l.m2)+' m²':''))+'</small>'+(l.av?'<small class="av">à vérifier</small>':'')+'</span><em><b>'+esc(eur(l.vente))+'</b>achat '+esc(eur(l.achat))+'</em></div>'};
- var k=sortePour(g.t),v=deSorte(k)[0];
+ var k=sortePour(g.t),v=deSorte(k)[0],mini=v?'<button type="button" class="vdv-mini" data-vdv-voir="'+k+'"><span class="i"><img alt="" src="'+srcV(v)+'"></span><span><b>Voir sur le plan</b><small>'+esc(NOMS[k]==='3D'?'La maison en 3D':v.t)+(edit()&&g.mes?' · '+q(Math.round(g.mes.v*10)/10)+' '+g.mes.u:'')+'</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P.ch+'"/></svg></button>':'';
  var h='<div class="vdv-shw"><div class="vdv-dim" data-vdv="sh-x"></div><div class="vdv-sh" role="dialog" aria-label="'+esc(g.t)+'"><div class="vdv-grab"></div><div class="vdv-shh"><span class="ro">'+ico(icT(g.t))+'</span><h2>'+esc(g.t)+'</h2><b>'+esc(eur(g.v))+'</b></div>'+
-  '<div class="vdv-chips">'+ch.map(function(c){return '<span class="'+c[0]+'">'+esc(c[1])+'</span>'}).join('')+'</div>'+
+  (edit()&&v?mini:'')+(edit()?'<div class="vdv-g3t"><div class="n"><b>'+esc(eur(f.length?g.fv:g.v))+'</b><small>'+(f.length?'le client paie le matériel':'le client paie')+'</small></div><div><b>'+esc(f.length?eur(g.fa):'–')+'</b><small>j\'achète</small></div><div><b>'+esc(g.jours?'≈ '+q(g.jours)+' j':'–')+'</b><small>'+(p.length?'pose '+esc(nb(g.pv,false))+' €':'pas de pose')+'</small></div></div>'
+   :'<div class="vdv-chips">'+ch.map(function(c){return '<span class="'+c[0]+'">'+esc(c[1])+'</span>'}).join('')+'</div>')+
   '<p class="vdv-inc">'+(art?'Ligne par ligne · prix client et achat HT':'Ce qui est compris')+'</p><div class="vdv-its">'+(art&&f.length&&p.length?'<p class="vdv-inc" style="margin-top:6px">Fourniture</p>':'')+f.map(it).join('')+(art&&f.length&&p.length?'<p class="vdv-inc" style="margin-top:10px">Pose</p>':'')+p.map(it).join('')+'</div>'+
-  (v?'<button type="button" class="vdv-mini" data-vdv-voir="'+k+'"><span class="i"><img alt="" src="'+srcV(v)+'"></span><span><b>Voir sur le plan</b><small>'+esc(NOMS[k]==='3D'?'La maison en 3D':v.t)+'</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P.ch+'"/></svg></button>':'')+
+  (edit()?'<button type="button" class="vdv-add" data-vdv-add="'+esc(g.t)+'">+ Ajouter une ligne</button>':'')+(v&&!edit()?mini:'')+
   '<button type="button" class="vdv-ferm" data-vdv="sh-x">Fermer</button></div></div>';
+ OV.insertAdjacentHTML('beforeend',h);if(KP)clavier()}
+/* la fenêtre du bas : quantité ou prix d'achat d'une ligne, au pavé (comme validé le 3/12), l'effet sur le travail et sur ce qui reste */
+function ligneDe(ref){var r=null;(D.travaux||[]).forEach(function(g,gi){g.L.forEach(function(l){if(l.ref===ref)r={g:g,gi:gi,l:l}})});return r}
+function kpVal(){var v=parseFloat(String(KP.t||'').replace(/\s/g,'').replace(',','.'));return isFinite(v)?v:0}
+function clavier(){var o=OV&&$('.vdv-kpw',OV);if(o)o.remove();if(!KP||!OV)return;var X=ligneDe(KP.ref);if(!X){KP=null;return}var l=X.l,qq=KP.c==='q',v=kpVal(),cur=qq?+l.q:+l.pu;
+ var eff='';if(v>0&&Math.abs(v-cur)>1e-9){var d=null;try{d=PCV.ligneSim(KP.ref,qq?'q':'pu',v)}catch(e){}if(d){var g2=d.travaux.filter(function(x){return x.t===X.g.t})[0],dr=d.artisanDetail.reste.reste-D.artisanDetail.reste.reste;
+  eff='<p class="eff">Travail <b>'+esc(eur(g2?g2.v:0))+'</b> · il vous reste <b class="'+(dr<0?'neg':'')+'">'+(dr<0?'−':'+')+'\u00a0'+esc(eur(Math.abs(dr)))+'</b></p>'}}
+ else eff='<p class="eff vide">'+(qq?'Tapez la nouvelle quantité':'Tapez le nouveau prix d\'achat HT')+'</p>';
+ var sub=qq?(l.besoin?q(l.besoin.v)+' '+l.besoin.u+' à couvrir · ':'')+eur(l.pu)+' HT l\'unité':q(l.q)+' '+l.u+' · prix d\'achat HT, à l\'unité';
+ var h='<div class="vdv-kpw"><div class="vdv-dim" data-vdv="kp-x"></div><div class="vdv-kp2" role="dialog" aria-label="Changer la ligne"><div class="vdv-grab"></div>'+
+  '<p class="t">'+esc(l.lib)+'</p><p class="big">'+esc(KP.t||'0')+'<s> '+esc(qq?l.u:'€ HT')+'</s></p><p class="sub">'+esc(sub)+'</p>'+eff+
+  '<div class="seg"><button type="button" data-vdv-kc="q" aria-pressed="'+qq+'">Quantité</button><button type="button" data-vdv-kc="pu" aria-pressed="'+!qq+'">Prix d\'achat</button><button type="button" data-vdv="kp-ed">Produit ›</button></div>'+
+  '<div class="kp">'+['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(function(k){return '<button type="button" data-vdv-k="'+k+'"'+(k==='⌫'?' aria-label="Effacer"':'')+'>'+k+'</button>'}).join('')+'</div>'+
+  '<button type="button" class="ok" data-vdv="kp-ok"'+(v>0?'':' disabled')+'>Enregistrer</button></div></div>';
  OV.insertAdjacentHTML('beforeend',h)}
-function fermerFeuille(){SH=null;var w=OV&&$('.vdv-shw',OV);if(w)w.remove()}
+function kpTouche(k){if(!KP)return;var t=KP.neuf?'':String(KP.t||'');KP.neuf=false;if(k==='⌫')t=t.slice(0,-1);else if(k===','){if(t.indexOf(',')<0)t=(t||'0')+','}else{if(/,\d{2,}$/.test(t)&&KP.c==='pu'||/,\d{3,}$/.test(t))return;t=(t==='0'?'':t)+k}KP.t=t.slice(0,9);clavier()}
+function kpOk(){if(!KP)return;var v=kpVal(),r=KP.ref,c=KP.c;if(!(v>0))return;var ok=false;try{ok=PCV.ligneMod(r,c==='q'?'q':'pu',v)}catch(e){console.error(e)}KP=null;majD();dessiner();toast(ok?'Ligne modifiée':'Pas modifiée')}
+/* « à vérifier » dans la fenêtre : les points relevés par Cliky et les lignes marquées, chacun « C'est bon » ou « Modifier » */
+function verif(){var o=OV&&$('.vdv-vfw',OV);if(o)o.remove();if(!VERIF||!OV)return;var Pt=[];try{Pt=PCV.verifPoints?PCV.verifPoints():[]}catch(e){}var AL=avLignes();
+ if(!Pt.length&&!AL.length){VERIF=false;toast('Tout est vérifié');return}
+ var it=function(t,s,ok,mod){return '<div class="vdv-vf"><p>'+esc(t)+'</p>'+(s?'<small>'+esc(s)+'</small>':'')+'<div class="bt"><button type="button" class="ok" '+ok+'>C\'est bon</button>'+(mod?'<button type="button" data-vdv-vmod="'+esc(mod)+'">Modifier la ligne</button>':'')+'</div></div>'};
+ var h='<div class="vdv-shw vdv-vfw"><div class="vdv-dim" data-vdv="vf-x"></div><div class="vdv-sh" role="dialog" aria-label="À vérifier"><div class="vdv-grab"></div><div class="vdv-shh"><span class="ro">'+ico('av')+'</span><h2>À vérifier</h2><b>'+(Pt.length+AL.length)+'</b></div>'+
+  '<p class="vdv-envp">Avant d\'envoyer au client. « C\'est bon » le range, « Modifier » ouvre la ligne.</p><div class="vdv-its">'+
+  Pt.map(function(x){return it(x.q,[x.g,x.r].filter(Boolean).join(' · '),'data-vdv-vok="'+x.i+'"',x.ref)}).join('')+
+  AL.map(function(x){return it(x.l.lib,'Ligne marquée à vérifier · '+x.g.t,'data-vdv-lok="'+esc(x.l.ref)+'"',x.l.ref)}).join('')+
+  '</div><button type="button" class="vdv-ferm" data-vdv="vf-x">Fermer</button></div></div>';
+ OV.insertAdjacentHTML('beforeend',h)}
+function fermerFeuille(){SH=null;KP=null;var w=OV&&$('.vdv-shw',OV);if(w)w.remove()}
 function toast(t){if(!OV)return;var o=$('.vdv-toast',OV);if(o)o.remove();OV.insertAdjacentHTML('beforeend','<div class="vdv-toast" role="status">'+esc(t)+'</div>');setTimeout(function(){var x=OV&&$('.vdv-toast',OV);if(x)x.remove()},2600)}
 /* ---------- Envoyer : le lien à faire défiler sur un téléphone, ou le PDF (4/12, Cyril : « comment envoyer le lien pour que le client
    puisse faire défiler sur son téléphone ? La fiche côté client et artisan doit pouvoir être envoyée ») ---------- */
@@ -161,12 +200,19 @@ function msgDefaut(m){var L=LIENS[m],c=D.client||{},a=D.artisan||{},fin=dateFr(L
  return 'Bonjour'+(c.prenom?' '+c.prenom:'')+',\n\nVoici votre pré-devis'+ti+'. Vous y verrez le détail des travaux, les plans de votre logement et le prix : '+prix+'.\n\n'+JL+'\n\nCe lien reste valable jusqu\'au '+fin+'.'+(a.tel?' Pour toute question, appelez-moi au '+a.tel+'.':' N\'hésitez pas à me contacter pour toute question.')+'\n\nBien cordialement,'+(sig?'\n'+sig:'')}
 function msgTexte(m){return MSGE[m]!=null?MSGE[m]:msgDefaut(m)}
 function msgFinal(m,url){var t=msgTexte(m);return t.indexOf(JL)>=0?t.split(JL).join(url):t.replace(/\s+$/,'')+'\n\n'+url}
+var CREF=null;
+function creerBtn(){var E={};try{E=PCV.devisEtat?PCV.devisEtat():{}}catch(e){}CREF=E.fait;
+ if(E.fait)return '<div class="vdv-envs vdv-cre"><button type="button" data-vdv="voirdv"><span class="ro">'+ico('det')+'</span><span class="t"><b>Devis n° '+esc(E.fait.numero||'')+' déjà créé</b><small>'+(E.fait.maj?'Le pré-devis a changé : le mettre à jour':'Le voir dans les documents du client')+'</small></span></button></div>';
+ if(E.manque)return '<div class="vdv-envs vdv-cre"><button type="button" class="on" disabled><span class="ro">'+ico('av')+'</span><span class="t"><b>Créer le devis</b><small>Il manque '+E.manque+' prix du fournisseur</small></span></button></div>';
+ return '<div class="vdv-envs vdv-cre"><button type="button" class="on'+(CRE?' arm':'')+'" data-vdv="creer"'+(CREP?' disabled':'')+'><span class="ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="t"><b>'+(CREP?'Création du devis…':CRE?'Oui, créer le devis':'Créer le devis')+'</b><small>'+(CRE?'Touchez encore pour confirmer':esc(eur(D.ht))+(D.tauxTva?' HT':'')+' · numéroté dans VosFactures')+'</small></span></button></div>'}
+function creer(){if(CREP)return;if(!CRE){CRE=1;envoi();return}CREP=true;ENVE='';envoi();
+ PCV.creerDevis().then(function(x){CREP=false;CRE=0;toast(x&&x.deja?'Ce devis existait déjà':'Devis créé');if(OV&&ENVO)envoi()},function(e){CREP=false;CRE=0;ENVE=(e&&e.message)||'Le devis n\'a pas pu être créé.';if(OV&&ENVO)envoi()})}
 function envoi(){if(!OV)return;var old=$('.vdv-shw',OV);if(old)old.remove();var art=MODE==='art',L=LIENS[MODE],cn=[D.client.prenom,D.client.nom].filter(Boolean).join(' ')||'votre client';
  var h='<div class="vdv-shw vdv-env"><div class="vdv-dim" data-vdv="env-x"></div><div class="vdv-sh" role="dialog" aria-label="Envoyer"><div class="vdv-grab"></div>'+
   '<div class="vdv-shh"><span class="ro">'+ico('env')+'</span><h2>'+(art?'Envoyer votre version':'Envoyer à '+esc(cn))+'</h2></div>'+
-  '<p class="vdv-envp">'+(art?'Avec vos achats, votre marge et vos jours : à envoyer seulement à quelqu\'un de confiance.':'Ce que voit votre client : les prix et les plans, jamais vos achats ni votre marge.')+'</p>'+
+  (edit()?creerBtn():'')+'<p class="vdv-envp">'+(art?'Avec vos achats, votre marge et vos jours : à envoyer seulement à quelqu\'un de confiance.':'Ce que voit votre client : les prix et les plans, jamais vos achats ni votre marge.')+'</p>'+
   '<div class="vdv-msg"><div class="vdv-msgh"><span>Le message qui part avec le lien</span>'+(MSGE[MODE]!=null?'<button type="button" data-vdv="msg-r">Remettre</button>':'<small>modifiable</small>')+'</div><textarea data-vdv-msg rows="7" aria-label="Message envoyé avec le lien">'+esc(msgTexte(MODE))+'</textarea></div>'+
-  '<div class="vdv-envs"><button type="button" class="on" data-vdv="lien"'+(ENVP?' disabled':'')+'><span class="ro">'+ico('lien')+'</span><span class="t"><b>'+(ENVP?'Préparation du lien…':L&&ENVR?'Le lien est prêt : envoyer':'Envoyer le lien')+'</b><small>'+(L?'Valable jusqu\'au '+esc(dateFr(new Date(L.exp))):art?'La fiche à faire défiler sur un téléphone':'Votre client fait défiler la fiche sur son téléphone')+'</small></span></button>'+
+  '<div class="vdv-envs"><button type="button" class="'+(edit()&&!CREF?'':'on')+'" data-vdv="lien"'+(ENVP?' disabled':'')+'><span class="ro">'+ico('lien')+'</span><span class="t"><b>'+(ENVP?'Préparation du lien…':L&&ENVR?'Le lien est prêt : envoyer':'Envoyer le lien')+'</b><small>'+(L?'Valable jusqu\'au '+esc(dateFr(new Date(L.exp))):art?'La fiche à faire défiler sur un téléphone':'Votre client fait défiler la fiche sur son téléphone')+'</small></span></button>'+
   '<button type="button" data-vdv="pdf"'+(PDFV?' disabled':'')+'><span class="ro">'+IC.dl+'</span><span class="t"><b>'+(PDFV?'Préparation du PDF…':PRET?'Enregistrer le PDF':'Télécharger le PDF')+'</b><small>Pour l\'imprimer ou l\'envoyer par mail</small></span></button></div>'+
   (L?'<div class="vdv-url"><span>'+esc(L.url)+'</span><button type="button" data-vdv="copier">Copier</button></div>':'')+(ENVE?'<p class="vdv-err" role="alert">'+esc(ENVE)+'</p>':'')+
   '<button type="button" class="vdv-ferm" data-vdv="env-x">Fermer</button></div></div>';
@@ -205,16 +251,28 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
  /* entrée depuis le pré-devis (« Voir comme le client » et « Ma version complète ») */
  var s=t.closest('details.vcli > summary');if(s){e.preventDefault();e.stopPropagation();ouvrir(t.closest('[data-vcli-art]')?'art':'cli');return}
  if(!OV||!OV.contains(t))return;var b;
- if((b=t.closest('[data-vdv]'))){var a=b.getAttribute('data-vdv');if(a==='fermer')fermer();else if(a==='sh-x')fermerFeuille();else if(a==='pdf')telecharger();else if(a==='env'){ENVO=true;envoi()}else if(a==='env-x'){ENVO=false;var w=$('.vdv-shw',OV);if(w)w.remove()}else if(a==='lien')lien();else if(a==='copier')copier(LIENS[MODE]);else if(a==='msg-r'){delete MSGE[MODE];envoi()}return}
+ if((b=t.closest('[data-vdv]'))){var a=b.getAttribute('data-vdv');if(a==='fermer')fermer();else if(a==='sh-x')fermerFeuille();else if(a==='pdf')telecharger();else if(a==='env'){ENVO=true;CRE=0;envoi()}else if(a==='env-x'){ENVO=false;var w=$('.vdv-shw',OV);if(w)w.remove()}else if(a==='lien')lien();else if(a==='copier')copier(LIENS[MODE]);else if(a==='msg-r'){delete MSGE[MODE];envoi()}
+  else if(a==='creer')creer();else if(a==='voirdv'){fermer();try{PCV.voirDevis()}catch(x){}}
+  else if(a==='vf-x'){VERIF=false;verif()}else if(a==='kp-x'){KP=null;clavier()}else if(a==='kp-ok')kpOk();else if(a==='kp-ed'){var rf=KP&&KP.ref;KP=null;versPredevis(function(){PCV.ligneEditer(rf)})}
+  return}
+ if((b=t.closest('[data-vdv-k]'))){kpTouche(b.getAttribute('data-vdv-k'));return}
+ if((b=t.closest('[data-vdv-kc]'))){if(KP){var X=ligneDe(KP.ref);KP.c=b.getAttribute('data-vdv-kc');KP.t=X?q(KP.c==='q'?X.l.q:X.l.pu):'';KP.neuf=true;clavier()}return}
+ if((b=t.closest('[data-vdv-l]'))){var X2=ligneDe(b.getAttribute('data-vdv-l'));if(X2){KP={ref:X2.l.ref,c:'q',t:q(X2.l.q),neuf:true};clavier()}return}
+ if((b=t.closest('[data-vdv-add]'))){var gr=b.getAttribute('data-vdv-add')||null;versPredevis(function(){PCV.ligneAjouter(gr)});return}
+ if((b=t.closest('[data-vdv-av]'))){VERIF=true;verif();return}
+ if((b=t.closest('[data-vdv-vok]'))){try{PCV.verifOk(+b.getAttribute('data-vdv-vok'))}catch(x){}majD();dessiner();verif();return}
+ if((b=t.closest('[data-vdv-lok]'))){try{PCV.ligneOk(b.getAttribute('data-vdv-lok'))}catch(x){}majD();dessiner();verif();return}
+ if((b=t.closest('[data-vdv-vmod]'))){var X3=ligneDe(b.getAttribute('data-vdv-vmod'));VERIF=false;verif();if(X3){feuille(X3.gi);KP={ref:X3.l.ref,c:'q',t:q(X3.l.q),neuf:true};clavier()}return}
  if((b=t.closest('[data-vdv-mg]'))){try{PCV.marge(b.getAttribute('data-vdv-mg'))}catch(x){console.error(x)}var nm=PCV.devisDonnees&&PCV.devisDonnees();if(nm){D=nm;PRET=null;LIENS={}}dessiner();return}
  if((b=t.closest('[data-vdv-pj]'))){var v=b.getAttribute('data-vdv-pj');try{PCV.prixJour(v==='m'?null:+v)}catch(x){console.error(x)}var nd=PCV.devisDonnees&&PCV.devisDonnees();if(nd){D=nd;PRET=null}dessiner();return}
  if((b=t.closest('[data-vdv-mode]'))){MODE=b.getAttribute('data-vdv-mode');PRET=null;ENVR=false;ENVE='';dessiner();return}
- if((b=t.closest('[data-vdv-tab]'))){TAB=b.getAttribute('data-vdv-tab');SH=null;dessiner();return}
+ if((b=t.closest('[data-vdv-tab]'))){TAB=b.getAttribute('data-vdv-tab');SH=null;VERIF=false;KP=null;dessiner();return}
  if((b=t.closest('[data-vdv-vk]'))){VK=b.getAttribute('data-vdv-vk');dessiner();return}
  if((b=t.closest('[data-vdv-g]'))){feuille(+b.getAttribute('data-vdv-g'));return}
  if((b=t.closest('[data-vdv-voir]'))){VK=b.getAttribute('data-vdv-voir');VI[VK]=0;TAB='pla';SH=null;dessiner();return}},true);
 document.addEventListener('input',function(e){var t=e.target;if(!OV||!t.hasAttribute||!t.hasAttribute('data-vdv-msg'))return;var was=MSGE[MODE]!=null;MSGE[MODE]=t.value;if(!was){var h=$('.vdv-msgh small',OV);if(h)h.outerHTML='<button type="button" data-vdv="msg-r">Remettre</button>'}});
-document.addEventListener('keydown',function(e){if(OV&&e.key==='Escape'){if(SH!=null)fermerFeuille();else if(ENVO){ENVO=false;var w=$('.vdv-shw',OV);if(w)w.remove()}else fermer()}});
+document.addEventListener('keydown',function(e){if(OV&&KP){if(/^[0-9]$/.test(e.key)){kpTouche(e.key);e.preventDefault();return}if(e.key===','||e.key==='.'){kpTouche(',');e.preventDefault();return}if(e.key==='Backspace'){kpTouche('⌫');e.preventDefault();return}if(e.key==='Enter'){kpOk();e.preventDefault();return}if(e.key==='Escape'){KP=null;clavier();return}}
+ if(OV&&e.key==='Escape'){if(SH!=null)fermerFeuille();else if(ENVO){ENVO=false;var w=$('.vdv-shw',OV);if(w)w.remove()}else fermer()}});
 addEventListener('resize',function(){if(OV)requestAnimationFrame(ajuster)});
 /* ---------- PDF ---------- */
 function charger(src){return new Promise(function(ok,ko){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){ko(new Error('Chargement impossible : '+src))};document.head.appendChild(s)})}

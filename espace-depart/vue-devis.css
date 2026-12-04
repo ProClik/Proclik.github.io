@@ -217,3 +217,49 @@
 @media (max-height:700px){.vdv-msg textarea{height:calc(5.6em + 20px)}.vdv-envp{display:none}}
 /* 4/12 : en nuit, le nouveau style des autres pages (rf.css, rfpg-on) foncissait --ink partout, y compris dans cette fenêtre : textes illisibles. */
 html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .vdv,html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .vdv *{--ink:#F4F4F5!important}
+/* 4/12 pré-devis v2 (Cyril « c'est bien, go ») : la fenêtre « Vous » devient le pré-devis lui-même */
+.vdv-li .t b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vdv-urg{flex:none;display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px 10px 10px;border-radius:26px;background:var(--blk)!important;text-align:left}
+.vdv-urg,.vdv-urg *{color:#fff}
+.vdv-urg .ro{flex:none;width:38px;height:38px;border-radius:50%;background:var(--blk2);display:grid;place-items:center;font-weight:600;font-size:16px}
+.vdv-urg .t{flex:1;min-width:0}.vdv-urg b{display:block;font-weight:500;font-size:15.5px}
+.vdv-urg small{display:block;font-size:12.5px;color:#A9A9AE!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.vdv-urg .ch,.vdv-it.ed .ch{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;opacity:.5}
+.vdv-add{flex:none;width:100%;height:44px;border:1.5px dashed var(--mut2);border-radius:22px;background:transparent!important;color:var(--ink);font-weight:500;font-size:15px}
+.vdv-sh .vdv-add{margin-top:10px}
+.vdv-g3t{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;flex:none}
+.vdv-g3t div{min-width:0;padding:10px 12px;border-radius:20px;background:var(--soft)}
+.vdv-g3t div.n{background:var(--blk)}.vdv-g3t div.n,.vdv-g3t div.n *{color:#fff}
+.vdv-g3t b{display:block;font-weight:500;font-size:15px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vdv-g3t small{display:block;font-size:12px;color:var(--mut);margin-top:2px;line-height:1.25}.vdv-g3t .n small{color:#A9A9AE!important}
+.vdv-sh .vdv-mini{margin-top:12px}
+.vdv-it.ed{width:100%;text-align:left;background:transparent!important;align-items:center}
+.vdv-it.ed>i{align-self:flex-start}
+.vdv-it.avl .tx{color:var(--ink)}
+.vdv-cre{margin-top:12px}.vdv-cre+.vdv-envp{margin-top:12px}
+.vdv-envs button.arm .ro{background:var(--red)!important;color:#fff!important}
+/* la fenêtre du bas d'une ligne */
+.vdv-kpw{position:absolute;inset:0;z-index:40}
+.vdv-kp2{position:absolute;left:0;right:0;bottom:0;max-width:620px;margin:0 auto;background:var(--card);border-radius:34px 34px 0 0;padding:10px 20px calc(14px + env(safe-area-inset-bottom));text-align:center;animation:vdvUp .22s cubic-bezier(.2,.8,.2,1)}
+.vdv-kp2 .t{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.vdv-kp2 .big{font-weight:500;font-size:50px;line-height:1.1;letter-spacing:-.04em;margin:4px 0 0;color:var(--ink);font-variant-numeric:tabular-nums}
+.vdv-kp2 .big s{text-decoration:none;color:var(--mut2);font-size:.62em;letter-spacing:-.02em}
+.vdv-kp2 .sub{font-size:13px;color:var(--mut);margin:2px 0 0}
+.vdv-kp2 .eff{display:inline-block;margin:10px auto 0;padding:7px 14px;border-radius:99px;background:var(--soft);font-size:13.5px;color:var(--ink);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.vdv-kp2 .eff b{font-weight:600}.vdv-kp2 .eff b.neg{color:var(--red)}.vdv-kp2 .eff.vide{color:var(--mut);background:transparent}
+.vdv-kp2 .seg{display:flex;background:var(--soft);border-radius:99px;padding:4px;margin:12px 0 4px}
+.vdv-kp2 .seg button{flex:1;min-width:0;white-space:nowrap;height:36px;border-radius:99px;font-weight:500;font-size:14px;color:var(--mut);background:transparent!important}
+.vdv-kp2 .seg button[aria-pressed="true"]{background:var(--blk)!important;color:#fff}
+.vdv-kp2 .kp{display:grid;grid-template-columns:repeat(3,1fr)}
+.vdv-kp2 .kp button{height:52px;font-size:25px;font-weight:400;color:var(--ink);background:transparent!important;border-radius:16px}
+.vdv-kp2 .kp button:active{background:var(--soft)!important}
+.vdv-kp2 .ok{width:100%;height:52px;border-radius:99px;background:var(--blk)!important;color:#fff;font-weight:500;font-size:16px;margin-top:6px}
+.vdv-kp2 .ok[disabled]{opacity:.35}
+:root[data-theme="dark"] .vdv-kp2 .seg button[aria-pressed="true"],:root[data-theme="dark"] .vdv-kp2 .ok{background:#FFFFFF!important;color:#0F0F10}
+@media (max-height:700px){.vdv-kp2 .big{font-size:40px}.vdv-kp2 .kp button{height:44px;font-size:22px}.vdv-kp2 .seg{margin:8px 0 2px}.vdv-kp2 .eff{margin-top:6px}}
+.vdv-vf{padding:12px 0;border-bottom:1px solid var(--line);text-align:left}.vdv-vf:last-child{border-bottom:0}
+.vdv-vf p{margin:0;font-size:15px;line-height:1.35;color:var(--ink)}.vdv-vf small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.vdv-vf .bt{display:flex;gap:8px;margin-top:8px}.vdv-vf .bt button{height:36px;padding:0 16px;border-radius:99px;background:var(--soft)!important;color:var(--ink);font-weight:500;font-size:14px}
+.vdv-vf .bt button.ok{background:var(--blk)!important;color:#fff}
+:root[data-theme="dark"] .vdv-vf .bt button.ok{background:#FFFFFF!important;color:#0F0F10}
+@media (max-width:380px){.vdv-kp2 .seg button{font-size:13px}}
