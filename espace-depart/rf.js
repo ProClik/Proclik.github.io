@@ -216,7 +216,7 @@ function doigt(w){if(!w||w._fx)return;w._fx=1;var t;
     $$(".rfd",w).forEach(function(e){e.style.opacity="";e.style.transform="";var x=Math.abs(e.offsetLeft+e.offsetWidth/2-c);if(x<bd){bd=x;best=e}});},140)},{passive:true})}
 /* la hauteur des tuiles : elles prennent la place qui reste jusqu'à la barre (pas de défilement, pas de vide) */
 function remplir(){var g=$(".rfa .rfga");if(!g)return;var r=g.getBoundingClientRect(),nb=nav.querySelector(".pil"),bas=nb?nb.getBoundingClientRect().top:innerHeight-80;
-  var h=Math.max(220,Math.floor(bas-12-(r.top+(window.scrollY||0)-(window.scrollY||0))));g.style.height=h+"px";g.classList.toggle("rf-cpt",h<330)}
+  var h=Math.max(150,Math.floor(bas-12-(r.top+(window.scrollY||0)-(window.scrollY||0))));g.style.height=h+"px";g.classList.toggle("rf-cpt",h<330);g.classList.toggle("rf-cpt2",h<262);g.classList.toggle("rf-cpt3",h<215)}
 function cale(){var b=$(".rfa .rfblk");if(!b||!OUV||b._t&&b.style.transition)return;b.style.removeProperty("margin-bottom");b.classList.remove("rf-open");var hc=b.offsetHeight,mb=parseFloat(getComputedStyle(b).marginBottom)||0;b.classList.add("rf-open");b.style.setProperty("margin-bottom",(mb-(b.offsetHeight-hc))+"px","important")}
 function dim(on){var x=$("#rfdim");if(!x){x=d.createElement("div");x.id="rfdim";x.className="rfdim";d.body.appendChild(x);x.addEventListener("click",function(){ouvre(false)})}x.classList.toggle("rf-on",!!on)}
 /* bloc ouvert : toucher les tuiles dessous referme le bloc (le bloc reste touchable, il est par-dessus) */
@@ -621,3 +621,18 @@ d.addEventListener("click",function(e){var a=e.target.closest("#rfpgh [data-rfg]
 
 page();if(window.PCF2Rendre)PCF2Rendre();
 })();
+/* 4/12 20h35 Cyril : le prénom (et chaque titre du bloc noir) s'adapte à la largeur du téléphone au lieu d'être coupé ;
+   tous les blocs arrondis prennent la même courbe de coin que le bloc du haut de l'Accueil (.rf-sq, voir rf.css) */
+(function(){var d=document,R=d.documentElement,t=0;
+ function fit(){[].forEach.call(d.querySelectorAll("html.rf .rfb .rft h1"),function(h){if(!h.offsetParent)return;h.style.removeProperty("font-size");var fs=parseFloat(getComputedStyle(h).fontSize),n=0;
+   while(h.scrollWidth>h.clientWidth+1&&fs>17&&n++<12){fs-=1;h.style.setProperty("font-size",fs+"px","important")}})}
+ function sq(){if(!R.classList.contains("rfpg-on")||!matchMedia("(max-width:700px)").matches)return;
+  [].forEach.call(d.body.querySelectorAll("div,button,a,section,article,li,label"),function(e){if(e._sq)return;var w=e.offsetWidth,h=e.offsetHeight;if(w<90||h<56)return;
+   var c=getComputedStyle(e),r=parseFloat(c.borderTopLeftRadius);if(!(r>=18&&r<=60))return;
+   if(c.borderTopRightRadius!==c.borderTopLeftRadius||c.borderBottomLeftRadius!==c.borderTopLeftRadius||c.borderBottomRightRadius!==c.borderTopLeftRadius)return;
+   if(c.backgroundColor==="rgba(0, 0, 0, 0)"&&c.backgroundImage==="none")return;
+   if(c.boxShadow!=="none"&&!e.closest(".rfpile"))return;
+   e._sq=1;e.classList.add("rf-sq")})}
+ function go(){if(t)return;t=setTimeout(function(){t=0;fit();sq()},150)}
+ new MutationObserver(go).observe(d.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
+ addEventListener("resize",go);addEventListener("load",go);go();setTimeout(go,1200);setTimeout(go,3000)})();
