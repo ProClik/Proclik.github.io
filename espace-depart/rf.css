@@ -5,7 +5,7 @@ html.rf{--rf-dkt:#262628;--rf-bg:#F2F2F2;--rf-card:#FFFFFF;--rf-soft:#E9E9EB;--r
 html.rf[data-theme=dark]{--rf-dkt:#2C2C2E;--rf-bg:#0A0A0B;--rf-card:#1A1A1C;--rf-soft:#232326;--rf-ink:#F4F4F5;--rf-blk:#1C1C1E;--rf-blk2:#2C2C2E}
 html.rf .rfx,html.rf .rfx *{box-sizing:border-box}
 html.rf .rfx{font-family:'RFG',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.015em;color:var(--rf-ink)}
-html.rf .rfx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html.rf .rfx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;flex:none}
 html.rf .rfx :where(button){font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;letter-spacing:inherit;text-align:inherit}
 
 /* pages refaites : fond, pas d'en-tête de l'ancien Espace */
@@ -58,7 +58,7 @@ html.rf .rfbar i{display:block;height:100%;border-radius:3px;background:var(--rf
 html.rf .rfmore{display:flex;align-items:center;gap:8px;margin-top:12px;padding:0 8px;font-size:13.5px;color:#AEAEB2;transition:opacity .25s}
 html.rf .rfmore span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 html.rf .rfmore em{margin-left:auto;display:flex;align-items:center;gap:4px;color:#C7C7CC;font-style:normal;flex:none}
-html.rf .rfmore em svg{width:14px;height:14px;stroke-width:2.4}
+html.rf .rfmore em svg{width:14px;height:14px;stroke-width:1.7}
 html.rf .rfrows{position:relative;display:none;flex-direction:column;gap:16px;padding-top:18px}
 html.rf .rfrows .rf-ln{position:absolute;left:67px;top:0;bottom:8px;width:1px;background:#3A3A3D;transform-origin:top;transform:scaleY(0);transition:transform .55s cubic-bezier(.22,1,.36,1)}
 html.rf .rfrow{display:flex;gap:14px;align-items:center;padding:0 14px 0 0;opacity:0;transform:translateY(-14px) scale(.98);transition:opacity .35s ease,transform .5s cubic-bezier(.22,1.2,.36,1)}
@@ -69,7 +69,7 @@ html.rf .rfrow .rf-x{flex:1;min-width:0}html.rf .rfrow .rf-x b{display:block;fon
 html.rf .rfrow .rf-x small{display:block;font-size:12.5px;color:var(--rf-mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.rf .rfclose{display:none;justify-content:center;margin-top:16px;padding-bottom:2px;opacity:0;transition:opacity .3s .35s}
 html.rf .rfclose span{background:#2A2A2D;border-radius:999px;padding:8px 14px;font-size:13px;display:flex;gap:6px;align-items:center}
-html.rf .rfclose svg{width:14px;height:14px;stroke-width:2.4}
+html.rf .rfclose svg{width:14px;height:14px;stroke-width:1.7}
 html.rf .rfb.rf-open{box-shadow:0 30px 60px -20px rgba(0,0,0,.45);z-index:20}
 html.rf .rfb.rf-open .rfrows,html.rf .rfb.rf-open .rfclose{display:flex}
 html.rf .rfb.rf-open.rf-in .rfrows .rf-ln{transform:scaleY(1);transition-delay:.1s}
@@ -412,3 +412,7 @@ html.rf .rfpgc .rf-ctgo .rf-bot{margin-top:0}
    et Safari iPhone compte la hauteur sans la barre d'adresse → on bloque le défilement de la page sur les écrans au nouveau style */
 html.rf.rfp-accueil body .app{padding-bottom:0!important}
 html.rf.rfp,html.rf.rfp body{overflow:hidden!important;overscroll-behavior:none}
+/* icônes au trait fin, en vrai SVG (nettes) */
+html.rf svg.rfi{fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;overflow:visible;background:none!important;-webkit-mask:none!important;mask:none!important}
+html.rf svg.rfi [fill=currentColor]{stroke:none}
+html.rf .rfmo .rf-dk .rfic,html.rf .rfmo .rf-dk .rf-ri,html.rf .rfmo .rf-bg.rf-dk .rfic{color:#fff}
