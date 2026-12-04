@@ -123,7 +123,9 @@ var nav=d.createElement("nav");nav.id="rfnav";nav.className="rfx";nav.setAttribu
 /* Cyril 4/12 13h57 : la barre du bas est toujours là, SAUF quand une fenêtre a sa propre barre avec ses menus (pré-devis en grand, plan, prise de cotes) :
    c'est alors sa barre à elle qui prend le relais */
 setInterval(function(){if(!tel())return;var vis=function(e){if(!e||e.hidden||e.closest("[hidden]"))return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight};
-  var vb=d.getElementById("vov-b"),relais=root.classList.contains("pc-plan-plein")||[].some.call(d.querySelectorAll(".ctov"),vis)||!!(vb&&vb.classList.contains("pdw-on")&&vis(vb));
+  var vb=d.getElementById("vov-b"),relais=root.classList.contains("pc-plan-plein")||[].some.call(d.querySelectorAll(".ctov"),vis)||!!(vb&&vb.classList.contains("pdw-on")&&vis(vb))
+   /* 4/12 18h : une fenêtre avec ses boutons en bas (Annuler / Supprimer, Valider…) : ses boutons prennent la place de la barre, rien n'est caché dessous */
+   ||[].some.call(d.querySelectorAll(".pcov:not([hidden]) :is(#vov-f,.pcov-f)"),function(f){return vis(f)&&!!f.querySelector("button,a")});
   root.classList.toggle("rf-relais",relais)},300);
 function info(v){try{return PCBarre.info(v)}catch(e){return null}}
 function badge(v){var s=$("#nb-"+v+" .badge");return s&&!s.hidden?+(s.textContent||0)||0:0}
@@ -205,10 +207,13 @@ function accueil(){var D=jours14(),j=D[SEL],dm=A.donnees(),demo=!!dm.demo;
 function centre(w,i,smooth){if(!w)return;var e=w.querySelector('[data-i="'+i+'"]');if(!e)return;w._prog=1;clearTimeout(w._pt);w._pt=setTimeout(function(){w._prog=0},smooth?600:60);
   w.scrollTo({left:e.offsetLeft-(w.clientWidth-e.offsetWidth)/2,behavior:smooth?"smooth":"auto"})}
 /* l'effet au doigt : les jours s'estompent en s'éloignant du centre, celui qui s'arrête au centre fait un petit « tic » */
+/* Cyril 4/12 18h08 : les jours défilent seulement à l'horizontale (plus de petit saut vers le bas) et une vibration à chaque jour.
+   iPhone : Safari n'a pas navigator.vibrate ; toucher un interrupteur (input switch, iOS 18+) donne le petit retour du système */
+var VIB=null;function vibre(){try{if(navigator.vibrate){navigator.vibrate(6);return}if(!VIB){VIB=d.createElement("label");VIB.setAttribute("aria-hidden","true");VIB.style.cssText="position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";VIB.innerHTML='<input type="checkbox" switch tabindex="-1">';d.body.appendChild(VIB)}VIB.click()}catch(er){}}
 function doigt(w){if(!w||w._fx)return;w._fx=1;var t;
-  var f=function(){var c=w.scrollLeft+w.clientWidth/2;$$(".rfd",w).forEach(function(e){var x=Math.min(1,Math.abs(e.offsetLeft+e.offsetWidth/2-c)/(w.clientWidth/2));e.style.opacity=(1-x*.55).toFixed(3);e.style.transform="translateY("+(x*x*5).toFixed(2)+"px)"})};
+  var f=function(){var c=w.scrollLeft+w.clientWidth/2;$$(".rfd",w).forEach(function(e){var x=Math.min(1,Math.abs(e.offsetLeft+e.offsetWidth/2-c)/(w.clientWidth/2));e.style.opacity=(1-x*.55).toFixed(3)});var k=-1,bd=1e9;$$(".rfd",w).forEach(function(e,i){var x=Math.abs(e.offsetLeft+e.offsetWidth/2-c);if(x<bd){bd=x;k=i}});if(w._k!==undefined&&k!==w._k)vibre();w._k=k};
   w.addEventListener("scroll",function(){if(w._prog)return;w.classList.add("rf-mv");f();clearTimeout(t);t=setTimeout(function(){w.classList.remove("rf-mv");var best,bd=1e9,c=w.scrollLeft+w.clientWidth/2;
-    $$(".rfd",w).forEach(function(e){e.style.opacity="";e.style.transform="";var x=Math.abs(e.offsetLeft+e.offsetWidth/2-c);if(x<bd){bd=x;best=e}});if(best){best.classList.remove("rf-tick");void best.offsetWidth;best.classList.add("rf-tick")}},140)},{passive:true})}
+    $$(".rfd",w).forEach(function(e){e.style.opacity="";e.style.transform="";var x=Math.abs(e.offsetLeft+e.offsetWidth/2-c);if(x<bd){bd=x;best=e}});},140)},{passive:true})}
 /* la hauteur des tuiles : elles prennent la place qui reste jusqu'à la barre (pas de défilement, pas de vide) */
 function remplir(){var g=$(".rfa .rfga");if(!g)return;var r=g.getBoundingClientRect(),nb=nav.querySelector(".pil"),bas=nb?nb.getBoundingClientRect().top:innerHeight-80;
   var h=Math.max(220,Math.floor(bas-12-(r.top+(window.scrollY||0)-(window.scrollY||0))));g.style.height=h+"px";g.classList.toggle("rf-cpt",h<330)}
@@ -412,9 +417,24 @@ function heroH(o){if(!o)return "";
    (o.go?'<span class="rf-go" aria-hidden="true">'+(o.ic||I.chd)+"</span>":"")+"</div>"+
    (o.bar!=null?'<div class="rfbar rf-bw"><i style="width:'+Math.max(2,Math.min(100,o.bar))+'%"></i></div>':"")+
    (o.more?'<div class="rfmore"><span>'+esc(o.more)+"</span></div>":"")+"</div>"}
-function heroDevis(V){var c=$(".cf-hero",V);if(!c)return null;cache(c);var b=$("b",c),em=b&&$("em",b),bt=$("button",c);
+function heroDevis(V){var c=$(".cf-hero",V);if(!c)return heroDevisVrai(V);cache(c);var b=$("b",c),em=b&&$("em",b),bt=$("button",c);
   return {k:txt($("small",c)),n:b?txt(b).replace(em?txt(em):"","").trim():"",u:em?txt(em):"",s:txt($(":scope>span",c)),go:px(bt,"hdv"),more:bt?txt(bt):""}}
-function heroFactures(V){var g=$(".fvw-gt",V),li=g&&g.nextElementSibling;if(!li||!li.matches(".cf-li"))return null;
+/* compte connecté (vrai.js) : pas de .cf-hero ; l'essentiel = le total de l'onglet choisi + le nombre (Cyril 4/12 17h50 « le bloc n'a rien à voir ») */
+function heroDevisVrai(V){var vd=$("#vd",V);if(!vd||!$(".dvw-lw",vd))return null;var t=$(".dvw-t[aria-selected=true]",vd),lab=t?txt($("b:not(.tm-n)",t)||t).replace(/\s*\d+$/,""):"";
+  var R=$$(".dvw-l [data-vdoc],.dvw-l .dvw-r,.dvw-l .cf-li",vd),tot=0,n=0;R.forEach(function(r){var m=txt(r).match(/(\d[\d\s\u202f\u00a0]*,\d{2})\s*€/);if(m){tot+=parseFloat(m[1].replace(/[\s\u202f\u00a0]/g,"").replace(",","."));n++}});
+  var pd=$$(".vcard[data-vc]",vd).length;
+  if(!n&&!pd)return {k:lab||"Devis",n:"Rien pour l’instant",mot:1,s:"Touchez + pour créer un devis"};
+  return {k:(lab||"Devis")+(n?" · "+n+" devis":""),n:n?tot.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €":(pd+" pré‑devis"),u:n?"HT":"",mot:!n,s:pd?pd+" pré‑devis en cours":""}}
+/* Factures du compte connecté (vrai.js #vfa) : l'essentiel vient des vraies factures, jamais de l'exemple (Cyril 4/12 19h06 « Facture ne va pas du tout ») */
+function heroFacturesVrai(V){var z=$("#vfa",V);if(!z)return null;var t=$(".dvw-t[aria-selected=true]",z),lab=t?txt($("b",t)):"Factures";
+  var tot=$(".fvr-tot b",z),vst=$(".vst",z),n=$$(".dvw-l>:not(.fvr-tot):not(.vst)",z).length;if(vst)cache(vst);
+  if(tot)return {k:lab+" · "+n+" facture"+(n>1?"s":""),n:txt(tot).replace(/\s*HT$/,""),u:"HT"};
+  return {k:lab,n:/^Pas encore/.test(txt(vst))?"Aucune facture":txt(vst).replace(/\.$/,""),mot:1,s:/^Pas encore/.test(txt(vst))?"Elles se créent depuis la fiche d’une demande, ou toutes seules quand le client signe.":""}}
+/* Pré-devis : l'essentiel = combien attendent dans l'onglet choisi (4/12 19h05) */
+function heroPredevis(V){var z=$("#vpd",V);if(!z)return null;var t=$(".pdv-pills [aria-pressed=true]",z),lab=t?txt(t):"À valider",n=$$(".vcard[data-vc]",z).length,vst=$(".vst",z);
+  [$(".opt-tag",z),$(".pdv-et",z),vst].forEach(cache);
+  return n?{k:lab,n:n+" pré‑devis",mot:1,s:"Préparés par Cliky, vérifiés par vous"}:{k:lab,n:"Rien pour l’instant",mot:1,s:vst?txt(vst):"Préparés par Cliky, vérifiés par vous"}}
+function heroFactures(V){var hv=heroFacturesVrai(V);if(hv)return hv;var g=$(".fvw-gt",V),li=g&&g.nextElementSibling;if(!li||!li.matches(".cf-li"))return null;
   var r=$(".pcm-li",li),gl=txt($("b",g)).replace(/\s*\d+$/,"");
   return {k:gl,n:txt($(".cf-m b",li)),s:txt($(".tx b",li))+" · "+txt($(".tx small",li)).split(" · ")[0],go:px(li,"hfa"),more:r?txt(r):"",ic:I.env}}
 function heroChantiers(V){var t=$(".chw-tete",V);if(t)return heroFiche(V,t);var k=$(".kpis",V);if(!k)return null;var K=$$(".kpi",k).map(function(x){return [txt($("small",x)),txt($("b",x))]});
@@ -438,7 +458,7 @@ function heroPrix(V){var c=$(".f2a-hero",V);if(!c)return null;var vis=c.classLis
   return {k:txt($(".f2a-src",c)),n:txt($(".f2a-big",c)),u:txt($(".f2a-u",c)),s:txt($(".f2a-qui",c)),more:txt($(".f2a-det",c)),go:px(bt,"hpx"),ic:I.prix}}
 
 var PG={
- devis:{tabs:".dvw-f .dvw-t",add:".cf-go[data-dvnew]",hero:heroDevis},
+ devis:{tabs:".dvw-f .dvw-t",add:".cf-go[data-dvnew],#vd .cf-go[data-vnd]",hero:heroDevis},
  factures:{tabs:".dvw-f .dvw-t",add:".cf-go[data-cnew]",hero:heroFactures},
  chantiers:{tabs:".ch-seg button",add:"#ch-new",hero:heroChantiers},
  clients:{tabs:".clw-f .clw",add:".cf-go[data-cadd]",q:".cf-cherche",hero:heroClients},
@@ -447,7 +467,7 @@ var PG={
  prix:{tabs:"#achseg button",add:".f2a-plus",tete:".f2a-hd",hero:heroPrix},
  cotes:{add:".ct-go",tete:".row",ligne:function(V){return "Fenêtres, portes et volets · une question à la fois"},corps:corpsCotes},
  reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete",ligne:function(V){var o=$(".rs-tag .opt-s",V),c=$("[data-rs=comptes] small",V);return o?esc(txt(o))+(c?" · "+esc(txt(c)):""):""},corps:corpsReseaux},
- predevis:{}
+ predevis:{tabs:"#vpd .pdv-pills button",add:"#vpd .pdv-big",hero:heroPredevis}
 };
 /* go de Cyril 4/12 14h17 : tout l'Espace au nouveau style pour tout le monde ; ?rfpg=0 = revoir l'ancien (pc-rf-pg-off), ?rfpg=1 = revenir au nouveau */
 if(/[?&]rfpg=1\b/.test(location.search))lsS("pc-rf-pg-off",false);if(/[?&]rfpg=0\b/.test(location.search))lsS("pc-rf-pg-off",true);
@@ -472,9 +492,18 @@ function xsHero(x){var xi=$("#x-in",x),hd=$(".xhead",x);if(!xi||!hd)return;var o
      act='<div class="rf-xst">'+D.map(function(z,i){return '<span class="'+(i<=on?"rf-on":"")+'"><i></i>'+esc(txt(z))+"</span>"}).join("")+"</div>"}
    else if(rg){var ss=txt($("#x-s",x)).split(" · "),tv=$("#rg-ftva small",xi);
      o={k:"Mon entreprise",n:ss[0]||"",mot:1,s:(ss[1]?ss[1]+" · ":"")+"TVA : "+(tv?txt(tv).toLowerCase():"—"),go:px(rg,"xrg"),more:txt($("b",rg))}}
+   else if($("#jr-mv",xi)){var VH=$$("#jr-mv .vh-l>*",xi).filter(function(z){return z.offsetHeight}),n1=VH[0];
+     o={k:"Vos véhicules",n:VH.length?VH.length+" véhicule"+(VH.length>1?"s":""):"Aucun véhicule",mot:1,s:n1?txt(n1).replace(/\s*›\s*$/,"").slice(0,60):"Ajoutez celui qui va sur vos chantiers : il sert au coût des trajets."}}
+   else if($("#jr-eq",xi)){var EQ=$$("#jr-eq .jr-hs>.jr-s:not(form)",xi),hh=0;EQ.forEach(function(z){var m=txt($(".jr-step b",z)).match(/[\d,.]+/);if(m)hh+=parseFloat(m[0].replace(",","."))});
+     o={k:"Votre équipe",n:EQ.length?EQ.length+" salarié"+(EQ.length>1?"s":""):"Personne pour l’instant",mot:1,s:EQ.length?String(hh).replace(".",",")+" h par semaine en tout":"Les personnes payées au mois. Leur horaire sert de repère."}}
    else if(pl){cache(pl);var vide=$(".cf-rien",xi),B=$$("button",pl),n=$$("[data-plopen],.pl-it,.pl-c",xi).length;
      o={k:"Vos plans",n:n?n+" plan"+(n>1?"s":""):"Aucun plan",mot:1,s:"Pendant une visite, ou d’après une photo"};
      act='<div class="rf-xpl">'+B.map(function(b,i){return '<button type="button" class="'+(i?"rf-xp2":"rf-xp1")+'" data-rfg="'+esc(px(b,"xp"+i))+'">'+(i?I.scan:I.plus)+"<span>"+(i?"Photo":"Dessiner")+"</span></button>"}).join("")+"</div>"}}
+  /* 4/12 18h Cyril : la phrase d'explication en haut d'une fenêtre passe dans le bloc noir, en petit sous le titre */
+  var sb=$(".rf-xsub",hd),sp=null;if(!sous&&x.classList.contains("rf-plein")&&!o){var e=xi.firstElementChild,n=0;while(e&&e.tagName!=="P"&&e.firstElementChild&&n<4){e=e.firstElementChild;n++}if(e&&e.tagName==="P"&&txt(e).length<=200&&!$("input,button,select",e))sp=e}
+  if(!sous&&x.classList.contains("rf-plein")&&o&&!sp){var p0=$("#jr-mv>p.jr-sub,#jr-eq>p.jr-sub",xi);if(p0){sp=p0;sp.classList.add("rf-subp");cache(sp);sp=null;p0._keep=1}}
+  $$(".rf-subp",xi).forEach(function(z){if(z._keep)return;if(z!==sp){z.classList.remove("rf-subp");z.classList.remove("rf-cache")}});
+  if(sp){sp.classList.add("rf-subp");cache(sp);var tt=$("#x-t",hd),bx=tt&&tt.parentNode;if(!sb&&bx){sb=d.createElement("small");sb.className="rf-xsub";bx.appendChild(sb)}if(sb&&sb.textContent!==txt(sp))sb.textContent=txt(sp)}else if(sb)sb.remove();
   var w=$(".rf-xh",hd),h=o?heroH(o)+act:"";
   if(!h){if(w)w.parentNode.removeChild(w);x.classList.remove("rf-xhon");return}
   if(!w){w=d.createElement("div");w.className="rfx rf-xh";hd.appendChild(w)}
@@ -484,15 +513,24 @@ d.addEventListener("click",function(e){var a=e.target.closest("#xsheet .rf-xh [d
 if(root.classList.contains("rfpg-on")){var xsP=function(){var x=d.getElementById("xsheet");if(!x)return;var on=x.classList.contains("on")&&x.getBoundingClientRect().top<60;x.classList.toggle("rf-plein",on);try{xsHero(x)}catch(er){}};
  setInterval(function(){if(d.getElementById("xsheet")&&d.getElementById("xsheet").classList.contains("on"))xsP()},400);d.addEventListener("transitionend",function(e){if(e.target&&e.target.id==="xsheet")xsP()},true)}
 Object.keys(PG).forEach(function(k){RFP[k]=1});
+/* Cyril 4/12 19h05 « tous les blocs du haut de la même hauteur que l'Accueil, de partout, avec le plus important dedans » :
+   on mesure le bloc de l'Accueil fermé et on donne cette hauteur (--rf-hh) à tous les blocs (pages, fenêtres pleine page, fenêtres .pcov) ;
+   si un bloc déborde, on retire d'abord les lignes secondaires (rf-serre1..3) */
+function hhMesure(){var b=$(".rfa .rfblk");if(!b||!b.offsetHeight||OUV)return;var h=b.offsetHeight;if(h>120&&h<420){var c=root.style.getPropertyValue("--rf-hh");if(c!==h+"px"){root.style.setProperty("--rf-hh",h+"px");try{localStorage.setItem("pc-rf-hh",String(h))}catch(er){}}}}
+try{var hh0=+localStorage.getItem("pc-rf-hh");if(hh0>120&&hh0<420)root.style.setProperty("--rf-hh",hh0+"px")}catch(er){}
+function hhSerre(){var L=$$(".view.rfpg.rf-act>.rfpgh .rfb:not(.rf-x0),#xsheet.rf-plein.on .xhead,.pcov:not([hidden])>.pcov-h");L.forEach(function(b){
+  if(b._hs&&b.scrollHeight<=b.clientHeight+1)return;for(var k=0;k<4;k++){if(b.scrollHeight<=b.clientHeight+1)break;b.classList.add("rf-serre"+(k+1))}b._hs=1})}
+setInterval(function(){if(!tel()||!root.classList.contains("rfpg-on"))return;hhMesure();
+  $$(".view.rfpg>.rfpgh .rfb,#xsheet .xhead,.pcov>.pcov-h").forEach(function(b){if(b._hk!==b.innerHTML.length){b._hk=b.innerHTML.length;b._hs=0;b.classList.remove("rf-serre1","rf-serre2","rf-serre3","rf-serre4")}});hhSerre()},350);
 function vue(v){return $("#v-"+v)}
 function txt(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim():""}
 function ongletInfo(b){var l=$("b:not(.tm-n)",b)||$("span:not([class])",b),n=$(".dvw-n,.clw-n,.prw-n,.tm-n",b);
   var lab=l?txt(l).replace(/\s*\d+$/,""):txt(b).replace(/\d+.*$/,"");if(!lab)lab=txt(b);
-  return {l:lab.replace(/^Tous les chantiers$/,"Tous"),n:n?txt(n):"",r:!!$("i.rouge",b),on:b.getAttribute("aria-selected")==="true"||b.classList.contains("on")}}
+  return {l:lab.replace(/^Tous les chantiers$/,"Tous"),n:n?txt(n):"",r:!!$("i.rouge",b),on:b.getAttribute("aria-selected")==="true"||b.getAttribute("aria-pressed")==="true"||b.classList.contains("on")}}
 function pgTete(v){var V=vue(v),c=PG[v];if(!V)return "";
   var te=c.tete?$(c.tete,V):$(".cf-top",V),h=te?$("h2",te):$("h2",V),sub=te?$(".cf-n,small,.f2a-ey",te):null;
   var titre=txt(h)||(info(v)||{}).nom||v,st=txt(sub);if(titre.length>12)st="";
-  var ql=c.q?$(c.q,V):null,qo=ql?$("input",ql):null,qm=ql?$(".f2p-mic,button",ql):null;var add=c.add?$(c.add,V):null,mo=c.mois?$(c.mois,V):null,tabs=c.tabs?$$(c.tabs,V):[];
+  var ql=c.q?$(c.q,V):null,qo=ql?$("input",ql):null,qm=ql?$(".f2p-mic,button",ql):null;var add=c.add?$(c.add,V):null,mo=c.mois?$(c.mois,V):null,tabs=c.tabs?(v==="factures"&&$("#vfa .dvw-t",V)?$$("#vfa .dvw-t",V):$$(c.tabs,V)):[];
   [te,ql,add&&!add.closest(".cf-hero")&&!c.garde?add:null,mo,tabs.length?tabs[0].parentNode:null].forEach(function(e){if(e&&!e.classList.contains("rf-cache"))e.classList.add("rf-cache")});
   if(v==="prix"){var h2=$("#v-prix>.row>h2");if(h2&&!h2.classList.contains("rf-cache"))h2.classList.add("rf-cache")}
   if(mo)st=""
