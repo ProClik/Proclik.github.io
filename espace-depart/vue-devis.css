@@ -73,6 +73,11 @@
 .vdv-mo b{display:block;font-weight:500;font-size:15px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .vdv-mo small{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .vdv-mo .f small{color:#A9A9AE}
+.vdv-mo .pj{display:flex;align-items:center;gap:8px;margin:-4px 0 6px;padding:6px 6px 6px 10px;border-radius:14px;background:var(--bg)}
+:root[data-theme="dark"] .vdv-mo .pj{background:var(--soft)}
+.vdv-mo .pj .l{flex:1;min-width:0}.vdv-mo .pj .l b{font-size:14px}.vdv-mo .pj .l small button{color:var(--ink);text-decoration:underline;font-size:11.5px}
+.vdv-mo .pj .pm{flex:none;width:34px;height:34px;border-radius:50%;background:var(--card)!important;font-size:19px!important;line-height:1;display:grid;place-items:center}
+.vdv-mo .pj .v{flex:none;min-width:62px;text-align:center;font-size:16px}
 .vdv-mo .fr{font-size:12px;color:var(--mut);margin-top:-2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vdv-avb{flex:none;display:flex;align-items:center;gap:12px;background:var(--blk)!important;color:#fff!important;border-radius:24px;padding:12px 16px;text-align:left;width:100%}
 .vdv-avb .ro{width:36px;height:36px;border-radius:50%;background:var(--blk2);display:grid;place-items:center;flex:none}.vdv-avb .ro svg{width:18px;height:18px}

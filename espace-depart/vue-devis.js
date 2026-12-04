@@ -84,6 +84,9 @@ function haut(){var art=MODE==='art';
  return h+'</div>'}
 function img3d(){var v=deSorte('3d')[0];return v?'<img alt="La maison en 3D" src="'+srcV(v)+'">':VUES?'<p class="vdv-att">Pas encore de plan dessiné</p>':'<p class="vdv-att">Préparation des dessins…</p>'}
 function tuile(k,v,t,c,pt){return '<div'+(c?' class="'+c+'"':'')+'><span class="ro">'+ico(k)+(pt?'<span class="pt">'+pt+'</span>':'')+'</span><b>'+esc(v)+'</b><small>'+esc(t)+'</small></div>'}
+/* 4/12 Cyril : régler le prix par jour ici aussi ; la pose et le prix final suivent tout seuls (vrai.js PCV.prixJour) */
+function pjRow(A){var P=window.PCV&&PCV.prixJour&&PCV.pjBase?PCV:null,c=+A.prixJour||0;if(!P||!(c>0))return '';var o=P.pjO(),r10=function(v){return Math.max(10,Math.round(v/10)*10)};
+ return '<div class="pj"><span class="l"><b>Prix par jour</b><small>'+(o?'<button type="button" data-vdv-pj="m">remettre '+esc(nb(P.pjBase(),false))+' €</button>':'Mes cadences')+'</small></span><button type="button" class="pm" data-vdv-pj="'+r10(c-10)+'" aria-label="Baisser de 10 €">−</button><b class="v">'+esc(nb(c,false))+' €</b><button type="button" class="pm" data-vdv-pj="'+r10(c+10)+'" aria-label="Monter de 10 €">+</button></div>'}
 function pageRes(){var art=MODE==='art',h='';
  /* 4/12 Cyril : côté artisan, séparer le matériel et la main-d'œuvre, et voir la pose « moins le reste » pour se rendre compte des jours */
  if(art){var A=D.artisanDetail,R=A.reste,fv=0,pv=0;D.travaux.forEach(function(g){fv+=+g.fv||0;pv+=+g.pv||0});
@@ -91,7 +94,7 @@ function pageRes(){var art=MODE==='art',h='';
   var fr=[R.frais?'frais de chantier −'+eur(R.frais):'',R.sal?'salariés −'+eur(R.sal):'',D.deplacement>0?'déplacement '+eur(D.deplacement):'',D.aj?(D.aj<0?'remise ':'supplément ')+q(Math.abs(D.aj))+' % compris':''].filter(Boolean);
   h+='<div class="vdv-card vdv-mo">'+
    '<p class="hd"><span class="ro">'+ico('euro')+'</span>Matériel</p><div class="g3">'+cell('prix client',esc(eur(fv)))+cell('acheté','−'+esc(eur(A.achats)))+cell('reste matériel',esc(eur(fv-A.achats)),'f')+'</div>'+
-   '<p class="hd"><span class="ro">'+ico('jours')+'</span>Main-d\'œuvre</p><div class="g3">'+cell('pose',esc(eur(pv)))+cell('de travail',jr?'≈ '+esc(jours(jr)):'–')+cell('reste / jour',jr?esc(eur(R.reste/jr)):'–','f')+'</div>'+
+   '<p class="hd"><span class="ro">'+ico('jours')+'</span>Main-d\'œuvre</p><div class="g3">'+cell('pose',esc(eur(pv)))+cell('de travail',jr?'≈ '+esc(jours(jr)):'–')+cell('reste / jour',jr?esc(eur(R.reste/jr)):'–','f')+'</div>'+pjRow(A)+
    (fr.length?'<p class="fr">'+esc(fr.join(' · '))+'</p>':'')+'</div>';
   h+='<div class="vdv-card vdv-3d"><span class="vdv-tag">La maison en 3D</span>'+img3d()+'</div>';
   var n=A.av.length;if(n)h+='<button type="button" class="vdv-avb" data-vdv-tab="det"><span class="ro">'+ico('av')+'</span><span class="t"><b>'+n+' chose'+(n>1?'s':'')+' à vérifier</b><small>avant d\'envoyer au client</small></span><span class="pt">À voir</span></button>'}
@@ -149,6 +152,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
  var s=t.closest('details.vcli > summary');if(s){e.preventDefault();e.stopPropagation();ouvrir(t.closest('[data-vcli-art]')?'art':'cli');return}
  if(!OV||!OV.contains(t))return;var b;
  if((b=t.closest('[data-vdv]'))){var a=b.getAttribute('data-vdv');if(a==='fermer')fermer();else if(a==='sh-x')fermerFeuille();else if(a==='pdf')telecharger();return}
+ if((b=t.closest('[data-vdv-pj]'))){var v=b.getAttribute('data-vdv-pj');try{PCV.prixJour(v==='m'?null:+v)}catch(x){console.error(x)}var nd=PCV.devisDonnees&&PCV.devisDonnees();if(nd){D=nd;PRET=null}dessiner();return}
  if((b=t.closest('[data-vdv-mode]'))){MODE=b.getAttribute('data-vdv-mode');PRET=null;dessiner();return}
  if((b=t.closest('[data-vdv-tab]'))){TAB=b.getAttribute('data-vdv-tab');SH=null;dessiner();return}
  if((b=t.closest('[data-vdv-vk]'))){VK=b.getAttribute('data-vdv-vk');dessiner();return}
