@@ -13,7 +13,7 @@
      Le plan (plan.html) relit « pc-cotes » : « Reprendre une cote prise sur place » dans la fiche d'une fenêtre ou d'une porte. -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-<script src="theme.js?v=1"></script><script src="saisie.js?v=1" defer></script>
+<script src="theme.js?v=1"></script><script src="saisie.js?v=3" defer></script>
 <link rel="stylesheet" href="../n1.css?v=2">
 <style>
 /* Maquette « Prise de cotes menuiserie » au style N1 : bleu nuit pour les actions, laiton en touche, seul ce qui se touche est en relief. */
@@ -935,7 +935,7 @@ function rfPose(){const old=document.querySelector(".rfd");if(old)old.remove();i
  /* la page ne doit jamais défiler : le dessin prend la place libre (180 px au plus), rétrécit, ou s'efface s'il n'y a pas la place */
  const over=()=>Math.max(document.documentElement.scrollHeight-innerHeight,P.scrollHeight-P.clientHeight,0);
  let hh=180;const fit=()=>{if(!b.isConnected)return;const o=over();if(o>0){hh=Math.max(0,hh-o-4);b.style.height=hh+"px"}if(hh<96)b.remove()};b.style.height=hh+"px";fit();requestAnimationFrame(fit);setTimeout(fit,300)}
-if(RFD){window.PCRfFin=rfFin;document.documentElement.classList.add("rfd-on");{const l=document.createElement("link");l.rel="stylesheet";l.href="cotes-rf.css?v=4";document.head.appendChild(l)}
+if(RFD){window.PCRfFin=rfFin;document.documentElement.classList.add("rfd-on");{const l=document.createElement("link");l.rel="stylesheet";l.href="cotes-rf.css?v=5";document.head.appendChild(l)}
  /* « Mesurer une fenêtre » : on arrive directement sur la première question */
  setTimeout(()=>{if(mode==="list"&&!(S.items||[]).length){const a=document.querySelector('[data-a="add"]');if(a)a.click()}},0);
  const _r=render;render=function(){_r();rfPose()};

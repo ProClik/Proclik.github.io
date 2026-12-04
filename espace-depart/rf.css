@@ -480,3 +480,15 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in l
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in label.prf-d input{font-size:17px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet{--card:var(--rf-card);--soft:var(--rf-soft);--bg:var(--rf-bg);--fg:var(--rf-ink);--muted:var(--rf-mute);--nuit:var(--rf-blk);--z-tile:var(--rf-card);--z-tile2:var(--rf-soft);--z-bg:var(--rf-bg);--z-fg:var(--rf-ink);--z-mut:var(--rf-mute);--z-nuit:var(--rf-blk);--z-sur:#fff;--zc-fld:var(--rf-card)}
 html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet{--line:rgba(255,255,255,.08);--nuit:#F4F4F5;--z-nuit:#F4F4F5;--z-sur:#111}
+/* FICHES (client, facture, devis…) : le haut devient le bloc noir de l'Accueil */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead:has(.xback:not([hidden])){background:var(--rf-blk)!important;border-radius:28px!important;margin:8px 8px 6px!important;padding:14px 18px 18px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead:has(.xback:not([hidden])) h2{color:#fff!important;font-size:26px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead:has(.xback:not([hidden])) small{color:#8E8E93!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead:has(.xback:not([hidden])) .xback{background:var(--rf-blk2)!important;color:#fff!important;padding:7px 14px!important;margin-bottom:10px!important;font-weight:600!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead:has(.xback:not([hidden])) .xclose{background:var(--rf-blk2)!important;color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .pcm-reste{background:var(--rf-card)!important;border:0!important;box-shadow:none!important;border-radius:24px!important;color:var(--rf-ink)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .pcm-reste strong,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .pcm-reste strong *{color:var(--rf-ink)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .colis div.on::before{background:var(--rf-ink)!important;box-shadow:0 0 0 4px var(--rf-soft)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go:not(.sheet-foot *){background:var(--rf-blk)!important;color:#fff!important;border:0!important;box-shadow:none!important;border-radius:999px!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go:not(.sheet-foot *){background:#fff!important;color:#111!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .cf-act button,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .clf-act button{background:var(--rf-card)!important;box-shadow:none!important;border:0!important;border-radius:24px!important}

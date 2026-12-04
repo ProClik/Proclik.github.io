@@ -64,3 +64,12 @@ html.rfd-on body:not(#z) .f2hd h1{color:#fff;font-weight:600;letter-spacing:-.02
 html.rfd-on body:not(#z) .f2hd small{color:#8E8E93}
 html.rfd-on body:not(#z) .f2hd .addr{background:#fff!important;color:#111!important;box-shadow:none!important}
 html.rfd-on body:not(#z) .card{background:var(--rf-card)!important;box-shadow:none!important;border-radius:28px!important}
+/* Cyril 4/12 9h46 « les dessins ne se marient pas avec le nouveau style » : tous les dessins d'aide au trait fin, comme le dessin du haut,
+   sans fond gris ; le laiton seulement pour le point qu'on mesure */
+html.rfd-on body:not(#z) .ch button>svg.pic{background:none!important;padding:0!important;border-radius:0!important}
+html.rfd-on body:not(#z) :is(.ill,.ch.pics,.bpd,.phx,.cp) svg :is(rect,path,line,circle,polyline,polygon,ellipse){vector-effect:non-scaling-stroke;stroke-width:1px!important}
+html.rfd-on body:not(#z) :is(.ill,.ch.pics) svg :is([stroke="var(--laiton)"],[stroke="var(--laiton)"] *){stroke-width:1.6px!important}
+html.rfd-on body:not(#z) .ill svg rect[opacity=".1"]{fill:none!important}
+html.rfd-on body:not(#z) .ill svg>rect:first-of-type{fill:transparent!important}
+html.rfd-on body:not(#z) .ill{padding:6px!important}
+html.rfd-on body:not(#z) .ill svg text{font-weight:500!important;letter-spacing:.06em}
