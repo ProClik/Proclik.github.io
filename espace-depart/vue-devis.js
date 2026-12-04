@@ -83,7 +83,7 @@ function haut(){var art=MODE==='art';
  var h='<div class="vdv-top"><div class="vdv-r1"><div class="vdv-ttl"><h1 class="nw">'+esc(cn)+'</h1><p class="nw">'+esc(sub)+'</p></div>'+x+'</div>'+mode;
  if(TAB==='res'){var R=art?D.artisanDetail.reste:{reste:0},pc=Math.max(0,Math.min(100,Math.round(R.reste/(D.ht||1)*100)));
   /* 4/12 Cyril : le prix total en grand, « il vous reste » à droite */
-  h+=art?'<div class="vdv-tot"><div><small>'+(D.tauxTva?'Total HT':'Total')+'</small><b>'+eurC(D.ht)+'</b></div><span>Il vous reste<br><em class="'+(R.reste<0?'neg':'')+'">'+esc(eur(R.reste))+'</em> · '+pc+' %</span></div><div class="vdv-bar" aria-hidden="true"><i style="width:'+pc+'%"></i></div>'
+  h+=art?'<div class="vdv-tot"><div><small>'+(D.tauxTva?'Total HT':'Total · sans TVA')+'</small><b>'+eurC(D.ht)+'</b></div><span>Il vous reste<br><em class="'+(R.reste<0?'neg':'')+'">'+esc(eur(R.reste))+'</em> · '+pc+' %</span></div><div class="vdv-bar" aria-hidden="true"><i style="width:'+pc+'%"></i></div>'
    :'<div class="vdv-tot"><div><small>'+(D.tauxTva?'Total TTC':'Total')+'</small><b>'+eurC(D.ttc)+'</b></div><span>'+(D.tauxTva?esc(eur(D.ht))+' HT<br>TVA '+esc(eur(D.tva)):'Sans TVA<br>art. 293 B du CGI')+'</span></div>'}
  return h+'</div>'}
 function img3d(){var v=deSorte('3d')[0];return v?'<img alt="La maison en 3D" src="'+srcV(v)+'">':VUES?'<p class="vdv-att">Pas encore de plan dessiné</p>':'<p class="vdv-att">Préparation des dessins…</p>'}
