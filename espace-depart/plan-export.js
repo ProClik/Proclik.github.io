@@ -30,7 +30,27 @@ function copie(svg,o){if(!svg)return null;o=o||{};const c=svg.cloneNode(true),A=
  const k="x"+(++N)+"_";let h=new XMLSerializer().serializeToString(c),ids=[];h.replace(/\sid="([^"]+)"/g,(m,i)=>{ids.push(i);return m});
  ids.forEach(i=>{const r=i.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");h=h.replace(new RegExp(`id="${r}"`,"g"),`id="${k}${i}"`).replace(new RegExp(`url\\(#${r}\\)`,"g"),`url(#${k}${i})`).replace(new RegExp(`url\\(&quot;#${r}&quot;\\)`,"g"),`url(#${k}${i})`).replace(new RegExp(`href="#${r}"`,"g"),`href="#${k}${i}"`)});
  h=h.replace(/var\(--[^)]*\)/g,"#888");
- return {svg:h,w:vb[2],h:vb[3]}}
+ return {svg:h,w:vb[2],h:vb[3],vx:vb[0],vy:vb[1],lab:etiquettes(svg,o)}}
+/* 4/12 Cyril (PDF sur iPhone : « il manque beaucoup de détail ») : Safari perd les textes d'un dessin SVG quand on le passe en image
+   pour le PDF. On relève donc chaque texte visible (position, taille, couleur, rotation) pour que le PDF les réécrive lui-même. */
+function etiquettes(svg,o){const L=[];let R;try{R=svg.getScreenCTM()}catch(e){}if(!R)return L;const Ri=R.inverse();
+ /* un texte caché derrière une forme dessinée après lui (ex. lettres sous le toit en 3D) reste caché */
+ const tous=[...svg.querySelectorAll("*")],rang=new Map(tous.map((e,i)=>[e,i]));let F=null;
+ const formes=()=>F||(F=tous.map((e,i)=>{if(!e.isPointInFill||e.closest("defs,text,clipPath,mask,pattern,marker"))return null;if(!e.getClientRects().length)return null;
+   const c=getComputedStyle(e);if(c.visibility==="hidden"||c.fill==="none")return null;let a=(+c.fillOpacity||0)*+((/rgba\([^)]*,\s*([\d.]+)\)/.exec(c.fill)||[0,1])[1]);for(let x=e;x&&x!==svg.parentNode&&x.getAttribute;x=x.parentNode)a*=+getComputedStyle(x).opacity||0;if(a<.05)return null;
+   let C;try{C=e.getScreenCTM()}catch(z){}return C?{i,e,a,Mi:Ri.multiply(C).inverse()}:null}).filter(Boolean));
+ /* ce qui reste visible du texte (1 = rien devant, 0 = caché ; un voile à moitié transparent le pâlit comme dans l'appli) */
+ const reste=(t,X,Y)=>{const k=rang.get(t);let v=1;formes().forEach(f=>{if(f.i<=k||v<.02)return;const q=new DOMPoint(X,Y).matrixTransform(f.Mi);let r=false;try{r=f.e.isPointInFill(q)}catch(z){}if(r)v*=1-f.a});return v};
+ svg.querySelectorAll("text").forEach(t=>{if(o.sans&&t.closest(o.sans))return;if(!t.getClientRects().length)return;
+  const cs=getComputedStyle(t);if(cs.visibility==="hidden"||cs.display==="none")return;let op=1;for(let e=t;e&&e!==svg.parentNode;e=e.parentNode){if(!e.getAttribute)break;const c=getComputedStyle(e);op*=+c.opacity||0}
+  op*=+(cs.fillOpacity||1);if(op<.05)return;let C;try{C=t.getScreenCTM()}catch(e){}if(!C)return;const M=Ri.multiply(C);
+  const parts=[...t.querySelectorAll("tspan")].filter(x=>x.textContent.trim()&&!x.querySelector("tspan"));
+  (parts.length>1?parts:[t]).forEach(x=>{const tx=x.textContent.replace(/\s+/g," ").trim(),n=x.getNumberOfChars&&x.getNumberOfChars();if(!tx||!n)return;
+   let a,b,e;try{a=x.getStartPositionOfChar(0);b=x.getEndPositionOfChar(n-1);e=x.getExtentOfChar(0)}catch(z){return}
+   const cx=(a.x+b.x)/2,cy=e.y+e.height/2,P=new DOMPoint(cx,cy).matrixTransform(M);const vu=reste(t,P.x,P.y);if(vu<.1)return;
+   const xs=getComputedStyle(x);L.push({m:[M.a,M.b,M.c,M.d,M.e,M.f].map(v=>+v.toFixed(4)),x:+((a.x+b.x)/2).toFixed(2),y:+(e.y+e.height/2).toFixed(2),w:+(b.x-a.x).toFixed(2),
+    s:parseFloat(xs.fontSize)||10,g:xs.fontWeight||"500",f:xs.fill&&xs.fill!=="none"?xs.fill:"#111",o:+(op*vu).toFixed(2),t:tx,i:xs.fontStyle==="italic"?1:0})})});
+ return L}
 /* cadre resserré sur ce qui est dessiné (sans le grand fond quadrillé) */
 function serre(svg){try{const vb=svg.viewBox.baseVal,Ar=vb.width*vb.height;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  [...svg.children].forEach(c=>{if(!c.getBBox||/^(defs|style)$/i.test(c.tagName))return;const cs=getComputedStyle(c);if(cs.display==="none"||cs.visibility==="hidden")return;let b;try{b=c.getBBox()}catch(e){return}if(!b.width&&!b.height)return;if(b.width*b.height>Ar*.8)return;x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)});
