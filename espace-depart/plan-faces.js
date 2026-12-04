@@ -257,13 +257,20 @@ function roomCard(){const rm=room(),W=walls();if(!rm||!W.length)return"";const P
    montre le vrai toit du plan (roofGeo) : les rampants (pente) et le faîtage au milieu, coupés à la forme de la pièce. */
 function roofPlaf(rm,M,fs){try{const P=K();if(!P.roofPlaf)return "";const g=P.roofPlaf();if(!g)return "";const pts=rm.pts,U=pts.map(q=>g.ax?q[0]:q[1]),Vv=pts.map(q=>g.ax?q[1]:q[0]),
   u0=Math.min(...U),u1=Math.max(...U),va=Math.min(...Vv),vb=Math.max(...Vv),C=(u,v)=>(g.ax?[u*100,v*100]:[v*100,u*100]).map(Math.round).join(","),deg=Math.round(g.p*180/Math.PI);
-  if(!(g.H>.2)||!(g.tn>0))return "";let s=`<clipPath id="fx-rclip"><polygon points="${pts.map(q=>[q[0]*100,q[1]*100].join(",")).join(" ")}"/></clipPath><g clip-path="url(#fx-rclip)">`;
+  if(!(g.H>.2)||!(g.tn>0))return "";let ft=[];try{ft=P.roofFt?P.roofFt():[]}catch(e){}let s=`<clipPath id="fx-rclip"><polygon points="${pts.map(q=>[q[0]*100,q[1]*100].join(",")).join(" ")}"/></clipPath><g clip-path="url(#fx-rclip)">`;
   const pan=(a,b,lab,arr)=>{if(b-a<.05)return;s+=`<polygon class="rpan" points="${[C(u0,a),C(u1,a),C(u1,b),C(u0,b)].join(" ")}"/>`;const n=Math.max(2,Math.round((b-a)/.35));for(let k=1;k<n;k++){const v=a+(b-a)*k/n;s+=`<line class="rpl" x1="${C(u0,v).split(",")[0]}" y1="${C(u0,v).split(",")[1]}" x2="${C(u1,v).split(",")[0]}" y2="${C(u1,v).split(",")[1]}"/>`}
-   const um=(u0+u1)/2,vm=(a+b)/2,c=C(um,vm).split(",");s+=`<text class="rpt" x="${c[0]}" y="${c[1]}" font-size="${fs*.8}">${lab}</text>`};
+   /* étiquette placée là où elle ne touche ni fenêtre de toit ni équipement */
+   const EQ=(rm.eqp||[]).map(e=>[g.ax?e.x:e.y,g.ax?e.y:e.x,.3,.3]),OB=ft.map(f=>[f.u,f.v,f.d[1]/2+.08,f.hp+.25]).concat(EQ),lw=fs*.8*.56*lab.length/200+.1,lh=fs*.8/200+.08,
+    sc=(u,v)=>Math.min(9,...OB.map(o=>Math.max(Math.abs(o[0]-u)-o[2]-lw,Math.abs(o[1]-v)-o[3]-lh))),K2=[];[.5,.3,.7].forEach(kv=>[.5,.3,.7,.2,.8].forEach(ku=>{const u=u0+(u1-u0)*ku,v=a+(b-a)*kv;if(u-lw>=u0&&u+lw<=u1)K2.push([u,v,sc(u,v)])}));
+    const best=K2.reduce((x,y)=>y[2]>x[2]+.02?y:x,K2[0]||[(u0+u1)/2,(a+b)/2,0]),c=C(best[0],best[1]).split(",");s+=`<text class="rpt" x="${c[0]}" y="${c[1]}" font-size="${fs*.8}">${lab}</text>`};
   if(g.one){pan(va,vb,`Rampant · pente ${deg}° · monte vers ${g.sides[g.hi]}`)}
   else{const m=Math.max(va,Math.min(vb,g.vm));pan(va,m,`Rampant · ${deg}°`);pan(m,vb,`Rampant · ${deg}°`);
    if(g.vm>va&&g.vm<vb){const a=C(u0,g.vm).split(","),b=C(u1,g.vm).split(",");s+=`<line class="rfa" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${M/90}"/>`}}
-  s+="</g>";if(!g.one&&g.vm>va&&g.vm<vb){const um=u0+(u1-u0)*.22,c=C(um,g.vm).split(",");s+=pill(+c[0],+c[1],"Faîtage · "+fr(Math.round(g.H*100)/100)+" m",fs)}return s}catch(e){return ""}}
+  /* 4/12 Cyril : les fenêtres de toit du plan, à leur place sur les rampants (vues d'en dessous) */
+  ft.forEach((f,i)=>{const w=f.d[1],a=C(f.u-w/2,f.v-f.hp).split(",").map(Number),b=C(f.u+w/2,f.v+f.hp).split(",").map(Number),x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),W=Math.abs(b[0]-a[0]),Hh=Math.abs(b[1]-a[1]);
+   s+=`<g class="rft"><rect x="${x}" y="${y}" width="${W}" height="${Hh}" rx="${Math.min(W,Hh)*.06}"/><rect class="rfv" x="${x+W*.12}" y="${y+Hh*.12}" width="${W*.76}" height="${Hh*.76}"/></g>`;f._c=[x+W/2,y+Hh/2,Hh]});
+  s+="</g>";ft.forEach((f,i)=>{if(f._c)s+=`<text class="rftt" x="${f._c[0]}" y="${f._c[1]+f._c[2]/2+fs*.95}" font-size="${fs*.7}">Fenêtre de toit ${Math.round(f.d[1]*100)} × ${Math.round(f.d[2]*100)}</text>`});
+  if(!g.one&&g.vm>va&&g.vm<vb){const um=u0+(u1-u0)*.22,c=C(um,g.vm).split(",");s+=pill(+c[0],+c[1],"Faîtage · "+fr(Math.round(g.H*100)/100)+" m",fs)}return s}catch(e){return ""}}
 function svgPlaf(){const rm=room(),pts=rm.pts.map(p=>[p[0]*100,p[1]*100]),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],w=b[2]-b[0],h=b[3]-b[1],M=Math.max(w,h),mg=M*.2,fs=M/24;
  let s=`<svg id="fx-psvg" viewBox="${b[0]-mg} ${b[1]-mg} ${w+mg*1.5} ${h+mg*1.5}" font-size="${fs}" role="img" aria-label="Plafond vu de dessus">${DEFS}<polygon class="pfond" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;if(V.net)s+=`<clipPath id="fx-pclip"><polygon points="${pts.map(p=>p.join(",")).join(" ")}"/></clipPath><g clip-path="url(#fx-pclip)">${netPlaf(rm,M)}</g>`;
  s+=roofPlaf(rm,M,fs);pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];s+=`<line class="pmur" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke-width="${M/60}"/>`});
@@ -407,6 +414,7 @@ html.fx-open,html.fx-open body{overflow:hidden!important}
 #fx .sym{cursor:grab}#fx .sym .hit{fill:transparent}#fx .sym.on .bx,#fx .sym.on .pf-spot,#fx .sym.on .pf-cl,#fx .sym.on .pf-vmc,#fx .sym.on .pf-df{stroke:#B8924F;stroke-width:3}
 #fx .pfond{fill:var(--paper)}
 #fx .rpan{fill:var(--ink,#1E1E21);fill-opacity:.04}#fx .rpl{stroke:var(--ink,#1E1E21);stroke-opacity:.13;stroke-width:1.2}#fx .rfa{stroke:var(--ink,#1E1E21);stroke-dasharray:14 9;stroke-linecap:round}
+#fx .rft rect{fill:var(--paper);stroke:var(--ink,#1E1E21);stroke-width:2.2}#fx .rft .rfv{fill:#9FB4C8;fill-opacity:.45;stroke-width:1.2;stroke-opacity:.6}#fx .rftt{fill:var(--ink,#1E1E21);fill-opacity:.7;text-anchor:middle;dominant-baseline:middle;font-weight:500}
 #fx .rpt{fill:var(--ink,#1E1E21);fill-opacity:.55;text-anchor:middle;dominant-baseline:middle;font-weight:500}#fx .pmur{stroke:var(--fg);stroke-linecap:round}
 #fx .pf-spot{fill:var(--surface);stroke:var(--fg);stroke-width:2}#fx .pf-x{stroke:var(--fg);stroke-width:1.6}#fx .pf-pl{fill:var(--fg)}#fx .pf-vmc{fill:var(--surface);stroke:var(--fg);stroke-width:2}
 #fx .pf-df{fill:var(--surface);stroke:var(--ink,#1B2440);stroke-width:2}#fx .pf-dft{fill:var(--ink,#1B2440);text-anchor:middle;font-weight:700}#fx .pf-dfl{fill:#B8924F;stroke:none}#fx .pf-cl{fill:var(--surface);stroke:#2F7DE1;stroke-width:2}
