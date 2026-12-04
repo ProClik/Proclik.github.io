@@ -764,12 +764,13 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #jr-mv .vh-g .jr-row{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;margin-top:6px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #jr-mv .vh-g .jr-row .btn{flex:1 1 0!important;min-width:0!important;height:36px!important;min-height:0!important;padding:0 4px!important;font-size:13px!important;border-radius:999px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #jr-mv .vh-add{height:48px!important}
-/* 4/12 19h05 Cyril : TOUS les blocs du haut = la hauteur du bloc de l'Accueil (--rf-hh, mesurée par rf.js), l'essentiel dedans, poussé en bas du bloc */
+/* 4/12 21h24 Cyril : un bloc avec peu de contenu se raccourcit (pas de vide), jamais plus haut que celui de l'Accueil.
+   (avant, 19h05 : TOUS les blocs du haut = la hauteur du bloc de l'Accueil (--rf-hh, mesurée par rf.js), l'essentiel dedans) */
 @media (max-width:700px){
 html.rf.rfpg-on{--rf-hh:calc(max(env(safe-area-inset-top),14px) + 218px)}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .view.rfpg>.rfpgh .rfb:not(.rf-x0),
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .sheet.rf-plein .xhead,
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .pcov>.pcov-h{height:var(--rf-hh)!important;min-height:var(--rf-hh)!important;max-height:var(--rf-hh)!important;box-sizing:border-box!important;overflow:hidden!important;flex:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .pcov>.pcov-h{height:auto!important;min-height:0!important;max-height:var(--rf-hh)!important;box-sizing:border-box!important;overflow:hidden!important;flex:none!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .view.rfpg>.rfpgh .rfb:not(.rf-x0){display:flex!important;flex-direction:column!important;padding-bottom:18px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .view.rfpg>.rfpgh .rfb:not(.rf-x0)>:nth-child(2){margin-top:auto!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .view.rfpg>.rfpgh .rfb:not(.rf-x0)>*{flex:none}
@@ -823,20 +824,23 @@ html.rf .rfa .rf-pt b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-
 /* petits écrans (iPhone SE 1re génération, 320 px de large) : prénom à la taille de l'écran, bloc du haut resserré pour laisser la place aux tuiles */
 @media (max-width:350px){html.rf body:not(#z):not(#y) .rfb .rft h1{font-size:20px!important}html.rf body:not(#z) .rfb .rfnu{width:38px!important}html.rf body:not(#z) .rfb .rfav{margin-left:2px}}
 html.rf .rfga.rf-cpt3 .rftl .rf-bot small,html.rf .rfa .rfga.rf-cpt3 .rf-pt small{display:none!important}
-/* 4/12 21h09 Cyril « on avait dit que le bloc du haut avait partout la même taille » : Planning, Tout et Mes options aussi à la hauteur de l'Accueil */
-@media (max-width:700px){
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) :is(#rfpl,#f2m.rfm)>.rfb:not(.rf-x0){height:var(--rf-hh)!important;min-height:var(--rf-hh)!important;max-height:var(--rf-hh)!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;flex:none!important}
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) :is(#rfpl,#f2m.rfm)>.rfb:not(.rf-x0)>:nth-child(2){margin-top:auto!important}
-}
 /* 4/12 21h18 Cyril « toutes les pages pareil » : Mes options prend tout l'écran comme les autres pages, son bloc noir collé en haut à la hauteur de l'Accueil */
 @media (max-width:700px){
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mo-boite{left:0!important;top:0!important;bottom:0!important;width:100%!important;max-height:none!important;border-radius:0!important;transform:none!important;padding:0 0 calc(var(--rf-nav,96px) + 8px)!important;box-shadow:none!important}
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mq-tt{border-radius:0!important;margin:0!important;padding:calc(max(env(safe-area-inset-top),14px) + 10px) 22px 8px!important;min-height:calc(var(--rf-hh) - 112px)!important;box-sizing:border-box!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mq-tt{border-radius:0!important;margin:0!important;padding:calc(max(env(safe-area-inset-top),14px) + 10px) 22px 8px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mq-hero{border-radius:0 0 48px 48px!important;margin:0 0 6px!important;padding:8px 22px 22px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mo-boite>:not(.mq-tt):not(.mq-hero){margin-left:14px!important;margin-right:14px!important}
 }
-/* Tout à la hauteur de l'Accueil : les tuiles se partagent la place jusqu'à la barre (rien ne passe dessous, même sur iPhone SE) */
+/* 4/12 21h24 Cyril « réduis un peu quand il y a trop de vide dans le bloc » : Tout garde un bloc à la taille de son contenu ; les tuiles se partagent la place jusqu'à la barre (rien ne passe dessous, même sur iPhone SE) */
 @media (max-width:700px){
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #f2m.rfm .rfmo{grid-template-rows:1.3fr 1.3fr 1fr 1fr!important;height:min(364px,calc(100dvh - var(--rf-hh) - var(--rf-nav,96px) - 28px))!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #f2m.rfm .rfmo{grid-template-rows:1.3fr 1.3fr 1fr 1fr!important;height:min(364px,calc(100dvh - 152px - var(--rf-nav,96px) - 28px))!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #f2m.rfm .rfmo>*{min-height:0!important;height:auto!important}
+}
+/* Mes options en pleine page : les tuiles tiennent entre le bloc et la barre (rien ne passe dessous) */
+@media (max-width:700px){
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-tuiles{gap:6px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-t{padding:7px 10px 8px!important;min-height:0!important;height:auto!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-t .mq-i{width:28px!important;height:28px!important;margin-bottom:2px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-t b{font-size:13px!important;line-height:1.15!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-sec{margin-top:6px!important;margin-bottom:4px!important}
 }
