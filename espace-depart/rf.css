@@ -522,3 +522,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go.pl-ph,html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go.pl-ph{background:var(--rf-card)!important;color:var(--rf-ink)!important;opacity:1!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go.pl-ph *,html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go.pl-ph *{color:var(--rf-ink)!important;opacity:1!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go.pl-ph small{color:var(--rf-mute)!important}
+/* nuit : « Photo d'un plan » en tuile sombre, texte clair (la variable --rf-card n'arrive pas dans la fenêtre) */
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet-in .btn.go.pl-ph{background:#1A1A1C!important;color:#F4F4F5!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet-in .btn.go.pl-ph *{color:#F4F4F5!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet-in .btn.go.pl-ph small{color:#8E8E93!important}
