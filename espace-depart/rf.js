@@ -35,7 +35,7 @@ var RFIC2={
  sms:'<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16h0a1 1 0 0 1-1-1z"/><path d="M8.5 9h7M8.5 12h4.5"/>',
  mail:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/>',
  route:'<path d="M3.5 11l17-7-7 17-2-8z"/>',
- assistant:'<rect x="5" y="7" width="14" height="11" rx="3.5"/><path d="M12 7V4.5M9.5 12v.1M14.5 12v.1M9.5 15h5"/><path d="M3 11.5v3M21 11.5v3"/>',
+ assistant:'<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 8h17M6.5 6h.1M8.5 6h.1"/><path d="M9 11h6a1.5 1.5 0 0 1 1.5 1.5v.5a1.5 1.5 0 0 1-1.5 1.5h-3.5L9.5 16.5v-2H9A1.5 1.5 0 0 1 7.5 13v-.5A1.5 1.5 0 0 1 9 11z"/>',
  cliky:'<rect x="5" y="7" width="14" height="11" rx="3.5"/><path d="M12 7V4.5M9.5 12v.1M14.5 12v.1M9.5 15h5"/>',
  avis:'<path d="M12 4.5l2.3 4.7 5.2.8-3.8 3.7.9 5.2L12 16.4l-4.6 2.5.9-5.2-3.8-3.7 5.2-.8z"/>',
  barrebas:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M3.5 15h17M8 17h.1M12 17h.1M16 17h.1"/>',
