@@ -935,7 +935,10 @@ function rfPose(){const old=document.querySelector(".rfd");if(old)old.remove();i
  /* la page ne doit jamais défiler : le dessin prend la place libre (180 px au plus), rétrécit, ou s'efface s'il n'y a pas la place */
  const over=()=>Math.max(document.documentElement.scrollHeight-innerHeight,P.scrollHeight-P.clientHeight,0);
  let hh=180;const fit=()=>{if(!b.isConnected)return;const o=over();if(o>0){hh=Math.max(0,hh-o-4);b.style.height=hh+"px"}if(hh<96)b.remove()};b.style.height=hh+"px";fit();requestAnimationFrame(fit);setTimeout(fit,300)}
-if(RFD){window.PCRfFin=rfFin;document.documentElement.classList.add("rfd-on");const _r=render;render=function(){_r();rfPose()};
+if(RFD){window.PCRfFin=rfFin;document.documentElement.classList.add("rfd-on");{const l=document.createElement("link");l.rel="stylesheet";l.href="cotes-rf.css?v=4";document.head.appendChild(l)}
+ /* « Mesurer une fenêtre » : on arrive directement sur la première question */
+ setTimeout(()=>{if(mode==="list"&&!(S.items||[]).length){const a=document.querySelector('[data-a="add"]');if(a)a.click()}},0);
+ const _r=render;render=function(){_r();rfPose()};
  const st=document.createElement("style");st.textContent=`.rfd{margin:2px 12px 6px;border-radius:28px;background:#262628;display:flex;align-items:center;justify-content:center;padding:10px 8px;flex:none;overflow:hidden}
 :root[data-theme=dark] .rfd{background:#1C1C1E}
 .rfd svg{width:100%;height:100%;overflow:visible}

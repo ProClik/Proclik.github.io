@@ -1,0 +1,66 @@
+/* PRISE DE COTES AU NOUVEAU STYLE (Cyril 4/12 : « refaire l'Espace de A à Z dans le nouveau modèle »).
+   Seulement quand la prise de cotes est ouverte depuis l'Espace au nouveau style (&rf=1 → html.rfd-on).
+   Mêmes briques que l'Accueil : un seul bloc noir en haut (titre, parties, dessin), tuiles blanches arrondies,
+   le choix fait devient une tuile noire, boutons noirs en pilule. */
+html.rfd-on{--rf-bg:#F2F2F2;--rf-card:#FFFFFF;--rf-ink:#0F0F10;--rf-mute:#8E8E93;--rf-soft:#E9E9EB;--rf-blk:#262628;--rf-blk2:#3A3A3D;--rf-la:#D2AE72}
+html.rfd-on[data-theme=dark]{--rf-bg:#0A0A0B;--rf-card:#1A1A1C;--rf-ink:#F4F4F5;--rf-soft:#232326;--rf-blk:#1C1C1E;--rf-blk2:#2C2C2E}
+/* les dessins d'aide (vue de l'intérieur, Gauche/Droite…) passent du bleu nuit au noir et gris du nouveau style */
+html.rfd-on body:not(#z){--z-bg:var(--rf-bg);--z-tile:var(--rf-card);--z-tile2:var(--rf-soft);--z-fg:var(--rf-ink);--z-mut:#8E8E93;--z-nuit:#111113;--z-sur:#fff;--nuit:#111113;--nuit-fg:#fff;--wall:#EDEDEF;--wall2:#DCDCDF;--old:#AEAEB2;--glass:#F7F7F8;--calme:var(--rf-card);--teinte:var(--rf-soft);--n1-nuit:#111113;--bg:var(--rf-bg);--fg:var(--rf-ink);--muted:#8E8E93;--line:rgba(0,0,0,.08)}
+html.rfd-on[data-theme=dark] body:not(#z){--z-bg:var(--rf-bg);--z-tile:var(--rf-card);--z-tile2:var(--rf-soft);--z-fg:var(--rf-ink);--z-mut:#8E8E93;--z-nuit:#F4F4F5;--z-sur:#111;--nuit:#F4F4F5;--nuit-fg:#111;--wall:#232326;--wall2:#2C2C2E;--old:#6E6E73;--glass:#141416;--n1-nuit:#F4F4F5;--bg:var(--rf-bg);--fg:var(--rf-ink);--muted:#8E8E93;--line:rgba(255,255,255,.08)}
+html.rfd-on,html.rfd-on body{background:var(--rf-bg)!important}
+html.rfd-on body:not(#z) .phone{background:var(--rf-bg)!important;color:var(--rf-ink)}
+/* le bloc noir : en-tête + parties + dessin, collés */
+html.rfd-on body:not(#z) .ph-h{background:var(--rf-blk);color:#fff;margin:8px 8px 0;padding:14px 14px 6px;border-radius:28px 28px 0 0;gap:10px;border:0;box-shadow:none}
+html.rfd-on body:not(#z) .ph-h:last-child,html.rfd-on body:not(#z) .ph-h:not(:has(+ nav.secs)){border-radius:28px;padding-bottom:14px}
+html.rfd-on body:not(#z) .ph-h .t b{color:#fff;font-size:19px;font-weight:600;letter-spacing:-.02em}
+html.rfd-on body:not(#z) .ph-h .t small{color:#8E8E93;font-size:12.5px;font-weight:500}
+html.rfd-on body:not(#z) .ph-h .ib{background:var(--rf-blk2)!important;color:#fff!important;border:0!important;box-shadow:none!important;border-radius:999px;min-width:40px;height:40px;font-weight:600}
+html.rfd-on body:not(#z) .ph-h .ib[data-a=rcv]{background:#fff!important;color:#111!important;padding:0 14px}
+html.rfd-on body:not(#z) nav.secs{background:var(--rf-blk);margin:0 8px;padding:6px 10px 12px;gap:4px;border:0;box-shadow:none}
+html.rfd-on body:not(#z) nav.secs:not(:has(+ .rfd)){border-radius:0 0 28px 28px}
+html.rfd-on body:not(#z) nav.secs button{background:transparent!important;color:#AEAEB2!important;border:0!important;box-shadow:none!important;border-radius:999px;font-weight:500;font-size:13.5px;padding:8px 12px}
+html.rfd-on body:not(#z) nav.secs button.ok{color:#fff!important}
+html.rfd-on body:not(#z) nav.secs button.cur{background:#fff!important;color:#111!important}
+html.rfd-on body:not(#z) nav.secs button.rcb{color:#8E8E93!important}
+html.rfd-on body:not(#z) .rfd{margin:0 8px 8px!important;border-radius:0 0 28px 28px!important;background:var(--rf-blk)!important;padding-top:4px!important}
+/* la question */
+html.rfd-on body:not(#z) .ph-b{gap:10px}
+html.rfd-on body:not(#z) .q h3{font-size:26px;font-weight:600;letter-spacing:-.025em;color:var(--rf-ink);line-height:1.1}
+html.rfd-on body:not(#z) .q p.h{color:var(--rf-mute);font-size:13.5px;font-weight:500}
+html.rfd-on body:not(#z) .q .cam{background:var(--rf-card)!important;box-shadow:none!important;border-radius:999px;color:var(--rf-ink)}
+/* les choix : tuiles blanches ; le choix fait = tuile noire */
+html.rfd-on body:not(#z) .ch button{background:var(--rf-card)!important;box-shadow:none!important;border:0!important;border-radius:24px!important;color:var(--rf-ink)!important;font-weight:600}
+html.rfd-on body:not(#z) .ch button small{color:var(--rf-mute)!important;font-weight:500}
+html.rfd-on body:not(#z) .ch button>svg{background:var(--rf-soft)!important;color:var(--rf-ink)!important}
+html.rfd-on body:not(#z) .ch button[aria-pressed=true]{background:var(--rf-blk)!important;color:#fff!important;outline:0!important}
+html.rfd-on body:not(#z) .ch button[aria-pressed=true] small{color:#AEAEB2!important}
+html.rfd-on body:not(#z) .ch button[aria-pressed=true]>svg{background:var(--rf-blk2)!important;color:#fff!important}
+html.rfd-on body:not(#z) .ch button[aria-pressed=true]::after{background:#fff!important;color:#111!important}
+html.rfd-on[data-theme=dark] body:not(#z) .ch button[aria-pressed=true]{background:#fff!important;color:#111!important}
+html.rfd-on[data-theme=dark] body:not(#z) .ch button[aria-pressed=true]::after{background:#111!important;color:#fff!important}
+html.rfd-on body:not(#z) .ch button.dk{background:transparent!important;color:var(--rf-mute)!important;font-weight:500;border:1px dashed var(--rf-soft)!important}
+html.rfd-on body:not(#z) .ill,html.rfd-on body:not(#z) .bpd button,html.rfd-on body:not(#z) .cp button,html.rfd-on body:not(#z) .phx button{background:var(--rf-card)!important;box-shadow:none!important;border-radius:24px!important}
+html.rfd-on body:not(#z) .ill{border-radius:24px!important}
+/* les mesures : une carte blanche par mesure, le chiffre à droite (il se tape dans la fenêtre du bas) */
+html.rfd-on body:not(#z) .mrow{background:var(--rf-card)!important;border-radius:20px!important;padding:6px 8px 6px 12px!important;box-shadow:none!important;border:0!important}
+html.rfd-on body:not(#z) .mrow.cur{box-shadow:0 0 0 1.5px var(--rf-ink)!important}
+html.rfd-on body:not(#z) .mrow i{background:var(--rf-soft)!important;color:var(--rf-ink)!important;box-shadow:none!important}
+html.rfd-on body:not(#z) .mrow.cur i{background:var(--rf-blk)!important;color:#fff!important}
+html.rfd-on body:not(#z) .mrow label{color:var(--rf-ink);font-weight:600}
+html.rfd-on body:not(#z) .mrow input{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;text-align:right;font-size:22px!important;font-weight:600!important;color:var(--rf-ink)!important;caret-color:transparent}
+html.rfd-on body:not(#z) .mrow input::placeholder{color:#C9C9CE}
+html.rfd-on body:not(#z) .mrow span{color:var(--rf-mute)}
+html.rfd-on body:not(#z) .dkl{color:var(--rf-mute)!important;font-weight:500!important;text-decoration-thickness:1px}
+/* le bas : Retour en pilule grise, micro rond noir, Continuer en pilule noire */
+html.rfd-on body:not(#z) .foot{align-items:center;gap:8px}
+html.rfd-on body:not(#z) .foot .lnk{background:var(--rf-card)!important;color:var(--rf-ink)!important;border-radius:999px;padding:0 16px;height:48px;font-weight:600;text-decoration:none;box-shadow:none!important}
+html.rfd-on body:not(#z) .foot .mic{background:var(--rf-blk)!important;color:#fff!important;box-shadow:none!important;border:0!important}
+html.rfd-on body:not(#z) .foot .go{background:var(--rf-blk)!important;color:#fff!important;border-radius:999px!important;box-shadow:none!important;font-weight:600}
+html.rfd-on body:not(#z) .foot .go:disabled{background:var(--rf-soft)!important;color:var(--rf-mute)!important}
+html.rfd-on[data-theme=dark] body:not(#z) .foot .go:not(:disabled),html.rfd-on[data-theme=dark] body:not(#z) .foot .mic{background:#fff!important;color:#111!important}
+/* la liste des menuiseries (avant la première question / « Fermer ») */
+html.rfd-on body:not(#z) .f2hd{background:var(--rf-blk);color:#fff;border-radius:28px;padding:18px}
+html.rfd-on body:not(#z) .f2hd h1{color:#fff;font-weight:600;letter-spacing:-.02em}
+html.rfd-on body:not(#z) .f2hd small{color:#8E8E93}
+html.rfd-on body:not(#z) .f2hd .addr{background:#fff!important;color:#111!important;box-shadow:none!important}
+html.rfd-on body:not(#z) .card{background:var(--rf-card)!important;box-shadow:none!important;border-radius:28px!important}
