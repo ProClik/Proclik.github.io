@@ -100,9 +100,10 @@
 .vdv-sum>span{min-width:0}
 .vdv-sum em{font-style:normal;font-weight:500;font-size:22px;letter-spacing:-.025em;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* ---------- Plans ---------- */
-.vdv-vch{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
-.vdv-vch::-webkit-scrollbar{display:none}
-.vdv-vch button{flex:none;font-weight:500;font-size:14px;height:38px;padding:0 15px;border-radius:99px;background:var(--card)!important;color:var(--ink)}
+/* 4/12 Cyril : la rangée des vues tient entière dans l'écran (plus rien ne sort à droite) */
+.vdv-vch{flex:none;display:flex;gap:5px;overflow:hidden}
+.vdv-vch button{flex:1 1 auto;min-width:0;white-space:nowrap;font-weight:500;font-size:13.5px;letter-spacing:-.1px;height:38px;padding:0 6px;border-radius:99px;background:var(--card)!important;color:var(--ink)}
+@media (max-width:380px){.vdv-vch{gap:4px}.vdv-vch button{font-size:12.5px;padding:0 4px}}
 .vdv-vch button[aria-pressed="true"]{background:var(--blk)!important;color:var(--onb)}
 :root[data-theme="dark"] .vdv-vch button[aria-pressed="true"]{background:var(--pill)!important;color:var(--pink)}
 .vdv-pl{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 0 10px;overflow:hidden}
