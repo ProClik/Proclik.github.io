@@ -340,6 +340,9 @@ var PG={
 if(/[?&]rfpg=1\b/.test(location.search))lsS("pc-rf-pg",true);if(/[?&]rfpg=0\b/.test(location.search))lsS("pc-rf-pg",false);
 if(!lsG("pc-rf-pg",false))PG={};
 root.classList.toggle("rfpg-on",!!lsG("pc-rf-pg",false));
+/* une fenêtre qui prend tout l'écran (fiche, Réglages, Mes plans…) a son haut en bloc noir, comme une page */
+if(root.classList.contains("rfpg-on")){var xsP=function(){var x=d.getElementById("xsheet");if(!x)return;var on=x.classList.contains("on")&&x.getBoundingClientRect().top<60;x.classList.toggle("rf-plein",on)};
+ setInterval(function(){if(d.getElementById("xsheet")&&d.getElementById("xsheet").classList.contains("on"))xsP()},400);d.addEventListener("transitionend",function(e){if(e.target&&e.target.id==="xsheet")xsP()},true)}
 Object.keys(PG).forEach(function(k){RFP[k]=1});
 function vue(v){return $("#v-"+v)}
 function txt(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim():""}
