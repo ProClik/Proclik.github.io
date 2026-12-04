@@ -510,8 +510,9 @@ function xsHero(x){var xi=$("#x-in",x),hd=$(".xhead",x);if(!xi||!hd)return;var o
   if(w._h!==h){w._h=h;w.innerHTML=h}x.classList.add("rf-xhon")}
 d.addEventListener("click",function(e){var a=e.target.closest("#xsheet .rf-xh [data-rfg]");if(!a)return;var g=a.dataset.rfg;if(g.indexOf("px:")!==0)return;e.preventDefault();e.stopPropagation();
   var t=$$("#xsheet [data-rfpx]").filter(function(z){return z.dataset.rfpx===g.slice(3)})[0];if(t)t.click()},true);
-if(root.classList.contains("rfpg-on")){var xsP=function(){var x=d.getElementById("xsheet");if(!x)return;var on=x.classList.contains("on")&&x.getBoundingClientRect().top<60;x.classList.toggle("rf-plein",on);try{xsHero(x)}catch(er){}};
- setInterval(function(){if(d.getElementById("xsheet")&&d.getElementById("xsheet").classList.contains("on"))xsP()},400);d.addEventListener("transitionend",function(e){if(e.target&&e.target.id==="xsheet")xsP()},true)}
+if(root.classList.contains("rfpg-on")){var xsP=function(){var x=d.getElementById("xsheet");if(!x)return;var on=x.classList.contains("on")&&(x.getBoundingClientRect().top<60||x.offsetTop<60); /* 5/12 : offsetTop = place finale, même pendant l'animation d'ouverture (bande de l'heure noire tout de suite) */x.classList.toggle("rf-plein",on);try{xsHero(x)}catch(er){}};
+ setInterval(function(){if(d.getElementById("xsheet")&&d.getElementById("xsheet").classList.contains("on"))xsP()},400);d.addEventListener("transitionend",function(e){if(e.target&&e.target.id==="xsheet")xsP()},true);
+ (function(){var x=d.getElementById("xsheet");if(x&&window.MutationObserver){var xon=null;new MutationObserver(function(){var o=x.classList.contains("on");if(o===xon)return;xon=o;xsP()}).observe(x,{attributes:true,attributeFilter:["class"]})}})()}
 Object.keys(PG).forEach(function(k){RFP[k]=1});
 /* Cyril 4/12 19h05 « tous les blocs du haut de la même hauteur que l'Accueil, de partout, avec le plus important dedans » :
    on mesure le bloc de l'Accueil fermé et on donne cette hauteur (--rf-hh) à tous les blocs (pages, fenêtres pleine page, fenêtres .pcov) ;

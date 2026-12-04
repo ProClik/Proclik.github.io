@@ -894,3 +894,12 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 /* TOUT L'ESPACE comme les autres pages (Cyril 4/12 23h) : son bloc du haut dépassait de 16 px de chaque côté (titre collé à gauche,
    angles écrasés) ; il est maintenant pile à la largeur de l'écran, avec le même angle 48 px que l'Accueil et les autres pages. */
 html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p) #f2m.rfm .rfb:not(.rf-x0){margin:0!important}
+
+/* 5/12 0h35 Cyril « quand on change de fenêtre, la barre blanche revient » : la bande de l'heure (iOS 26) prenait le fond clair
+   dès qu'on passait sur un écran que l'Espace ne compte pas comme « page refaite » (html sans .rfp). Le fond noir de html/body
+   vaut maintenant pour TOUT l'Espace au nouveau style sur téléphone, quel que soit l'écran ou la fenêtre. */
+@media (max-width:700px){
+html.rf.rfpg-on{background-color:var(--rf-blk)!important;background-image:none!important}
+html.rf.rfpg-on body:not(#z){background-color:var(--rf-blk)!important;background-image:linear-gradient(var(--rf-bg),var(--rf-bg))!important}
+html.rf.rfpg-on.rf-inv[data-theme=dark],html.rf.rfpg-on.rf-inv[data-theme=dark] body:not(#z){background-color:#FFFFFF!important}
+}
