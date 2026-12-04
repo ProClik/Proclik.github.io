@@ -207,3 +207,13 @@
 .vdv-bd.s2 .vdv-3d .vdv-tag{top:50%;transform:translateY(-50%)}
 .vdv-bd.s2 .vdv-3d img{flex:none;width:72px;height:40px;padding:2px}
 .vdv-bd.s3 .vdv-3d{display:none}
+
+/* 4/12 : le message qui part avec le lien, en bulle, modifiable */
+.vdv-msg{margin-top:12px;padding:10px 12px 12px;border-radius:22px;background:var(--bg)}
+.vdv-msgh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px;padding:0 2px 6px;font-size:13px;color:var(--mut)}
+.vdv-msgh span{font-weight:500;color:var(--ink)}
+.vdv-msgh button{height:28px;padding:0 12px;border-radius:99px;background:var(--card)!important;font-weight:500;font-size:13px}
+.vdv-msg textarea{display:block;width:100%;box-sizing:border-box;margin:0;border:0;outline:0;resize:none;padding:10px 12px;border-radius:16px;background:var(--card);color:var(--ink);font:400 15px/1.4 inherit;font-family:inherit;-webkit-appearance:none;height:calc(8.4em + 20px)}
+@media (max-height:700px){.vdv-msg textarea{height:calc(5.6em + 20px)}.vdv-envp{display:none}}
+/* 4/12 : en nuit, le nouveau style des autres pages (rf.css, rfpg-on) foncissait --ink partout, y compris dans cette fenêtre : textes illisibles. */
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .vdv,html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .vdv *{--ink:#F4F4F5!important}

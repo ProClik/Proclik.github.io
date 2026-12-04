@@ -6,10 +6,13 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1E1E21">
-<title>Votre proposition</title>
+<title>Votre pré-devis</title>
+<meta property="og:title" content="Votre pré-devis">
+<meta property="og:description" content="Le détail des travaux, les plans et le prix, à faire défiler sur votre téléphone.">
+<meta name="description" content="Le détail des travaux, les plans et le prix, à faire défiler sur votre téléphone.">
 <!-- 4/12 : la fiche « Voir comme le client » (ou la version de l'artisan) envoyée par lien. Lecture seule : rien ne se modifie ici.
      Le jeton est après le # (jamais envoyé à un serveur de pages) ; la fiche vient du service ProClik (fiche-lien.js). -->
-<link rel="stylesheet" href="vue-devis.css?v=7">
+<link rel="stylesheet" href="vue-devis.css?v=8">
 <style>
 html,body{margin:0;height:100%;background:#F2F2F2;-webkit-text-size-adjust:100%}
 :root[data-theme="dark"],:root[data-theme="dark"] body{background:#0A0A0B}
@@ -23,10 +26,10 @@ html,body{margin:0;height:100%;background:#F2F2F2;-webkit-text-size-adjust:100%}
 </style>
 </head>
 <body>
-<div class="fl-m" id="fl-m" role="status"><i aria-hidden="true"></i><span>Ouverture de votre proposition…</span></div>
+<div class="fl-m" id="fl-m" role="status"><i aria-hidden="true"></i><span>Ouverture de votre pré-devis…</span></div>
 <script>try{if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <script src="config.js"></script>
-<script src="vue-devis.js?v=7"></script>
+<script src="vue-devis.js?v=8"></script>
 <script>
 (function(){
 var m=document.getElementById('fl-m');
@@ -37,7 +40,7 @@ if(!/^[0-9a-f]{48}$/.test(j)||!S){dire('Ce lien n’est pas complet','Demandez �
 fetch(S+'/fiche/'+j,{cache:'no-store'}).then(function(r){return r.json()}).then(function(x){
   if(!x||!x.ok){dire(x&&x.erreur||'Ce lien n’est pas valable','');return}
   var f=x.fiche,d=f.d||{},c=[d.client&&d.client.prenom,d.client&&d.client.nom].filter(Boolean).join(' ');
-  document.title=(f.mode==='art'?'Détail complet':'Votre proposition')+(c?' · '+c:'')+(d.entreprise?' · '+d.entreprise:'');
+  document.title=(f.mode==='art'?'Détail complet':'Votre pré-devis')+(c?' · '+c:'')+(d.entreprise?' · '+d.entreprise:'');
   m.remove();PCVueDevis.ouvrirLien(f)})
  .catch(function(){dire('Pas de réseau pour l’instant','Vérifiez la connexion puis rouvrez le lien.')});
 })();
