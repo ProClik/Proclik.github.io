@@ -1,0 +1,319 @@
+/* REFONTE 4/12 — « même style partout » (Cyril, 4/12 1h18 : « Bloqué comme ça et go pour ce que tu as déjà fait »).
+   Maquettes validées les 3 et 4/12 (project-files captures/esthetique-3-12/versions-bloquees/espace-4-12/) :
+   - Accueil : bloc noir (Bonjour, Scanner, micro, bande des jours qui défile, le moment, toucher = la journée descend),
+     dessous « À faire aujourd'hui » en 4 tuiles (la plus urgente en noir), au-delà de 4 une pile de fiches qui s'ouvre en feuille ;
+   - barre du bas noire (pastille blanche, noms gardés) + rond « + » blanc ;
+   - Tout l'Espace en mosaïque (4 grandes tuiles + les autres écrans) ;
+   - Planning : Jour, Semaine, Mois, Carte (la vraie carte, fond blanc + détails), Équipe (une tuile par personne).
+   Téléphone seulement (l'iPad garde l'Espace d'avant pour l'instant). Les vraies données de l'Espace, les vrais boutons
+   (#nb-…, PCEP.agir, PCBarre, PCEQ, la vraie carte). ?rf=0 = l'Espace d'avant. */
+(function(){
+"use strict";
+if(/[?&]rf=0\b/.test(location.search))return;
+var d=document,root=d.documentElement,F=window.PCF2;
+if(!F||!window.PCEP||!window.PCBarre)return;
+var A=F.A,X=F.X;
+var MQ=matchMedia("(max-width:700px)");
+function tel(){return MQ.matches}
+function mets(){root.classList.toggle("rf",tel())}
+mets();if(MQ.addEventListener)MQ.addEventListener("change",function(){mets();page();if(window.PCF2Rendre)PCF2Rendre()});
+var $=function(s,r){return (r||d).querySelector(s)},$$=function(s,r){return [].slice.call((r||d).querySelectorAll(s))};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var lsG=function(k,v){try{var x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}};
+var lsS=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function sv(p,w){return '<svg viewBox="0 0 24 24" aria-hidden="true"'+(w?' style="stroke-width:'+w+'"':'')+'>'+p+'</svg>'}
+var I={
+ mic:sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+ scan:sv('<path d="M3.6 8.4V6.6a3 3 0 0 1 3-3h1.8M15.6 3.6h1.8a3 3 0 0 1 3 3v1.8M20.4 15.6v1.8a3 3 0 0 1-3 3h-1.8M8.4 20.4H6.6a3 3 0 0 1-3-3v-1.8"/><path d="M7 12h10"/>',2.1),
+ nav:sv('<path d="M3 11l18-8-8 18-2-8z"/>'),tel:sv('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
+ plus:sv('<path d="M12 5v14M5 12h14"/>'),ok:sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',2),
+ rel:sv('<path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 003.4 0"/>',2),
+ rep:sv('<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>',2),
+ cmd:sv('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h3l2.6 12.2h10.6l2-8.2H6.4"/>',2),
+ arr:sv('<path d="M7 17L17 7M9 7h8v8"/>',2),env:sv('<path d="M4 12 20 4.5 14.5 20l-3-6.5z"/><path d="M11.5 13.5 20 4.5"/>',2),
+ carte:sv('<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h3"/>',2),
+ cle:sv('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l2 2M15 8l2 2"/>',2),
+ prix:sv('<path d="M4 17l5-5 3.5 3.5L20 8"/><path d="M15 8h5v5"/>',2),
+ down:sv('<path d="M6 9l6 6 6-6"/>',2.4),up:sv('<path d="M6 15l6-6 6 6"/>',2.4),
+ loupe:sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',2),
+ grille:sv('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'),
+ casque:sv('<path d="M3 17h18M5 17v-3a7 7 0 0 1 14 0v3M10 7.5V5h4v2.5"/>'),
+ lune:sv('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+ soleil:sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')};
+var JC=["D","L","M","M","J","V","S"],JL=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JS=["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"],
+ MO=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+function p2(n){return (n<10?"0":"")+n}
+function iso(x){return x.getFullYear()+"-"+p2(x.getMonth()+1)+"-"+p2(x.getDate())}
+function dte(s){return new Date(s+"T12:00:00")}
+function plus(x,n){var y=new Date(x);y.setDate(y.getDate()+n);return y}
+function auj(){var j=A.AUJ();return new Date(j.getFullYear(),j.getMonth(),j.getDate(),12)}
+function TOD(){return iso(auj())}
+function evs(k){try{return (A.evs(k)||[]).slice().sort(function(a,b){return A.hm(a.s)-A.hm(b.s)})}catch(e){return []}}
+function estCh(e){return /^(run|plan|done|st)$/.test(e.k)}
+function hh(s){return String(s||"").replace(/^0(\d)/,"$1")}
+function lab(k){var x=dte(k);if(k===TOD())return "Aujourd’hui";return JL[x.getDay()]+" "+(x.getDate()===1?"1er":x.getDate())+" "+MO[x.getMonth()]}
+function now(){return A.nowMin()}
+function nomCli(k){try{return F.nomCli(k)}catch(e){return String(k||"")}}
+function eur(n){return Math.round(n).toLocaleString("fr-FR")}
+function prenom(){var s=String(F.salut()||"");return s.replace(/^Bon(jour|soir)\s*/,"").trim()}
+
+/* ---------------- quelle page est affichée ---------------- */
+function courant(){var b=$("nav.nav [aria-selected=true]");return b?b.dataset.v:"accueil"}
+var RFP={accueil:1,planning:1};
+function page(){var v=courant(),on=tel()&&RFP[v]&&!(v==="planning"&&PLORIG);
+  root.classList.toggle("rfp",!!on);Object.keys(RFP).forEach(function(k){root.classList.toggle("rfp-"+k,!!on&&k===v)});
+  if(on&&v==="planning")plan();barre()}
+
+/* ================= la barre du bas ================= */
+var nav=d.createElement("nav");nav.id="rfnav";nav.className="rfx";nav.setAttribute("aria-label","Menu principal");d.body.appendChild(nav);
+function info(v){try{return PCBarre.info(v)}catch(e){return null}}
+function badge(v){var s=$("#nb-"+v+" .badge");return s&&!s.hidden?+(s.textContent||0)||0:0}
+function barre(){if(!tel()){nav.hidden=true;return}nav.hidden=false;
+  var cur=courant(),tout=!!(PCBarre.ouvert&&PCBarre.ouvert()),L=[["accueil","Accueil"],["planning","Planning"],["devis","Devis"]],h='<div class="rf-pil">';
+  L.forEach(function(x){var i=info(x[0]),n=badge(x[0]);if(!i||!$("#nb-"+x[0]))return;
+    h+='<button type="button" data-rfb="'+x[0]+'" class="'+(!tout&&cur===x[0]?"rf-on":"")+'"><span class="rf-ri">'+i.ico+"</span>"+x[1]+(n?"<em>"+n+"</em>":"")+"</button>"});
+  h+='<button type="button" data-rfb="menu" class="'+(tout?"rf-on":"")+'" aria-label="Tout l’Espace"><span class="rf-ri">'+I.grille+"</span>Tout</button></div>";
+  h+='<button type="button" class="rf-plus" data-rfb="plus" aria-label="Créer">'+I.plus+"</button>";
+  if(nav._h!==h){nav._h=h;nav.innerHTML=h}}
+nav.addEventListener("click",function(e){var b=e.target.closest("[data-rfb]");if(!b)return;var v=b.dataset.rfb;
+  if(v==="menu"){PCBarre.ouvert()?PCBarre.ferme():PCBarre.ouvre();setTimeout(barre,30);return}
+  if(PCBarre.ouvert&&PCBarre.ouvert())PCBarre.ferme();
+  if(v==="plus"){PCEP.agir("ep-creer");return}
+  var n=$("#nb-"+v);if(n)n.click();setTimeout(page,30)});
+new MutationObserver(function(){page()}).observe($("nav.nav"),{subtree:true,attributes:true,attributeFilter:["aria-selected","hidden"],childList:true,characterData:true});
+setInterval(barre,3000);
+
+/* ================= l'Accueil ================= */
+var XT=6,SEL=XT,OUV=false,PILE=false;
+function jours14(){var t=auj(),R=[];for(var i=-XT;i<14-XT;i++){var x=plus(t,i),k=iso(x);R.push({k:k,x:x,ev:evs(k)})}return R}
+function points(L,on){var c=Math.min(3,L.length),ch=L.some(estCh),h="";for(var i=0;i<c;i++)h+='<i class="'+(ch&&i===0?"rf-c":"")+'"></i>';return '<span class="rf-pts">'+h+"</span>"}
+function bande(D,sel,act){return '<div class="rfwk">'+D.map(function(j,i){var t=j.k===TOD();
+  return '<div class="rfd'+(t?" rf-tod":"")+(i===sel?" rf-on":"")+'" data-i="'+i+'" data-rf="'+act+i+'"><div class="rf-l"><span class="rf-j">'+JC[j.x.getDay()]+"</span><b>"+j.x.getDate()+"</b></div>"+points(j.ev)+"</div>"}).join("")+"</div>"}
+/* le moment : en cours, sinon le prochain ; la journée finie montre demain */
+function moment(j){var L=j.ev,t=j.k===TOD(),n=now();if(!L.length)return {e:null};
+  if(!t)return {e:L[0],i:0};
+  for(var i=0;i<L.length;i++){var e=L[i];if(A.hm(e.e||e.s)>n)return {e:e,i:i,cur:A.hm(e.s)<=n}}
+  return {e:null,fini:true}}
+function carte(j){var m=moment(j),t=j.k===TOD();
+  if(!m.e){if(m.fini){var dm=evs(iso(plus(auj(),1)))[0];return '<div class="rf-r"><span class="rf-lib">☾</span><div style="min-width:0"><div class="rf-t">Journée terminée</div><div class="rf-s">'+(dm?"Demain "+esc(hh(dm.s))+" · "+esc(dm.t):"Demain, rien de prévu")+"</div></div></div>"}
+    return '<div class="rf-r"><span class="rf-lib">☾</span><div style="min-width:0"><div class="rf-t">Journée libre</div><div class="rf-s">'+esc(lab(j.k))+" · rien de prévu</div></div></div>"}
+  var e=m.e,l=A.lieu(e),sub=t?hh(e.s)+(e.e?" – "+hh(e.e):"")+(e.w?" · "+e.w:""):lab(j.k)+" · "+hh(e.s)+(e.w?" · "+e.w:""),pc=0;
+  if(m.cur){var a=A.hm(e.s),b=A.hm(e.e||e.s);pc=b>a?Math.max(3,Math.min(100,Math.round((now()-a)/(b-a)*100))):0}
+  return '<div class="rf-r"><div style="flex:1;min-width:0"><div class="rf-t">'+esc(e.t)+'</div><div class="rf-s">'+esc(sub)+"</div></div>"+
+   (l?'<button type="button" class="rf-go" data-rf="ya:'+esc(l)+'" aria-label="Y aller : '+esc(l)+'">'+I.nav+"</button>":"")+"</div>"+(m.cur?'<div class="rfbar"><i style="width:'+pc+'%"></i></div>':"")}
+function reste(j){var m=moment(j),R=j.ev.filter(function(e){return e!==m.e});if(j.k===TOD()&&m.e)R=j.ev.slice(m.i+1);if(j.k===TOD()&&!m.e)R=[];return R}
+function plusLigne(j){var R=reste(j);if(!R.length)return "";var nx=R.filter(function(e){return !/^Pause/i.test(e.t)})[0]||R[0];
+  return '<span>Ensuite '+esc(hh(nx.s))+" · "+esc(nx.t)+"</span><em>+"+R.length+" "+I.down+"</em>"}
+function lignes(j){var R=reste(j);if(!R.length)return "";
+  return '<div class="rf-ln"></div>'+R.map(function(e,i){return '<div class="rfrow" style="--i:'+i+'"><div class="rf-h">'+esc(hh(e.s))+'</div><span class="rf-p'+(estCh(e)?" rf-c":"")+'"></span><div class="rf-x"><b>'+esc(e.t)+"</b><small>"+esc(e.w||"")+"</small></div></div>"}).join("")}
+/* À faire : les vraies choses à faire de l'Espace ; la facture en retard passe en premier, en noir */
+var TI={predevis:["ok",function(n){return n>1?"Valider "+n+" pré‑devis":"Valider le pré‑devis"}],facture:["env",function(n){return n>1?"Envoyer "+n+" factures":"Envoyer la facture"}],
+ fournisseur:["prix",function(n){return n>1?n+" prix fournisseur ont changé":"Un prix fournisseur a changé"}],depense:["carte",function(n){return n>1?"Ranger "+n+" dépenses":"Ranger la dépense"}],
+ entretien:["cle",function(n){return n>1?"Prévoir "+n+" entretiens":"Prévoir l’entretien"}],attente:["rep",function(n){return "Suivre "+n+" demande"+(n>1?"s":"")}]};
+function enRetard(){var R=[];try{(F.fa()||[]).forEach(function(f){if((f.st==="attente"||f.st==="apayer")&&f.rel){var v=0;try{v=X.cf.ftot(f).ttc}catch(e){}R.push({f:f,v:v})}})}catch(e){}return R}
+function choses(){var D=A.donnees(),L=[];
+  enRetard().forEach(function(r){L.push({ic:"rel",t:"Relancer "+nomCli(r.f.cli),s:eur(r.v)+" € · en retard",dk:1,at:'data-accv="factures"'})});
+  (F.aFaire(D)||[]).filter(function(x){return x[4]!=="suivre"}).forEach(function(x){var T=TI[x[1]],n=x[0]||1;
+    L.push({ic:T?T[0]:"arr",t:T?T[1](n):(x[2]+" "+x[3]),s:x[6]||"",at:'data-accv="'+esc(x[5]||"devis")+'"',v:x[5]||"devis"})});
+  return L}
+function tuile(a,big){return '<button type="button" class="rftl'+(a.dk?" rf-dk":"")+(big?" rf-big":"")+'" '+a.at+'><span class="rf-top"><span class="rfic">'+I[a.ic]+"</span>"+(a.dk?'<span class="rf-late">● En retard</span>':"")+'</span><span class="rf-bot"><b>'+esc(a.t)+"</b><small>"+esc(a.s)+"</small></span></button>"}
+function pile(r){var n=r.length,f=r[0],m=Math.min(n,4)-1,st=2,b="";
+  for(var k=m;k>=1;k--)b+='<div class="rf-pb" style="--k:'+k+";left:"+(k*st)+"px;top:"+(k*st)+"px;width:calc(100% - "+(m*st)+"px);height:calc(100% - "+(m*st)+"px);transform:rotate("+k+'deg)"></div>';
+  return '<div class="rfpile'+(PILE?" rf-fan":"")+'" data-rf="pile">'+b+'<div class="rf-pt" style="right:'+(m*st)+"px;bottom:"+(m*st)+'px"><span class="rfic">'+I[f.ic]+'</span><div style="margin-top:auto"><b>'+esc(f.t)+"</b><small>puis "+(n-1)+" autre"+(n>2?"s":"")+"</small></div></div></div>"}
+function afaire(){var L=choses(),n=L.length,g;
+  if(!n){var dm=evs(iso(plus(auj(),1)))[0];
+    g='<div class="rftl" style="padding:22px;height:100%"><span class="rfic" style="width:48px;height:48px;background:var(--rf-blk);color:#fff">'+I.ok+'</span><div class="rf-bot"><b style="font-size:26px;letter-spacing:-.02em">Tout est à jour</b><small style="font-size:14px;margin-top:6px">Rien à faire de plus aujourd’hui.</small>'+
+     (dm?'<div style="display:flex;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid rgba(128,128,128,.16);font-size:13.5px;color:var(--rf-mute)"><span style="color:var(--rf-ink);font-weight:500">Demain</span> '+esc(hh(dm.s))+" · "+esc(dm.t)+"</div>":"")+"</div></div>";
+    return '<div class="rfg rfga" style="grid-template-columns:1fr">'+g+"</div>"}
+  if(n===1)return '<div class="rfg rfga" style="grid-template-columns:1fr">'+tuile(L[0],1)+"</div>";
+  if(n===2)return '<div class="rfg rfga">'+tuile(L[0],1)+tuile(L[1],1)+"</div>";
+  if(n===3)return '<div class="rfg rfga" style="grid-template-rows:1fr 1fr">'+tuile(L[0],1).replace('class="rftl','style="grid-row:span 2" class="rftl')+tuile(L[1])+tuile(L[2])+"</div>";
+  return '<div class="rfg rfga" style="grid-template-rows:1fr 1fr">'+L.slice(0,n>4?3:4).map(function(a){return tuile(a)}).join("")+(n>4?pile(L.slice(3)):"")+"</div>"}
+function accueil(){var D=jours14(),j=D[SEL],dm=A.donnees(),demo=!!dm.demo;
+  var h='<div class="rfx rfa">';
+  h+='<div class="rfb rfblk'+(OUV?" rf-open rf-in":"")+'" data-rf="blk"><div class="rft"><h1>'+esc(F.salut())+"</h1>"+
+    '<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2="doc" aria-label="Scanner">'+I.scan+'</button><button type="button" class="rfnu" data-f2="ep-mic" aria-label="Parler">'+I.mic+"</button>"+
+    '<button type="button" class="rfav" data-rf="compte" aria-label="Mon compte">'+esc((prenom()||"?").slice(0,2).toUpperCase())+"</button></div>"+bande(D,SEL,"j:")+
+    '<div class="rfnow">'+carte(j)+'</div><div class="rfmore">'+plusLigne(j)+'</div><div class="rfrows">'+lignes(j)+'</div><div class="rfclose"><span>Replier '+I.up+"</span></div></div>";
+  h+='<div class="rfbelow'+(OUV?" rf-dn":"")+'"><div class="rfh2">À faire aujourd’hui</div>'+afaire()+"</div></div>";
+  return h}
+function centre(w,i,smooth){if(!w)return;var e=w.querySelector('[data-i="'+i+'"]');if(!e)return;w._prog=1;clearTimeout(w._pt);w._pt=setTimeout(function(){w._prog=0},smooth?600:60);
+  w.scrollTo({left:e.offsetLeft-(w.clientWidth-e.offsetWidth)/2,behavior:smooth?"smooth":"auto"})}
+/* l'effet au doigt : les jours s'estompent en s'éloignant du centre, celui qui s'arrête au centre fait un petit « tic » */
+function doigt(w){if(!w||w._fx)return;w._fx=1;var t;
+  var f=function(){var c=w.scrollLeft+w.clientWidth/2;$$(".rfd",w).forEach(function(e){var x=Math.min(1,Math.abs(e.offsetLeft+e.offsetWidth/2-c)/(w.clientWidth/2));e.style.opacity=(1-x*.55).toFixed(3);e.style.transform="translateY("+(x*x*5).toFixed(2)+"px)"})};
+  w.addEventListener("scroll",function(){if(w._prog)return;w.classList.add("rf-mv");f();clearTimeout(t);t=setTimeout(function(){w.classList.remove("rf-mv");var best,bd=1e9,c=w.scrollLeft+w.clientWidth/2;
+    $$(".rfd",w).forEach(function(e){e.style.opacity="";e.style.transform="";var x=Math.abs(e.offsetLeft+e.offsetWidth/2-c);if(x<bd){bd=x;best=e}});if(best){best.classList.remove("rf-tick");void best.offsetWidth;best.classList.add("rf-tick")}},140)},{passive:true})}
+/* la hauteur des tuiles : elles prennent la place qui reste jusqu'à la barre (pas de défilement, pas de vide) */
+function remplir(){var g=$(".rfa .rfga");if(!g)return;var r=g.getBoundingClientRect(),nb=nav.querySelector(".pil"),bas=nb?nb.getBoundingClientRect().top:innerHeight-80;
+  var h=Math.max(220,Math.floor(bas-12-(r.top+(window.scrollY||0)-(window.scrollY||0))));g.style.height=h+"px";g.classList.toggle("rf-cpt",h<330)}
+function dim(on){var x=$("#rfdim");if(!x){x=d.createElement("div");x.id="rfdim";x.className="rfdim";d.body.appendChild(x);x.addEventListener("click",function(){ouvre(false)})}x.classList.toggle("rf-on",!!on)}
+function ouvre(o){var b=$(".rfa .rfblk");if(!b)return;var bl=$(".rfa .rfbelow");
+  if(o&&!reste(jours14()[SEL]).length)return;
+  var h0=b.offsetHeight;OUV=!!o;b.classList.toggle("rf-open",OUV);b.classList.remove("rf-in");var H=b.offsetHeight;b.style.height=h0+"px";void b.offsetHeight;
+  b.style.transition="height .5s cubic-bezier(.22,1,.36,1),box-shadow .4s";b.style.height=H+"px";requestAnimationFrame(function(){if(OUV)b.classList.add("rf-in")});
+  clearTimeout(b._t);b._t=setTimeout(function(){b.style.height="";b.style.transition=""},560);
+  if(bl)bl.classList.toggle("rf-dn",OUV);dim(OUV)}
+function jour(i){if(i===SEL){ouvre(!OUV);return}var b=$(".rfa .rfblk");SEL=i;var D=jours14(),j=D[i],nw=$(".rfa .rfnow");
+  if(nw)nw.classList.add("rf-sw");
+  setTimeout(function(){if(!b)return;$(".rfnow",b).innerHTML=carte(j);$(".rfmore",b).innerHTML=plusLigne(j);$(".rfrows",b).innerHTML=lignes(j);
+    $$(".rfd",b).forEach(function(e){e.classList.toggle("rf-on",+e.dataset.i===i)});$(".rfnow",b).classList.remove("rf-sw");centre($(".rfwk",b),i,1);
+    if(i!==XT&&reste(j).length&&!OUV)ouvre(true);else if(i===XT&&OUV)ouvre(false);else if(!reste(j).length&&OUV)ouvre(false)},180)}
+/* la feuille « Ensuite aujourd'hui » de la pile */
+function feuille(o){var L=choses().slice(3),sh=$("#rfsheet"),dm=$("#rfsdim");
+  if(!sh){dm=d.createElement("div");dm.id="rfsdim";dm.className="rfsdim";sh=d.createElement("div");sh.id="rfsheet";sh.className="rfsheet rfx";d.body.appendChild(dm);d.body.appendChild(sh);
+    dm.addEventListener("click",function(){feuille(false)});
+    sh.addEventListener("click",function(e){if(e.target.closest("[data-rfx]")){feuille(false);return}var r=e.target.closest("[data-accv]");if(!r)return;var v=r.getAttribute("data-accv");feuille(false);
+      setTimeout(function(){if(v==="entretiens"){F.nav("clients");var sg=$('[data-clseg="ent"]');if(sg)sg.click()}else F.nav(v)},260)})}
+  var p=$(".rfa .rfpile");
+  if(o){PILE=true;if(p)p.classList.add("rf-fan");
+    sh.innerHTML='<div class="rf-poi"></div><div class="rf-hd"><b>Ensuite aujourd’hui</b><span>'+L.length+" fiche"+(L.length>1?"s":"")+"</span></div>"+
+      L.map(function(a,i){return '<button type="button" class="rfsr" style="--i:'+i+'" '+a.at+'><span class="rfic">'+I[a.ic]+'</span><span class="rf-x"><b>'+esc(a.t)+"</b><small>"+esc(a.s)+'</small></span><span class="rfic" style="width:40px;height:40px">'+I.arr+"</span></button>"}).join("")+
+      '<div class="rfferm"><button type="button" data-rfx>Fermer</button></div>';
+    setTimeout(function(){sh.classList.add("rf-on");dm.classList.add("rf-on")},260)}
+  else{PILE=false;sh.classList.remove("rf-on");dm.classList.remove("rf-on");setTimeout(function(){var q=$(".rfa .rfpile");if(q)q.classList.remove("rf-fan")},250)}}
+/* l'Accueil de l'Espace passe par ici (accueil-forme.js → PCEP.html / PCEP.apres / PCEP.agir) */
+var oHtml=PCEP.html,oApres=PCEP.apres,oAgir=PCEP.agir;
+PCEP.html=function(){return tel()?accueil():oHtml.apply(this,arguments)};
+PCEP.apres=function(){if(!tel())return oApres.apply(this,arguments);var w=$(".rfa .rfwk");centre(w,SEL);doigt(w);remplir();requestAnimationFrame(remplir);
+  if(d.fonts&&d.fonts.ready)d.fonts.ready.then(function(){remplir();centre($(".rfa .rfwk"),SEL)})};
+PCEP.agir=function(v,el){if(tel()&&v&&String(v).indexOf("rf")===0)return true;return oAgir.apply(this,arguments)};
+/* les gestes de l'Accueil (le reste passe par les vrais boutons : data-f2, data-accv) */
+d.addEventListener("click",function(e){if(!tel())return;var a=e.target.closest(".rfa [data-rf]");if(!a)return;var v=a.dataset.rf;
+  if(v.indexOf("j:")===0){e.stopPropagation();jour(+v.slice(2));return}
+  if(v.indexOf("ya:")===0){e.stopPropagation();if(window.PCGPS)PCGPS.ouvrir(v.slice(3));return}
+  if(v==="compte"){e.stopPropagation();var m=$("#menu");if(m)m.click();return}
+  if(v==="pile"){e.stopPropagation();feuille(true);return}
+  if(v==="blk"){if(e.target.closest("button,[data-f2],[data-accv]"))return;ouvre(!OUV)}},true);
+addEventListener("resize",function(){if(tel())remplir()});
+setInterval(function(){if(tel()&&courant()==="accueil"&&!OUV&&window.PCF2Rendre)PCF2Rendre()},60000);
+
+/* ================= Tout l'Espace en mosaïque ================= */
+var pan=$("#f2m");
+var GROS={predevis:["Pré‑devis",function(){var n=0;(F.aFaire(A.donnees())||[]).forEach(function(x){if(x[1]==="predevis")n+=x[0]||0});return n?[n+" à valider",1]:["Voir les pré‑devis"]}],
+ factures:["Factures",function(){var r=enRetard().length;return r?["● "+r+" en retard",0,1]:[badge("factures")?badge("factures")+" à faire":"Voir les factures"]}],
+ chantiers:["Chantiers",function(){var C=X.CH||{},n=Object.keys(C).filter(function(k){return C[k]&&C[k].st==="run"}).length;return [n?n+" en cours":"Voir les chantiers"]}],
+ depenses:["Dépenses",function(){var n=badge("depenses");return [n?n+" à classer":"Voir les dépenses"]}]};
+function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(function(b){return b.dataset.f2m!=="x"&&b.dataset.f2m!=="cliky"&&!b.closest(".rfmo")});if(!B.length)return;
+  var nuit=root.getAttribute("data-theme")==="dark",sc=!!$('[data-f2m="cliky"]',pan),items=B.map(function(b){var r=$(".r",b),em=$("em",b);return {v:b.dataset.f2m,nom:(b.textContent||"").replace(em?em.textContent:"","").trim(),ico:r?r.innerHTML:"",n:em?+em.textContent||0:0}});
+  var gros=["predevis","factures","chantiers","depenses"].filter(function(v){return items.some(function(x){return x.v===v})||$("#nb-"+v)}),
+    big=gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},s=GROS[v][1]();
+      return '<button type="button" class="rf-bg'+(s[1]?" rf-dk":"")+'" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'"><span class="rfic"><span class="rf-ri">'+(it?it.ico:i.ico||"")+'</span></span><span style="min-width:0"><b>'+GROS[v][0]+'</b><small class="'+(s[2]?"rf-red":"")+'">'+esc(s[0])+"</small></span></button>"}).join(""),
+    sm=items.filter(function(x){return gros.indexOf(x.v)<0}).map(function(x){return '<button type="button" class="rf-sm" data-f2m="'+esc(x.v)+'" data-nom="'+esc(x.nom.toLowerCase())+'">'+(x.n?"<em>"+x.n+"</em>":"")+'<span class="rf-ri">'+x.ico+"</span><span>"+esc(x.nom)+"</span></button>"}).join("");
+  pan.classList.add("rfm","rfx");
+  var demo=!!(A.donnees()||{}).demo;
+  pan.innerHTML='<div class="rfb"><div class="rft"><h1>Tout l’Espace</h1>'+(demo?'<button type="button" class="rfdemo" data-rfcx="1" aria-label="Mode démo : se connecter">Démo</button>':"")+'<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2th="1" aria-label="'+(nuit?"Passer en jour":"Passer en nuit")+'">'+(nuit?I.soleil:I.lune)+
+    '</button><button type="button" class="rfav" data-f2m="reglages" aria-label="Mon compte et réglages">'+esc((prenom()||"?").slice(0,2).toUpperCase())+"</button></div>"+
+    '<label class="rfq">'+I.loupe+'<input type="search" id="rfm-q" autocomplete="off" enterkeyhint="go" placeholder="Chercher ou dire un écran…"><button type="button" class="rf-mi" data-f2m="micro" aria-label="Parler">'+I.mic+"</button></label>"+
+    (sc?'<button type="button" class="rfsc" data-f2m="cliky"><span style="min-width:0;text-align:left"><b>Scanner</b><small>Un prix, un plan, une facture…<br>Cliky s’en occupe</small></span><span class="rf-go">'+I.scan+"</span></button>":"")+
+    '</div><div class="rfmo">'+big+sm+'<p class="rf-vide" hidden>Aucun écran ne porte ce nom.</p></div>';
+  var mo=$(".rfmo",pan);requestAnimationFrame(function(){var nb=nav.querySelector(".rf-pil"),bas=(nb?nb.getBoundingClientRect().top:innerHeight-80)-14,t=mo.getBoundingClientRect().top,ns=$$(".rf-sm",mo).length,k=Math.ceil(ns/4),av=bas-t-8*(1+k),u=av/(2*1.3+k);
+    if(u>74){mo.style.gridTemplateRows="repeat(2,"+Math.min(150,Math.floor(1.3*u))+"px) repeat("+k+","+Math.min(118,Math.floor(u))+"px)";$$(".rf-bg,.rf-sm",mo).forEach(function(x){x.style.height="auto"})}});
+  var q=$("#rfm-q",pan);q.addEventListener("input",function(){var t=q.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""),vu=0;
+    $$(".rfmo [data-f2m]",pan).forEach(function(b){var ok=!t||String(b.dataset.nom).normalize("NFD").replace(/[̀-ͯ]/g,"").indexOf(t)>=0;b.hidden=!ok;if(ok)vu++});$(".rfmo .rf-vide",pan).hidden=!!vu});
+  barre()}
+if(pan)pan.addEventListener("click",function(e){if(!e.target.closest("[data-rfcx]"))return;e.stopPropagation();PCBarre.ferme();setTimeout(function(){var b=$("#vco button");if(b)b.click()},250)},true);
+if(pan){new MutationObserver(function(){if(tel()&&!pan.classList.contains("rfm-busy")&&$("[data-f2m]",pan)&&!$(".rfmo",pan)){pan.classList.add("rfm-busy");mosaique();pan.classList.remove("rfm-busy")}
+    if(!tel())pan.classList.remove("rfm","rfx");setTimeout(barre,0)}).observe(pan,{childList:true,attributes:true,attributeFilter:["hidden","class"]})}
+
+/* ================= le Planning ================= */
+var PT=lsG("pc-rf-pl","jour"),PSEL=null,PLORIG=false;
+var vp=$("#v-planning"),pl=d.createElement("div");pl.id="rfpl";pl.className="rfx";if(vp)vp.insertBefore(pl,vp.firstChild);
+function psel(){if(!PSEL)PSEL=TOD();return PSEL}
+function mois(k){var x=dte(k);return MO[x.getMonth()].replace(/^./,function(c){return c.toUpperCase()})}
+function rangeeJ(t1,t2,body){return '<div class="rfrw"><div class="rf-tc"><b>'+esc(t1)+"</b>"+(t2?"<small>"+esc(t2)+"</small>":"")+'</div><div class="rf-bd">'+body+"</div></div>"}
+function rangeeS(t1,t2,body){return '<div class="rfrw"><div class="rf-tc rf-d"><small>'+esc(t1)+"</small><b>"+esc(t2)+'</b></div><div class="rf-bd">'+body+"</div></div>"}
+function carteP(t,s,dk,extra,btn,at){return '<div class="rfcd'+(dk?" rf-dk":"")+'" '+(at||"")+'><div class="rf-x"><b>'+esc(t)+"</b><small>"+esc(s)+"</small>"+(extra||"")+"</div>"+(btn?'<span class="rf-rb">'+btn+"</span>":"")+"</div>"}
+function barreP(e){var a=A.hm(e.s),b=A.hm(e.e||e.s),pc=b>a?Math.max(3,Math.min(100,Math.round((now()-a)/(b-a)*100))):0;return '<div class="rfbar"><i style="width:'+pc+'%"></i></div>'}
+function encours(e,k){if(k!==TOD())return false;var n=now();return A.hm(e.s)<=n&&n<A.hm(e.e||e.s)}
+function vueJour(k){var L=evs(k),h="",prev=null;
+  if(!L.length)h+=rangeeJ("","",'<div class="rfgap rf-l">Journée libre · rien de prévu</div>');
+  L.forEach(function(e,i){if(prev&&prev.e&&A.hm(e.s)-A.hm(prev.e)>=45)h+='<div class="rfgap rfopt" style="margin:0 0 0 56px">Libre '+esc(hh(prev.e))+" – "+esc(hh(e.s))+"</div>";
+    var l=A.lieu(e),cur=encours(e,k);
+    h+=rangeeJ(hh(e.s),e.e?hh(e.e):"",carteP(e.t,e.w||"",cur,cur?barreP(e):"",l?I.nav:"",l?'data-rfp="ya:'+esc(l)+'"':""));prev=e});
+  if(L.length&&prev&&A.hm(prev.e||prev.s)<=19*60)h+='<div class="rfgap rfopt" style="margin:0 0 0 56px">Soirée libre</div>';
+  var k2=iso(plus(dte(k),1)),L2=evs(k2);
+  h+='<div class="rfdem rfopt" style="margin:6px 0 0 56px"><b>'+(k===TOD()?"Demain · ":"")+esc(lab(k2).toLowerCase().replace(/^./,function(c){return c.toUpperCase()}))+"</b><div>"+(L2.length?L2.slice(0,3).map(function(e){return esc(hh(e.s)+" "+e.t)}).join("<br>"):"Rien de prévu")+"</div></div>";
+  return '<div class="rfpj" style="margin:16px 10px 0;display:flex;flex-direction:column;gap:8px">'+h+"</div>"}
+function resume(L,k){var ch=L.filter(estCh)[0],o=L.filter(function(e){return e!==ch});
+  if(ch)return [ch.t,(ch.w||"")+(o.length?" · puis "+hh(o[0].s)+" "+o[0].t:"")];
+  if(L.length===1)return [L[0].t,hh(L[0].s)+(L[0].w?" · "+L[0].w:"")];
+  return [L.length+" rendez-vous",L.slice(0,3).map(function(e){return hh(e.s)+" "+e.t}).join(" · ")]}
+function vueSemaine(k){var x=dte(k),lun=plus(x,-((x.getDay()+6)%7)),h="";
+  for(var i=0;i<7;i++){var y=plus(lun,i),kk=iso(y),L=evs(kk),t=kk===TOD();
+    if(!L.length){h+=rangeeS(JS[y.getDay()],String(y.getDate()),'<div class="rfgap rf-l" data-rfp="jr:'+kk+'">Libre</div>');continue}
+    var r=resume(L,kk),cur=t&&L.some(function(e){return encours(e,kk)}),ec=L.filter(function(e){return encours(e,kk)})[0];
+    h+=rangeeS(JS[y.getDay()],String(y.getDate()),carteP((t?"Aujourd’hui · ":"")+r[0],r[1],t,cur&&ec?barreP(ec):"",String(L.length),'data-rfp="jr:'+kk+'"'))}
+  return '<div class="rfps" style="margin:16px 10px 0;display:flex;flex-direction:column;gap:8px">'+h+"</div>"}
+function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),deb=plus(p1,-((p1.getDay()+6)%7)),h="",nbs=Math.ceil((((p1.getDay()+6)%7)+new Date(x.getFullYear(),x.getMonth()+1,0).getDate())/7);
+  h+=["L","M","M","J","V","S","D"].map(function(j){return '<div class="rf-wd">'+j+"</div>"}).join("");
+  for(var i=0;i<nbs*7;i++){var y=plus(deb,i),kk=iso(y),L=evs(kk),ot=y.getMonth()!==x.getMonth(),we=i%7>=5,on=kk===k,pt="",ch=L.some(estCh);
+    for(var c=0;c<Math.min(3,L.length);c++)pt+='<i class="'+(ch&&c===0?"rf-c":"")+'"></i>';
+    h+='<button type="button" class="'+(on?"rf-on ":"")+(ot?"rf-ot ":"")+(we?"rf-we":"")+'" data-rfp="mo:'+kk+'"><span>'+y.getDate()+'</span><span class="rf-pts">'+pt+"</span></button>"}
+  var L=evs(k),r=L.length?resume(L,k):["Journée libre","rien de prévu"],nx=null;for(var j=1;j<40&&!nx;j++){var kk2=iso(plus(dte(k),j));if(evs(kk2).length)nx=kk2}
+  var c1=carteP(lab(k)+" · "+r[0],r[1],k===TOD()||L.length>0,"",L.length?String(L.length):"",'data-rfp="jr:'+k+'"');
+  var c2=nx?carteP(lab(nx)+" · "+resume(evs(nx),nx)[0],resume(evs(nx),nx)[1],0,"",String(evs(nx).length),'data-rfp="jr:'+nx+'"'):"";
+  return '<div class="rfpm" style="margin:14px 8px 0"><div class="rfmg" data-n="'+nbs+'">'+h+'</div><div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">'+c1+c2+"</div></div>"}
+/* Équipe : une tuile par personne ; en haut, en noir, la personne à placer + le conseil */
+function vueEquipe(k){var E=window.PCEQ;if(!E||!E.EQ||!E.EQ.length)return '<div style="margin:16px 8px 0"><button type="button" class="rfadd" style="height:56px" data-rfp="orig">'+I.plus+" Ajouter une personne ou un sous-traitant</button></div>";
+  var x=dte(k),lun=plus(x,-((x.getDay()+6)%7)),wk=[0,1,2,3,4].map(function(i){return iso(plus(lun,i))}),P=E.EQ.slice(),libre=P.filter(function(p){return !E.get(k,p.n)}),h="",lib=libre[0];
+  if(lib){var C=X.CH||{},cons=null,kk=[k,iso(plus(x,1))];
+    kk.forEach(function(j){if(cons)return;Object.keys(C).forEach(function(id){var c=C[id];if(cons||!c||c.st==="done")return;var b=E.besoin(id,j),q=E.qui(id,j).length;if(b>q)cons={id:id,n:c.n,m:b-q,j:j}})});
+    h+='<div class="rftl rf-dk" style="grid-column:span 2;padding:16px 16px 16px 18px"><div class="rf-top" style="justify-content:flex-start;gap:12px"><span class="rfav rf-c" style="width:40px;height:40px;font-size:13px;margin:0;border:0">'+E.ini(lib.n)+'</span><div style="min-width:0"><div style="font-size:12px;color:var(--rf-red2)">● À placer</div><div style="font-size:17px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(lib.n)+" n’a rien "+(k===TOD()?"aujourd’hui":"ce jour-là")+"</div></div></div>"+
+      '<div style="margin-top:auto;display:flex;align-items:center;gap:10px"><span style="flex:1;font-size:12.5px;color:#AEAEB2;min-width:0">'+(cons?"Conseil : "+esc(cons.n)+(cons.j!==k?" demain":"")+", il manque "+cons.m:"Aucun chantier ne manque de monde")+'</span><button type="button" class="rfpill" data-rfp="'+(cons?"pl:"+esc(lib.n)+":"+esc(cons.id)+":"+k:"orig")+'">Placer</button></div></div>'}
+  P.filter(function(p){return p!==lib}).forEach(function(p){var v=E.get(k,p.n),o=E.ouSuis?E.ouSuis(p.n):null,st=o&&k===TOD()?(E.OU&&E.OU[o.v]||""):"",sub=E.nomCase(v)+(o&&k===TOD()&&o.h?" · depuis "+o.h:"");
+    if(st==="Sur le chantier")st="Sur place";
+    h+='<button type="button" class="rftl" style="padding:16px 16px 16px 18px" data-rfp="orig"><span class="rf-top"><span class="rfav'+(p.r==="Apprenti"?"":" rf-b")+'" style="width:40px;height:40px;font-size:13px;margin:0">'+E.ini(p.n)+"</span>"+(st?'<span class="rf-st"><i></i>'+esc(st)+"</span>":"")+'</span><span class="rf-bot"><b style="font-size:16.5px">'+esc(p.n)+'</b><small style="font-size:12px;margin-top:3px;white-space:nowrap;display:block;text-overflow:ellipsis">'+esc(sub)+'</small><span class="rfwm">'+
+      wk.map(function(j,i){var w=E.get(j,p.n),f=!!w&&w!=="repos"&&!(E.ABS&&E.ABS[w]);return '<span class="'+(f?"rf-f":"")+(j===k?" rf-t":"")+'">'+"LMMJV".charAt(i)+"</span>"}).join("")+"</span></span></button>"});
+  h+='<button type="button" class="rfadd" data-rfp="orig">'+I.plus+" Ajouter une personne ou un sous-traitant</button>";
+  return '<div class="rfge rfg" style="margin:16px 8px 0">'+h+"</div>"}
+function tete(){var k=psel(),D=[],t=auj();for(var i=-XT;i<14-XT;i++)D.push({k:iso(plus(t,i)),x:plus(t,i),ev:evs(iso(plus(t,i)))});var si=-1;D.forEach(function(j,i){if(j.k===k)si=i});
+  var wk=(PT==="jour"||PT==="equipe")&&si>=0?bande(D,si,"pd:"):"",tabs=[["jour","Jour"],["semaine","Semaine"],["mois","Mois"],["carte","Carte"]];if($('[data-seg="equipe"]'))tabs.push(["equipe","Équipe"]);
+  var titre=PT==="semaine"?"Semaine "+semaineNo(dte(k)):mois(k);
+  return '<div class="rfb" style="padding-bottom:'+(wk?18:16)+'px"><div class="rft"><h1>Planning</h1><small>'+esc(titre)+'</small><span style="margin-left:auto"></span><button type="button" class="rfnu" data-rfp="mic" aria-label="Parler">'+I.mic+'</button><button type="button" class="rfw" data-rfp="add" aria-label="Ajouter">'+I.plus+"</button></div>"+
+   '<div class="rfseg">'+tabs.map(function(x){return '<button type="button" class="'+(x[0]===PT?"rf-on":"")+'" data-rfp="t:'+x[0]+'">'+x[1]+"</button>"}).join("")+"</div>"+wk+"</div>"}
+function semaineNo(x){var y=new Date(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate()));var n=y.getUTCDay()||7;y.setUTCDate(y.getUTCDate()+4-n);var a=new Date(Date.UTC(y.getUTCFullYear(),0,1));return Math.ceil(((y-a)/864e5+1)/7)}
+function plan(){if(!vp||!tel())return;var k=psel(),h=tete(),c=$("#p-carte");
+  if(c)c.classList.toggle("rfon",PT==="carte");
+  if(PT==="jour")h+=vueJour(k);else if(PT==="semaine")h+=vueSemaine(k);else if(PT==="mois")h+=vueMois(k);else if(PT==="equipe")h+=vueEquipe(k);
+  if(pl._h!==h){pl._h=h;pl.innerHTML=h}
+  var w=$(".rfwk",pl);if(w){var i=[].indexOf.call(w.children,$(".rfd.rf-on",w));centre(w,i<0?XT:i);doigt(w)}
+  if(PT==="carte"&&c){var fl=$("#flt",c),pm=$("#pcmap",c);if(fl&&pm&&pm.nextSibling!==fl)pm.parentNode.insertBefore(fl,pm.nextSibling);var s=$('[data-seg="carte"]');if(s&&s.getAttribute("aria-pressed")!=="true"&&s.getAttribute("aria-selected")!=="true"&&!c._vu){c._vu=1;s.click();setTimeout(function(){c.classList.add("rfon");dispatchEvent(new Event("resize"))},60)}carteH()}
+  ajusteP()}
+/* rien ne dépasse : la carte prend la place qui reste ; le Jour retire d'abord les « Libre », puis « Demain » */
+function bas(){var nb=nav.querySelector(".pil");return nb?nb.getBoundingClientRect().top-12:innerHeight-90}
+function carteH(){var m=$("#p-carte.rfon #pcmap")||$("#p-carte.rfon .pcm");if(!m)return;var f=$("#p-carte.rfon #flt"),fh=f?f.offsetHeight+10:0,sib=0;
+  $$("#p-carte.rfon>*").forEach(function(e){if(e!==m&&e!==f&&!m.contains(e)&&e.offsetParent)sib+=e.offsetHeight});
+  var h=Math.max(260,Math.floor(bas()-m.getBoundingClientRect().top-fh-sib));if(Math.abs(m.offsetHeight-h)>2){m.style.height=h+"px";dispatchEvent(new Event("resize"))}}
+function ajusteP(){var sm=$(".rfps",pl);if(sm){sm.classList.remove("rf-cpt");if(sm.getBoundingClientRect().bottom>bas())sm.classList.add("rf-cpt");
+    if(sm.getBoundingClientRect().bottom>bas()){var R=$$(".rfrw",sm),a1=R[5],a2=R[6];if(a1&&a2&&$(".rfgap",a1)&&$(".rfgap",a2)){var t=$(".rf-tc",a1);t.innerHTML='<small>Sam–Dim</small><b style="font-size:15px">'+$("b",t).textContent+"–"+$("b",$(".rf-tc",a2)).textContent+"</b>";a2.parentNode.removeChild(a2)}}}
+  var j=$(".rfpj",pl);if(j){var o=$$(".rfopt",j);while(j.getBoundingClientRect().bottom>bas()&&o.length){var x=o.shift();x.parentNode.removeChild(x)}}
+  var g=$(".rfge",pl);if(g){g.style.height="";var h=Math.floor(bas()-g.getBoundingClientRect().top);var n=Math.ceil(($$(".rftl",g).length+($(".rftl.rf-dk",g)?1:0))/2);
+    g.style.gridTemplateRows=($(".rftl.rf-dk",g)?"minmax(96px,.75fr) ":"")+"repeat("+Math.max(1,n-($(".rftl.rf-dk",g)?1:0))+",1fr) 48px";g.style.height=Math.max(300,h)+"px"}
+  var m=$(".rfpm .rfmg",pl);if(m){var top=m.getBoundingClientRect().top,cards=$(".rfpm>div:last-child",pl),ch=cards?cards.offsetHeight+10:0,nbs=+m.dataset.n||5;
+    var cell=Math.max(40,Math.min(58,Math.floor((bas()-top-ch-24-4*nbs)/nbs)));$$("button",m).forEach(function(b){b.style.height=cell+"px"})}}
+pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(!a)return;var v=a.dataset.rfp;
+  if(v.indexOf("t:")===0){PT=v.slice(2);lsS("pc-rf-pl",PT);var s=$('[data-seg="'+PT+'"]');if(PT==="carte"&&s)s.click();pl._h="";plan();return}
+  if(v.indexOf("pd:")===0){var t=auj(),i=+v.slice(3);PSEL=iso(plus(t,i-XT));pl._h="";plan();return}
+  if(v.indexOf("jr:")===0){PSEL=v.slice(3);PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan();return}
+  if(v.indexOf("mo:")===0){PSEL=v.slice(3);pl._h="";plan();return}
+  if(v.indexOf("ya:")===0){if(window.PCGPS)PCGPS.ouvrir(v.slice(3));return}
+  if(v==="mic"){var m=$("#speak");if(m)m.click();return}
+  if(v==="add"){var b=$("#ev-add");if(b)b.click();return}
+  if(v.indexOf("pl:")===0){var q=v.split(":");if(window.PCEQ){PCEQ.set(q[3],q[1],q[2]);if(X.toast)X.toast(q[1]+" placé",((X.CH||{})[q[2]]||{}).n||"");pl._h="";plan()}return}
+  if(v==="orig"){orig(true);return}});
+/* la vue complète de l'Équipe (placer, publier, absences…) reste celle de l'Espace : on y va, « Retour » revient */
+function orig(o){PLORIG=!!o;var s=$('[data-seg="equipe"]');if(o&&s)s.click();var r=$("#rfplr");
+  if(o&&!r){r=d.createElement("button");r.id="rfplr";r.type="button";r.className="rfx";r.textContent="‹ Retour";r.style.cssText="position:fixed;left:12px;top:calc(max(env(safe-area-inset-top),12px) + 4px);z-index:59;background:var(--rf-blk);color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600";
+    r.addEventListener("click",function(){orig(false)});d.body.appendChild(r)}
+  if(r)r.hidden=!o;page()}
+function rafraichir(){if(tel()&&courant()==="planning"&&!PLORIG){pl._h="";plan()}}
+if(window.PCEQ&&PCEQ.ecoute)try{PCEQ.ecoute(rafraichir)}catch(e){}
+addEventListener("resize",function(){if(tel()&&courant()==="planning")ajusteP()});
+setInterval(rafraichir,60000);
+addEventListener("storage",rafraichir);
+/* le thème change : on redessine (le bouton lune/soleil de Tout l'Espace) */
+new MutationObserver(function(){if(pan&&pan.classList.contains("rfm")&&!pan.hidden)mosaique();rafraichir()}).observe(root,{attributes:true,attributeFilter:["data-theme"]});
+
+page();if(window.PCF2Rendre)PCF2Rendre();
+})();
