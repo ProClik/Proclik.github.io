@@ -644,3 +644,16 @@ html.rf.rfpg-on.rf-inv[data-theme=dark] .rfb,html.rf.rfpg-on.rf-inv[data-theme=d
 html.rf.rfpg-on.rf-inv[data-theme=dark] .rfb .rfav,html.rf.rfpg-on.rf-inv[data-theme=dark] .rfb img,html.rf.rfpg-on.rf-inv[data-theme=dark] .rfx .rf-dk:not(.rfb) img{filter:invert(1) hue-rotate(180deg)}
 html.rf.rfpg-on.rf-inv[data-theme=dark] #rfnav>*{filter:invert(1) hue-rotate(180deg)}
 html.rf.rfpg-on.rf-inv[data-theme=dark] body::before{background:var(--rf-bg)}
+/* 4/12 16h58 : la barre attend la fin de l'écran d'ouverture et de la présentation, puis monte avec l'Accueil */
+html.rf #rfnav{transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1)}
+html.rf.rf-attente #rfnav,html.rf.rf-attente2 #rfnav{opacity:0!important;transform:translateY(28px)!important;pointer-events:none!important;transition:none}
+html.rf.rf-attente #rfnav *,html.rf.rf-attente2 #rfnav *{pointer-events:none!important}
+/* 4/12 16h58 : le rond + reste un vrai rond (il se faisait écraser en ovale quand la place manquait) ; c'est la pilule qui se resserre */
+html.rf #rfnav .rf-plus{flex:none;aspect-ratio:1}
+html.rf #rfnav .rf-pil{flex:0 1 auto;min-width:0;margin-right:10px}
+html.rf #rfnav .rf-pil button{flex:0 1 auto;min-width:0}
+/* 4/12 16h56 : la marque « option » (Cliky…) rangée dans la tuile, en haut à droite, sans rond ni laiton */
+html.rf #f2m.rfm .rfmo .pc-optm.rf-opt{position:absolute;top:12px;right:14px;left:auto;width:18px;height:18px;background:none!important;box-shadow:none!important;border-radius:0;color:var(--rf-mute);display:grid;place-items:center;pointer-events:none}
+html.rf #f2m.rfm .rfmo .rf-sm .pc-optm.rf-opt{top:10px;right:12px}
+html.rf #f2m.rfm .rfmo .pc-optm.rf-opt svg{width:17px!important;height:17px!important;stroke-width:1.35!important}
+html.rf #f2m.rfm .rfmo .rf-dk .pc-optm.rf-opt{color:#8E8E93}
