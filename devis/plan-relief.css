@@ -2,10 +2,10 @@
    Même matière que le fond, reliefs et creux, laiton en seule couleur d'accent. Le orange reste le signal « à faire / attention ».
    Chargé après les styles du plan : il ne change que l'apparence. Les couleurs du dessin viennent des variables ci-dessous. */
 :root{
-  --bg:#ECEEF2;--surface:#ECEEF2;--fg:#0E1322;--muted:#565E73;--line:rgba(14,19,34,.13);--ink:#0E1322;
+  --bg:#EEEEF0;--surface:#EEEEF0;--fg:#131315;--muted:#5E5E60;--line:rgba(19,19,21,.13);--ink:#131315;
   --mint:#A8823F;--mint-ink:#8A6A2F;--acc:#A8823F;--soft:rgba(168,130,63,.12);--clo:#8A6A2F;
-  --paper:#F4F5F8;--dot:#D6DAE2;--wall:#353C4E;--floor:#F8F7F4;--parq:#EFE6D8;--parq-ln:#E2D3BC;--tile:#EAEDF2;--joint:#CFD4DD;--win:#6F8FB8;
-  --hi:#FFFFFF;--lo:rgba(26,34,64,.2);--ihi:rgba(255,255,255,.95);--ilo:rgba(26,34,64,.17);
+  --paper:#F5F5F7;--dot:#DADADC;--wall:#3C3C3E;--floor:#F8F7F4;--parq:#EFE6D8;--parq-ln:#E2D3BC;--tile:#EDEDEF;--joint:#D4D4D6;--win:#6F8FB8;
+  --hi:#FFFFFF;--lo:rgba(34,34,36,.2);--ihi:rgba(255,255,255,.95);--ilo:rgba(34,34,36,.17);
   --up:-5px -5px 12px var(--hi),6px 6px 14px var(--lo);
   --up-s:-4px -4px 10px var(--hi),5px 5px 12px var(--lo);
   --up-xs:-2px -2px 5px var(--hi),2px 2px 6px var(--lo);
@@ -13,9 +13,9 @@
   --in-s:inset 2px 2px 5px var(--ilo),inset -2px -2px 5px var(--ihi);
   --shadow:var(--up-s)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#1E2433;--surface:#1E2433;--fg:#F1F3F9;--muted:#B5BDD3;--line:rgba(255,255,255,.12);--ink:#0E1322;
+  --bg:#242426;--surface:#242426;--fg:#F1F3F9;--muted:#BDBDBF;--line:rgba(255,255,255,.12);--ink:#131315;
   --mint:#D4B483;--mint-ink:#D4B483;--acc:#D4B483;--soft:rgba(212,180,131,.12);--clo:#D4B483;
-  --paper:#1A1F2D;--dot:#283043;--wall:#B7BECD;--floor:#262D3E;--parq:#3A342C;--parq-ln:#4A4136;--tile:#2A3246;--joint:#3A4359;--souple:#263049;--rag:#262D40;--win:#8FAAD0;
+  --paper:#1F1F21;--dot:#303032;--wall:#BEBEC0;--floor:#2D2D2F;--parq:#3A342C;--parq-ln:#4A4136;--tile:#323234;--joint:#434345;--souple:#303032;--rag:#2D2D2F;--win:#8FAAD0;
   --hi:rgba(255,255,255,.06);--lo:rgba(0,0,0,.5);--ihi:rgba(255,255,255,.055);--ilo:rgba(0,0,0,.45);
   --up:-5px -5px 12px var(--hi),6px 6px 14px var(--lo),inset 0 1px 0 rgba(255,255,255,.035);
   --up-s:-4px -4px 10px var(--hi),5px 5px 12px var(--lo),inset 0 1px 0 rgba(255,255,255,.035);
@@ -23,9 +23,9 @@
   --in:inset 4px 4px 9px var(--ilo),inset -4px -4px 9px var(--ihi);
   --in-s:inset 2px 2px 5px var(--ilo),inset -2px -2px 5px var(--ihi);--shadow:var(--up-s)}}
 :root[data-theme="dark"]{
-  --bg:#1E2433;--surface:#1E2433;--fg:#F1F3F9;--muted:#B5BDD3;--line:rgba(255,255,255,.12);--ink:#0E1322;
+  --bg:#242426;--surface:#242426;--fg:#F1F3F9;--muted:#BDBDBF;--line:rgba(255,255,255,.12);--ink:#131315;
   --mint:#D4B483;--mint-ink:#D4B483;--acc:#D4B483;--soft:rgba(212,180,131,.12);--clo:#D4B483;
-  --paper:#1A1F2D;--dot:#283043;--wall:#B7BECD;--floor:#262D3E;--parq:#3A342C;--parq-ln:#4A4136;--tile:#2A3246;--joint:#3A4359;--souple:#263049;--rag:#262D40;--win:#8FAAD0;
+  --paper:#1F1F21;--dot:#303032;--wall:#BEBEC0;--floor:#2D2D2F;--parq:#3A342C;--parq-ln:#4A4136;--tile:#323234;--joint:#434345;--souple:#303032;--rag:#2D2D2F;--win:#8FAAD0;
   --hi:rgba(255,255,255,.06);--lo:rgba(0,0,0,.5);--ihi:rgba(255,255,255,.055);--ilo:rgba(0,0,0,.45);
   --up:-5px -5px 12px var(--hi),6px 6px 14px var(--lo),inset 0 1px 0 rgba(255,255,255,.035);
   --up-s:-4px -4px 10px var(--hi),5px 5px 12px var(--lo),inset 0 1px 0 rgba(255,255,255,.035);
@@ -218,9 +218,9 @@ html body #v-toit.next{box-shadow:var(--up-s),0 0 0 2px var(--acc);animation:pr-
 
 /* Style N1 « Bleu nuit, laiton en touche » (Cyril 12/11, comme le formulaire) : bleu nuit pour les actions, les choix et les icônes ;
    le laiton ne reste que sur l'étape en cours et le point du logo. */
-:root{--mint:#1B2440;--mint-ink:#1B2440;--acc:#1B2440;--soft:rgba(27,36,64,.10);--laiton:#A8823F}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mint:#E8EAF2;--mint-ink:#E8EAF2;--acc:#E8EAF2;--soft:rgba(232,234,242,.12);--laiton:#D4B483}}
-:root[data-theme="dark"]{--mint:#E8EAF2;--mint-ink:#E8EAF2;--acc:#E8EAF2;--soft:rgba(232,234,242,.12);--laiton:#D4B483}
+:root{--mint:#262628;--mint-ink:#262628;--acc:#262628;--soft:rgba(38,38,40,.10);--laiton:#A8823F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mint:#EAEAEC;--mint-ink:#EAEAEC;--acc:#EAEAEC;--soft:rgba(234,234,236,.12);--laiton:#D4B483}}
+:root[data-theme="dark"]{--mint:#EAEAEC;--mint-ink:#EAEAEC;--acc:#EAEAEC;--soft:rgba(234,234,236,.12);--laiton:#D4B483}
 html body .cltool svg [fill="#B8924F"]{fill:currentColor}
 html body .cltool svg [stroke="#B8924F"],html body #ctr-b svg [stroke="#B8924F"]{stroke:currentColor}
 html body #ctr-b svg [fill="#B8924F"],html body #ctr-bar svg [fill="#B8924F"]{fill:currentColor}
@@ -269,8 +269,8 @@ html:root:root{--bg:var(--n1-bg);--surface:var(--n1-bg);--fg:var(--n1-fg);--mute
   --mint:var(--n1-nuit);--mint-ink:var(--n1-nuit);--acc:var(--n1-nuit);--laiton:var(--n1-laiton);
   --up:var(--n1-pk);--up-s:var(--n1-pk);--up-xs:var(--n1-pk);--shadow:var(--n1-pk);--in:var(--n1-in);--in-s:var(--n1-in)}
 /* 17/11 : un gros bouton par étape dans la consigne (Cyril : plan ultra facile) */
-html body #clbanner #clb-go{order:1;flex:1 1 auto;min-height:36px;padding:6px 14px;border:0;border-radius:28px;background:#1B2440;color:#fff;font:800 14px var(--f);box-shadow:var(--up-xs);animation:gpulse 1.8s ease-out infinite;white-space:nowrap}
-:root[data-theme="dark"] body #clbanner #clb-go{background:#F2EEE4;color:#1B2440}
+html body #clbanner #clb-go{order:1;flex:1 1 auto;min-height:36px;padding:6px 14px;border:0;border-radius:28px;background:#262628;color:#fff;font:800 14px var(--f);box-shadow:var(--up-xs);animation:gpulse 1.8s ease-out infinite;white-space:nowrap}
+:root[data-theme="dark"] body #clbanner #clb-go{background:#F2EEE4;color:#262628}
 html body #clbanner #clb-go[hidden]{display:none}
 html body #clbanner:has(#clb-go:not([hidden])) #clb-v span{display:none}
 html body #clbanner:has(#clb-go:not([hidden])) #clb-v{padding:0;width:32px;justify-content:center}
@@ -289,8 +289,8 @@ html.client body button:active,html body #esck .g button:active{transform:none!i
 
 /* Cyril 19/11 : « C'est bon » pas assez visible. Le bouton qui valide l'étape devient le gros bouton principal :
    pleine largeur de la consigne, bleu nuit plein (crème la nuit), onde qui invite à toucher. « Passer » reste discret. */
-html body #clbanner #clb-b.okgo:not([hidden]){order:9;flex:1 1 100%;width:100%;margin:6px 0 0;min-height:52px;padding:10px 18px;border:0;border-radius:28px;background:#1B2440;color:#fff;font:800 17px/1.15 var(--f);letter-spacing:.01em;box-shadow:0 6px 16px rgba(27,36,64,.28),inset 0 1px 0 rgba(255,255,255,.12);animation:gpulse 1.8s ease-out infinite;display:flex;align-items:center;justify-content:center;gap:8px;white-space:normal;text-align:center}
-:root[data-theme="dark"] body #clbanner #clb-b.okgo:not([hidden]){background:#F2EEE4;color:#1B2440;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+html body #clbanner #clb-b.okgo:not([hidden]){order:9;flex:1 1 100%;width:100%;margin:6px 0 0;min-height:52px;padding:10px 18px;border:0;border-radius:28px;background:#262628;color:#fff;font:800 17px/1.15 var(--f);letter-spacing:.01em;box-shadow:0 6px 16px rgba(38,38,40,.28),inset 0 1px 0 rgba(255,255,255,.12);animation:gpulse 1.8s ease-out infinite;display:flex;align-items:center;justify-content:center;gap:8px;white-space:normal;text-align:center}
+:root[data-theme="dark"] body #clbanner #clb-b.okgo:not([hidden]){background:#F2EEE4;color:#262628;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 html body #clbanner #clb-b.okgo:not([hidden]):active{box-shadow:inset 0 3px 8px rgba(0,0,0,.35)}
 /* Téléphone couché : la consigne est étroite, le bouton reste grand mais un peu moins haut. */
 @media (orientation:landscape) and (max-height:560px){html.client body #clbanner #clb-b.okgo:not([hidden]){min-height:42px;font-size:14.5px;padding:8px 12px}}
@@ -301,7 +301,7 @@ html body #clbanner:has(#clb-b.okgo:not([hidden])) #clb-go{animation:none}
 html.client body .ed{box-shadow:var(--up),0 0 0 1.5px var(--line);flex-wrap:nowrap;gap:5px}
 html.client body .ed.listen{box-shadow:var(--up),0 0 0 2px var(--acc)}
 html.client body .ed input{font:700 17px var(--f)!important;width:118px;outline:none!important;-webkit-appearance:none}
-html.client body .ed input:focus{border-color:var(--acc,#1B2440)}
+html.client body .ed input:focus{border-color:var(--acc,#262628)}
 html.client body .ed input::placeholder{font:500 15px var(--f);font-style:normal;color:var(--muted)}
 html.client body .ed button{width:36px;height:36px;flex:none}
 @media (max-width:420px){html.client body .ed input{width:100px}}
