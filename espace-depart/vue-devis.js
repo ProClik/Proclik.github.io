@@ -22,14 +22,17 @@ function dateFr(d){try{return d.toLocaleDateString('fr-FR',{day:'numeric',month:
 var P={x:'M6 6l12 12M18 6L6 18',dl:'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14',res:'M4 10.5L12 4l8 6.5V20H4zM9.5 20v-5.5h5V20',det:'M9.5 7H20M9.5 12H20M9.5 17H20M4.6 7h.01M4.6 12h.01M4.6 17h.01',pla:'M4 4h16v16H4zM4 12.5h7M11 4v11M15 12.5h5M15 12.5V20',
  iso:'M4 8c2.7-2 5.3 2 8 0s5.3-2 8 0M4 12c2.7-2 5.3 2 8 0s5.3-2 8 0M4 16c2.7-2 5.3 2 8 0s5.3-2 8 0',plat:'M4 5h16v14H4zM4 9.7h16M4 14.3h16M10 5v4.7M15 9.7v4.6M9 14.3V19',men:'M6 3.5h12v17H6zM6 12h12M12 3.5v17',
  ft:'M3 13.5L12 5l9 8.5M9 11.5h6v5H9z',sol:'M7 6h10l4 13H3zM5 12.5h14M12 6v13',plin:'M4 4v16h16M4 15.5h16',joint:'M14 4l6 6-8 8H6v-6zM6 18l-2 2',elec:'M13 3L5 13.5h6L10 21l8-10.5h-6z',aut:'M14.5 4l-4 9M6 13h10l1.5 7h-13z',
- jours:'M5 6h14v14H5zM5 10.5h14M9 4v4M15 4v4',euro:'M17 7.5a6 6 0 1 0 0 9M5 10.5h8M5 13.5h8',av:'M12 4l9 16H3zM12 10v4M12 17h.01',m2:'M4 16L16 4l4 4L8 20zM8 12l2 2M11 9l2 2M14 6l2 2',ch:'M9 6l6 6-6 6'};
+ jours:'M5 6h14v14H5zM5 10.5h14M9 4v4M15 4v4',euro:'M17 7.5a6 6 0 1 0 0 9M5 10.5h8M5 13.5h8',av:'M12 4l9 16H3zM12 10v4M12 17h.01',m2:'M4 16L16 4l4 4L8 20zM8 12l2 2M11 9l2 2M14 6l2 2',ch:'M9 6l6 6-6 6',env:'M12 14.5V3.5M7.8 7.7L12 3.5l4.2 4.2M8 10.5H5.5v10h13v-10H16',lien:'M10.2 13.8a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1.1 1.1M13.8 10.2a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1.1-1.1'};
 var ico=function(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(P[k]||P.aut)+'"/></svg>'};
 var IC={x:ico('x'),dl:ico('dl')};
 /* le rond d'un travail */
 function icT(t){t=String(t||'').toLowerCase();return /fen[êe]tres? de toit|velux/.test(t)?'ft':/isolation|trappe|doublage/.test(t)?'iso':/joint|bande|enduit/.test(t)?'joint':/cloison|plafond|caisson|habillage/.test(t)?'plat':/fen[êe]tre|porte|verri/.test(t)?'men':/plinthe/.test(t)?'plin':/\bsols?\b|parquet|carrel/.test(t)?'sol':/[ée]lectri|plomb|[ée]quip|clim/.test(t)?'elec':'aut'}
+/* PUB = fiche ouverte depuis un lien (fiche.html) : lecture seule, chiffres et images reçus tout prêts */
+var PUB=null,ENVO=false,ENVP=false,ENVR=false,ENVE='',LIENS={};
 var D=null,MODE='cli',TAB='res',VK='3d',VI={},OV=null,SH=null,VUES=null,VKEY='',ATTENTE=[],PDFV=false,MEM={};
 /* ---------- dessins du plan : plan.html?export=1 caché, une fois par plan ---------- */
-function planVues(cb){var C=D&&D.plan||{},P=C.plan,ok=P&&(P.floors||[]).some(function(f){return (f.pieces||[]).length});
+function planVues(cb){if(PUB){VUES=PUB.vues;return cb&&cb(VUES)}
+ var C=D&&D.plan||{},P=C.plan,ok=P&&(P.floors||[]).some(function(f){return (f.pieces||[]).length});
  if(!ok){VUES=[];return cb&&cb(VUES)}
  var k=(C.id||'')+'|'+JSON.stringify(P).length+'|'+JSON.stringify(P).slice(0,200);if(VUES&&VKEY===k)return cb&&cb(VUES);
  if(cb)ATTENTE.push(cb);if(planVues.f&&VKEY===k)return;VKEY=k;VUES=null;
@@ -44,7 +47,7 @@ addEventListener('message',function(e){var f=planVues.f;if(!f||e.source!==f.cont
 function svgV(v){return v&&v.svg?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v.svg):''}
 /* dans la fenêtre : l'image déjà préparée avec ses textes (Safari perd les textes des SVG), sinon le SVG */
 function srcV(v){return v&&v.png||svgV(v)}
-function images(){if(!VUES||!VUES.length)return Promise.resolve();return policeEcran().then(function(){return Promise.all(VUES.map(function(v){if(v.png||!v.lab||!v.lab.length)return 0;return png(v,v.k==='3d'?1400:1100,null,true).then(function(r){if(r)v.png=r.d})}))}).catch(function(){})}
+function images(){if(!VUES||!VUES.length)return Promise.resolve();return policeEcran().then(function(){return Promise.all(VUES.map(function(v){if(v.png||!v.svg||!v.lab||!v.lab.length)return 0;return png(v,v.k==='3d'?1400:1100,null,true).then(function(r){if(r)v.png=r.d})}))}).catch(function(){})}
 var NOMS={'3d':'3D',toit:'Toit',sol:'Sol',mur:'Murs',elec:'Électricité',plaf:'Plafond'},ORD=['3d','toit','sol','mur','elec','plaf'];
 function sortes(){var S={};(VUES||[]).forEach(function(v){S[v.k]=1});return ORD.filter(function(k){return S[k]})}
 function deSorte(k){return (VUES||[]).filter(function(v){return v.k===k})}
@@ -53,7 +56,7 @@ function sortePour(t){t=String(t||'').toLowerCase();var k=/rampant|toit|combles|
  var S=sortes();if(S.indexOf(k)<0){if(k==='elec'&&S.indexOf('mur')>=0)k='mur';else k=S[0]||'3d'}return k}
 /* ---------- ce que montre chaque dessin (lu dans le plan du client) ---------- */
 function aire(p){var a=0;for(var i=0;i<p.length;i++){var n=p[(i+1)%p.length];a+=p[i][0]*n[1]-n[0]*p[i][1]}return Math.abs(a/2)}
-function legende(k){var P=D&&D.plan&&D.plan.plan;if(!P)return [];var L=[],C={},add=function(n,v,cl){if(!C[n]){C[n]={n:n,v:0,cl:cl};L.push(C[n])}C[n].v+=v};
+function legende(k){if(PUB)return (PUB.d.leg||{})[k]||[];var P=D&&D.plan&&D.plan.plan;if(!P)return [];var L=[],C={},add=function(n,v,cl){if(!C[n]){C[n]={n:n,v:0,cl:cl};L.push(C[n])}C[n].v+=v};
  var pcs=[];(P.floors||[]).forEach(function(f){(f.pieces||[]).forEach(function(p){pcs.push(p)})});
  if(k==='toit'){var c=P.toit&&P.toit._c||{};(c.ft||[]).forEach(function(x){add('Fenêtres de toit'+(x.t?' '+x.t:'')+(x.etat?', '+String(x.etat).toLowerCase():''),1)});if(c.hf)L.push({n:'Du sol au faîtage',t:q(c.hf)+' m',cl:'n'});if(c.forme)L.push({n:'Toit',t:String(c.forme),cl:'n'})}
  else if(k==='sol'){pcs.forEach(function(p){var s=p.sol||{},r=[s.revetement,s.parquet||s.carrelage].filter(Boolean).join(' ');L.push({n:(p.nom||'Pièce')+(r?' · '+r.toLowerCase():''),t:q(Math.round(aire(p.points||[])*10)/10)+' m²'})})}
@@ -63,7 +66,7 @@ function legende(k){var P=D&&D.plan&&D.plan.plan;if(!P)return [];var L=[],C={},a
  else{var n=0;pcs.forEach(function(p){n+=aire(p.points||[])});L.push({n:pcs.length+' pièce'+(pcs.length>1?'s':''),t:q(Math.round(n*10)/10)+' m²',cl:'n'});var fl=(P.floors||[]).filter(function(f){return (f.pieces||[]).length});if(fl.length>1)L.push({n:'Étages',t:String(fl.length),cl:'n'})}
  return L.map(function(x){return x.t!=null?x:{n:x.n,t:String(x.v),cl:x.cl}})}
 /* ---------- chiffres clés ---------- */
-function solM2(){var P=D&&D.plan&&D.plan.plan,n=0;if(P)(P.floors||[]).forEach(function(f){(f.pieces||[]).forEach(function(p){n+=aire(p.points||[])})});return Math.round(n*10)/10}
+function solM2(){if(PUB)return +PUB.d.sol||0;var P=D&&D.plan&&D.plan.plan,n=0;if(P)(P.floors||[]).forEach(function(f){(f.pieces||[]).forEach(function(p){n+=aire(p.points||[])})});return Math.round(n*10)/10}
 function cles(){var K=[],s=solM2();if(s)K.push({v:q(s)+' m²',t:'de sol'});
  D.travaux.filter(function(g){return g.mes&&g.mes.u==='m²'&&!/sol|protection|nettoyage|joint|bande|plinthe/i.test(g.t)}).sort(function(a,b){return b.v-a.v}).slice(0,s?1:2).forEach(function(g){K.push({v:q(Math.round(g.mes.v*10)/10)+' m²',t:court(g.t)})});
  K.push({v:String(D.travaux.length),t:'travau'+(D.travaux.length>1?'x':'')});return K.slice(0,3)}
@@ -74,18 +77,22 @@ function sousT(g){var x=[];if(g.mes)x.push(q(Math.round(g.mes.v*10)/10)+' '+g.me
  return x.join(' · ')}
 /* ---------- la fenêtre ---------- */
 function haut(){var art=MODE==='art';
- var mode='<div class="vdv-mode" role="group" aria-label="Version"><button type="button" data-vdv-mode="cli" aria-pressed="'+!art+'">Client</button><button type="button" data-vdv-mode="art" aria-pressed="'+art+'">Vous</button></div>',x='<button type="button" class="vdv-x" data-vdv="fermer" aria-label="Fermer">'+IC.x+'</button>';
+ var mode='<div class="vdv-mode" role="group" aria-label="Version"><button type="button" data-vdv-mode="cli" aria-pressed="'+!art+'">Client</button><button type="button" data-vdv-mode="art" aria-pressed="'+art+'">Vous</button></div>',x='<button type="button" class="vdv-x" data-vdv="fermer" aria-label="Fermer">'+IC.x+'</button>';if(PUB){mode='';x=''}
  var cn=[D.client.prenom,D.client.nom].filter(Boolean).join(' ')||'Votre client';
- var sub=TAB==='res'?(art?'Pour vous seulement':D.entreprise)+(D.titre?' · '+D.titre:''):TAB==='det'?(art?'Achats, pose et jours · touchez un travail':'Touchez un travail pour voir le détail'):'Glissez pour voir chaque vue';
+ var sub=TAB==='res'?(art?(PUB?'Détail complet':'Pour vous seulement'):D.entreprise)+(D.titre?' · '+D.titre:''):TAB==='det'?(art?'Achats, pose et jours · touchez un travail':'Touchez un travail pour voir le détail'):'Glissez pour voir chaque vue';
  var h='<div class="vdv-top"><div class="vdv-r1"><div class="vdv-ttl"><h1 class="nw">'+esc(cn)+'</h1><p class="nw">'+esc(sub)+'</p></div>'+x+'</div>'+mode;
- if(TAB==='res'){var R=D.artisanDetail.reste,pc=Math.max(0,Math.min(100,Math.round(R.reste/(D.ht||1)*100)));
-  h+=art?'<div class="vdv-tot"><div><small>Il vous reste</small><b class="'+(R.reste<0?'neg':'')+'">'+eurC(R.reste)+'</b></div><span>sur '+esc(eur(D.ht))+' HT<br>'+pc+' % du prix</span></div><div class="vdv-bar" aria-hidden="true"><i style="width:'+pc+'%"></i></div>'
+ if(TAB==='res'){var R=art?D.artisanDetail.reste:{reste:0},pc=Math.max(0,Math.min(100,Math.round(R.reste/(D.ht||1)*100)));
+  /* 4/12 Cyril : le prix total en grand, « il vous reste » à droite */
+  h+=art?'<div class="vdv-tot"><div><small>'+(D.tauxTva?'Total HT':'Total · sans TVA')+'</small><b>'+eurC(D.ht)+'</b></div><span>Il vous reste<br><em class="'+(R.reste<0?'neg':'')+'">'+esc(eur(R.reste))+'</em> · '+pc+' %</span></div><div class="vdv-bar" aria-hidden="true"><i style="width:'+pc+'%"></i></div>'
    :'<div class="vdv-tot"><div><small>'+(D.tauxTva?'Total TTC':'Total')+'</small><b>'+eurC(D.ttc)+'</b></div><span>'+(D.tauxTva?esc(eur(D.ht))+' HT<br>TVA '+esc(eur(D.tva)):'Sans TVA<br>art. 293 B du CGI')+'</span></div>'}
  return h+'</div>'}
 function img3d(){var v=deSorte('3d')[0];return v?'<img alt="La maison en 3D" src="'+srcV(v)+'">':VUES?'<p class="vdv-att">Pas encore de plan dessiné</p>':'<p class="vdv-att">Préparation des dessins…</p>'}
 function tuile(k,v,t,c,pt){return '<div'+(c?' class="'+c+'"':'')+'><span class="ro">'+ico(k)+(pt?'<span class="pt">'+pt+'</span>':'')+'</span><b>'+esc(v)+'</b><small>'+esc(t)+'</small></div>'}
 /* 4/12 Cyril : régler le prix par jour ici aussi ; la pose et le prix final suivent tout seuls (vrai.js PCV.prixJour) */
-function pjRow(A){var P=window.PCV&&PCV.prixJour&&PCV.pjBase?PCV:null,c=+A.prixJour||0;if(!P||!(c>0))return '';var o=P.pjO(),r10=function(v){return Math.max(10,Math.round(v/10)*10)};
+/* 4/12 Cyril : la marge sur le matériel se règle aussi ici (vrai.js PCV.marge) */
+function mgRow(){if(PUB)return '';var P=window.PCV&&PCV.marge&&PCV.mgC?PCV:null;if(!P)return '';var c=+P.mgC()||0,o=P.mgO(),b=P.mgBase(),f=function(v){return String(Math.round(v*10)/10).replace('.',',')+' %'};
+ return '<div class="pj"><span class="l"><b>Marge</b><small>'+(o!=null?'<button type="button" data-vdv-mg="m">remettre '+esc(f(b))+'</button>':'mes tarifs')+'</small></span><button type="button" class="pm" data-vdv-mg="'+Math.max(0,Math.round(c)-1)+'" aria-label="Baisser de 1 %">−</button><b class="v">'+esc(f(c))+'</b><button type="button" class="pm" data-vdv-mg="'+(Math.round(c)+1)+'" aria-label="Monter de 1 %">+</button></div>'}
+function pjRow(A){if(PUB)return '';var P=window.PCV&&PCV.prixJour&&PCV.pjBase?PCV:null,c=+A.prixJour||0;if(!P||!(c>0))return '';var o=P.pjO(),r10=function(v){return Math.max(10,Math.round(v/10)*10)};
  return '<div class="pj"><span class="l"><b>Prix par jour</b><small>'+(o?'<button type="button" data-vdv-pj="m">remettre '+esc(nb(P.pjBase(),false))+' €</button>':'Mes cadences')+'</small></span><button type="button" class="pm" data-vdv-pj="'+r10(c-10)+'" aria-label="Baisser de 10 €">−</button><b class="v">'+esc(nb(c,false))+' €</b><button type="button" class="pm" data-vdv-pj="'+r10(c+10)+'" aria-label="Monter de 10 €">+</button></div>'}
 function pageRes(){var art=MODE==='art',h='';
  /* 4/12 Cyril : côté artisan, séparer le matériel et la main-d'œuvre, et voir la pose « moins le reste » pour se rendre compte des jours */
@@ -93,11 +100,11 @@ function pageRes(){var art=MODE==='art',h='';
   var cell=function(t,v,c){return '<div'+(c?' class="'+c+'"':'')+'><b>'+v+'</b><small>'+t+'</small></div>'},jr=A.jours||0;
   var fr=[R.frais?'frais de chantier −'+eur(R.frais):'',R.sal?'salariés −'+eur(R.sal):'',D.deplacement>0?'déplacement '+eur(D.deplacement):'',D.aj?(D.aj<0?'remise ':'supplément ')+q(Math.abs(D.aj))+' % compris':''].filter(Boolean);
   h+='<div class="vdv-card vdv-mo">'+
-   '<p class="hd"><span class="ro">'+ico('euro')+'</span>Matériel</p><div class="g3">'+cell('prix client',esc(eur(fv)))+cell('acheté','−'+esc(eur(A.achats)))+cell('reste matériel',esc(eur(fv-A.achats)),'f')+'</div>'+
+   '<p class="hd"><span class="ro">'+ico('euro')+'</span>Matériel</p><div class="g3">'+cell('prix client',esc(eur(fv)))+cell(D.achatTtc?'acheté TTC':'acheté','−'+esc(eur(A.achats)))+cell('reste matériel',esc(eur(fv-A.achats)),'f')+'</div>'+mgRow()+
    '<p class="hd"><span class="ro">'+ico('jours')+'</span>Main-d\'œuvre</p><div class="g3">'+cell('pose',esc(eur(pv)))+cell('de travail',jr?'≈ '+esc(jours(jr)):'–')+cell('reste / jour',jr?esc(eur(R.reste/jr)):'–','f')+'</div>'+pjRow(A)+
    (fr.length?'<p class="fr">'+esc(fr.join(' · '))+'</p>':'')+'</div>';
   h+='<div class="vdv-card vdv-3d"><span class="vdv-tag">La maison en 3D</span>'+img3d()+'</div>';
-  var n=A.av.length;if(n)h+='<button type="button" class="vdv-avb" data-vdv-tab="det"><span class="ro">'+ico('av')+'</span><span class="t"><b>'+n+' chose'+(n>1?'s':'')+' à vérifier</b><small>avant d\'envoyer au client</small></span><span class="pt">À voir</span></button>'}
+  var n=PUB?0:A.av.length;if(n)h+='<button type="button" class="vdv-avb" data-vdv-tab="det"><span class="ro">'+ico('av')+'</span><span class="t"><b>'+n+' chose'+(n>1?'s':'')+' à vérifier</b><small>avant d\'envoyer au client</small></span><span class="pt">À voir</span></button>'}
  else{h+='<div class="vdv-card vdv-3d"><span class="vdv-tag">Votre projet en 3D</span>'+img3d()+'</div>';
   var K=cles();h+='<div class="vdv-kp" style="grid-template-columns:repeat('+K.length+',1fr)">'+K.map(function(k){return tuile(/travau/.test(k.t)?'det':/sol/.test(k.t)?'sol':icT(k.t)==='aut'?'m2':icT(k.t),k.v,k.t)}).join('')+'</div>'}
  return h}
@@ -116,11 +123,14 @@ function pagePla(){if(!VUES)return '<div class="vdv-card vdv-pl"><p class="vdv-a
   (Lg.length?'<div class="vdv-card vdv-leg">'+Lg.slice(0,4).map(function(x){return '<i class="'+(x.cl||'')+'"></i><span>'+esc(x.n)+'</span><em>'+esc(x.t)+'</em>'}).join('')+'</div>':'')}
 function dessiner(){if(!OV)return;var bd=TAB==='det'?pageDet():TAB==='pla'?pagePla():pageRes();
  OV.innerHTML=haut()+'<div class="vdv-bd">'+bd+'</div><div class="vdv-ft"><div class="vdv-tabs" role="tablist">'+[['res','Résumé'],['det','Détail'],['pla','Plans']].map(function(t){return '<button type="button" role="tab" data-vdv-tab="'+t[0]+'" aria-selected="'+(t[0]===TAB)+'">'+ico(t[0])+'<span>'+t[1]+'</span></button>'}).join('')+'</div>'+
-  '<button type="button" class="vdv-pdf'+(PRET?' pret':'')+'" data-vdv="pdf"'+(PDFV?' disabled':'')+' aria-label="'+(PDFV?'Préparation du PDF':PRET?'Enregistrer le PDF':'Télécharger le PDF')+'">'+IC.dl+'</button></div>';
- if(SH!=null)feuille(SH,true);
+  (PUB?'<button type="button" class="vdv-pdf'+(PRET?' pret':'')+'" data-vdv="pdf"'+(PDFV?' disabled':'')+' aria-label="'+(PDFV?'Préparation du PDF':PRET?'Enregistrer le PDF':'Télécharger le PDF')+'">'+IC.dl+'</button>'
+   :'<button type="button" class="vdv-pdf'+(PRET||ENVR?' pret':'')+'" data-vdv="env" aria-label="Envoyer : lien ou PDF">'+ico('env')+'</button>')+'</div>';
+ if(SH!=null)feuille(SH,true);else if(ENVO)envoi();
  requestAnimationFrame(ajuster)}
 /* rien ne dépasse : la liste se resserre, et ne défile seule qu'en dernier recours */
-function ajuster(){var l=OV&&$('.vdv-lst',OV);if(l){l.classList.remove('serre','defile');if(l.scrollHeight>l.clientHeight+1){l.classList.add('serre');if(l.scrollHeight>l.clientHeight+1)l.classList.add('defile')}}
+function ajuster(){/* Résumé « Vous » sur petit écran : d'abord la ligne des frais, puis la 3D (elle reste dans Plans) */
+ var bd=OV&&$('.vdv-bd',OV);if(bd&&TAB==='res'){bd.classList.remove('s1','s2','s3');var tr=function(){return bd.scrollHeight>bd.clientHeight+1};if(tr()){bd.classList.add('s1');if(tr()){bd.classList.add('s2');if(tr())bd.classList.add('s3')}}}
+var l=OV&&$('.vdv-lst',OV);if(l){l.classList.remove('serre','defile');if(l.scrollHeight>l.clientHeight+1){l.classList.add('serre');if(l.scrollHeight>l.clientHeight+1)l.classList.add('defile')}}
  var c=OV&&$('.vdv-pl .car',OV);if(c){var i=VI[VK]||0;c.scrollLeft=i*c.clientWidth;c.onscroll=function(){var n=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));if(n!==VI[VK]){VI[VK]=n;$$('.vdv-pts i',OV).forEach(function(d,k){d.classList.toggle('on',k===n)})}}}}
 function feuille(i,re){var g=D.travaux[i];if(!g)return;SH=i;var old=OV&&$('.vdv-shw',OV);if(old)old.remove();var art=MODE==='art';
  var f=g.L.filter(function(l){return l.cat==='f'}),p=g.L.filter(function(l){return l.cat==='p'});
@@ -139,6 +149,39 @@ function feuille(i,re){var g=D.travaux[i];if(!g)return;SH=i;var old=OV&&$('.vdv-
  OV.insertAdjacentHTML('beforeend',h)}
 function fermerFeuille(){SH=null;var w=OV&&$('.vdv-shw',OV);if(w)w.remove()}
 function toast(t){if(!OV)return;var o=$('.vdv-toast',OV);if(o)o.remove();OV.insertAdjacentHTML('beforeend','<div class="vdv-toast" role="status">'+esc(t)+'</div>');setTimeout(function(){var x=OV&&$('.vdv-toast',OV);if(x)x.remove()},2600)}
+/* ---------- Envoyer : le lien à faire défiler sur un téléphone, ou le PDF (4/12, Cyril : « comment envoyer le lien pour que le client
+   puisse faire défiler sur son téléphone ? La fiche côté client et artisan doit pouvoir être envoyée ») ---------- */
+function envoi(){if(!OV)return;var old=$('.vdv-shw',OV);if(old)old.remove();var art=MODE==='art',L=LIENS[MODE],cn=[D.client.prenom,D.client.nom].filter(Boolean).join(' ')||'votre client';
+ var h='<div class="vdv-shw vdv-env"><div class="vdv-dim" data-vdv="env-x"></div><div class="vdv-sh" role="dialog" aria-label="Envoyer"><div class="vdv-grab"></div>'+
+  '<div class="vdv-shh"><span class="ro">'+ico('env')+'</span><h2>'+(art?'Envoyer votre version':'Envoyer à '+esc(cn))+'</h2></div>'+
+  '<p class="vdv-envp">'+(art?'Avec vos achats, votre marge et vos jours : à envoyer seulement à quelqu\'un de confiance.':'Ce que voit votre client : les prix et les plans, jamais vos achats ni votre marge.')+'</p>'+
+  '<div class="vdv-envs"><button type="button" class="on" data-vdv="lien"'+(ENVP?' disabled':'')+'><span class="ro">'+ico('lien')+'</span><span class="t"><b>'+(ENVP?'Préparation du lien…':L&&ENVR?'Le lien est prêt : envoyer':'Envoyer le lien')+'</b><small>'+(L?'Valable jusqu\'au '+esc(dateFr(new Date(L.exp))):art?'La fiche à faire défiler sur un téléphone':'Votre client fait défiler la fiche sur son téléphone')+'</small></span></button>'+
+  '<button type="button" data-vdv="pdf"'+(PDFV?' disabled':'')+'><span class="ro">'+IC.dl+'</span><span class="t"><b>'+(PDFV?'Préparation du PDF…':PRET?'Enregistrer le PDF':'Télécharger le PDF')+'</b><small>Pour l\'imprimer ou l\'envoyer par mail</small></span></button></div>'+
+  (L?'<div class="vdv-url"><span>'+esc(L.url)+'</span><button type="button" data-vdv="copier">Copier</button></div>':'')+(ENVE?'<p class="vdv-err" role="alert">'+esc(ENVE)+'</p>':'')+
+  '<button type="button" class="vdv-ferm" data-vdv="env-x">Fermer</button></div></div>';
+ OV.insertAdjacentHTML('beforeend',h)}
+/* la fiche telle qu'elle partira : chiffres de la version choisie + dessins déjà en images (le téléphone du client n'a pas le plan) */
+function instantane(m){return new Promise(function(ok){planVues(ok)}).then(images).then(policeEcran).then(function(){var V=VUES||[];
+ return Promise.all(V.map(function(v){return v.png?{d:v.png}:png(v,v.k==='3d'?1400:1100,null,true)})).then(function(P){
+  var d=JSON.parse(JSON.stringify(D));d.leg={};sortes().forEach(function(k){d.leg[k]=legende(k)});d.sol=solM2();delete d.plan;
+  if(m!=='art'){delete d.artisanDetail;delete d.aj;delete d.ht0;d.travaux=d.travaux.map(function(g){return {t:g.t,v:g.v,fv:g.fv,pv:g.pv,mes:g.mes,L:(g.L||[]).map(function(l){return {cat:l.cat,lib:l.lib,q:l.q,u:l.u,m2:l.m2}})}})}
+  return {mode:m,d:d,vues:V.map(function(v,i){return {k:v.k,t:v.t,s:v.s,w:v.w,h:v.h,png:P[i]&&P[i].d}}).filter(function(x){return x.png})}})})}
+function lien(){var m=MODE,L=LIENS[m];if(L&&ENVR){partager(L);return}if(ENVP)return;
+ if(!window.PCV||!PCV.ficheLien){ENVE='Le lien se crée seulement depuis votre Espace connecté.';envoi();return}
+ ENVP=true;ENVE='';envoi();
+ instantane(m).then(PCV.ficheLien).then(function(x){LIENS[m]={url:new URL('fiche.html#'+x.jeton,location.href).href,exp:x.exp};ENVP=false;ENVR=true;if(OV&&MODE===m){envoi();partager(LIENS[m])}},
+  function(e){console.error('lien',e);ENVP=false;ENVE=(e&&e.message)||'Le lien n\'a pas pu être créé. Réessayez.';if(OV)envoi()})}
+/* iPhone : la feuille de partage (Messages, WhatsApp, Mail…). Si Safari la refuse parce que la préparation a pris du temps,
+   le bouton devient « Le lien est prêt : envoyer » et un toucher de plus l'ouvre. Ailleurs : le lien est copié. */
+function partager(L){var t=[D.entreprise,D.titre].filter(Boolean).join(' · ');
+ if(navigator.share){navigator.share({title:t||'Votre proposition',text:(MODE==='art'?'Détail complet':'Votre proposition')+(t?' – '+t:''),url:L.url}).then(function(){ENVR=false;if(OV&&ENVO)envoi()},function(e){if(e&&e.name==='AbortError'){ENVR=false}if(OV&&ENVO)envoi()});return}
+ copier(L)}
+function copier(L){if(!L)return;var fin=function(){ENVR=false;toast('Lien copié : collez-le dans un SMS ou un mail');if(OV&&ENVO)envoi()};
+ try{navigator.clipboard.writeText(L.url).then(fin,function(){toast('Touchez le lien pour le sélectionner')})}catch(e){toast('Touchez le lien pour le sélectionner')}}
+/* page du lien (fiche.html) : la fiche reçue, en lecture seule */
+function ouvrirLien(f){PUB={d:f.d,vues:f.vues||[]};D=f.d;if(D.date)D.date=new Date(D.date);VUES=PUB.vues;MODE=f.mode==='art'?'art':'cli';TAB='res';VK='3d';VI={};SH=null;
+ if(OV)OV.remove();OV=document.createElement('div');OV.className='vdv vdv-pub';OV.setAttribute('aria-label',MODE==='art'?'Détail complet':'Votre proposition');OV._id='pub';
+ document.body.appendChild(OV);document.documentElement.classList.add('vdv-on');dessiner()}
 /* ouvrir : la fenêtre se souvient de l'onglet, de la vue et de la version pour ce client */
 function ouvrir(mode){D=window.PCV&&PCV.devisDonnees?PCV.devisDonnees():null;
  if(!D||!D.travaux.length){var t=document.getElementById('toast');if(!t)return;try{var tt=$('#tt'),ts=$('#ts');tt.textContent='Pas encore de pré-devis à montrer';ts.textContent='';t.classList.add('on');setTimeout(function(){t.classList.remove('on')},2500)}catch(e){}return}
@@ -146,19 +189,20 @@ function ouvrir(mode){D=window.PCV&&PCV.devisDonnees?PCV.devisDonnees():null;
  if(OV)OV.remove();OV=document.createElement('div');OV.className='vdv';OV.setAttribute('role','dialog');OV.setAttribute('aria-modal','true');OV.setAttribute('aria-label',MODE==='art'?'Ma version complète':'Voir comme le client');OV._id=id;
  document.body.appendChild(OV);document.documentElement.classList.add('vdv-on');dessiner();
  planVues(function(){if(OV){var y=SH;dessiner();if(y!=null)feuille(y)}images().then(function(){if(OV){var y=SH;dessiner();if(y!=null)feuille(y)}})})}
-function fermer(){if(!OV)return;MEM[OV._id]={mode:MODE,tab:TAB,vk:VK,vi:VI};OV.remove();OV=null;SH=null;document.documentElement.classList.remove('vdv-on')}
+function fermer(){if(!OV||PUB)return;ENVO=false;MEM[OV._id]={mode:MODE,tab:TAB,vk:VK,vi:VI};OV.remove();OV=null;SH=null;document.documentElement.classList.remove('vdv-on')}
 document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
  /* entrée depuis le pré-devis (« Voir comme le client » et « Ma version complète ») */
  var s=t.closest('details.vcli > summary');if(s){e.preventDefault();e.stopPropagation();ouvrir(t.closest('[data-vcli-art]')?'art':'cli');return}
  if(!OV||!OV.contains(t))return;var b;
- if((b=t.closest('[data-vdv]'))){var a=b.getAttribute('data-vdv');if(a==='fermer')fermer();else if(a==='sh-x')fermerFeuille();else if(a==='pdf')telecharger();return}
+ if((b=t.closest('[data-vdv]'))){var a=b.getAttribute('data-vdv');if(a==='fermer')fermer();else if(a==='sh-x')fermerFeuille();else if(a==='pdf')telecharger();else if(a==='env'){ENVO=true;envoi()}else if(a==='env-x'){ENVO=false;var w=$('.vdv-shw',OV);if(w)w.remove()}else if(a==='lien')lien();else if(a==='copier')copier(LIENS[MODE]);return}
+ if((b=t.closest('[data-vdv-mg]'))){try{PCV.marge(b.getAttribute('data-vdv-mg'))}catch(x){console.error(x)}var nm=PCV.devisDonnees&&PCV.devisDonnees();if(nm){D=nm;PRET=null;LIENS={}}dessiner();return}
  if((b=t.closest('[data-vdv-pj]'))){var v=b.getAttribute('data-vdv-pj');try{PCV.prixJour(v==='m'?null:+v)}catch(x){console.error(x)}var nd=PCV.devisDonnees&&PCV.devisDonnees();if(nd){D=nd;PRET=null}dessiner();return}
- if((b=t.closest('[data-vdv-mode]'))){MODE=b.getAttribute('data-vdv-mode');PRET=null;dessiner();return}
+ if((b=t.closest('[data-vdv-mode]'))){MODE=b.getAttribute('data-vdv-mode');PRET=null;ENVR=false;ENVE='';dessiner();return}
  if((b=t.closest('[data-vdv-tab]'))){TAB=b.getAttribute('data-vdv-tab');SH=null;dessiner();return}
  if((b=t.closest('[data-vdv-vk]'))){VK=b.getAttribute('data-vdv-vk');dessiner();return}
  if((b=t.closest('[data-vdv-g]'))){feuille(+b.getAttribute('data-vdv-g'));return}
  if((b=t.closest('[data-vdv-voir]'))){VK=b.getAttribute('data-vdv-voir');VI[VK]=0;TAB='pla';SH=null;dessiner();return}},true);
-document.addEventListener('keydown',function(e){if(OV&&e.key==='Escape'){if(SH!=null)fermerFeuille();else fermer()}});
+document.addEventListener('keydown',function(e){if(OV&&e.key==='Escape'){if(SH!=null)fermerFeuille();else if(ENVO){ENVO=false;var w=$('.vdv-shw',OV);if(w)w.remove()}else fermer()}});
 addEventListener('resize',function(){if(OV)requestAnimationFrame(ajuster)});
 /* ---------- PDF ---------- */
 function charger(src){return new Promise(function(ok,ko){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){ko(new Error('Chargement impossible : '+src))};document.head.appendChild(s)})}
@@ -174,8 +218,8 @@ function ecrire(x,v,k){var L=v.lab||[];if(!L.length)return;x.save();L.forEach(fu
   var wg=+l.g>=650?'600':+l.g<=350?'300':'500';x.font=(l.i?'italic ':'')+wg+' '+l.s+'px Geist, -apple-system, Helvetica, Arial, sans-serif';x.globalAlpha=l.o==null?1:l.o;x.fillStyle=l.f;x.textAlign='center';x.textBaseline='middle';
   /* même largeur que dans l'appli (la police n'est pas tout à fait la même) */
   var w=x.measureText(l.t).width,sc=l.w>0&&w>l.w*1.06?l.w/w:1;if(sc<1){x.save();x.translate(l.x,l.y);x.scale(sc,1);x.fillText(l.t,0,0);x.restore()}else x.fillText(l.t,l.x,l.y)});x.restore()}
-function png(v,maxW,bg,clair){return new Promise(function(ok){if(!v||!v.svg)return ok(null);var im=new Image();im.onload=function(){try{var r=v.h/v.w,W=Math.min(maxW||1400,2000),H=Math.round(W*r);if(H>2000){H=2000;W=Math.round(H/r)}
-  var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');if(!clair){x.fillStyle=bg||'#fff';x.fillRect(0,0,W,H)}x.drawImage(im,0,0,W,H);ecrire(x,v,W/v.w);if(bg){/* couverture : le fond blanc du dessin prend la couleur de la page */var px=x.getImageData(0,0,W,H),d=px.data,R=parseInt(bg.slice(1,3),16),G=parseInt(bg.slice(3,5),16),B=parseInt(bg.slice(5,7),16);for(var i=0;i<d.length;i+=4){var m=Math.min(d[i],d[i+1],d[i+2]);if(m>238){var k=(m-238)/17;d[i]=Math.round(d[i]*(1-k)+R*k);d[i+1]=Math.round(d[i+1]*(1-k)+G*k);d[i+2]=Math.round(d[i+2]*(1-k)+B*k)}}x.putImageData(px,0,0)}ok({d:clair?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9),w:W,h:H})}catch(e){ok(null)}};im.onerror=function(){ok(null)};im.src=v.lab&&v.lab.length?svgV({svg:sansTextes(v.svg)}):svgV(v)})}
+function png(v,maxW,bg,clair){return new Promise(function(ok){if(!v||!(v.svg||v.png))return ok(null);var im=new Image();im.onload=function(){try{var r=v.h/v.w,W=Math.min(maxW||1400,2000),H=Math.round(W*r);if(H>2000){H=2000;W=Math.round(H/r)}
+  var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');if(!clair){x.fillStyle=bg||'#fff';x.fillRect(0,0,W,H)}x.drawImage(im,0,0,W,H);if(v.svg)ecrire(x,v,W/v.w);if(bg){/* couverture : le fond blanc du dessin prend la couleur de la page */var px=x.getImageData(0,0,W,H),d=px.data,R=parseInt(bg.slice(1,3),16),G=parseInt(bg.slice(3,5),16),B=parseInt(bg.slice(5,7),16);for(var i=0;i<d.length;i+=4){var m=Math.min(d[i],d[i+1],d[i+2]);if(m>238){var k=(m-238)/17;d[i]=Math.round(d[i]*(1-k)+R*k);d[i+1]=Math.round(d[i+1]*(1-k)+G*k);d[i+2]=Math.round(d[i+2]*(1-k)+B*k)}}x.putImageData(px,0,0)}ok({d:clair?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9),w:W,h:H})}catch(e){ok(null)}};im.onerror=function(){ok(null)};im.src=!v.svg?v.png:v.lab&&v.lab.length?svgV({svg:sansTextes(v.svg)}):svgV(v)})}
 function telecharger(){if(PRET){var p=PRET;PRET=null;enregistrer(p.b,p.n);return}if(PDFV||!D)return;PDFV=true;dessiner();
  var go=function(){return Promise.all([window.jspdf?0:charger('../lib/jspdf-4.2.1/jspdf.umd.min.js'),window.PDFDEVIS?0:charger('vue-devis-pdf.js?v=3'),polices(),policeEcran()]).then(function(){
    return new Promise(function(ok){planVues(ok)})}).then(function(V){var L=V||[];var v3=L.filter(function(v){return v.k==='3d'})[0];return Promise.all(L.map(function(v){return png(v,v.k==='3d'?1800:1300)}).concat([png(v3,1800,'#F2F2F2')])).then(function(I){var g=I.pop();return L.map(function(v,i){return {k:v.k,t:v.t,s:v.s,img:I[i],imgG:v===v3?g:null}}).filter(function(x){return x.img})})})
@@ -189,5 +233,5 @@ function enregistrer(blob,nom){var f=null;try{f=new File([blob],nom,{type:'appli
  var mobile=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
  if(f&&mobile&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:nom}).then(function(){PRET=null},function(e){if(e&&e.name==='AbortError'){PRET=null;return}PRET={b:blob,n:nom};if(OV){var b=$('[data-vdv="pdf"]',OV);if(b){b.classList.add('pret');b.setAttribute('aria-label','Enregistrer le PDF')}}toast('Le PDF est prêt : touchez encore le rond')});return}
  var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nom;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},60000);PRET=null;toast('PDF enregistré')}
-window.PCVueDevis={ouvrir:ouvrir,fermer:fermer,eur:eur,nb:nb,q:q,jours:jours,dateFr:dateFr,legende:function(k,d){var o=D;D=d||D;var r=legende(k);D=o;return r},cles:function(d){var o=D;D=d||D;var r=cles();D=o;return r}};
+window.PCVueDevis={ouvrir:ouvrir,ouvrirLien:ouvrirLien,fermer:fermer,eur:eur,nb:nb,q:q,jours:jours,dateFr:dateFr,legende:function(k,d){var o=D;D=d||D;var r=legende(k);D=o;return r},cles:function(d){var o=D;D=d||D;var r=cles();D=o;return r}};
 })();
