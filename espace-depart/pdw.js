@@ -121,8 +121,10 @@ function cle(t){var v=t&&t.closest&&t.closest('.vpan');return v?v.getAttribute('
 function plein(on,el){var trv=B&&$('.vpan[data-vpan="devis"] .vtrv',B);
  if(on){var t=el||lres()||trv;if(!t||t.classList.contains('pdw-pl-on'))return;var tot=$('.pdw-h .vtrv-t b',t.closest('.vpan')||B),est=t===trv||t.classList.contains('pdw-l');
   var h=document.createElement('div');h.className='pdw-pl-h';h.innerHTML='<span><b>'+(est?NOMS[cle(t)]||'Pré-devis':titre(t))+'</b><small>'+(tot?'Total HT '+tot.textContent:'')+'</small></span><button type="button" class="pdw-pl-x" data-pdw="plein-x" aria-label="Fermer">'+SV('<path d="M6 6l12 12M18 6L6 18"/>')+'</button>';
-  /* 3/12 Cyril : « les travaux se redéplient » : un travail qu'on a replié reste replié (MEM.gf), et on retrouve la même position */
-  var g=[];if(est)$$('details.vtrv-g',t).forEach(function(d){var w=!(MEM.gf&&MEM.gf[titreG(d)]===false);if(d.open!==w){g.push({d:d,o:d.open});d.open=w}});
+  /* 3/12 Cyril : « les travaux se redéplient » : un travail replié reste replié (MEM.gf), et on retrouve la même position.
+     4/12 Cyril : « que les travaux soient rangés quand on arrive sur le pré-devis » : à l'arrivée ils sont tous repliés ;
+     seul celui que l'artisan a ouvert lui-même reste ouvert (pour ce client). */
+  var g=[];if(est)$$('details.vtrv-g',t).forEach(function(d){var w=!!(MEM.gf&&MEM.gf[titreG(d)]===true);if(d.open!==w){g.push({d:d,o:d.open});d.open=w}});
   var avant=t.tagName==='DETAILS'?t.open:null;if(avant!==null)t.open=true;
   var s=$(':scope > summary',t);if(s)s.after(h);else t.insertBefore(h,t.firstChild);
   PL={t:t,g:g,o:avant};MEM.pl=est?'pan:'+cle(t):titre(t);t.classList.add('pdw-pl-on');document.documentElement.classList.add('pdw-pl-html');t.scrollTop=REOUV&&MEM.plTop||0;MEM.plTop=t.scrollTop;if(!t._pz){t._pz=1;t.addEventListener('scroll',function(){if(PL&&PL.t===t)MEM.plTop=t.scrollTop},{passive:true})}}
