@@ -177,3 +177,25 @@
 /* entrée dans le pré-devis */
 .vcli-ent{display:flex;gap:8px;align-items:center;flex:1;justify-content:space-between}
 .vcli-art{flex:none;font-weight:700;font-size:12.5px;border-radius:99px;padding:7px 12px;background:#111214;color:#fff;border:0}
+
+/* ---------- Envoyer : lien ou PDF (4/12) ---------- */
+.vdv-envp{font-size:14px;line-height:1.4;color:var(--mut);margin-top:10px}
+.vdv-envs{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.vdv-envs button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:26px;background:var(--soft)!important;text-align:left}
+.vdv-envs button.on{background:var(--blk)!important;color:#fff}
+:root[data-theme="dark"] .vdv-envs button.on{background:#FFFFFF!important;color:#0F0F10}
+.vdv-envs .ro{flex:none;width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center}
+.vdv-envs .on .ro{background:var(--blk2);color:#fff}
+:root[data-theme="dark"] .vdv-envs .on .ro{background:#ECECEE;color:#0F0F10}
+.vdv-envs .ro svg{width:21px;height:21px}
+.vdv-envs .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vdv-envs b{font-weight:500;font-size:16.5px;letter-spacing:-.015em}
+.vdv-envs small{font-size:13px;color:var(--mut)}
+.vdv-envs .on small{color:#A9A9AE}
+:root[data-theme="dark"] .vdv-envs .on small{color:#5E5E63}
+.vdv-envs button[disabled] .ro svg{animation:vdvP 1s ease-in-out infinite}
+.vdv-url{display:flex;align-items:center;gap:10px;margin-top:12px;padding:6px 6px 6px 14px;border-radius:99px;background:var(--bg)}
+.vdv-url span{flex:1;min-width:0;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-user-select:all;user-select:all}
+.vdv-url button{flex:none;height:34px;padding:0 16px;border-radius:99px;background:var(--card)!important;font-weight:500;font-size:13.5px}
+.vdv-err{margin-top:10px;color:var(--red);font-size:13.5px;line-height:1.35}
+.vdv-env .vdv-ferm{margin-top:14px}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1E1E21">
+<title>Votre proposition</title>
+<!-- 4/12 : la fiche « Voir comme le client » (ou la version de l'artisan) envoyée par lien. Lecture seule : rien ne se modifie ici.
+     Le jeton est après le # (jamais envoyé à un serveur de pages) ; la fiche vient du service ProClik (fiche-lien.js). -->
+<link rel="stylesheet" href="vue-devis.css?v=6">
+<style>
+html,body{margin:0;height:100%;background:#F2F2F2;-webkit-text-size-adjust:100%}
+:root[data-theme="dark"],:root[data-theme="dark"] body{background:#0A0A0B}
+.fl-m{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;
+ font:400 17px/1.45 'Geist',system-ui,-apple-system,sans-serif;color:#0F0F10;letter-spacing:-.01em}
+:root[data-theme="dark"] .fl-m{color:#F4F4F5}
+.fl-m b{font-weight:500;font-size:22px;letter-spacing:-.02em}
+.fl-m i{width:34px;height:34px;border-radius:50%;border:2.5px solid #D5D5D9;border-top-color:#1E1E21;animation:flr .9s linear infinite}
+:root[data-theme="dark"] .fl-m i{border-color:#3A3A3E;border-top-color:#F4F4F5}
+@keyframes flr{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="fl-m" id="fl-m" role="status"><i aria-hidden="true"></i><span>Ouverture de votre proposition…</span></div>
+<script>try{if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<script src="config.js"></script>
+<script src="vue-devis.js?v=5"></script>
+<script>
+(function(){
+var m=document.getElementById('fl-m');
+addEventListener('hashchange',function(){location.reload()});
+function dire(t,s){m.innerHTML='<b></b><span></span>';m.firstChild.textContent=t;m.lastChild.textContent=s||''}
+var j=(location.hash||'').replace(/^#/,'').trim(),S=String(window.PC_SERVICE||'').replace(/\/+$/,'');
+if(!/^[0-9a-f]{48}$/.test(j)||!S){dire('Ce lien n’est pas complet','Demandez à votre artisan de vous le renvoyer.');return}
+fetch(S+'/fiche/'+j,{cache:'no-store'}).then(function(r){return r.json()}).then(function(x){
+  if(!x||!x.ok){dire(x&&x.erreur||'Ce lien n’est pas valable','');return}
+  var f=x.fiche,d=f.d||{},c=[d.client&&d.client.prenom,d.client&&d.client.nom].filter(Boolean).join(' ');
+  document.title=(f.mode==='art'?'Détail complet':'Votre proposition')+(c?' · '+c:'')+(d.entreprise?' · '+d.entreprise:'');
+  m.remove();PCVueDevis.ouvrirLien(f)})
+ .catch(function(){dire('Pas de réseau pour l’instant','Vérifiez la connexion puis rouvrez le lien.')});
+})();
+</script>
+</body>
+</html>
