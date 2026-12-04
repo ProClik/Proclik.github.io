@@ -5,7 +5,8 @@ html.rf{--rf-dkt:#262628;--rf-bg:#F2F2F2;--rf-card:#FFFFFF;--rf-soft:#E9E9EB;--r
 html.rf[data-theme=dark]{--rf-dkt:#2C2C2E;--rf-bg:#0A0A0B;--rf-card:#1A1A1C;--rf-soft:#232326;--rf-ink:#F4F4F5;--rf-blk:#1C1C1E;--rf-blk2:#2C2C2E}
 html.rf .rfx,html.rf .rfx *{box-sizing:border-box}
 html.rf .rfx{font-family:'RFG',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.015em;color:var(--rf-ink)}
-html.rf .rfx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html.rf .rfa{display:flow-root} /* la marge du bloc noir ne doit pas sortir et faire défiler la page de 6 px */
+html.rf .rfx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;flex:none}
 html.rf .rfx :where(button){font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;letter-spacing:inherit;text-align:inherit}
 
 /* pages refaites : fond, pas d'en-tête de l'ancien Espace */
@@ -58,7 +59,7 @@ html.rf .rfbar i{display:block;height:100%;border-radius:3px;background:var(--rf
 html.rf .rfmore{display:flex;align-items:center;gap:8px;margin-top:12px;padding:0 8px;font-size:13.5px;color:#AEAEB2;transition:opacity .25s}
 html.rf .rfmore span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 html.rf .rfmore em{margin-left:auto;display:flex;align-items:center;gap:4px;color:#C7C7CC;font-style:normal;flex:none}
-html.rf .rfmore em svg{width:14px;height:14px;stroke-width:2.4}
+html.rf .rfmore em svg{width:14px;height:14px;stroke-width:1.7}
 html.rf .rfrows{position:relative;display:none;flex-direction:column;gap:16px;padding-top:18px}
 html.rf .rfrows .rf-ln{position:absolute;left:67px;top:0;bottom:8px;width:1px;background:#3A3A3D;transform-origin:top;transform:scaleY(0);transition:transform .55s cubic-bezier(.22,1,.36,1)}
 html.rf .rfrow{display:flex;gap:14px;align-items:center;padding:0 14px 0 0;opacity:0;transform:translateY(-14px) scale(.98);transition:opacity .35s ease,transform .5s cubic-bezier(.22,1.2,.36,1)}
@@ -69,7 +70,7 @@ html.rf .rfrow .rf-x{flex:1;min-width:0}html.rf .rfrow .rf-x b{display:block;fon
 html.rf .rfrow .rf-x small{display:block;font-size:12.5px;color:var(--rf-mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.rf .rfclose{display:none;justify-content:center;margin-top:16px;padding-bottom:2px;opacity:0;transition:opacity .3s .35s}
 html.rf .rfclose span{background:#2A2A2D;border-radius:999px;padding:8px 14px;font-size:13px;display:flex;gap:6px;align-items:center}
-html.rf .rfclose svg{width:14px;height:14px;stroke-width:2.4}
+html.rf .rfclose svg{width:14px;height:14px;stroke-width:1.7}
 html.rf .rfb.rf-open{box-shadow:0 30px 60px -20px rgba(0,0,0,.45);z-index:20}
 html.rf .rfb.rf-open .rfrows,html.rf .rfb.rf-open .rfclose{display:flex}
 html.rf .rfb.rf-open.rf-in .rfrows .rf-ln{transform:scaleY(1);transition-delay:.1s}
@@ -412,3 +413,228 @@ html.rf .rfpgc .rf-ctgo .rf-bot{margin-top:0}
    et Safari iPhone compte la hauteur sans la barre d'adresse → on bloque le défilement de la page sur les écrans au nouveau style */
 html.rf.rfp-accueil body .app{padding-bottom:0!important}
 html.rf.rfp,html.rf.rfp body{overflow:hidden!important;overscroll-behavior:none}
+/* icônes au trait fin, en vrai SVG (nettes) */
+html.rf svg.rfi{fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;overflow:visible;background:none!important;-webkit-mask:none!important;mask:none!important}
+html.rf svg.rfi [fill=currentColor]{stroke:none}
+html.rf .rfmo .rf-dk .rfic,html.rf .rfmo .rf-dk .rf-ri,html.rf .rfmo .rf-bg.rf-dk .rfic{color:#fff}
+/* Prise de cotes, départ A (Cyril 4/12 8h21) */
+html.rf .rfpgc .rf-ctgo{display:flex;flex-direction:column;padding:14px 16px 16px;gap:8px;cursor:default}
+html.rf .rfpgc .rf-ctst{display:flex;gap:6px;overflow:hidden;flex:none;margin:0 -2px}
+html.rf .rfpgc .rf-ctst .rfpill{background:transparent;color:#AEAEB2;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:500;white-space:nowrap;flex:none}
+html.rf .rfpgc .rf-ctst .rfpill.on{background:#fff;color:#111}
+html.rf .rfpgc .rf-desw{position:relative;flex:1 1 auto;min-height:90px;display:flex;align-items:center;justify-content:center;padding:4px 0;background:none;border:0;color:inherit;width:100%}
+html.rf .rfpgc .rf-gh{width:100%;height:100%;max-height:220px;overflow:visible}
+html.rf .rfpgc .rf-gh g{fill:none;stroke-linecap:round;stroke-linejoin:round}
+html.rf .rfpgc .rf-gh .t,html.rf .rfpgc .rf-gh .c{stroke:#5A5A5E;stroke-width:1.2;stroke-dasharray:4 5}
+html.rf .rfpgc .rf-gh .t .p{stroke-opacity:.8}
+html.rf .rfpgc .rf-gh text{fill:#5A5A5E;stroke:none;font-size:13px;font-weight:500;text-anchor:middle;letter-spacing:.04em}
+html.rf .rfpgc .rf-gh text.v{text-anchor:start;font-size:11.5px}
+html.rf .rfpgc .rf-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#111;border-radius:999px;padding:12px 18px;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+html.rf .rfpgc .rf-hint svg{width:18px;height:18px}
+html.rf .rfpgc .rf-ctgo .rf-bot{margin-top:0;flex:none}
+html.rf .rfpgc .rf-ctgo .rf-bot small{color:#AEAEB2}
+
+/* ====== FENÊTRES D'AJOUT ET DE DÉTAIL AU NOUVEAU STYLE (Cyril 4/12 8h55 : « refaire l'Espace de A à Z dans le nouveau modèle ») ======
+   même matière que l'Accueil : fond gris clair, cartes blanches très arrondies, choix en noir, boutons en pilule (noir = valider) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet{background:var(--rf-bg)!important;border-radius:34px 34px 0 0!important;color:var(--rf-ink)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet .grab{background:#C9C9CE!important;width:40px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead{background:transparent!important;border:0!important;padding:6px 18px 10px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead h2{font-size:24px!important;font-weight:600!important;letter-spacing:-.025em!important;color:var(--rf-ink)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead small{color:var(--rf-mute)!important;font-weight:500!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead .xclose,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead .xback{background:var(--rf-card)!important;color:var(--rf-ink)!important;border:0!important;box-shadow:none!important;border-radius:999px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in{background:transparent!important}
+/* les champs : une carte blanche par champ, le titre en petit, la valeur en grand (elle se tape dans la fenêtre du bas) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in label:not(.dpw-r,.prf-d):not(:is(.card,.prf-id) label):has(> input:not([type=checkbox]):not([type=file]),> select,> textarea){display:flex!important;flex-direction:column;gap:2px;background:var(--rf-card)!important;border:0!important;box-shadow:none!important;border-radius:20px!important;padding:10px 16px 10px!important;font-size:12.5px!important;font-weight:500!important;color:var(--rf-mute)!important;text-transform:none!important;letter-spacing:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in label>span:first-child,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in label>small:first-child{font-size:12.5px!important;font-weight:500!important;color:var(--rf-mute)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in label input:not([type=checkbox]):not([type=file]),html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in label select,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in label textarea{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;padding:2px 0!important;margin:0!important;min-height:0!important;height:auto!important;font-size:17px!important;font-weight:500!important;color:var(--rf-ink)!important;border-radius:0!important;width:100%}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in label input::placeholder,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in label textarea::placeholder{color:#C9C9CE!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in label select{-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--rf-mute) 50%),linear-gradient(-45deg,transparent 50%,var(--rf-mute) 50%)!important;background-size:6px 6px!important;background-position:calc(100% - 10px) 55%,calc(100% - 4px) 55%!important;background-repeat:no-repeat!important;padding-right:22px!important}
+/* gros montant (dépense, produit) : la carte blanche, le chiffre en très grand */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .dpw-mt{background:var(--rf-card)!important;border:0!important;box-shadow:none!important;border-radius:28px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .dpw-mm{background:transparent!important;padding:0!important;display:flex!important;flex-direction:row!important;align-items:baseline;justify-content:center}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .dpw-mm input{font-size:44px!important;font-weight:600!important;letter-spacing:-.03em;text-align:right;width:auto!important;max-width:70%}
+/* cartes, totaux, conseils */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .card,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .dp-photo{background:var(--rf-card)!important;border:0!important;box-shadow:none!important;border-radius:24px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .card.cf-rien{background:transparent!important;border:1px dashed #C9C9CE!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .hint{color:var(--rf-mute)!important}
+/* choix : pilules et tuiles ; le choix fait en noir */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet .seg{background:var(--rf-soft)!important;box-shadow:none!important;border:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet .seg button{color:var(--rf-mute)!important;font-weight:600!important;background:transparent!important;box-shadow:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet .seg button[aria-selected=true]{background:var(--rf-blk)!important;color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in [role=radiogroup] button,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .dp-cats button,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .pr-u button{background:var(--rf-card)!important;border:0!important;box-shadow:none!important;color:var(--rf-ink)!important;border-radius:20px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in [role=radiogroup] button[aria-checked=true],html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .dp-cats button[aria-pressed=true],html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .pr-u button[aria-pressed=true]{background:var(--rf-blk)!important;color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in [role=radiogroup] button[aria-checked=true] small{color:#AEAEB2!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in [role=radiogroup] button svg,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .dp-cats button svg{color:currentColor!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .cl-case{background:var(--rf-soft)!important;box-shadow:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in [aria-checked=true] .cl-case{background:var(--rf-blk2)!important;color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .lnk{color:var(--rf-ink)!important;font-weight:600!important}
+/* le bas : Annuler en pilule blanche, valider en pilule noire */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-foot{background:var(--rf-bg)!important;border-top:0!important;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-foot .btn{background:var(--rf-card)!important;color:var(--rf-ink)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;font-weight:600!important;min-height:50px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-foot .btn.go{background:var(--rf-blk)!important;color:#fff!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-foot .btn.go,html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet .seg button[aria-selected=true],html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in [role=radiogroup] button[aria-checked=true],html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .dp-cats button[aria-pressed=true],html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .pr-u button[aria-pressed=true]{background:#fff!important;color:#111!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .scrim.on{background:rgba(20,20,22,.45)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead h2::after{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .dpw-g,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .prf-id{background:var(--rf-card)!important;border:0!important;box-shadow:none!important;border-radius:24px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in label.dpw-r input,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in label.dpw-r select{width:auto!important;flex:1;text-align:right!important;text-align-last:right;font-size:15.5px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in label.dpw-r>span{color:var(--rf-ink)!important;font-weight:600!important;font-size:15px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in label.prf-d input{font-size:17px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet{--card:var(--rf-card);--soft:var(--rf-soft);--bg:var(--rf-bg);--fg:var(--rf-ink);--muted:var(--rf-mute);--nuit:var(--rf-blk);--z-tile:var(--rf-card);--z-tile2:var(--rf-soft);--z-bg:var(--rf-bg);--z-fg:var(--rf-ink);--z-mut:var(--rf-mute);--z-nuit:var(--rf-blk);--z-sur:#fff;--zc-fld:var(--rf-card)}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet{--line:rgba(255,255,255,.08);--nuit:#F4F4F5;--z-nuit:#F4F4F5;--z-sur:#111}
+/* FICHES (client, facture, devis…) : le haut devient le bloc noir de l'Accueil */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead:has(> div > button:not([hidden]):not(.xclose)){background:var(--rf-blk)!important;border-radius:28px!important;margin:8px 8px 6px!important;padding:14px 18px 18px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead:has(> div > button:not([hidden]):not(.xclose)) h2{color:#fff!important;font-size:26px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead:has(> div > button:not([hidden]):not(.xclose)) small{color:#8E8E93!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead:has(> div > button:not([hidden]):not(.xclose)) .xback{background:var(--rf-blk2)!important;color:#fff!important;padding:7px 14px!important;margin-bottom:10px!important;font-weight:600!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead:has(> div > button:not([hidden]):not(.xclose)) .xclose{background:var(--rf-blk2)!important;color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .pcm-reste{background:var(--rf-card)!important;border:0!important;box-shadow:none!important;border-radius:24px!important;color:var(--rf-ink)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .pcm-reste strong,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .pcm-reste strong *{color:var(--rf-ink)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .colis div.on::before{background:var(--rf-ink)!important;box-shadow:0 0 0 4px var(--rf-soft)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go:not(.sheet-foot *){background:var(--rf-blk)!important;color:#fff!important;border:0!important;box-shadow:none!important;border-radius:999px!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go:not(.sheet-foot *){background:#fff!important;color:#111!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .cf-act button,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .clf-act button{background:var(--rf-card)!important;box-shadow:none!important;border:0!important;border-radius:24px!important}
+/* la nuit : plus de bleu nuit de l'ancienne appli, partout (gris anthracite du nouveau style) */
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u){--bg:var(--rf-bg);--card:var(--rf-card);--soft:var(--rf-soft);--fg:var(--rf-ink);--muted:#8E8E93;--line:rgba(255,255,255,.08);--z-bg:var(--rf-bg);--z-tile:var(--rf-card);--z-tile2:var(--rf-soft);--z-fg:var(--rf-ink);--z-mut:#8E8E93}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u){--nuit:var(--rf-blk);--z-nuit:var(--rf-blk)}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u){--nuit:#F4F4F5;--z-nuit:#F4F4F5;--z-sur:#111}
+/* plus aucune trace du bleu nuit de l'ancien modèle : toutes les couleurs des pages (cartes, fonds, boutons) ramenées au noir / gris du nouveau style */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u),html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) *{--fg:#0F0F10!important;--n1-fg:#0F0F10!important;--nuit:#262628!important;--n1-nuit:#262628!important;--ink:#262628!important;--inv:#262628!important;--t-nui:#262628!important;--pc-anneau:#262628!important;--muted:#6E6E73!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u),html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) *{--card:#1A1A1C!important;--cd-card:#1A1A1C!important;--chw-card:#1A1A1C!important;--clw-card:#1A1A1C!important;--dvw-card:#1A1A1C!important;--ee-card:#1A1A1C!important;--pdw-card:#1A1A1C!important;--plw-card:#1A1A1C!important;--prw-card:#1A1A1C!important;--rgw-card:#1A1A1C!important;--w-card:#1A1A1C!important;--tile:#1A1A1C!important;--cx:#1A1A1C!important;--rs:#1A1A1C!important;--n1-calme:#1A1A1C!important;--z-tile:#1A1A1C!important;--soft:#232326!important;--chw-soft:#232326!important;--clw-soft:#232326!important;--dvw-soft:#232326!important;--ee-soft:#232326!important;--pdw-soft:#232326!important;--w-soft:#232326!important;--z-tile2:#232326!important;--bg:#0A0A0B!important;--z-bg:#0A0A0B!important;--n1-bg:#0A0A0B!important;--line:rgba(255,255,255,.08)!important;--ep-line:rgba(255,255,255,.1)!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u),html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) *{--fg:#F4F4F5!important;--n1-fg:#F4F4F5!important;--nuit:#F4F4F5!important;--n1-nuit:#F4F4F5!important;--muted:#8E8E93!important;--ink:#2C2C2E!important;--inv:#2C2C2E!important;--t-nui:#2C2C2E!important;--pc-anneau:#2C2C2E!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .xhead:has(> div > button:not([hidden]):not(.xclose)) > div > button:not(.xclose){background:var(--rf-blk2)!important;color:#fff!important;border-radius:999px!important;padding:7px 14px!important;margin-bottom:10px!important;font-weight:600!important;border:0!important;box-shadow:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet.rf-plein .xhead{background:var(--rf-blk)!important;border-radius:28px!important;margin:8px 8px 6px!important;padding:16px 18px 18px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet.rf-plein .xhead h2{color:#fff!important;font-size:26px!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet.rf-plein .xhead small{color:#8E8E93!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet.rf-plein .xhead .xclose{background:var(--rf-blk2)!important;color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet.rf-plein .grab{display:none!important}
+/* Créer : les tuiles de l'Accueil (icône dans un rond gris, nom en gras) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #ep-creer{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #ep-creer>button{background:var(--rf-card)!important;border-radius:26px!important;box-shadow:none!important;border:0!important;padding:14px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:space-between!important;height:104px!important;font-weight:600!important;font-size:15px!important;color:var(--rf-ink)!important;text-align:left!important;width:auto!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #ep-creer>button .pk-v,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #ep-creer>button>span:first-child{width:40px!important;height:40px!important;border-radius:50%!important;background:var(--rf-soft)!important;box-shadow:none!important;display:grid!important;place-items:center!important;margin:0!important}
+/* Mes options : tuiles blanches, icônes noires dans un rond gris, plus de couleurs pastel ni de pointillés */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .mo-pan .mo-boite{background:var(--rf-bg)!important;box-shadow:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .mo-pan .mq-t{background:var(--rf-card)!important;border:0!important;box-shadow:none!important;border-radius:22px!important;color:var(--rf-ink)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .mo-pan .mq-t :is(.mq-i,.mq-ic,span:first-child:has(svg)){background:var(--rf-soft)!important;color:var(--rf-ink)!important;box-shadow:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .mo-pan .mq-t svg{color:var(--rf-ink)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #ep-creer>button{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #ep-creer>button *{text-align:left!important;align-items:flex-start!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .mo-pan .mq-t,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .mo-pan .mq-t::before,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .mo-pan .mq-t::after{border:0!important;outline:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .mo-pan .mq-t :is(.mq-p,.mq-plus,[class*=plus]){background:var(--rf-soft)!important;color:var(--rf-ink)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go:disabled,html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go:disabled{background:var(--rf-soft)!important;color:var(--rf-mute)!important;opacity:1!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go:disabled *,html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go:disabled *{color:var(--rf-mute)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go.pl-ph,html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go.pl-ph{background:var(--rf-card)!important;color:var(--rf-ink)!important;opacity:1!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go.pl-ph *,html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go.pl-ph *{color:var(--rf-ink)!important;opacity:1!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .btn.go.pl-ph small{color:var(--rf-mute)!important}
+/* nuit : « Photo d'un plan » en tuile sombre, texte clair (la variable --rf-card n'arrive pas dans la fenêtre) */
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet-in .btn.go.pl-ph{background:#1A1A1C!important;color:#F4F4F5!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet-in .btn.go.pl-ph *{color:#F4F4F5!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet-in .btn.go.pl-ph small{color:#8E8E93!important}
+/* fiches : plus de petites icônes de couleur ni de vert, tout en noir/gris ; la tuile Pré-devis choisie en noir (blanche la nuit) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) :is(.clw-ri,.chw-ri,.clw-i,.chw-i){color:var(--rf-ink,#0F0F10)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) :is(.pcm-pt,.pcm-kv) b{color:inherit!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) :is(.pcm-pt,.pcm-kv).neg b{color:#D7263D!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .clw.pk{background:#fff!important;box-shadow:0 0 0 1.5px #0F0F10!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .clw.pk{background:#1A1A1C!important;box-shadow:0 0 0 1.5px #F4F4F5!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) :is(.clw-ri,.chw-ri,.clw-i,.chw-i){color:#F4F4F5!important}
+/* nuit : la tuile choisie (Pré-devis, Devis, Factures…) en carte sombre entourée de blanc, plus de bleu nuit */
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) :is(:is(#v-devis,#v-factures,#v-depenses):not(#z):not(#y) .dvw-t[aria-selected="true"],:is(#v-clients,#xsheet):not(#z):not(#y) .clw-dt[aria-selected="true"],#v-produits:not(#z):not(#y) .prw-d[aria-selected=true],#vov-b.pdw-on:not(#z) .vmenu .dv-seg>button[aria-selected=true],#v-planning:not(#z):not(#y) .seg.pl-tu.pl-tu.pl-tu>button[aria-selected="true"]){background:#1A1A1C!important;border-color:#F4F4F5!important;color:#F4F4F5!important}
+/* le principal de chaque page dans le bloc noir (Cyril 4/12 10h35), mêmes lettres que la carte du rdv de l'Accueil */
+html.rf .rfhero{padding:4px 8px 2px;margin-top:12px;cursor:default;-webkit-tap-highlight-color:transparent}
+html.rf .rfhero.rf-hgo{cursor:pointer}
+html.rf .rfhero .rf-r{display:flex;gap:14px;align-items:center}
+html.rf .rfh-k{display:block;font-size:12.5px;color:#8E8E93;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf .rfh-n{font-size:34px;font-weight:600;letter-spacing:-.035em;line-height:1.1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+html.rf .rfh-n.rfh-mot{font-size:24px;letter-spacing:-.02em}
+html.rf .rfh-n em{font-style:normal;font-size:14px;color:#8E8E93;font-weight:500;margin-left:6px;letter-spacing:0}
+html.rf .rfhero .rf-s{font-size:13px;color:#AEAEB2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf .rfhero .rf-go{width:46px;height:46px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;flex:none}
+html.rf .rfhero .rfbar.rf-bw i{background:#fff}
+html.rf .rfhero .rfmore{padding:0;margin-top:10px}
+html.rf .rfb.rf-hb>.rfmore{margin-top:10px;padding:0 8px;cursor:pointer}
+html.rf .rfb.rf-hb .rft h1{font-size:24px}
+html.rf .rfb.rf-hb .rfseg{margin-top:14px}
+html.rf .rfhero:active{opacity:.85}
+/* fenêtres pleine page : l'essentiel dans le bloc noir */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein.rf-xhon .xhead{flex-wrap:wrap!important;row-gap:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh{flex:0 0 100%;width:100%;margin:2px -8px 0;color:#fff}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rfhero{margin-top:10px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh small.rfh-k{color:#8E8E93!important;font-size:12.5px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh :is(button.rf-xa,.rf-xpl button){appearance:none;border:0!important;box-shadow:none!important;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xact{display:flex;justify-content:space-between;gap:6px;margin:14px 8px 0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh button.rf-xa{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:none!important;color:#fff!important;padding:0!important;min-height:0!important;height:auto!important;width:auto!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh button.rf-xa>span{width:48px;height:48px;border-radius:50%;background:#3A3A3D;display:grid;place-items:center;color:#fff}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh button.rf-xa:first-child>span{background:#fff;color:#111}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh button.rf-xa svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh button.rf-xa small{color:#AEAEB2!important;font-size:12px!important;font-weight:500}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh button.rf-xa:disabled{opacity:.35}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xst{display:flex;gap:4px;margin:14px 8px 0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xst span{flex:1;font-size:12px;color:#6E6E73;display:flex;flex-direction:column;gap:6px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xst i{height:3px;border-radius:3px;background:#3A3A3D}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xst span.rf-on{color:#fff}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xst span.rf-on i{background:#fff}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xpl{display:flex;gap:8px;margin:14px 8px 0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xpl button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:50px!important;border-radius:999px!important;font-size:15px!important;font-weight:600!important;padding:0 12px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xpl .rf-xp1{background:#fff!important;color:#111!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xpl .rf-xp2{background:#3A3A3D!important;color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xpl svg{width:20px;height:20px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rfmore{color:#AEAEB2}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-xhon .rf-cache{display:none!important}
+/* Cyril 4/12 13h20 : « le noir du bloc monte droit jusqu'en haut » → le bloc touche le haut de l'écran et les bords, arrondi seulement en bas */
+html.rf body:not(#z):not(#y):not(#x) :is(.rfa,.rfpgh,#f2m.rfm,#rfpl) .rfb:not(.rf-x0){margin:0 -16px!important;border-radius:0 0 36px 36px!important;padding-top:calc(max(env(safe-area-inset-top),14px) + 10px)!important}
+/* sous la barre d'état (heure, batterie) : toujours le noir du bloc, sur tous les écrans */
+html.rf.rfpg-on body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#262628;z-index:2147483100;pointer-events:none}
+html.rf.rfpg-on[data-theme=dark] body::before{background:#1C1C1E}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z){margin-left:-16px!important;margin-right:-16px!important;padding-left:16px!important;padding-right:16px!important}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x){padding-top:0!important;margin-top:0!important}
+/* Cyril 4/12 13h18 « encore de l'ancienne version sous le bloc » : fiche client = tuiles de l'Accueil (blanches, la choisie en noir), plus de contours ni de pointillés */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .clw-d3 .clw-dt{background:var(--rf-card,#fff)!important;border:0!important;box-shadow:none!important;border-radius:24px!important;outline:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .clw-d3 .clw-dt[aria-selected="true"]{background:#262628!important;color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .clw-d3 .clw-dt[aria-selected="true"] *{color:#fff!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .clw-d3 .clw-dt{background:#1A1A1C!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet:not(#a):not(#b):not(#c) .clw-d3 .clw-dt[aria-selected="true"]{background:#fff!important;border-color:transparent!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .clw-d3 .clw-dt[aria-selected="true"] *{color:#111!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .sheet-in .card.cf-rien{background:var(--rf-card,#fff)!important;border:0!important;border-radius:24px!important;box-shadow:none!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .sheet-in .card.cf-rien{background:#1A1A1C!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet details.xsec>summary,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .btn.cf-tout{display:flex!important;align-items:center;justify-content:space-between;width:100%;background:var(--rf-card,#fff)!important;border:0!important;box-shadow:none!important;border-radius:20px!important;padding:15px 18px!important;font-size:15px!important;font-weight:600!important;color:var(--rf-ink,#0F0F10)!important;height:auto!important;min-height:52px;text-align:left}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet :is(details.xsec>summary,.btn.cf-tout){background:#1A1A1C!important;color:#F4F4F5!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .clw-id .cf-av{background:var(--rf-soft,#E9E9EB)!important;color:var(--rf-ink,#0F0F10)!important;border:0!important}
+/* Mes options : le haut en bloc noir (titre + nombre branchées + l'option à découvrir), tuiles blanches dessous */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-tt{background:#262628!important;color:#fff!important;border-radius:28px 28px 0 0!important;padding:18px 18px 8px!important;margin:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-tt b{color:#fff!important;font-size:24px!important;font-weight:600!important;letter-spacing:-.025em}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-tt small{color:#8E8E93!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-cpt{background:#3A3A3D!important;color:#fff!important;border:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-cpt i{color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hero{background:#262628!important;color:#fff!important;border:0!important;box-shadow:none!important;border-radius:0 0 28px 28px!important;margin:0 0 6px!important;padding:8px 18px 20px!important;background-image:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hero b{color:#fff!important;font-size:24px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hero small{color:#AEAEB2!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hb{color:#D2AE72!important;background:none!important;padding:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hgo{background:#fff!important;color:#111!important;border:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hi{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-t{background:var(--rf-card,#fff)!important;border:0!important;box-shadow:none!important;border-radius:24px!important;background-image:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-t .mq-i{background:var(--rf-soft,#E9E9EB)!important;color:var(--rf-ink,#111)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-t .mq-p{background:var(--rf-soft,#E9E9EB)!important;color:var(--rf-ink,#111)!important;border:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-sec{color:var(--rf-ink,#111)!important;font-size:17px!important;font-weight:600!important;text-transform:none!important;letter-spacing:-.01em!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan :is(.mq-tt,.mq-hero){background:#1C1C1E!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-t{background:#1A1A1C!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-t :is(.mq-i,.mq-p){background:#2C2C2E!important;color:#F4F4F5!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet .dv-mod{background:var(--rf-soft,#E9E9EB)!important;box-shadow:none!important;border:0!important;color:var(--rf-ink,#111)!important}
+/* Cyril 4/12 13h43 : « la barre du bas tout le temps, sur n'importe quelle page ; la page s'adapte à elle » →
+   la barre passe au-dessus de tout, les fenêtres (fiches, Réglages, Mes plans, ajouts, Mes options) s'arrêtent juste au-dessus */
+@media (max-width:700px){
+html.rf.rfpg-on{--rf-nav:calc(84px + env(safe-area-inset-bottom,0px))}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x) #rfnav{z-index:2147482000!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet{bottom:var(--rf-nav)!important;max-height:calc(100% - var(--rf-nav))!important;padding-bottom:0!important;border-radius:28px 28px 28px 28px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet:not(.on){transform:translateY(calc(100% + var(--rf-nav) + 40px))!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein{border-radius:0 0 28px 28px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein .xhead{margin:0 0 6px!important;border-radius:0 0 28px 28px!important;padding-top:calc(max(env(safe-area-inset-top),14px) + 10px)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mo-boite{bottom:var(--rf-nav)!important;max-height:calc(100% - var(--rf-nav) - 8px)!important}
+}
+@media (max-width:700px){
+/* les boutons du bas d'une fenêtre (Modifier / Envoyer, Valider le pré-devis…) font partie de la fenêtre, juste au-dessus de la barre */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .sheet-foot:not([hidden]){position:static!important;bottom:auto!important;left:auto!important;right:auto!important;flex:none;padding:10px 12px 12px!important;background:none!important;pointer-events:auto!important}
+}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein>.grab{display:none!important}
+/* une fenêtre avec sa propre barre (pré-devis en grand, plan, cotes) : sa barre prend le relais */
+html.rf.rf-relais body:not(#z):not(#y):not(#x):not(#w) #rfnav{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .sheet.rf-plein{padding-top:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .sheet.rf-plein .xhead{transform:none!important}
+/* Cyril 4/12 14h14 : sur l'Accueil, les 7 jours dans le bloc (aujourd'hui au centre, 3 de chaque côté) ; la pastille garde sa taille */
+html.rf .rfa .rfwk{gap:max(2px,calc((100% - 308px)/6))}

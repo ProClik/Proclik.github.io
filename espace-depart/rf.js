@@ -21,7 +21,54 @@ var $=function(s,r){return (r||d).querySelector(s)},$$=function(s,r){return [].s
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var lsG=function(k,v){try{var x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}};
 var lsS=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-function sv(p,w){return '<svg viewBox="0 0 24 24" aria-hidden="true"'+(w?' style="stroke-width:'+w+'"':'')+'>'+p+'</svg>'}
+function sv(p,w){return '<svg viewBox="0 0 24 24" aria-hidden="true"'+(w?' style="stroke-width:'+(Math.round(w*68)/100)+'"':'')+'>'+p+'</svg>'}
+/* icônes au trait fin (les mêmes que les maquettes validées, icones-trait-fin.js), dessinées en vrai SVG : nettes sur iPhone, trait affiné (Cyril 4/12 7h54) */
+var RFICM={"predevis":"<path d=\"M13 20.5H7a2.5 2.5 0 0 1-2.5-2.5V6A2.5 2.5 0 0 1 7 3.5h7.5A2.5 2.5 0 0 1 17 6v3M8 8h6M8 11.5h3.6\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M15 14.5h4.4a1.6 1.6 0 0 1 1.6 1.6v2.8a1.6 1.6 0 0 1-1.6 1.6H15a1.6 1.6 0 0 1-1.6-1.6v-2.8a1.6 1.6 0 0 1 1.6-1.6zM17.2 12.3v2.2\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"15.9\" cy=\"17.5\" r=\"0.8\" fill=\"currentColor\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"0.8\" fill=\"currentColor\"/>","devis":"<path d=\"M13.6 20.5H7a2.5 2.5 0 0 1-2.5-2.5V6A2.5 2.5 0 0 1 7 3.5h7.5A2.5 2.5 0 0 1 17 6v3.6M8 8h6M8 11.5h3.6\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M19.3 12.2l1.5 1.5-6.1 6.1-2.3.6.6-2.3z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","factures":"<path d=\"M6.5 3.5h11v17l-2.2-1.4-2.1 1.4-2.2-1.4-2.2 1.4-2.3 1.4z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14.2 9.3a2.8 2.8 0 1 0 0 3.6M8.6 10.3h4.2M8.6 12h4.2\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","cadences":"<g transform=\"translate(12 12) scale(.86) translate(-12 -12)\"><path stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" d=\"M3.4 15.6a8.6 8.6 0 0 1 17.2 0v1.6a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2z\" fill=\"currentColor\"/><g><path d=\"M12 15.4l3.4-4.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"15.4\" r=\"1.8\" fill=\"currentColor\" /><path d=\"M6.6 13.4h.6M17 13.4h.6M8.4 9.6l.4.4M12 8v.6\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g>","chantiers":"<path d=\"M3.5 17.5h17M5 17.5v-1.5a7 7 0 0 1 14 0v1.5M10 9.3V7.4a.9.9 0 0 1 .9-.9h2.2a.9.9 0 0 1 .9.9v1.9\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","plans":"<path d=\"M7 3.5h10A3.5 3.5 0 0 1 20.5 7v10a3.5 3.5 0 0 1-3.5 3.5H7A3.5 3.5 0 0 1 3.5 17V7A3.5 3.5 0 0 1 7 3.5zM3.5 12h6M14 12h6.5M12 3.5v5M12 13v7.5\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","cotes":"<path d=\"M3.6 15.6 15.6 3.6a1.5 1.5 0 0 1 2.1 0l2.7 2.7a1.5 1.5 0 0 1 0 2.1L8.4 20.4a1.5 1.5 0 0 1-2.1 0l-2.7-2.7a1.5 1.5 0 0 1 0-2.1zM7.4 11.8l2 2M10.2 9l1.4 1.4M13 6.2l2 2\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","vehicules":"<g transform=\"translate(12 12) scale(.86) translate(-12 -12)\"><path stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" d=\"M2.6 7.2a1.6 1.6 0 0 1 1.6-1.6h9.6a1.6 1.6 0 0 1 1.6 1.6v1.6h2.8l3.2 3.8v3.8a1.6 1.6 0 0 1-1.6 1.6H4.2a1.6 1.6 0 0 1-1.6-1.6z\" fill=\"currentColor\"/><g><circle cx=\"7.4\" cy=\"18.4\" r=\"2.6\" fill=\"currentColor\" stroke=\"currentColor\"/><circle cx=\"17\" cy=\"18.4\" r=\"2.6\" fill=\"currentColor\" stroke=\"currentColor\"/><rect x=\"16.4\" y=\"10.2\" width=\"2.6\" height=\"2.4\" rx=\"0.8\" fill=\"currentColor\" /></g></g>","monequipe":"<g transform=\"translate(12 12) scale(.86) translate(-12 -12)\"><circle stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" cx=\"5.4\" cy=\"9.4\" r=\"2.4\" fill=\"currentColor\"/><path stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" d=\"M1.6 19c0-2.8 1.5-4.6 3.8-4.6 1 0 1.8.3 2.4.8-.8 1-1.2 2.3-1.3 3.8z\" fill=\"currentColor\"/><circle stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" cx=\"18.6\" cy=\"9.4\" r=\"2.4\" fill=\"currentColor\"/><path stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" d=\"M22.4 19c0-2.8-1.5-4.6-3.8-4.6-1 0-1.8.3-2.4.8.8 1 1.2 2.3 1.3 3.8z\" fill=\"currentColor\"/><circle stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" cx=\"12\" cy=\"7.8\" r=\"3.4\" fill=\"currentColor\" /><path stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" d=\"M7.4 19.4c0-3.4 2-5.4 4.6-5.4s4.6 2 4.6 5.4z\" fill=\"currentColor\"/><g></g></g>","equipe":"<circle cx=\"12\" cy=\"7.5\" r=\"3\" fill=\"none\" stroke=\"currentColor\"/><path d=\"M6.5 19c.5-3 2.6-4.6 5.5-4.6s5 1.6 5.5 4.6\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"5\" cy=\"10\" r=\"2.2\" fill=\"none\" stroke=\"currentColor\"/><circle cx=\"19\" cy=\"10\" r=\"2.2\" fill=\"none\" stroke=\"currentColor\"/><path d=\"M2.5 17c.3-1.8 1.3-2.8 2.8-3M21.5 17c-.3-1.8-1.3-2.8-2.8-3\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","prix":"<path d=\"M2.8 4h2.3l2.3 10.6h10.8L20.6 7H6.2\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"9.4\" cy=\"19\" r=\"1.5\" fill=\"none\" stroke=\"currentColor\"/><circle cx=\"16.8\" cy=\"19\" r=\"1.5\" fill=\"none\" stroke=\"currentColor\"/>","produits":"<path d=\"M12.6 3.5H19a1.5 1.5 0 0 1 1.5 1.5v6.4a2 2 0 0 1-.6 1.4l-7.4 7.4a2 2 0 0 1-2.8 0l-5.4-5.4a2 2 0 0 1 0-2.8l7.4-7.4a2 2 0 0 1 1.4-.6zM9.5 12.5l2 2M12 10l2 2\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"16.4\" cy=\"7.6\" r=\"1.3\" fill=\"none\" stroke=\"currentColor\"/>","depenses":"<path d=\"M6 5.5h12A2.5 2.5 0 0 1 20.5 8v8a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 16V8A2.5 2.5 0 0 1 6 5.5zM3.5 9.5h17M7 15h3.5\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","clients":"<circle cx=\"9\" cy=\"8.2\" r=\"3.2\" fill=\"none\" stroke=\"currentColor\"/><path d=\"M3.4 19.6c.6-3.3 2.8-5.1 5.6-5.1s5 1.8 5.6 5.1\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"16.6\" cy=\"9\" r=\"2.5\" fill=\"none\" stroke=\"currentColor\"/><path d=\"M16.4 14.4c2.3.1 3.8 1.5 4.3 4.1\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","reseaux":"<g transform=\"translate(12 12) scale(.86) translate(-12 -12)\"><path stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" d=\"M7 12 17 6M7 12l10 6\"/><circle stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" cx=\"17.4\" cy=\"5.6\" r=\"3.2\" fill=\"currentColor\" /><circle stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" cx=\"6.4\" cy=\"12\" r=\"3.2\" fill=\"currentColor\" /><circle stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" cx=\"17.4\" cy=\"18.4\" r=\"3.2\" fill=\"currentColor\" /><path d=\"M7 12 17 6M7 12l10 6\"/><g></g></g>","options":"<circle cx=\"7.5\" cy=\"7.5\" r=\"3.3\" fill=\"none\" stroke=\"currentColor\"/><circle cx=\"16.5\" cy=\"7.5\" r=\"3.3\" fill=\"none\" stroke=\"currentColor\"/><circle cx=\"7.5\" cy=\"16.5\" r=\"3.3\" fill=\"none\" stroke=\"currentColor\"/><path d=\"M16.5 13v7M13 16.5h7\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","reglages":"<circle cx=\"12\" cy=\"12\" r=\"2.8\" fill=\"none\" stroke=\"currentColor\"/><path d=\"M10.3 3.6h3.4l.5 2.3 1.6.9 2.2-.8 1.7 2.9-1.7 1.6v1.9l1.7 1.6-1.7 2.9-2.2-.8-1.6.9-.5 2.3h-3.4l-.5-2.3-1.6-.9-2.2.8-1.7-2.9 1.7-1.6v-1.9L4.1 8.9l1.7-2.9 2.2.8 1.6-.9z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","widgets":"<path d=\"M6 3.5h3.5A2 2 0 0 1 11.5 5.5v3.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2zM14.5 3.5H18a2 2 0 0 1 2 2V7a2 2 0 0 1-2 2h-3.5a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2zM14.5 12H18a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2h-3.5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2zM6 14.5h3.5a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","scanner":"<path d=\"M3.6 8.4V6.6a3 3 0 0 1 3-3h1.8M15.6 3.6h1.8a3 3 0 0 1 3 3v1.8M20.4 15.6v1.8a3 3 0 0 1-3 3h-1.8M8.4 20.4H6.6a3 3 0 0 1-3-3v-1.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M7 12h10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","micro":"<g transform=\"translate(12 12) scale(.86) translate(-12 -12)\"><rect stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" x=\"8.4\" y=\"2.6\" width=\"7.2\" height=\"12\" rx=\"3.6\" fill=\"currentColor\" /><g></g><path d=\"M5.2 11.4a6.8 6.8 0 0 0 13.6 0M12 18.2v3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g>","loupe":"<g transform=\"translate(12 12) scale(.86) translate(-12 -12)\"><circle stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" cx=\"10.6\" cy=\"10.6\" r=\"7.2\" fill=\"currentColor\" /><path stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" d=\"M16 16l4.4 4.4\"/><path d=\"M16 16l4.4 4.4\"/><g><circle cx=\"10.6\" cy=\"10.6\" r=\"3.6\" fill=\"currentColor\" /></g></g>","lune":"<g transform=\"translate(12 12) scale(.86) translate(-12 -12)\"><path stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linejoin=\"round\" d=\"M19.6 14.6A7.6 7.6 0 1 1 9.4 4.4a6.2 6.2 0 0 0 10.2 10.2z\" fill=\"currentColor\"/><g></g></g>","soleil":"<circle cx=\"12\" cy=\"12\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\"/><path d=\"M12 2.8v1.8M12 19.4v1.8M2.8 12h1.8M19.4 12h1.8M5.5 5.5l1.3 1.3M17.2 17.2l1.3 1.3M5.5 18.5l1.3-1.3M17.2 6.8l1.3-1.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","creer":"<path d=\"M7 3.5h10A3.5 3.5 0 0 1 20.5 7v10a3.5 3.5 0 0 1-3.5 3.5H7A3.5 3.5 0 0 1 3.5 17V7A3.5 3.5 0 0 1 7 3.5zM12 8v8M8 12h8\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","planning":"<path d=\"M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3.5 10h17M8 3v4M16 3v4\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"8\" cy=\"13.8\" r=\"0.95\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"13.8\" r=\"0.95\" fill=\"currentColor\"/><circle cx=\"16\" cy=\"13.8\" r=\"0.95\" fill=\"currentColor\"/><circle cx=\"8\" cy=\"17.2\" r=\"0.95\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"17.2\" r=\"0.95\" fill=\"currentColor\"/>","accueil":"<path d=\"M4 10.6 12 4l8 6.6v8.4a1.5 1.5 0 0 1-1.5 1.5H15v-5.2a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.2H5.5A1.5 1.5 0 0 1 4 19z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"};
+/* icônes au trait fin qui manquaient (Cyril 4/12 13h18 « icônes trop épaisses et floues ») : même dessin que les autres (24 px, trait 1,35, bouts ronds) */
+var RFIC2={
+ afaire:'<rect x="4.5" y="4.5" width="15" height="15" rx="4"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/>',
+ valide:'<circle cx="12" cy="12" r="8"/><path d="M8.6 12.2l2.3 2.3 4.5-4.8"/>',
+ aide:'<circle cx="12" cy="12" r="8"/><path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.6-2.2 1.9-2.2 3.4"/><path d="M12 16.6v.1"/>',
+ alerte:'<path d="M12 4.5l8 14H4z"/><path d="M12 10v4M12 16.6v.1"/>',
+ appel:'<path d="M6.5 4.5h3l1.5 4-2 1.3a10 10 0 0 0 5.2 5.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A14.5 14.5 0 0 1 4.5 6.5a2 2 0 0 1 2-2z"/>',
+ telephone:'<rect x="7" y="3.5" width="10" height="17" rx="2.5"/><path d="M11 17.5h2"/>',
+ sms:'<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16h0a1 1 0 0 1-1-1z"/><path d="M8.5 9h7M8.5 12h4.5"/>',
+ mail:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/>',
+ route:'<path d="M3.5 11l17-7-7 17-2-8z"/>',
+ assistant:'<rect x="5" y="7" width="14" height="11" rx="3.5"/><path d="M12 7V4.5M9.5 12v.1M14.5 12v.1M9.5 15h5"/><path d="M3 11.5v3M21 11.5v3"/>',
+ cliky:'<rect x="5" y="7" width="14" height="11" rx="3.5"/><path d="M12 7V4.5M9.5 12v.1M14.5 12v.1M9.5 15h5"/>',
+ avis:'<path d="M12 4.5l2.3 4.7 5.2.8-3.8 3.7.9 5.2L12 16.4l-4.6 2.5.9-5.2-3.8-3.7 5.2-.8z"/>',
+ barrebas:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M3.5 15h17M8 17h.1M12 17h.1M16 17h.1"/>',
+ cadenas:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2"/>',
+ cle:'<circle cx="8" cy="15" r="3.8"/><path d="M10.8 12.2L19.5 3.5M16.5 6.5l2 2M14.5 8.5l1.8 1.8"/>',
+ colis:'<path d="M4.5 8l7.5-4 7.5 4v8.5L12 20.5l-7.5-4z"/><path d="M4.5 8L12 12l7.5-4M12 12v8.5M8.3 6l7.5 4"/>',
+ conversation:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h8A2.5 2.5 0 0 1 17 6.5v5a2.5 2.5 0 0 1-2.5 2.5H9l-3.5 3V14A1.5 1.5 0 0 1 4 12.5z"/><path d="M17 9h.5A2.5 2.5 0 0 1 20 11.5v4a1.5 1.5 0 0 1-1.5 1.5V20l-3-3H12a2.5 2.5 0 0 1-2.2-1.3"/>',
+ corbeille:'<path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12.5h9l1-12.5M10 10.5v6M14 10.5v6"/>',
+ documents:'<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M8.5 12h7M8.5 15.5h5"/>',
+ notes:'<rect x="5.5" y="3.5" width="13" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/>',
+ drapeau:'<path d="M6 20.5V4M6 4.5h10.5l-2 4 2 4H6"/>',
+ identite:'<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 15.5a3.2 3.2 0 0 1 6 0M14 10h3.5M14 13h3.5"/>',
+ personne:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/>',
+ image:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/>',
+ photo:'<path d="M4 8.5A2 2 0 0 1 6 6.5h2l1.5-2h5l1.5 2h2a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.3"/>',
+ immeuble:'<rect x="5.5" y="3.5" width="13" height="17" rx="1.5"/><path d="M9 7.5h.1M12 7.5h.1M15 7.5h.1M9 11h.1M12 11h.1M15 11h.1M9 14.5h.1M15 14.5h.1M10.5 20.5v-3.5h3v3.5"/>',
+ lecture:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+ lien:'<path d="M10 14a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/>',
+ radiateur:'<rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M8 6v12M12 6v12M16 6v12M6 18v2M18 18v2"/>',
+ reservation:'<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9 14.5l2 2 4-4"/>',
+ travaux:'<path d="M4 11.5L12 5l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9 14.5l2 2 4-4"/>',
+ tva:'<circle cx="12" cy="12" r="8"/><path d="M9 15l6-6M9.5 9.5h.1M14.5 14.5h.1"/>',
+ enduit:'<path d="M5 15.5l9-9 3.5 3.5-9 9H5z"/><path d="M12.5 8l3.5 3.5M17 5l2 2"/>',
+ isolation:'<rect x="3.5" y="6" width="17" height="12" rx="1.5"/><path d="M3.5 12c2-3 4-3 5.7 0s3.7 3 5.6 0 3.7-3 5.7 0"/>',
+ ossature:'<path d="M4.5 4.5v15M10 4.5v15M15.5 4.5v15M19.5 4.5v15M4.5 4.5h15M4.5 19.5h15"/>',
+ plaques:'<rect x="4" y="4.5" width="7" height="15" rx="1"/><rect x="13" y="4.5" width="7" height="15" rx="1"/>',
+ vis:'<path d="M9 4.5h6l-1 3h-4z"/><path d="M12 7.5V20M10 10.5l4-1M10 13.5l4-1M10 16.5l4-1"/>',
+ equipe:'<circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.2A4.5 4.5 0 0 1 20.5 19"/>',
+ planning:'<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 13.5h.1M12 13.5h.1M16 13.5h.1M8 16.5h.1M12 16.5h.1"/>',
+ euro:'<path d="M17 6.5a6.5 6.5 0 1 0 0 11M5 10.5h8M5 13.5h8"/>'};
+function fins(){if(!tel())return;var tout=root.classList.contains("rfpg-on");[].forEach.call(d.querySelectorAll(tout?"svg.pci":"#rfnav svg.pci,#f2m.rfm svg.pci,#rfpl svg.pci,.rfa svg.pci,.rfx svg.pci,#rfsheet svg.pci"),function(g){var k=g.getAttribute("data-pci"),m=RFICM[k]||(tout?RFIC2[k]:"");if(!m)return;
+  var n=d.createElementNS("http://www.w3.org/2000/svg","svg");n.setAttribute("viewBox","0 0 24 24");n.setAttribute("aria-hidden","true");n.setAttribute("class","rfi");n.setAttribute("data-rfi",k);n.innerHTML=m;g.parentNode.replaceChild(n,g)})}
+var finT=0;new MutationObserver(function(){if(finT)return;finT=requestAnimationFrame(function(){finT=0;fins()})}).observe(d.body,{childList:true,subtree:true});
 var I={
  mic:sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
  scan:sv('<path d="M3.6 8.4V6.6a3 3 0 0 1 3-3h1.8M15.6 3.6h1.8a3 3 0 0 1 3 3v1.8M20.4 15.6v1.8a3 3 0 0 1-3 3h-1.8M8.4 20.4H6.6a3 3 0 0 1-3-3v-1.8"/><path d="M7 12h10"/>',2.1),
@@ -66,6 +113,11 @@ function page(){var v=courant(),on=tel()&&RFP[v]&&!(v==="planning"&&PLORIG);
 
 /* ================= la barre du bas ================= */
 var nav=d.createElement("nav");nav.id="rfnav";nav.className="rfx";nav.setAttribute("aria-label","Menu principal");d.body.appendChild(nav);
+/* Cyril 4/12 13h57 : la barre du bas est toujours là, SAUF quand une fenêtre a sa propre barre avec ses menus (pré-devis en grand, plan, prise de cotes) :
+   c'est alors sa barre à elle qui prend le relais */
+setInterval(function(){if(!tel())return;var vis=function(e){if(!e||e.hidden||e.closest("[hidden]"))return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight};
+  var vb=d.getElementById("vov-b"),relais=root.classList.contains("pc-plan-plein")||[].some.call(d.querySelectorAll(".ctov"),vis)||!!(vb&&vb.classList.contains("pdw-on")&&vis(vb));
+  root.classList.toggle("rf-relais",relais)},300);
 function info(v){try{return PCBarre.info(v)}catch(e){return null}}
 function badge(v){var s=$("#nb-"+v+" .badge");return s&&!s.hidden?+(s.textContent||0)||0:0}
 function barre(){if(!tel()){nav.hidden=true;return}nav.hidden=false;
@@ -76,6 +128,8 @@ function barre(){if(!tel()){nav.hidden=true;return}nav.hidden=false;
   h+='<button type="button" class="rf-plus" data-rfb="plus" aria-label="Créer">'+I.plus+"</button>";
   if(nav._h!==h){nav._h=h;nav.innerHTML=h}}
 nav.addEventListener("click",function(e){var b=e.target.closest("[data-rfb]");if(!b)return;var v=b.dataset.rfb;
+  /* la barre reste visible au-dessus des fenêtres : un appui ferme d'abord la fenêtre ouverte (fiche, Réglages, Mes options…) */
+  if(root.classList.contains("rfpg-on")){var xs=$("#xsheet.on"),xc=$("#x-close");if(xs&&xc)xc.click();var mo=$(".mo-pan.on .mo-voile");if(mo)mo.click()}
   if(v==="menu"){PCBarre.ouvert()?PCBarre.ferme():PCBarre.ouvre();setTimeout(barre,30);return}
   if(PCBarre.ouvert&&PCBarre.ouvert())PCBarre.ferme();
   if(v==="plus"){PCEP.agir("ep-creer");return}
@@ -125,8 +179,12 @@ function afaire(){var L=choses(),n=L.length,g;
     g='<div class="rftl" style="padding:22px;height:100%"><span class="rfic" style="width:48px;height:48px;background:var(--rf-blk);color:#fff">'+I.ok+'</span><div class="rf-bot"><b style="font-size:26px;letter-spacing:-.02em">Tout est à jour</b><small style="font-size:14px;margin-top:6px">Rien à faire de plus aujourd’hui.</small>'+
      (dm?'<div style="display:flex;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid rgba(128,128,128,.16);font-size:13.5px;color:var(--rf-mute)"><span style="color:var(--rf-ink);font-weight:500">Demain</span> '+esc(hh(dm.s))+" · "+esc(dm.t)+"</div>":"")+"</div></div>";
     return '<div class="rfg rfga" style="grid-template-columns:1fr">'+g+"</div>"}
-  if(n===1)return '<div class="rfg rfga" style="grid-template-columns:1fr">'+tuile(L[0],1)+"</div>";
-  if(n===2)return '<div class="rfg rfga">'+tuile(L[0],1)+tuile(L[1],1)+"</div>";
+  /* Cyril 4/12 13h20 (une seule chose à faire = une tuile géante, « écrasé, pas adapté ») : 1 ou 2 choses gardent une taille normale,
+     la place restante montre demain et « le reste est à jour » */
+  if(n<=2){var dm2=evs(iso(plus(auj(),1))),d0=dm2[0],cal='<svg viewBox="0 0 24 24" class="rfi" aria-hidden="true">'+(RFICM.planning||"")+"</svg>";
+    var tD='<button type="button" class="rftl" data-rfgo="planning"><span class="rf-top"><span class="rfic">'+cal+'</span></span><span class="rf-bot"><b>Demain</b><small>'+(d0?esc(hh(d0.s))+" · "+esc(d0.t)+(dm2.length>1?" · +"+(dm2.length-1):""):"Rien de prévu")+"</small></span></button>";
+    var tA='<div class="rftl"><span class="rf-top"><span class="rfic">'+I.ok+'</span></span><span class="rf-bot"><b>Le reste est à jour</b><small>Rien d’autre aujourd’hui</small></span></div>';
+    return '<div class="rfg rfga" style="grid-template-rows:1fr 1fr">'+(n===1?tuile(L[0],1).replace('class="rftl','style="grid-column:span 2" class="rftl'):tuile(L[0])+tuile(L[1]))+tD+tA+"</div>"}
   if(n===3)return '<div class="rfg rfga" style="grid-template-rows:1fr 1fr">'+tuile(L[0],1).replace('class="rftl','style="grid-row:span 2" class="rftl')+tuile(L[1])+tuile(L[2])+"</div>";
   return '<div class="rfg rfga" style="grid-template-rows:1fr 1fr">'+L.slice(0,n>4?3:4).map(function(a){return tuile(a)}).join("")+(n>4?pile(L.slice(3)):"")+"</div>"}
 function accueil(){var D=jours14(),j=D[SEL],dm=A.donnees(),demo=!!dm.demo;
@@ -179,6 +237,7 @@ PCEP.apres=function(){if(!tel())return oApres.apply(this,arguments);var w=$(".rf
   if(d.fonts&&d.fonts.ready)d.fonts.ready.then(function(){remplir();centre($(".rfa .rfwk"),SEL)})};
 PCEP.agir=function(v,el){if(tel()&&v&&String(v).indexOf("rf")===0)return true;return oAgir.apply(this,arguments)};
 /* les gestes de l'Accueil (le reste passe par les vrais boutons : data-f2, data-accv) */
+d.addEventListener("click",function(e){var g=e.target.closest(".rfa [data-rfgo]");if(!g)return;var n=d.getElementById("nb-"+g.dataset.rfgo);if(n){e.preventDefault();n.click()}});
 d.addEventListener("click",function(e){if(!tel())return;var a=e.target.closest(".rfa [data-rf]");if(!a)return;var v=a.dataset.rf;
   if(v.indexOf("j:")===0){e.stopPropagation();jour(+v.slice(2));return}
   if(v.indexOf("ya:")===0){e.stopPropagation();if(window.PCGPS)PCGPS.ouvrir(v.slice(3));return}
@@ -212,6 +271,8 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
   var q=$("#rfm-q",pan);q.addEventListener("input",function(){var t=q.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""),vu=0;
     $$(".rfmo [data-f2m]",pan).forEach(function(b){var ok=!t||String(b.dataset.nom).normalize("NFD").replace(/[̀-ͯ]/g,"").indexOf(t)>=0;b.hidden=!ok;if(ok)vu++});$(".rfmo .rf-vide",pan).hidden=!!vu});
   barre()}
+/* pas connecté (démo) : l'écran Pré-devis est vide (« Connectez-vous ») ; les pré-devis à valider sont dans Devis → on y va */
+if(pan)pan.addEventListener("click",function(e){var t=e.target.closest('[data-f2m="predevis"]');if(!t||$("#vpd .pdv-big"))return;var nd=$("#nb-devis");if(!nd)return;e.stopPropagation();e.preventDefault();PCBarre.ferme();setTimeout(function(){nd.click()},250)},true);
 if(pan)pan.addEventListener("click",function(e){if(!e.target.closest("[data-rfcx]"))return;e.stopPropagation();PCBarre.ferme();setTimeout(function(){var b=$("#vco button");if(b)b.click()},250)},true);
 if(pan){new MutationObserver(function(){if(tel()&&!pan.classList.contains("rfm-busy")&&$("[data-f2m]",pan)&&!$(".rfmo",pan)){pan.classList.add("rfm-busy");mosaique();pan.classList.remove("rfm-busy")}
     if(!tel())pan.classList.remove("rfm","rfx");setTimeout(barre,0)}).observe(pan,{childList:true,attributes:true,attributeFilter:["hidden","class"]})}
@@ -319,21 +380,87 @@ new MutationObserver(function(){if(pan&&pan.classList.contains("rfm")&&!pan.hidd
    Le haut de chaque page devient le bloc noir du Planning (titre, sous-titre, micro si recherche, rond « + » blanc,
    onglets en pastilles). Les onglets, le « + », le mois des dépenses et la recherche sont les VRAIS boutons de la page
    (on les touche pour vous) : rien n'est refait à côté, les listes restent celles de l'Espace, habillées en cartes. */
+/* Cyril 4/12 10h35 : « le bloc noir doit montrer le principal, c'est la marque de fabrique de l'Espace » → comme l'Accueil (le rdv en cours),
+   chaque page met dans son bloc noir LA chose qui compte (vraies données de la page), le reste dessous */
+function cache(e){if(e&&!e.classList.contains("rf-cache"))e.classList.add("rf-cache")}
+function px(e,k){if(e)e.dataset.rfpx=k;return e?"px:"+k:""}
+function heroH(o){if(!o)return "";
+  return '<div class="rfhero'+(o.go?" rf-hgo":"")+'"'+(o.go?' data-rfg="'+esc(o.go)+'" role="button" tabindex="0"':"")+'>'+(o.k?'<small class="rfh-k">'+esc(o.k)+"</small>":"")+
+   '<div class="rf-r"><div style="flex:1;min-width:0"><div class="rfh-n'+(o.mot?" rfh-mot":"")+'">'+esc(o.n)+(o.u?"<em>"+esc(o.u)+"</em>":"")+"</div>"+(o.s?'<div class="rf-s">'+esc(o.s)+"</div>":"")+"</div>"+
+   (o.go?'<span class="rf-go" aria-hidden="true">'+(o.ic||I.chd)+"</span>":"")+"</div>"+
+   (o.bar!=null?'<div class="rfbar rf-bw"><i style="width:'+Math.max(2,Math.min(100,o.bar))+'%"></i></div>':"")+
+   (o.more?'<div class="rfmore"><span>'+esc(o.more)+"</span></div>":"")+"</div>"}
+function heroDevis(V){var c=$(".cf-hero",V);if(!c)return null;cache(c);var b=$("b",c),em=b&&$("em",b),bt=$("button",c);
+  return {k:txt($("small",c)),n:b?txt(b).replace(em?txt(em):"","").trim():"",u:em?txt(em):"",s:txt($(":scope>span",c)),go:px(bt,"hdv"),more:bt?txt(bt):""}}
+function heroFactures(V){var g=$(".fvw-gt",V),li=g&&g.nextElementSibling;if(!li||!li.matches(".cf-li"))return null;
+  var r=$(".pcm-li",li),gl=txt($("b",g)).replace(/\s*\d+$/,"");
+  return {k:gl,n:txt($(".cf-m b",li)),s:txt($(".tx b",li))+" · "+txt($(".tx small",li)).split(" · ")[0],go:px(li,"hfa"),more:r?txt(r):"",ic:I.env}}
+function heroChantiers(V){var t=$(".chw-tete",V);if(t)return heroFiche(V,t);var k=$(".kpis",V);if(!k)return null;var K=$$(".kpi",k).map(function(x){return [txt($("small",x)),txt($("b",x))]});
+  cache(k);var sh=k.previousElementSibling;if(sh&&sh.matches(".sec-h"))cache(sh);var m=$("#ch-map",V),av=parseInt((K[1]||[])[1])||0;
+  return {k:(K[3]||[])[0],n:(K[3]||[])[1],s:(K[0]?K[0][1]+" "+K[0][0].toLowerCase():"")+(K[2]?" · signé "+K[2][1]:""),bar:av,more:"Avancement moyen "+((K[1]||[])[1]||"0 %"),go:px(m,"hmap"),ic:I.nav}}
+/* la fiche d'un chantier : le client et où il en est dans le bloc noir (comme l'Accueil), les tuiles dessous */
+function heroFiche(V,t){cache(t);var av=$(".chw-av",V),fin=$('[data-epk="fin"]',V),nx=$(".chw-nx",V);[av,fin,nx].forEach(cache);
+  var ring=av&&$(".ring",av),pc=ring?parseInt(txt(ring))||0:0,mo=av?txt($("small",av)).replace(/^En ce moment\s*:\s*/i,""):"";
+  var rest=fin&&$(".pcm-pt b",fin),enc=fin?txt($(".chw-n",fin)).replace(/(\d)€/,"$1 €"):"",sur=fin?txt($(":scope>span:last-child>small",fin)):"",pj=nx&&$(".chw-pj",nx),plus=nx&&$(".chw-tv",nx);
+  return {fiche:1,back:px($("#ch-back",V),"hback"),scan:px($("[data-chscan]",V),"hscan"),titre:txt($(".chw-t b",t)),sous:txt($(".chw-t small",t)),
+   k:rest?"Il vous reste":"Encaissé",n:rest?txt(rest).replace(/\s*(HT|TTC)$/,""):enc,u:rest?(/(HT|TTC)$/.exec(txt(rest))||[""])[0]:"",s:rest?"encaissé "+enc+" "+sur.replace(/^encaissé /,""):sur,go:px(fin,"hfin"),bar:pc,
+   more:"Avancement "+pc+" %"+(mo?" · en ce moment : "+mo:""),ens:pj?("Ensuite "+txt($(".d",pj)).replace(/\.(\d)/,". $1")+" · "+txt($(".tx b",pj))+" · "+txt($(".tx small",pj))):"",ensgo:px(pj,"hpj"),em:plus?txt(plus).replace(/\s*›/,""):""}}
+function heroClients(V){var L=$$("[data-cli]",V),c=L.filter(function(x){return $(".cf-et.on",x)})[0];if(!c)return null;var et=$(".cf-et.on",c);
+  return {k:txt(et),n:txt($(".tx b",c)),mot:1,s:txt($(".clw-pl",c)),go:px(c,"hcli")}}
+function heroDepenses(V){var mt=$(".dp-mt",V);if(!mt)return null;var sm=txt($("small",mt)).split(" · "),m=/^(.*?)\s*(HT|TTC)$/.exec(sm[0]||"");
+  var ar=$$(".dvw-f .dvw-t",V).map(ongletInfo).filter(function(o){return /ranger/i.test(o.l)&&o.n})[0];
+  return {k:txt($("b",mt)),n:m?m[1]:sm[0],u:m?m[2]:"",s:sm.slice(1).join(" · ")+(ar?" · "+ar.n+" à ranger":"")}}
+function heroProduits(V){var T=$$(".prw-t .prw-d",V).map(ongletInfo);var h=$(".cf-top .cf-n",V),n=/(\d+)/.exec(txt(h));if(!n)return null;
+  return {k:"Votre base",n:n[1],u:"produits",s:T.filter(function(o){return o.n&&!/cliky/i.test(o.l)}).map(function(o){return o.n+" "+o.l.toLowerCase()}).join(" · ")}}
+function heroPrix(V){var c=$(".f2a-hero",V);if(!c)return null;var vis=c.classList.contains("rf-cache")||c.offsetParent;if(!vis)return null;cache(c);var sh=c.previousElementSibling;if(sh&&sh.matches(".sec-h"))cache(sh);var bt=$(".f2a-go",c);
+  return {k:txt($(".f2a-src",c)),n:txt($(".f2a-big",c)),u:txt($(".f2a-u",c)),s:txt($(".f2a-qui",c)),more:txt($(".f2a-det",c)),go:px(bt,"hpx"),ic:I.prix}}
+
 var PG={
- devis:{tabs:".dvw-f .dvw-t",add:".cf-go[data-dvnew]"},
- factures:{tabs:".dvw-f .dvw-t",add:".cf-go[data-cnew]"},
- chantiers:{tabs:".ch-seg button",add:"#ch-new"},
- clients:{tabs:".clw-f .clw",add:".cf-go[data-cadd]",q:".cf-cherche"},
- depenses:{tabs:".dvw-f .dvw-t",add:".cf-go[data-depadd]",mois:".dp-mois"},
- produits:{tabs:".prw-t .prw-d",add:".cf-go[data-prodnew]",q:".pr-q"},
- prix:{tabs:"#achseg button",add:".f2a-plus",tete:".f2a-hd"},
+ devis:{tabs:".dvw-f .dvw-t",add:".cf-go[data-dvnew]",hero:heroDevis},
+ factures:{tabs:".dvw-f .dvw-t",add:".cf-go[data-cnew]",hero:heroFactures},
+ chantiers:{tabs:".ch-seg button",add:"#ch-new",hero:heroChantiers},
+ clients:{tabs:".clw-f .clw",add:".cf-go[data-cadd]",q:".cf-cherche",hero:heroClients},
+ depenses:{tabs:".dvw-f .dvw-t",add:".cf-go[data-depadd]",mois:".dp-mois",hero:heroDepenses},
+ produits:{tabs:".prw-t .prw-d",add:".cf-go[data-prodnew]",q:".pr-q",hero:heroProduits},
+ prix:{tabs:"#achseg button",add:".f2a-plus",tete:".f2a-hd",hero:heroPrix},
  cotes:{add:".ct-go",tete:".row",ligne:function(V){return "Fenêtres, portes et volets · une question à la fois"},corps:corpsCotes},
  reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete",ligne:function(V){var o=$(".rs-tag .opt-s",V),c=$("[data-rs=comptes] small",V);return o?esc(txt(o))+(c?" · "+esc(txt(c)):""):""},corps:corpsReseaux},
  predevis:{}
 };
-/* les autres pages ne s'allument qu'après le go de Cyril : ?rfpg=1 (ou pc-rf-pg) pour les voir en attendant */
-if(/[?&]rfpg=1\b/.test(location.search))lsS("pc-rf-pg",true);if(/[?&]rfpg=0\b/.test(location.search))lsS("pc-rf-pg",false);
-if(!lsG("pc-rf-pg",false))PG={};
+/* go de Cyril 4/12 14h17 : tout l'Espace au nouveau style pour tout le monde ; ?rfpg=0 = revoir l'ancien (pc-rf-pg-off), ?rfpg=1 = revenir au nouveau */
+if(/[?&]rfpg=1\b/.test(location.search))lsS("pc-rf-pg-off",false);if(/[?&]rfpg=0\b/.test(location.search))lsS("pc-rf-pg-off",true);
+var RFPG=!lsG("pc-rf-pg-off",false);
+if(!RFPG)PG={};
+root.classList.toggle("rfpg-on",RFPG);
+/* la barre d'état de l'iPhone prend la couleur du bloc noir (le noir monte jusqu'en haut) */
+(function(){var m=d.querySelector('meta[name="theme-color"]');if(!m){m=d.createElement("meta");m.name="theme-color";d.head.appendChild(m)}
+ var f=function(){if(!tel())return;m.content=root.getAttribute("data-theme")==="dark"?"#1C1C1E":"#262628"};f();new MutationObserver(f).observe(root,{attributes:true,attributeFilter:["data-theme"]})})();
+/* une fenêtre qui prend tout l'écran (fiche, Réglages, Mes plans…) a son haut en bloc noir, comme une page */
+/* les fenêtres pleine page (fiche client, pré-devis, facture, Réglages, Mes plans) : l'essentiel aussi dans le bloc noir du haut (Cyril 4/12 10h35) */
+function xsHero(x){var xi=$("#x-in",x),hd=$(".xhead",x);if(!xi||!hd)return;var o=null,act="",bk=$("#x-back",x),sous=bk&&!bk.hidden;
+  if(!sous&&x.classList.contains("rf-plein")){
+   var ou=$(".clw-ou",xi),tot=$(".dv-tot",xi),col=$(".colis",xi),rg=$("#m-id",xi),pl=$(".pl-2",xi);
+   if(ou){cache(ou);var id=$(".cl-id",xi),R=$$(".clw-r",xi);R.forEach(cache);
+     o={k:txt($("small",ou)),n:txt($("b",ou)),mot:1,s:id?txt($("small",id)):"",go:px($("button",ou),"xou"),more:txt($("button",ou))};
+     act='<div class="rf-xact">'+R.map(function(b,i){var ic=$(".clw-ri",b);return '<button type="button" class="rf-xa" data-rfg="'+esc(px(b,"xa"+i))+'"'+(b.disabled?" disabled":"")+'><span>'+(ic?ic.innerHTML:"")+"</span><small>"+esc(txt($(".clw-rn",b)))+"</small></button>"}).join("")+"</div>"}
+   else if(tot){cache(tot);var T=$$(":scope>div",tot).map(function(z){return [txt($("small",z)),txt($("b,span",z))]});
+     o={k:(T[0]||[])[0]?"Total":"",n:(T[0]||[])[1],u:"HT",s:T.slice(1).map(function(z){return z[0]+" "+z[1]}).join(" · ")}}
+   else if(col){var cc=col.closest(".card")||col;cache(cc);var tt=$(".pdf-tot .ttc b",xi),D=$$(":scope>div",col),on=-1;D.forEach(function(z,i){if(z.classList.contains("on"))on=i});
+     o={k:txt($("#x-t",x)),n:txt(tt),u:"TTC",s:txt($("#x-s",x)).replace(/^[\d\s,]+€\s*TTC\s*·\s*/,"")};
+     act='<div class="rf-xst">'+D.map(function(z,i){return '<span class="'+(i<=on?"rf-on":"")+'"><i></i>'+esc(txt(z))+"</span>"}).join("")+"</div>"}
+   else if(rg){var ss=txt($("#x-s",x)).split(" · "),tv=$("#rg-ftva small",xi);
+     o={k:"Mon entreprise",n:ss[0]||"",mot:1,s:(ss[1]?ss[1]+" · ":"")+"TVA : "+(tv?txt(tv).toLowerCase():"—"),go:px(rg,"xrg"),more:txt($("b",rg))}}
+   else if(pl){cache(pl);var vide=$(".cf-rien",xi),B=$$("button",pl),n=$$("[data-plopen],.pl-it,.pl-c",xi).length;
+     o={k:"Vos plans",n:n?n+" plan"+(n>1?"s":""):"Aucun plan",mot:1,s:"Pendant une visite, ou d’après une photo"};
+     act='<div class="rf-xpl">'+B.map(function(b,i){return '<button type="button" class="'+(i?"rf-xp2":"rf-xp1")+'" data-rfg="'+esc(px(b,"xp"+i))+'">'+(i?I.scan:I.plus)+"<span>"+(i?"Photo":"Dessiner")+"</span></button>"}).join("")+"</div>"}}
+  var w=$(".rf-xh",hd),h=o?heroH(o)+act:"";
+  if(!h){if(w)w.parentNode.removeChild(w);x.classList.remove("rf-xhon");return}
+  if(!w){w=d.createElement("div");w.className="rfx rf-xh";hd.appendChild(w)}
+  if(w._h!==h){w._h=h;w.innerHTML=h}x.classList.add("rf-xhon")}
+d.addEventListener("click",function(e){var a=e.target.closest("#xsheet .rf-xh [data-rfg]");if(!a)return;var g=a.dataset.rfg;if(g.indexOf("px:")!==0)return;e.preventDefault();e.stopPropagation();
+  var t=$$("#xsheet [data-rfpx]").filter(function(z){return z.dataset.rfpx===g.slice(3)})[0];if(t)t.click()},true);
+if(root.classList.contains("rfpg-on")){var xsP=function(){var x=d.getElementById("xsheet");if(!x)return;var on=x.classList.contains("on")&&x.getBoundingClientRect().top<60;x.classList.toggle("rf-plein",on);try{xsHero(x)}catch(er){}};
+ setInterval(function(){if(d.getElementById("xsheet")&&d.getElementById("xsheet").classList.contains("on"))xsP()},400);d.addEventListener("transitionend",function(e){if(e.target&&e.target.id==="xsheet")xsP()},true)}
 Object.keys(PG).forEach(function(k){RFP[k]=1});
 function vue(v){return $("#v-"+v)}
 function txt(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim():""}
@@ -347,11 +474,16 @@ function pgTete(v){var V=vue(v),c=PG[v];if(!V)return "";
   [te,ql,add&&!add.closest(".cf-hero")&&!c.garde?add:null,mo,tabs.length?tabs[0].parentNode:null].forEach(function(e){if(e&&!e.classList.contains("rf-cache"))e.classList.add("rf-cache")});
   if(v==="prix"){var h2=$("#v-prix>.row>h2");if(h2&&!h2.classList.contains("rf-cache"))h2.classList.add("rf-cache")}
   if(mo)st=""
-  var ret=te?$(".rs-ret,[data-rs=home]",te):null;var h='<div class="rfb"><div class="rft">'+(ret?'<button type="button" class="rfnu" data-rfg="ret" aria-label="Retour" style="margin-left:-10px">'+I.chg+"</button>":"")+"<h1>"+esc(titre)+"</h1>"+(st?"<small>"+esc(st)+"</small>":"")+'<span style="margin-left:auto"></span>'+
+  var HR=c.hero?c.hero(V):null;if(HR&&HR.fiche)return '<div class="rfb rf-hb"><div class="rft">'+(HR.back?'<button type="button" class="rfnu" data-rfg="'+esc(HR.back)+'" aria-label="Tous les chantiers" style="margin-left:-10px">'+I.chg+"</button>":"")+
+   '<div style="min-width:0"><small class="rfh-k" style="display:block">'+esc(HR.sous)+'</small><h1 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(HR.titre)+'</h1></div><span style="margin-left:auto"></span>'+
+   (HR.scan?'<button type="button" class="rfnu" data-rfg="'+esc(HR.scan)+'" aria-label="Scanner pour ce chantier">'+I.scan+"</button>":"")+"</div>"+heroH(HR)+
+   (HR.ens?'<div class="rfmore rf-hgo" data-rfg="'+esc(HR.ensgo)+'" role="button"><span>'+esc(HR.ens)+"</span>"+(HR.em?"<em>"+esc(HR.em)+" "+I.chd+"</em>":"")+"</div>":"")+"</div>";
+  var ret=te?$(".rs-ret,[data-rs=home]",te):null;var h='<div class="rfb'+(HR?" rf-hb":"")+'"><div class="rft">'+(ret?'<button type="button" class="rfnu" data-rfg="ret" aria-label="Retour" style="margin-left:-10px">'+I.chg+"</button>":"")+"<h1>"+esc(titre)+"</h1>"+(st?"<small>"+esc(st)+"</small>":"")+'<span style="margin-left:auto"></span>'+
    (mo?'<button type="button" class="rfnu" data-rfg="m:-1" aria-label="Mois précédent">'+I.chg+'</button><button type="button" class="rfnu" data-rfg="m:1" aria-label="Mois suivant"'+($('[data-depmois="1"]',mo)&&$('[data-depmois="1"]',mo).disabled?" disabled":"")+">"+I.chd+"</button>":"")+
    (add?'<button type="button" class="rfw" data-rfg="add" aria-label="'+esc(txt(add)||"Ajouter")+'">'+I.plus+"</button>":"")+"</div>"+
    (c.ligne?'<p class="rf-mt">'+c.ligne(V)+"</p>":"")+
-   (mo?'<p class="rf-mt"><b>'+esc(txt($(".dp-mt b",mo)))+"</b> · "+esc(txt($(".dp-mt small",mo)))+"</p>":"")+
+   (mo&&!HR?'<p class="rf-mt"><b>'+esc(txt($(".dp-mt b",mo)))+"</b> · "+esc(txt($(".dp-mt small",mo)))+"</p>":"")+
+   heroH(HR)+
    (c.q&&qo?'<div class="rf-qs"><label>'+I.loupe+'<input type="search" data-rfgq="1" autocomplete="off" enterkeyhint="search" placeholder="'+esc(qo.placeholder||"Chercher")+'" aria-label="'+esc(qo.getAttribute("aria-label")||qo.placeholder||"Chercher")+'">'+(qm?'<button type="button" data-rfg="qmic" aria-label="Dicter">'+I.mic+"</button>":"")+"</label></div>":"")+
    (tabs.length>1?'<div class="rfseg rf-segn rf-n'+tabs.length+'">'+tabs.map(function(b,i){var o=ongletInfo(b);return '<button type="button" class="'+(o.on?"rf-on":"")+'" data-rfg="t:'+i+'"'+(b.disabled?" disabled":"")+">"+esc(o.l)+(o.n?' <em class="'+(o.r?"rf-r":"")+'">'+esc(o.n)+"</em>":"")+"</button>"}).join("")+"</div>":"")+"</div>";
   return h}
@@ -370,8 +502,13 @@ function corpsCotes(V){var go=$(".ct-go",V);if(!go)return null;var L=$$(".ct-r",
   /* les chantiers proposés = ceux que la prise de cotes propose elle-même (mêmes demandes, même ordre) */
   var N=[],vu={};((lsG("pc-vrai-liste",null)||{}).demandes||[]).forEach(function(x){var n=String(x.client||"").trim();if(n&&!vu[n]){vu[n]=1;N.push(n+(x.ville?" · "+x.ville:""))}});
   if(!N.length&&!root.classList.contains("pcvrai"))N=["M. et Mme Durand · Voiron"];N=N.slice(0,3);
-  var h='<button type="button" class="rftl rf-dk rf-ctgo" data-rfg="add"><span class="rf-top"><span class="rf-ctey">Relevé sur place</span><span class="rfw" style="width:44px;height:44px">'+I.plus+'</span></span><span class="rf-desw rf-des-'+ctDes()+'">'+CTD[ctDes()]+'</span><span class="rf-bot"><b style="font-size:24px;-webkit-line-clamp:2">Nouvelle prise de cotes</b><small>Choisissez le chantier, puis mesurez</small></span>'+
-   (N.length?'<span class="rf-ctch"><small>Pour quel chantier ?</small><span>'+N.map(function(n){return '<span class="rfpill" role="button" tabindex="0" data-rfg="ch:'+esc(n)+'">'+esc(n.split(" · ")[0])+'</span>'}).join("")+'</span></span>':"")+'</button>';
+  /* départ choisi par Cyril (4/12 8h21, « la A ») : la fenêtre en pointillés, cotée L × H, et « Mesurer une fenêtre » au milieu ;
+     en haut les chantiers (le premier = le plus récent, c'est lui que « Mesurer » ouvre) */
+  var GH='<svg viewBox="0 0 300 200" class="rf-des rf-gh"><g class="t"><rect x="90" y="8" width="120" height="160" rx="2"/><rect x="96" y="14" width="108" height="148" rx="1"/><path d="M150 8v160"/><path d="M145 14L100 88l45 74M155 14l45 74-45 74" class="p"/></g><g class="c"><path d="M90 182h120M90 177v10M210 177v10"/><path d="M76 8v160M71 8h10M71 168h10"/><text x="150" y="198">L</text><text x="64" y="92">H</text><text x="218" y="20" class="v">vu de</text><text x="218" y="33" class="v">l’intérieur</text></g></svg>';
+  var g0=N.length?"ch:"+N[0]:"add";
+  var h='<div class="rftl rf-dk rf-ctgo">'+(N.length?'<span class="rf-ctst">'+N.map(function(n,i){return '<span class="rfpill'+(i?"":" on")+'" role="button" tabindex="0" data-rfg="ch:'+esc(n)+'">'+esc(n.split(" · ")[0])+'</span>'}).join("")+'</span>':"")+
+   '<button type="button" class="rf-desw" data-rfg="'+esc(g0)+'">'+GH+'<span class="rf-hint">'+I.plus+'Mesurer une fenêtre</span></button>'+
+   '<span class="rf-bot"><b style="font-size:21px">'+(L.length?"Nouvelle prise de cotes":"Rien de mesuré pour l’instant")+'</b><small>Fenêtres, portes et volets, une question à la fois</small></span></div>';
   h+='<div class="rf-ct3">'+[["Fenêtres",'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M12 3v18M5 12h14"/>'],["Portes",'<rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r=".9"/>'],["Volets",'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 7h14M5 11h14M5 15h14"/>']].map(function(x){return '<button type="button" class="rftl rf-ctk" data-rfg="add"><span class="rfic">'+sv(x[1])+'</span><b>'+x[0]+'</b></button>'}).join("")+'</div>';
   h+='<div class="rf-sh"><b>Vos prises de cotes</b>'+(L.length?"<small>"+L.length+"</small>":"")+'</div>';
   if(L.length)h+='<div class="rf-ctl">'+L.map(function(r){var k=r.dataset.ctOpen;r.dataset.rfpx="ct"+k;var b=$("b",r),sm=$("small",r),em=$("em",r);
@@ -403,6 +540,9 @@ function pgSync(v){var V=vue(v);if(!V||!tel())return;var c=PG[v],t=$("#rfpgh",V)
   var h=pgTete(v);if(t._h!==h){var fi=t.contains(d.activeElement)&&d.activeElement.dataset.rfgq;t._h=h;t.innerHTML=h;if(fi){var ni=$("[data-rfgq]",t);if(ni)ni.focus()}}
   if(c.corps){var cb=c.corps(V),k=$("#rfpgc",V);if(cb==null){if(k)k.parentNode.removeChild(k)}else{if(!k){k=d.createElement("div");k.id="rfpgc";k.className="rfx rfpgc rfpgc-"+v}if(t.nextSibling!==k)V.insertBefore(k,t.nextSibling);if(k._h!==cb){k._h=cb;k.innerHTML=cb}}}
   if(c.q){var qo2=$(c.q+" input",V),pi=$("[data-rfgq]",t);if(qo2&&pi&&d.activeElement!==pi&&pi.value!==qo2.value)pi.value=qo2.value}
+  if(v==="chantiers"&&$(".chw-tete.rf-cache",V))requestAnimationFrame(function(){var g=$(".chw-g",V),nb=$("#rfnav .rf-pil");if(!g||!g.offsetParent)return;
+    /* la fiche chantier : les tuiles prennent toute la place jusqu'à la barre (pas de vide en bas) */
+    var bas=(nb?nb.getBoundingClientRect().top:innerHeight-80)-12,h=Math.floor(bas-g.getBoundingClientRect().top);if(h>200&&Math.abs(h-g.offsetHeight)>2){g.style.height=h+"px";g.style.alignContent="stretch"}});
   if(!V.classList.contains("rfpg"))V.classList.add("rfpg");var nb=$("#rfnav .rf-pil");if(nb){var bb=Math.round(nb.getBoundingClientRect().top-V.getBoundingClientRect().top-10);if(bb>200)root.style.setProperty("--rf-bas",bb+"px")}}
 var PGOBS={};
 function pgVeille(v){var V=vue(v);if(!V||PGOBS[v])return;var tm=0;

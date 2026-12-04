@@ -10,7 +10,7 @@ var d=document,$=function(s,r){return (r||d).querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var lsG=function(k,v){try{var x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}};
 var lsS=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-var KEY='pc-cotes',V='3';
+var KEY='pc-cotes',V='4';
 var v=$('#v-cotes');if(!v)return;
 
 var S=function(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'};
@@ -55,6 +55,8 @@ var ov=d.createElement('div');ov.className='ctov';ov.hidden=true;ov.setAttribute
 ov.innerHTML='<iframe title="Prise de cotes" allow="camera; microphone"></iframe>';d.body.appendChild(ov);var fr=$('iframe',ov);
 function ouvrir(id){var r=tous()[id]||{};var q='r='+encodeURIComponent(id)+'&embed=1&v='+V;
  if(!tous()[id]){var art=lsG('pc-vrai-artisan',{})||{};q+='&c='+encodeURIComponent(nouv.c||'Sans chantier')+(art.prenom?'&qui='+encodeURIComponent(art.prenom):'')}
+ /* nouveau style (téléphone) : la menuiserie se dessine au trait fin en haut de chaque question */
+ if(d.documentElement.classList.contains('rf')&&!lsG('pc-rf-pg-off',false))q+='&rf=1';
  fr.src='cotes.html?'+q;ov.hidden=false;d.body.style.overflow='hidden'}
 function fermer(){ov.hidden=true;d.body.style.overflow='';fr.src='about:blank';rendre()}
 addEventListener('message',function(e){if(e.source!==fr.contentWindow)return;var m=e.data||{};
