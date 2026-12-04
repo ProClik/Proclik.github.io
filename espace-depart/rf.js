@@ -339,6 +339,7 @@ var PG={
 /* les autres pages ne s'allument qu'après le go de Cyril : ?rfpg=1 (ou pc-rf-pg) pour les voir en attendant */
 if(/[?&]rfpg=1\b/.test(location.search))lsS("pc-rf-pg",true);if(/[?&]rfpg=0\b/.test(location.search))lsS("pc-rf-pg",false);
 if(!lsG("pc-rf-pg",false))PG={};
+root.classList.toggle("rfpg-on",!!lsG("pc-rf-pg",false));
 Object.keys(PG).forEach(function(k){RFP[k]=1});
 function vue(v){return $("#v-"+v)}
 function txt(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim():""}
