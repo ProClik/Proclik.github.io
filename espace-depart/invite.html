@@ -1,7 +1,7 @@
 <!doctype html><html lang="fr"><head><script src="entreprise.js?v=2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Votre chantier · ProClik</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chantier">
-<link rel="apple-touch-icon" href="icone-1024.png?v=4">
+<link rel="apple-touch-icon" href="icone-1024.png?v=5">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../n1.css">
 <script src="config.js?v=2"></script><script src="theme.js?v=1"></script><script src="photos-demo.js?v=2"></script>
@@ -157,7 +157,8 @@ button.ln{background:var(--n1-bg);box-shadow:var(--n1-pk)}
 @keyframes monte{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .monte{animation:monte .4s cubic-bezier(.22,1,.36,1) both}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><style id="pc-logo-c">/* logo ProClik graphite (Cyril 4/12) */:root{--pc-logo:#262628}:root[data-theme="dark"]{--pc-logo:#F4F4F5}</style>
+</head><body>
 <div id="app"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -194,7 +195,7 @@ var MET={elec:'<path d="M13 3 6 13.5h5L10 21l7-10.5h-5z"/>',plomb:'<path d="M12 
  menu:'<path d="M6 21V4h12v17M3.5 21h17"/><circle cx="14.8" cy="12.5" r=".9" fill="currentColor"/>',pro:'<path d="M3 20h18M6 20V10l6-4 6 4v10"/><path d="M10 20v-5h4v5"/>'};
 MET.cli='<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-5.6 7-5.6s6.2 1.8 7 5.6"/>';
 var icM=function(k){return I(MET[k]||MET.autre)};
-var LOGO='<svg viewBox="16 -1.5 80 92" aria-hidden="true"><path d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z" fill="var(--n1-nuit)"/><circle cx="56" cy="42.82" r="4.71" fill="var(--n1-laiton)"/></svg>';
+var LOGO='<svg viewBox="16 -1.5 80 92" aria-hidden="true"><path d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z" fill="var(--pc-logo,#262628)"/><circle cx="56" cy="42.82" r="4.71" fill="var(--n1-laiton)"/></svg>';
 var toast=function(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2800)};
 
 /* ---------- qui ouvre la page : l'entreprise et le chantier du lien (?e=…&ch=…) ---------- */
@@ -427,7 +428,7 @@ if(REEL){if(termine)fini();else chantier()}else if(termine)fini();else if(lit(cl
 var SERVICE=String(window.PC_SERVICE||'').replace(/\/+$/,''),Q=new URLSearchParams(location.search);
 var lit=function(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},ecrit=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-var LOGO='<svg viewBox="16 -1.5 80 92" aria-hidden="true"><path d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z" fill="var(--n1-nuit)"/><circle cx="56" cy="42.82" r="4.71" fill="var(--n1-laiton)"/></svg>';
+var LOGO='<svg viewBox="16 -1.5 80 92" aria-hidden="true"><path d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z" fill="var(--pc-logo,#262628)"/><circle cx="56" cy="42.82" r="4.71" fill="var(--n1-laiton)"/></svg>';
 var app=document.getElementById('app');
 var ACC=/[?&]acces=([a-z0-9-]{1,30}\.[A-Za-z0-9_-]{10,})/.exec(location.search),JT=lit('pc-inv-j')||{},CH=Q.get('ch');
 function post(chemin,corps,jeton){var h={'Content-Type':'application/json'};if(jeton)h.Authorization='Bearer '+jeton;return fetch(SERVICE+chemin,{method:'POST',headers:h,body:JSON.stringify(corps||{})}).then(function(r){return r.json().catch(function(){return {ok:false}}).then(function(x){x._s=r.status;return x})})}

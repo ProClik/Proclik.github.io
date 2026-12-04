@@ -10,7 +10,7 @@
     document.querySelectorAll('[data-theme-ic]').forEach(function(b){b.innerHTML=PCD.ic(n==='dark'?'sun':'moon')});
   };
   PCD.themeIc=function(){var d=document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');return PCD.ic(d==='dark'?'sun':'moon')};
-  PCD.logo='<svg viewBox="16 -1.5 80 92" aria-hidden="true"><path d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z" fill="var(--nuit)"/><circle cx="56" cy="42.82" r="4.71" fill="var(--laiton)"/></svg>';
+  PCD.logo='<svg viewBox="16 -1.5 80 92" aria-hidden="true"><path d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z" fill="var(--pc-logo,#262628)"/><circle cx="56" cy="42.82" r="4.71" fill="var(--laiton)"/></svg>';
   var P={
     ciseaux:'M6.5 15a2.5 2.5 0 1 0 .001 0M17.5 15a2.5 2.5 0 1 0 .001 0M8.3 15.7 16 4M15.7 15.7 8 4',
     goutte:'M12 3.5c3 3.9 6 7 6 10.2a6 6 0 0 1-12 0C6 10.5 9 7.4 12 3.5zM9.2 14.2a2.8 2.8 0 0 0 2.8 2.8',
