@@ -32,7 +32,7 @@ var PUB=null,ENVO=false,ENVP=false,ENVR=false,ENVE='',LIENS={},MSGE={};
 var D=null,MODE='cli',TAB='res',VK='3d',VI={},OV=null,SH=null,VUES=null,VKEY='',ATTENTE=[],PDFV=false,MEM={};
 /* 4/12 Cyril (pré-devis v2 « c'est bien, go ») : côté « Vous », la fenêtre devient le pré-devis lui-même : on touche une ligne,
    la fenêtre du bas change la quantité ou le prix (l'effet se voit avant d'enregistrer), on ajoute une ligne, on crée le devis. */
-var KP=null,CRE=0,CREP=false,VERIF=false;
+var KP=null,CRE=0,CREP=false,VERIF=false,CATG={};
 function edit(){return !PUB&&MODE==='art'&&!!(window.PCV&&PCV.ligneMod)}
 function majD(){var n=window.PCV&&PCV.devisDonnees&&PCV.devisDonnees();if(n){D=n;PRET=null;LIENS={}}}
 /* quitter la fenêtre pour un écran du pré-devis, et y revenir au même endroit ensuite */
@@ -123,7 +123,7 @@ function pageDet(){var art=MODE==='art';
  if(art&&!PUB){var AL=avLignes(),AP=(D.artisanDetail.av||[]),n=AL.length||AP.length;
   n=AL.length+AP.length;if(n){var noms=AL.map(function(x){return x.l.lib}).concat(AP).slice(0,2).map(function(t){t=String(t);return t.length>34?t.slice(0,32)+'…':t});
    h='<button type="button" class="vdv-urg" data-vdv-av="1"><span class="ro">'+n+'</span><span class="t"><b>'+n+' chose'+(n>1?'s':'')+' à vérifier</b><small>'+esc(noms.join(' · '))+'</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P.ch+'"/></svg></button>'+h}}
- if(edit())h+='<button type="button" class="vdv-add" data-vdv-add="">+ Ajouter une ligne</button>';
+ if(edit())h+='<button type="button" class="vdv-add" data-vdv-add=""><span class="pl" aria-hidden="true">+</span>Ajouter une ligne</button>';
  return h}
 function pagePla(){if(!VUES)return '<div class="vdv-card vdv-pl"><p class="vdv-att" style="margin:auto">Préparation des dessins du plan…</p></div>';
  var S=sortes();if(!S.length)return '<div class="vdv-card vdv-pl"><p class="vdv-att" style="margin:auto">Pas encore de plan dessiné pour ce client.</p></div>';
@@ -156,8 +156,11 @@ function feuille(i,re){var g=D.travaux[i];if(!g)return;SH=i;var old=OV&&$('.vdv-
  var h='<div class="vdv-shw"><div class="vdv-dim" data-vdv="sh-x"></div><div class="vdv-sh" role="dialog" aria-label="'+esc(g.t)+'"><div class="vdv-grab"></div><div class="vdv-shh"><span class="ro">'+ico(icT(g.t))+'</span><h2>'+esc(g.t)+'</h2><b>'+esc(eur(g.v))+'</b></div>'+
   (edit()&&v?mini:'')+(edit()?'<div class="vdv-g3t"><div class="n"><b>'+esc(eur(f.length?g.fv:g.v))+'</b><small>'+(f.length?'le client paie le matériel':'le client paie')+'</small></div><div><b>'+esc(f.length?eur(g.fa):'–')+'</b><small>j\'achète</small></div><div><b>'+esc(g.jours?'≈ '+q(g.jours)+' j':'–')+'</b><small>'+(p.length?'pose '+esc(nb(g.pv,false))+' €':'pas de pose')+'</small></div></div>'
    :'<div class="vdv-chips">'+ch.map(function(c){return '<span class="'+c[0]+'">'+esc(c[1])+'</span>'}).join('')+'</div>')+
-  '<p class="vdv-inc">'+(art?'Ligne par ligne · prix client et achat HT':'Ce qui est compris')+'</p><div class="vdv-its">'+(art&&f.length&&p.length?'<p class="vdv-inc" style="margin-top:6px">Fourniture</p>':'')+f.map(it).join('')+(art&&f.length&&p.length?'<p class="vdv-inc" style="margin-top:10px">Pose</p>':'')+p.map(it).join('')+'</div>'+
-  (edit()?'<button type="button" class="vdv-add" data-vdv-add="'+esc(g.t)+'">+ Ajouter une ligne</button>':'')+(v&&!edit()?mini:'')+
+  (art?(function(){/* 4/12 Cyril « des choses font vieillot » : plus de petits titres gris, Fourniture / Pose en pastilles */var c=CATG[i]||(f.length?'f':'p');if(!f.length)c='p';if(!p.length)c='f';CATG[i]=c;
+    return (f.length&&p.length?'<div class="vdv-seg2" role="group" aria-label="Lignes"><button type="button" data-vdv-cat="f" aria-pressed="'+(c==='f')+'">Fourniture · '+f.length+'</button><button type="button" data-vdv-cat="p" aria-pressed="'+(c==='p')+'">Pose · '+p.length+'</button></div>':'')+
+     '<div class="vdv-its vdv-its2">'+(c==='f'?f:p).map(it).join('')+'</div>'})()
+   :'<p class="vdv-inc">Ce qui est compris</p><div class="vdv-its">'+f.map(it).join('')+p.map(it).join('')+'</div>')+
+  (edit()?'<button type="button" class="vdv-add" data-vdv-add="'+esc(g.t)+'"><span class="pl" aria-hidden="true">+</span>Ajouter une ligne</button>':'')+(v&&!edit()?mini:'')+
   '<button type="button" class="vdv-ferm" data-vdv="sh-x">Fermer</button></div></div>';
  OV.insertAdjacentHTML('beforeend',h);if(KP)clavier()}
 /* la fenêtre du bas : quantité ou prix d'achat d'une ligne, au pavé (comme validé le 3/12), l'effet sur le travail et sur ce qui reste */
@@ -179,9 +182,9 @@ function kpOk(){if(!KP)return;var v=kpVal(),r=KP.ref,c=KP.c;if(!(v>0))return;var
 /* « à vérifier » dans la fenêtre : les points relevés par Cliky et les lignes marquées, chacun « C'est bon » ou « Modifier » */
 function verif(){var o=OV&&$('.vdv-vfw',OV);if(o)o.remove();if(!VERIF||!OV)return;var Pt=[];try{Pt=PCV.verifPoints?PCV.verifPoints():[]}catch(e){}var AL=avLignes();
  if(!Pt.length&&!AL.length){VERIF=false;toast('Tout est vérifié');return}
- var it=function(t,s,ok,mod){return '<div class="vdv-vf"><p>'+esc(t)+'</p>'+(s?'<small>'+esc(s)+'</small>':'')+'<div class="bt"><button type="button" class="ok" '+ok+'>C\'est bon</button>'+(mod?'<button type="button" data-vdv-vmod="'+esc(mod)+'">Modifier la ligne</button>':'')+'</div></div>'};
+ var it=function(t,s,ok,mod){return '<div class="vdv-vf">'+(s?'<span class="tg">'+esc(s)+'</span>':'')+'<p>'+esc(t)+'</p>'+'<div class="bt"><button type="button" class="ok" '+ok+'>C\'est bon</button>'+(mod?'<button type="button" data-vdv-vmod="'+esc(mod)+'">Modifier la ligne</button>':'')+'</div></div>'};
  var h='<div class="vdv-shw vdv-vfw"><div class="vdv-dim" data-vdv="vf-x"></div><div class="vdv-sh" role="dialog" aria-label="À vérifier"><div class="vdv-grab"></div><div class="vdv-shh"><span class="ro">'+ico('av')+'</span><h2>À vérifier</h2><b>'+(Pt.length+AL.length)+'</b></div>'+
-  '<p class="vdv-envp">Avant d\'envoyer au client. « C\'est bon » le range, « Modifier » ouvre la ligne.</p><div class="vdv-its">'+
+  '<div class="vdv-its vdv-its2">'+
   Pt.map(function(x){return it(x.q,[x.g,x.r].filter(Boolean).join(' · '),'data-vdv-vok="'+x.i+'"',x.ref)}).join('')+
   AL.map(function(x){return it(x.l.lib,'Ligne marquée à vérifier · '+x.g.t,'data-vdv-lok="'+esc(x.l.ref)+'"',x.l.ref)}).join('')+
   '</div><button type="button" class="vdv-ferm" data-vdv="vf-x">Fermer</button></div></div>';
@@ -255,6 +258,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
   else if(a==='creer')creer();else if(a==='voirdv'){fermer();try{PCV.voirDevis()}catch(x){}}
   else if(a==='vf-x'){VERIF=false;verif()}else if(a==='kp-x'){KP=null;clavier()}else if(a==='kp-ok')kpOk();else if(a==='kp-ed'){var rf=KP&&KP.ref;KP=null;versPredevis(function(){PCV.ligneEditer(rf)})}
   return}
+ if((b=t.closest('[data-vdv-cat]'))){if(SH!=null){CATG[SH]=b.getAttribute('data-vdv-cat');feuille(SH)}return}
  if((b=t.closest('[data-vdv-k]'))){kpTouche(b.getAttribute('data-vdv-k'));return}
  if((b=t.closest('[data-vdv-kc]'))){if(KP){var X=ligneDe(KP.ref);KP.c=b.getAttribute('data-vdv-kc');KP.t=X?q(KP.c==='q'?X.l.q:X.l.pu):'';KP.neuf=true;clavier()}return}
  if((b=t.closest('[data-vdv-l]'))){var X2=ligneDe(b.getAttribute('data-vdv-l'));if(X2){KP={ref:X2.l.ref,c:'q',t:q(X2.l.q),neuf:true};clavier()}return}

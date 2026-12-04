@@ -263,3 +263,22 @@ html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):no
 .vdv-vf .bt button.ok{background:var(--blk)!important;color:#fff}
 :root[data-theme="dark"] .vdv-vf .bt button.ok{background:#FFFFFF!important;color:#0F0F10}
 @media (max-width:380px){.vdv-kp2 .seg button{font-size:13px}}
+/* 4/12 « ça fait vieillot » : lignes en petites cartes, pastilles Fourniture / Pose, bouton Ajouter plein */
+.vdv-seg2{flex:none;display:flex;gap:6px;margin-top:12px}
+.vdv-seg2 button{height:34px;padding:0 14px;border-radius:99px;background:var(--soft)!important;color:var(--mut);font-weight:500;font-size:13.5px;white-space:nowrap}
+.vdv-seg2 button[aria-pressed="true"]{background:var(--blk)!important;color:#fff}
+:root[data-theme="dark"] .vdv-seg2 button[aria-pressed="true"]{background:#FFFFFF!important;color:#0F0F10}
+.vdv-its2{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.vdv-its2 .vdv-it{border:0;border-radius:18px;background:var(--soft)!important;padding:10px 12px;color:var(--ink)}
+.vdv-its2 .vdv-it>i{display:none}
+.vdv-its2 .vdv-it .tx{font-weight:500;font-size:14.5px}
+.vdv-its2 .vdv-it .tx small{font-weight:400}
+.vdv-its2 .vdv-it em{font-size:12.5px}.vdv-its2 .vdv-it em b{font-size:14.5px}
+.vdv-its2 .vdv-it.avl{box-shadow:inset 0 0 0 1.5px var(--red)}
+.vdv-add{display:flex;align-items:center;justify-content:center;gap:10px;border:0!important;background:var(--soft)!important;border-radius:99px}
+.vdv-add .pl{width:26px;height:26px;border-radius:50%;background:var(--blk);color:#fff;display:grid;place-items:center;font-size:18px;font-weight:400;line-height:1}
+:root[data-theme="dark"] .vdv-add .pl{background:#FFFFFF;color:#0F0F10}
+.vdv-bd>.vdv-add{background:var(--card)!important}
+.vdv-its2 .vdv-vf{border:0;border-radius:20px;background:var(--soft);padding:12px 14px}
+.vdv-vf .tg{display:inline-block;margin-bottom:6px;padding:3px 10px;border-radius:99px;background:var(--card);font-size:12px;color:var(--mut);font-weight:500}
+.vdv-vf .bt button{background:var(--card)!important}
