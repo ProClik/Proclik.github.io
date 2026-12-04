@@ -636,3 +636,5 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sh
 html.rf.rf-relais body:not(#z):not(#y):not(#x):not(#w) #rfnav{display:none!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .sheet.rf-plein{padding-top:0!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .sheet.rf-plein .xhead{transform:none!important}
+/* Cyril 4/12 14h14 : sur l'Accueil, les 7 jours dans le bloc (aujourd'hui au centre, 3 de chaque côté) ; la pastille garde sa taille */
+html.rf .rfa .rfwk{gap:max(2px,calc((100% - 308px)/6))}
