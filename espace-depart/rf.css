@@ -416,3 +416,19 @@ html.rf.rfp,html.rf.rfp body{overflow:hidden!important;overscroll-behavior:none}
 html.rf svg.rfi{fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;overflow:visible;background:none!important;-webkit-mask:none!important;mask:none!important}
 html.rf svg.rfi [fill=currentColor]{stroke:none}
 html.rf .rfmo .rf-dk .rfic,html.rf .rfmo .rf-dk .rf-ri,html.rf .rfmo .rf-bg.rf-dk .rfic{color:#fff}
+/* Prise de cotes, départ A (Cyril 4/12 8h21) */
+html.rf .rfpgc .rf-ctgo{display:flex;flex-direction:column;padding:14px 16px 16px;gap:8px;cursor:default}
+html.rf .rfpgc .rf-ctst{display:flex;gap:6px;overflow:hidden;flex:none;margin:0 -2px}
+html.rf .rfpgc .rf-ctst .rfpill{background:transparent;color:#AEAEB2;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:500;white-space:nowrap;flex:none}
+html.rf .rfpgc .rf-ctst .rfpill.on{background:#fff;color:#111}
+html.rf .rfpgc .rf-desw{position:relative;flex:1 1 auto;min-height:90px;display:flex;align-items:center;justify-content:center;padding:4px 0;background:none;border:0;color:inherit;width:100%}
+html.rf .rfpgc .rf-gh{width:100%;height:100%;max-height:220px;overflow:visible}
+html.rf .rfpgc .rf-gh g{fill:none;stroke-linecap:round;stroke-linejoin:round}
+html.rf .rfpgc .rf-gh .t,html.rf .rfpgc .rf-gh .c{stroke:#5A5A5E;stroke-width:1.2;stroke-dasharray:4 5}
+html.rf .rfpgc .rf-gh .t .p{stroke-opacity:.8}
+html.rf .rfpgc .rf-gh text{fill:#5A5A5E;stroke:none;font-size:13px;font-weight:500;text-anchor:middle;letter-spacing:.04em}
+html.rf .rfpgc .rf-gh text.v{text-anchor:start;font-size:11.5px}
+html.rf .rfpgc .rf-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#111;border-radius:999px;padding:12px 18px;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+html.rf .rfpgc .rf-hint svg{width:18px;height:18px}
+html.rf .rfpgc .rf-ctgo .rf-bot{margin-top:0;flex:none}
+html.rf .rfpgc .rf-ctgo .rf-bot small{color:#AEAEB2}
