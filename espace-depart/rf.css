@@ -632,3 +632,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .sheet-foot:not([hidden]){position:static!important;bottom:auto!important;left:auto!important;right:auto!important;flex:none;padding:10px 12px 12px!important;background:none!important;pointer-events:auto!important}
 }
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein>.grab{display:none!important}
+/* une fenêtre avec sa propre barre (pré-devis en grand, plan, cotes) : sa barre prend le relais */
+html.rf.rf-relais body:not(#z):not(#y):not(#x):not(#w) #rfnav{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .sheet.rf-plein{padding-top:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .sheet.rf-plein .xhead{transform:none!important}

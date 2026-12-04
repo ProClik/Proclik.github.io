@@ -113,6 +113,11 @@ function page(){var v=courant(),on=tel()&&RFP[v]&&!(v==="planning"&&PLORIG);
 
 /* ================= la barre du bas ================= */
 var nav=d.createElement("nav");nav.id="rfnav";nav.className="rfx";nav.setAttribute("aria-label","Menu principal");d.body.appendChild(nav);
+/* Cyril 4/12 13h57 : la barre du bas est toujours là, SAUF quand une fenêtre a sa propre barre avec ses menus (pré-devis en grand, plan, prise de cotes) :
+   c'est alors sa barre à elle qui prend le relais */
+setInterval(function(){if(!tel())return;var vis=function(e){if(!e||e.hidden||e.closest("[hidden]"))return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight};
+  var vb=d.getElementById("vov-b"),relais=root.classList.contains("pc-plan-plein")||[].some.call(d.querySelectorAll(".ctov"),vis)||!!(vb&&vb.classList.contains("pdw-on")&&vis(vb));
+  root.classList.toggle("rf-relais",relais)},300);
 function info(v){try{return PCBarre.info(v)}catch(e){return null}}
 function badge(v){var s=$("#nb-"+v+" .badge");return s&&!s.hidden?+(s.textContent||0)||0:0}
 function barre(){if(!tel()){nav.hidden=true;return}nav.hidden=false;
