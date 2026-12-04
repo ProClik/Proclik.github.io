@@ -83,7 +83,7 @@ function haut(){var art=MODE==='art';
  var h='<div class="vdv-top"><div class="vdv-r1"><div class="vdv-ttl"><h1 class="nw">'+esc(cn)+'</h1><p class="nw">'+esc(sub)+'</p></div>'+x+'</div>'+mode;
  if(TAB==='res'){var R=art?D.artisanDetail.reste:{reste:0},pc=Math.max(0,Math.min(100,Math.round(R.reste/(D.ht||1)*100)));
   /* 4/12 Cyril : le prix total en grand, « il vous reste » à droite */
-  h+=art?'<div class="vdv-tot"><div><small>Total HT</small><b>'+eurC(D.ht)+'</b></div><span>Il vous reste<br><em class="'+(R.reste<0?'neg':'')+'">'+esc(eur(R.reste))+'</em> · '+pc+' %</span></div><div class="vdv-bar" aria-hidden="true"><i style="width:'+pc+'%"></i></div>'
+  h+=art?'<div class="vdv-tot"><div><small>'+(D.tauxTva?'Total HT':'Total')+'</small><b>'+eurC(D.ht)+'</b></div><span>Il vous reste<br><em class="'+(R.reste<0?'neg':'')+'">'+esc(eur(R.reste))+'</em> · '+pc+' %</span></div><div class="vdv-bar" aria-hidden="true"><i style="width:'+pc+'%"></i></div>'
    :'<div class="vdv-tot"><div><small>'+(D.tauxTva?'Total TTC':'Total')+'</small><b>'+eurC(D.ttc)+'</b></div><span>'+(D.tauxTva?esc(eur(D.ht))+' HT<br>TVA '+esc(eur(D.tva)):'Sans TVA<br>art. 293 B du CGI')+'</span></div>'}
  return h+'</div>'}
 function img3d(){var v=deSorte('3d')[0];return v?'<img alt="La maison en 3D" src="'+srcV(v)+'">':VUES?'<p class="vdv-att">Pas encore de plan dessiné</p>':'<p class="vdv-att">Préparation des dessins…</p>'}
@@ -100,7 +100,7 @@ function pageRes(){var art=MODE==='art',h='';
   var cell=function(t,v,c){return '<div'+(c?' class="'+c+'"':'')+'><b>'+v+'</b><small>'+t+'</small></div>'},jr=A.jours||0;
   var fr=[R.frais?'frais de chantier −'+eur(R.frais):'',R.sal?'salariés −'+eur(R.sal):'',D.deplacement>0?'déplacement '+eur(D.deplacement):'',D.aj?(D.aj<0?'remise ':'supplément ')+q(Math.abs(D.aj))+' % compris':''].filter(Boolean);
   h+='<div class="vdv-card vdv-mo">'+
-   '<p class="hd"><span class="ro">'+ico('euro')+'</span>Matériel</p><div class="g3">'+cell('prix client',esc(eur(fv)))+cell('acheté','−'+esc(eur(A.achats)))+cell('reste matériel',esc(eur(fv-A.achats)),'f')+'</div>'+mgRow()+
+   '<p class="hd"><span class="ro">'+ico('euro')+'</span>Matériel</p><div class="g3">'+cell('prix client',esc(eur(fv)))+cell(D.achatTtc?'acheté TTC':'acheté','−'+esc(eur(A.achats)))+cell('reste matériel',esc(eur(fv-A.achats)),'f')+'</div>'+mgRow()+
    '<p class="hd"><span class="ro">'+ico('jours')+'</span>Main-d\'œuvre</p><div class="g3">'+cell('pose',esc(eur(pv)))+cell('de travail',jr?'≈ '+esc(jours(jr)):'–')+cell('reste / jour',jr?esc(eur(R.reste/jr)):'–','f')+'</div>'+pjRow(A)+
    (fr.length?'<p class="fr">'+esc(fr.join(' · '))+'</p>':'')+'</div>';
   h+='<div class="vdv-card vdv-3d"><span class="vdv-tag">La maison en 3D</span>'+img3d()+'</div>';
