@@ -891,11 +891,6 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n) .mo-pan .mo-boite{grid-template-rows:auto auto repeat(3,minmax(96px,1fr))!important;align-content:stretch!important;overflow:hidden!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n) .mo-pan .mq-t{height:auto!important;min-height:96px!important}
 }
-/* COINS « Tout l'Espace » PARTOUT (Cyril 4/12 22h43 « je préfère les angles de Tout l'Espace, règle juste le décalage sur le côté et fais-le partout ») :
-   le bloc du haut est pile à la largeur de l'écran (plus de décalage) ; son fond noir est dessiné 16 px plus large de chaque côté
-   avec l'arrondi 48 px, puis coupé au bord de l'écran = exactement l'angle de Tout l'Espace. */
-html.rf.rfpg-on{--rf-hdc:var(--rf-blk)}
-html.rf.rfpg-on.rf-inv[data-theme=dark]{--rf-hdc:#000}
+/* TOUT L'ESPACE comme les autres pages (Cyril 4/12 23h) : son bloc du haut dépassait de 16 px de chaque côté (titre collé à gauche,
+   angles écrasés) ; il est maintenant pile à la largeur de l'écran, avec le même angle 48 px que l'Accueil et les autres pages. */
 html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p) #f2m.rfm .rfb:not(.rf-x0){margin:0!important}
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p) :is(:is(.rfa,.rfpgh,#f2m.rfm,#rfpl) .rfb:not(.rf-x0),.sheet.rf-plein .xhead,.pcov>.pcov-h,#v-cotes .rfpgc .rf-ctgo,.mo-pan .mq-hero){background:transparent!important;border-radius:0!important;isolation:isolate}
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p) :is(:is(.rfa,.rfpgh,#f2m.rfm,#rfpl) .rfb:not(.rf-x0),.sheet.rf-plein .xhead,.pcov>.pcov-h,#v-cotes .rfpgc .rf-ctgo,.mo-pan .mq-hero)::before{content:""!important;display:block!important;position:absolute!important;top:0!important;bottom:0!important;left:-16px!important;right:-16px!important;width:auto!important;height:auto!important;margin:0!important;background:var(--rf-hdc)!important;border-radius:0 0 48px 48px!important;clip-path:inset(0 16px)!important;z-index:-1!important;pointer-events:none!important;opacity:1!important;transform:none!important}
