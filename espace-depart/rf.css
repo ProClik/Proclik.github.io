@@ -764,3 +764,41 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #jr-mv .vh-g .jr-row{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;margin-top:6px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #jr-mv .vh-g .jr-row .btn{flex:1 1 0!important;min-width:0!important;height:36px!important;min-height:0!important;padding:0 4px!important;font-size:13px!important;border-radius:999px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #jr-mv .vh-add{height:48px!important}
+/* 4/12 19h05 Cyril : TOUS les blocs du haut = la hauteur du bloc de l'Accueil (--rf-hh, mesurée par rf.js), l'essentiel dedans, poussé en bas du bloc */
+@media (max-width:700px){
+html.rf.rfpg-on{--rf-hh:calc(max(env(safe-area-inset-top),14px) + 218px)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .view.rfpg>.rfpgh .rfb:not(.rf-x0),
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .sheet.rf-plein .xhead,
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .pcov>.pcov-h{height:var(--rf-hh)!important;min-height:var(--rf-hh)!important;max-height:var(--rf-hh)!important;box-sizing:border-box!important;overflow:hidden!important;flex:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .view.rfpg>.rfpgh .rfb:not(.rf-x0){display:flex!important;flex-direction:column!important;padding-bottom:18px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .view.rfpg>.rfpgh .rfb:not(.rf-x0)>:nth-child(2){margin-top:auto!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .view.rfpg>.rfpgh .rfb:not(.rf-x0)>*{flex:none}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .sheet.rf-plein .xhead{align-content:space-between!important;padding-bottom:20px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .sheet.rf-plein .xhead>.rf-xh{margin-top:auto!important;align-self:flex-end}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .pcov>.pcov-h{padding-bottom:24px!important}
+/* trop plein : on retire les lignes secondaires, une étape à la fois */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre1 :is(.rfmore,.rfbar,.rf-mt,.rf-xsub){display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre2 .rfhero .rf-s{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre3 .rfh-n{font-size:28px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre3 .rfseg{margin-top:10px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre4 .rfh-k{display:none!important}
+/* Factures du compte connecté : seulement les vraies factures (l'exemple de démonstration ne s'affiche plus dessous) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x) #v-factures:has(#vfa)>:not(.rfpgh):not(#vfa){display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #v-factures #vfa .vst.rf-cache{display:none!important}
+}
+@media (max-width:700px){
+/* Prise de cotes : son bloc continue dans la grande carte « Mesurer » ; le haut garde sa taille naturelle */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #v-cotes.view.rfpg>.rfpgh .rfb:not(.rf-x0){height:auto!important;min-height:0!important;max-height:none!important}
+}
+@media (max-width:700px){
+/* fenêtre pleine page : la barre est déjà comptée par la fenêtre, pas de second vide sous le contenu */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .sheet.rf-plein #x-in{padding-bottom:12px!important}
+}
+@media (max-width:700px) and (max-height:700px){
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #jr-mv .vh-g>b,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #jr-mv .vh-g .vh-lab small{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #jr-mv .vh-g{gap:8px;padding:12px 14px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #jr-mv .vh-g>label>input{height:40px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #jr-mv .vh-add{height:44px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #jr-mv .vh-g .jr-row{margin-top:2px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #jr-eq .jr-s{padding:7px 0!important}
+}
