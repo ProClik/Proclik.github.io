@@ -280,3 +280,89 @@ html.rf .rfps.rf-cpt .rfcd{padding:10px 12px 10px 14px;border-radius:22px}
 html.rf .rfps.rf-cpt .rfcd .rf-rb{width:34px;height:34px}
 html.rf .rfps.rf-cpt .rfrw .rf-tc{padding-top:9px}
 html.rf .rfps.rf-cpt .rfgap.rf-l{padding:9px 14px}
+/* ===== autres pages (préparé le 4/12) : bloc noir du Planning + listes en cartes blanches ===== */
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .rf-cache{display:none!important}
+html.rf.rfp .view.rfpg{padding-top:0!important}
+html.rf .rfpgh{display:block;margin:0 0 4px;padding-top:6px}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfb{margin:0}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rf-mt{margin:2px 4px 0;font-size:13px;color:var(--rf-mute)}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfnu[disabled]{opacity:.3}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg button{white-space:nowrap;padding:9px 4px;overflow:hidden;text-overflow:ellipsis}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg button em{font-style:normal;font-size:12px;color:#8E8E93;margin-left:2px}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg button.rf-on em{color:#8E8E93}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg button em.rf-r{color:var(--rf-red2)}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rf-qs:not(:empty){margin-top:14px}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rf-qs label{display:flex!important;align-items:center;gap:10px;height:48px!important;background:#333336!important;border:0!important;border-radius:999px!important;padding:0 8px 0 16px!important;margin:0!important;box-shadow:none!important;color:#AEAEB2}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rf-qs label svg{width:20px;height:20px;color:#AEAEB2;flex:none}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rf-qs input{flex:1;min-width:0;background:none!important;border:0!important;outline:0!important;box-shadow:none!important;color:#fff!important;font-size:16px!important;padding:0!important;height:auto!important;margin:0!important;-webkit-appearance:none;appearance:none}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rf-qs input::placeholder{color:#8E8E93}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rf-qs label button{width:36px!important;height:36px!important;border-radius:50%!important;background:#fff!important;color:#111!important;border:0!important;display:grid;place-items:center;flex:none}
+/* listes : chaque ligne = une carte blanche du Planning Jour */
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .card.lst,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .dvw-l,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .clw-l,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .prw-l{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;gap:8px!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) :is(.dvw-l,.clw-l,#dplist,#suplist,.dvw-lw>.card.lst){display:flex!important;flex-direction:column!important;grid-template-rows:none!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .pr-pm{color:var(--rf-mute)!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .cf-li,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .chrow,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .rs-row,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .rs-post{background:var(--rf-card)!important;border-radius:26px!important;padding:14px 14px 14px 16px!important;border:0!important;box-shadow:none!important;margin:0!important;gap:12px!important;color:var(--rf-ink)!important;min-height:0}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .cf-li::before,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .cf-li::after{display:none!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .cf-av,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .chrow .ring{width:42px!important;height:42px!important;border-radius:50%!important;background:var(--rf-soft)!important;color:var(--rf-ink)!important;flex:none;display:grid!important;place-items:center;border:0!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .cf-av svg{width:20px!important;height:20px!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .cf-li .tx b,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .chrow .tx b{font-size:16px!important;font-weight:600!important;letter-spacing:-.01em;color:var(--rf-ink)!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .cf-li .tx small,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .chrow .tx small{font-size:12.5px!important;color:var(--rf-mute)!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .cf-m b{font-size:15px!important;font-weight:600!important;color:var(--rf-ink)!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .pill{background:var(--rf-soft)!important;color:var(--rf-ink)!important;border:0!important;font-size:11.5px!important;font-weight:500!important;padding:3px 9px!important;border-radius:999px!important;box-shadow:none!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .pill::before{display:none!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .pill.ko,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .pill.late,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .pill.retard{background:transparent!important;color:var(--rf-red)!important;padding-left:0!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .fvw-gt,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .sec-h{background:transparent!important;border:0!important;padding:10px 6px 2px!important;margin:0!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .fvw-gt b,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .sec-h h2{font-size:18px!important;font-weight:600!important;letter-spacing:-.02em;color:var(--rf-ink)!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .fvw-gt span,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .sec-h>span{font-size:13px!important;color:var(--rf-mute)!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .exemple{font-size:11px!important;color:var(--rf-mute)!important;opacity:.8}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rft h1{flex:none;max-width:62%}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rft small{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rf-mt b{color:#fff;font-weight:500}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .pcm-v,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .pcm-li{color:var(--rf-mute)!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .pcm-v{color:var(--rf-ink)!important;font-weight:600}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .chrow{border-left:0!important;outline:0!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .chrow::before,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .chrow::after{display:none!important}
+/* boutons principaux = pastille noire (comme « Placer ») ; carte vedette = tuile blanche */
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .btn.go:not(.rf-cache){background:var(--rf-blk)!important;color:#fff!important;border:0!important;box-shadow:none!important;border-radius:999px!important}
+html[data-theme=dark].rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .btn.go:not(.rf-cache){background:#fff!important;color:#111!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .cf-hero,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .kpi{background:var(--rf-card)!important;border:0!important;box-shadow:none!important;border-radius:30px!important;color:var(--rf-ink)!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .cf-hero::before,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .cf-hero::after{display:none!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .kpi{border-radius:24px!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .kpi small{color:var(--rf-mute)!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .ct-go{background:var(--rf-dkt)!important;color:#fff!important;border-radius:30px!important;border:0!important;box-shadow:none!important}
+/* lignes des autres listes (Achats…) en cartes */
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .card.lst>button.pk:not(.f2a-cache),html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .card.lst>a.pk{background:var(--rf-card)!important;border-radius:26px!important;padding:14px 14px 14px 16px!important;border:0!important;box-shadow:none!important;margin:0!important;gap:12px!important;color:var(--rf-ink)!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .card.lst .av{width:42px!important;height:42px!important;border-radius:50%!important;background:var(--rf-soft)!important;color:var(--rf-ink)!important;border:0!important;flex:none}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .card.lst .tx b{font-size:16px!important;font-weight:600!important;color:var(--rf-ink)!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .card.lst .tx small{font-size:12.5px!important;color:var(--rf-mute)!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .f2a-hero,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .rs-sem,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .rs-tag{background:var(--rf-card)!important;border:0!important;box-shadow:none!important;border-radius:30px!important}
+/* Achats : la page tient dans l'écran, le contenu défile à l'intérieur (comme les listes des autres pages) */
+html.rf.rfp-prix body:not(#z):not(#y) #v-prix.rfpg:not(#z):not(#y):not(#x){display:flex!important;flex-direction:column;height:var(--rf-bas,760px);overflow:hidden}
+html.rf body:not(#z):not(#y) #v-prix.rfpg:not(#z):not(#y):not(#x)>.pv2:not([hidden]){flex:1;min-height:0;overflow-y:auto;-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent);padding-bottom:30px}
+/* chaque page tient pile entre le haut de l'écran et la barre : le bloc noir prend sa place, le reste s'ajuste */
+html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x){display:flex!important;flex-direction:column;height:var(--rf-bas,760px)!important;max-height:var(--rf-bas,760px)!important;min-height:0!important;overflow:hidden}
+html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x)>.cf,html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x)>#chx{flex:1 1 auto;min-height:0!important;height:auto!important;max-height:none!important}
+html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x) .cf{overflow:hidden}
+html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x) :is(.dvw-lw,.clw-lw,.prw-lw){flex:1 1 0!important;min-height:60px!important;height:auto!important;max-height:none!important;position:relative}
+html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x) :is(.dvw-lw,.clw-lw,.prw-lw)>:is(.dvw-l,.clw-l,.prw-l){height:100%!important;max-height:100%!important;min-height:0!important;overflow-y:auto!important;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+html.rf.rfp body:has(.view.rfpg.rf-act) .app{padding-bottom:0!important}
+html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x)>.cf>.cl{flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important}
+html.rf.rfp body:not(#z):not(#y) #v-clients.rfpg.rf-act:not(#z):not(#y):not(#x)>.cf{display:flex!important;flex-direction:column}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) :is(.cf-li,.chrow,.card.lst>.pk,.fvw-gt,.bk){flex-shrink:0!important}
+html.rf .rfpgh{margin-bottom:10px}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg.rf-n4 button{font-size:12.5px;padding:9px 2px}
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg.rf-n4 button em{font-size:11px}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .sec-h.pr-fam{background:var(--rf-card)!important;border-radius:26px!important;padding:12px 16px 12px 12px!important;margin:0 0 8px!important;display:flex!important;align-items:center;gap:12px;min-height:66px}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .sec-h.pr-fam h2{font-size:16px!important;display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .sec-h.pr-fam .pr-fi{width:42px;height:42px;border-radius:50%;background:var(--rf-soft)!important;display:grid!important;place-items:center;flex:none;color:var(--rf-ink)}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .sec-h.pr-fam>span{font-size:13px!important;color:var(--rf-mute)!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .pr-fam .f2p-go{color:var(--rf-mute)!important;font-style:normal}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .bk{background:transparent!important;border:0!important;box-shadow:none!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .dp-bas{background:var(--rf-card)!important;color:var(--rf-ink)!important;border:0!important;box-shadow:none!important;border-radius:26px!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .dp-bas small{color:var(--rf-mute)!important}
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) :is(.dvw-fl,.clw-fl,.prw-fl){background:var(--rf-card)!important;color:var(--rf-ink)!important;box-shadow:0 2px 8px rgba(0,0,0,.12)!important;border:0!important}
+html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x) #chx{display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0}
+html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x) #chx>.cf,html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x) >.cf.rs{display:flex!important;flex-direction:column!important;flex:1 1 auto;min-height:0!important;overflow:hidden}
+html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x) #chx>.cf>.col:has(.chrow),html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x) .cf.rs>.rs-sem{flex:1 1 0!important;min-height:90px!important;overflow-y:auto!important;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent);padding-bottom:22px!important}
+html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x) #chx>.cf>.col:has(.chrow){display:flex!important;flex-direction:column;gap:8px}
+html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x) .cf.rs>:not(.rs-sem){flex-shrink:0}

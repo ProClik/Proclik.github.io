@@ -26,7 +26,7 @@ var I={
  mic:sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
  scan:sv('<path d="M3.6 8.4V6.6a3 3 0 0 1 3-3h1.8M15.6 3.6h1.8a3 3 0 0 1 3 3v1.8M20.4 15.6v1.8a3 3 0 0 1-3 3h-1.8M8.4 20.4H6.6a3 3 0 0 1-3-3v-1.8"/><path d="M7 12h10"/>',2.1),
  nav:sv('<path d="M3 11l18-8-8 18-2-8z"/>'),tel:sv('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
- plus:sv('<path d="M12 5v14M5 12h14"/>'),ok:sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',2),
+ plus:sv('<path d="M12 5v14M5 12h14"/>'),chg:sv('<path d="M15 5l-7 7 7 7"/>',2),chd:sv('<path d="M9 5l7 7-7 7"/>',2),ok:sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',2),
  rel:sv('<path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 003.4 0"/>',2),
  rep:sv('<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>',2),
  cmd:sv('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h3l2.6 12.2h10.6l2-8.2H6.4"/>',2),
@@ -62,7 +62,7 @@ function courant(){var b=$("nav.nav [aria-selected=true]");return b?b.dataset.v:
 var RFP={accueil:1,planning:1};
 function page(){var v=courant(),on=tel()&&RFP[v]&&!(v==="planning"&&PLORIG);
   root.classList.toggle("rfp",!!on);Object.keys(RFP).forEach(function(k){root.classList.toggle("rfp-"+k,!!on&&k===v)});
-  if(on&&v==="planning")plan();barre()}
+  if(on&&v==="planning")plan();[].forEach.call(d.querySelectorAll(".view.rf-act"),function(x){if(x.id!=="v-"+v||!on)x.classList.remove("rf-act")});if(on&&PG&&PG[v]){pgVeille(v);pgSync(v);var V=d.getElementById("v-"+v);if(V&&!V.classList.contains("rf-act"))V.classList.add("rf-act")}barre()}
 
 /* ================= la barre du bas ================= */
 var nav=d.createElement("nav");nav.id="rfnav";nav.className="rfx";nav.setAttribute("aria-label","Menu principal");d.body.appendChild(nav);
@@ -314,6 +314,63 @@ setInterval(rafraichir,60000);
 addEventListener("storage",rafraichir);
 /* le thème change : on redessine (le bouton lune/soleil de Tout l'Espace) */
 new MutationObserver(function(){if(pan&&pan.classList.contains("rfm")&&!pan.hidden)mosaique();rafraichir()}).observe(root,{attributes:true,attributeFilter:["data-theme"]});
+
+/* ================= les autres pages, même style (préparé le 4/12, à montrer à Cyril) =================
+   Le haut de chaque page devient le bloc noir du Planning (titre, sous-titre, micro si recherche, rond « + » blanc,
+   onglets en pastilles). Les onglets, le « + », le mois des dépenses et la recherche sont les VRAIS boutons de la page
+   (on les touche pour vous) : rien n'est refait à côté, les listes restent celles de l'Espace, habillées en cartes. */
+var PG={
+ devis:{tabs:".dvw-f .dvw-t",add:".cf-go[data-dvnew]"},
+ factures:{tabs:".dvw-f .dvw-t",add:".cf-go[data-cnew]"},
+ chantiers:{tabs:".ch-seg button",add:"#ch-new"},
+ clients:{tabs:".clw-f .clw",add:".cf-go[data-cadd]",q:".cf-cherche"},
+ depenses:{tabs:".dvw-f .dvw-t",add:".cf-go[data-depadd]",mois:".dp-mois"},
+ produits:{tabs:".prw-t .prw-d",add:".cf-go[data-prodnew]",q:".pr-q"},
+ prix:{tabs:"#achseg button",add:".f2a-plus",tete:".f2a-hd"},
+ cotes:{add:".ct-go",tete:".row",garde:1},
+ reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete"},
+ predevis:{}
+};
+Object.keys(PG).forEach(function(k){RFP[k]=1});
+function vue(v){return $("#v-"+v)}
+function txt(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim():""}
+function ongletInfo(b){var l=$("b:not(.tm-n)",b)||$("span:not([class])",b),n=$(".dvw-n,.clw-n,.prw-n,.tm-n",b);
+  var lab=l?txt(l).replace(/\s*\d+$/,""):txt(b).replace(/\d+.*$/,"");if(!lab)lab=txt(b);
+  return {l:lab.replace(/^Tous les chantiers$/,"Tous"),n:n?txt(n):"",r:!!$("i.rouge",b),on:b.getAttribute("aria-selected")==="true"||b.classList.contains("on")}}
+function pgTete(v){var V=vue(v),c=PG[v];if(!V)return "";
+  var te=c.tete?$(c.tete,V):$(".cf-top",V),h=te?$("h2",te):$("h2",V),sub=te?$(".cf-n,small,.f2a-ey",te):null;
+  var titre=txt(h)||(info(v)||{}).nom||v,st=txt(sub);if(titre.length>12)st="";
+  var ql=c.q?$(c.q,V):null,qo=ql?$("input",ql):null,qm=ql?$(".f2p-mic,button",ql):null;var add=c.add?$(c.add,V):null,mo=c.mois?$(c.mois,V):null,tabs=c.tabs?$$(c.tabs,V):[];
+  [te,ql,add&&!add.closest(".cf-hero")&&!c.garde?add:null,mo,tabs.length?tabs[0].parentNode:null].forEach(function(e){if(e&&!e.classList.contains("rf-cache"))e.classList.add("rf-cache")});
+  if(v==="prix"){var h2=$("#v-prix>.row>h2");if(h2&&!h2.classList.contains("rf-cache"))h2.classList.add("rf-cache")}
+  if(mo)st=""
+  var h='<div class="rfb"><div class="rft"><h1>'+esc(titre)+"</h1>"+(st?"<small>"+esc(st)+"</small>":"")+'<span style="margin-left:auto"></span>'+
+   (mo?'<button type="button" class="rfnu" data-rfg="m:-1" aria-label="Mois précédent">'+I.chg+'</button><button type="button" class="rfnu" data-rfg="m:1" aria-label="Mois suivant"'+($('[data-depmois="1"]',mo)&&$('[data-depmois="1"]',mo).disabled?" disabled":"")+">"+I.chd+"</button>":"")+
+   (add?'<button type="button" class="rfw" data-rfg="add" aria-label="'+esc(txt(add)||"Ajouter")+'">'+I.plus+"</button>":"")+"</div>"+
+   (mo?'<p class="rf-mt"><b>'+esc(txt($(".dp-mt b",mo)))+"</b> · "+esc(txt($(".dp-mt small",mo)))+"</p>":"")+
+   (c.q&&qo?'<div class="rf-qs"><label>'+I.loupe+'<input type="search" data-rfgq="1" autocomplete="off" enterkeyhint="search" placeholder="'+esc(qo.placeholder||"Chercher")+'" aria-label="'+esc(qo.getAttribute("aria-label")||qo.placeholder||"Chercher")+'">'+(qm?'<button type="button" data-rfg="qmic" aria-label="Dicter">'+I.mic+"</button>":"")+"</label></div>":"")+
+   (tabs.length>1?'<div class="rfseg rf-segn rf-n'+tabs.length+'">'+tabs.map(function(b,i){var o=ongletInfo(b);return '<button type="button" class="'+(o.on?"rf-on":"")+'" data-rfg="t:'+i+'"'+(b.disabled?" disabled":"")+">"+esc(o.l)+(o.n?' <em class="'+(o.r?"rf-r":"")+'">'+esc(o.n)+"</em>":"")+"</button>"}).join("")+"</div>":"")+"</div>";
+  return h}
+function pgSync(v){var V=vue(v);if(!V||!tel())return;var c=PG[v],t=$("#rfpgh",V);
+  if(!t){t=d.createElement("div");t.id="rfpgh";t.className="rfx rfpgh";V.insertBefore(t,V.firstChild)}
+  else if(V.firstChild!==t)V.insertBefore(t,V.firstChild);
+  var h=pgTete(v);if(t._h!==h){var fi=t.contains(d.activeElement)&&d.activeElement.dataset.rfgq;t._h=h;t.innerHTML=h;if(fi){var ni=$("[data-rfgq]",t);if(ni)ni.focus()}}
+  if(c.q){var qo2=$(c.q+" input",V),pi=$("[data-rfgq]",t);if(qo2&&pi&&d.activeElement!==pi&&pi.value!==qo2.value)pi.value=qo2.value}
+  if(!V.classList.contains("rfpg"))V.classList.add("rfpg");var nb=$("#rfnav .rf-pil");if(nb){var bb=Math.round(nb.getBoundingClientRect().top-V.getBoundingClientRect().top-10);if(bb>200)root.style.setProperty("--rf-bas",bb+"px")}}
+var PGOBS={};
+function pgVeille(v){var V=vue(v);if(!V||PGOBS[v])return;var tm=0;
+  PGOBS[v]=new MutationObserver(function(rs){if(!rs.some(function(r){var t=r.target;return !(t.closest&&t.closest("#rfpgh"))}))return;
+    if(tm)return;tm=requestAnimationFrame(function(){tm=0;if(root.classList.contains("rfp-"+v))pgSync(v)})});
+  PGOBS[v].observe(V,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-selected","disabled"]})}
+d.addEventListener("input",function(e){var pi=e.target;if(!pi.dataset||!pi.dataset.rfgq)return;var V=pi.closest(".view"),c=V&&PG[V.id.slice(2)];var o=c&&c.q?$(c.q+" input",V):null;if(!o)return;var val=pi.value,pos=pi.selectionStart;o.value=val;o.dispatchEvent(new Event("input",{bubbles:true}));
+  /* la page se redessine (avec le bloc) : on garde le texte et le curseur dans le champ du bloc */
+  if(!d.contains(pi)||d.activeElement!==pi){pgSync(V.id.slice(2));var n=$("#rfpgh [data-rfgq]",V);if(n){n.value=val;n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}}},true);
+d.addEventListener("click",function(e){var a=e.target.closest("#rfpgh [data-rfg]");if(!a)return;var V=a.closest(".view"),v=V&&V.id.slice(2),c=PG[v];if(!c)return;
+  var g=a.dataset.rfg;e.preventDefault();
+  if(g==="add"){var b=$(c.add,V);if(b)b.click()}else if(g==="qmic"){var mb=$(c.q+" .f2p-mic,"+c.q+" button",V);if(mb)mb.click()}
+  else if(g.indexOf("t:")===0){var tb=$$(c.tabs,V)[+g.slice(2)];if(tb)tb.click()}
+  else if(g.indexOf("m:")===0){var m=$('[data-depmois="'+g.slice(2)+'"]',V);if(m&&!m.disabled)m.click()}
+  setTimeout(function(){pgSync(v)},30)},true);
 
 page();if(window.PCF2Rendre)PCF2Rendre();
 })();
