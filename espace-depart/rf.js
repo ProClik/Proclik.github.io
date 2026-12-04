@@ -326,14 +326,49 @@ new MutationObserver(function(){if(pan&&pan.classList.contains("rfm")&&!pan.hidd
    Le haut de chaque page devient le bloc noir du Planning (titre, sous-titre, micro si recherche, rond « + » blanc,
    onglets en pastilles). Les onglets, le « + », le mois des dépenses et la recherche sont les VRAIS boutons de la page
    (on les touche pour vous) : rien n'est refait à côté, les listes restent celles de l'Espace, habillées en cartes. */
+/* Cyril 4/12 10h35 : « le bloc noir doit montrer le principal, c'est la marque de fabrique de l'Espace » → comme l'Accueil (le rdv en cours),
+   chaque page met dans son bloc noir LA chose qui compte (vraies données de la page), le reste dessous */
+function cache(e){if(e&&!e.classList.contains("rf-cache"))e.classList.add("rf-cache")}
+function px(e,k){if(e)e.dataset.rfpx=k;return e?"px:"+k:""}
+function heroH(o){if(!o)return "";
+  return '<div class="rfhero'+(o.go?" rf-hgo":"")+'"'+(o.go?' data-rfg="'+esc(o.go)+'" role="button" tabindex="0"':"")+'>'+(o.k?'<small class="rfh-k">'+esc(o.k)+"</small>":"")+
+   '<div class="rf-r"><div style="flex:1;min-width:0"><div class="rfh-n'+(o.mot?" rfh-mot":"")+'">'+esc(o.n)+(o.u?"<em>"+esc(o.u)+"</em>":"")+"</div>"+(o.s?'<div class="rf-s">'+esc(o.s)+"</div>":"")+"</div>"+
+   (o.go?'<span class="rf-go" aria-hidden="true">'+(o.ic||I.chd)+"</span>":"")+"</div>"+
+   (o.bar!=null?'<div class="rfbar rf-bw"><i style="width:'+Math.max(2,Math.min(100,o.bar))+'%"></i></div>':"")+
+   (o.more?'<div class="rfmore"><span>'+esc(o.more)+"</span></div>":"")+"</div>"}
+function heroDevis(V){var c=$(".cf-hero",V);if(!c)return null;cache(c);var b=$("b",c),em=b&&$("em",b),bt=$("button",c);
+  return {k:txt($("small",c)),n:b?txt(b).replace(em?txt(em):"","").trim():"",u:em?txt(em):"",s:txt($(":scope>span",c)),go:px(bt,"hdv"),more:bt?txt(bt):""}}
+function heroFactures(V){var g=$(".fvw-gt",V),li=g&&g.nextElementSibling;if(!li||!li.matches(".cf-li"))return null;
+  var r=$(".pcm-li",li),gl=txt($("b",g)).replace(/\s*\d+$/,"");
+  return {k:gl,n:txt($(".cf-m b",li)),s:txt($(".tx b",li))+" · "+txt($(".tx small",li)).split(" · ")[0],go:px(li,"hfa"),more:r?txt(r):"",ic:I.env}}
+function heroChantiers(V){var t=$(".chw-tete",V);if(t)return heroFiche(V,t);var k=$(".kpis",V);if(!k)return null;var K=$$(".kpi",k).map(function(x){return [txt($("small",x)),txt($("b",x))]});
+  cache(k);var sh=k.previousElementSibling;if(sh&&sh.matches(".sec-h"))cache(sh);var m=$("#ch-map",V),av=parseInt((K[1]||[])[1])||0;
+  return {k:(K[3]||[])[0],n:(K[3]||[])[1],s:(K[0]?K[0][1]+" "+K[0][0].toLowerCase():"")+(K[2]?" · signé "+K[2][1]:""),bar:av,more:"Avancement moyen "+((K[1]||[])[1]||"0 %"),go:px(m,"hmap"),ic:I.nav}}
+/* la fiche d'un chantier : le client et où il en est dans le bloc noir (comme l'Accueil), les tuiles dessous */
+function heroFiche(V,t){cache(t);var av=$(".chw-av",V),fin=$('[data-epk="fin"]',V),nx=$(".chw-nx",V);[av,fin,nx].forEach(cache);
+  var ring=av&&$(".ring",av),pc=ring?parseInt(txt(ring))||0:0,mo=av?txt($("small",av)).replace(/^En ce moment\s*:\s*/i,""):"";
+  var rest=fin&&$(".pcm-pt b",fin),enc=fin?txt($(".chw-n",fin)).replace(/(\d)€/,"$1 €"):"",sur=fin?txt($(":scope>span:last-child>small",fin)):"",pj=nx&&$(".chw-pj",nx),plus=nx&&$(".chw-tv",nx);
+  return {fiche:1,back:px($("#ch-back",V),"hback"),scan:px($("[data-chscan]",V),"hscan"),titre:txt($(".chw-t b",t)),sous:txt($(".chw-t small",t)),
+   k:rest?"Il vous reste":"Encaissé",n:rest?txt(rest).replace(/\s*(HT|TTC)$/,""):enc,u:rest?(/(HT|TTC)$/.exec(txt(rest))||[""])[0]:"",s:rest?"encaissé "+enc+" "+sur.replace(/^encaissé /,""):sur,go:px(fin,"hfin"),bar:pc,
+   more:"Avancement "+pc+" %"+(mo?" · en ce moment : "+mo:""),ens:pj?("Ensuite "+txt($(".d",pj)).replace(/\.(\d)/,". $1")+" · "+txt($(".tx b",pj))+" · "+txt($(".tx small",pj))):"",ensgo:px(pj,"hpj"),em:plus?txt(plus).replace(/\s*›/,""):""}}
+function heroClients(V){var L=$$("[data-cli]",V),c=L.filter(function(x){return $(".cf-et.on",x)})[0];if(!c)return null;var et=$(".cf-et.on",c);
+  return {k:txt(et),n:txt($(".tx b",c)),mot:1,s:txt($(".clw-pl",c)),go:px(c,"hcli")}}
+function heroDepenses(V){var mt=$(".dp-mt",V);if(!mt)return null;var sm=txt($("small",mt)).split(" · "),m=/^(.*?)\s*(HT|TTC)$/.exec(sm[0]||"");
+  var ar=$$(".dvw-f .dvw-t",V).map(ongletInfo).filter(function(o){return /ranger/i.test(o.l)&&o.n})[0];
+  return {k:txt($("b",mt)),n:m?m[1]:sm[0],u:m?m[2]:"",s:sm.slice(1).join(" · ")+(ar?" · "+ar.n+" à ranger":"")}}
+function heroProduits(V){var T=$$(".prw-t .prw-d",V).map(ongletInfo);var h=$(".cf-top .cf-n",V),n=/(\d+)/.exec(txt(h));if(!n)return null;
+  return {k:"Votre base",n:n[1],u:"produits",s:T.filter(function(o){return o.n&&!/cliky/i.test(o.l)}).map(function(o){return o.n+" "+o.l.toLowerCase()}).join(" · ")}}
+function heroPrix(V){var c=$(".f2a-hero",V);if(!c)return null;var vis=c.classList.contains("rf-cache")||c.offsetParent;if(!vis)return null;cache(c);var sh=c.previousElementSibling;if(sh&&sh.matches(".sec-h"))cache(sh);var bt=$(".f2a-go",c);
+  return {k:txt($(".f2a-src",c)),n:txt($(".f2a-big",c)),u:txt($(".f2a-u",c)),s:txt($(".f2a-qui",c)),more:txt($(".f2a-det",c)),go:px(bt,"hpx"),ic:I.prix}}
+
 var PG={
- devis:{tabs:".dvw-f .dvw-t",add:".cf-go[data-dvnew]"},
- factures:{tabs:".dvw-f .dvw-t",add:".cf-go[data-cnew]"},
- chantiers:{tabs:".ch-seg button",add:"#ch-new"},
- clients:{tabs:".clw-f .clw",add:".cf-go[data-cadd]",q:".cf-cherche"},
- depenses:{tabs:".dvw-f .dvw-t",add:".cf-go[data-depadd]",mois:".dp-mois"},
- produits:{tabs:".prw-t .prw-d",add:".cf-go[data-prodnew]",q:".pr-q"},
- prix:{tabs:"#achseg button",add:".f2a-plus",tete:".f2a-hd"},
+ devis:{tabs:".dvw-f .dvw-t",add:".cf-go[data-dvnew]",hero:heroDevis},
+ factures:{tabs:".dvw-f .dvw-t",add:".cf-go[data-cnew]",hero:heroFactures},
+ chantiers:{tabs:".ch-seg button",add:"#ch-new",hero:heroChantiers},
+ clients:{tabs:".clw-f .clw",add:".cf-go[data-cadd]",q:".cf-cherche",hero:heroClients},
+ depenses:{tabs:".dvw-f .dvw-t",add:".cf-go[data-depadd]",mois:".dp-mois",hero:heroDepenses},
+ produits:{tabs:".prw-t .prw-d",add:".cf-go[data-prodnew]",q:".pr-q",hero:heroProduits},
+ prix:{tabs:"#achseg button",add:".f2a-plus",tete:".f2a-hd",hero:heroPrix},
  cotes:{add:".ct-go",tete:".row",ligne:function(V){return "Fenêtres, portes et volets · une question à la fois"},corps:corpsCotes},
  reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete",ligne:function(V){var o=$(".rs-tag .opt-s",V),c=$("[data-rs=comptes] small",V);return o?esc(txt(o))+(c?" · "+esc(txt(c)):""):""},corps:corpsReseaux},
  predevis:{}
@@ -343,7 +378,30 @@ if(/[?&]rfpg=1\b/.test(location.search))lsS("pc-rf-pg",true);if(/[?&]rfpg=0\b/.t
 if(!lsG("pc-rf-pg",false))PG={};
 root.classList.toggle("rfpg-on",!!lsG("pc-rf-pg",false));
 /* une fenêtre qui prend tout l'écran (fiche, Réglages, Mes plans…) a son haut en bloc noir, comme une page */
-if(root.classList.contains("rfpg-on")){var xsP=function(){var x=d.getElementById("xsheet");if(!x)return;var on=x.classList.contains("on")&&x.getBoundingClientRect().top<60;x.classList.toggle("rf-plein",on)};
+/* les fenêtres pleine page (fiche client, pré-devis, facture, Réglages, Mes plans) : l'essentiel aussi dans le bloc noir du haut (Cyril 4/12 10h35) */
+function xsHero(x){var xi=$("#x-in",x),hd=$(".xhead",x);if(!xi||!hd)return;var o=null,act="",bk=$("#x-back",x),sous=bk&&!bk.hidden;
+  if(!sous&&x.classList.contains("rf-plein")){
+   var ou=$(".clw-ou",xi),tot=$(".dv-tot",xi),col=$(".colis",xi),rg=$("#m-id",xi),pl=$(".pl-2",xi);
+   if(ou){cache(ou);var id=$(".cl-id",xi),R=$$(".clw-r",xi);R.forEach(cache);
+     o={k:txt($("small",ou)),n:txt($("b",ou)),mot:1,s:id?txt($("small",id)):"",go:px($("button",ou),"xou"),more:txt($("button",ou))};
+     act='<div class="rf-xact">'+R.map(function(b,i){var ic=$(".clw-ri",b);return '<button type="button" class="rf-xa" data-rfg="'+esc(px(b,"xa"+i))+'"'+(b.disabled?" disabled":"")+'><span>'+(ic?ic.innerHTML:"")+"</span><small>"+esc(txt($(".clw-rn",b)))+"</small></button>"}).join("")+"</div>"}
+   else if(tot){cache(tot);var T=$$(":scope>div",tot).map(function(z){return [txt($("small",z)),txt($("b,span",z))]});
+     o={k:(T[0]||[])[0]?"Total":"",n:(T[0]||[])[1],u:"HT",s:T.slice(1).map(function(z){return z[0]+" "+z[1]}).join(" · ")}}
+   else if(col){var cc=col.closest(".card")||col;cache(cc);var tt=$(".pdf-tot .ttc b",xi),D=$$(":scope>div",col),on=-1;D.forEach(function(z,i){if(z.classList.contains("on"))on=i});
+     o={k:txt($("#x-t",x)),n:txt(tt),u:"TTC",s:txt($("#x-s",x)).replace(/^[\d\s,]+€\s*TTC\s*·\s*/,"")};
+     act='<div class="rf-xst">'+D.map(function(z,i){return '<span class="'+(i<=on?"rf-on":"")+'"><i></i>'+esc(txt(z))+"</span>"}).join("")+"</div>"}
+   else if(rg){var ss=txt($("#x-s",x)).split(" · "),tv=$("#rg-ftva small",xi);
+     o={k:"Mon entreprise",n:ss[0]||"",mot:1,s:(ss[1]?ss[1]+" · ":"")+"TVA : "+(tv?txt(tv).toLowerCase():"—"),go:px(rg,"xrg"),more:txt($("b",rg))}}
+   else if(pl){cache(pl);var vide=$(".cf-rien",xi),B=$$("button",pl),n=$$("[data-plopen],.pl-it,.pl-c",xi).length;
+     o={k:"Vos plans",n:n?n+" plan"+(n>1?"s":""):"Aucun plan",mot:1,s:"Pendant une visite, ou d’après une photo"};
+     act='<div class="rf-xpl">'+B.map(function(b,i){return '<button type="button" class="'+(i?"rf-xp2":"rf-xp1")+'" data-rfg="'+esc(px(b,"xp"+i))+'">'+(i?I.scan:I.plus)+"<span>"+(i?"Photo":"Dessiner")+"</span></button>"}).join("")+"</div>"}}
+  var w=$(".rf-xh",hd),h=o?heroH(o)+act:"";
+  if(!h){if(w)w.parentNode.removeChild(w);x.classList.remove("rf-xhon");return}
+  if(!w){w=d.createElement("div");w.className="rfx rf-xh";hd.appendChild(w)}
+  if(w._h!==h){w._h=h;w.innerHTML=h}x.classList.add("rf-xhon")}
+d.addEventListener("click",function(e){var a=e.target.closest("#xsheet .rf-xh [data-rfg]");if(!a)return;var g=a.dataset.rfg;if(g.indexOf("px:")!==0)return;e.preventDefault();e.stopPropagation();
+  var t=$$("#xsheet [data-rfpx]").filter(function(z){return z.dataset.rfpx===g.slice(3)})[0];if(t)t.click()},true);
+if(root.classList.contains("rfpg-on")){var xsP=function(){var x=d.getElementById("xsheet");if(!x)return;var on=x.classList.contains("on")&&x.getBoundingClientRect().top<60;x.classList.toggle("rf-plein",on);try{xsHero(x)}catch(er){}};
  setInterval(function(){if(d.getElementById("xsheet")&&d.getElementById("xsheet").classList.contains("on"))xsP()},400);d.addEventListener("transitionend",function(e){if(e.target&&e.target.id==="xsheet")xsP()},true)}
 Object.keys(PG).forEach(function(k){RFP[k]=1});
 function vue(v){return $("#v-"+v)}
@@ -358,11 +416,16 @@ function pgTete(v){var V=vue(v),c=PG[v];if(!V)return "";
   [te,ql,add&&!add.closest(".cf-hero")&&!c.garde?add:null,mo,tabs.length?tabs[0].parentNode:null].forEach(function(e){if(e&&!e.classList.contains("rf-cache"))e.classList.add("rf-cache")});
   if(v==="prix"){var h2=$("#v-prix>.row>h2");if(h2&&!h2.classList.contains("rf-cache"))h2.classList.add("rf-cache")}
   if(mo)st=""
-  var ret=te?$(".rs-ret,[data-rs=home]",te):null;var h='<div class="rfb"><div class="rft">'+(ret?'<button type="button" class="rfnu" data-rfg="ret" aria-label="Retour" style="margin-left:-10px">'+I.chg+"</button>":"")+"<h1>"+esc(titre)+"</h1>"+(st?"<small>"+esc(st)+"</small>":"")+'<span style="margin-left:auto"></span>'+
+  var HR=c.hero?c.hero(V):null;if(HR&&HR.fiche)return '<div class="rfb rf-hb"><div class="rft">'+(HR.back?'<button type="button" class="rfnu" data-rfg="'+esc(HR.back)+'" aria-label="Tous les chantiers" style="margin-left:-10px">'+I.chg+"</button>":"")+
+   '<div style="min-width:0"><small class="rfh-k" style="display:block">'+esc(HR.sous)+'</small><h1 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(HR.titre)+'</h1></div><span style="margin-left:auto"></span>'+
+   (HR.scan?'<button type="button" class="rfnu" data-rfg="'+esc(HR.scan)+'" aria-label="Scanner pour ce chantier">'+I.scan+"</button>":"")+"</div>"+heroH(HR)+
+   (HR.ens?'<div class="rfmore rf-hgo" data-rfg="'+esc(HR.ensgo)+'" role="button"><span>'+esc(HR.ens)+"</span>"+(HR.em?"<em>"+esc(HR.em)+" "+I.chd+"</em>":"")+"</div>":"")+"</div>";
+  var ret=te?$(".rs-ret,[data-rs=home]",te):null;var h='<div class="rfb'+(HR?" rf-hb":"")+'"><div class="rft">'+(ret?'<button type="button" class="rfnu" data-rfg="ret" aria-label="Retour" style="margin-left:-10px">'+I.chg+"</button>":"")+"<h1>"+esc(titre)+"</h1>"+(st?"<small>"+esc(st)+"</small>":"")+'<span style="margin-left:auto"></span>'+
    (mo?'<button type="button" class="rfnu" data-rfg="m:-1" aria-label="Mois précédent">'+I.chg+'</button><button type="button" class="rfnu" data-rfg="m:1" aria-label="Mois suivant"'+($('[data-depmois="1"]',mo)&&$('[data-depmois="1"]',mo).disabled?" disabled":"")+">"+I.chd+"</button>":"")+
    (add?'<button type="button" class="rfw" data-rfg="add" aria-label="'+esc(txt(add)||"Ajouter")+'">'+I.plus+"</button>":"")+"</div>"+
    (c.ligne?'<p class="rf-mt">'+c.ligne(V)+"</p>":"")+
-   (mo?'<p class="rf-mt"><b>'+esc(txt($(".dp-mt b",mo)))+"</b> · "+esc(txt($(".dp-mt small",mo)))+"</p>":"")+
+   (mo&&!HR?'<p class="rf-mt"><b>'+esc(txt($(".dp-mt b",mo)))+"</b> · "+esc(txt($(".dp-mt small",mo)))+"</p>":"")+
+   heroH(HR)+
    (c.q&&qo?'<div class="rf-qs"><label>'+I.loupe+'<input type="search" data-rfgq="1" autocomplete="off" enterkeyhint="search" placeholder="'+esc(qo.placeholder||"Chercher")+'" aria-label="'+esc(qo.getAttribute("aria-label")||qo.placeholder||"Chercher")+'">'+(qm?'<button type="button" data-rfg="qmic" aria-label="Dicter">'+I.mic+"</button>":"")+"</label></div>":"")+
    (tabs.length>1?'<div class="rfseg rf-segn rf-n'+tabs.length+'">'+tabs.map(function(b,i){var o=ongletInfo(b);return '<button type="button" class="'+(o.on?"rf-on":"")+'" data-rfg="t:'+i+'"'+(b.disabled?" disabled":"")+">"+esc(o.l)+(o.n?' <em class="'+(o.r?"rf-r":"")+'">'+esc(o.n)+"</em>":"")+"</button>"}).join("")+"</div>":"")+"</div>";
   return h}
@@ -419,6 +482,9 @@ function pgSync(v){var V=vue(v);if(!V||!tel())return;var c=PG[v],t=$("#rfpgh",V)
   var h=pgTete(v);if(t._h!==h){var fi=t.contains(d.activeElement)&&d.activeElement.dataset.rfgq;t._h=h;t.innerHTML=h;if(fi){var ni=$("[data-rfgq]",t);if(ni)ni.focus()}}
   if(c.corps){var cb=c.corps(V),k=$("#rfpgc",V);if(cb==null){if(k)k.parentNode.removeChild(k)}else{if(!k){k=d.createElement("div");k.id="rfpgc";k.className="rfx rfpgc rfpgc-"+v}if(t.nextSibling!==k)V.insertBefore(k,t.nextSibling);if(k._h!==cb){k._h=cb;k.innerHTML=cb}}}
   if(c.q){var qo2=$(c.q+" input",V),pi=$("[data-rfgq]",t);if(qo2&&pi&&d.activeElement!==pi&&pi.value!==qo2.value)pi.value=qo2.value}
+  if(v==="chantiers"&&$(".chw-tete.rf-cache",V))requestAnimationFrame(function(){var g=$(".chw-g",V),nb=$("#rfnav .rf-pil");if(!g||!g.offsetParent)return;
+    /* la fiche chantier : les tuiles prennent toute la place jusqu'à la barre (pas de vide en bas) */
+    var bas=(nb?nb.getBoundingClientRect().top:innerHeight-80)-12,h=Math.floor(bas-g.getBoundingClientRect().top);if(h>200&&Math.abs(h-g.offsetHeight)>2){g.style.height=h+"px";g.style.alignContent="stretch"}});
   if(!V.classList.contains("rfpg"))V.classList.add("rfpg");var nb=$("#rfnav .rf-pil");if(nb){var bb=Math.round(nb.getBoundingClientRect().top-V.getBoundingClientRect().top-10);if(bb>200)root.style.setProperty("--rf-bas",bb+"px")}}
 var PGOBS={};
 function pgVeille(v){var V=vue(v);if(!V||PGOBS[v])return;var tm=0;

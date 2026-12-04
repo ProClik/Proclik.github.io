@@ -536,3 +536,44 @@ html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):no
 html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) :is(.clw-ri,.chw-ri,.clw-i,.chw-i){color:#F4F4F5!important}
 /* nuit : la tuile choisie (Pré-devis, Devis, Factures…) en carte sombre entourée de blanc, plus de bleu nuit */
 html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) :is(:is(#v-devis,#v-factures,#v-depenses):not(#z):not(#y) .dvw-t[aria-selected="true"],:is(#v-clients,#xsheet):not(#z):not(#y) .clw-dt[aria-selected="true"],#v-produits:not(#z):not(#y) .prw-d[aria-selected=true],#vov-b.pdw-on:not(#z) .vmenu .dv-seg>button[aria-selected=true],#v-planning:not(#z):not(#y) .seg.pl-tu.pl-tu.pl-tu>button[aria-selected="true"]){background:#1A1A1C!important;border-color:#F4F4F5!important;color:#F4F4F5!important}
+/* le principal de chaque page dans le bloc noir (Cyril 4/12 10h35), mêmes lettres que la carte du rdv de l'Accueil */
+html.rf .rfhero{padding:4px 8px 2px;margin-top:12px;cursor:default;-webkit-tap-highlight-color:transparent}
+html.rf .rfhero.rf-hgo{cursor:pointer}
+html.rf .rfhero .rf-r{display:flex;gap:14px;align-items:center}
+html.rf .rfh-k{display:block;font-size:12.5px;color:#8E8E93;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf .rfh-n{font-size:34px;font-weight:600;letter-spacing:-.035em;line-height:1.1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+html.rf .rfh-n.rfh-mot{font-size:24px;letter-spacing:-.02em}
+html.rf .rfh-n em{font-style:normal;font-size:14px;color:#8E8E93;font-weight:500;margin-left:6px;letter-spacing:0}
+html.rf .rfhero .rf-s{font-size:13px;color:#AEAEB2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf .rfhero .rf-go{width:46px;height:46px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;flex:none}
+html.rf .rfhero .rfbar.rf-bw i{background:#fff}
+html.rf .rfhero .rfmore{padding:0;margin-top:10px}
+html.rf .rfb.rf-hb>.rfmore{margin-top:10px;padding:0 8px;cursor:pointer}
+html.rf .rfb.rf-hb .rft h1{font-size:24px}
+html.rf .rfb.rf-hb .rfseg{margin-top:14px}
+html.rf .rfhero:active{opacity:.85}
+/* fenêtres pleine page : l'essentiel dans le bloc noir */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein.rf-xhon .xhead{flex-wrap:wrap!important;row-gap:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh{flex:0 0 100%;width:100%;margin:2px -8px 0;color:#fff}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rfhero{margin-top:10px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh small.rfh-k{color:#8E8E93!important;font-size:12.5px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh :is(button.rf-xa,.rf-xpl button){appearance:none;border:0!important;box-shadow:none!important;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xact{display:flex;justify-content:space-between;gap:6px;margin:14px 8px 0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh button.rf-xa{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:none!important;color:#fff!important;padding:0!important;min-height:0!important;height:auto!important;width:auto!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh button.rf-xa>span{width:48px;height:48px;border-radius:50%;background:#3A3A3D;display:grid;place-items:center;color:#fff}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh button.rf-xa:first-child>span{background:#fff;color:#111}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh button.rf-xa svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh button.rf-xa small{color:#AEAEB2!important;font-size:12px!important;font-weight:500}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh button.rf-xa:disabled{opacity:.35}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xst{display:flex;gap:4px;margin:14px 8px 0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xst span{flex:1;font-size:12px;color:#6E6E73;display:flex;flex-direction:column;gap:6px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xst i{height:3px;border-radius:3px;background:#3A3A3D}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xst span.rf-on{color:#fff}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xst span.rf-on i{background:#fff}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xpl{display:flex;gap:8px;margin:14px 8px 0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xpl button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:50px!important;border-radius:999px!important;font-size:15px!important;font-weight:600!important;padding:0 12px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xpl .rf-xp1{background:#fff!important;color:#111!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xpl .rf-xp2{background:#3A3A3D!important;color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rf-xpl svg{width:20px;height:20px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rfmore{color:#AEAEB2}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-xhon .rf-cache{display:none!important}
