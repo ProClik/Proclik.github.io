@@ -584,3 +584,51 @@ html.rf.rfpg-on body::before{content:"";position:fixed;top:0;left:0;right:0;heig
 html.rf.rfpg-on[data-theme=dark] body::before{background:#1C1C1E}
 html.rf body:not(#z):not(#y) .view.rfpg:not(#z){margin-left:-16px!important;margin-right:-16px!important;padding-left:16px!important;padding-right:16px!important}
 html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x){padding-top:0!important;margin-top:0!important}
+/* Cyril 4/12 13h18 « encore de l'ancienne version sous le bloc » : fiche client = tuiles de l'Accueil (blanches, la choisie en noir), plus de contours ni de pointillés */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .clw-d3 .clw-dt{background:var(--rf-card,#fff)!important;border:0!important;box-shadow:none!important;border-radius:24px!important;outline:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .clw-d3 .clw-dt[aria-selected="true"]{background:#262628!important;color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .clw-d3 .clw-dt[aria-selected="true"] *{color:#fff!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .clw-d3 .clw-dt{background:#1A1A1C!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet:not(#a):not(#b):not(#c) .clw-d3 .clw-dt[aria-selected="true"]{background:#fff!important;border-color:transparent!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .clw-d3 .clw-dt[aria-selected="true"] *{color:#111!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .sheet-in .card.cf-rien{background:var(--rf-card,#fff)!important;border:0!important;border-radius:24px!important;box-shadow:none!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .sheet-in .card.cf-rien{background:#1A1A1C!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet details.xsec>summary,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .btn.cf-tout{display:flex!important;align-items:center;justify-content:space-between;width:100%;background:var(--rf-card,#fff)!important;border:0!important;box-shadow:none!important;border-radius:20px!important;padding:15px 18px!important;font-size:15px!important;font-weight:600!important;color:var(--rf-ink,#0F0F10)!important;height:auto!important;min-height:52px;text-align:left}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet :is(details.xsec>summary,.btn.cf-tout){background:#1A1A1C!important;color:#F4F4F5!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .clw-id .cf-av{background:var(--rf-soft,#E9E9EB)!important;color:var(--rf-ink,#0F0F10)!important;border:0!important}
+/* Mes options : le haut en bloc noir (titre + nombre branchées + l'option à découvrir), tuiles blanches dessous */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-tt{background:#262628!important;color:#fff!important;border-radius:28px 28px 0 0!important;padding:18px 18px 8px!important;margin:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-tt b{color:#fff!important;font-size:24px!important;font-weight:600!important;letter-spacing:-.025em}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-tt small{color:#8E8E93!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-cpt{background:#3A3A3D!important;color:#fff!important;border:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-cpt i{color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hero{background:#262628!important;color:#fff!important;border:0!important;box-shadow:none!important;border-radius:0 0 28px 28px!important;margin:0 0 6px!important;padding:8px 18px 20px!important;background-image:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hero b{color:#fff!important;font-size:24px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hero small{color:#AEAEB2!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hb{color:#D2AE72!important;background:none!important;padding:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hgo{background:#fff!important;color:#111!important;border:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hi{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-t{background:var(--rf-card,#fff)!important;border:0!important;box-shadow:none!important;border-radius:24px!important;background-image:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-t .mq-i{background:var(--rf-soft,#E9E9EB)!important;color:var(--rf-ink,#111)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-t .mq-p{background:var(--rf-soft,#E9E9EB)!important;color:var(--rf-ink,#111)!important;border:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-sec{color:var(--rf-ink,#111)!important;font-size:17px!important;font-weight:600!important;text-transform:none!important;letter-spacing:-.01em!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan :is(.mq-tt,.mq-hero){background:#1C1C1E!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-t{background:#1A1A1C!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-t :is(.mq-i,.mq-p){background:#2C2C2E!important;color:#F4F4F5!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet .dv-mod{background:var(--rf-soft,#E9E9EB)!important;box-shadow:none!important;border:0!important;color:var(--rf-ink,#111)!important}
+/* Cyril 4/12 13h43 : « la barre du bas tout le temps, sur n'importe quelle page ; la page s'adapte à elle » →
+   la barre passe au-dessus de tout, les fenêtres (fiches, Réglages, Mes plans, ajouts, Mes options) s'arrêtent juste au-dessus */
+@media (max-width:700px){
+html.rf.rfpg-on{--rf-nav:calc(84px + env(safe-area-inset-bottom,0px))}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x) #rfnav{z-index:2147482000!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet{bottom:var(--rf-nav)!important;max-height:calc(100% - var(--rf-nav))!important;padding-bottom:0!important;border-radius:28px 28px 28px 28px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet:not(.on){transform:translateY(calc(100% + var(--rf-nav) + 40px))!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein{border-radius:0 0 28px 28px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein .xhead{margin:0 0 6px!important;border-radius:0 0 28px 28px!important;padding-top:calc(max(env(safe-area-inset-top),14px) + 10px)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mo-boite{bottom:var(--rf-nav)!important;max-height:calc(100% - var(--rf-nav) - 8px)!important}
+}
+@media (max-width:700px){
+/* les boutons du bas d'une fenêtre (Modifier / Envoyer, Valider le pré-devis…) font partie de la fenêtre, juste au-dessus de la barre */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .sheet-foot:not([hidden]){position:static!important;bottom:auto!important;left:auto!important;right:auto!important;flex:none;padding:10px 12px 12px!important;background:none!important;pointer-events:auto!important}
+}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein>.grab{display:none!important}
