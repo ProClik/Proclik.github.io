@@ -427,10 +427,11 @@ var PG={
  reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete",ligne:function(V){var o=$(".rs-tag .opt-s",V),c=$("[data-rs=comptes] small",V);return o?esc(txt(o))+(c?" · "+esc(txt(c)):""):""},corps:corpsReseaux},
  predevis:{}
 };
-/* les autres pages ne s'allument qu'après le go de Cyril : ?rfpg=1 (ou pc-rf-pg) pour les voir en attendant */
-if(/[?&]rfpg=1\b/.test(location.search))lsS("pc-rf-pg",true);if(/[?&]rfpg=0\b/.test(location.search))lsS("pc-rf-pg",false);
-if(!lsG("pc-rf-pg",false))PG={};
-root.classList.toggle("rfpg-on",!!lsG("pc-rf-pg",false));
+/* go de Cyril 4/12 14h17 : tout l'Espace au nouveau style pour tout le monde ; ?rfpg=0 = revoir l'ancien (pc-rf-pg-off), ?rfpg=1 = revenir au nouveau */
+if(/[?&]rfpg=1\b/.test(location.search))lsS("pc-rf-pg-off",false);if(/[?&]rfpg=0\b/.test(location.search))lsS("pc-rf-pg-off",true);
+var RFPG=!lsG("pc-rf-pg-off",false);
+if(!RFPG)PG={};
+root.classList.toggle("rfpg-on",RFPG);
 /* la barre d'état de l'iPhone prend la couleur du bloc noir (le noir monte jusqu'en haut) */
 (function(){var m=d.querySelector('meta[name="theme-color"]');if(!m){m=d.createElement("meta");m.name="theme-color";d.head.appendChild(m)}
  var f=function(){if(!tel())return;m.content=root.getAttribute("data-theme")==="dark"?"#1C1C1E":"#262628"};f();new MutationObserver(f).observe(root,{attributes:true,attributeFilter:["data-theme"]})})();

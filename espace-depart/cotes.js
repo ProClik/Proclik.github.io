@@ -56,7 +56,7 @@ ov.innerHTML='<iframe title="Prise de cotes" allow="camera; microphone"></iframe
 function ouvrir(id){var r=tous()[id]||{};var q='r='+encodeURIComponent(id)+'&embed=1&v='+V;
  if(!tous()[id]){var art=lsG('pc-vrai-artisan',{})||{};q+='&c='+encodeURIComponent(nouv.c||'Sans chantier')+(art.prenom?'&qui='+encodeURIComponent(art.prenom):'')}
  /* nouveau style (téléphone) : la menuiserie se dessine au trait fin en haut de chaque question */
- if(d.documentElement.classList.contains('rf')&&lsG('pc-rf-pg',false))q+='&rf=1';
+ if(d.documentElement.classList.contains('rf')&&!lsG('pc-rf-pg-off',false))q+='&rf=1';
  fr.src='cotes.html?'+q;ov.hidden=false;d.body.style.overflow='hidden'}
 function fermer(){ov.hidden=true;d.body.style.overflow='';fr.src='about:blank';rendre()}
 addEventListener('message',function(e){if(e.source!==fr.contentWindow)return;var m=e.data||{};
