@@ -35,7 +35,7 @@ var RFIC2={
  sms:'<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16h0a1 1 0 0 1-1-1z"/><path d="M8.5 9h7M8.5 12h4.5"/>',
  mail:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/>',
  route:'<path d="M3.5 11l17-7-7 17-2-8z"/>',
- assistant:'<rect x="5" y="7" width="14" height="11" rx="3.5"/><path d="M12 7V4.5M9.5 12v.1M14.5 12v.1M9.5 15h5"/><path d="M3 11.5v3M21 11.5v3"/>',
+ assistant:'<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 8h17M6.5 6h.1M8.5 6h.1"/><path d="M9 11h6a1.5 1.5 0 0 1 1.5 1.5v.5a1.5 1.5 0 0 1-1.5 1.5h-3.5L9.5 16.5v-2H9A1.5 1.5 0 0 1 7.5 13v-.5A1.5 1.5 0 0 1 9 11z"/>',
  cliky:'<rect x="5" y="7" width="14" height="11" rx="3.5"/><path d="M12 7V4.5M9.5 12v.1M14.5 12v.1M9.5 15h5"/>',
  avis:'<path d="M12 4.5l2.3 4.7 5.2.8-3.8 3.7.9 5.2L12 16.4l-4.6 2.5.9-5.2-3.8-3.7 5.2-.8z"/>',
  barrebas:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M3.5 15h17M8 17h.1M12 17h.1M16 17h.1"/>',
@@ -198,7 +198,7 @@ function afaire(){var L=choses(),n=L.length,g;
   return '<div class="rfg rfga" style="grid-template-rows:1fr 1fr">'+L.slice(0,n>4?3:4).map(function(a){return tuile(a)}).join("")+(n>4?pile(L.slice(3)):"")+"</div>"}
 function accueil(){var D=jours14(),j=D[SEL],dm=A.donnees(),demo=!!dm.demo;
   var h='<div class="rfx rfa">';
-  h+='<div class="rfb rfblk'+(OUV?" rf-open rf-in":"")+'" data-rf="blk"><div class="rflogo" aria-hidden="true"><svg viewBox="30.5 19 51 51"><path fill-rule="evenodd" d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z" fill="#F4F4F5"/><circle cx="56" cy="42.82" r="4.71" fill="#D2AE72"/></svg></div><div class="rft"><h1>'+esc(F.salut())+"</h1>"+
+  h+='<div class="rfb rfblk'+(OUV?" rf-open rf-in":"")+'" data-rf="blk"><div class="rflogo" aria-hidden="true"><svg viewBox="29.5 18 53 53"><path fill-rule="evenodd" d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z" fill="#F4F4F5"/><circle cx="56" cy="42.82" r="4.71" fill="#D2AE72"/></svg></div><div class="rft"><h1>'+esc(F.salut())+"</h1>"+
     '<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2="doc" aria-label="Scanner">'+I.scan+'</button><button type="button" class="rfnu" data-f2="ep-mic" aria-label="Parler">'+I.mic+"</button>"+
     '<button type="button" class="rfav" data-rf="compte" aria-label="Mon compte">'+esc((prenom()||"?").slice(0,2).toUpperCase())+"</button></div>"+bande(D,SEL,"j:")+
     '<div class="rfnow">'+carte(j)+'</div><div class="rfmore">'+plusLigne(j)+'</div><div class="rfrows">'+lignes(j)+'</div><div class="rfclose"><span>Replier '+I.up+"</span></div></div>";
@@ -216,7 +216,7 @@ function doigt(w){if(!w||w._fx)return;w._fx=1;var t;
     $$(".rfd",w).forEach(function(e){e.style.opacity="";e.style.transform="";var x=Math.abs(e.offsetLeft+e.offsetWidth/2-c);if(x<bd){bd=x;best=e}});},140)},{passive:true})}
 /* la hauteur des tuiles : elles prennent la place qui reste jusqu'à la barre (pas de défilement, pas de vide) */
 function remplir(){var g=$(".rfa .rfga");if(!g)return;var r=g.getBoundingClientRect(),nb=nav.querySelector(".pil"),bas=nb?nb.getBoundingClientRect().top:innerHeight-80;
-  var h=Math.max(220,Math.floor(bas-12-(r.top+(window.scrollY||0)-(window.scrollY||0))));g.style.height=h+"px";g.classList.toggle("rf-cpt",h<330)}
+  var h=Math.max(150,Math.floor(bas-12-(r.top+(window.scrollY||0)-(window.scrollY||0))));g.style.height=h+"px";g.classList.toggle("rf-cpt",h<330);g.classList.toggle("rf-cpt2",h<262);g.classList.toggle("rf-cpt3",h<215)}
 function cale(){var b=$(".rfa .rfblk");if(!b||!OUV||b._t&&b.style.transition)return;b.style.removeProperty("margin-bottom");b.classList.remove("rf-open");var hc=b.offsetHeight,mb=parseFloat(getComputedStyle(b).marginBottom)||0;b.classList.add("rf-open");b.style.setProperty("margin-bottom",(mb-(b.offsetHeight-hc))+"px","important")}
 function dim(on){var x=$("#rfdim");if(!x){x=d.createElement("div");x.id="rfdim";x.className="rfdim";d.body.appendChild(x);x.addEventListener("click",function(){ouvre(false)})}x.classList.toggle("rf-on",!!on)}
 /* bloc ouvert : toucher les tuiles dessous referme le bloc (le bloc reste touchable, il est par-dessus) */
@@ -621,3 +621,10 @@ d.addEventListener("click",function(e){var a=e.target.closest("#rfpgh [data-rfg]
 
 page();if(window.PCF2Rendre)PCF2Rendre();
 })();
+/* 4/12 20h35 Cyril : le prénom (et chaque titre du bloc noir) s'adapte à la largeur du téléphone au lieu d'être coupé */
+(function(){var d=document,R=d.documentElement,t=0;
+ function fit(){[].forEach.call(d.querySelectorAll("html.rf .rfb .rft h1"),function(h){if(!h.offsetParent)return;h.style.removeProperty("font-size");var fs=parseFloat(getComputedStyle(h).fontSize),n=0;
+   while(h.scrollWidth>h.clientWidth+1&&fs>17&&n++<12){fs-=1;h.style.setProperty("font-size",fs+"px","important")}})}
+ function go(){if(t)return;t=setTimeout(function(){t=0;fit()},150)}
+ new MutationObserver(go).observe(d.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
+ addEventListener("resize",go);addEventListener("load",go);go();setTimeout(go,1200);setTimeout(go,3000)})();
