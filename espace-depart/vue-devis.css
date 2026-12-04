@@ -33,6 +33,7 @@
 .vdv-tot b s{text-decoration:none;color:#6E6E74}
 .vdv-tot b.neg{color:var(--red)}
 .vdv-tot span{font-weight:400;font-size:13px;line-height:1.5;color:var(--bmut);text-align:right;white-space:nowrap;padding-bottom:4px}
+.vdv-tot span em{font-style:normal;color:var(--onb);font-weight:500;font-size:17px;letter-spacing:-.015em}.vdv-tot span em.neg{color:var(--red)}
 .vdv-bar{margin-top:12px;height:4px;border-radius:2px;background:var(--blk2);overflow:hidden}.vdv-bar i{display:block;height:100%;border-radius:2px;background:var(--onb)}
 /* ---------- le milieu ---------- */
 .vdv-bd{flex:1;min-height:0;padding:14px 16px 0;display:flex;flex-direction:column;gap:10px}
@@ -84,6 +85,7 @@
 .vdv-avb .t{flex:1;min-width:0}.vdv-avb b{display:block;font-weight:500;font-size:15px}.vdv-avb small{display:block;font-size:12.5px;color:#A9A9AE}
 .vdv-avb .pt{font-size:13px;color:var(--red);white-space:nowrap}.vdv-avb .pt:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-right:5px;vertical-align:1px}
 @media (max-height:700px){.vdv-mo{padding:10px 14px 8px}.vdv-mo .hd{margin-bottom:4px;font-size:13px}.vdv-mo .ro{display:none}.vdv-mo .hd+.g3{margin-bottom:6px}.vdv-mo .g3>div{padding:6px 8px}.vdv-avb{padding:8px 14px}.vdv-avb .ro{width:30px;height:30px}.vdv-avb small{display:none}}
+@media (max-height:700px){.vdv-mo .pj{padding:2px 4px 2px 10px;margin:-2px 0 4px}.vdv-mo .pj .pm{width:30px;height:30px;font-size:17px!important}.vdv-mo .pj .l b{font-size:13px}.vdv-mo .pj .v{font-size:15px;min-width:54px}.vdv-mo .pj .l small{font-size:11px}.vdv-3d{min-height:64px}}
 /* ---------- Détail : une carte, une ligne par travail avec son rond ---------- */
 .vdv-lst{flex:1 1 auto;min-height:0;padding:6px 16px;overflow:hidden;display:flex;flex-direction:column}
 .vdv-lst.defile{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -199,3 +201,9 @@
 .vdv-url button{flex:none;height:34px;padding:0 16px;border-radius:99px;background:var(--card)!important;font-weight:500;font-size:13.5px}
 .vdv-err{margin-top:10px;color:var(--red);font-size:13.5px;line-height:1.35}
 .vdv-env .vdv-ferm{margin-top:14px}
+.vdv-bd.s1 .vdv-mo .fr{display:none}
+/* plus assez de place : la 3D devient une petite bande (le dessin en grand reste dans Plans) */
+.vdv-bd.s2 .vdv-3d{flex:none;min-height:0;height:42px;justify-content:flex-end;padding-right:8px}
+.vdv-bd.s2 .vdv-3d .vdv-tag{top:50%;transform:translateY(-50%)}
+.vdv-bd.s2 .vdv-3d img{flex:none;width:72px;height:40px;padding:2px}
+.vdv-bd.s3 .vdv-3d{display:none}

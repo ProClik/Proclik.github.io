@@ -82,12 +82,16 @@ function haut(){var art=MODE==='art';
  var sub=TAB==='res'?(art?(PUB?'Détail complet':'Pour vous seulement'):D.entreprise)+(D.titre?' · '+D.titre:''):TAB==='det'?(art?'Achats, pose et jours · touchez un travail':'Touchez un travail pour voir le détail'):'Glissez pour voir chaque vue';
  var h='<div class="vdv-top"><div class="vdv-r1"><div class="vdv-ttl"><h1 class="nw">'+esc(cn)+'</h1><p class="nw">'+esc(sub)+'</p></div>'+x+'</div>'+mode;
  if(TAB==='res'){var R=art?D.artisanDetail.reste:{reste:0},pc=Math.max(0,Math.min(100,Math.round(R.reste/(D.ht||1)*100)));
-  h+=art?'<div class="vdv-tot"><div><small>Il vous reste</small><b class="'+(R.reste<0?'neg':'')+'">'+eurC(R.reste)+'</b></div><span>sur '+esc(eur(D.ht))+' HT<br>'+pc+' % du prix</span></div><div class="vdv-bar" aria-hidden="true"><i style="width:'+pc+'%"></i></div>'
+  /* 4/12 Cyril : le prix total en grand, « il vous reste » à droite */
+  h+=art?'<div class="vdv-tot"><div><small>Total HT</small><b>'+eurC(D.ht)+'</b></div><span>Il vous reste<br><em class="'+(R.reste<0?'neg':'')+'">'+esc(eur(R.reste))+'</em> · '+pc+' %</span></div><div class="vdv-bar" aria-hidden="true"><i style="width:'+pc+'%"></i></div>'
    :'<div class="vdv-tot"><div><small>'+(D.tauxTva?'Total TTC':'Total')+'</small><b>'+eurC(D.ttc)+'</b></div><span>'+(D.tauxTva?esc(eur(D.ht))+' HT<br>TVA '+esc(eur(D.tva)):'Sans TVA<br>art. 293 B du CGI')+'</span></div>'}
  return h+'</div>'}
 function img3d(){var v=deSorte('3d')[0];return v?'<img alt="La maison en 3D" src="'+srcV(v)+'">':VUES?'<p class="vdv-att">Pas encore de plan dessiné</p>':'<p class="vdv-att">Préparation des dessins…</p>'}
 function tuile(k,v,t,c,pt){return '<div'+(c?' class="'+c+'"':'')+'><span class="ro">'+ico(k)+(pt?'<span class="pt">'+pt+'</span>':'')+'</span><b>'+esc(v)+'</b><small>'+esc(t)+'</small></div>'}
 /* 4/12 Cyril : régler le prix par jour ici aussi ; la pose et le prix final suivent tout seuls (vrai.js PCV.prixJour) */
+/* 4/12 Cyril : la marge sur le matériel se règle aussi ici (vrai.js PCV.marge) */
+function mgRow(){if(PUB)return '';var P=window.PCV&&PCV.marge&&PCV.mgC?PCV:null;if(!P)return '';var c=+P.mgC()||0,o=P.mgO(),b=P.mgBase(),f=function(v){return String(Math.round(v*10)/10).replace('.',',')+' %'};
+ return '<div class="pj"><span class="l"><b>Marge</b><small>'+(o!=null?'<button type="button" data-vdv-mg="m">remettre '+esc(f(b))+'</button>':'mes tarifs')+'</small></span><button type="button" class="pm" data-vdv-mg="'+Math.max(0,Math.round(c)-1)+'" aria-label="Baisser de 1 %">−</button><b class="v">'+esc(f(c))+'</b><button type="button" class="pm" data-vdv-mg="'+(Math.round(c)+1)+'" aria-label="Monter de 1 %">+</button></div>'}
 function pjRow(A){if(PUB)return '';var P=window.PCV&&PCV.prixJour&&PCV.pjBase?PCV:null,c=+A.prixJour||0;if(!P||!(c>0))return '';var o=P.pjO(),r10=function(v){return Math.max(10,Math.round(v/10)*10)};
  return '<div class="pj"><span class="l"><b>Prix par jour</b><small>'+(o?'<button type="button" data-vdv-pj="m">remettre '+esc(nb(P.pjBase(),false))+' €</button>':'Mes cadences')+'</small></span><button type="button" class="pm" data-vdv-pj="'+r10(c-10)+'" aria-label="Baisser de 10 €">−</button><b class="v">'+esc(nb(c,false))+' €</b><button type="button" class="pm" data-vdv-pj="'+r10(c+10)+'" aria-label="Monter de 10 €">+</button></div>'}
 function pageRes(){var art=MODE==='art',h='';
@@ -96,7 +100,7 @@ function pageRes(){var art=MODE==='art',h='';
   var cell=function(t,v,c){return '<div'+(c?' class="'+c+'"':'')+'><b>'+v+'</b><small>'+t+'</small></div>'},jr=A.jours||0;
   var fr=[R.frais?'frais de chantier −'+eur(R.frais):'',R.sal?'salariés −'+eur(R.sal):'',D.deplacement>0?'déplacement '+eur(D.deplacement):'',D.aj?(D.aj<0?'remise ':'supplément ')+q(Math.abs(D.aj))+' % compris':''].filter(Boolean);
   h+='<div class="vdv-card vdv-mo">'+
-   '<p class="hd"><span class="ro">'+ico('euro')+'</span>Matériel</p><div class="g3">'+cell('prix client',esc(eur(fv)))+cell('acheté','−'+esc(eur(A.achats)))+cell('reste matériel',esc(eur(fv-A.achats)),'f')+'</div>'+
+   '<p class="hd"><span class="ro">'+ico('euro')+'</span>Matériel</p><div class="g3">'+cell('prix client',esc(eur(fv)))+cell('acheté','−'+esc(eur(A.achats)))+cell('reste matériel',esc(eur(fv-A.achats)),'f')+'</div>'+mgRow()+
    '<p class="hd"><span class="ro">'+ico('jours')+'</span>Main-d\'œuvre</p><div class="g3">'+cell('pose',esc(eur(pv)))+cell('de travail',jr?'≈ '+esc(jours(jr)):'–')+cell('reste / jour',jr?esc(eur(R.reste/jr)):'–','f')+'</div>'+pjRow(A)+
    (fr.length?'<p class="fr">'+esc(fr.join(' · '))+'</p>':'')+'</div>';
   h+='<div class="vdv-card vdv-3d"><span class="vdv-tag">La maison en 3D</span>'+img3d()+'</div>';
@@ -124,7 +128,9 @@ function dessiner(){if(!OV)return;var bd=TAB==='det'?pageDet():TAB==='pla'?pageP
  if(SH!=null)feuille(SH,true);else if(ENVO)envoi();
  requestAnimationFrame(ajuster)}
 /* rien ne dépasse : la liste se resserre, et ne défile seule qu'en dernier recours */
-function ajuster(){var l=OV&&$('.vdv-lst',OV);if(l){l.classList.remove('serre','defile');if(l.scrollHeight>l.clientHeight+1){l.classList.add('serre');if(l.scrollHeight>l.clientHeight+1)l.classList.add('defile')}}
+function ajuster(){/* Résumé « Vous » sur petit écran : d'abord la ligne des frais, puis la 3D (elle reste dans Plans) */
+ var bd=OV&&$('.vdv-bd',OV);if(bd&&TAB==='res'){bd.classList.remove('s1','s2','s3');var tr=function(){return bd.scrollHeight>bd.clientHeight+1};if(tr()){bd.classList.add('s1');if(tr()){bd.classList.add('s2');if(tr())bd.classList.add('s3')}}}
+var l=OV&&$('.vdv-lst',OV);if(l){l.classList.remove('serre','defile');if(l.scrollHeight>l.clientHeight+1){l.classList.add('serre');if(l.scrollHeight>l.clientHeight+1)l.classList.add('defile')}}
  var c=OV&&$('.vdv-pl .car',OV);if(c){var i=VI[VK]||0;c.scrollLeft=i*c.clientWidth;c.onscroll=function(){var n=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));if(n!==VI[VK]){VI[VK]=n;$$('.vdv-pts i',OV).forEach(function(d,k){d.classList.toggle('on',k===n)})}}}}
 function feuille(i,re){var g=D.travaux[i];if(!g)return;SH=i;var old=OV&&$('.vdv-shw',OV);if(old)old.remove();var art=MODE==='art';
  var f=g.L.filter(function(l){return l.cat==='f'}),p=g.L.filter(function(l){return l.cat==='p'});
@@ -189,6 +195,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
  var s=t.closest('details.vcli > summary');if(s){e.preventDefault();e.stopPropagation();ouvrir(t.closest('[data-vcli-art]')?'art':'cli');return}
  if(!OV||!OV.contains(t))return;var b;
  if((b=t.closest('[data-vdv]'))){var a=b.getAttribute('data-vdv');if(a==='fermer')fermer();else if(a==='sh-x')fermerFeuille();else if(a==='pdf')telecharger();else if(a==='env'){ENVO=true;envoi()}else if(a==='env-x'){ENVO=false;var w=$('.vdv-shw',OV);if(w)w.remove()}else if(a==='lien')lien();else if(a==='copier')copier(LIENS[MODE]);return}
+ if((b=t.closest('[data-vdv-mg]'))){try{PCV.marge(b.getAttribute('data-vdv-mg'))}catch(x){console.error(x)}var nm=PCV.devisDonnees&&PCV.devisDonnees();if(nm){D=nm;PRET=null;LIENS={}}dessiner();return}
  if((b=t.closest('[data-vdv-pj]'))){var v=b.getAttribute('data-vdv-pj');try{PCV.prixJour(v==='m'?null:+v)}catch(x){console.error(x)}var nd=PCV.devisDonnees&&PCV.devisDonnees();if(nd){D=nd;PRET=null}dessiner();return}
  if((b=t.closest('[data-vdv-mode]'))){MODE=b.getAttribute('data-vdv-mode');PRET=null;ENVR=false;ENVE='';dessiner();return}
  if((b=t.closest('[data-vdv-tab]'))){TAB=b.getAttribute('data-vdv-tab');SH=null;dessiner();return}
