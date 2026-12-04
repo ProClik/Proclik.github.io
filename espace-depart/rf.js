@@ -327,8 +327,8 @@ var PG={
  depenses:{tabs:".dvw-f .dvw-t",add:".cf-go[data-depadd]",mois:".dp-mois"},
  produits:{tabs:".prw-t .prw-d",add:".cf-go[data-prodnew]",q:".pr-q"},
  prix:{tabs:"#achseg button",add:".f2a-plus",tete:".f2a-hd"},
- cotes:{add:".ct-go",tete:".row",garde:1},
- reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete"},
+ cotes:{add:".ct-go",tete:".row",ligne:function(V){return "Fenêtres, portes et volets · une question à la fois"},corps:corpsCotes},
+ reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete",ligne:function(V){var o=$(".rs-tag .opt-s",V),c=$("[data-rs=comptes] small",V);return o?esc(txt(o))+(c?" · "+esc(txt(c)):""):""},corps:corpsReseaux},
  predevis:{}
 };
 Object.keys(PG).forEach(function(k){RFP[k]=1});
@@ -344,30 +344,67 @@ function pgTete(v){var V=vue(v),c=PG[v];if(!V)return "";
   [te,ql,add&&!add.closest(".cf-hero")&&!c.garde?add:null,mo,tabs.length?tabs[0].parentNode:null].forEach(function(e){if(e&&!e.classList.contains("rf-cache"))e.classList.add("rf-cache")});
   if(v==="prix"){var h2=$("#v-prix>.row>h2");if(h2&&!h2.classList.contains("rf-cache"))h2.classList.add("rf-cache")}
   if(mo)st=""
-  var h='<div class="rfb"><div class="rft"><h1>'+esc(titre)+"</h1>"+(st?"<small>"+esc(st)+"</small>":"")+'<span style="margin-left:auto"></span>'+
+  var ret=te?$(".rs-ret,[data-rs=home]",te):null;var h='<div class="rfb"><div class="rft">'+(ret?'<button type="button" class="rfnu" data-rfg="ret" aria-label="Retour" style="margin-left:-10px">'+I.chg+"</button>":"")+"<h1>"+esc(titre)+"</h1>"+(st?"<small>"+esc(st)+"</small>":"")+'<span style="margin-left:auto"></span>'+
    (mo?'<button type="button" class="rfnu" data-rfg="m:-1" aria-label="Mois précédent">'+I.chg+'</button><button type="button" class="rfnu" data-rfg="m:1" aria-label="Mois suivant"'+($('[data-depmois="1"]',mo)&&$('[data-depmois="1"]',mo).disabled?" disabled":"")+">"+I.chd+"</button>":"")+
    (add?'<button type="button" class="rfw" data-rfg="add" aria-label="'+esc(txt(add)||"Ajouter")+'">'+I.plus+"</button>":"")+"</div>"+
+   (c.ligne?'<p class="rf-mt">'+c.ligne(V)+"</p>":"")+
    (mo?'<p class="rf-mt"><b>'+esc(txt($(".dp-mt b",mo)))+"</b> · "+esc(txt($(".dp-mt small",mo)))+"</p>":"")+
    (c.q&&qo?'<div class="rf-qs"><label>'+I.loupe+'<input type="search" data-rfgq="1" autocomplete="off" enterkeyhint="search" placeholder="'+esc(qo.placeholder||"Chercher")+'" aria-label="'+esc(qo.getAttribute("aria-label")||qo.placeholder||"Chercher")+'">'+(qm?'<button type="button" data-rfg="qmic" aria-label="Dicter">'+I.mic+"</button>":"")+"</label></div>":"")+
    (tabs.length>1?'<div class="rfseg rf-segn rf-n'+tabs.length+'">'+tabs.map(function(b,i){var o=ongletInfo(b);return '<button type="button" class="'+(o.on?"rf-on":"")+'" data-rfg="t:'+i+'"'+(b.disabled?" disabled":"")+">"+esc(o.l)+(o.n?' <em class="'+(o.r?"rf-r":"")+'">'+esc(o.n)+"</em>":"")+"</button>"}).join("")+"</div>":"")+"</div>";
+  return h}
+
+/* Prise de cotes : grande tuile noire (comme la tuile urgente de l'Accueil) + 3 tuiles + la liste en cartes du Planning */
+function corpsCotes(V){var go=$(".ct-go",V);if(!go)return null;var L=$$(".ct-r",V);
+  [go,$(".lead",V),$(".ct-l",V),$(".ct-vide",V)].forEach(function(e){if(e&&!e.classList.contains("rf-cache"))e.classList.add("rf-cache")});
+  var ic=go.querySelector("svg"),fen=L.length?$(".ct-r .i svg",V):null;
+  /* les chantiers proposés = ceux que la prise de cotes propose elle-même (mêmes demandes, même ordre) */
+  var N=[],vu={};((lsG("pc-vrai-liste",null)||{}).demandes||[]).forEach(function(x){var n=String(x.client||"").trim();if(n&&!vu[n]){vu[n]=1;N.push(n+(x.ville?" · "+x.ville:""))}});
+  if(!N.length&&!root.classList.contains("pcvrai"))N=["M. et Mme Durand · Voiron"];N=N.slice(0,3);
+  var h='<button type="button" class="rftl rf-dk rf-ctgo" data-rfg="add"><span class="rf-top"><span class="rfic">'+(ic?ic.outerHTML:I.plus)+'</span><span class="rfw" style="width:44px;height:44px">'+I.plus+'</span></span><span class="rf-bot"><b style="font-size:24px;-webkit-line-clamp:2">Nouvelle prise de cotes</b><small>Choisissez le chantier, puis mesurez</small></span>'+
+   (N.length?'<span class="rf-ctch"><small>Pour quel chantier ?</small><span>'+N.map(function(n){return '<span class="rfpill" role="button" tabindex="0" data-rfg="ch:'+esc(n)+'">'+esc(n.split(" · ")[0])+'</span>'}).join("")+'</span></span>':"")+'</button>';
+  h+='<div class="rf-ct3">'+[["Fenêtres",'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M12 3v18M5 12h14"/>'],["Portes",'<rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r=".9"/>'],["Volets",'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 7h14M5 11h14M5 15h14"/>']].map(function(x){return '<button type="button" class="rftl rf-ctk" data-rfg="add"><span class="rfic">'+sv(x[1])+'</span><b>'+x[0]+'</b></button>'}).join("")+'</div>';
+  h+='<div class="rf-sh"><b>Vos prises de cotes</b>'+(L.length?"<small>"+L.length+"</small>":"")+'</div>';
+  if(L.length)h+='<div class="rf-ctl">'+L.map(function(r){var k=r.dataset.ctOpen;r.dataset.rfpx="ct"+k;var b=$("b",r),sm=$("small",r),em=$("em",r);
+    return '<button type="button" class="rfcd" data-rfg="px:ct'+esc(k)+'"><span class="rf-rb">'+(fen?fen.outerHTML:"")+'</span><span class="rf-x"><b>'+esc(txt(b))+'</b><small>'+esc(txt(sm))+'</small></span>'+(em?'<span class="rf-st2">'+esc(txt(em).replace(" ✓",""))+'</span>':"")+'</button>'}).join("")+'</div>';
+  else h+='<div class="rfgap rf-l" data-rfg="add">'+esc(txt($(".ct-vide",V))||"Aucune prise de cotes pour l’instant.")+'</div>';
+  return h}
+/* Réseaux : les posts en rangées du Planning Semaine (jour à gauche, carte à droite ; l'idée de Cliky à relire en noir),
+   dessous deux tuiles : Messages reçus, Vos comptes */
+function corpsReseaux(V){var sem=$(".rs-sem",V);if(!sem)return null;
+  [$(".rs-tag",V),sem].concat($$(".rs-row",V)).forEach(function(e){if(e&&!e.classList.contains("rf-cache"))e.classList.add("rf-cache")});
+  var JR={lundi:"Lun",mardi:"Mar",mercredi:"Mer",jeudi:"Jeu",vendredi:"Ven",samedi:"Sam",dimanche:"Dim"};
+  var P=$$(".rs-post",sem),ex=$(".rs-h .exemple",sem);
+  var h='<div class="rf-sh"><b>Vos posts</b>'+(ex?"<small>"+esc(txt(ex))+"</small>":"")+'</div><div class="rf-rsl">';
+  if(!P.length)h+='<div class="rfgap rf-l" data-rfg="add">'+esc(txt($(".hint",sem))||"Rien de prévu.")+'</div>';
+  P.forEach(function(p){var t=txt($(".tx b",p)),sm=txt($(".tx small",p)),et=$(".rs-et",p),vi=txt($(".rs-vi",p));
+    var q=sm.split(" · "),m=/^(\w+)\s+(\d+)/.exec(q[0]||""),j=m&&JR[m[1].toLowerCase()];
+    var br=et&&et.classList.contains("br");
+    var sub=j?q.slice(1).join(" · "):sm;
+    h+='<div class="rfrw"><div class="rf-tc rf-d">'+(j?"<small>"+j+"</small><b>"+m[2]+"</b>":"<small>"+esc(vi.charAt(0)+vi.slice(1).toLowerCase())+"</small>")+'</div><div class="rf-bd">'+
+     '<div class="rfcd'+(br?" rf-dk":"")+'"><span class="rf-x"><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></span><span class="rf-st2">'+esc(et?txt(et).replace(" de Cliky",""):"")+'</span></div></div></div>'});
+  h+='</div><div class="rf-rs2">'+$$(".rs-row",V).map(function(r){var k=r.dataset.rs;r.dataset.rfpx="rs"+k;var ic=$(".rs-ri svg",r),bd=$(".rs-bd",r),b=$(".tx b",r),sm=$(".tx small",r);
+    var n=bd&&txt(bd);return '<button type="button" class="rftl" data-rfg="px:rs'+esc(k)+'"><span class="rf-top"><span class="rfic">'+(ic?ic.outerHTML:"")+'</span>'+(n?'<span class="rf-cnt">'+esc(n)+'</span>':"")+'</span><span class="rf-bot"><b>'+esc(txt(b))+'</b><small>'+esc(txt(sm))+'</small></span></button>'}).join("")+'</div>';
+  var dm=$(".rs-demo",V);if(dm&&!dm.classList.contains("rf-cache"))dm.classList.add("rf-cache");
+  if(dm)h+='<p class="rf-dm">'+esc(txt(dm))+'</p>';
   return h}
 function pgSync(v){var V=vue(v);if(!V||!tel())return;var c=PG[v],t=$("#rfpgh",V);
   if(!t){t=d.createElement("div");t.id="rfpgh";t.className="rfx rfpgh";V.insertBefore(t,V.firstChild)}
   else if(V.firstChild!==t)V.insertBefore(t,V.firstChild);
   var h=pgTete(v);if(t._h!==h){var fi=t.contains(d.activeElement)&&d.activeElement.dataset.rfgq;t._h=h;t.innerHTML=h;if(fi){var ni=$("[data-rfgq]",t);if(ni)ni.focus()}}
+  if(c.corps){var cb=c.corps(V),k=$("#rfpgc",V);if(cb==null){if(k)k.parentNode.removeChild(k)}else{if(!k){k=d.createElement("div");k.id="rfpgc";k.className="rfx rfpgc rfpgc-"+v}if(t.nextSibling!==k)V.insertBefore(k,t.nextSibling);if(k._h!==cb){k._h=cb;k.innerHTML=cb}}}
   if(c.q){var qo2=$(c.q+" input",V),pi=$("[data-rfgq]",t);if(qo2&&pi&&d.activeElement!==pi&&pi.value!==qo2.value)pi.value=qo2.value}
   if(!V.classList.contains("rfpg"))V.classList.add("rfpg");var nb=$("#rfnav .rf-pil");if(nb){var bb=Math.round(nb.getBoundingClientRect().top-V.getBoundingClientRect().top-10);if(bb>200)root.style.setProperty("--rf-bas",bb+"px")}}
 var PGOBS={};
 function pgVeille(v){var V=vue(v);if(!V||PGOBS[v])return;var tm=0;
-  PGOBS[v]=new MutationObserver(function(rs){if(!rs.some(function(r){var t=r.target;return !(t.closest&&t.closest("#rfpgh"))}))return;
+  PGOBS[v]=new MutationObserver(function(rs){if(!rs.some(function(r){var t=r.target;return !(t.closest&&t.closest("#rfpgh,#rfpgc"))}))return;
     if(tm)return;tm=requestAnimationFrame(function(){tm=0;if(root.classList.contains("rfp-"+v))pgSync(v)})});
   PGOBS[v].observe(V,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-selected","disabled"]})}
 d.addEventListener("input",function(e){var pi=e.target;if(!pi.dataset||!pi.dataset.rfgq)return;var V=pi.closest(".view"),c=V&&PG[V.id.slice(2)];var o=c&&c.q?$(c.q+" input",V):null;if(!o)return;var val=pi.value,pos=pi.selectionStart;o.value=val;o.dispatchEvent(new Event("input",{bubbles:true}));
   /* la page se redessine (avec le bloc) : on garde le texte et le curseur dans le champ du bloc */
   if(!d.contains(pi)||d.activeElement!==pi){pgSync(V.id.slice(2));var n=$("#rfpgh [data-rfgq]",V);if(n){n.value=val;n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}}},true);
-d.addEventListener("click",function(e){var a=e.target.closest("#rfpgh [data-rfg]");if(!a)return;var V=a.closest(".view"),v=V&&V.id.slice(2),c=PG[v];if(!c)return;
+d.addEventListener("click",function(e){var a=e.target.closest("#rfpgh [data-rfg],#rfpgc [data-rfg]");if(!a)return;var V=a.closest(".view"),v=V&&V.id.slice(2),c=PG[v];if(!c)return;
   var g=a.dataset.rfg;e.preventDefault();
-  if(g==="add"){var b=$(c.add,V);if(b)b.click()}else if(g==="qmic"){var mb=$(c.q+" .f2p-mic,"+c.q+" button",V);if(mb)mb.click()}
+  if(g==="add"){var b=$(c.add,V);if(b)b.click()}else if(g.indexOf("ch:")===0){e.stopPropagation();var gg=$(c.add,V);if(gg)gg.click();var nm=g.slice(3);setTimeout(function(){var cb=[].filter.call(d.querySelectorAll("[data-ct-c]"),function(x){return x.getAttribute("data-ct-c")===nm})[0];if(cb)cb.click()},60)}else if(g==="ret"){var rb=$(".rs-ret,[data-rs=home]",V);if(rb)rb.click()}else if(g.indexOf("px:")===0){var px=$$("[data-rfpx]",V).filter(function(x){return x.dataset.rfpx===g.slice(3)})[0];if(px)px.click()}else if(g==="qmic"){var mb=$(c.q+" .f2p-mic,"+c.q+" button",V);if(mb)mb.click()}
   else if(g.indexOf("t:")===0){var tb=$$(c.tabs,V)[+g.slice(2)];if(tb)tb.click()}
   else if(g.indexOf("m:")===0){var m=$('[data-depmois="'+g.slice(2)+'"]',V);if(m&&!m.disabled)m.click()}
   setTimeout(function(){pgSync(v)},30)},true);
