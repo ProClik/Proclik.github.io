@@ -34,6 +34,11 @@ d.addEventListener('touchmove',function(e){
   /* 29/11 (signalements 142, 145) : sur iPhone, bloquer le moindre petit tremblement du doigt annulait le toucher → le bouton ne réagissait pas.
      On laisse passer les petits mouvements (un toucher), on ne bloque qu'un vrai glissé. */
   if(Math.abs(dy)<10&&Math.abs(e.touches[0].clientX-x0)<10)return;
+  /* 4/12 (Cyril : « le glissé pour changer de mur ne fonctionne pas dans l'Espace ») : un glissé de côté est laissé à une zone
+     qui défile de côté (vues du plan, cartes qui défilent…), sinon il était bloqué ici. */
+  var dx=e.touches[0].clientX-x0;
+  if(Math.abs(dx)>Math.abs(dy)){for(var h=e.target;h&&h!==b&&h.nodeType===1;h=h.parentNode){var sh=getComputedStyle(h);
+    if(/(auto|scroll)/.test(sh.overflowX)&&h.scrollWidth>h.clientWidth+1){if((dx>0&&h.scrollLeft>0)||(dx<0&&h.scrollLeft+h.clientWidth<h.scrollWidth-1))return;break}}}
   for(;n&&n!==b&&n.nodeType===1;n=n.parentNode){
     var s=getComputedStyle(n);
     if(/(auto|scroll)/.test(s.overflowY)&&n.scrollHeight>n.clientHeight+1){
