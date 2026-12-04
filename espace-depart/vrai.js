@@ -140,7 +140,7 @@ document.body.appendChild(ov);
 /* Cyril 3/12 : formulaire, plan et Vos murs tiennent en entier, sans défilement ; le retour à la demande passe en petit bouton en haut, à côté de la croix. */
 function cadre(){ov.classList.add('vcadre');$('#vov-r').hidden=false;$('#vov-b').style.padding='';$('#vov-b').style.maxWidth='';$('#vov-b').scrollTop=0}
 function ouvrir(titre,html,foot){ov.classList.remove('vcadre');document.documentElement.classList.remove('pdw-pl-html');$('#vov-r').hidden=true;$('#vov-b').style.padding='';$('#vov-b').style.maxWidth='';$('#vov-t').innerHTML=titre;$('#vov-b').innerHTML=html;var f=$('#vov-f');f.innerHTML=foot||'';f.hidden=!foot;ov.hidden=false;document.body.style.overflow='hidden';$('#vov-b').scrollTop=0}
-function fermer(){if(planFini())return;ov.hidden=true;document.body.style.overflow='';if(/#c=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function fermer(){if(planFini())return;ov.hidden=true;document.body.style.overflow='';if(/#c=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}vdvRetour()}
 /* 3/12 Cyril : « Fermer » revient à l'écran d'où on vient (ex. Modifier la ligne → l'onglet Matériaux du pré-devis), pas à l'Accueil ni au Résumé.
    S'il y a un retour sur l'écran (« ‹ Retour », « Annuler »…), la croix fait la même chose ; sinon elle ferme. */
 $('#vov-x').addEventListener('click',function(){var r=$('#vov-f [data-vretour]')||$('#vov-b [data-vretour]');if(r&&!ov.classList.contains('vcadre')&&COUR){retour();return}fermer()});
@@ -418,7 +418,20 @@ var pmAv=0;function pmGarder(k,plan){var o={t:Date.now(),plan:plan},n=0;try{loca
    Les retouches restent sur cet appareil jusqu'à la création du devis, qui les envoie (mêmes taux de marge et de frais généraux). */
 var ED=null,VTAB='devis',MODE='pre',ND=null;
 function T(){return MODE==='nd'?ND:ED}
-function retour(){if(planFini())return;return MODE==='nd'?rendreND():afficher(COUR)}
+function retour(){if(planFini())return;var r=MODE==='nd'?rendreND():afficher(COUR);vdvRetour();return r}
+/* 4/12 : une ligne ouverte depuis le pré-devis en grand (vue-devis.js) : en sortant de l'éditeur, on revient dans la fenêtre, sur le même travail */
+function vdvRetour(){var f=window.__vdvR;if(!f)return;window.__vdvR=null;setTimeout(function(){try{f()}catch(e){console.error(e)}},0)}
+/* 4/12 Cyril (pré-devis v2) : changer la quantité ou le prix d'une ligne depuis la fenêtre du bas ; mêmes règles que l'éditeur de ligne */
+function lgRef(ref){var r=String(ref||'').split('|'),c=r[0],i=+r[1];if(!ED||!ED[c]||!ED[c][i])return null;return {c:c,i:i,l:ED[c][i]}}
+function lgApp(l,champ,v){if(champ==='q'){if(+l.m2>0&&+l.quantite>0)l.m2=Math.round(l.m2*v/l.quantite*100)/100;l.quantite=v}else l.pu=v;l.total=Math.round((+l.quantite||0)*(+l.pu||0)*100)/100}
+function lgMod(ref,champ,v){var R=lgRef(ref);if(!R||!(v>0))return false;var av=JSON.parse(JSON.stringify(R.l));lgApp(R.l,champ,v);if(R.l.a_verifier)delete R.l.a_verifier;garderEd();
+ try{if(champ==='pu')document.dispatchEvent(new CustomEvent('pcv-ligne',{detail:{avant:av,apres:R.l,cle:R.c}}))}catch(e){}
+ try{if($('#vov-b'))refaireResume(ajC())}catch(e){}return true}
+function lgSim(ref,champ,v){var R=lgRef(ref);if(!R||!(v>0))return null;var sv=JSON.stringify(R.l);lgApp(R.l,champ,v);var d=null;try{d=devisDonnees()}catch(e){}ED[R.c][R.i]=JSON.parse(sv);return d}
+function creerDepuisVue(){var k=COUR&&COUR.contact,pd=COUR&&COUR.pre_devis[0];if(!k||!pd)return Promise.reject(new Error('Pas de pré-devis ouvert.'));
+ if(manque(pd).length)return Promise.reject(new Error('Il manque le prix du fournisseur.'));var c=k.id,lg=ED&&ED.touche?{materiaux:ED.materiaux,main_oeuvre:ED.main_oeuvre}:undefined;
+ return api('/espace/devis',{method:'POST',body:{contact:c,lignes:lg,forcer:!!(pd.attente&&pd.attente.length),ajustement:ajC()||undefined,marge:mgO()==null?undefined:mgO(),achatTtc:kM()>1||undefined}}).then(function(x){
+  if(!x.deja)lsS(cleLg(),null);if(x.devis&&!x.deja)COUR.devis_pd={id:x.devis.id,le:pd.le};avancer('creer');try{chargerDocs(c);chargerFa()}catch(e){}return x})}
 /* Recalcul tout seul (Cyril 26/11) : en sortant du plan qu'il vient de modifier, l'artisan arrive directement sur le nouveau calcul
    (nouveau total, d'où vient l'écart, lignes à garder), sans chercher « ↻ Recalculer ». Rien n'est enregistré sans « Garder ce calcul ». */
 var VPOUV=0,VPMOD=0;
@@ -572,9 +585,9 @@ function devisDonnees(){var d=COUR,p=d&&d.pre_devis&&d.pre_devis[0];if(!p||!p.lu
  var aj=ajC(),K=1+aj/100,r=function(n){return Math.round(n*100)/100};
  var JP=window.PCJR&&PCJR.joursPose?PCJR.joursPose():{m:'h',h:0,hj:8,j:0},prixJour=pjC();
  var jrs=function(po){if(!(prixJour>0)||!po.length)return 0;return Math.max(.5,Math.round(po.reduce(function(a,l){return a+(+l.total||0)},0)/prixJour*2)/2)};
- var G=[],M={};['materiaux','main_oeuvre'].forEach(function(c){ED[c].forEach(function(l){if(l.off)return;var g=l.groupe||AUTRE_G;if(!M[g]){M[g]={t:g,L:[]};G.push(M[g])}
+ var G=[],M={};['materiaux','main_oeuvre'].forEach(function(c){ED[c].forEach(function(l,ix){if(l.off)return;var g=l.groupe||AUTRE_G;if(!M[g]){M[g]={t:g,L:[]};G.push(M[g])}
   var v=(+l.total||0)*(c==='materiaux'?kM()*(1+tm):1)*(1+tf),b=c==='materiaux'?besoinL(l,c):null;
-  M[g].L.push({lib:l.libelle||'',q:+l.quantite||0,u:l.unite||'',m2:+l.m2||0,pu:+l.pu||0,achat:r((+l.total||0)*(c==='materiaux'?kM():1)),vente:r(v*K),v0:v,cat:c==='materiaux'?'f':'p',av:!!l.a_verifier,besoin:b&&b.v>0?{v:b.v,u:b.u}:null})})});
+  M[g].L.push({lib:l.libelle||'',q:+l.quantite||0,u:l.unite||'',m2:+l.m2||0,pu:+l.pu||0,achat:r((+l.total||0)*(c==='materiaux'?kM():1)),vente:r(v*K),v0:v,cat:c==='materiaux'?'f':'p',av:!!l.a_verifier,ref:c+'|'+ix,besoin:b&&b.v>0?{v:b.v,u:b.u}:null})})});
  var rg=function(g){var i=ORDRE_G.indexOf(g.t);return g.t===AUTRE_G?999:i<0?500:i};G.sort(function(a,b){return rg(a)-rg(b)});
  var m2g=function(po){var S={};po.forEach(function(x){if(/m²|m2/.test(x.u)){var n=x.lib.replace(/\s*\(.*$/,'');S[n]=(S[n]||0)+x.q}});var m=0;for(var n in S)m=Math.max(m,S[n]);return m};
  G.forEach(function(g){var f=g.L.filter(function(x){return x.cat==='f'}),po=g.L.filter(function(x){return x.cat==='p'}),sum=function(A,k){return r(A.reduce(function(a,x){return a+x[k]},0))};
@@ -1337,7 +1350,14 @@ function hausseVue(x){var p=COUR&&COUR.pre_devis&&COUR.pre_devis[0],np=x&&x.pre_
  return {a:r2(totauxEd(p,E0).total_ht),n:r2(totauxEd(p,E1).total_ht),L:L,E:E1}}
 /* « Mettre vos prix d'aujourd'hui » : seuls les prix changent, vos quantités et vos retouches restent */
 function prendrePrix(np){if(!ED||!COUR||!np)return false;var P=prixJour(np),n=0;['materiaux','main_oeuvre'].forEach(function(k){ED[k]=auxPrixJour(ED[k],P).map(function(l){if('_av' in l){n++;delete l._av}return l})});if(!n)return false;garderEd();afficher(COUR);return n}
-window.PCV={achatTtc:function(){return kM()>1},marge:function(n){mgSet(n)},mgBase:function(){return mgBase()},mgO:function(){return mgO()},mgC:function(){return mgC()},ficheLien:function(corps){/* 4/12 : la fiche envoyée par lien (service fiche-lien.js) */if(!SERVICE)return Promise.reject(new Error('Le lien se crée seulement depuis votre Espace connecté.'));return api('/espace/fiche-lien',{method:'POST',body:Object.assign({ref:String(COUR&&COUR.contact&&COUR.contact.id||'')},corps)})},prixJour:function(n){if(!ED)return;var bs=pjBase();n=n==null||n==='m'?null:+n;if(n!=null&&(!(n>0)||Math.abs(n-bs)<.005))n=null;lsS(clePj(),n);pjAppl(ED,pjF());garderEd();refaireResume(ajC())},pjBase:function(){return pjBase()},pjO:function(){return pjO()},devisDonnees:function(){try{return devisDonnees()}catch(e){console.error('devisDonnees',e);return null}},nouveauDevis:function(k,t){nouveauDevis(k,t)},planCharge:function(){var D=COUR&&COUR.demande,k=COUR&&COUR.contact||{};return {plan:vfPlan(D),prenom:k.prenom||'',id:k.id||'',nom:k.nom||''}},planCour:function(){var D=COUR&&COUR.demande,P=D&&D.details&&D.details.plan,pm=lsG(clePm());return {plan:(pm&&pm.plan)||P||null,modif:!!(pm&&pm.plan),corrige:!!(D&&D.plan_corrige_le),client:!!(D&&D.details&&D.details.plan_client)}},hausseVue:hausseVue,prendrePrix:prendrePrix,clients:function(){return clientsListe()},apresDevis:function(){DSEG='env';charger();chargerFa()},api:function(c,o){return SERVICE?api(c,o):Promise.reject(new Error('Service ProClik pas encore réglé.'))},ouvrirDemande:ouvrirDemande,pdf:pdfDoc,
+window.PCV={ligneMod:function(r,c,v){return lgMod(r,c,v)},ligneSim:function(r,c,v){return lgSim(r,c,v)},
+ ligneEditer:function(r){NOUVG=null;ligneV(r)},ligneAjouter:function(g){NOUVG=g||null;ligneV('+materiaux')},
+ devisEtat:function(){var pd=COUR&&COUR.pre_devis&&COUR.pre_devis[0],dv=(DOCS||[]).filter(function(d){return d.type==='devis'&&d.statut!=='rejected'}).sort(function(a,b){return (+b.id||0)-(+a.id||0)})[0];return {fait:dv?{numero:dv.numero,maj:!!dvAMaj(pd)}:null,manque:pd?manque(pd).length:0}},
+ verifPoints:function(){var P=vwzPts();if(!P)return [];return P.R.map(function(i){var x=P.Q[i],lg=null;try{lg=vligne(x)}catch(e){}var G=VGR.filter(function(G){return G[0]===x.g})[0];return {i:i,q:x.q,r:x.r||'',g:G?G[1]:'',ref:lg&&lg.lg||null}})},
+ verifOk:function(i){var P=vwzPts();if(!P)return;var ok=P.ok.filter(function(z){return z!==i});ok.push(i);lsS(vokCle(P.p),ok);try{vverifMaj()}catch(e){}},
+ ligneOk:function(r){var R=lgRef(r);if(R&&R.l.a_verifier){delete R.l.a_verifier;garderEd()}},
+ voirDevis:function(){var z=$('#vdocs');if(z&&z.scrollIntoView)z.scrollIntoView({block:'center',behavior:'smooth'})},
+ creerDevis:function(){return creerDepuisVue()},verifier:function(){var b=document.createElement('button');b.setAttribute('data-vwzgo','1');b.hidden=true;document.body.appendChild(b);b.click();b.remove()},achatTtc:function(){return kM()>1},marge:function(n){mgSet(n)},mgBase:function(){return mgBase()},mgO:function(){return mgO()},mgC:function(){return mgC()},ficheLien:function(corps){/* 4/12 : la fiche envoyée par lien (service fiche-lien.js) */if(!SERVICE)return Promise.reject(new Error('Le lien se crée seulement depuis votre Espace connecté.'));return api('/espace/fiche-lien',{method:'POST',body:Object.assign({ref:String(COUR&&COUR.contact&&COUR.contact.id||'')},corps)})},prixJour:function(n){if(!ED)return;var bs=pjBase();n=n==null||n==='m'?null:+n;if(n!=null&&(!(n>0)||Math.abs(n-bs)<.005))n=null;lsS(clePj(),n);pjAppl(ED,pjF());garderEd();refaireResume(ajC())},pjBase:function(){return pjBase()},pjO:function(){return pjO()},devisDonnees:function(){try{return devisDonnees()}catch(e){console.error('devisDonnees',e);return null}},nouveauDevis:function(k,t){nouveauDevis(k,t)},planCharge:function(){var D=COUR&&COUR.demande,k=COUR&&COUR.contact||{};return {plan:vfPlan(D),prenom:k.prenom||'',id:k.id||'',nom:k.nom||''}},planCour:function(){var D=COUR&&COUR.demande,P=D&&D.details&&D.details.plan,pm=lsG(clePm());return {plan:(pm&&pm.plan)||P||null,modif:!!(pm&&pm.plan),corrige:!!(D&&D.plan_corrige_le),client:!!(D&&D.details&&D.details.plan_client)}},hausseVue:hausseVue,prendrePrix:prendrePrix,clients:function(){return clientsListe()},apresDevis:function(){DSEG='env';charger();chargerFa()},api:function(c,o){return SERVICE?api(c,o):Promise.reject(new Error('Service ProClik pas encore réglé.'))},ouvrirDemande:ouvrirDemande,pdf:pdfDoc,
  /* 30/11 Cyril « modifier les produits ou la pose quand on veut » depuis le pré-devis du plan : ouvre la demande puis « Modifier la ligne » (changer de produit, base, nouveau produit) */
  modifierLigne:function(c,lib){ouvrirDemande(c,function(){if(!ED)return;var r=null;['materiaux','main_oeuvre'].forEach(function(k){ED[k].forEach(function(l,i){if(!r&&l.libelle===lib)r=k+'|'+i})});if(r)ligneV(r)})},
  planClient:function(c){if(!c)return;if(!lsG(KJ)){connexion();return}ouvrir(icv('plan')+'Plan du client<small>Chargement…</small>','<p class="vst">Lecture du plan dessiné par le client…</p>');api('/espace/demande?c='+encodeURIComponent(c)).then(function(x){afficher(x.demande);voirPlan()},function(e){ouvrir('Plan du client<small>Impossible de l\'ouvrir</small>','<div class="verr">'+esc(e.message)+'</div>','<button class="vbtn" type="button" data-vfermer>Fermer</button>')})},
@@ -1376,7 +1396,7 @@ function vwzShow(){var o=$('#vwz');if(!o){o=document.createElement('div');o.id='
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-vwzgo],[data-vwz]');if(!t)return;var P=vwzPts();if(!P)return;
  if(t.hasAttribute('data-vwzgo')){e.preventDefault();if(!P.R.length)return;VWZ={I:P.R.slice(),k:0,d:1};vwzShow();return}
  var a=t.getAttribute('data-vwz');if(!VWZ)return;
- if(a==='x'){VWZ=null;vwzShow();return}
+ if(a==='x'){VWZ=null;vwzShow();vdvRetour();return}
  if(a==='prev'){VWZ.k=Math.max(0,VWZ.k-1);VWZ.d=-1;vwzShow();return}
  if(a==='next'){VWZ.k++;VWZ.d=1;vwzShow();return}
  if(a==='ok'){var i=VWZ.I[VWZ.k],ok=P.ok.filter(function(z){return z!==i});ok.push(i);lsS(vokCle(P.p),ok);var c=$('#vov-b [data-vok="'+i+'"]');if(c)c.checked=true;vverifMaj();VWZ.k++;VWZ.d=1;setTimeout(vwzShow,160);return}

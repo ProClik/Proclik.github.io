@@ -657,3 +657,26 @@ html.rf #f2m.rfm .rfmo .pc-optm.rf-opt{position:absolute;top:12px;right:14px;lef
 html.rf #f2m.rfm .rfmo .rf-sm .pc-optm.rf-opt{top:10px;right:12px}
 html.rf #f2m.rfm .rfmo .pc-optm.rf-opt svg{width:17px!important;height:17px!important;stroke-width:1.35!important}
 html.rf #f2m.rfm .rfmo .rf-dk .pc-optm.rf-opt{color:#8E8E93}
+/* 4/12 Cyril « des choses font vieillot » : la fiche « Modifier la ligne » au style de la fenêtre du pré-devis (Geist, cartes plates, bloc noir,
+   boutons en pastille) ; sa barre Retour / Enregistrer prend la place de la barre du bas (avant, la barre la cachait). */
+html.rf:has(.vov:not([hidden]) #vov-f:not([hidden]) .vla-ft) #rfnav{display:none!important}
+html.rf .vov:has(.vla){background:#F2F2F2;font-family:'Geist',system-ui,-apple-system,sans-serif;letter-spacing:-.01em}
+html.rf .vov .vla .card{background:#FFFFFF;box-shadow:none!important;border:0!important;border-radius:26px}
+html.rf .vov .vla-dk{background:#262628!important;border-radius:28px}
+html.rf .vov .vla-chg,html.rf .vov .vla-ub{box-shadow:none!important;border:0!important;background:#F2F2F2!important;color:#0F0F10}
+html.rf .vov .vla-dk .vla-chg{background:#FFFFFF!important}
+html.rf .vov .vla-sb{box-shadow:none!important;background:#F2F2F2!important;color:#0F0F10}
+html.rf .vov .vla-big,html.rf .vov .vla-tot,html.rf .vov .vla-num{font-family:inherit;font-weight:400;letter-spacing:-.03em}
+html.rf .vov .vla-ic{background:#F2F2F2!important;color:#0F0F10!important;border-radius:50%}
+html.rf .vov .vla-p{box-shadow:none!important;border:0!important;background:#F2F2F2!important;border-radius:99px}
+html.rf .vov .vla-sup{color:#8E8E93}
+html.rf #vov-f:has(.vla-ft){background:#F2F2F2;border:0!important;box-shadow:none!important;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+html.rf #vov-f .vla-ft .vbtn{height:52px;border-radius:99px!important;border:0!important;box-shadow:none!important;background:#FFFFFF!important;color:#0F0F10;font-family:inherit;font-weight:500;font-size:16px}
+html.rf #vov-f .vla-ft .vbtn.go{background:#1E1E21!important;color:#FFFFFF}
+html.rf[data-theme=dark] .vov:has(.vla),html.rf[data-theme=dark] #vov-f:has(.vla-ft){background:#0A0A0B}
+html.rf[data-theme=dark] .vov .vla .card,html.rf[data-theme=dark] #vov-f .vla-ft .vbtn{background:#1A1A1C!important;color:#F4F4F5}
+html.rf[data-theme=dark] .vov .vla-dk{background:#1C1C1E!important}
+html.rf[data-theme=dark] .vov .vla-sb,html.rf[data-theme=dark] .vov .vla-ub,html.rf[data-theme=dark] .vov .vla-p,html.rf[data-theme=dark] .vov .vla-ic{background:#232326!important;color:#F4F4F5!important}
+html.rf[data-theme=dark] #vov-f .vla-ft .vbtn.go{background:#FFFFFF!important;color:#0F0F10}
+html.rf[data-theme=dark] .vov .vla-dk,html.rf[data-theme=dark] .vov .vla-dk *:not(.vla-chg):not(.vla-chg *){color:#F4F4F5!important;--ink:#F4F4F5}html.rf[data-theme=dark] .vov .vla-dk .vla-cap,html.rf[data-theme=dark] .vov .vla-eq{color:#A9A9AE!important}
+html.rf .vov .vla-dk .vla-chg,html.rf .vov .vla-dk .vla-chg *{color:#0F0F10!important;stroke:currentColor}
