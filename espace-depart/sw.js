@@ -73,7 +73,7 @@ self.addEventListener('push', function (e) {
   var prevenir = self.clients.matchAll({ type: 'window' }).then(function (L) { L.forEach(function (c) { try { c.postMessage({ pcNouvelle: 1 }); } catch (x) {} }); }).catch(function () {});
   e.waitUntil(Promise.all([pastille, prevenir, self.registration.showNotification(m.titre || 'ProClik', {
     body: m.texte || '', tag: m.tag || undefined, renotify: !!m.tag,
-    icon: 'icone-192.png?v=4', badge: 'icone-192.png?v=4', data: { url: url }
+    icon: 'icone-192.png?v=5', badge: 'icone-192.png?v=5', data: { url: url }
   })]));
 });
 

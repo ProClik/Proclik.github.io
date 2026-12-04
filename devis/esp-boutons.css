@@ -1,6 +1,6 @@
 /* Cyril 3/12 : formulaire et « Vos murs » ouverts depuis l'Espace = boutons au style des pages en widgets
    (au trait fin, sans relief ; bleu nuit plein sans ombre pour l'action). Chargé seulement dans l'Espace (html.espb). */
-html.espb{--eb-line:rgba(20,24,42,.16)}
+html.espb{--eb-line:rgba(24,24,26,.16)}
 html.espb[data-theme="dark"]{--eb-line:rgba(255,255,255,.18)}
 /* formulaire */
 html.espb body :is(.btn:not(.go),.btn.ghost,#bc-no,#bc-ok,#pf-later,#theme,button.add,.rf-v,.e2-tb){background:transparent!important;box-shadow:inset 0 0 0 1px var(--eb-line)!important;transform:none!important;text-shadow:none!important}

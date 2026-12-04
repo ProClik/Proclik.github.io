@@ -2,22 +2,22 @@
    Même matière que le fond, reliefs et creux, laiton en seule couleur d'accent. Chargé après les styles du formulaire : il ne change que l'apparence.
    Garde-fou pour les clients peu à l'aise : champs à remplir avec un fin contour, bouton principal bien contrasté. */
 :root{
-  --bg:#ECEEF2;--surface:#ECEEF2;--soft:#ECEEF2;--fg:#0E1322;--muted:#565E73;--line:rgba(14,19,34,.13);--ink:#0E1322;
+  --bg:#EEEEF0;--surface:#EEEEF0;--soft:#EEEEF0;--fg:#131315;--muted:#5E5E60;--line:rgba(19,19,21,.13);--ink:#131315;
   --mint:#A8823F;--mint-ink:#8A6A2F;--acc:#A8823F;
-  --hi:#FFFFFF;--lo:rgba(26,34,64,.2);--ihi:rgba(255,255,255,.95);--ilo:rgba(26,34,64,.17);
+  --hi:#FFFFFF;--lo:rgba(34,34,36,.2);--ihi:rgba(255,255,255,.95);--ilo:rgba(34,34,36,.17);
   --up:-5px -5px 12px var(--hi),6px 6px 14px var(--lo);
   --up-s:-4px -4px 10px var(--hi),5px 5px 12px var(--lo);
   --in:inset 4px 4px 9px var(--ilo),inset -4px -4px 9px var(--ihi);
   --shadow:var(--up)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#1E2433;--surface:#1E2433;--soft:#1E2433;--fg:#F1F3F9;--muted:#B5BDD3;--line:rgba(255,255,255,.12);--ink:#0E1322;
+  --bg:#242426;--surface:#242426;--soft:#242426;--fg:#F1F3F9;--muted:#BDBDBF;--line:rgba(255,255,255,.12);--ink:#131315;
   --mint:#D4B483;--mint-ink:#D4B483;--acc:#D4B483;
   --hi:rgba(255,255,255,.06);--lo:rgba(0,0,0,.5);--ihi:rgba(255,255,255,.055);--ilo:rgba(0,0,0,.45);
   --up:-5px -5px 12px var(--hi),6px 6px 14px var(--lo),inset 0 1px 0 rgba(255,255,255,.035);
   --up-s:-4px -4px 10px var(--hi),5px 5px 12px var(--lo),inset 0 1px 0 rgba(255,255,255,.035);
   --in:inset 4px 4px 9px var(--ilo),inset -4px -4px 9px var(--ihi);--shadow:var(--up)}}
 :root[data-theme="dark"]{
-  --bg:#1E2433;--surface:#1E2433;--soft:#1E2433;--fg:#F1F3F9;--muted:#B5BDD3;--line:rgba(255,255,255,.12);--ink:#0E1322;
+  --bg:#242426;--surface:#242426;--soft:#242426;--fg:#F1F3F9;--muted:#BDBDBF;--line:rgba(255,255,255,.12);--ink:#131315;
   --mint:#D4B483;--mint-ink:#D4B483;--acc:#D4B483;
   --hi:rgba(255,255,255,.06);--lo:rgba(0,0,0,.5);--ihi:rgba(255,255,255,.055);--ilo:rgba(0,0,0,.45);
   --up:-5px -5px 12px var(--hi),6px 6px 14px var(--lo),inset 0 1px 0 rgba(255,255,255,.035);
