@@ -331,6 +331,9 @@ var PG={
  reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete",ligne:function(V){var o=$(".rs-tag .opt-s",V),c=$("[data-rs=comptes] small",V);return o?esc(txt(o))+(c?" · "+esc(txt(c)):""):""},corps:corpsReseaux},
  predevis:{}
 };
+/* les autres pages ne s'allument qu'après le go de Cyril : ?rfpg=1 (ou pc-rf-pg) pour les voir en attendant */
+if(/[?&]rfpg=1\b/.test(location.search))lsS("pc-rf-pg",true);if(/[?&]rfpg=0\b/.test(location.search))lsS("pc-rf-pg",false);
+if(!lsG("pc-rf-pg",false))PG={};
 Object.keys(PG).forEach(function(k){RFP[k]=1});
 function vue(v){return $("#v-"+v)}
 function txt(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim():""}
@@ -353,6 +356,13 @@ function pgTete(v){var V=vue(v),c=PG[v];if(!V)return "";
    (tabs.length>1?'<div class="rfseg rf-segn rf-n'+tabs.length+'">'+tabs.map(function(b,i){var o=ongletInfo(b);return '<button type="button" class="'+(o.on?"rf-on":"")+'" data-rfg="t:'+i+'"'+(b.disabled?" disabled":"")+">"+esc(o.l)+(o.n?' <em class="'+(o.r?"rf-r":"")+'">'+esc(o.n)+"</em>":"")+"</button>"}).join("")+"</div>":"")+"</div>";
   return h}
 
+
+/* dessins au trait fin de la tuile « Nouvelle prise de cotes » (Cyril 4/12 7h51 : « un joli dessin au trait fin, premium et pro ») */
+var CTD={
+ a:/* fenêtre 2 vantaux, cotée façon plan */ '<svg viewBox="0 0 200 150" class="rf-des"><g class="t"><rect x="40" y="22" width="110" height="108" rx="2"/><rect x="47" y="29" width="96" height="94" rx="1"/><path d="M95 29v94"/><rect x="53" y="35" width="36" height="82"/><rect x="101" y="35" width="36" height="82"/><path d="M53 35l36 41-36 41M137 35l-36 41 36 41" class="p"/><path d="M92 74v8M98 74v8"/></g><g class="c"><path d="M40 12h110M40 8v8M150 8v8"/><path d="M162 22v108M158 22h8M158 130h8"/><text x="95" y="6">L</text><text x="172" y="79">H</text></g></svg>',
+ b:/* porte-fenêtre avec volet roulant */ '<svg viewBox="0 0 200 150" class="rf-des"><g class="t"><rect x="52" y="10" width="92" height="16" rx="2"/><path d="M56 15h84M56 20h84"/><rect x="52" y="26" width="92" height="118" rx="1"/><rect x="58" y="32" width="38" height="106"/><rect x="100" y="32" width="38" height="106"/><path d="M58 104h38M100 104h38" class="p"/><path d="M93 80v10M103 80v10"/></g><g class="c"><path d="M52 4h92M52 0v8M144 0v8" /><path d="M156 26v118M152 26h8M152 144h8"/><text x="98" y="-2">L</text><text x="166" y="88">H</text></g></svg>',
+ c:/* relevé : la fenêtre en perspective, points mesurés */ '<svg viewBox="0 0 200 150" class="rf-des"><g class="t"><path d="M50 30l100-16v122l-100-14z"/><path d="M58 37l84-13v104l-84-12z"/><path d="M100 30v91"/><path d="M50 30l-12 6v92l12-6" class="p"/></g><g class="c"><path d="M50 30l100-16" class="m"/><path d="M150 14v122" class="m"/><circle cx="50" cy="30" r="3"/><circle cx="150" cy="14" r="3"/><circle cx="150" cy="136" r="3"/><circle cx="50" cy="122" r="3"/><text x="96" y="14">1</text><text x="160" y="78">2</text></g></svg>'};
+function ctDes(){var k=lsG("pc-rf-ctdes","a");return CTD[k]?k:"a"}
 /* Prise de cotes : grande tuile noire (comme la tuile urgente de l'Accueil) + 3 tuiles + la liste en cartes du Planning */
 function corpsCotes(V){var go=$(".ct-go",V);if(!go)return null;var L=$$(".ct-r",V);
   [go,$(".lead",V),$(".ct-l",V),$(".ct-vide",V)].forEach(function(e){if(e&&!e.classList.contains("rf-cache"))e.classList.add("rf-cache")});
@@ -360,7 +370,7 @@ function corpsCotes(V){var go=$(".ct-go",V);if(!go)return null;var L=$$(".ct-r",
   /* les chantiers proposés = ceux que la prise de cotes propose elle-même (mêmes demandes, même ordre) */
   var N=[],vu={};((lsG("pc-vrai-liste",null)||{}).demandes||[]).forEach(function(x){var n=String(x.client||"").trim();if(n&&!vu[n]){vu[n]=1;N.push(n+(x.ville?" · "+x.ville:""))}});
   if(!N.length&&!root.classList.contains("pcvrai"))N=["M. et Mme Durand · Voiron"];N=N.slice(0,3);
-  var h='<button type="button" class="rftl rf-dk rf-ctgo" data-rfg="add"><span class="rf-top"><span class="rfic">'+(ic?ic.outerHTML:I.plus)+'</span><span class="rfw" style="width:44px;height:44px">'+I.plus+'</span></span><span class="rf-bot"><b style="font-size:24px;-webkit-line-clamp:2">Nouvelle prise de cotes</b><small>Choisissez le chantier, puis mesurez</small></span>'+
+  var h='<button type="button" class="rftl rf-dk rf-ctgo" data-rfg="add"><span class="rf-top"><span class="rf-ctey">Relevé sur place</span><span class="rfw" style="width:44px;height:44px">'+I.plus+'</span></span><span class="rf-desw rf-des-'+ctDes()+'">'+CTD[ctDes()]+'</span><span class="rf-bot"><b style="font-size:24px;-webkit-line-clamp:2">Nouvelle prise de cotes</b><small>Choisissez le chantier, puis mesurez</small></span>'+
    (N.length?'<span class="rf-ctch"><small>Pour quel chantier ?</small><span>'+N.map(function(n){return '<span class="rfpill" role="button" tabindex="0" data-rfg="ch:'+esc(n)+'">'+esc(n.split(" · ")[0])+'</span>'}).join("")+'</span></span>':"")+'</button>';
   h+='<div class="rf-ct3">'+[["Fenêtres",'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M12 3v18M5 12h14"/>'],["Portes",'<rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r=".9"/>'],["Volets",'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 7h14M5 11h14M5 15h14"/>']].map(function(x){return '<button type="button" class="rftl rf-ctk" data-rfg="add"><span class="rfic">'+sv(x[1])+'</span><b>'+x[0]+'</b></button>'}).join("")+'</div>';
   h+='<div class="rf-sh"><b>Vos prises de cotes</b>'+(L.length?"<small>"+L.length+"</small>":"")+'</div>';
