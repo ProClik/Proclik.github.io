@@ -5,6 +5,7 @@ html.rf{--rf-dkt:#262628;--rf-bg:#F2F2F2;--rf-card:#FFFFFF;--rf-soft:#E9E9EB;--r
 html.rf[data-theme=dark]{--rf-dkt:#2C2C2E;--rf-bg:#0A0A0B;--rf-card:#1A1A1C;--rf-soft:#232326;--rf-ink:#F4F4F5;--rf-blk:#1C1C1E;--rf-blk2:#2C2C2E}
 html.rf .rfx,html.rf .rfx *{box-sizing:border-box}
 html.rf .rfx{font-family:'RFG',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.015em;color:var(--rf-ink)}
+html.rf .rfa{display:flow-root} /* la marge du bloc noir ne doit pas sortir et faire défiler la page de 6 px */
 html.rf .rfx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;flex:none}
 html.rf .rfx :where(button){font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;letter-spacing:inherit;text-align:inherit}
 
@@ -526,3 +527,12 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-in .
 html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet-in .btn.go.pl-ph{background:#1A1A1C!important;color:#F4F4F5!important}
 html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet-in .btn.go.pl-ph *{color:#F4F4F5!important}
 html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet-in .btn.go.pl-ph small{color:#8E8E93!important}
+/* fiches : plus de petites icônes de couleur ni de vert, tout en noir/gris ; la tuile Pré-devis choisie en noir (blanche la nuit) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) :is(.clw-ri,.chw-ri,.clw-i,.chw-i){color:var(--rf-ink,#0F0F10)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) :is(.pcm-pt,.pcm-kv) b{color:inherit!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) :is(.pcm-pt,.pcm-kv).neg b{color:#D7263D!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .clw.pk{background:#fff!important;box-shadow:0 0 0 1.5px #0F0F10!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .clw.pk{background:#1A1A1C!important;box-shadow:0 0 0 1.5px #F4F4F5!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) :is(.clw-ri,.chw-ri,.clw-i,.chw-i){color:#F4F4F5!important}
+/* nuit : la tuile choisie (Pré-devis, Devis, Factures…) en carte sombre entourée de blanc, plus de bleu nuit */
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) :is(:is(#v-devis,#v-factures,#v-depenses):not(#z):not(#y) .dvw-t[aria-selected="true"],:is(#v-clients,#xsheet):not(#z):not(#y) .clw-dt[aria-selected="true"],#v-produits:not(#z):not(#y) .prw-d[aria-selected=true],#vov-b.pdw-on:not(#z) .vmenu .dv-seg>button[aria-selected=true],#v-planning:not(#z):not(#y) .seg.pl-tu.pl-tu.pl-tu>button[aria-selected="true"]){background:#1A1A1C!important;border-color:#F4F4F5!important;color:#F4F4F5!important}
