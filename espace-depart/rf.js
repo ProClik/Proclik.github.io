@@ -217,6 +217,8 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
   var q=$("#rfm-q",pan);q.addEventListener("input",function(){var t=q.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""),vu=0;
     $$(".rfmo [data-f2m]",pan).forEach(function(b){var ok=!t||String(b.dataset.nom).normalize("NFD").replace(/[̀-ͯ]/g,"").indexOf(t)>=0;b.hidden=!ok;if(ok)vu++});$(".rfmo .rf-vide",pan).hidden=!!vu});
   barre()}
+/* pas connecté (démo) : l'écran Pré-devis est vide (« Connectez-vous ») ; les pré-devis à valider sont dans Devis → on y va */
+if(pan)pan.addEventListener("click",function(e){var t=e.target.closest('[data-f2m="predevis"]');if(!t||$("#vpd .pdv-big"))return;var nd=$("#nb-devis");if(!nd)return;e.stopPropagation();e.preventDefault();PCBarre.ferme();setTimeout(function(){nd.click()},250)},true);
 if(pan)pan.addEventListener("click",function(e){if(!e.target.closest("[data-rfcx]"))return;e.stopPropagation();PCBarre.ferme();setTimeout(function(){var b=$("#vco button");if(b)b.click()},250)},true);
 if(pan){new MutationObserver(function(){if(tel()&&!pan.classList.contains("rfm-busy")&&$("[data-f2m]",pan)&&!$(".rfmo",pan)){pan.classList.add("rfm-busy");mosaique();pan.classList.remove("rfm-busy")}
     if(!tel())pan.classList.remove("rfm","rfx");setTimeout(barre,0)}).observe(pan,{childList:true,attributes:true,attributeFilter:["hidden","class"]})}

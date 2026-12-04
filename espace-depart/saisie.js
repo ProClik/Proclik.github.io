@@ -11,14 +11,14 @@ function pg(){try{return JSON.parse(localStorage.getItem("pc-rf-pg"))===true}cat
 function actif(){if(/[?&]rf=1\b/.test(location.search))return true;return R.classList.contains("rf")&&pg()}
 var NUM=/^(number|tel)$/,TXT=/^(text|email|url|)$/;
 function genre(e){if(!e||e.disabled||e.readOnly||e.closest("[data-nosx],#sx"))return null;
- if(e.tagName==="TEXTAREA")return "t";if(e.tagName!=="INPUT")return null;var t=(e.getAttribute("type")||"").toLowerCase(),im=(e.getAttribute("inputmode")||"").toLowerCase();
+ if(e.tagName==="TEXTAREA")return "t";if(e.tagName==="SELECT")return e.multiple||e.size>1||e.options.length<2?null:"l";if(e.tagName!=="INPUT")return null;var t=(e.getAttribute("type")||"").toLowerCase(),im=(e.getAttribute("inputmode")||"").toLowerCase();
  if(t==="search"||e.closest("#rfpgh")||/cherche|-q\b|search/i.test(e.className)||e.getAttribute("role")==="combobox"||e.list)return null;
  if(NUM.test(t)||im==="numeric"||im==="decimal"||im==="tel")return t==="tel"||im==="tel"?"tel":"n";
  /* un montant écrit en texte (placeholder « 0,00 », « 38000 »…) se tape au pavé */
  if(TXT.test(t)&&/^\s*[\d][\d\s.,]*\s*(€|mm|%)?\s*$/.test(e.placeholder||"")&&!/tel|mail|nom|name/i.test((e.name||"")+(e.id||"")))return /^\d{5}$/.test((e.placeholder||"").trim())?"tel":"n";
  if(TXT.test(t))return "t";return null}
 function lib(e){var l="";if(e.id){var x=d.querySelector('label[for="'+CSS.escape(e.id)+'"]');if(x)l=x.textContent}
- if(!l){var p=e.closest("label");if(p)l=p.textContent.replace(e.value||"","")}
+ if(!l){var p=e.closest("label");if(p){var cl=p.cloneNode(true);[].forEach.call(cl.querySelectorAll("select,input,textarea,option"),function(z){z.remove()});l=cl.textContent}}
  if(!l)l=e.getAttribute("aria-label")||"";
  /* sinon : le dernier petit titre écrit juste avant le champ (ex. « Montant payé, hors taxes ») */
  if(!l||!/[a-zà-ü]{3}/i.test(l)){var a=e.parentNode;for(var n=0;n<4&&a&&!l2;n++,a=a.parentNode){var l2="";[].forEach.call(a.querySelectorAll("b,strong,label,span,small,p,h3,h4,div"),function(x){if(x.children.length>1||x.contains(e))return;if(!(x.compareDocumentPosition(e)&4))return;var t=x.textContent.replace(/\s+/g," ").trim();if(/[a-zà-ü]{2}/i.test(t)&&!/^(€|mm|%)?\s*(HT|TTC)?$/i.test(t)&&t.length<60&&!/facultatif/i.test(t))l2=t});if(l2){l=l2;break}}}
@@ -49,6 +49,11 @@ var st=d.createElement("style");st.textContent=
 '#sx .sxft{display:flex;gap:8px;margin-top:12px}#sx .sxft button{flex:1;border:0;border-radius:999px;padding:15px;font-size:16px;font-weight:600;font-family:inherit;background:#F2F2F4;color:#111}#sx .sxft .sxok{background:#111;color:#fff;flex:2}'+
 ':root[data-theme=dark] #sx{background:#1C1C1E;color:#fff}:root[data-theme=dark] #sx .sxpad button,:root[data-theme=dark] #sx textarea{color:#fff}:root[data-theme=dark] #sx .sxpad svg{stroke:#fff}'+
 ':root[data-theme=dark] #sx .sxbig .sxcur{background:#fff}:root[data-theme=dark] #sx .sxpad button:active{background:#2C2C2E}:root[data-theme=dark] #sx:before{background:#3A3A3C}'+
+'#sx .sxl{display:flex;flex-direction:column;gap:4px;margin-top:12px;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;text-align:left}'+
+'#sx .sxl button{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-radius:18px;padding:14px 16px;font-size:17px;font-weight:500;font-family:inherit;background:#F2F2F4;color:#111;text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent}'+
+'#sx .sxl button[aria-pressed=true]{background:#111;color:#fff;font-weight:600}#sx .sxl button[aria-pressed=true]:after{content:"";width:10px;height:6px;border:2px solid currentColor;border-top:0;border-right:0;transform:rotate(-45deg) translateY(-2px);flex:none}'+
+'#sx .sxl .sxg{font-size:12px;color:#8E8E93;padding:8px 6px 2px;font-weight:500}'+
+':root[data-theme=dark] #sx .sxl button{background:#2C2C2E;color:#fff}:root[data-theme=dark] #sx .sxl button[aria-pressed=true]{background:#fff;color:#111}'+
 ':root[data-theme=dark] #sx .sxft button{background:#2C2C2E;color:#fff}:root[data-theme=dark] #sx .sxft .sxok{background:#fff;color:#111}:root[data-theme=dark] #sx .sxmic{background:#fff}:root[data-theme=dark] #sx .sxmic svg{stroke:#111}';
 d.head.appendChild(st);
 var ouvertA=0,avant="",monte=null,cible=null,val="",kind="",ov=null,sh=null,dernier=0,rec=null;
@@ -68,16 +73,20 @@ function ouvre(e){var k=genre(e);if(!k)return false;cible=e;kind=k;val=String(e.
  ov=d.createElement("div");ov.id="sxo";sh=d.createElement("div");sh.id="sx";sh.setAttribute("role","dialog");sh.setAttribute("aria-label",lib(e)||"Saisie");
  var h='<div class="sxt">'+esc(lib(e))+"</div>";
  if(k==="t")h+='<textarea rows="3" placeholder="'+esc(/^\s*$/.test(e.placeholder||"")?"Écrivez ici":e.placeholder)+'"></textarea>'+(SR?'<button type="button" class="sxmic" aria-label="Dicter">'+IC.mic+'</button><div class="sxf">Touchez pour parler, ou écrivez</div>':"");
+ else if(k==="l"){h+='<div class="sxl" role="listbox">';var og=null;[].forEach.call(e.options,function(o,i){if(o.hidden||o.disabled&&!o.value)return;var g=o.parentNode.tagName==="OPTGROUP"?o.parentNode.label:null;if(g&&g!==og){h+='<div class="sxg">'+esc(g)+"</div>";og=g}h+='<button type="button" role="option" data-i="'+i+'" aria-pressed="'+(i===e.selectedIndex)+'"'+(o.disabled?" disabled":"")+">"+esc(o.textContent.trim())+"</button>"});h+="</div>"}
  else h+='<div class="sxbig"></div><div class="sxpad">'+["1","2","3","4","5","6","7","8","9",k==="tel"?"":",","0","del"].map(function(x){return '<button type="button" data-k="'+x+'"'+(x?"":' style="visibility:hidden"')+">"+(x==="del"?IC.del:x)+"</button>"}).join("")+"</div>";
- h+='<div class="sxft"><button type="button" class="sxno">Annuler</button><button type="button" class="sxok">Enregistrer</button></div>';
+ h+='<div class="sxft"><button type="button" class="sxno">'+(k==="l"?"Fermer":"Annuler")+'</button>'+(k==="l"?"":'<button type="button" class="sxok">Enregistrer</button>')+'</div>';
  sh.innerHTML=h;var box=e.closest("dialog[open]")||d.body;box.appendChild(ov);box.appendChild(sh);
  if(k==="t"){var ta=sh.querySelector("textarea");ta.value=e.value||"";if(e.maxLength>0)ta.maxLength=e.maxLength;var em=(e.getAttribute("type")||"")==="email";if(em){ta.setAttribute("inputmode","email");ta.autocapitalize="off"}
   ta.addEventListener("input",function(){apercu(ta.value)});ta.addEventListener("keydown",function(ev){if(ev.key==="Enter"&&(e.tagName!=="TEXTAREA")){ev.preventDefault();ok()}});setTimeout(function(){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)},40)}
+ else if(k==="l"){setTimeout(function(){var c=sh&&sh.querySelector('.sxl [aria-pressed=true]');if(c)c.scrollIntoView({block:"center"})},20)}
  else dessine();
  avant=e.value;e.classList.add("sx-cible");setTimeout(function(){try{if(d.activeElement===e)e.blur();var se=getSelection();se&&se.removeAllRanges()}catch(x){}},60);
  /* le champ reste visible au-dessus de la fenêtre : si elle le cache, on remonte l'écran (ou la fenêtre d'ajout) juste ce qu'il faut */
  setTimeout(function(){if(!sh)return;var hb=sh.getBoundingClientRect().height+16,r=e.getBoundingClientRect(),lim=innerHeight-hb-12;
-  if(r.bottom>lim){var c=e.closest(".sheet.on,#xsheet,.view,.app,#phone")||d.body;var dy=Math.min(r.bottom-lim,Math.max(0,r.top-70));if(dy>0){monte=c;c.classList.add("sx-monte");c.style.transform="translateY("+(-dy)+"px)"}}},Date.now()-dernier<900?380:30);
+  if(r.bottom>lim){var c=e.closest(".sheet.on,#xsheet,.view,.app,#phone")||d.body;var dy=Math.min(r.bottom-lim,Math.max(0,r.top-70));if(dy>0){monte=c;c.classList.add("sx-monte");c.style.transform="translateY("+(-dy)+"px)"}
+   /* une longue liste de choix : elle raccourcit (et défile dedans) pour que le champ reste visible au-dessus */
+   var re=r.bottom-Math.max(0,dy)-lim;if(re>0&&kind==="l"){var L=sh.querySelector(".sxl");if(L)L.style.maxHeight=Math.max(150,L.getBoundingClientRect().height-re)+"px"}}},Date.now()-dernier<900?380:30);
  ov.addEventListener("pointerdown",function(){this._pd=1}); var o1=ov,s1=sh;ouvertA=Date.now();requestAnimationFrame(function(){o1.classList.add("on");s1.classList.add("on")});return true}
 function ok(){if(!sh)return;var v=kind==="t"?sh.querySelector("textarea").value:val;ferme(true);pose(v)}
 function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -87,14 +96,18 @@ d.addEventListener("click",function(ev){if(!sh||!sh.contains(ev.target)&&ev.targ
  if(b.classList.contains("sxno")){ferme();return}if(b.classList.contains("sxok")){ok();return}
  if(b.classList.contains("sxmic")&&SR){if(rec){try{rec.stop()}catch(x){}return}rec=new SR();rec.lang="fr-FR";rec.interimResults=true;var ta=sh.querySelector("textarea"),dep=ta.value?ta.value.replace(/\s*$/," "):"";b.classList.add("on");
   rec.onresult=function(r){var t="";for(var i=0;i<r.results.length;i++)t+=r.results[i][0].transcript;ta.value=dep+t;apercu(ta.value)};rec.onend=function(){b.classList.remove("on");rec=null};try{rec.start()}catch(x){}return}
+ if(b.dataset.i!=null&&kind==="l"){var se=cible,ix=+b.dataset.i;[].forEach.call(sh.querySelectorAll(".sxl button"),function(x){x.setAttribute("aria-pressed",x===b)});ferme(true);if(se.selectedIndex!==ix){se.selectedIndex=ix;se.dispatchEvent(new Event("input",{bubbles:true}));se.dispatchEvent(new Event("change",{bubbles:true}))}dernier=Date.now();return}
  var k=b.dataset.k;if(k==null)return;if(k==="del")val=val.slice(0,-1);else if(k===","){if(val.indexOf(",")<0)val=(val||"0")+","}else{if(val.replace(/\D/g,"").length<12)val=(val==="0"?"":val)+k}
  if(navigator.vibrate)try{navigator.vibrate(5)}catch(x){}dessine()},true);
 /* on intercepte le toucher avant que l'iPhone ouvre son clavier */
-d.addEventListener("pointerdown",function(ev){if(!actif()||sh)return;var e=ev.target.closest&&ev.target.closest("input,textarea");if(!e||!genre(e))return;ev.preventDefault();ev.stopPropagation();ouvre(e)},true);
-d.addEventListener("click",function(ev){if(!actif()||sh)return;var e=ev.target.closest&&ev.target.closest("input,textarea");if(e&&genre(e)){ev.preventDefault()}},true);
+d.addEventListener("pointerdown",function(ev){if(!actif()||sh)return;var e=ev.target.closest&&ev.target.closest("input,textarea,select");if(!e||!genre(e))return;ev.preventDefault();ev.stopPropagation();ouvre(e)},true);
+d.addEventListener("click",function(ev){if(!actif()||sh)return;var e=ev.target.closest&&ev.target.closest("input,textarea,select");if(e&&genre(e)){ev.preventDefault()}},true);
 /* un écran qui passe tout seul au champ suivant (ex. cotes : gauche → milieu → droite) rouvre la fenêtre sur ce champ */
 d.addEventListener("focusin",function(ev){if(!actif()||sh)return;var e=ev.target;if(!genre(e))return;if(Date.now()-dernier<900){e.blur();ouvre(e)}},true);
-d.addEventListener("keydown",function(ev){if(!sh)return;if(ev.key==="Escape"){ferme();return}if(kind==="t")return;
+/* iPhone : la roue native des listes ne doit pas s'ouvrir par-dessus notre fenêtre */
+d.addEventListener("focusin",function(ev){if(sh&&kind==="l"&&ev.target===cible)try{cible.blur()}catch(x){}},true);
+d.addEventListener("mousedown",function(ev){if(!actif())return;var e=ev.target.closest&&ev.target.closest("select");if(e&&genre(e))ev.preventDefault()},true);
+d.addEventListener("keydown",function(ev){if(!sh)return;if(ev.key==="Escape"){ferme();return}if(kind==="t"||kind==="l")return;
  if(/^[0-9]$/.test(ev.key)){val+=ev.key;dessine();ev.preventDefault()}else if(ev.key===","||ev.key==="."){if(val.indexOf(",")<0)val=(val||"0")+",";dessine();ev.preventDefault()}else if(ev.key==="Backspace"){val=val.slice(0,-1);dessine();ev.preventDefault()}else if(ev.key==="Enter"){ok();ev.preventDefault()}},true);
 window.PCSaisie={ouvre:ouvre,ferme:ferme};
 })();
