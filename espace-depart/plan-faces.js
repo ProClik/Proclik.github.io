@@ -91,14 +91,14 @@ function setMods(e,m){m=m.slice(0,4);if(m.every(t=>t==="pc"))e.t=PC[m.length-1];
 /* Pour le devis : la plaque de finition + un mécanisme par poste */
 const MECA={pc:"Prise 16 A 2P+T",int:"Interrupteur simple allumage",vv:"Interrupteur va-et-vient",rj:"Prise RJ45",tv:"Prise TV"};
 function compo(e){const m=mods(e);if(!m)return null;const c={};m.forEach(t=>c[MECA[t]]=(c[MECA[t]]||0)+1);return{plaque:"Plaque de finition "+m.length+" poste"+(m.length>1?"s":""),postes:m.length,mecanismes:Object.keys(c).map(n=>({n,q:c[n]}))}}
-function symO(e,i,sel){const x=e.x,y=H()-e.h,d=T[e.t],D=oD(e),w=D.w,hh=D.hh,x0=x-w/2,y0=y-hh/2;let g="";
+function symO(e,i,sel){const x=e.x,y=(HB||H())-e.h,d=T[e.t],D=oD(e),w=D.w,hh=D.hh,x0=x-w/2,y0=y-hh/2;let g="";
  if(d.f==="placo")g=`<rect class="ouv" x="${x0}" y="${y0}" width="${w}" height="${hh}"/>`+(e.t==="bwc"?`<rect class="gl" x="${x-11}" y="${y0+hh*.18}" width="22" height="14" rx="3"/>`:"");
  else{const pw=d.porte?Math.min(d.porte,w-20):0,gx=x0+pw,gw=w-pw,n=Math.max(1,Math.round(gw/32)),tr=hh>150?y0+hh*.62:0;g=`<rect class="dor" x="${x0}" y="${y0}" width="${w}" height="${hh}"/>`;
   for(let k=0;k<n;k++){const a=gx+4+k*(gw-8)/n,b=(gw-8)/n-3;if(tr){g+=`<rect class="vit2" x="${a}" y="${y0+4}" width="${b}" height="${tr-y0-6}"/><rect class="vit2" x="${a}" y="${tr+2}" width="${b}" height="${y0+hh-tr-6}"/>`}else g+=`<rect class="vit2" x="${a}" y="${y0+4}" width="${b}" height="${hh-8}"/>`}
   if(pw)g+=`<rect class="vit2" x="${x0+5}" y="${y0+5}" width="${pw-8}" height="${hh-10}"/><line class="gl" x1="${x0+pw-10}" y1="${y0+hh*.52}" x2="${x0+pw-10}" y2="${y0+hh*.58}"/><path class="gl" fill="none" d="M${x0+pw} ${y0+3}L${x0+3} ${y0+hh/2}L${x0+pw} ${y0+hh-3}"/>`}
  const st=i<0?"ico":e.st==="faire"?"faire":e.st==="dk"?"dk":"exist";
  return`<g class="sym ouvg st-${st}${sel?" on":""}" data-i="${i}"><title>${esc(e.n||d.n)}</title><rect class="hit" x="${x0-6}" y="${y0-6}" width="${w+12}" height="${hh+12}"/>${e.st==="faire"?`<rect class="halo" x="${x0-6}" y="${y0-6}" width="${w+12}" height="${hh+12}" rx="6"/>`:""}${g}${e.st==="dk"&&i>=0?`<g class="dkb"><circle cx="${x0+w}" cy="${y0}" r="9"/><text x="${x0+w}" y="${y0+4.5}" font-size="13">?</text></g>`:""}</g>`}
-function sym(e,i,fs,sel){if(isO(e.t)&&T[e.t])return symO(e,i,sel);const x=e.x,y=H()-e.h;let g="";const M=mods(e);
+function sym(e,i,fs,sel){if(isO(e.t)&&T[e.t])return symO(e,i,sel);const x=e.x,y=(HB||H())-e.h;let g="";const M=mods(e);
  if(M){g=pl(x,y,M.length)+M.map((t,k)=>MG[t](x-9*M.length+9+18*k,y)).join("")}
  else switch(e.t){
   case"p32":g=`<rect class="bx" x="${x-11}" y="${y-11}" width="22" height="22" rx="4.5"/><circle class="gl" cx="${x}" cy="${y}" r="7"/><circle class="pt" cx="${x-3.3}" cy="${y+2}" r="1.3"/><circle class="pt" cx="${x+3.3}" cy="${y+2}" r="1.3"/><circle class="pt" cx="${x}" cy="${y-3.4}" r="1.3"/>`;break;
@@ -182,7 +182,17 @@ function drawOpen(o,Hh,fs){const w=o.x2-o.x1,y=Hh-o.al-o.h,x=o.x1,k=o.o.k,f=Math
  if(coul)s+=`<path class="sens" d="M${x+w*.3} ${y+o.h/2}h${w*.4}m-${fs*.5} -${fs*.4}l${fs*.5} ${fs*.4}l-${fs*.5} ${fs*.4}"/>`;
  if(k!=="pf"&&o.al>0)s+=`<rect class="app shd2" x="${x-6}" y="${Hh-o.al}" width="${w+12}" height="5"/>`;
  return s+`</g>`}
-function svgMur(){const w=wall();if(!w)return"";const sg=w.s,P=K(),L=Math.round(P.dist(sg.a,sg.b)*100),Hh=H(),E=eqs(sg),O=opens(sg),sel=V.sel,S=sty();
+/* 4/12 Cyril : « les murs ne suivent pas le vrai plan, les rampants devraient suivre la pente ». Sous le toit (dernier étage), le mur vu de face
+   prend la forme donnée par le vrai toit du plan (roofGeo : pente, petits murs, faîtage) : pignon = le haut suit les pentes jusqu'à la pointe ;
+   mur sous une pente = le petit mur, puis le rampant qui monte jusqu'au faîtage. */
+let HB=0;/* hauteur du dessin en cours (mur sous le toit), le temps de dessiner le mur */
+function roofProf(sg,L){try{const P=K();if(!P.roofSide||!(L>0))return null;const R=P.roofSide(sg);if(!R||!R.g)return null;const g=R.g,vOf=q=>g.ax?q[1]:q[0],
+  hAt=t=>{const q=[sg.a[0]+(sg.b[0]-sg.a[0])*t/L,sg.a[1]+(sg.b[1]-sg.a[1])*t/L];return Math.max(0,g.z(vOf(q))*100)};
+  const deg=Math.round(g.p*180/Math.PI);
+  if(R.pig){const T=[0,L],va=vOf(sg.a),vb=vOf(sg.b);if(!g.one&&(va-g.vm)*(vb-g.vm)<0)T.push(L*(g.vm-va)/(vb-va));T.sort((a,b)=>a-b);
+   const pts=T.map(t=>[t,Math.round(hAt(t))]);const top=Math.max(...pts.map(q=>q[1]));return top>20?{pig:1,pts,top,deg}:null}
+  const hk=Math.round(hAt(L/2)),top=Math.round(g.H*100);return top>hk+5?{side:1,hk,top,deg}:null}catch(e){return null}}
+function svgMur(){const w=wall();if(!w)return"";const sg=w.s,P=K(),L=Math.round(P.dist(sg.a,sg.b)*100),RP=roofProf(sg,L),Hh=RP?RP.top:H(),_hb=(V.hb=HB=Hh),E=eqs(sg),O=opens(sg),sel=V.sel,S=sty();
  /* taille des écritures calculée pour l'écran : environ 13 px lisibles même sur téléphone */
  /* Cyril 28/11 : sur téléphone debout, le mur prend toute la largeur ; un mur trop long est montré en grand (au-delà de 5,5 m : environ 4 m à l écran)
     et on le fait glisser avec le doigt, comme le plan du formulaire qui zoome sur un grand logement ; « Tout le mur » pour le voir en entier. */
@@ -196,16 +206,19 @@ function svgMur(){const w=wall();if(!w)return"";const sg=w.s,P=K(),L=Math.round(
  place(2);place(1);place(0);const nr=Math.max(1,rows.filter(r=>r&&r.length).length);
  const ml=fs*3.6,mr=fs*3,mt=fs*(1.2+nr*2.3),hasE=shown.length>0,hasO=O.length>0,mb=fs*(1.6+(hasE?1.9:0)+(hasO?1.9:0)+1.9+1.4);
  let s=`<svg id="fx-esvg" class="s-${S}"${V.zm?` style="width:${Math.round(V.zm*100)}%;max-height:none"`:""} viewBox="${-ml} ${-mt} ${L+ml+mr} ${Hh+mt+mb}" font-size="${fs}" role="img" aria-label="Mur vu de face">${DEFS}`;
- s+=`<rect class="wf" x="0" y="0" width="${L}" height="${Hh}"/>${S==="L"?`<rect x="0" y="0" width="${L}" height="${Hh}" class="wash" filter="url(#fxwash)"/>`:""}`;
+ if(RP&&RP.pig){const d=`M0 ${Hh}`+RP.pts.map(q=>`L${q[0]} ${Hh-q[1]}`).join("")+`L${L} ${Hh}Z`;s+=`<path class="wf" d="${d}"/>`}
+ else if(RP&&RP.side){const y=Hh-RP.hk;s+=`<rect class="rmp" x="0" y="0" width="${L}" height="${y}"/>`;for(let k=1;k<6;k++){const yy=y*k/6;s+=`<line class="rmpl" x1="0" y1="${yy}" x2="${L}" y2="${yy}"/>`}
+  s+=`<text class="rmpt" x="${L/2}" y="${y/2}" font-size="${fs*.8}">Rampant · pente ${RP.deg}°</text>`;if(RP.hk>0)s+=`<rect class="wf" x="0" y="${y}" width="${L}" height="${RP.hk}"/>`}
+ else s+=`<rect class="wf" x="0" y="0" width="${L}" height="${Hh}"/>${S==="L"?`<rect x="0" y="0" width="${L}" height="${Hh}" class="wash" filter="url(#fxwash)"/>`:""}`;
  /* plinthe 8 cm, coupée au droit des portes */
  {let x0=0;const cuts=O.filter(o=>o.o.k!=="fenetre"&&o.al<5).map(o=>[o.x1,o.x2]).sort((a,b)=>a[0]-b[0]);cuts.concat([[L,L]]).forEach(([a,b])=>{if(a-x0>1)s+=`<rect class="pl" x="${x0}" y="${Hh-8}" width="${a-x0}" height="8"/>`;x0=Math.max(x0,b)})}
  if(V.net)s+=netMur(sg,Hh);
  O.forEach(o=>{s+=drawOpen(o,Hh,fs)});
  shown.forEach(o=>{s+=sym(o.e,o.i,fs,o.i===sel)});
- s+=`<path class="wo" d="M0 ${Hh}V0H${L}V${Hh}"/><line class="sol" x1="${-fs*1.2}" y1="${Hh}" x2="${L+fs*1.2}" y2="${Hh}"/>`;
+ s+=RP&&RP.pig?`<path class="wo" d="M0 ${Hh}${RP.pts.map(q=>`L${q[0]} ${Hh-q[1]}`).join("")}L${L} ${Hh}"/>`:RP&&RP.side?`<path class="wo" d="M0 ${Hh}V${Hh-RP.hk}H${L}V${Hh}"/><path class="rmpo" d="M0 ${Hh-RP.hk}V0H${L}V${Hh-RP.hk}"/>`:`<path class="wo" d="M0 ${Hh}V0H${L}V${Hh}"/>`;s+=`<line class="sol" x1="${-fs*1.2}" y1="${Hh}" x2="${L+fs*1.2}" y2="${Hh}"/>`;
  /* niveaux */
  const lv=(h,t)=>{const y=Hh-h,x=-fs*.9;return`<line class="kl" x1="${x-fs*2.5}" y1="${y}" x2="${x+fs*.7}" y2="${y}"/><path class="nvp" d="M${x} ${y}l${-fs*.32} ${-fs*.5}h${fs*.64}z"/><text class="nv" x="${x-fs*2.5}" y="${y-fs*.32}" font-size="${fs*.66}">${t}</text>`};
- s+=lv(0,"±0,00")+lv(Hh,"+"+fr(Hh/100).replace(/^(\d+)$/,"$1,00").replace(/,(\d)$/,",$10"));
+ const nvT=h=>"+"+fr(h/100).replace(/^(\d+)$/,"$1,00").replace(/,(\d)$/,",$10");s+=lv(0,"±0,00")+lv(Hh,nvT(Hh));if(RP&&RP.side&&RP.hk>0)s+=lv(RP.hk,nvT(RP.hk));
  /* étiquettes */
  labs.forEach(l=>{if(l.r==null)return;const ty=-fs*(.9+l.r*2.3);s+=`<g class="lab${l.i!=null&&l.i===sel?" on":""}"><circle class="ldd" cx="${l.x}" cy="${l.py}" r="${fs*.14}"/><line class="ld" x1="${l.x}" y1="${l.py}" x2="${l.x}" y2="${ty}"/><line class="ld" x1="${Math.min(l.x,l.lx-l.w/2)}" y1="${ty}" x2="${Math.max(l.x,l.lx+l.w/2)}" y2="${ty}"/><text class="lt1" x="${l.lx}" y="${ty-fL*1.25}" font-size="${fL}">${esc(l.t1)}</text><text class="lt2" x="${l.lx}" y="${ty-fL*.3}" font-size="${fL*.9}">${esc(l.t2)}</text></g>`});
  /* cotes en bas : éléments, ouvertures, longueur totale */
@@ -214,12 +227,12 @@ function svgMur(){const w=wall();if(!w)return"";const sg=w.s,P=K(),L=Math.round(
  if(hasO){const p=[0];O.forEach(o=>p.push(Math.round(o.x1),Math.round(o.x2)));p.push(L);s+=chainH(p.sort((a,b)=>a-b),yb,fs);yb+=fs*1.9}
  s+=chainH([0,L],yb,fs);s+=`<text class="nv" x="0" y="${yb+fs*2.3}" font-size="${fs*.62}" style="text-anchor:start">Distances depuis l'angle gauche, en cm</text>`;
  /* cotes à droite : hauteurs */
- const hs=[0,Hh];shown.forEach(o=>hs.push(Math.round(o.e.h)));O.forEach(o=>{if(o.al)hs.push(o.al);hs.push(o.al+o.h)});
+ const hs=[0,Hh];if(RP&&RP.side)hs.push(RP.hk);if(RP&&RP.pig)RP.pts.forEach(q=>hs.push(q[1]));shown.forEach(o=>hs.push(Math.round(o.e.h)));O.forEach(o=>{if(o.al)hs.push(o.al);hs.push(o.al+o.h)});
  s+=chainV([...new Set(hs)].filter(h=>h>=0&&h<=Hh).sort((a,b)=>a-b),L+fs*1.6,Hh,fs);
  if(sel>=0&&E[sel]&&vis(E[sel].t)){const e=E[sel],y=Hh-e.h;
   s+=`<line class="cs" stroke-dasharray="6 5" x1="0" y1="${y}" x2="${e.x}" y2="${y}"/><line class="cs" stroke-dasharray="6 5" x1="${e.x}" y1="${Hh}" x2="${e.x}" y2="${y}"/>`;
   s+=pill(e.x/2,y-fs*.9,Math.round(e.x)+" cm",fs)+pill(e.x+fs*2.4,Hh-e.h/2,Math.round(e.h)+" cm",fs)}
- return s+"</svg>"}
+ HB=0;return s+"</svg>"}
 
 function mini(){const rm=room(),w=wall(),xs=rm.pts.map(p=>p[0]),ys=rm.pts.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),W=Math.max(...xs)-x0||1,Hh=Math.max(...ys)-y0||1,M=Math.max(W,Hh),pad=M*.12;
  const cx=x0+W/2,cy=y0+Hh/2,sg=w&&w.s;let s=`<svg class="fx-mini" viewBox="${x0-pad} ${y0-pad} ${W+2*pad} ${Hh+2*pad}" role="group" aria-label="Choisir un mur"><polygon points="${rm.pts.map(p=>p.join(",")).join(" ")}" class="mp"/>`;
@@ -240,9 +253,27 @@ function roomCard(){const rm=room(),W=walls();if(!rm||!W.length)return"";const P
  s+="</svg>";const w=wall(),sg=w&&w.s;
  return`<div class="rcard"><div class="rc-t"><b>Vous regardez le mur ${V.wi+1}</b><small>${sg?(sg.kind==="mur"?(sg.sh?"entre deux pièces":"donne dehors"):"cloison"):""} · en laiton sur le plan</small><span class="rc-h">Touchez un autre mur pour y aller.</span></div>${s}</div>`}
 /* Plafond de la pièce, vu de dessus, cotes depuis les murs. */
+/* 4/12 Cyril : « sur le plafond on ne voit pas le milieu des deux rampants ». Au dernier étage sous le toit, le plafond vu de dessus
+   montre le vrai toit du plan (roofGeo) : les rampants (pente) et le faîtage au milieu, coupés à la forme de la pièce. */
+function roofPlaf(rm,M,fs){try{const P=K();if(!P.roofPlaf)return "";const g=P.roofPlaf();if(!g)return "";const pts=rm.pts,U=pts.map(q=>g.ax?q[0]:q[1]),Vv=pts.map(q=>g.ax?q[1]:q[0]),
+  u0=Math.min(...U),u1=Math.max(...U),va=Math.min(...Vv),vb=Math.max(...Vv),C=(u,v)=>(g.ax?[u*100,v*100]:[v*100,u*100]).map(Math.round).join(","),deg=Math.round(g.p*180/Math.PI);
+  if(!(g.H>.2)||!(g.tn>0))return "";let ft=[];try{ft=P.roofFt?P.roofFt():[]}catch(e){}let s=`<clipPath id="fx-rclip"><polygon points="${pts.map(q=>[q[0]*100,q[1]*100].join(",")).join(" ")}"/></clipPath><g clip-path="url(#fx-rclip)">`;
+  const pan=(a,b,lab,arr)=>{if(b-a<.05)return;s+=`<polygon class="rpan" points="${[C(u0,a),C(u1,a),C(u1,b),C(u0,b)].join(" ")}"/>`;const n=Math.max(2,Math.round((b-a)/.35));for(let k=1;k<n;k++){const v=a+(b-a)*k/n;s+=`<line class="rpl" x1="${C(u0,v).split(",")[0]}" y1="${C(u0,v).split(",")[1]}" x2="${C(u1,v).split(",")[0]}" y2="${C(u1,v).split(",")[1]}"/>`}
+   /* étiquette placée là où elle ne touche ni fenêtre de toit ni équipement */
+   const EQ=(rm.eqp||[]).map(e=>[g.ax?e.x:e.y,g.ax?e.y:e.x,.3,.3]),OB=ft.map(f=>[f.u,f.v,f.d[1]/2+.08,f.hp+.25]).concat(EQ),lw=fs*.8*.56*lab.length/200+.1,lh=fs*.8/200+.08,
+    sc=(u,v)=>Math.min(9,...OB.map(o=>Math.max(Math.abs(o[0]-u)-o[2]-lw,Math.abs(o[1]-v)-o[3]-lh))),K2=[];[.5,.3,.7].forEach(kv=>[.5,.3,.7,.2,.8].forEach(ku=>{const u=u0+(u1-u0)*ku,v=a+(b-a)*kv;if(u-lw>=u0&&u+lw<=u1)K2.push([u,v,sc(u,v)])}));
+    const best=K2.reduce((x,y)=>y[2]>x[2]+.02?y:x,K2[0]||[(u0+u1)/2,(a+b)/2,0]),c=C(best[0],best[1]).split(",");s+=`<text class="rpt" x="${c[0]}" y="${c[1]}" font-size="${fs*.8}">${lab}</text>`};
+  if(g.one){pan(va,vb,`Rampant · pente ${deg}° · monte vers ${g.sides[g.hi]}`)}
+  else{const m=Math.max(va,Math.min(vb,g.vm));pan(va,m,`Rampant · ${deg}°`);pan(m,vb,`Rampant · ${deg}°`);
+   if(g.vm>va&&g.vm<vb){const a=C(u0,g.vm).split(","),b=C(u1,g.vm).split(",");s+=`<line class="rfa" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${M/90}"/>`}}
+  /* 4/12 Cyril : les fenêtres de toit du plan, à leur place sur les rampants (vues d'en dessous) */
+  ft.forEach((f,i)=>{const w=f.d[1],a=C(f.u-w/2,f.v-f.hp).split(",").map(Number),b=C(f.u+w/2,f.v+f.hp).split(",").map(Number),x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),W=Math.abs(b[0]-a[0]),Hh=Math.abs(b[1]-a[1]);
+   s+=`<g class="rft"><rect x="${x}" y="${y}" width="${W}" height="${Hh}" rx="${Math.min(W,Hh)*.06}"/><rect class="rfv" x="${x+W*.12}" y="${y+Hh*.12}" width="${W*.76}" height="${Hh*.76}"/></g>`;f._c=[x+W/2,y+Hh/2,Hh]});
+  s+="</g>";ft.forEach((f,i)=>{if(f._c)s+=`<text class="rftt" x="${f._c[0]}" y="${f._c[1]+f._c[2]/2+fs*.95}" font-size="${fs*.7}">Fenêtre de toit ${Math.round(f.d[1]*100)} × ${Math.round(f.d[2]*100)}</text>`});
+  if(!g.one&&g.vm>va&&g.vm<vb){const um=u0+(u1-u0)*.22,c=C(um,g.vm).split(",");s+=pill(+c[0],+c[1],"Faîtage · "+fr(Math.round(g.H*100)/100)+" m",fs)}return s}catch(e){return ""}}
 function svgPlaf(){const rm=room(),pts=rm.pts.map(p=>[p[0]*100,p[1]*100]),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],w=b[2]-b[0],h=b[3]-b[1],M=Math.max(w,h),mg=M*.2,fs=M/24;
  let s=`<svg id="fx-psvg" viewBox="${b[0]-mg} ${b[1]-mg} ${w+mg*1.5} ${h+mg*1.5}" font-size="${fs}" role="img" aria-label="Plafond vu de dessus">${DEFS}<polygon class="pfond" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;if(V.net)s+=`<clipPath id="fx-pclip"><polygon points="${pts.map(p=>p.join(",")).join(" ")}"/></clipPath><g clip-path="url(#fx-pclip)">${netPlaf(rm,M)}</g>`;
- pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];s+=`<line class="pmur" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke-width="${M/60}"/>`});
+ s+=roofPlaf(rm,M,fs);pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];s+=`<line class="pmur" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke-width="${M/60}"/>`});
  const E=(rm.eqp||[]).map((e,i)=>({e,i})).filter(o=>vis(o.e.t)).sort((a,b)=>(b.e.t==="zb")-(a.e.t==="zb")),k=M/420,X=[],Y=[],Hh0=H();
  E.forEach(({e,i})=>{const x=e.x*100,y=e.y*100;if(isO(e.t)){const D=oD(e);X.push(Math.round(x-D.w/2),Math.round(x+D.w/2));Y.push(Math.round(y-D.l/2),Math.round(y+D.l/2));s+=`<g class="sym ouvg st-${e.st==="faire"?"faire":e.st==="dk"?"dk":"exist"}${V.sel===i?" on":""}" data-i="${i}"><title>${esc(e.n||TP[e.t].n)}</title><rect class="hit" x="${x-D.w/2-8}" y="${y-D.l/2-8}" width="${D.w+16}" height="${D.l+16}"/>${e.st==="faire"?`<rect class="halo" x="${x-D.w/2-6}" y="${y-D.l/2-6}" width="${D.w+12}" height="${D.l+12}" rx="6"/>`:""}<rect class="ouv dsh${e.t==="zb"?" zb":""}" x="${x-D.w/2}" y="${y-D.l/2}" width="${D.w}" height="${D.l}"/><text class="ck" font-size="${fs*.8}" x="${x}" y="${y+fs*.3}">${e.t==="zb"?"à "+hzT(e,Hh0):"−"+Math.round(D.hh)}</text></g>`;return}X.push(Math.round(x));Y.push(Math.round(y));s+=`<g class="sym st-${e.st==="faire"?"faire":e.st==="dk"?"dk":"exist"}${V.sel===i?" on":""}" data-i="${i}"><title>${esc(e.n||TP[e.t].n)}</title><circle class="hit" cx="${x}" cy="${y}" r="${Math.max(34*k,fs*1.8)}"/>${e.st==="faire"?`<circle class="halo" cx="${x}" cy="${y}" r="${Math.max(24*k,fs*1.2)}"/>`:""}${symPlaf(e.t,x,y,Math.max(1,k))}</g>`});
  s+=chain(X,b[0],b[2],b[1]-mg*.45,1,fs)+chain(Y,b[1],b[3],b[0]-mg*.45,0,fs);
@@ -381,7 +412,10 @@ html.fx-open,html.fx-open body{overflow:hidden!important}
 #fx .pt{fill:var(--fg)}#fx .gl{stroke:var(--fg);stroke-width:1.6;fill:none;stroke-linecap:round}#fx .tt{fill:var(--fg);font-size:9px;font-weight:800;text-anchor:middle}
 #fx .gl.sep{stroke-width:1;opacity:.45}#fx .ef{fill:#2F7DE1}#fx .ec{fill:#E8590C}
 #fx .sym{cursor:grab}#fx .sym .hit{fill:transparent}#fx .sym.on .bx,#fx .sym.on .pf-spot,#fx .sym.on .pf-cl,#fx .sym.on .pf-vmc,#fx .sym.on .pf-df{stroke:#B8924F;stroke-width:3}
-#fx .pfond{fill:var(--paper)}#fx .pmur{stroke:var(--fg);stroke-linecap:round}
+#fx .pfond{fill:var(--paper)}
+#fx .rpan{fill:var(--ink,#1E1E21);fill-opacity:.04}#fx .rpl{stroke:var(--ink,#1E1E21);stroke-opacity:.13;stroke-width:1.2}#fx .rfa{stroke:var(--ink,#1E1E21);stroke-dasharray:14 9;stroke-linecap:round}
+#fx .rft rect{fill:var(--paper);stroke:var(--ink,#1E1E21);stroke-width:2.2}#fx .rft .rfv{fill:#9FB4C8;fill-opacity:.45;stroke-width:1.2;stroke-opacity:.6}#fx .rftt{fill:var(--ink,#1E1E21);fill-opacity:.7;text-anchor:middle;dominant-baseline:middle;font-weight:500}
+#fx .rpt{fill:var(--ink,#1E1E21);fill-opacity:.55;text-anchor:middle;dominant-baseline:middle;font-weight:500}#fx .pmur{stroke:var(--fg);stroke-linecap:round}
 #fx .pf-spot{fill:var(--surface);stroke:var(--fg);stroke-width:2}#fx .pf-x{stroke:var(--fg);stroke-width:1.6}#fx .pf-pl{fill:var(--fg)}#fx .pf-vmc{fill:var(--surface);stroke:var(--fg);stroke-width:2}
 #fx .pf-df{fill:var(--surface);stroke:var(--ink,#1B2440);stroke-width:2}#fx .pf-dft{fill:var(--ink,#1B2440);text-anchor:middle;font-weight:700}#fx .pf-dfl{fill:#B8924F;stroke:none}#fx .pf-cl{fill:var(--surface);stroke:#2F7DE1;stroke-width:2}
 #fx .cons{display:flex;gap:10px;align-items:flex-start;margin:10px 2px 0;color:var(--muted);font-size:14px}#fx .cons i{flex:none;width:8px;height:8px;border-radius:50%;background:#B8924F;margin-top:7px}
@@ -653,6 +687,8 @@ const CSS2=`
 #fx .s-T .ef,#fx .s-T .ec,#fx .s-T .clp{fill:var(--ink)}#fx .s-T .bx.cl{stroke:var(--ink)}
 #fx .wo{fill:none;stroke:var(--ink);stroke-width:2.2}#fx .s-L .wo{stroke-width:1.6}
 #fx-esvg .sol{stroke:var(--ink);stroke-width:5;stroke-linecap:butt}
+#fx-esvg .rmp{fill:var(--ink);fill-opacity:.045}#fx-esvg .rmpl{stroke:var(--ink);stroke-opacity:.14;stroke-width:1.2}#fx-esvg .rmpo{fill:none;stroke:var(--ink);stroke-opacity:.45;stroke-width:1.6;stroke-dasharray:10 7}
+#fx-esvg .rmpt{fill:var(--ink);fill-opacity:.55;text-anchor:middle;dominant-baseline:middle;font-weight:500}
 #fx .kl,#fx .ld{stroke:var(--ink);stroke-width:.6}#fx .kt{stroke:var(--ink);stroke-width:1.1}
 #fx .kx{fill:var(--ink);font-weight:600;text-anchor:middle}#fx .nv{fill:var(--ink);font-weight:700}#fx .nvp,#fx .ldd{fill:var(--ink)}
 #fx .lt1{fill:var(--ink);font-weight:800;text-anchor:middle}#fx .lt2{fill:var(--muted);font-weight:600;text-anchor:middle}
@@ -932,7 +968,7 @@ function onUp(ev){if(CD)return cUp(ev);loupe(null);if(DR&&DR.moved&&V.tab==="mur
  if(Math.hypot(dx,dy)>10)return;
  if(V.sel>=0){V.sel=-1;return render()}
  if(!fams().length)return;const Pt=svgPt(B.svg,ev);
- if(V.tab==="mur"){const w=wall(),L=Math.round(K().dist(w.s.a,w.s.b)*100);if(Pt.x<0||Pt.x>L||Pt.y<0||Pt.y>H())return;V.pick={at:{x:Pt.x}}}
+ if(V.tab==="mur"){const w=wall(),L=Math.round(K().dist(w.s.a,w.s.b)*100);if(Pt.x<0||Pt.x>L||Pt.y<0||Pt.y>(V.hb||H()))return;V.pick={at:{x:Pt.x}}}
  else if(V.tab==="plaf"){const b=bb(room());if(Pt.x<b[0]||Pt.x>b[2]||Pt.y<b[1]||Pt.y>b[3])return;V.pick={at:{x:Pt.x,y:Pt.y}}}
  render()}
 

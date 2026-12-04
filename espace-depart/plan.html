@@ -8,7 +8,7 @@
 <script src="../devis/boutons-icones.js?v=3" defer></script>
 <script src="../devis/icones.js?v=4" defer></script>
 <script src="../devis/loupe.js?v=2" defer></script>
-<script src="plan-faces.js?v=29" defer></script>
+<script src="plan-faces.js?v=32" defer></script>
 <script src="plan-barre.js?v=1" defer></script>
 <script src="plan-reseaux.js?v=8" defer></script>
 <script src="plan-notes.js?v=7" defer></script>
@@ -1957,7 +1957,7 @@ if(GD){document.documentElement.classList.add("gd");
  setTimeout(()=>{ST.cam=null;fit();all();if(n>1){fit();ST.cam={x:VB.x,y:VB.y,w:VB.w}}setTimeout(()=>gdRun(n),450)},500)}
 
 /* Accès étroit pour la vue « murs de face / plafond » de l'artisan (espace/plan-faces.js). */
-try{window.PKPLAN={ST,F,segs,loadState,snapState,SOLDEF,CKL,say:(n,t)=>{try{say(n,t)}catch(e){}},inward,dist,OP,EQ,TD,escRect,escW,opName,opNums,hist,draw,all,notify,renderSheet,closeSheet,segName,fr,esc,undo,redo,vtxN,canU:()=>HIST.length>0,canR:()=>REDO.length>0,pt,pxM,openWall,openOp,openRoom,setMode,bulle:t=>{try{bulle(t)}catch(e){}},autosave,get SH(){return SH},get PD(){return PD},CL}}catch(e){}
+try{window.PKPLAN={roofFt:()=>{try{if(ST.fi!==ST.floors.length-1)return[];const g=roofGeo();return g?(ST.comb.ft||[]).map((f,i)=>ftInfo(g,i)):[]}catch(e){return[]}},roofPlaf:()=>{try{return ST.fi===ST.floors.length-1?roofGeo():null}catch(e){return null}},roofSide:sg=>{try{return roofSide(sg)}catch(e){return null}},ST,F,segs,loadState,snapState,SOLDEF,CKL,say:(n,t)=>{try{say(n,t)}catch(e){}},inward,dist,OP,EQ,TD,escRect,escW,opName,opNums,hist,draw,all,notify,renderSheet,closeSheet,segName,fr,esc,undo,redo,vtxN,canU:()=>HIST.length>0,canR:()=>REDO.length>0,pt,pxM,openWall,openOp,openRoom,setMode,bulle:t=>{try{bulle(t)}catch(e){}},autosave,get SH(){return SH},get PD(){return PD},CL}}catch(e){}
 })();
 </script>
 <style>
