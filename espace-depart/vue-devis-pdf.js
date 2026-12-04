@@ -71,7 +71,12 @@ window.PDFDEVIS=function(D,MODE,IMG,POL){
   var yr=yv+10+lig.length*lh+14;F('bold',12,C.ink);T('Il vous reste',M+20,yr);F('normal',8.5,C.mut);T('pour votre main-d\'œuvre et votre bénéfice · '+Math.round(R2.reste/(D.ht||1)*100)+' % du prix',M+20,yr+17);gros(R2.reste,W-M-20,yr-4,20,R2.reste<0?C.red:C.lai,C.mut2,'right');
   yv+=hh+12;var cp=[['Matériaux (achat)',eur(A.achats)],['Marge sur les matériaux',eur(A.marge)],['Main-d\'œuvre',eur(A.pose)],['Déplacement',eur(A.deplacement)],['Frais généraux',eur(A.frais_generaux)],['Total HT',eur(D.ht)],[D.tauxTva?D.tvaTxt:'Sans TVA (art. 293 B)',eur(D.tva)],[ttcN(D),eur(D.ttc)]];
   var ch2=cp.length*22+44;RR(M,yv,CW,ch2,24,C.w);F('bold',10.5,C.ink);T('Comment le prix est fait',M+20,yv+16);cp.forEach(function(c,i){var yy=yv+40+i*22,g=/^Total/.test(c[0]);F(g?'bold':'normal',9.5,g?C.ink:C.i2);T(c[0],M+20,yy);T(c[1],W-M-20,yy,{a:'right'})});
-  yv+=ch2+12;if(A.jours&&yv+60<H-M-20){RR(M,yv,CW,52,20,C.w);F('normal',9,C.mut);T('Temps de travail',M+20,yv+12);F('bold',12,C.ink);T('Environ '+PCVueDevis.jours(A.jours)+(R2.eq>1?', soit '+PCVueDevis.jours(R2.jC)+' de chantier à '+R2.eq:''),M+20,yv+27)}
+  /* 4/12 Cyril : matériel et main-d'œuvre séparés, et la pose « moins le reste » pour voir ce que rapporte une journée */
+  yv+=ch2+12;var fv=0,pv=0;D.travaux.forEach(function(g){fv+=+g.fv||0;pv+=+g.pv||0});var cw=(CW-12)/2,jr=A.jours||0;
+  var bloc=function(x,tt,L){var bh=26+L.length*21+20;if(yv+bh>H-M-20)return;RR(x,yv,cw,bh,20,C.w);F('bold',10.5,C.ink);T(tt,x+18,yv+14);
+   L.forEach(function(l,i){var yy=yv+38+i*21;if(l[2]){RR(x+10,yy-5,cw-20,19,9.5,C.ink);F('bold',9.5,'#FFFFFF');T(l[0],x+18,yy);T(l[1],x+cw-18,yy,{a:'right'})}else{F('normal',9.5,C.i2);T(l[0],x+18,yy);F('bold',9.5,C.ink);T(l[1],x+cw-18,yy,{a:'right'})}})};
+  bloc(M,'Matériel',[['Prix client',eur(fv)],['Acheté','−'+eur(A.achats)],['Reste sur le matériel',eur(fv-A.achats),1]]);
+  bloc(M+cw+12,'Main-d\'œuvre',[['Pose',eur(pv)],['Temps',jr?'environ '+PCVueDevis.jours(jr)+(R2.eq>1?' ('+PCVueDevis.jours(R2.jC)+' à '+R2.eq+')':''):'–'],['Il vous reste par jour',jr?eur(R2.reste/jr):'–',1]]);
   /* par travail */
   page();var yt=titre('Par','travail',M+56,'Fourniture au prix d\'achat et au prix client, pose, total HT et jours estimés.');
   var cols=[['Travail',M+16,'left'],['Achat',M+268,'right'],['Fourniture',M+338,'right'],['Pose',M+400,'right'],['Total HT',M+470,'right'],['Jours',W-M-14,'right']];

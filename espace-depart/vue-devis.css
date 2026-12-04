@@ -61,6 +61,24 @@
 .vdv-el small{display:block;font-size:12px;color:var(--mut);margin-top:1px}
 .vdv-el b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 .vdv-el.rt{color:var(--ink);font-weight:600}.vdv-el.rt b{font-size:18px;font-weight:600}
+/* artisan : matériel / main-d'œuvre */
+.vdv-mo{flex:none;padding:12px 16px 10px}
+.vdv-mo .hd{display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px;margin:0 0 6px}
+.vdv-mo .hd+.g3{margin-bottom:10px}
+.vdv-mo .ro{width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center}.vdv-mo .ro svg{width:14px;height:14px}
+.vdv-mo .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.vdv-mo .g3>div{background:var(--bg);border-radius:14px;padding:8px 10px;min-width:0}
+.vdv-mo .g3>div.f{background:var(--blk);color:#fff}
+:root[data-theme="dark"] .vdv-mo .g3>div{background:var(--soft)}:root[data-theme="dark"] .vdv-mo .g3>div.f{background:var(--pill);color:var(--pink)}
+.vdv-mo b{display:block;font-weight:500;font-size:15px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.vdv-mo small{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.vdv-mo .f small{color:#A9A9AE}
+.vdv-mo .fr{font-size:12px;color:var(--mut);margin-top:-2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vdv-avb{flex:none;display:flex;align-items:center;gap:12px;background:var(--blk)!important;color:#fff!important;border-radius:24px;padding:12px 16px;text-align:left;width:100%}
+.vdv-avb .ro{width:36px;height:36px;border-radius:50%;background:var(--blk2);display:grid;place-items:center;flex:none}.vdv-avb .ro svg{width:18px;height:18px}
+.vdv-avb .t{flex:1;min-width:0}.vdv-avb b{display:block;font-weight:500;font-size:15px}.vdv-avb small{display:block;font-size:12.5px;color:#A9A9AE}
+.vdv-avb .pt{font-size:13px;color:var(--red);white-space:nowrap}.vdv-avb .pt:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-right:5px;vertical-align:1px}
+@media (max-height:700px){.vdv-mo{padding:10px 14px 8px}.vdv-mo .hd{margin-bottom:4px;font-size:13px}.vdv-mo .ro{display:none}.vdv-mo .hd+.g3{margin-bottom:6px}.vdv-mo .g3>div{padding:6px 8px}.vdv-avb{padding:8px 14px}.vdv-avb .ro{width:30px;height:30px}.vdv-avb small{display:none}}
 /* ---------- Détail : une carte, une ligne par travail avec son rond ---------- */
 .vdv-lst{flex:1 1 auto;min-height:0;padding:6px 16px;overflow:hidden;display:flex;flex-direction:column}
 .vdv-lst.defile{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
