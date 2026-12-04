@@ -28,7 +28,7 @@ var IC={x:ico('x'),dl:ico('dl')};
 /* le rond d'un travail */
 function icT(t){t=String(t||'').toLowerCase();return /fen[êe]tres? de toit|velux/.test(t)?'ft':/isolation|trappe|doublage/.test(t)?'iso':/joint|bande|enduit/.test(t)?'joint':/cloison|plafond|caisson|habillage/.test(t)?'plat':/fen[êe]tre|porte|verri/.test(t)?'men':/plinthe/.test(t)?'plin':/\bsols?\b|parquet|carrel/.test(t)?'sol':/[ée]lectri|plomb|[ée]quip|clim/.test(t)?'elec':'aut'}
 /* PUB = fiche ouverte depuis un lien (fiche.html) : lecture seule, chiffres et images reçus tout prêts */
-var PUB=null,ENVO=false,ENVP=false,ENVR=false,ENVE='',LIENS={};
+var PUB=null,ENVO=false,ENVP=false,ENVR=false,ENVE='',LIENS={},MSGE={};
 var D=null,MODE='cli',TAB='res',VK='3d',VI={},OV=null,SH=null,VUES=null,VKEY='',ATTENTE=[],PDFV=false,MEM={};
 /* ---------- dessins du plan : plan.html?export=1 caché, une fois par plan ---------- */
 function planVues(cb){if(PUB){VUES=PUB.vues;return cb&&cb(VUES)}
@@ -151,10 +151,21 @@ function fermerFeuille(){SH=null;var w=OV&&$('.vdv-shw',OV);if(w)w.remove()}
 function toast(t){if(!OV)return;var o=$('.vdv-toast',OV);if(o)o.remove();OV.insertAdjacentHTML('beforeend','<div class="vdv-toast" role="status">'+esc(t)+'</div>');setTimeout(function(){var x=OV&&$('.vdv-toast',OV);if(x)x.remove()},2600)}
 /* ---------- Envoyer : le lien à faire défiler sur un téléphone, ou le PDF (4/12, Cyril : « comment envoyer le lien pour que le client
    puisse faire défiler sur son téléphone ? La fiche côté client et artisan doit pouvoir être envoyée ») ---------- */
+/* 4/12 Cyril : « refaire le message que le client reçoit avec son lien ». Un vrai message, signé, avec le prix et la date de fin du lien ;
+   l'artisan le voit et peut le modifier avant d'envoyer. [lien de la fiche] est remplacé par le lien au moment d'envoyer. */
+var JL='[lien de la fiche]';
+function msgDefaut(m){var L=LIENS[m],c=D.client||{},a=D.artisan||{},fin=dateFr(L?new Date(L.exp):new Date(Date.now()+60*864e5)),
+  sig=[[a.prenom,a.nom].filter(Boolean).join(' '),D.entreprise&&D.entreprise!=='Votre entreprise'?D.entreprise:''].filter(Boolean).join('\n'),ti=D.titre?' « '+D.titre+' »':'';
+ if(m==='art')return 'Voici le détail complet du pré-devis'+ti+(c.nom||c.prenom?' pour '+[c.prenom,c.nom].filter(Boolean).join(' '):'')+' : achats, marge, jours et ce qui reste.\n\n'+JL+'\n\nLe lien est valable jusqu\'au '+fin+'.'+(sig?'\n\n'+sig:'');
+ var prix=D.tauxTva?eur(D.ttc)+' TTC':eur(D.ht)+' (TVA non applicable)';
+ return 'Bonjour'+(c.prenom?' '+c.prenom:'')+',\n\nVoici votre pré-devis'+ti+'. Vous y verrez le détail des travaux, les plans de votre logement et le prix : '+prix+'.\n\n'+JL+'\n\nCe lien reste valable jusqu\'au '+fin+'.'+(a.tel?' Pour toute question, appelez-moi au '+a.tel+'.':' N\'hésitez pas à me contacter pour toute question.')+'\n\nBien cordialement,'+(sig?'\n'+sig:'')}
+function msgTexte(m){return MSGE[m]!=null?MSGE[m]:msgDefaut(m)}
+function msgFinal(m,url){var t=msgTexte(m);return t.indexOf(JL)>=0?t.split(JL).join(url):t.replace(/\s+$/,'')+'\n\n'+url}
 function envoi(){if(!OV)return;var old=$('.vdv-shw',OV);if(old)old.remove();var art=MODE==='art',L=LIENS[MODE],cn=[D.client.prenom,D.client.nom].filter(Boolean).join(' ')||'votre client';
  var h='<div class="vdv-shw vdv-env"><div class="vdv-dim" data-vdv="env-x"></div><div class="vdv-sh" role="dialog" aria-label="Envoyer"><div class="vdv-grab"></div>'+
   '<div class="vdv-shh"><span class="ro">'+ico('env')+'</span><h2>'+(art?'Envoyer votre version':'Envoyer à '+esc(cn))+'</h2></div>'+
   '<p class="vdv-envp">'+(art?'Avec vos achats, votre marge et vos jours : à envoyer seulement à quelqu\'un de confiance.':'Ce que voit votre client : les prix et les plans, jamais vos achats ni votre marge.')+'</p>'+
+  '<div class="vdv-msg"><div class="vdv-msgh"><span>Le message qui part avec le lien</span>'+(MSGE[MODE]!=null?'<button type="button" data-vdv="msg-r">Remettre</button>':'<small>modifiable</small>')+'</div><textarea data-vdv-msg rows="7" aria-label="Message envoyé avec le lien">'+esc(msgTexte(MODE))+'</textarea></div>'+
   '<div class="vdv-envs"><button type="button" class="on" data-vdv="lien"'+(ENVP?' disabled':'')+'><span class="ro">'+ico('lien')+'</span><span class="t"><b>'+(ENVP?'Préparation du lien…':L&&ENVR?'Le lien est prêt : envoyer':'Envoyer le lien')+'</b><small>'+(L?'Valable jusqu\'au '+esc(dateFr(new Date(L.exp))):art?'La fiche à faire défiler sur un téléphone':'Votre client fait défiler la fiche sur son téléphone')+'</small></span></button>'+
   '<button type="button" data-vdv="pdf"'+(PDFV?' disabled':'')+'><span class="ro">'+IC.dl+'</span><span class="t"><b>'+(PDFV?'Préparation du PDF…':PRET?'Enregistrer le PDF':'Télécharger le PDF')+'</b><small>Pour l\'imprimer ou l\'envoyer par mail</small></span></button></div>'+
   (L?'<div class="vdv-url"><span>'+esc(L.url)+'</span><button type="button" data-vdv="copier">Copier</button></div>':'')+(ENVE?'<p class="vdv-err" role="alert">'+esc(ENVE)+'</p>':'')+
@@ -173,11 +184,11 @@ function lien(){var m=MODE,L=LIENS[m];if(L&&ENVR){partager(L);return}if(ENVP)ret
   function(e){console.error('lien',e);ENVP=false;ENVE=(e&&e.message)||'Le lien n\'a pas pu être créé. Réessayez.';if(OV)envoi()})}
 /* iPhone : la feuille de partage (Messages, WhatsApp, Mail…). Si Safari la refuse parce que la préparation a pris du temps,
    le bouton devient « Le lien est prêt : envoyer » et un toucher de plus l'ouvre. Ailleurs : le lien est copié. */
-function partager(L){var t=[D.entreprise,D.titre].filter(Boolean).join(' · ');
- if(navigator.share){navigator.share({title:t||'Votre proposition',text:(MODE==='art'?'Détail complet':'Votre proposition')+(t?' – '+t:''),url:L.url}).then(function(){ENVR=false;if(OV&&ENVO)envoi()},function(e){if(e&&e.name==='AbortError'){ENVR=false}if(OV&&ENVO)envoi()});return}
- copier(L)}
-function copier(L){if(!L)return;var fin=function(){ENVR=false;toast('Lien copié : collez-le dans un SMS ou un mail');if(OV&&ENVO)envoi()};
- try{navigator.clipboard.writeText(L.url).then(fin,function(){toast('Touchez le lien pour le sélectionner')})}catch(e){toast('Touchez le lien pour le sélectionner')}}
+function partager(L){var t=(MODE==='art'?'Détail complet du pré-devis':'Votre pré-devis')+(D.titre?' · '+D.titre:'')+(D.entreprise&&D.entreprise!=='Votre entreprise'?' · '+D.entreprise:'');
+ if(navigator.share){navigator.share({title:t,text:msgFinal(MODE,L.url)}).then(function(){ENVR=false;if(OV&&ENVO)envoi()},function(e){if(e&&e.name==='AbortError'){ENVR=false}if(OV&&ENVO)envoi()});return}
+ copier(L,1)}
+function copier(L,tout){if(!L)return;var fin=function(){ENVR=false;toast(tout?'Message et lien copiés : collez-les dans un SMS ou un mail':'Lien copié : collez-le dans un SMS ou un mail');if(OV&&ENVO)envoi()};
+ try{navigator.clipboard.writeText(tout?msgFinal(MODE,L.url):L.url).then(fin,function(){toast('Touchez le lien pour le sélectionner')})}catch(e){toast('Touchez le lien pour le sélectionner')}}
 /* page du lien (fiche.html) : la fiche reçue, en lecture seule */
 function ouvrirLien(f){PUB={d:f.d,vues:f.vues||[]};D=f.d;if(D.date)D.date=new Date(D.date);VUES=PUB.vues;MODE=f.mode==='art'?'art':'cli';TAB='res';VK='3d';VI={};SH=null;
  if(OV)OV.remove();OV=document.createElement('div');OV.className='vdv vdv-pub';OV.setAttribute('aria-label',MODE==='art'?'Détail complet':'Votre proposition');OV._id='pub';
@@ -194,7 +205,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
  /* entrée depuis le pré-devis (« Voir comme le client » et « Ma version complète ») */
  var s=t.closest('details.vcli > summary');if(s){e.preventDefault();e.stopPropagation();ouvrir(t.closest('[data-vcli-art]')?'art':'cli');return}
  if(!OV||!OV.contains(t))return;var b;
- if((b=t.closest('[data-vdv]'))){var a=b.getAttribute('data-vdv');if(a==='fermer')fermer();else if(a==='sh-x')fermerFeuille();else if(a==='pdf')telecharger();else if(a==='env'){ENVO=true;envoi()}else if(a==='env-x'){ENVO=false;var w=$('.vdv-shw',OV);if(w)w.remove()}else if(a==='lien')lien();else if(a==='copier')copier(LIENS[MODE]);return}
+ if((b=t.closest('[data-vdv]'))){var a=b.getAttribute('data-vdv');if(a==='fermer')fermer();else if(a==='sh-x')fermerFeuille();else if(a==='pdf')telecharger();else if(a==='env'){ENVO=true;envoi()}else if(a==='env-x'){ENVO=false;var w=$('.vdv-shw',OV);if(w)w.remove()}else if(a==='lien')lien();else if(a==='copier')copier(LIENS[MODE]);else if(a==='msg-r'){delete MSGE[MODE];envoi()}return}
  if((b=t.closest('[data-vdv-mg]'))){try{PCV.marge(b.getAttribute('data-vdv-mg'))}catch(x){console.error(x)}var nm=PCV.devisDonnees&&PCV.devisDonnees();if(nm){D=nm;PRET=null;LIENS={}}dessiner();return}
  if((b=t.closest('[data-vdv-pj]'))){var v=b.getAttribute('data-vdv-pj');try{PCV.prixJour(v==='m'?null:+v)}catch(x){console.error(x)}var nd=PCV.devisDonnees&&PCV.devisDonnees();if(nd){D=nd;PRET=null}dessiner();return}
  if((b=t.closest('[data-vdv-mode]'))){MODE=b.getAttribute('data-vdv-mode');PRET=null;ENVR=false;ENVE='';dessiner();return}
@@ -202,6 +213,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
  if((b=t.closest('[data-vdv-vk]'))){VK=b.getAttribute('data-vdv-vk');dessiner();return}
  if((b=t.closest('[data-vdv-g]'))){feuille(+b.getAttribute('data-vdv-g'));return}
  if((b=t.closest('[data-vdv-voir]'))){VK=b.getAttribute('data-vdv-voir');VI[VK]=0;TAB='pla';SH=null;dessiner();return}},true);
+document.addEventListener('input',function(e){var t=e.target;if(!OV||!t.hasAttribute||!t.hasAttribute('data-vdv-msg'))return;var was=MSGE[MODE]!=null;MSGE[MODE]=t.value;if(!was){var h=$('.vdv-msgh small',OV);if(h)h.outerHTML='<button type="button" data-vdv="msg-r">Remettre</button>'}});
 document.addEventListener('keydown',function(e){if(OV&&e.key==='Escape'){if(SH!=null)fermerFeuille();else if(ENVO){ENVO=false;var w=$('.vdv-shw',OV);if(w)w.remove()}else fermer()}});
 addEventListener('resize',function(){if(OV)requestAnimationFrame(ajuster)});
 /* ---------- PDF ---------- */
