@@ -105,11 +105,16 @@ function pjRow(A){if(PUB)return '';var P=window.PCV&&PCV.prixJour&&PCV.pjBase?PC
 function pageRes(){var art=MODE==='art',h='';
  /* 4/12 Cyril : côté artisan, séparer le matériel et la main-d'œuvre, et voir la pose « moins le reste » pour se rendre compte des jours */
  if(art){var A=D.artisanDetail,R=A.reste,fv=0,pv=0;D.travaux.forEach(function(g){fv+=+g.fv||0;pv+=+g.pv||0});
-  var cell=function(t,v,c){return '<div'+(c?' class="'+c+'"':'')+'><b>'+v+'</b><small>'+t+'</small></div>'},jr=A.jours||0;
+  var tf=+A.tf||0,rM=fv-A.achats,fgM=Math.min(Math.max(0,rM),fv-fv/(1+tf)),mgM=Math.round((rM-fgM)*100)/100,fgP=pv-pv/(1+tf),pcT=function(t){return String(Math.round(t*1000)/10).replace('.',',')+' %'},rJ=0;
+  var cell=function(t,v,c){return '<div'+(c?' class="'+c+'"':'')+'><b>'+v+'</b><small>'+t+'</small></div>'},jr=A.jours||0;rJ=jr?(pv-(R.frais||0)-(R.sal||0))/jr:0;
   var fr=[R.frais?'frais de chantier −'+eur(R.frais):'',R.sal?'salariés −'+eur(R.sal):'',D.deplacement>0?'déplacement '+eur(D.deplacement):'',D.aj?(D.aj<0?'remise ':'supplément ')+q(Math.abs(D.aj))+' % compris':''].filter(Boolean);
   h+='<div class="vdv-card vdv-mo">'+
-   '<p class="hd"><span class="ro">'+ico('euro')+'</span>Matériel</p><div class="g3">'+cell('prix client',esc(eur(fv)))+cell(D.achatTtc?'acheté TTC':'acheté','−'+esc(eur(A.achats)))+cell('reste matériel',esc(eur(fv-A.achats)),'f')+'</div>'+mgRow()+
-   '<p class="hd"><span class="ro">'+ico('jours')+'</span>Main-d\'œuvre</p><div class="g3">'+cell('pose',esc(eur(pv)))+cell('de travail',jr?'≈ '+esc(jours(jr)):'–')+cell('reste / jour',jr?esc(eur(R.reste/jr)):'–','f')+'</div>'+pjRow(A)+
+   '<p class="hd"><span class="ro">'+ico('euro')+'</span>Matériel</p><div class="g3">'+cell('prix client',esc(eur(fv)))+cell(D.achatTtc?'acheté TTC':'acheté','−'+esc(eur(A.achats)))+cell('reste matériel',esc(eur(fv-A.achats)),'f')+'</div>'+
+   /* 4/12 Cyril « c'est quoi reste matériel alors que la marge est à 0 € ? » : dire d'où vient ce reste (marge + frais généraux de vos tarifs) */
+   (fgM>=.005?'<p class="ex">= marge '+esc(eur(Math.max(0,fv-A.achats-fgM)))+' + frais généraux '+esc(pcT(tf))+' '+esc(eur(fgM))+'</p>':'')+mgRow()+
+   /* 4/12 Cyril « pourquoi le prix de la journée n'est pas le même que reste/jour ? » : reste / jour = la pose seule, moins les frais de chantier, divisée par les jours */
+   '<p class="hd"><span class="ro">'+ico('jours')+'</span>Main-d\'œuvre</p><div class="g3">'+cell('pose',esc(eur(pv)))+cell('de travail',jr?'≈ '+esc(jours(jr)):'–')+cell('reste / jour',jr?esc(eur(rJ)):'–','f')+'</div>'+
+   (jr&&A.prixJour>0?'<p class="ex">≈ '+esc(nb(A.prixJour,false))+' €/jour'+(fgP>=.5?' + frais généraux '+Math.round(fgP/jr)+' €':'')+((R.frais||0)+(R.sal||0)>=.5?' − chantier '+Math.round(((R.frais||0)+(R.sal||0))/jr)+' €':'')+'</p>':'')+pjRow(A)+
    (fr.length?'<p class="fr">'+esc(fr.join(' · '))+'</p>':'')+'</div>';
   h+='<div class="vdv-card vdv-3d"><span class="vdv-tag">La maison en 3D</span>'+img3d()+'</div>';
   var n=PUB?0:A.av.length;if(n)h+='<button type="button" class="vdv-avb" data-vdv-tab="det"><span class="ro">'+ico('av')+'</span><span class="t"><b>'+n+' chose'+(n>1?'s':'')+' à vérifier</b><small>avant d\'envoyer au client</small></span><span class="pt">À voir</span></button>'}

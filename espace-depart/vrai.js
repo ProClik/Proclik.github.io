@@ -601,7 +601,7 @@ function devisDonnees(){var d=COUR,p=d&&d.pre_devis&&d.pre_devis[0];if(!p||!p.lu
  return {entreprise:art.entreprise||'Votre entreprise',artisan:{prenom:art.prenom||'',nom:art.nom||'',tel:idt.telephone||idt.tel||art.tel||'',email:idt.email||art.email||'',adresse:[idt.adresse,idt.cp||idt.codePostal,idt.ville].filter(Boolean).join(' '),siret:idt.siret||''},
   client:{nom:k.nom||'',prenom:k.prenom||'',ville:k.ville||'',adresse:[k.adresse,k.cp,k.ville].filter(Boolean).join(' '),tel:k.telephone||k.tel||'',email:k.email||''},
   titre:o.titre||'',le:p.le||'',date:new Date(),travaux:G,deplacement:dep,ht:ht,ht0:ht0,aj:aj,tva:tva,ttc:r(ht+tva),tauxTva:VT.sans?0:1,achatTtc:kM()>1,tvaTxt:VT.txt,tvaL:VT.L,
-  artisanDetail:{achats:ach,marge:r(te.marge*K+(ht-ht0)),pose:te.main_oeuvre,frais_generaux:te.frais_generaux,deplacement:te.deplacement,jours:jN,reste:rc,prixJour:prixJour,av:av,hyp:(p.hypotheses||[]).slice(0,12)},
+  artisanDetail:{achats:ach,marge:r(te.marge*K+(ht-ht0)),pose:te.main_oeuvre,frais_generaux:te.frais_generaux,deplacement:te.deplacement,jours:jN,reste:rc,prixJour:prixJour,tf:tf,tm:tm,av:av,hyp:(p.hypotheses||[]).slice(0,12)},
   plan:PCV.planCharge()}}
 /* Prix pour ce client (Cyril 25/11) : l'artisan choisit son prix final par rapport au prix calculé (habitués, nouveaux clients, petits chantiers).
    Même réglage que « Prix pour ce client » à la création du devis (garderAj : gardé sur l'appareil et envoyé au service). */
