@@ -86,6 +86,7 @@ var I={
  grille:sv('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'),
  casque:sv('<path d="M3 17h18M5 17v-3a7 7 0 0 1 14 0v3M10 7.5V5h4v2.5"/>'),
  lune:sv('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+ inv:sv('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'),
  soleil:sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')};
 var JC=["D","L","M","M","J","V","S"],JL=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JS=["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"],
  MO=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
@@ -205,18 +206,23 @@ function doigt(w){if(!w||w._fx)return;w._fx=1;var t;
 /* la hauteur des tuiles : elles prennent la place qui reste jusqu'à la barre (pas de défilement, pas de vide) */
 function remplir(){var g=$(".rfa .rfga");if(!g)return;var r=g.getBoundingClientRect(),nb=nav.querySelector(".pil"),bas=nb?nb.getBoundingClientRect().top:innerHeight-80;
   var h=Math.max(220,Math.floor(bas-12-(r.top+(window.scrollY||0)-(window.scrollY||0))));g.style.height=h+"px";g.classList.toggle("rf-cpt",h<330)}
+function cale(){var b=$(".rfa .rfblk");if(!b||!OUV||b._t&&b.style.transition)return;b.style.removeProperty("margin-bottom");b.classList.remove("rf-open");var hc=b.offsetHeight,mb=parseFloat(getComputedStyle(b).marginBottom)||0;b.classList.add("rf-open");b.style.setProperty("margin-bottom",(mb-(b.offsetHeight-hc))+"px","important")}
 function dim(on){var x=$("#rfdim");if(!x){x=d.createElement("div");x.id="rfdim";x.className="rfdim";d.body.appendChild(x);x.addEventListener("click",function(){ouvre(false)})}x.classList.toggle("rf-on",!!on)}
+/* bloc ouvert : toucher les tuiles dessous referme le bloc (le bloc reste touchable, il est par-dessus) */
+d.addEventListener("click",function(e){if(!OUV||!tel())return;var t=e.target;if(!t.closest||!t.closest(".rfa .rfbelow"))return;e.preventDefault();e.stopPropagation();ouvre(false)},true);
 function ouvre(o){var b=$(".rfa .rfblk");if(!b)return;var bl=$(".rfa .rfbelow");
   if(o&&!reste(jours14()[SEL]).length)return;
-  var h0=b.offsetHeight;OUV=!!o;b.classList.toggle("rf-open",OUV);b.classList.remove("rf-in");var H=b.offsetHeight;b.style.height=h0+"px";void b.offsetHeight;
-  b.style.transition="height .5s cubic-bezier(.22,1,.36,1),box-shadow .4s";b.style.height=H+"px";requestAnimationFrame(function(){if(OUV)b.classList.add("rf-in")});
-  clearTimeout(b._t);b._t=setTimeout(function(){b.style.height="";b.style.transition=""},560);
+  /* Cyril 4/12 14h36 : le bloc descend PAR-DESSUS les tuiles, il ne les pousse pas (marge négative = la hauteur gagnée) */
+  var h0=b.offsetHeight,m0=b.style.getPropertyValue("margin-bottom");OUV=!!o;b.classList.toggle("rf-open",OUV);b.classList.remove("rf-in");b.style.removeProperty("margin-bottom");var H=b.offsetHeight,mb=parseFloat(getComputedStyle(b).marginBottom)||0,hc=OUV?h0:H,mt=OUV?(mb-(H-hc))+"px":"";
+  b.style.height=h0+"px";if(m0)b.style.setProperty("margin-bottom",m0,"important");void b.offsetHeight;
+  b.style.transition="height .5s cubic-bezier(.22,1,.36,1),margin-bottom .5s cubic-bezier(.22,1,.36,1),box-shadow .4s";b.style.height=H+"px";b.style.setProperty("margin-bottom",mt||(mb+"px"),"important");requestAnimationFrame(function(){if(OUV)b.classList.add("rf-in")});
+  clearTimeout(b._t);b._t=setTimeout(function(){b.style.height="";b.style.transition="";if(!OUV)b.style.removeProperty("margin-bottom")},560);
   if(bl)bl.classList.toggle("rf-dn",OUV);dim(OUV)}
 function jour(i){if(i===SEL){ouvre(!OUV);return}var b=$(".rfa .rfblk");SEL=i;var D=jours14(),j=D[i],nw=$(".rfa .rfnow");
   if(nw)nw.classList.add("rf-sw");
   setTimeout(function(){if(!b)return;$(".rfnow",b).innerHTML=carte(j);$(".rfmore",b).innerHTML=plusLigne(j);$(".rfrows",b).innerHTML=lignes(j);
     $$(".rfd",b).forEach(function(e){e.classList.toggle("rf-on",+e.dataset.i===i)});$(".rfnow",b).classList.remove("rf-sw");centre($(".rfwk",b),i,1);
-    if(i!==XT&&reste(j).length&&!OUV)ouvre(true);else if(i===XT&&OUV)ouvre(false);else if(!reste(j).length&&OUV)ouvre(false)},180)}
+    if(i!==XT&&reste(j).length&&!OUV)ouvre(true);else if(i===XT&&OUV)ouvre(false);else if(!reste(j).length&&OUV)ouvre(false);else cale()},180)}
 /* la feuille « Ensuite aujourd'hui » de la pile */
 function feuille(o){var L=choses().slice(3),sh=$("#rfsheet"),dm=$("#rfsdim");
   if(!sh){dm=d.createElement("div");dm.id="rfsdim";dm.className="rfsdim";sh=d.createElement("div");sh.id="rfsheet";sh.className="rfsheet rfx";d.body.appendChild(dm);d.body.appendChild(sh);
@@ -233,7 +239,7 @@ function feuille(o){var L=choses().slice(3),sh=$("#rfsheet"),dm=$("#rfsdim");
 /* l'Accueil de l'Espace passe par ici (accueil-forme.js → PCEP.html / PCEP.apres / PCEP.agir) */
 var oHtml=PCEP.html,oApres=PCEP.apres,oAgir=PCEP.agir;
 PCEP.html=function(){return tel()?accueil():oHtml.apply(this,arguments)};
-PCEP.apres=function(){if(!tel())return oApres.apply(this,arguments);var w=$(".rfa .rfwk");centre(w,SEL);doigt(w);remplir();requestAnimationFrame(remplir);
+PCEP.apres=function(){if(!tel())return oApres.apply(this,arguments);var w=$(".rfa .rfwk");centre(w,SEL);doigt(w);cale();remplir();requestAnimationFrame(remplir);
   if(d.fonts&&d.fonts.ready)d.fonts.ready.then(function(){remplir();centre($(".rfa .rfwk"),SEL)})};
 PCEP.agir=function(v,el){if(tel()&&v&&String(v).indexOf("rf")===0)return true;return oAgir.apply(this,arguments)};
 /* les gestes de l'Accueil (le reste passe par les vrais boutons : data-f2, data-accv) */
@@ -261,7 +267,7 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
     sm=items.filter(function(x){return gros.indexOf(x.v)<0}).map(function(x){return '<button type="button" class="rf-sm" data-f2m="'+esc(x.v)+'" data-nom="'+esc(x.nom.toLowerCase())+'">'+(x.n?"<em>"+x.n+"</em>":"")+'<span class="rf-ri">'+x.ico+"</span><span>"+esc(x.nom)+"</span></button>"}).join("");
   pan.classList.add("rfm","rfx");
   var demo=!!(A.donnees()||{}).demo;
-  pan.innerHTML='<div class="rfb"><div class="rft"><h1>Tout l’Espace</h1>'+(demo?'<button type="button" class="rfdemo" data-rfcx="1" aria-label="Mode démo : se connecter">Démo</button>':"")+'<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2th="1" aria-label="'+(nuit?"Passer en jour":"Passer en nuit")+'">'+(nuit?I.soleil:I.lune)+
+  pan.innerHTML='<div class="rfb"><div class="rft"><h1>Tout l’Espace</h1>'+(demo?'<button type="button" class="rfdemo" data-rfcx="1" aria-label="Mode démo : se connecter">Démo</button>':"")+'<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2th="1" aria-label="'+(INV()?"Passer en jour":nuit?"Passer en inversé":"Passer en nuit")+'">'+(INV()?I.soleil:nuit?I.inv:I.lune)+
     '</button><button type="button" class="rfav" data-f2m="reglages" aria-label="Mon compte et réglages">'+esc((prenom()||"?").slice(0,2).toUpperCase())+"</button></div>"+
     '<label class="rfq">'+I.loupe+'<input type="search" id="rfm-q" autocomplete="off" enterkeyhint="go" placeholder="Chercher ou dire un écran…"><button type="button" class="rf-mi" data-f2m="micro" aria-label="Parler">'+I.mic+"</button></label>"+
     (sc?'<button type="button" class="rfsc" data-f2m="cliky"><span style="min-width:0;text-align:left"><b>Scanner</b><small>Un prix, un plan, une facture…<br>Cliky s’en occupe</small></span><span class="rf-go">'+I.scan+"</span></button>":"")+
@@ -373,6 +379,14 @@ if(window.PCEQ&&PCEQ.ecoute)try{PCEQ.ecoute(rafraichir)}catch(e){}
 addEventListener("resize",function(){if(tel()&&courant()==="planning")ajusteP()});
 setInterval(rafraichir,60000);
 addEventListener("storage",rafraichir);
+/* 4/12 14h36 : trois choix Jour → Nuit → Inversé → Jour (le bouton de Tout l'Espace), retenu sur l'appareil (pc-rf-inv) */
+function INV(){return root.classList.contains("rf-inv")}
+function poseInv(on){root.classList.toggle("rf-inv",!!on);try{on?localStorage.setItem("pc-rf-inv","1"):localStorage.removeItem("pc-rf-inv")}catch(e){}}
+try{if(localStorage.getItem("pc-rf-inv")==="1"&&root.getAttribute("data-theme")==="dark")root.classList.add("rf-inv")}catch(e){}
+d.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-f2th]");if(!b||!tel()||!root.classList.contains("rfpg-on"))return;
+  /* on laisse faire le bouton d'origine (il bascule le thème et redessine Tout l'Espace) ; pour Nuit → Inversé on le fait basculer d'abord, il revient donc en nuit */
+  var nuit=root.getAttribute("data-theme")==="dark";
+  if(nuit&&!INV()){poseInv(true);window.pcTheme&&pcTheme()}else poseInv(false)},true);
 /* le thème change : on redessine (le bouton lune/soleil de Tout l'Espace) */
 new MutationObserver(function(){if(pan&&pan.classList.contains("rfm")&&!pan.hidden)mosaique();rafraichir()}).observe(root,{attributes:true,attributeFilter:["data-theme"]});
 
@@ -434,7 +448,7 @@ if(!RFPG)PG={};
 root.classList.toggle("rfpg-on",RFPG);
 /* la barre d'état de l'iPhone prend la couleur du bloc noir (le noir monte jusqu'en haut) */
 (function(){var m=d.querySelector('meta[name="theme-color"]');if(!m){m=d.createElement("meta");m.name="theme-color";d.head.appendChild(m)}
- var f=function(){if(!tel())return;m.content=root.getAttribute("data-theme")==="dark"?"#1C1C1E":"#262628"};f();new MutationObserver(f).observe(root,{attributes:true,attributeFilter:["data-theme"]})})();
+ var f=function(){if(!tel())return;var c=root.getAttribute("data-theme")==="dark"?(root.classList.contains("rf-inv")?"#0A0A0B":"#1C1C1E"):"#262628";if(m.content!==c)m.content=c};f();new MutationObserver(f).observe(root,{attributes:true,attributeFilter:["data-theme","class"]})})();
 /* une fenêtre qui prend tout l'écran (fiche, Réglages, Mes plans…) a son haut en bloc noir, comme une page */
 /* les fenêtres pleine page (fiche client, pré-devis, facture, Réglages, Mes plans) : l'essentiel aussi dans le bloc noir du haut (Cyril 4/12 10h35) */
 function xsHero(x){var xi=$("#x-in",x),hd=$(".xhead",x);if(!xi||!hd)return;var o=null,act="",bk=$("#x-back",x),sous=bk&&!bk.hidden;
