@@ -42,6 +42,9 @@ html.adw #v-login .btn.go{border-radius:24px;min-height:50px}
 .adw-w{appearance:none;border:0;font:inherit;color:var(--n1-fg);text-align:left;background:var(--adw-card);border-radius:22px;padding:11px 12px;position:relative;overflow:hidden;cursor:pointer;min-width:0;box-shadow:var(--adw-sh);border:1.5px solid transparent}
 .adw-w[aria-selected=true]{border-color:var(--adw-sel)}
 .adw-M{grid-column:span 2;min-height:118px;display:flex;flex-direction:column;justify-content:space-between}
+.adw-W{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px}
+.adw-W .adw-i{width:24px;height:24px}
+@media (max-height:600px){.adw-W{min-height:52px;padding:7px 14px}.adw-W .adw-n{font-size:22px}}.adw-Wt{flex:1;min-width:0}.adw-W .adw-cap{margin-top:0}.adw-W .adw-n{font-size:26px;white-space:nowrap}
 .adw-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .adw-i{width:22px;height:22px;flex:none}
 .adw-n{font-size:34px;font-weight:300;letter-spacing:-.03em;line-height:1}

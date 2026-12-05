@@ -31,6 +31,7 @@ var IC={
  cliky:P+'<path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8zM18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
  sauv:P+'<path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5z"/><path d="M12 11v5M9.8 13.8L12 16l2.2-2.2"/></svg>',
  donnees:P+'<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg>',
+ conso:P+'<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.2c-.5-.9-1.5-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2 2.6.8 2.6 2-1.1 2-2.6 2c-1.2 0-2.2-.5-2.7-1.4M12 6.3v1.5M12 16.2v1.5"/></svg>',
  archiver:P+'<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg>'};
 /* Rubriques de la fiche, reconnues par le titre de leur bloc. */
 var SECS=[['acces',/^Accès du client/,'Accès','c-b'],['sante',/^Santé/,'Santé','c-v'],['abo',/^Abonnement/,'Abonnement','c-v'],['cles',/^Clés GHL/,'Clés','c-l'],
@@ -54,20 +55,25 @@ var so=$('#sortir');if(so){so.innerHTML=IC.sortir;so.setAttribute('aria-label','
 
 /* ---------- la page tient à l'écran : le bloc du dessous défile seul ---------- */
 function remplir(){$$('.adw-pan').forEach(function(p){if(!p.offsetParent){p.style.maxHeight='';return}var t=p.getBoundingClientRect().top,h=innerHeight-t-Math.max(14,parseFloat(getComputedStyle(d.body).paddingBottom)||14);
- p.style.maxHeight=h>220?h+'px':''})}
+ p.style.maxHeight=h>150?h+'px':''})}
 addEventListener('resize',function(){clearTimeout(remplir.t);remplir.t=setTimeout(remplir,80)});
 
 /* ---------- Accueil : widgets + tuiles ---------- */
 var L=$('#v-liste'),TABS=$('#v-liste>.tabs');
 var G=d.createElement('div');G.className='adw-g';G.id='adw-acc';
 if(L&&TABS)L.insertBefore(G,TABS);
-['p-clients','p-messages','p-apprend','p-journal','p-reglages','p-notifs'].forEach(function(id){var e=$('#'+id);if(e)e.classList.add('adw-pan')});
+['p-clients','p-messages','p-apprend','p-conso','p-journal','p-reglages','p-notifs'].forEach(function(id){var e=$('#'+id);if(e)e.classList.add('adw-pan')});
 function tabSel(){var b=$('#v-liste>.tabs [aria-selected=true]');return b?b.dataset.tab:'clients'}
 function nbVerif(){var t=$('[data-tab=apprend]'),m=t&&/\((\d+)\)/.exec(t.textContent);return m?+m[1]:0}
-function accueil(){if(!G.parentNode)return;var D=data(),C=(D.clients||[]).filter(function(c){return !c.archive}),S=C.map(souci).filter(Boolean),al=S.filter(function(s){return s[0]==='al'}).length,sel=tabSel(),nv=nbVerif();
+/* Coût de Cliky du mois (5/12), pour le widget : chargé une fois, puis à chaque retour à l'Accueil. */
+var CONSO=null,CONSO_T=0;
+function consoResume(){if(!window.PCCONSO||Date.now()-CONSO_T<30000)return;CONSO_T=Date.now();
+ PCCONSO.resume().then(function(j){var t=j.total||{n:0,usd:0},v=+t.usd||0;CONSO={p:(v>=.1||!v?v.toFixed(2):v.toFixed(3)).replace('.',',')+' $',s:t.n?t.n+' lecture'+(t.n>1?'s':'')+' ce mois-ci':'Aucune lecture ce mois-ci'};accueil()},function(){})}
+function accueil(){if(!G.parentNode)return;consoResume();var D=data(),C=(D.clients||[]).filter(function(c){return !c.archive}),S=C.map(souci).filter(Boolean),al=S.filter(function(s){return s[0]==='al'}).length,sel=tabSel(),nv=nbVerif();
  var tuile=function(k,nom,cls,extra){return '<button type="button" class="adw-w adw-r'+(k==='nouveau'?' adw-go':'')+'" data-adwt="'+k+'" aria-selected="'+(sel===k)+'"><span class="adw-ri '+cls+'">'+IC[k==='nouveau'?'plus':k]+'</span><span class="adw-rn">'+nom+'</span>'+(extra||'')+'</button>'};
  G.innerHTML='<button type="button" class="adw-w adw-M" data-adwt="clients" aria-selected="'+(sel==='clients')+'"><span class="adw-h"><span class="adw-i c-b">'+IC.clients+'</span><span class="adw-n">'+C.length+'</span></span><span><span class="adw-cap">Clients</span><span class="adw-s'+(al?' al':S.length?' w':' ok')+'">'+(al?al+' à régler':S.length?S.length+' petite'+(S.length>1?'s':'')+' chose'+(S.length>1?'s':'')+' à faire':'Tout va bien')+'</span></span></button>'+
   '<button type="button" class="adw-w adw-M" data-adwt="apprend" aria-selected="'+(sel==='apprend')+'"><span class="adw-h"><span class="adw-i c-l">'+IC.apprend+'</span><span class="adw-n">'+nv+'</span></span><span><span class="adw-cap">Cliky apprend</span><span class="adw-s'+(nv?' w':'')+'">'+(nv?'produit'+(nv>1?'s':'')+' à vérifier':'Rien à vérifier')+'</span></span></button>'+
+  '<button type="button" class="adw-w adw-W" data-adwt="conso" aria-selected="'+(sel==='conso')+'"><span class="adw-i c-o">'+IC.conso+'</span><span class="adw-Wt"><span class="adw-cap">Coût de Cliky</span><span class="adw-s">'+esc(CONSO?CONSO.s:'ce mois-ci')+'</span></span><span class="adw-n">'+esc(CONSO?CONSO.p:'…')+'</span></button>'+
   tuile('messages','Messages','c-v')+tuile('journal','Journal','c-p')+tuile('reglages','Réglages','c-o',D.deuxfa===false?'<i class="adw-b w">!</i>':'')+tuile('nouveau','Nouveau','');
  remplir()}
 G.addEventListener('click',function(e){var b=e.target.closest('[data-adwt]');if(!b)return;var k=b.dataset.adwt;

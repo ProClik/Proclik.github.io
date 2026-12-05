@@ -11,7 +11,7 @@
 <title>Admin ProClik</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../n1.css?v=2">
-<link rel="stylesheet" href="adw.css?v=4">
+<link rel="stylesheet" href="adw.css?v=5">
 <script src="../espace-depart/config.js?v=2"></script>
 <script src="/lib/qrcodejs-1.0.0/qrcode.min.js" defer></script>
 <style>
@@ -89,7 +89,7 @@ textarea.t{min-height:0;font:inherit;font-size:16px}
 
 <!-- liste -->
 <section id="v-liste" hidden>
- <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="clients">Clients</button><button role="tab" aria-selected="false" data-tab="messages">Messages</button><button role="tab" aria-selected="false" data-tab="apprend">Cliky apprend</button><button role="tab" aria-selected="false" data-tab="journal">Journal</button><button role="tab" aria-selected="false" data-tab="reglages">Réglages</button><button role="tab" aria-selected="false" data-tab="notifs">Notifications</button></div>
+ <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="clients">Clients</button><button role="tab" aria-selected="false" data-tab="messages">Messages</button><button role="tab" aria-selected="false" data-tab="apprend">Cliky apprend</button><button role="tab" aria-selected="false" data-tab="conso">Coût de Cliky</button><button role="tab" aria-selected="false" data-tab="journal">Journal</button><button role="tab" aria-selected="false" data-tab="reglages">Réglages</button><button role="tab" aria-selected="false" data-tab="notifs">Notifications</button></div>
  <div id="deuxfa-bandeau"></div>
  <div id="alertes-bandeau"></div>
  <div id="p-clients">
@@ -99,6 +99,7 @@ textarea.t{min-height:0;font:inherit;font-size:16px}
  </div>
  <div id="p-messages" hidden><div id="messages"></div></div>
  <div id="p-apprend" hidden><div id="propositions"></div><div id="banc"></div><div id="apprend"></div></div>
+ <div id="p-conso" hidden><div id="conso"></div></div>
  <div id="p-journal" hidden><div class="card" id="journal"></div></div>
  <div id="p-reglages" hidden><div id="reglages"></div></div>
  <div id="p-notifs" hidden><div id="notifs"></div></div>
@@ -167,7 +168,7 @@ $('#retour').addEventListener('click',function(){COUR=null;vue('liste');rendreLi
 $('#nouveau').addEventListener('click',function(){COUR=null;fiche(null);vue('fiche')});
 document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;
  [].forEach.call(document.querySelectorAll('[data-tab]'),function(x){x.setAttribute('aria-selected',x===b)});
- ['clients','messages','apprend','journal','reglages','notifs'].forEach(function(t){$('#p-'+t).hidden=b.dataset.tab!==t});if(b.dataset.tab==='apprend'){apprend();if(window.PCPROP)PCPROP.charger($('#propositions'));if(window.PCBANC)PCBANC()}if(b.dataset.tab==='journal')journal();if(b.dataset.tab==='messages')messages();if(b.dataset.tab==='reglages')reglages()});
+ ['clients','messages','apprend','conso','journal','reglages','notifs'].forEach(function(t){$('#p-'+t).hidden=b.dataset.tab!==t});if(b.dataset.tab==='conso'&&window.PCCONSO)PCCONSO.charger();if(b.dataset.tab==='apprend'){apprend();if(window.PCPROP)PCPROP.charger($('#propositions'));if(window.PCBANC)PCBANC()}if(b.dataset.tab==='journal')journal();if(b.dataset.tab==='messages')messages();if(b.dataset.tab==='reglages')reglages()});
 
 /* ---------- fiche ---------- */
 function champ(id,lab,val,type,aide){return '<label class="f" for="'+id+'">'+lab+'</label><input class="t" id="'+id+'" type="'+(type||'text')+'" value="'+esc(val==null?'':val)+'"'+(type==='email'?' autocapitalize="off" autocorrect="off"':'')+(type==='number'?' inputmode="decimal"':'')+'>'+(aide?'<div class="mu" style="margin-top:4px">'+aide+'</div>':'')}
@@ -364,6 +365,6 @@ if(!S){vue('login');$('#aerr').textContent='Adresse du service ProClik absente.'
 else if(lj())charger().then(function(){if(!lj())vue('login')});else vue('login');
 })();
 </script>
-<script src="cliky.js?v=3"></script><script src="propositions.js?v=3"></script><script src="banc.js?v=1"></script><script src="donnees.js?v=7"></script><script src="notifs.js?v=1"></script><script src="adw.js?v=3"></script>
+<script src="cliky.js?v=3"></script><script src="propositions.js?v=3"></script><script src="banc.js?v=1"></script><script src="conso.js?v=1"></script><script src="donnees.js?v=7"></script><script src="notifs.js?v=1"></script><script src="adw.js?v=4"></script>
 </body>
 </html>
