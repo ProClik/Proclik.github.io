@@ -633,3 +633,27 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  function go(){if(t)return;t=setTimeout(function(){t=0;fit()},150)}
  new MutationObserver(go).observe(d.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
  addEventListener("resize",go);addEventListener("load",go);go();setTimeout(go,1200);setTimeout(go,3000)})();
+/* 5/12 nuit (consigne Cyril : toutes les fenêtres au nouveau style, aucune ne défile) : RÉGLAGES en tuiles.
+   L'accueil des Réglages = une tuile par groupe (Mon entreprise, Mon travail…). Un appui = les réglages du groupe en tuiles,
+   « ‹ » revient aux groupes. Ce sont les vraies lignes des Réglages (mêmes boutons, mêmes interrupteurs), seule la forme change. */
+(function(){var d=document,R=d.documentElement,$=function(s,r){return (r||d).querySelector(s)},$$=function(s,r){return [].slice.call((r||d).querySelectorAll(s))};
+ var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+ var CHV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
+ function rg(){var xi=$("#x-in");if(!xi||!R.classList.contains("rfpg-on")||!$("#rg-moi",xi)){return}
+  var G=$$(".rg-gr",xi).filter(function(g){return g.id&&!g.hidden&&$$(":scope>*",g).some(function(r){return !r.hidden})});if(!G.length)return;
+  var home=$(".rg-home",xi);
+  if(!home){home=d.createElement("div");home.className="rg-home";var t0=$(".rg-tt",xi)||G[0];t0.parentNode.insertBefore(home,t0);
+   home.addEventListener("click",function(e){var t=e.target.closest("[data-rgo]");if(!t)return;if(t.dataset.rgo)home.dataset.o=t.dataset.rgo;else delete home.dataset.o;rg()})}
+  var o=home.dataset.o,g0=o&&$("#"+o,xi);if(o&&(!g0||G.indexOf(g0)<0)){delete home.dataset.o;o=null;g0=null}
+  var h;
+  if(!o){h='<div class="ch-stg">'+G.map(function(g){var tt=$("#"+g.id+"-t",xi),L=$$(":scope>*",g).filter(function(r){return !r.hidden}),ic=null;
+     L.some(function(r){var a=$(".av svg",r);if(a){ic=a.outerHTML;return true}});
+     return '<button type="button" class="ch-st" data-rgo="'+g.id+'"><span class="ch-sti">'+(ic||"")+'</span><b>'+esc((tt?tt.textContent:"").replace(/^(Mon|Ma|Mes) /,"").replace(/^./,function(c){return c.toUpperCase()}))+'</b><small>'+L.length+' réglage'+(L.length>1?'s':'')+'</small></button>'}).join("")+'</div>'}
+  else{var tt2=$("#"+o+"-t",xi);h='<button type="button" class="rg-bk" data-rgo="">'+CHV+'<span>'+esc(tt2?tt2.textContent:"")+'</span></button>'}
+  if(home._h!==h){home._h=h;home.innerHTML=h}
+  G.forEach(function(g){g.classList.toggle("rg-on",g===g0)});xi.classList.add("rg-rf");
+  /* rien ne défile : les tuiles se resserrent pas à pas (iPhone SE) */
+  ["ch-s1","ch-s2","ch-s3"].forEach(function(k){xi.classList.remove(k)});["ch-s1","ch-s2","ch-s3"].forEach(function(k){if(xi.scrollHeight>xi.clientHeight)xi.classList.add(k)})}
+ var tm=0;function go(){if(tm)return;tm=setTimeout(function(){tm=0;rg()},60)}
+ function brancher(){var xi=$("#x-in");if(!xi){setTimeout(brancher,500);return}new MutationObserver(function(M){if(M.every(function(m){return m.target.closest&&m.target.closest(".rg-home")}))return;go()}).observe(xi,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]})}
+ brancher()})();
