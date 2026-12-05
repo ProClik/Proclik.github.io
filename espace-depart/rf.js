@@ -20,6 +20,12 @@ mets();if(MQ.addEventListener)MQ.addEventListener("change",function(){mets();pag
 var $=function(s,r){return (r||d).querySelector(s)},$$=function(s,r){return [].slice.call((r||d).querySelectorAll(s))};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var lsG=function(k,v){try{var x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}};
+/* 5/12 (Cyril : « quand il y a un bug, ça revient à l'ancienne version ») : le nouveau style est posé dès le départ,
+   avant tout le reste ; avant, un plantage plus haut dans ce fichier empêchait d'arriver jusqu'ici (ligne ~480). */
+if(/[?&]rfpg=1\b/.test(location.search))try{localStorage.setItem("pc-rf-pg-off","false")}catch(e){}
+if(/[?&]rfpg=0\b/.test(location.search))try{localStorage.setItem("pc-rf-pg-off","true")}catch(e){}
+var RFPG=!lsG("pc-rf-pg-off",false);
+root.classList.toggle("rfpg-on",RFPG);
 var lsS=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function sv(p,w){return '<svg viewBox="0 0 24 24" aria-hidden="true"'+(w?' style="stroke-width:'+(Math.round(w*68)/100)+'"':'')+'>'+p+'</svg>'}
 /* icônes au trait fin (les mêmes que les maquettes validées, icones-trait-fin.js), dessinées en vrai SVG : nettes sur iPhone, trait affiné (Cyril 4/12 7h54) */
@@ -473,10 +479,7 @@ var PG={
  predevis:{tabs:"#vpd .pdv-pills button",add:"#vpd .pdv-big",hero:heroPredevis}
 };
 /* go de Cyril 4/12 14h17 : tout l'Espace au nouveau style pour tout le monde ; ?rfpg=0 = revoir l'ancien (pc-rf-pg-off), ?rfpg=1 = revenir au nouveau */
-if(/[?&]rfpg=1\b/.test(location.search))lsS("pc-rf-pg-off",false);if(/[?&]rfpg=0\b/.test(location.search))lsS("pc-rf-pg-off",true);
-var RFPG=!lsG("pc-rf-pg-off",false);
 if(!RFPG)PG={};
-root.classList.toggle("rfpg-on",RFPG);
 /* la barre d'état de l'iPhone prend la couleur du bloc noir (le noir monte jusqu'en haut) */
 (function(){var m=d.querySelector('meta[name="theme-color"]');if(!m){m=d.createElement("meta");m.name="theme-color";d.head.appendChild(m)}
  var f=function(){if(!tel())return;var c=root.getAttribute("data-theme")==="dark"?(root.classList.contains("rf-inv")?"#0A0A0B":"#1C1C1E"):"#262628";if(m.content!==c)m.content=c};f();new MutationObserver(f).observe(root,{attributes:true,attributeFilter:["data-theme","class"]})})();
