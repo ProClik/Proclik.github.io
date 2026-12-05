@@ -1122,3 +1122,18 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on>* .tx{padding-right:46px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on>*:not(:has(.sw)) .tx{padding-right:0}
 html.rf.rfpg-on #xsheet #x-in.ch-s1 .rg-home .ch-st .ch-sti{width:28px;height:28px}
+@media (max-width:360px){html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg.rf-n3 button{font-size:12.5px;letter-spacing:-.02em;padding:9px 2px}html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg.rf-n3 button em{font-size:11px;margin-left:1px}}
+/* 5/12 nuit (tour de la fiche chantier) : dans une sous-page du chantier (Fournitures, Travaux, Planning, Client…) le bas était COUPÉ, impossible à atteindre.
+   Même règle que les listes validées le 4/12 : le contenu défile DANS la page, avec le fondu en bas ; le bloc noir et la barre ne bougent pas. */
+html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x) #chx>.cf.chw-sous{overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent);padding-bottom:22px!important}
+/* ===== 5/12 SOUS-PAGES DU CHANTIER : plus de listes à traits (consigne Cyril) =====
+   La carte qui contient une liste devient transparente ; chaque ligne devient sa propre carte blanche 26 px (comme le Planning Jour). */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous :is(#ch-four,#ch-trav,#ch-liste,.cp-af,#ch-notes){background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous :is(#ch-four>.row,#ch-trav>.trw-hd,#ch-liste>.row,.cp-af>.cp-af-h,#ch-notes>h3){padding:4px 6px 8px!important;margin:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-trav>.prog{margin:0 6px 12px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous :is(#ch-four .lst,.trw-l,.cp-af-l){display:flex!important;flex-direction:column;gap:8px;background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous :is(#ch-four .lst>.it,.trw-l>.trw-o,#ch-liste>.rl-lx,.cp-af-l>button,#ch-notes>.n){background:var(--rf-card,#fff)!important;border:0!important;border-radius:26px!important;padding:12px 14px!important;margin:0!important;box-shadow:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous :is(#ch-liste>.rl-lx,#ch-notes>.n){margin:0 0 8px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four>.fprop{background:var(--rf-card,#fff)!important;border:0!important;border-radius:26px!important;padding:14px 16px!important;margin:0 0 8px!important;box-shadow:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four>.fprop b{color:inherit!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-liste>.rl-add{background:var(--rf-card,#fff)!important;border-radius:26px!important;padding:12px 14px!important;border:0!important}

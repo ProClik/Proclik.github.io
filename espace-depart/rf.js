@@ -530,7 +530,7 @@ setInterval(function(){if(!tel()||!root.classList.contains("rfpg-on"))return;hhM
 function vue(v){return $("#v-"+v)}
 function txt(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim():""}
 function ongletInfo(b){var l=$("b:not(.tm-n)",b)||$("span:not([class])",b),n=$(".dvw-n,.clw-n,.prw-n,.tm-n",b);
-  var lab=l?txt(l).replace(/\s*\d+$/,""):txt(b).replace(/\d+.*$/,"");if(!lab)lab=txt(b);
+  /* 5/12 : sans libellé à part, on ne prend que le texte direct du bouton (« Mes prix », pas « Mes prixvos tarifs ») */var dir=[].filter.call(b.childNodes,function(z){return z.nodeType===3}).map(function(z){return z.textContent}).join("").trim();var lab=l?txt(l).replace(/\s*\d+$/,""):(dir||txt(b)).replace(/\d+.*$/,"").trim();if(!lab)lab=txt(b);
   return {l:lab.replace(/^Tous les chantiers$/,"Tous"),n:n?txt(n):"",r:!!$("i.rouge",b),on:b.getAttribute("aria-selected")==="true"||b.getAttribute("aria-pressed")==="true"||b.classList.contains("on")}}
 function pgTete(v){var V=vue(v),c=PG[v];if(!V)return "";
   var te=c.tete?$(c.tete,V):$(".cf-top",V),h=te?$("h2",te):$("h2",V),sub=te?$(".cf-n,small,.f2a-ey",te):null;
