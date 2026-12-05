@@ -83,8 +83,8 @@ html.rf .rfb.rf-open.rf-in .rfrow{opacity:1;transform:none;transition-delay:calc
 html.rf .rfb.rf-open.rf-in .rfclose{opacity:1}
 html.rf .rfb.rf-open .rfmore{display:none}
 html.rf .rfdim{display:none}
-html.rf .rfbelow{transition:transform .6s cubic-bezier(.22,1,.36,1),filter .5s}
-html.rf .rfbelow{transform-origin:50% 0}html.rf .rfbelow.rf-dn{transform:scale(.97);filter:blur(1px) brightness(.72)} /* 4/12 14h36 : le bloc passe par-dessus, rien ne descend */
+html.rf .rfbelow{transition:opacity .45s cubic-bezier(.22,1,.36,1)}
+html.rf .rfbelow.rf-dn{opacity:.12} /* 5/12 choix Cyril B : les tuiles s'effacent en douceur, sans gris ni flou */ /* 4/12 14h36 : le bloc passe par-dessus, rien ne descend */
 
 /* ---------- les tuiles (À faire, Équipe, Tout l'Espace) ---------- */
 html.rf .rfh2{margin:22px 14px 8px;font-size:19px;font-weight:600;letter-spacing:-.01em}
