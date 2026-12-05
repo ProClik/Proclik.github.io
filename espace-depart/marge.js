@@ -20,7 +20,21 @@ function detail(m,titre,c){var L=[['Vendu HT',m.ht,1],['Achats (matériaux, fact
  return '<div class="card pcm-d">'+L.map(function(l){return '<div class="pcm-l"><span>'+l[0]+'</span><b>'+(l[2]?'':'− ')+eur(Math.abs(l[1]))+'</b></div>'}).join('')+
   '<div class="pcm-l pcm-t'+(m.reste<0?' neg':'')+'"><span>Il vous reste</span><b>'+eur(m.reste)+' HT · '+m.pct+' %</b></div></div>'+
   (c&&c.fact&&X.coutHTML?'<h3 class="pcm-h">Comparé au devis</h3><div class="card pcm-d">'+X.coutHTML(c,true)+'</div>':'')+'<p class="hint">Tout en HT. Les achats et les frais sont ceux rangés dans ce chantier (Dépenses et factures fournisseur) : '+(m.fini?'chiffre définitif.':'le chiffre se met à jour à chaque nouvelle dépense.')+(m.sal?'':' Salariés : rien de compté pour l\'instant.')+'</p>'}
+/* 5/12 (Cyril : toutes les fenêtres au même style) : nouveau style sur téléphone = le reste dans le bloc noir, le détail en cartes 26 px */
+function rf(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
+var ic=function(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
+var ICM={v:ic('<path d="M17 6.5a6.5 6.5 0 1 0 0 11M5 10.5h8M5 13.5h8"/>'),a:ic('<path d="M3.5 5h2l2 10.5h10l2-7.5H7"/><circle cx="9.5" cy="19" r="1.2"/><circle cx="16.5" cy="19" r="1.2"/>'),
+ f:ic('<path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M4 20h11M14 9h2.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V9l-2.5-2.5"/><path d="M7.5 8h4"/>'),
+ s:ic('<circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.2A4.5 4.5 0 0 1 20.5 19"/>')};
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function carte(i,t,s,m,dk){return '<div class="rfl-c'+(dk?' rf-dk':'')+'"><span class="rfl-i">'+(ICM[i]||'')+'</span><span class="rfl-t"><b>'+esc(t)+'</b>'+(s?'<small>'+esc(s)+'</small>':'')+'</span><strong>'+esc(m)+'</strong></div>'}
+function detailRF(m,titre,c){var v=eur(m.reste).replace(/\s*€$/,'');
+ return '<div class="rf-xhd" hidden data-k="Après achats, frais et salariés" data-n="'+esc(v+' €')+'" data-u="HT" data-s="'+esc(m.pct+' % du prix HT')+'"></div>'+
+  '<div class="rfl">'+carte('v','Vendu','prix HT du chantier',eur(m.ht))+carte('a','Achats','matériaux, factures fournisseur','− '+eur(m.ach))+
+  carte('f','Frais','carburant, repas, outils, trajets','− '+eur(m.frais))+carte('s','Salariés',m.sal?'':'rien de compté pour l\'instant','− '+eur(m.sal))+'</div>'+
+  (c&&c.fact&&X.coutHTML?'<h3 class="pcm-h">Comparé au devis</h3><div class="card pcm-d">'+X.coutHTML(c,true)+'</div>':'')+
+  '<p class="hint">Tout en HT, avec ce qui est rangé dans ce chantier. '+(m.fini?'Chiffre définitif.':'Se met à jour à chaque nouvelle dépense.')+'</p>'}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pcm]');if(!b||!X.xopen)return;var k=b.getAttribute('data-pcm'),m,t;
  var c=null;if(/^cli:/.test(k)){m=cli(k.slice(4));t='Tous ses chantiers'}else{c=(X.CH||{})[k];m=ch(c);t=c?c.n:''}
- if(!m)return;X.xopen('Il vous reste',t,detail(m,t,c),'<button class="btn go" data-xclose>Fermer</button>',null,!!(document.getElementById('xsheet')||{classList:{contains:function(){}}}).classList.contains('on'))});
+ if(!m)return;X.xopen('Il vous reste',t,(rf()?detailRF:detail)(m,t,c),'<button class="btn go" data-xclose>Fermer</button>',null,!!(document.getElementById('xsheet')||{classList:{contains:function(){}}}).classList.contains('on'))});
 window.PCMARGE={ch:ch,cli:cli,somme:somme,html:html};})();

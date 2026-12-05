@@ -486,7 +486,9 @@ if(!RFPG)PG={};
 /* une fenêtre qui prend tout l'écran (fiche, Réglages, Mes plans…) a son haut en bloc noir, comme une page */
 /* les fenêtres pleine page (fiche client, pré-devis, facture, Réglages, Mes plans) : l'essentiel aussi dans le bloc noir du haut (Cyril 4/12 10h35) */
 function xsHero(x){var xi=$("#x-in",x),hd=$(".xhead",x);if(!xi||!hd)return;var o=null,act="",bk=$("#x-back",x),sous=bk&&!bk.hidden;
-  if(!sous&&x.classList.contains("rf-plein")){
+  var xhd0=x.classList.contains("rf-plein")&&$(".rf-xhd",xi); /* 5/12 : le chiffre donné par la fenêtre s'affiche aussi dans une fenêtre posée par-dessus une autre */
+  if(xhd0&&sous){o={k:xhd0.dataset.k,n:xhd0.dataset.n,u:xhd0.dataset.u,s:xhd0.dataset.s}}
+  if(!o&&!sous&&x.classList.contains("rf-plein")){
    var ou=$(".clw-ou",xi),tot=$(".dv-tot",xi),col=$(".colis",xi),rg=$("#m-id",xi),pl=$(".pl-2",xi);
    var xhd=$(".rf-xhd",xi); /* 5/12 : une fenêtre peut donner elle-même son chiffre au bloc noir (rentabilité du chantier) */
    if(xhd){o={k:xhd.dataset.k,n:xhd.dataset.n,u:xhd.dataset.u,s:xhd.dataset.s}}
