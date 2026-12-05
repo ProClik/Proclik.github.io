@@ -996,3 +996,21 @@ html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .pill.l.c{background:var(
 html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .pill.l:not(.c){background:#F4F4F5!important;color:#111!important}
 html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .pts i{background:var(--rf-soft)!important}html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .pts i.on{background:var(--rf-ink)!important}
 html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2{top:calc(50% - (var(--rf-nb) + 62px)/2)!important;max-height:calc(100% - var(--rf-nb) - 62px - 24px)!important}
+
+/* « Cliky lit votre document » (Cyril 5/12 0h27 « une petite animation de Cliky en plein milieu pour montrer que ça charge ») :
+   la tête de Cliky au trait fin, un trait laiton qui la parcourt comme une lecture, les yeux qui clignent, l'antenne qui respire. Sobre, sans rebond. */
+.bc-ck{display:none}
+html.rf.rfpg-on .bc-lu:has(.bc-ck){min-height:230px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:10px 0}
+html.rf.rfpg-on .bc-ck{display:grid;place-items:center;width:108px;height:108px;border-radius:50%;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);animation:bcck-f 3.2s cubic-bezier(.45,0,.55,1) infinite}
+html.rf.rfpg-on .bc-ck svg{width:66px;height:66px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+html.rf.rfpg-on .bc-ck .bc-cky circle,html.rf.rfpg-on .bc-ck .bc-ckp{fill:currentColor;stroke:none}
+html.rf.rfpg-on .bc-ck .bc-ckp{fill:var(--rf-la,#D2AE72);transform-origin:32px 9px;animation:bcck-p 1.6s ease-in-out infinite}
+html.rf.rfpg-on .bc-ck .bc-cky{transform-origin:32px 31px;animation:bcck-y 3.6s ease-in-out infinite}
+html.rf.rfpg-on .bc-ck .bc-ckl{fill:var(--rf-la,#D2AE72);stroke:none;opacity:.9;animation:bcck-l 1.8s cubic-bezier(.45,0,.55,1) infinite alternate}
+html.rf.rfpg-on .bc-lu:has(.bc-ck) .bc-att{flex-direction:column;text-align:center;max-width:260px;gap:0;font-size:14px;line-height:1.45;color:var(--rf-mute,#8E8E93)}
+html.rf.rfpg-on .bc-lu:has(.bc-ck) .bc-sp{display:none}
+@keyframes bcck-f{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes bcck-p{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+@keyframes bcck-y{0%,44%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes bcck-l{from{transform:translateY(0)}to{transform:translateY(24px)}}
+@media (prefers-reduced-motion:reduce){html.rf.rfpg-on .bc-ck,html.rf.rfpg-on .bc-ck *{animation:none!important}}
