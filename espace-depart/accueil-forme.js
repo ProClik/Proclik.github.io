@@ -439,6 +439,23 @@ function pjContenu(){var D=A.donnees(),J=jour(),L=J.L,AF=aFaire(D),u=D.urgent,tu
       g+='<div class="grt">Si vous avez un moment</div><div class="gr" style="grid-template-columns:1fr"><button class="tu" type="button" data-d="relance"><span class="tic">'+ic("envoi")+'</span><span><span class="hh">Relancer</span><b>1 devis en attente</b><small>'+esc(en.client)+" · sans réponse</small></span></button></div>"}}
   if(FV&&L.length)g=pjForme(RV,tf);else if(FV)g=g.replace(/<div class="gr"[^>]*>/g,'<div class="nl-box">').replace(/class="tu"/g,'class="tu nl"');
   if(FV&&tf.length)g+=pjFaire(tf);else if(tf.length)g+='<div class="grt">À faire aujourd\'hui</div><div class="gr" style="grid-template-columns:repeat('+tf.length+',minmax(0,1fr))">'+tfH+"</div>";
+  /* 5/12 nuit (Cyril : « mets-la dans le même style que le reste ») : nouveau style = pleine page, bloc noir + cartes du Planning Jour + tuiles de l'Accueil */
+  var RFS=d.documentElement.classList;pj.classList.toggle("rfj",RFS.contains("rf")&&RFS.contains("rfpg-on"));
+  if(pj.classList.contains("rfj")){var hj="",nb=n;
+    var rows=L.slice(0,3).map(function(e,i){var r=RV[i],now=r.now,pc=0;if(now){var s0=A.hm(e.s),e0=A.hm(e.e||e.s);pc=e0>s0?Math.max(4,Math.min(100,Math.round((nb-s0)*100/(e0-s0)))):0}
+      return '<div class="rfrw"><div class="rf-tc"><b>'+r.h+"</b>"+(r.he?"<small>"+r.he+"</small>":"")+'</div><div class="rf-bd"><button class="rfcd tu'+(now?" rf-dk":"")+'" type="button" data-d="'+r.k+'"><span class="rf-x"><b>'+esc(r.t)+"</b><small>"+esc(r.s)+"</small>"+(now?'<div class="rfbar"><i style="width:'+pc+'%"></i></div>':"")+'</span><span class="rf-ch">'+ic("d")+"</span></button></div></div>"});
+    if(rows.length)hj+='<div class="rfh2">'+(rows.length>1?"Vos rendez-vous":"Votre rendez-vous")+'</div><div class="rfj-l">'+rows.join("")+"</div>";
+    else if(DET.prochain){var P=DET.prochain;hj+='<div class="rfh2">Prochain rendez-vous</div><div class="rfj-l"><div class="rfrw"><div class="rf-tc rf-d"><small>'+esc(pr.toLocaleDateString("fr-FR",{weekday:"short"}))+"</small><b>"+pr.getDate()+'</b></div><div class="rf-bd"><button class="rfcd tu" type="button" data-d="prochain"><span class="rf-x"><b>'+esc(KT[pe.k]||"Rendez-vous")+" · "+A.hTxt(pe.s)+"</b><small>"+esc([nomEv(pe),A.lieu(pe)].filter(Boolean).join(" · "))+'</small></span><span class="rf-ch">'+ic("d")+"</span></button></div></div></div>"}
+    else hj+='<div class="rfh2">Aujourd’hui</div><div class="rfgap rf-l">Rien de prévu, journée libre.</div>';
+    var tt=tf.slice();if(!tt.length&&DET.relance)tt=[["relance","","Relancer","1 devis","en attente","envoi"]];
+    if(tt.length)hj+='<div class="rfh2">À faire aujourd’hui</div><div class="rfg rfj-g" style="grid-template-columns:repeat('+tt.length+',minmax(0,1fr))">'+tt.map(function(x){
+      return '<button class="rftl tu'+(x[1]==="urg"?" rf-dk":"")+'" type="button" data-d="'+x[0]+'"><span class="rf-top"><span class="rfic">'+ic(x[5])+"</span>"+(x[1]==="att"?'<i class="rfj-pt"></i>':"")+'</span><span class="rf-bot"><b>'+esc(x[2])+" "+esc(x[3])+"</b><small>"+esc(x[4])+"</small></span></button>"}).join("")+"</div>";
+    v1.innerHTML='<div class="rfx rfj"><div class="rfb rfj-b"><div class="rfj-t"><span class="rfj-d">'+esc(cap(jourTxt(J.j)))+'</span><button class="rfw x" type="button" data-ferme aria-label="Fermer">'+ic("x")+'</button></div><h2 id="f2pj-t">'+esc(salut())+' !<span>Voici votre journée.</span></h2><p class="rfj-r">'+res+'</p></div>'+
+      '<div class="rfj-c">'+hj+'</div><div class="rfj-bas"><button class="rfj-go" type="button" data-ferme>C’est parti</button><button class="rfj-mic" type="button" data-f2pjmic aria-label="Parler à ProClik">'+ic("mic")+"</button></div></div>";
+    ORDRE=$$(".tu",v1).map(function(b){return b.getAttribute("data-d")});
+    /* aucune page ne défile : si ça ne tient pas, on serre (petits iPhone) */
+    var cv=$(".rfj",v1),cc=$(".rfj-c",v1),dep=function(){return cc.scrollHeight>cc.clientHeight+1};["rfj-s1","rfj-s2","rfj-s3","rfj-s4","rfj-s5","rfj-s6","rfj-s7","rfj-s8"].forEach(function(k){if(dep())cv.classList.add(k)});
+    return}
   pj.classList.toggle("nv",!!FV);pj.classList.remove("k1","k2","k3");if(FV)pj.classList.add("k"+FV);
   if(FV){v1.innerHTML='<div class="top"><div><span class="nj">'+ic("cal")+esc(cap(jourTxt(J.j)))+'</span><h2 id="f2pj-t">'+esc(salut())+' !<span>Voici votre journée.</span></h2></div><button class="x" type="button" data-ferme aria-label="Fermer">'+ic("x")+"</button></div>"+
     '<p class="resume">'+res+"</p>"+g+'<div class="bas"><button class="pill l go" type="button" data-ferme>C\'est parti</button><div class="ask"><button type="button" data-f2pjmic aria-label="Parler à ProClik">'+ic("mic")+"</button></div></div>";
@@ -501,11 +518,15 @@ pj.addEventListener("click",function(e){
 var appEl=$(".app");
 function pjOuvre(depuis){pj.hidden=false;pjContenu();src=depuis||null;retour(true);pj.classList.add("on","vis");d.body.classList.add("pjo");d.body.style.overflow="hidden";f.style.transform="";
   if(reduit)return;
+  if(pj.classList.contains("rfj")){var bb=$(".rfj-b",v1);f.animate([{opacity:0},{opacity:1}],{duration:320,easing:"ease-out"});
+    if(bb)bb.animate([{transform:"translateY(-24px)"},{transform:"none"}],{duration:620,easing:"cubic-bezier(.32,.72,0,1)"});
+    $$(".rfh2,.rfrw,.rfgap,.rftl,.rfj-bas",v1).forEach(function(el,i){el.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:520,delay:120+i*45,easing:"cubic-bezier(.32,.72,0,1)",fill:"backwards"})});return}
   if(vis(src)){f.animate([{clipPath:clipDe(src,f),opacity:.6},{clipPath:"inset(0 0 0 0 round 34px)",opacity:1}],{duration:560,easing:EZ});
     v1.animate([{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}],{duration:420,delay:140,easing:EZ,fill:"backwards"})}
   else f.animate([{transform:"translateY(105%)"},{transform:"none"}],{duration:520,easing:EZ})}
 function ferme(){if(!pj.classList.contains("vis"))return;pj.classList.remove("on");d.body.classList.remove("pjo");d.body.style.overflow="";
   var fin=function(){pj.classList.remove("vis");pj.hidden=true;f.style.transform="";retour(true)};if(reduit)return fin();
+  if(pj.classList.contains("rfj")&&!f.style.transform){f.animate([{opacity:1},{opacity:0}],{duration:260,easing:"ease-in"}).onfinish=fin;return}
   var dep=f.style.transform||"none",cible=vis(src)&&src.id==="f2-ouvre"?src:null;
   if(cible)f.animate([{transform:dep,clipPath:"inset(0 0 0 0 round 34px)",opacity:1},{transform:"none",clipPath:clipDe(cible,f),opacity:.2}],{duration:460,easing:EZ}).onfinish=fin;
   else f.animate([{transform:dep},{transform:"translateY(105%)"}],{duration:380,easing:"cubic-bezier(.4,0,.8,.4)"}).onfinish=fin}
@@ -520,6 +541,8 @@ f.addEventListener("pointerup",function(){if(y0===null)return;y0=null;if(appEl)a
   else if(dy>110||v>.6)ferme();else{var dp=f.style.transform;f.style.transform="";f.animate([{transform:dp},{transform:"none"}],{duration:380,easing:EZ})}});
 f.addEventListener("pointercancel",function(){y0=null;f.style.transform="";if(appEl)appEl.style.transform=""});
 d.addEventListener("keydown",function(e){if(e.key==="Escape"&&pj.classList.contains("vis")){if(v2.classList.contains("on"))retour();else ferme()}});
+/* nouveau style : la barre du bas reste visible ; un appui dessus ferme la journée et va où on a appuyé */
+d.addEventListener("click",function(e){if(pj.classList.contains("vis")&&e.target.closest("#rfnav"))ferme()},true);
 window.PCPJ={ouvrir:function(){pjOuvre(null)},fermer:ferme};
 /* outils partagés avec l'Accueil épuré (accueil-epure.js) */
 window.PCF2={A:A,X:X,app:app,esc:esc,jour:jour,aFaire:aFaire,nbAFaire:nbAFaire,ligneAF:ligneAF,fa:fa,nomCli:nomCli,eur0:eur0,eur2:eur2,ic:ic,clikyOn:clikyOn,chDe:chDe,manque:manque,titreEv:titreEv,nomEv:nomEv,salut:salut,jourTxt:jourTxt,cap:cap,poser:poser,large:large,deposer:deposer,cree:cree,nav:nav,pjOuvre:pjOuvre};
