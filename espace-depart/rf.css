@@ -585,7 +585,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sh
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-xhon .rf-cache{display:none!important}
 /* Cyril 4/12 13h20 : « le noir du bloc monte droit jusqu'en haut » → le bloc touche le haut de l'écran et les bords, arrondi seulement en bas */
 /* 4/12 17h50 Cyril : bas du bloc noir plus arrondi (36 → 48 px) */
-html.rf body:not(#z):not(#y):not(#x) :is(.rfa,.rfpgh,#f2m.rfm,#rfpl) .rfb:not(.rf-x0){margin:0 -16px!important;border-radius:0 0 48px 48px!important;padding-top:calc(max(env(safe-area-inset-top),14px) + 10px)!important}
+html.rf body:not(#z):not(#y):not(#x) :is(.rfa,.rfpgh,#f2m.rfm,#rfpl) .rfb:not(.rf-x0){margin:0 -16px!important;border-radius:0 0 var(--rf-coin,32px) var(--rf-coin,32px)!important;padding-top:calc(max(env(safe-area-inset-top),14px) + 10px)!important}
 /* sous la barre d'état (heure, batterie) : toujours le noir du bloc, sur tous les écrans */
 html.rf.rfpg-on body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#262628;z-index:2147483100;pointer-events:none}
 html.rf.rfpg-on[data-theme=dark] body::before{background:#1C1C1E}
@@ -609,7 +609,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-tt small{color:#8E8E93!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-cpt{background:#3A3A3D!important;color:#fff!important;border:0!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-cpt i{color:#fff!important}
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hero{background:#262628!important;color:#fff!important;border:0!important;box-shadow:none!important;border-radius:0 0 48px 48px!important;margin:0 0 6px!important;padding:8px 18px 20px!important;background-image:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hero{background:#262628!important;color:#fff!important;border:0!important;box-shadow:none!important;border-radius:0 0 var(--rf-coin,32px) var(--rf-coin,32px)!important;margin:0 0 6px!important;padding:8px 18px 20px!important;background-image:none!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hero b{color:#fff!important;font-size:24px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hero small{color:#AEAEB2!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mq-hb{color:#D2AE72!important;background:none!important;padding:0!important}
@@ -631,7 +631,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x) #rfnav{z-index:2147482000!important
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet{bottom:var(--rf-nav)!important;max-height:calc(100% - var(--rf-nav))!important;padding-bottom:0!important;border-radius:28px 28px 28px 28px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet:not(.on){transform:translateY(calc(100% + var(--rf-nav) + 40px))!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein{border-radius:0 0 28px 28px!important}
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein .xhead{margin:0 0 6px!important;border-radius:0 0 48px 48px!important;padding-top:calc(max(env(safe-area-inset-top),14px) + 10px)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein .xhead{margin:0 0 6px!important;border-radius:0 0 var(--rf-coin,32px) var(--rf-coin,32px)!important;padding-top:calc(max(env(safe-area-inset-top),14px) + 10px)!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mo-boite{bottom:var(--rf-nav)!important;max-height:calc(100% - var(--rf-nav) - 8px)!important}
 }
 @media (max-width:700px){
@@ -726,7 +726,7 @@ html.rf.rfp body:not(#z):not(#y) #v-devis.view.rfpg.rf-act:not(#z):not(#y):not(#
 /* 4/12 18h Cyril « toutes les fenêtres » : les fenêtres plein écran (.pcov : demande, pré-devis, Supprimer ?, nouvelle demande…) ont le même bloc noir en haut que les pages */
 @media (max-width:700px){
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) .pcov{background-color:var(--rf-blk)!important;background-image:linear-gradient(var(--rf-bg),var(--rf-bg))!important;color:var(--rf-ink)}
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) .pcov>.pcov-h{background:var(--rf-blk)!important;color:#fff!important;border:0!important;border-radius:0 0 48px 48px!important;padding:calc(max(env(safe-area-inset-top),14px) + 14px) 18px 22px 22px!important;align-items:flex-start!important;box-shadow:none!important;min-height:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) .pcov>.pcov-h{background:var(--rf-blk)!important;color:#fff!important;border:0!important;border-radius:0 0 var(--rf-coin,32px) var(--rf-coin,32px)!important;padding:calc(max(env(safe-area-inset-top),14px) + 14px) 18px 22px 22px!important;align-items:flex-start!important;box-shadow:none!important;min-height:0!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) .pcov>.pcov-h>b{font-size:26px!important;font-weight:600!important;letter-spacing:-.02em;line-height:1.15;color:#fff!important;white-space:normal!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) .pcov>.pcov-h small{font-size:13px!important;font-weight:400!important;color:rgba(255,255,255,.62)!important;margin-top:6px;letter-spacing:0}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) .pcov>.pcov-h .pcov-x{width:44px!important;height:44px!important;min-width:44px;padding:0!important;border-radius:50%!important;background:#333336!important;color:#fff!important;border:0!important;font-size:0!important;display:grid!important;place-items:center;flex:none;box-shadow:none!important}
@@ -748,7 +748,7 @@ html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x)>.rfpgh{order:-10
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #v-cotes>.rfpgh .rfb:not(.rf-x0){border-radius:0!important;padding-bottom:0!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #v-cotes>.rfpgh .rfb small,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #v-cotes>.rfpgh .rfb .rfh-s{display:none!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #v-cotes .rfpgc{margin-top:-1px!important;padding-top:0!important}
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #v-cotes .rfpgc .rf-ctgo{background:var(--rf-blk)!important;margin:0 -16px 0!important;width:auto!important;border-radius:0 0 48px 48px!important;padding:6px 22px 22px!important;box-shadow:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #v-cotes .rfpgc .rf-ctgo{background:var(--rf-blk)!important;margin:0 -16px 0!important;width:auto!important;border-radius:0 0 var(--rf-coin,32px) var(--rf-coin,32px)!important;padding:6px 22px 22px!important;box-shadow:none!important}
 html.rf.rfpg-on.rf-inv[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #v-cotes .rfpgc .rf-ctgo{background:#000!important;filter:invert(1) hue-rotate(180deg)}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #v-cotes.view{row-gap:0!important;gap:0!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #v-cotes>.rfpgh,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #v-cotes>.rfpgh .rfb:not(.rf-x0){margin-bottom:0!important}
@@ -828,7 +828,7 @@ html.rf .rfga.rf-cpt3 .rftl .rf-bot small,html.rf .rfa .rfga.rf-cpt3 .rf-pt smal
 @media (max-width:700px){
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mo-boite{left:0!important;top:0!important;bottom:0!important;width:100%!important;max-height:none!important;border-radius:0!important;transform:none!important;padding:0 0 calc(var(--rf-nav,96px) + 8px)!important;box-shadow:none!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mq-tt{border-radius:0!important;margin:0!important;padding:calc(max(env(safe-area-inset-top),14px) + 10px) 22px 8px!important}
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mq-hero{border-radius:0 0 48px 48px!important;margin:0 0 6px!important;padding:8px 22px 22px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mq-hero{border-radius:0 0 var(--rf-coin,32px) var(--rf-coin,32px)!important;margin:0 0 6px!important;padding:8px 22px 22px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mo-boite>:not(.mq-tt):not(.mq-hero){margin-left:14px!important;margin-right:14px!important}
 }
 /* 4/12 21h24 Cyril « réduis un peu quand il y a trop de vide dans le bloc » : Tout garde un bloc à la taille de son contenu ; les tuiles se partagent la place jusqu'à la barre (rien ne passe dessous, même sur iPhone SE) */
@@ -904,7 +904,7 @@ html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .f{width:100%!important;height:10
 html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .poignee{display:none!important}
 html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-1{padding:0!important;overflow:hidden!important}
 html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj{height:100%;display:flex;flex-direction:column;padding:0 16px calc(var(--rf-nb) + 62px + 14px);overflow:hidden}
-html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-b{margin:0 -16px!important;border-radius:0 0 48px 48px!important;max-height:var(--rf-hh);box-sizing:border-box;padding:calc(max(env(safe-area-inset-top),14px) + 10px) 22px 24px!important;flex:none;overflow:hidden}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-b{margin:0 -16px!important;border-radius:0 0 var(--rf-coin,32px) var(--rf-coin,32px)!important;max-height:var(--rf-hh);box-sizing:border-box;padding:calc(max(env(safe-area-inset-top),14px) + 10px) 22px 24px!important;flex:none;overflow:hidden}
 html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-t{display:flex;align-items:center;justify-content:space-between;min-height:44px}
 html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-d{font-size:14px;color:var(--rf-mute)}
 html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfw.x{width:40px!important;height:40px!important;border-radius:50%!important;background:#fff!important;color:#111!important;display:grid;place-items:center}
@@ -1147,3 +1147,25 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-equipe{b
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-equipe>.cp-af-h{padding:4px 6px 8px!important;margin:0!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-equipe .cheq-l{display:flex!important;flex-direction:column;gap:8px;border:0!important;padding:0!important;margin:0 0 10px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-equipe .cheq-l>.cheq-j{background:var(--rf-card,#fff)!important;border:0!important;border-radius:26px!important;padding:12px 14px!important;margin:0!important;box-shadow:none!important}
+/* ===== 5/12 GRAPHIQUE DE RENTABILITÉ (bloc noir + petite tuile de la fiche) =====
+   Une barre = le prix vendu HT ; achats / frais / salariés en blancs plus ou moins forts, ce qu'il vous reste en laiton. */
+html.rf .rfg{margin-top:14px}
+html.rf .rfg-b{display:flex;gap:3px;height:10px;width:100%;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.10)}
+html.rf .rfg-b>i{display:block;height:100%;min-width:3px;border-radius:999px}
+html.rf .rfg-a{background:#FFFFFF}html.rf .rfg-f{background:rgba(255,255,255,.55)}html.rf .rfg-s{background:rgba(255,255,255,.28)}
+html.rf .rfg-r{background:#D2AE72}html.rf .rfg-p{background:repeating-linear-gradient(135deg,#C9705A 0 4px,rgba(201,112,90,.45) 4px 8px)}
+html.rf .rfg-l{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:rgba(255,255,255,.62);letter-spacing:-.01em}
+html.rf .rfg-l span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}html.rf .rfg-l b{color:#fff;font-weight:600}
+html.rf .rfg-l i{width:8px;height:8px;border-radius:50%;display:inline-block}
+/* bloc noir en mode Inversé (blanc) */
+html.rf.rf-inv[data-theme=dark] .rfg-b{background:rgba(0,0,0,.08)}html.rf.rf-inv[data-theme=dark] .rfg-a{background:#111}html.rf.rf-inv[data-theme=dark] .rfg-f{background:rgba(0,0,0,.5)}html.rf.rf-inv[data-theme=dark] .rfg-s{background:rgba(0,0,0,.25)}
+html.rf.rf-inv[data-theme=dark] .rfg-l{color:rgba(0,0,0,.55)}html.rf.rf-inv[data-theme=dark] .rfg-l b{color:#111}
+/* petite tuile de la fiche : même barre, sur la tuile blanche */
+html.rf.rfpg-on #chx .chw.chw-rg{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:8px;padding:12px!important;text-align:left}
+html.rf.rfpg-on #chx .chw.chw-rg .chw-rn{text-align:left!important}
+html.rf.rfpg-on #chx .chw-rg .rfg-b{height:8px;gap:2px;background:var(--rf-soft,#E9E9EB)}
+html.rf.rfpg-on #chx .chw-rg .rfg-a{background:var(--rf-blk,#262628)}html.rf.rfpg-on #chx .chw-rg .rfg-f{background:rgba(38,38,40,.5)}html.rf.rfpg-on #chx .chw-rg .rfg-s{background:rgba(38,38,40,.25)}
+html.rf.rfpg-on[data-theme=dark] #chx .chw-rg .rfg-b{background:rgba(255,255,255,.1)}html.rf.rfpg-on[data-theme=dark] #chx .chw-rg .rfg-a{background:#F4F4F5}html.rf.rfpg-on[data-theme=dark] #chx .chw-rg .rfg-f{background:rgba(244,244,245,.55)}html.rf.rfpg-on[data-theme=dark] #chx .chw-rg .rfg-s{background:rgba(244,244,245,.28)}
+html.rf.rfpg-on #chx .chw-rg .chw-rgp{font-size:11.5px;color:var(--rf-mute,#8E8E93);font-weight:500}html.rf.rfpg-on #chx .chw-rg .chw-rgp.neg{color:#C9705A}
+html.rf .rfhero>.rfg{flex:1 0 100%;width:100%;margin-top:12px}
+html.rf .rfg-l{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 18px;margin-top:9px;font-size:11.5px}

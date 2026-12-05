@@ -63,7 +63,9 @@ var mic=d.createElement("button");mic.type="button";mic.className="f2 f2mic";mic
 /* règle Cyril (28/10) : micro toujours accessible, bulle centrée au-dessus du menu sur téléphone */
 mic.addEventListener("click",function(){ferme();setTimeout(function(){agit("micro")},120)});
 var ouvert=false,q="";
-function horsBarre(){var bas=innerWidth<900?B.bas():(B.cote?B.cote():[]);return function(v){return bas.indexOf(v)<0&&dispo(v)}}
+/* 5/12 : la largeur est gardée (lire innerWidth à chaque redessin forçait un recalcul de toute la page) */
+var LARG=innerWidth;addEventListener("resize",function(){LARG=innerWidth});
+function horsBarre(){var bas=LARG<900?B.bas():(B.cote?B.cote():[]);return function(v){return bas.indexOf(v)<0&&dispo(v)}}
 function groupes(){var ok=horsBarre(),vus={};
   var G=FAM.map(function(f){var v=f.v.filter(function(x){if(ok(x)){vus[x]=1;return true}});return {t:f.t,v:v}});
   /* une entrée nouvelle (option, menu ajouté plus tard) va dans « Et aussi » ; Scanner a sa propre carte */
