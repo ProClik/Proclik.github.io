@@ -441,7 +441,9 @@ function heroChantiers(V){var t=$(".chw-tete",V);if(t)return heroFiche(V,t);var 
   cache(k);var sh=k.previousElementSibling;if(sh&&sh.matches(".sec-h"))cache(sh);var m=$("#ch-map",V),av=parseInt((K[1]||[])[1])||0;
   return {k:(K[3]||[])[0],n:(K[3]||[])[1],s:(K[0]?K[0][1]+" "+K[0][0].toLowerCase():"")+(K[2]?" · signé "+K[2][1]:""),bar:av,more:"Avancement moyen "+((K[1]||[])[1]||"0 %"),go:px(m,"hmap"),ic:I.nav}}
 /* la fiche d'un chantier : le client et où il en est dans le bloc noir (comme l'Accueil), les tuiles dessous */
-function heroFiche(V,t){cache(t);var av=$(".chw-av",V),fin=$('[data-epk="fin"]',V),nx=$(".chw-nx",V);[av,fin,nx].forEach(cache);
+var HFIN={}; /* 5/12 : dans une sous-page (Documents…) le montant n'est pas affiché : on reprend celui de la fiche (plus de « Encaissé » tout seul) */
+function heroFiche(V,t){var o=heroFiche0(V,t);if(!o)return o;if(o.n){HFIN[o.titre]={k:o.k,n:o.n,u:o.u,s:o.s}}else if(HFIN[o.titre]){var h=HFIN[o.titre];o.k=h.k;o.n=h.n;o.u=h.u;o.s=h.s}else{o.k="";o.s=""}return o}
+function heroFiche0(V,t){cache(t);var av=$(".chw-av",V),fin=$('[data-epk="fin"]',V),nx=$(".chw-nx",V);[av,fin,nx].forEach(cache);
   var ring=av&&$(".ring",av),pc=ring?parseInt(txt(ring))||0:0,mo=av?txt($("small",av)).replace(/^En ce moment\s*:\s*/i,""):"";
   var rest=fin&&$(".pcm-pt b",fin),enc=fin?txt($(".chw-n",fin)).replace(/(\d)€/,"$1 €"):"",sur=fin?txt($(":scope>span:last-child>small",fin)):"",pj=nx&&$(".chw-pj",nx),plus=nx&&$(".chw-tv",nx);
   return {fiche:1,back:px($("#ch-back",V),"hback"),scan:px($("[data-chscan]",V),"hscan"),titre:txt($(".chw-t b",t)),sous:txt($(".chw-t small",t)),

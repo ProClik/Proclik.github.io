@@ -492,7 +492,29 @@ function manquants(c,MQ){var tout=[];MQ.forEach(function(m){m.L.forEach(function
    setTimeout(function(){if(window.PCPLAN&&PCPLAN.fiche)PCPLAN.fiche({ty:'liv',ch:c.id,d:iso,s:'08:00'})},350)});
   $('#mq-mail').addEventListener('click',function(){setTimeout(function(){X.xclose()},300)})})}
 function nb2(s){var n=parseFloat(String(s||'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0}
-function scansHTML(c){var L=c.scans||[];if(!L.length)return '';
+/* 5/12 nouveau style : une rangée de petites tuiles côte à côte (2 + « Voir les N » au-delà de 3) ; la liste complète s'ouvre en fenêtre */
+function rfOn(){return document.documentElement.classList.contains('rfpg-on')}
+function tuilesRF(c,titre,L,cle,E){E=E||[];if(!L.length&&!E.length)return '';c._rfL=c._rfL||{};c._rfL[cle]={t:titre,L:L};var cap=3-E.length,M=L.length>cap?L.slice(0,cap-1):L;
+ return '<div class="ch-row"><div class="sec-h"><h2>'+titre+'</h2>'+(L.length?'<span>'+L.length+'</span>':'')+'</div><div class="ch-stg">'+E.join('')+M.map(function(x){return '<button class="ch-st" type="button" '+x.a+'><span class="ch-sti">'+x.ic+'</span><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></button>'}).join('')+
+  (L.length>cap?'<button class="ch-st" type="button" data-chall="'+cle+'"><span class="ch-sti">'+SVG(PW.docs)+'</span><b>Voir les '+L.length+'</b><small>'+esc(titre.toLowerCase())+'</small></button>':'')+'</div></div>'}
+function tuileRF(attr,ic,t,s2){return '<button class="ch-st ch-st-a" type="button" '+attr+'><span class="ch-sti">'+ic+'</span><b>'+t+'</b><small>'+s2+'</small></button>'}
+/* le choix « Créer » en fenêtre du bas (nouveau style) ; mêmes actions que les boutons d'avant */
+function creerFenetre(c,vrai){X.xopen('Créer','Pour '+c.n,(vrai?creerVrai(c):creerHTML(c)),'<button class="btn" data-xclose>Annuler</button>',function(){
+  $$('#xsheet [data-chnew]').forEach(function(b){b.addEventListener('click',function(){var t=b.dataset.chnew;X.xclose();if((t==='ac'||t==='fact')&&!c.fin.ht){X.toast('Créez d\'abord le devis','La facture reprend les lignes du devis.');return}setTimeout(function(){preFacture(c,t==='fact'?'solde':t)},300)})});
+  $$('#xsheet [data-chvrai]').forEach(function(b){b.addEventListener('click',function(){X.xclose();var t=b.dataset.chvrai;setTimeout(function(){actionVrai(c,t)},300)})})})}
+/* aucune page ne défile : si la fiche dépasse au-dessus de la barre, les tuiles se resserrent pas à pas */
+function chSerre(){var x=document.getElementById('chx');if(!x||!rfOn())return;['ch-s1','ch-s2','ch-s3'].forEach(function(k){x.classList.toggle(k,false)});var dep=function(){if(x.scrollHeight>x.clientHeight+1)return true;var b=x.getBoundingClientRect().bottom,m=0;[].forEach.call(x.querySelectorAll('.ch-st,.card,.sec-h'),function(e){if(e.offsetParent){var r=e.getBoundingClientRect().bottom;if(r>m)m=r}});return m>b+1};/* 5/12 #chx n'a pas d'ascenseur : on mesure aussi le bas des tuiles */
+ ['ch-s1','ch-s2','ch-s3'].forEach(function(k){if(dep())x.classList.add(k)})}
+function tuilesTout(c,cle){var G=c._rfL&&c._rfL[cle];if(!G)return;
+ X.xopen(G.t,G.L.length+' document'+(G.L.length>1?'s':'')+' · '+c.n,'<div class="card lst cf-l ch-docs">'+G.L.map(function(x){return '<button class="cf-li" type="button" '+x.a+'><span class="cf-av cf-doc">'+x.ic+'</span><span class="tx"><b>'+esc(x.t)+'</b><small>'+esc(x.s2||x.s)+'</small></span><span class="go">›</span></button>'}).join('')+'</div>',
+  '<button class="btn" data-xclose>Fermer</button>',function(){
+  $$('#xsheet [data-chsv]').forEach(function(b){b.addEventListener('click',function(){scanVoir(c,b.dataset.chsv)})});
+  $$('#xsheet [data-cdoc]').forEach(function(b){b.addEventListener('click',function(){voirDoc(c,b.dataset.cdoc)})});
+  $$('#xsheet [data-odoc]').forEach(function(b){b.addEventListener('click',function(){var p=b.dataset.odoc.split('|');X.openDoc(p[0],p[1])})})})}
+function scansHTML(c){var L=c.scans||[];if(!L.length&&!rfOn())return '';
+ /* 5/12 Cyril (« quand il y a trop de documents, le bloc du bas se cache » → « des plus petites tuiles côte à côte ») :
+    nouveau style = petites tuiles 3 par ligne, une seule rangée (2 + « Voir les N » au-delà de 3), la fiche ne pousse plus le dossier du client sous la barre */
+ if(rfOn())return tuilesRF(c,'Scannés',L.map(function(d){var t=SCTY[d.ty]||SCTY.autre;return {a:'data-chsv="'+d.id+'"',ic:SVG(t[1]),t:d.t,s:d.fo||String(d.d||'').replace(/^\S+\s/,''),s2:d.d+(d.mt?' · '+eur(d.mt)+' TTC':'')}}),'scans',[tuileRF('data-chscan',SVG(PW.sc),'Scanner','un document')]);
  return '<div><div class="sec-h"><h2>Scannés</h2><span>'+L.length+'</span></div><div class="card lst cf-l ch-docs">'+L.map(function(d){var t=SCTY[d.ty]||SCTY.autre;
   return '<button class="cf-li" type="button" data-chsv="'+d.id+'"><span class="cf-av cf-doc">'+SVG(t[1])+'</span><span class="tx"><b>'+esc(d.t)+(d.fo?' · '+esc(d.fo):'')+'</b><small>'+esc(d.d)+(d.mt?' · '+eur(d.mt)+' TTC':'')+'</small></span><span class="go">›</span></button>'}).join('')+'</div></div>'}
 function scanVoir(c,id){var d=(c.scans||[]).filter(function(x){return x.id===id})[0];if(!d)return;
@@ -680,11 +702,13 @@ function documents(c){var o=dos(c),L=[],vd=dossierVrai(c);
  var G={devis:[],fact:[],autre:[]};L.forEach(function(x){(/Devis|Pré-devis/.test(x.t)?G.devis:/Facture|acompte/i.test(x.t)?G.fact:G.autre).push(x)});
  var li=function(x){return '<button class="cf-li" type="button" '+x.a+'><span class="cf-av cf-doc">'+x.ic+'</span><span class="tx"><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span><span class="go">›</span></button>'};
  if(vd)return scanBtn()+scansHTML(c)+vd+creerVrai(c);
- return scanBtn()+scansHTML(c)+vd+'<div class="card"><b style="font-size:14px">Créer</b><div class="ch-new" style="margin-top:10px">'+[['pre','Pré-devis',IC.devis],['devis','Devis',IC.devis],['ac','Facture d\'acompte',IC.acompte],['fact','Facture',IC.fact]].map(function(x){return '<button type="button" class="btn" data-chnew="'+x[0]+'">'+x[2]+x[1]+'</button>'}).join('')+'</div>'+
-  '<p class="hint" style="margin-top:8px">Tout passe d\'abord par un brouillon que vous vérifiez. Factures et devis partent ensuite dans VosFactures.</p></div>'+
+ if(rfOn())return scanBtn()+scansHTML(c)+tuilesRF(c,'Documents du chantier',L.map(function(x){return {a:x.a,ic:x.ic,t:x.t,s:String(x.s).split(' · ').pop(),s2:x.s}}),'docs',[tuileRF('data-chcreer=""',SVG('<path d="M12 5v14M5 12h14"/>'),'Créer','devis, facture…')])+(L.length||(c.scans||[]).length?'':'<p class="hint">Aucun document pour ce chantier.</p>');
+ return scanBtn()+scansHTML(c)+vd+creerHTML(c)+
   [['Devis',G.devis],['Factures',G.fact],['Autres documents',G.autre]].map(function(g){return g[1].length?'<div><div class="sec-h"><h2>'+g[0]+'</h2><span>'+g[1].length+'</span></div><div class="card lst cf-l ch-docs">'+g[1].map(li).join('')+'</div></div>':''}).join('')+
   (L.length||vd||(c.scans||[]).length?'':'<p class="hint">Aucun document pour ce chantier.</p>');}
-function scanBtn(){return '<button type="button" class="btn go cf-go" data-chscan><span class="lab"><span class="ic">'+SVG(PW.sc)+'</span><span>Scanner un document</span></span></button>'}
+function creerHTML(c){return '<div class="card"><b style="font-size:14px">Créer</b><div class="ch-new" style="margin-top:10px">'+[['pre','Pré-devis',IC.devis],['devis','Devis',IC.devis],['ac','Facture d\'acompte',IC.acompte],['fact','Facture',IC.fact]].map(function(x){return '<button type="button" class="btn" data-chnew="'+x[0]+'">'+x[2]+x[1]+'</button>'}).join('')+'</div>'+
+  '<p class="hint" style="margin-top:8px">Tout passe d\'abord par un brouillon que vous vérifiez. Factures et devis partent ensuite dans VosFactures.</p></div>'}
+function scanBtn(){if(rfOn())return '';return '<button type="button" class="btn go cf-go" data-chscan><span class="lab"><span class="ic">'+SVG(PW.sc)+'</span><span>Scanner un document</span></span></button>'}
 function pdf(c,d){var o=dos(c),t={ht:d.ht,ttc:d.ttc,tv:r2(d.ttc-d.ht)};
  return '<div class="pdf" role="document"><span class="stamp s-'+(d.st==='brouillon'?'draft':'sent')+'">'+(d.st==='brouillon'?'Brouillon':'Créé'+(d.ty==='devis'?'':'e'))+'</span><div class="pdf-h"><div><b>Dupont Rénovation</b><span>[Adresse] · SIRET [numéro]</span></div><div class="r"><span class="pdf-t">'+esc(TYD[d.ty].toUpperCase())+'</span><span>N° '+(d.st==='brouillon'?'non numéroté':'[numéro VosFactures]')+'</span><span>'+esc(d.d)+'</span></div></div>'+
   '<div class="pdf-c"><span class="pdf-k">Client</span><b>'+esc(o?o.n:c.n)+'</b><span>'+esc(o?o.adr:c.v)+'</span><span class="pdf-k" style="margin-top:6px">Chantier</span><span>'+esc(c.t)+'</span></div>'+
@@ -800,8 +824,11 @@ function lier(c){var id=c.id;
  var agv=$('#ch-agvoir');if(agv)agv.addEventListener('click',function(){var L=evsCh(c),T=X.iso(X.TODAY),n=L.filter(function(e){return e.d>=T})[0];voirPlanning(n?n.d:null)});
  $$('#chx [data-agd]').forEach(function(b){b.addEventListener('click',function(){voirPlanning(b.dataset.agd)})});
  $$('#chx [data-aller]').forEach(function(b){b.addEventListener('click',function(){ouvrir(id,b.dataset.aller)})});
- if(ong){$$('#chx [data-chscan]').forEach(function(b){b.addEventListener('click',function(){scanChantier(c)})})}
+ if(ong||rfOn()){$$('#chx [data-chscan]').forEach(function(b){b.addEventListener('click',function(){scanChantier(c)})})}
  $$('#chx [data-chsv]').forEach(function(b){b.addEventListener('click',function(){scanVoir(c,b.dataset.chsv)})});
+ $$('#chx [data-chall]').forEach(function(b){b.addEventListener('click',function(){tuilesTout(c,b.dataset.chall)})});
+ $$('#chx [data-chcreer]').forEach(function(b){b.addEventListener('click',function(){creerFenetre(c,false)})});
+ if(rfOn()){requestAnimationFrame(chSerre);setTimeout(chSerre,600);var vdo=$('#ch-vdos');if(vdo&&window.MutationObserver)new MutationObserver(function(){requestAnimationFrame(chSerre)}).observe(vdo,{childList:true})}
  $$('#chx [data-eqt]').forEach(function(b){b.addEventListener('click',function(){EQT=b.dataset.eqt;var v=$('#chx .cp-vues');if(v)v.setAttribute('data-t',EQT);$$('#chx .cp-tabs [data-eqt]').forEach(function(x){x.setAttribute('aria-selected',String(x.dataset.eqt===EQT))});
    if(!b.closest('.cp-tabs')){var tg=$('#chx .cp-v-'+EQT);if(tg)tg.scrollIntoView({behavior:'smooth',block:'start'})}})});
  var mm=$('#chx .ch-mini [aria-selected="true"]');if(mm){var pm=mm.parentNode;pm.scrollLeft=mm.offsetLeft-pm.offsetLeft-pm.clientWidth/2+mm.offsetWidth/2}
