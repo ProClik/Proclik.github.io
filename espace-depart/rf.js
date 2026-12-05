@@ -484,7 +484,9 @@ root.classList.toggle("rfpg-on",RFPG);
 function xsHero(x){var xi=$("#x-in",x),hd=$(".xhead",x);if(!xi||!hd)return;var o=null,act="",bk=$("#x-back",x),sous=bk&&!bk.hidden;
   if(!sous&&x.classList.contains("rf-plein")){
    var ou=$(".clw-ou",xi),tot=$(".dv-tot",xi),col=$(".colis",xi),rg=$("#m-id",xi),pl=$(".pl-2",xi);
-   if(ou){cache(ou);var id=$(".cl-id",xi),R=$$(".clw-r",xi);R.forEach(cache);
+   var xhd=$(".rf-xhd",xi); /* 5/12 : une fenêtre peut donner elle-même son chiffre au bloc noir (rentabilité du chantier) */
+   if(xhd){o={k:xhd.dataset.k,n:xhd.dataset.n,u:xhd.dataset.u,s:xhd.dataset.s}}
+   else if(ou){cache(ou);var id=$(".cl-id",xi),R=$$(".clw-r",xi);R.forEach(cache);
      o={k:txt($("small",ou)),n:txt($("b",ou)),mot:1,s:id?txt($("small",id)):"",go:px($("button",ou),"xou"),more:txt($("button",ou))};
      act='<div class="rf-xact">'+R.map(function(b,i){var ic=$(".clw-ri",b);return '<button type="button" class="rf-xa" data-rfg="'+esc(px(b,"xa"+i))+'"'+(b.disabled?" disabled":"")+'><span>'+(ic?ic.innerHTML:"")+"</span><small>"+esc(txt($(".clw-rn",b)))+"</small></button>"}).join("")+"</div>"}
    else if(tot){cache(tot);var T=$$(":scope>div",tot).map(function(z){return [txt($("small",z)),txt($("b,span",z))]});

@@ -1049,3 +1049,42 @@ html.rf.rfpg-on #chx.ch-s1 .ch-st{min-height:88px;padding:10px}html.rf.rfpg-on #
 html.rf.rfpg-on #chx.ch-s1 .sec-h{margin-top:10px!important;margin-bottom:6px!important}
 html.rf.rfpg-on #chx.ch-s2 .ch-st small{display:none}html.rf.rfpg-on #chx.ch-s2 .ch-st{min-height:76px}
 html.rf.rfpg-on #chx.ch-s3 .ch-st .ch-sti{display:none}html.rf.rfpg-on #chx.ch-s3 .ch-st{min-height:56px;justify-content:center}html.rf.rfpg-on #chx.ch-s3 .ch-st b{padding-top:0;margin:0}
+/* ===== 5/12 RENTABILITÉ DU CHANTIER (page Finances au nouveau style) ===== */
+html.rf.rfpg-on .ch-st.ch-st-m small{color:var(--rf-ink,#0F0F10);font-weight:600;font-size:12px}
+html.rf.rfpg-on[data-theme=dark] .ch-st.ch-st-m small{color:#F4F4F5}
+html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m small{display:block}html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m .ch-sti{display:none}html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m b{padding-top:0}
+html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m{justify-content:flex-end}
+html.rf.rfpg-on .ch-st[data-rffini] .ch-sti{background:var(--rf-soft,#E9E9EB)!important;color:var(--rf-mute,#8E8E93)!important}
+html.rf.rfpg-on .ch-st[data-rffini] b{color:var(--rf-mute,#8E8E93)}
+/* fenêtres du détail : cartes séparées 26 px (comme les cartes du Planning Jour), jamais de traits */
+html.rf.rfpg-on #xsheet .rfl{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+html.rf.rfpg-on #xsheet .rfl-c{display:flex;align-items:center;gap:12px;width:100%;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);border:0;border-radius:26px;padding:12px 16px 12px 12px;text-align:left;font:inherit;font-family:'RFG',system-ui,-apple-system,sans-serif;letter-spacing:-.015em;min-height:62px;-webkit-tap-highlight-color:transparent;transition:transform .2s;box-shadow:none}
+html.rf.rfpg-on #xsheet button.rfl-c:active{transform:scale(.98)}
+html.rf.rfpg-on #xsheet .rfl-i{width:38px;height:38px;border-radius:50%;background:var(--rf-soft,#E9E9EB);display:grid;place-items:center;flex:none;box-shadow:none}
+html.rf.rfpg-on #xsheet .rfl-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.35}
+html.rf.rfpg-on #xsheet .rfl-t{flex:1;min-width:0;display:flex;flex-direction:column}
+html.rf.rfpg-on #xsheet .rfl-t b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf.rfpg-on #xsheet .rfl-t small{font-size:12px;color:var(--rf-mute,#8E8E93);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf.rfpg-on #xsheet .rfl-c strong{font-size:14.5px;font-weight:600;white-space:nowrap;flex:none}
+html.rf.rfpg-on #xsheet .rfl-go{font-style:normal;color:var(--rf-mute,#8E8E93);font-size:18px;margin-left:-4px}
+html.rf.rfpg-on #xsheet .rfl-c.rf-dk{background:var(--rf-blk);color:#fff}html.rf.rfpg-on #xsheet .rfl-c.rf-dk .rfl-i{background:rgba(255,255,255,.12);color:#fff}html.rf.rfpg-on #xsheet .rfl-c.rf-dk small{color:rgba(255,255,255,.6)}
+html.rf.rfpg-on[data-theme=dark] #xsheet .rfl-c.rf-dk{background:#F4F4F5;color:#111}html.rf.rfpg-on[data-theme=dark] #xsheet .rfl-c.rf-dk .rfl-i{background:rgba(0,0,0,.08);color:#111}html.rf.rfpg-on[data-theme=dark] #xsheet .rfl-c.rf-dk small{color:rgba(0,0,0,.55)}
+html.rf.rfpg-on #xsheet .rfl-s{display:grid;grid-template-columns:1fr auto;gap:8px 12px;background:var(--rf-card,#fff);border-radius:26px;padding:16px 18px;margin:0 0 8px;font-family:'RFG',system-ui,-apple-system,sans-serif;font-size:14px}
+html.rf.rfpg-on #xsheet .rfl-s span{color:var(--rf-mute,#8E8E93)}html.rf.rfpg-on #xsheet .rfl-s b{font-weight:600;text-align:right}html.rf.rfpg-on #xsheet .rfl-s b.rfl-st{font-size:16px}
+html.rf.rfpg-on #xsheet .rfl-cmp{border-radius:26px}html.rf.rfpg-on #xsheet .rfl-h{display:block;font-size:14px;margin-bottom:8px}
+html.rf.rfpg-on #xsheet .sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:6px 4px 8px}html.rf.rfpg-on #xsheet .sec-h h2{font-size:17px;font-weight:600;margin:0}html.rf.rfpg-on #xsheet .sec-h span{color:var(--rf-mute,#8E8E93);font-size:13px}
+/* 5/12 : « ‹ Chantiers » en pastille = ancien style → simple chevron fin, comme le retour de la fiche chantier */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #xsheet .xhead > div > #f2bk{font-size:0!important;color:transparent!important;background:none!important;border:0!important;box-shadow:none!important;width:34px;height:30px;padding:0!important;margin:0 0 6px -6px!important;position:relative;display:block;border-radius:0!important}
+html.rf.rfpg-on body:not(#z) #xsheet #f2bk::before{content:"";position:absolute;left:12px;top:8px;width:12px;height:12px;border-left:1.6px solid #fff;border-bottom:1.6px solid #fff;transform:rotate(45deg)}
+html.rf.rfpg-on.rf-inv[data-theme=dark] body:not(#z) #xsheet #f2bk::before{border-color:#111}
+html.rf.rfpg-on #xsheet .rfl-hd{display:flex;justify-content:space-between;align-items:baseline;margin:4px 6px 8px;font-family:'RFG',system-ui,-apple-system,sans-serif}html.rf.rfpg-on #xsheet .rfl-hd b{font-size:17px;font-weight:600}html.rf.rfpg-on #xsheet .rfl-hd span{color:var(--rf-mute,#8E8E93);font-size:13px}
+html.rf.rfpg-on #xsheet .rfl-c[hidden]{display:none}
+html.rf.rfpg-on #xsheet #x-in.rfl-s1 .rfl{gap:6px;margin-bottom:10px}html.rf.rfpg-on #xsheet #x-in.rfl-s1 .rfl-c{min-height:52px;padding:8px 14px 8px 8px}html.rf.rfpg-on #xsheet #x-in.rfl-s1 .rfl-i{width:34px;height:34px}
+html.rf.rfpg-on #xsheet #x-in.rfl-s2 .rfl-c small{display:none}html.rf.rfpg-on #xsheet #x-in.rfl-s2 .rfl-c{min-height:46px}html.rf.rfpg-on #xsheet #x-in.rfl-s2 .rfl-s{padding:12px 16px;gap:4px 12px}
+html.rf.rfpg-on #xsheet #x-in.ch-s1 .ch-st{min-height:88px;padding:10px}html.rf.rfpg-on #xsheet #x-in.ch-s1 .ch-st .ch-sti{width:30px;height:30px}
+html.rf.rfpg-on #xsheet #x-in.ch-s1 .sec-h{margin-top:10px!important;margin-bottom:6px!important}
+html.rf.rfpg-on #xsheet #x-in.ch-s2 .ch-st small{display:none}html.rf.rfpg-on #xsheet #x-in.ch-s2 .ch-st{min-height:76px}
+html.rf.rfpg-on #xsheet #x-in.ch-s3 .ch-st .ch-sti{display:none}html.rf.rfpg-on #xsheet #x-in.ch-s3 .ch-st{min-height:56px;justify-content:center}html.rf.rfpg-on #xsheet #x-in.ch-s3 .ch-st b{padding-top:0;margin:0}
+html.rf.rfpg-on #xsheet .ch-row + .ch-row{margin-top:6px}
+html.rf.rfpg-on body:not(#z) #xsheet .ch-row .sec-h .ti-ic{display:none!important}html.rf.rfpg-on body:not(#z) #xsheet .ch-row .sec-h{margin:2px 6px 8px!important}html.rf.rfpg-on body:not(#z) #xsheet .ch-row .sec-h h2{font-size:17px!important;font-weight:600!important;margin:0!important}
+html.rf.rfpg-on .ch-st.rf-dk{background:var(--rf-blk);color:#fff}html.rf.rfpg-on .ch-st.rf-dk .ch-sti{background:rgba(255,255,255,.12);color:#fff}html.rf.rfpg-on .ch-st.rf-dk small{color:rgba(255,255,255,.6)}html.rf.rfpg-on[data-theme=dark] .ch-st.rf-dk{background:#F4F4F5;color:#111}html.rf.rfpg-on[data-theme=dark] .ch-st.rf-dk .ch-sti{background:rgba(0,0,0,.08);color:#111}html.rf.rfpg-on[data-theme=dark] .ch-st.rf-dk small{color:rgba(0,0,0,.55)}
