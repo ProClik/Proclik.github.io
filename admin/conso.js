@@ -16,6 +16,8 @@ var CSS='<style>.cs-m{display:flex;align-items:center;gap:8px}.cs-m b{flex:1;tex
  '.cs-l{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--li);background:transparent;text-align:left;cursor:pointer}.cs-l:first-of-type{border-top:0}'+
  '.cs-l .n{flex:1;min-width:0}.cs-l .n b{display:block;font-size:15.5px}.cs-l .n span{display:block;font-size:12.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
  '.cs-l .p{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.cs-l .ch{color:var(--mu);font-size:20px}'+
+ '.cs-lim{margin-top:12px;padding-top:12px;border-top:1px solid var(--li)}.cs-bar{height:6px;border-radius:3px;background:var(--li);overflow:hidden;margin:6px 0 10px}.cs-bar i{display:block;height:100%;background:var(--n1-nuit)}.cs-bar i.w{background:var(--n1-warn)}.cs-bar i.al{background:var(--n1-alert)}'+
+ '.cs-lr{display:flex;gap:8px;align-items:center}.cs-lr input{flex:1;min-width:0;margin:0}.cs-lr .btn{flex:none}'+
  '.cs-d{padding:10px 0;border-top:1px solid var(--li);font-size:13.5px}.cs-d:first-of-type{border-top:0}.cs-d .h{display:flex;gap:8px;align-items:baseline}.cs-d .h b{flex:1;min-width:0}.cs-d .h .p{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}'+
  '.cs-d .m{color:var(--mu);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}</style>';
 var NOMS={document:'Documents',mur:'Murs',plan:'Plans',banc:'Banc d\'essai'};
@@ -37,10 +39,14 @@ function charger(){var Z=$('#conso');if(!Z)return;if(!MOIS)MOIS=moisCourant();
  api('/admin/conso?mois='+MOIS).then(function(j){D=j;liste()},function(e){Z.innerHTML=CSS+'<div class="card"><h2>Coût de Cliky</h2><p class="err">'+esc(e.message)+'</p></div>'})}
 function entete(){var dernier=MOIS>=moisCourant();
  return '<div class="cs-m"><button class="adw-rd" type="button" data-cm="-1" aria-label="Mois d\'avant">'+G+'</button><b>'+esc(nomMois(MOIS))+'</b><button class="adw-rd" type="button" data-cm="1" aria-label="Mois d\'après"'+(dernier?' disabled':'')+'>'+Dr+'</button></div>'}
+/* Limite du mois (5/12) : alerte à 80 % puis à 100 % (bandeau, notification, e-mail). Modifiable ici, bouton Enregistrer. */
+function limite(T){var L=+D.seuil||20,pc=Math.min(100,Math.round((+T.usd||0)/L*100)),cl=pc>=100?'al':pc>=80?'w':'';
+ return '<div class="cs-lim"><div class="mu">'+(MOIS===moisCourant()?pc+'\u00a0% de votre limite du mois':'Limite du mois')+' · prévenu à 80\u00a0% et à 100\u00a0%</div><div class="cs-bar"><i class="'+cl+'" style="width:'+pc+'%"></i></div>'+
+  '<div class="cs-lr"><input class="t" id="cs-lim" type="text" inputmode="decimal" aria-label="Limite du mois en dollars" value="'+String(L).replace('.',',')+'"><span class="mu">$ / mois</span><button class="btn go sm" type="button" id="cs-lok">Enregistrer</button></div></div>'}
 function liste(){var Z=$('#conso'),j=D,T=j.total||{n:0,usd:0},par={};
  (j.comptes||[]).forEach(function(c){Object.keys(c.par||{}).forEach(function(k){var p=par[k]=par[k]||{n:0,usd:0};p.n+=c.par[k].n;p.usd+=c.par[k].usd})});
  var h=CSS+'<div class="card">'+entete()+
-  '<div class="cs-big">'+usd(T.usd)+'</div><div class="cs-sub mu">'+(T.n?lect(T.n)+' · tous les comptes':'Aucune lecture ce mois-ci')+'</div>'+tuiles(par)+'</div>';
+  '<div class="cs-big">'+usd(T.usd)+'</div><div class="cs-sub mu">'+(T.n?lect(T.n)+' · tous les comptes':'Aucune lecture ce mois-ci')+'</div>'+tuiles(par)+limite(T)+'</div>';
  h+='<div class="card"><h2>Par compte</h2>'+((j.comptes||[]).length?(j.comptes||[]).map(function(c){
    var s=Object.keys(NOMS).filter(function(k){return c.par&&c.par[k]}).map(function(k){return c.par[k].n+' '+NOMS[k].toLowerCase()}).join(' · ');
    return '<button class="cs-l" type="button" data-cc="'+esc(c.compte)+'"><span class="n"><b>'+esc(c.nom||c.compte)+'</b><span>'+esc(s)+(c.rates?' · '+c.rates+' ratée'+(c.rates>1?'s':''):'')+'</span></span><span class="p">'+usd(c.usd)+'</span><span class="ch" aria-hidden="true">›</span></button>'}).join(''):'<p class="mu" style="margin:6px 0 0">Rien ce mois-ci.</p>')+'</div>';
@@ -58,7 +64,9 @@ function rendreDetail(){var Z=$('#conso'),j=DET,T=j.total||{n:0,usd:0,entree:0,s
     '<div class="m">'+esc(heure(l.le))+(quoi?' · '+esc(quoi):'')+(l.nom&&l.doc?' · '+esc(l.nom):'')+'</div>'+
     '<div class="m">'+nb(l.entree)+' jetons envoyés · '+nb(l.sortie)+' reçus'+(l.cache_l?' · '+nb(l.cache_l)+' en mémoire':'')+(l.erreur?' · '+esc(l.erreur):'')+'</div></div>'}).join(''):'<p class="mu" style="margin:6px 0 0">Aucune lecture ce mois-ci.</p>')+'</div>';
  Z.innerHTML=h;brancher(Z);$('#cs-ret').onclick=function(){CPT='';DET=null;charger()}}
-function brancher(Z){[].forEach.call(Z.querySelectorAll('[data-cm]'),function(b){b.onclick=function(){MOIS=moisPlus(MOIS,+b.dataset.cm);charger()}});
+function brancher(Z){var lok=$('#cs-lok',Z);if(lok)lok.onclick=function(){var v=$('#cs-lim',Z).value;lok.disabled=true;
+  api('/admin/conso/seuil',{method:'POST',body:{usd:v}}).then(function(j){D.seuil=j.seuil;A.toast('Limite enregistrée : '+String(j.seuil).replace('.',',')+' $ par mois');liste()},function(e){A.toast(e.message);lok.disabled=false})};
+ [].forEach.call(Z.querySelectorAll('[data-cm]'),function(b){b.onclick=function(){MOIS=moisPlus(MOIS,+b.dataset.cm);charger()}});
  [].forEach.call(Z.querySelectorAll('[data-cc]'),function(b){b.onclick=function(){CPT=b.dataset.cc;charger()}});
  var p=Z.closest('.adw-pan');if(p)p.scrollTop=0}
 /* petit résumé pour le widget de l'Accueil */
