@@ -72,8 +72,8 @@ var RFIC2={
  equipe:'<circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.2A4.5 4.5 0 0 1 20.5 19"/>',
  planning:'<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 13.5h.1M12 13.5h.1M16 13.5h.1M8 16.5h.1M12 16.5h.1"/>',
  euro:'<path d="M17 6.5a6.5 6.5 0 1 0 0 11M5 10.5h8M5 13.5h8"/>'};
-function fins(){if(!tel())return;var tout=root.classList.contains("rfpg-on");[].forEach.call(d.querySelectorAll(tout?"svg.pci":"#rfnav svg.pci,#f2m.rfm svg.pci,#rfpl svg.pci,.rfa svg.pci,.rfx svg.pci,#rfsheet svg.pci"),function(g){var k=g.getAttribute("data-pci"),m=RFICM[k]||(tout?RFIC2[k]:"");if(!m)return;
-  var n=d.createElementNS("http://www.w3.org/2000/svg","svg");n.setAttribute("viewBox","0 0 24 24");n.setAttribute("aria-hidden","true");n.setAttribute("class","rfi");n.setAttribute("data-rfi",k);n.innerHTML=m;g.parentNode.replaceChild(n,g)})}
+function fins(){if(!tel())return;var tout=root.classList.contains("rfpg-on");[].forEach.call(d.querySelectorAll(tout?"svg.pci":"#rfnav svg.pci,#f2m.rfm svg.pci,#rfpl svg.pci,.rfa svg.pci,.rfx svg.pci,#rfsheet svg.pci"),function(g){var k=g.getAttribute("data-pci"),m=(g.closest("label")&&RFIC2[k])||RFICM[k]||(tout?RFIC2[k]:"");if(!m)return; /* 5/12 : dans un champ de recherche, la loupe reste fine (comme dans Tout l'Espace) */
+  var n=d.createElementNS("http://www.w3.org/2000/svg","svg");n.setAttribute("viewBox","0 0 24 24");n.setAttribute("aria-hidden","true");n.setAttribute("class",((g.getAttribute("class")||"").replace(/\bpci\b/g,"")+" rfi").trim()); /* 5/12 : garde la taille prévue (la loupe du Scanner devenait géante) */n.setAttribute("data-rfi",k);n.innerHTML=m;g.parentNode.replaceChild(n,g)})}
 var finT=0;new MutationObserver(function(){if(finT)return;finT=requestAnimationFrame(function(){finT=0;fins()})}).observe(d.body,{childList:true,subtree:true});
 var I={
  mic:sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
@@ -518,7 +518,7 @@ function xsHero(x){var xi=$("#x-in",x),hd=$(".xhead",x);if(!xi||!hd)return;var o
   if(w._h!==h){w._h=h;w.innerHTML=h}x.classList.add("rf-xhon")}
 d.addEventListener("click",function(e){var a=e.target.closest("#xsheet .rf-xh [data-rfg]");if(!a)return;var g=a.dataset.rfg;if(g.indexOf("px:")!==0)return;e.preventDefault();e.stopPropagation();
   var t=$$("#xsheet [data-rfpx]").filter(function(z){return z.dataset.rfpx===g.slice(3)})[0];if(t)t.click()},true);
-if(root.classList.contains("rfpg-on")){var xsP=function(){var x=d.getElementById("xsheet");if(!x)return;var on=x.classList.contains("on")&&(x.getBoundingClientRect().top<60||x.offsetTop<60); /* 5/12 : offsetTop = place finale, même pendant l'animation d'ouverture (bande de l'heure noire tout de suite) */x.classList.toggle("rf-plein",on);try{xsHero(x)}catch(er){}};
+if(root.classList.contains("rfpg-on")){var xsP=function(){var x=d.getElementById("xsheet");if(!x)return;var on=x.classList.contains("on")&&tel(); /* 5/12 (règle Cyril 4/12 21h18 : chaque fenêtre en pleine page, sans exception) : toute fenêtre ouverte sur téléphone est pleine page */ /* 5/12 : offsetTop = place finale, même pendant l'animation d'ouverture (bande de l'heure noire tout de suite) */x.classList.toggle("rf-plein",on);try{xsHero(x)}catch(er){}};
  setInterval(function(){if(d.getElementById("xsheet")&&d.getElementById("xsheet").classList.contains("on"))xsP()},400);d.addEventListener("transitionend",function(e){if(e.target&&e.target.id==="xsheet")xsP()},true);
  (function(){var x=d.getElementById("xsheet");if(x&&window.MutationObserver){var xon=null;new MutationObserver(function(){var o=x.classList.contains("on");if(o===xon)return;xon=o;xsP()}).observe(x,{attributes:true,attributeFilter:["class"]})}})()}
 Object.keys(PG).forEach(function(k){RFP[k]=1});

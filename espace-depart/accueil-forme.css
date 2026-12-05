@@ -665,3 +665,4 @@ body.pjo .pb{opacity:0;transform:translateY(30px);pointer-events:none}
 .f2 .pj.nv .nf::before{left:71px}
 /* forme 3 : « À faire » en carte, nettement à part du fil des rendez-vous */
 .f2 .pj.k3 .nf+.grt{margin-top:18px}
+.f2dc .f2dc-c{display:none}
