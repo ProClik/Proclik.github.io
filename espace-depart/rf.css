@@ -1149,7 +1149,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-equipe .
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-equipe .cheq-l>.cheq-j{background:var(--rf-card,#fff)!important;border:0!important;border-radius:26px!important;padding:12px 14px!important;margin:0!important;box-shadow:none!important}
 /* ===== 5/12 GRAPHIQUE DE RENTABILITÉ (bloc noir + petite tuile de la fiche) =====
    Une barre = le prix vendu HT ; achats / frais / salariés en blancs plus ou moins forts, ce qu'il vous reste en laiton. */
-html.rf .rfg{margin-top:14px}
+html.rf .rfg-w{margin-top:14px}
 html.rf .rfg-b{display:flex;gap:3px;height:10px;width:100%;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.10)}
 html.rf .rfg-b>i{display:block;height:100%;min-width:3px;border-radius:999px}
 html.rf .rfg-a{background:#FFFFFF}html.rf .rfg-f{background:rgba(255,255,255,.55)}html.rf .rfg-s{background:rgba(255,255,255,.28)}
@@ -1161,13 +1161,14 @@ html.rf .rfg-l i{width:8px;height:8px;border-radius:50%;display:inline-block}
 html.rf.rf-inv[data-theme=dark] .rfg-b{background:rgba(0,0,0,.08)}html.rf.rf-inv[data-theme=dark] .rfg-a{background:#111}html.rf.rf-inv[data-theme=dark] .rfg-f{background:rgba(0,0,0,.5)}html.rf.rf-inv[data-theme=dark] .rfg-s{background:rgba(0,0,0,.25)}
 html.rf.rf-inv[data-theme=dark] .rfg-l{color:rgba(0,0,0,.55)}html.rf.rf-inv[data-theme=dark] .rfg-l b{color:#111}
 /* petite tuile de la fiche : même barre, sur la tuile blanche */
-html.rf.rfpg-on #chx .chw.chw-rg{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:8px;padding:12px!important;text-align:left}
+html.rf.rfpg-on #chx .chw.chw-rg{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:space-between!important;gap:6px;padding:14px 12px 12px!important;text-align:left}
+html.rf.rfpg-on #chx .chw-rg .chw-rgt{display:flex;flex-direction:column;gap:1px;min-width:0}html.rf.rfpg-on #chx .chw-rg .chw-rgv{font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--rf-ink)}html.rf.rfpg-on #chx .chw-rg .chw-rgv.neg{color:#C9705A}html.rf.rfpg-on #chx .chw-rg .chw-rgp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.rf.rfpg-on #chx .chw.chw-rg .chw-rn{text-align:left!important}
 html.rf.rfpg-on #chx .chw-rg .rfg-b{height:8px;gap:2px;background:var(--rf-soft,#E9E9EB)}
 html.rf.rfpg-on #chx .chw-rg .rfg-a{background:var(--rf-blk,#262628)}html.rf.rfpg-on #chx .chw-rg .rfg-f{background:rgba(38,38,40,.5)}html.rf.rfpg-on #chx .chw-rg .rfg-s{background:rgba(38,38,40,.25)}
 html.rf.rfpg-on[data-theme=dark] #chx .chw-rg .rfg-b{background:rgba(255,255,255,.1)}html.rf.rfpg-on[data-theme=dark] #chx .chw-rg .rfg-a{background:#F4F4F5}html.rf.rfpg-on[data-theme=dark] #chx .chw-rg .rfg-f{background:rgba(244,244,245,.55)}html.rf.rfpg-on[data-theme=dark] #chx .chw-rg .rfg-s{background:rgba(244,244,245,.28)}
 html.rf.rfpg-on #chx .chw-rg .chw-rgp{font-size:11.5px;color:var(--rf-mute,#8E8E93);font-weight:500}html.rf.rfpg-on #chx .chw-rg .chw-rgp.neg{color:#C9705A}
-html.rf .rfhero>.rfg{flex:1 0 100%;width:100%;margin-top:12px}
+html.rf .rfhero>.rfg-w{flex:1 0 100%;width:100%;margin-top:12px}
 html.rf .rfg-l{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 18px;margin-top:9px;font-size:11.5px}
 
 /* 5/12 FENÊTRE SCANNER au nouveau style (Cyril : toutes les fenêtres pareil) : champ = pastille comme la recherche de Tout,

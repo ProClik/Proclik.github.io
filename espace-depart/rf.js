@@ -421,7 +421,7 @@ function heroH(o){if(!o)return "";
   return '<div class="rfhero'+(o.go?" rf-hgo":"")+'"'+(o.go?' data-rfg="'+esc(o.go)+'" role="button" tabindex="0"':"")+'>'+(o.k?'<small class="rfh-k">'+esc(o.k)+"</small>":"")+
    '<div class="rf-r"><div style="flex:1;min-width:0"><div class="rfh-n'+(o.mot?" rfh-mot":"")+'">'+esc(o.n)+(o.u?"<em>"+esc(o.u)+"</em>":"")+"</div>"+(o.s?'<div class="rf-s">'+esc(o.s)+"</div>":"")+"</div>"+
    (o.go?'<span class="rf-go" aria-hidden="true">'+(o.ic||I.chd)+"</span>":"")+"</div>"+
-   (o.chart?'<div class="rfg">'+o.chart+'</div>':"")+
+   (o.chart?'<div class="rfg-w">'+o.chart+'</div>':"")+
    (o.bar!=null?'<div class="rfbar rf-bw"><i style="width:'+Math.max(2,Math.min(100,o.bar))+'%"></i></div>':"")+
    (o.more?'<div class="rfmore"><span>'+esc(o.more)+"</span></div>":"")+"</div>"}
 function heroDevis(V){var c=$(".cf-hero",V);if(!c)return heroDevisVrai(V);cache(c);var b=$("b",c),em=b&&$("em",b),bt=$("button",c);
