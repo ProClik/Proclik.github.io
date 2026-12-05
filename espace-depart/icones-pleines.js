@@ -32,10 +32,16 @@ function change(s){if(s.hasAttribute("data-pci"))return;var k=SIG[s.innerHTML.re
 function teinte(s){if(!s.classList.contains("pci")||s.hasAttribute("data-pct"))return;var c=(getComputedStyle(s).color.match(/[\d.]+/g)||[]).map(Number);if(c.length<3)return;s.setAttribute("data-pct","");
   if(Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2])>40)s.setAttribute("data-pcc","");else if(c[0]+c[1]+c[2]>600&&!document.documentElement.matches('[data-theme=dark]'))s.setAttribute("data-pcw","")}
 function un(s){change(s);teinte(s)}
-function tout(r){if(r.tagName==="svg"||r.tagName==="SVG"){un(r);return}if(r.querySelectorAll)[].forEach.call(r.querySelectorAll("svg"),un)}
+/* 5/12 : d'abord toutes les icônes changent, puis on lit toutes les couleurs, puis on écrit (avant : écrire/lire en
+   alternance recalculait la page à chaque icône, une des causes des saccades au changement de page) */
+function teintes(L){var a=[];L.forEach(function(s){if(!s.classList.contains("pci")||s.hasAttribute("data-pct"))return;a.push([s,(getComputedStyle(s).color.match(/[\d.]+/g)||[]).map(Number)])});
+  var nuit=document.documentElement.matches('[data-theme=dark]');
+  a.forEach(function(x){var s=x[0],c=x[1];if(c.length<3)return;s.setAttribute("data-pct","");
+    if(Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2])>40)s.setAttribute("data-pcc","");else if(c[0]+c[1]+c[2]>600&&!nuit)s.setAttribute("data-pcw","")})}
+function tout(r){var L=(r.tagName==="svg"||r.tagName==="SVG")?[r]:(r.querySelectorAll?[].slice.call(r.querySelectorAll("svg")):[]);L.forEach(change);teintes(L)}
 tout(document.body||document.documentElement);
 var file=[],prevu=false;
 new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="childList"){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)file.push(n)});if(m.target&&m.target.tagName&&m.target.closest&&m.target.closest("svg"))file.push(m.target.closest("svg"))}});
-  if(!prevu&&file.length){prevu=true;requestAnimationFrame(function(){prevu=false;var f=file;file=[];f.forEach(tout);nb()})}})
+  if(!prevu&&file.length){prevu=true;requestAnimationFrame(function(){prevu=false;var f=file;file=[];var L=[];f.forEach(function(r){if(!r.isConnected)return;if(r.tagName==="svg"||r.tagName==="SVG")L.push(r);else if(r.querySelectorAll)[].push.apply(L,r.querySelectorAll("svg"))});L.forEach(change);teintes(L);nb()})}})
   .observe(document.documentElement,{childList:true,subtree:true});
 })();

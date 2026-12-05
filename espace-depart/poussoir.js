@@ -10,18 +10,23 @@
   function galet(b){var t=document.createTreeWalker(b,NodeFilter.SHOW_ELEMENT),n;
     while((n=t.nextNode())){if(CHAMP.indexOf(n.tagName)>-1||n instanceof SVGElement)continue;if(ombre(n))return n}return null}
   function pose(el,cl,figes){figes.push([el,el.style.transition]);el.style.transition="none";el.classList.add(cl)}
-  function marque(racines){var figes=[];
+  /* 5/12 : d'abord on LIT tout (ombres), ensuite on ÉCRIT tout (classes) : avant, chaque bouton écrivait puis relisait
+     le style, ce qui recalculait toute la page à chaque bouton (jusqu'à 2 s par changement de page sur un petit
+     appareil : c'était une des causes des saccades vues par Cyril le 5/12). Même résultat, en une seule fois. */
+  function marque(racines){var vus=[],a=[];
     racines.forEach(function(r){
       var l=[].slice.call(r.querySelectorAll(SEL));if(r.matches&&r.matches(SEL))l.unshift(r);
       l.forEach(function(b){
-        if(b.hasAttribute("data-pk"))return;b.setAttribute("data-pk","");
+        if(b.hasAttribute("data-pk")||b._pk)return;b._pk=1;vus.push(b);
         if(b instanceof SVGElement||b.closest("svg"))return;
         var lab=b.tagName==="LABEL";
         if(lab&&!b.querySelector('input[type="file"],input[type="checkbox"],input[type="radio"]'))return;
-        pose(b,"pk",figes);
-        if(!lab&&!ombre(b)){var g=galet(b);if(g)pose(g,"pk-v",figes)}
+        a.push([b,"pk"]);
+        if(!lab&&!ombre(b)){var g=galet(b);if(g)a.push([g,"pk-v"])}
       })});
-    if(!figes.length)return;
+    vus.forEach(function(b){b.setAttribute("data-pk","")});
+    if(!a.length)return;var figes=[];
+    a.forEach(function(x){pose(x[0],x[1],figes)});
     void document.body.offsetWidth; /* le style final est pris tel quel, sans animation… */
     figes.forEach(function(f){f[0].style.transition=f[1]}) /* …puis les effets au toucher reviennent */
   }
