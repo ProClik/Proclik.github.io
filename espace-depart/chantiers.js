@@ -492,7 +492,30 @@ function manquants(c,MQ){var tout=[];MQ.forEach(function(m){m.L.forEach(function
    setTimeout(function(){if(window.PCPLAN&&PCPLAN.fiche)PCPLAN.fiche({ty:'liv',ch:c.id,d:iso,s:'08:00'})},350)});
   $('#mq-mail').addEventListener('click',function(){setTimeout(function(){X.xclose()},300)})})}
 function nb2(s){var n=parseFloat(String(s||'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0}
-function scansHTML(c){var L=c.scans||[];if(!L.length)return '';
+/* 5/12 nouveau style : une rangée de petites tuiles côte à côte (2 + « Voir les N » au-delà de 3) ; la liste complète s'ouvre en fenêtre */
+function rfOn(){return document.documentElement.classList.contains('rfpg-on')}
+function tuilesRF(c,titre,L,cle,E){E=E||[];if(!L.length&&!E.length)return '';c._rfL=c._rfL||{};c._rfL[cle]={t:titre,L:L};var cap=3-E.length,M=L.length>cap?L.slice(0,cap-1):L;
+ return '<div class="ch-row"><div class="sec-h"><h2>'+titre+'</h2>'+(L.length?'<span>'+L.length+'</span>':'')+'</div><div class="ch-stg">'+E.join('')+M.map(function(x){return '<button class="ch-st" type="button" '+(x.a||'')+'><span class="ch-sti">'+x.ic+'</span><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></button>'}).join('')+
+  (L.length>cap?'<button class="ch-st" type="button" data-chall="'+cle+'"><span class="ch-sti">'+SVG(PW.docs)+'</span><b>Voir les '+L.length+'</b><small>'+esc(titre.toLowerCase())+'</small></button>':'')+'</div></div>'}
+function tuileRF(attr,ic,t,s2){return '<button class="ch-st ch-st-a" type="button" '+attr+'><span class="ch-sti">'+ic+'</span><b>'+t+'</b><small>'+s2+'</small></button>'}
+/* le choix « Créer » en fenêtre du bas (nouveau style) ; mêmes actions que les boutons d'avant */
+function creerFenetre(c,vrai){X.xopen('Créer','Pour '+c.n,(vrai?creerVrai(c):creerHTML(c)),'<button class="btn" data-xclose>Annuler</button>',function(){
+  $$('#xsheet [data-chnew]').forEach(function(b){b.addEventListener('click',function(){var t=b.dataset.chnew;X.xclose();if((t==='ac'||t==='fact')&&!c.fin.ht){X.toast('Créez d\'abord le devis','La facture reprend les lignes du devis.');return}setTimeout(function(){preFacture(c,t==='fact'?'solde':t)},300)})});
+  $$('#xsheet [data-chvrai]').forEach(function(b){b.addEventListener('click',function(){X.xclose();var t=b.dataset.chvrai;setTimeout(function(){actionVrai(c,t)},300)})})})}
+/* aucune page ne défile : si la fiche dépasse au-dessus de la barre, les tuiles se resserrent pas à pas */
+function chSerre(){var x=document.getElementById('chx');if(!x||!rfOn())return;['ch-s1','ch-s2','ch-s3'].forEach(function(k){x.classList.toggle(k,false)});var dep=function(){if(x.scrollHeight>x.clientHeight+1)return true;var b=x.getBoundingClientRect().bottom,m=0;[].forEach.call(x.querySelectorAll('.ch-st,.card,.sec-h'),function(e){if(e.offsetParent){var r=e.getBoundingClientRect().bottom;if(r>m)m=r}});return m>b+1};/* 5/12 #chx n'a pas d'ascenseur : on mesure aussi le bas des tuiles */
+ ['ch-s1','ch-s2','ch-s3'].forEach(function(k){if(dep())x.classList.add(k)})}
+function tuilesTout(c,cle,pile){var G=c._rfL&&c._rfL[cle];if(!G)return;
+ /* 5/12 nouveau style : cartes séparées (plus de liste à traits) */
+ X.xopen(G.t,G.L.length+' · '+c.n,rfOn()?rfCartes(G.L.map(function(x){return {a:x.a,ic:x.ic,t:x.t,s:x.s2||x.s}})):'<div class="card lst cf-l ch-docs">'+G.L.map(function(x){return '<button class="cf-li" type="button" '+x.a+'><span class="cf-av cf-doc">'+x.ic+'</span><span class="tx"><b>'+esc(x.t)+'</b><small>'+esc(x.s2||x.s)+'</small></span><span class="go">›</span></button>'}).join('')+'</div>',
+  '<button class="btn" data-xclose>Fermer</button>',function(){
+  $$('#xsheet [data-chsv]').forEach(function(b){b.addEventListener('click',function(){scanVoir(c,b.dataset.chsv)})});
+  $$('#xsheet [data-cdoc]').forEach(function(b){b.addEventListener('click',function(){voirDoc(c,b.dataset.cdoc)})});
+  $$('#xsheet [data-odoc]').forEach(function(b){b.addEventListener('click',function(){var p=b.dataset.odoc.split('|');X.openDoc(p[0],p[1])})})},pile)}
+function scansHTML(c){var L=c.scans||[];if(!L.length&&!rfOn())return '';
+ /* 5/12 Cyril (« quand il y a trop de documents, le bloc du bas se cache » → « des plus petites tuiles côte à côte ») :
+    nouveau style = petites tuiles 3 par ligne, une seule rangée (2 + « Voir les N » au-delà de 3), la fiche ne pousse plus le dossier du client sous la barre */
+ if(rfOn())return tuilesRF(c,'Scannés',L.map(function(d){var t=SCTY[d.ty]||SCTY.autre;return {a:'data-chsv="'+d.id+'"',ic:SVG(t[1]),t:d.t,s:d.fo||String(d.d||'').replace(/^\S+\s/,''),s2:d.d+(d.mt?' · '+eur(d.mt)+' TTC':'')}}),'scans',[tuileRF('data-chscan',SVG(PW.sc),'Scanner','un document')]);
  return '<div><div class="sec-h"><h2>Scannés</h2><span>'+L.length+'</span></div><div class="card lst cf-l ch-docs">'+L.map(function(d){var t=SCTY[d.ty]||SCTY.autre;
   return '<button class="cf-li" type="button" data-chsv="'+d.id+'"><span class="cf-av cf-doc">'+SVG(t[1])+'</span><span class="tx"><b>'+esc(d.t)+(d.fo?' · '+esc(d.fo):'')+'</b><small>'+esc(d.d)+(d.mt?' · '+eur(d.mt)+' TTC':'')+'</small></span><span class="go">›</span></button>'}).join('')+'</div></div>'}
 function scanVoir(c,id){var d=(c.scans||[]).filter(function(x){return x.id===id})[0];if(!d)return;
@@ -544,6 +567,7 @@ function sitProchain(c){var R=sitReg(),t=X.TODAY||new Date(),a=avc(c);
 function sitDu(c){if(!sitPour(c))return '';var R=sitReg(),a=avc(c),t=X.TODAY||new Date();if(a<=0||a>=100)return '';var der=c.sitPct||0;
  if(R.ry==='palier'){var p=Math.floor(a/25)*25;return p>der&&p>0?'palier de '+p+' % atteint':''}
  var fm=finMois(t).getDate()-t.getDate();if(fm<=3)return 'fin du mois';if(R.ry==='quinz'&&t.getDate()>=13&&t.getDate()<=15)return 'mi-mois';return ''}
+function sitTxt(c){var R=sitReg(),lab=SITR.filter(function(x){return x[0]===R.ry})[0][1];return c.sitOff?'désactivé':R.ry==='non'?'aucun':lab.toLowerCase()}
 function sitLigne(c){var R=sitReg(),ok=sitPour(c),lab=SITR.filter(function(x){return x[0]===R.ry})[0][1];
  var sub=c.sitOff?'Désactivé pour ce chantier':R.ry==='non'?'Aucun rappel':!ok?'Pas pour ce chantier ('+SITS.filter(function(x){return x[0]===R.se})[0][1].toLowerCase()+')':sitDu(c)?'À préparer maintenant : '+sitDu(c):(sitProchain(c)?'Prochain rappel '+sitProchain(c):'Plus de rappel : chantier presque fini');
  return '<button type="button" class="cp-l" id="sit-reg" style="width:100%;text-align:left" title="'+esc(sub)+'"><span class="r">'+IC.agenda+'</span><span class="tx"><b>Rappel : '+esc(lab.toLowerCase())+'</b></span><span class="sit-m">Modifier ›</span></button>'}
@@ -557,8 +581,100 @@ function sitReglages(c){var R=sitReg();
   $$('[data-sry]').forEach(function(b){b.addEventListener('click',function(){maj('ry',b.dataset.sry)})});
   $$('[data-sse]').forEach(function(b){b.addEventListener('click',function(){maj('se',b.dataset.sse)})});
   $('#sit-off').addEventListener('click',function(){c.sitOff=!c.sitOff;saveCH();sitReglages(c);recharger(ong)})})}
+/* ---------- 5/12 Cyril « dans la rentabilité je veux tout voir : facture, commande, devis, bon de livraison, coût du chantier » ----------
+   Nouveau style : la page Finances devient la rentabilité du chantier. Le bloc noir garde « Il vous reste ».
+   Dessous, deux rangées de tuiles : Vendu (Devis, Factures, Facturer) et Dépensé (Coût du chantier, Factures fournisseur, Commandes et livraisons).
+   Chaque tuile ouvre sa fenêtre avec le détail en cartes séparées (pas de liste à traits). */
+function rfCartes(L){return '<div class="rfl">'+L.map(function(x){var tag=x.a?'button':'div';return '<'+tag+(x.a?' type="button" '+x.a:'')+' class="rfl-c'+(x.dk?' rf-dk':'')+'"><span class="rfl-i">'+(x.ic||'')+'</span><span class="rfl-t"><b>'+esc(x.t)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span>'+(x.m!=null?'<strong>'+esc(x.m)+'</strong>':'')+(x.a?'<i class="rfl-go" aria-hidden="true">›</i>':'')+'</'+tag+'>'}).join('')+'</div>'}
+function rfSomme(L){return '<div class="rfl-s">'+L.map(function(l){return '<span>'+esc(l[0])+'</span><b'+(l[2]?' class="rfl-st"':'')+'>'+esc(l[1])+'</b>'}).join('')+'</div>'}
+function rfTete(k,n,u,s){return '<div class="rf-xhd" hidden data-k="'+esc(k)+'" data-n="'+esc(n)+'" data-u="'+esc(u||'')+'" data-s="'+esc(s||'')+'"></div>'}
+function rentaData(c){var f=cfin(c),m=window.PCMARGE?PCMARGE.ch(c):null,D2=c.docs||[],dep=(window.PCDEP&&PCDEP.liste()||[]).filter(function(x){return c.id&&x.ch===c.id});
+ var FC=D2.filter(function(d){return /^(ac|sit|solde|fact)$/.test(d.ty)}),DV=D2.filter(function(d){return d.ty==='devis'||d.ty==='pre'});
+ var o=dos(c),dvo=o&&(o.docs||[]).indexOf('devis')>=0;
+ var CMD=(c.four||[]).filter(function(x){return /command|livr|dépôt/.test(x[2]||'')}),BL=(c.scans||[]).filter(function(d){return d.ty==='bl'});
+ var FF=(c.fact&&c.fact.length?c.fact.map(function(x,i){return {t:x.n,s:(x.ty||'Facture')+' · '+x.d,mt:x.tot,a:'data-fact="'+i+'"',ht:1}}):(c.reel||[]).map(function(r){return {t:r[0],s:'achat rangé',mt:num(r[1]),ht:1}}))
+  .concat(dep.filter(function(x){return x.cat==='mat'}).map(function(x){return {t:x.ou||'Facture fournisseur',s:(x.d||'')+(x.doc?' · scannée':''),mt:x.ttc,ttc:1,a:x.doc?'data-chsv="'+x.doc+'"':''}}));
+ return {f:f,m:m,FC:FC,DV:DV,dvo:dvo,CMD:CMD,BL:BL,FF:FF,dep:dep}}
+function rentaRF(c){var R=rentaData(c),f=R.f,m=R.m,cout=m?r2(m.ach+m.frais+m.sal):0;
+ var e0=function(v){return eur(v).replace(/,\d\d/,'')};
+ var nDv=R.DV.length+(R.dvo?1:0),fsub=R.FC.length?R.FC.length+' · encaissé '+e0(f.ttc-f.rest):c.fin.ac?'encaissé '+e0(c.fin.ac):'aucune';
+ var V=[{a:'data-rfr="devis"',ic:IC.devis,t:'Devis',s:c.fin.ht?e0(c.fin.ht)+' HT':'pas encore'},
+  {a:'data-rfr="fact"',ic:IC.fact,t:'Factures',s:fsub}];
+ var Dp=[{a:'data-rfr="cout"',ic:SVG(PW.eur),t:'Coût du chantier',s:e0(cout)+' HT'},
+  {a:'data-rfr="ff"',ic:SVG(PW.fact),t:'Fournisseurs',s:R.FF.length?R.FF.length+' facture'+(R.FF.length>1?'s':'')+' · '+e0(m?m.ach:0)+' HT':'aucune facture'},
+  {a:'data-rfr="cmd"',ic:SVG(PW.truck),t:'Commandes',s:(R.CMD.length||R.BL.length)?R.CMD.length+' · '+R.BL.length+' livraison'+(R.BL.length>1?'s':''):'aucune'}];
+ var tu=function(x){return '<button class="ch-st ch-st-m" type="button" '+x.a+'><span class="ch-sti">'+x.ic+'</span><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></button>'};
+ var fini=!c.fin.ht||!f.rest;
+ return '<div class="ch-row"><div class="sec-h"><h2>Vendu</h2>'+(c.fin.ht?'<span>'+e0(f.ttc)+' TTC</span>':'')+'</div><div class="ch-stg">'+V.map(tu).join('')+
+   tuileRF('data-rfr="facturer"'+(fini?' data-rffini="1"':''),SVG('<path d="M12 5v14M5 12h14"/>'),'Facturer',!c.fin.ht?'après le devis':!f.rest?'tout est facturé':!c.fin.ac?'l\'acompte':'situation, solde')+'</div></div>'+
+  '<div class="ch-row"><div class="sec-h"><h2>Dépensé</h2>'+(m?'<span>'+(m.reste<0?'perte ':'reste ')+m.pct+' %</span>':'')+'</div><div class="ch-stg">'+Dp.map(tu).join('')+'</div></div>'}
+function rentaOuvre(c,k){var R=rentaData(c),f=R.f,m=R.m,h='',t='',st=function(x){return x==='brouillon'?'brouillon':''};
+ var sous=c.n;
+ if(k==='devis'){t='Devis';
+  h=rfTete('Devis signé',c.fin.ht?eur(c.fin.ht):'Pas encore',c.fin.ht?'HT':'',c.fin.ht?'TVA '+fr(c.fin.tva)+' % · '+eur(f.ttc)+' TTC':'Le devis signé apparaîtra ici.')+
+   rfCartes(R.DV.map(function(d){return {a:'data-cdoc="'+d.id+'"',ic:IC.devis,t:TYD[d.ty]+(d.num?' '+d.num:''),s:(d.st==='brouillon'?'brouillon · ':'')+d.d,m:eur(d.ttc)+' TTC'}})
+    .concat(R.dvo?[{a:'data-odoc="'+c.dos+'|devis"',ic:IC.devis,t:'Devis'+(c.dv?' '+c.dv:''),s:'tel que le client l\'a signé',m:c.fin.ht?eur(c.fin.ht)+' HT':null}]:[]))+
+   (R.DV.length||R.dvo?'':'<p class="hint">Aucun devis rangé dans ce chantier.</p>')}
+ else if(k==='fact'){t='Factures';
+  h=rfTete('Encaissé',eur(f.ttc-f.rest),'TTC',c.fin.ht?'reste à encaisser '+eur(f.rest)+' sur '+eur(f.ttc):'')+
+   rfSomme([['Total TTC',eur(f.ttc)],['Acompte reçu','− '+eur(c.fin.ac||0)]].concat(c.fin.paid?[['Solde réglé','− '+eur(f.ttc-(c.fin.ac||0))]]:[]).concat([['À encaisser',eur(f.rest),1]]))+
+   rfCartes(R.FC.map(function(d){return {a:'data-cdoc="'+d.id+'"',ic:d.ty==='ac'?IC.acompte:IC.fact,t:TYD[d.ty]+(d.num?' '+d.num:''),s:(d.st==='brouillon'?'brouillon, à finir · ':'')+d.d,m:eur(d.ttc)+' TTC'}}))+
+   (R.FC.length?'':'<p class="hint">Aucune facture créée pour ce chantier. Touchez « Facturer » pour en préparer une.</p>')}
+ else if(k==='cout'){t='Coût du chantier';
+  if(!m){h='<p class="hint">Pas encore de devis : rien à calculer.</p>'}else{
+  var cout=r2(m.ach+m.frais+m.sal);
+  h=rfTete('Coût du chantier',eur(cout),'HT','sur '+eur(m.ht)+' vendus · il vous reste '+eur(m.reste)+' ('+m.pct+' %)')+
+   rfCartes([{a:'data-rfr2="ff"',ic:SVG(PW.fact),t:'Achats',s:'matériaux, fournisseurs',m:'− '+eur(m.ach)},
+    {ic:SVG(PW.eur),t:'Frais',s:'carburant, repas, trajets',m:'− '+eur(m.frais)},{ic:IC.equipe||SVG(PW.docs),t:'Salariés',s:m.sal?'heures comptées':'aucun compté',m:'− '+eur(m.sal)}]
+    .concat(c.fact&&X.coutHTML?[{a:'data-rfr2="cmp"',ic:IC.devis,t:'Comparé au devis',s:'prévu et réel, ligne par ligne'}]:[]))+
+   ''}}
+ else if(k==='cmp'){t='Comparé au devis';h='<div class="card pcm-d rfl-cmp">'+(X.coutHTML?X.coutHTML(c,true):'')+'</div>'}
+ else if(k==='ff'){t='Factures fournisseur';
+  h=rfTete('Achats',eur(m?m.ach:0),'HT',R.FF.length+' facture'+(R.FF.length>1?'s':'')+' fournisseur'+(c.prev?' · prévu au devis '+eur(c.prev):''))+
+   rfCartes(R.FF.map(function(x){return {a:x.a||'',ic:SVG(PW.fact),t:x.t,s:x.s,m:eur(x.mt)+(x.ttc?' TTC':' HT')}}))+
+   (R.FF.length?'':'<p class="hint">Aucune facture fournisseur. Scannez-la depuis le chantier : elle arrive ici et dans le coût.</p>')}
+ else if(k==='cmd'){t='Commandes';
+  h=rfTete('Fournitures commandées',String(R.CMD.length),'',R.BL.length+' bon'+(R.BL.length>1?'s':'')+' de livraison scanné'+(R.BL.length>1?'s':''))+
+   tuilesRF(c,'Commandes',R.CMD.map(function(x){return {a:'',ic:SVG(PW.box),t:x[0],s:x[2],s2:x[1]+' · '+x[2]}}),'cmd')+
+   tuilesRF(c,'Bons de livraison',R.BL.map(function(d){return {a:'data-chsv="'+d.id+'"',ic:SVG(PW.truck),t:d.fo||d.t,s:String(d.d||'').replace(/^\S+\s/,''),s2:d.t+' · '+d.d}}),'bl')+
+   (R.CMD.length||R.BL.length?'':'<p class="hint">Rien de commandé pour l\'instant. Les fournitures commandées et les bons de livraison scannés arrivent ici.</p>')}
+ else if(k==='facturer'){
+  if(!c.fin.ht){X.toast('Créez d\'abord le devis','La facture reprend les lignes du devis.');return}
+  if(!f.rest){X.toast('Tout est facturé','Ce chantier est entièrement facturé.');return}
+  var a=avc(c),D2=c.docs||[],acF=D2.some(function(d){return d.ty==='ac'}),soF=c.soldeCree||D2.some(function(d){return d.ty==='solde'});t='Facturer';
+  /* 5/12 : les factures à préparer en tuiles ; celle à faire maintenant est la tuile noire */
+  var T=[],tf=function(pf,t2,s2,go){T.push('<button class="ch-st'+(go?' rf-dk':'')+'" type="button" data-pf="'+pf+'"><span class="ch-sti">'+(pf==='ac'?IC.acompte:IC.fact)+'</span><b>'+t2+'</b><small>'+s2+'</small></button>')};
+  if(!c.fin.ac&&!acF)tf('ac','Acompte','à préparer',1);
+  if(a>0&&a<100&&!soF)tf('sit','Situation','à '+a+' %',!!sitDu(c));
+  if(!soF)tf('solde','Solde','en fin de chantier',a>=100);
+  var rap=a<100&&!soF?'<button class="ch-st" type="button" id="sit-reg"><span class="ch-sti">'+IC.agenda+'</span><b>Rappel</b><small>'+esc(sitTxt(c))+'</small></button>':'';
+  h=rfTete('À encaisser',eur(f.rest),'TTC','avancement '+a+' %')+
+   '<div class="ch-row"><div class="sec-h"><h2>Quelle facture ?</h2></div><div class="ch-stg">'+T.join('')+(T.length<3?rap:'')+'</div></div>'+(T.length>=3&&rap?'<div class="ch-row"><div class="ch-stg">'+rap+'</div></div>':'')+
+   (soF?'<p class="hint">Facture de solde créée : elle est dans Documents et dans Factures.</p>':'')}
+ if(!t)return;
+ var lie=function(){
+  $$('#xsheet [data-chsv]').forEach(function(b){b.addEventListener('click',function(){scanVoir(c,b.dataset.chsv)})});
+  $$('#xsheet [data-cdoc]').forEach(function(b){b.addEventListener('click',function(){voirDoc(c,b.dataset.cdoc)})});
+  $$('#xsheet [data-odoc]').forEach(function(b){b.addEventListener('click',function(){var p=b.dataset.odoc.split('|');X.openDoc(p[0],p[1])})});
+  $$('#xsheet [data-fact]').forEach(function(b){b.addEventListener('click',function(){X.openFact(c,+b.dataset.fact)})});
+  $$('#xsheet [data-rfr2]').forEach(function(b){b.addEventListener('click',function(){rentaOuvre(c,b.dataset.rfr2)})});
+  $$('#xsheet [data-pf]').forEach(function(b){b.addEventListener('click',function(){var t2=b.dataset.pf;X.xclose();setTimeout(function(){preFacture(c,t2)},300)})});
+  var sr=$('#xsheet #sit-reg');if(sr)sr.addEventListener('click',function(){sitReglages(c)});
+  $$('#xsheet [data-chall]').forEach(function(b){b.addEventListener('click',function(){tuilesTout(c,b.dataset.chall,true)})});
+  var xs=$('#x-in');if(xs&&$('.ch-stg',xs)){var serre=function(){['ch-s1','ch-s2','ch-s3'].forEach(function(k){xs.classList.remove(k)});['ch-s1','ch-s2','ch-s3'].forEach(function(k){if(xs.scrollHeight>xs.clientHeight)xs.classList.add(k)})};requestAnimationFrame(serre);setTimeout(serre,450)}
+  var xi=$('#x-in');if(xi&&!xi._rfa){requestAnimationFrame(function(){rflAjuste(t,sous,lie)});setTimeout(function(){rflAjuste(t,sous,lie)},450)}};
+ X.xopen(t,sous,h,'<button class="btn" data-xclose>Fermer</button>',function(){var x=$('#x-in');x._rfa=0;x.classList.remove('rfl-s1','rfl-s2');lie()})}
+/* aucune fenêtre ne défile : les cartes se resserrent, puis la liste la plus longue se coupe avec « Voir les N » (la liste entière s'ouvre au-dessus) */
+function rflAjuste(t,sous,lie){var xi=$('#x-in');if(!xi||!$('.rfl',xi)||xi._rfa)return;var dep=function(){return xi.scrollHeight>xi.clientHeight+1};
+ xi.classList.remove('rfl-s1','rfl-s2');if(!dep())return;xi.classList.add('rfl-s1');if(!dep())return;xi.classList.add('rfl-s2');if(!dep())return;
+ if($('.rfl-v',xi))return;var L=$$('.rfl',xi).sort(function(a,b){return b.children.length-a.children.length})[0];if(!L||L.children.length<2)return;var tout=L.innerHTML,n=L.children.length;
+ var plus=document.createElement('button');plus.type='button';plus.className='rfl-c rfl-v';plus.innerHTML='<span class="rfl-i">'+SVG(PW.docs)+'</span><span class="rfl-t"><b>Voir les '+n+'</b></span><i class="rfl-go" aria-hidden="true">›</i>';
+ L.appendChild(plus);var C=[].slice.call(L.children).filter(function(z){return z!==plus});for(var i=C.length-1;i>0&&dep();i--)C[i].hidden=true;
+ var hd=L.previousElementSibling,ti=hd&&hd.classList.contains('rfl-hd')?hd.firstChild.textContent:t;
+ plus.addEventListener('click',function(){X.xopen(ti,n+' · '+sous,'<div class="rfl rfl-tout">'+tout+'</div>','<button class="btn" data-xclose>Fermer</button>',function(){$('#x-in')._rfa=1;lie()},true)})}
 /* ---------- Finances : pré-factures à vérifier avant VosFactures ---------- */
-function finances(c){var f=cfin(c),a=avc(c),D2=c.docs||[];
+function finances(c){if(rfOn())return rentaRF(c);
+ var f=cfin(c),a=avc(c),D2=c.docs||[];
  var acF=D2.some(function(d){return d.ty==='ac'}),soF=c.soldeCree||D2.some(function(d){return d.ty==='solde'});
  var h=(window.PCMARGE&&c.fin.ht?PCMARGE.html(PCMARGE.ch(c),c.id,c.st==='done'?'ce que ce chantier vous a laissé':'après achats, frais et salariés, à ce jour'):'')+'<div class="card" id="ch-fin"><div class="row" style="margin-bottom:8px"><b>Finances</b><span class="pill '+(c.fin.ac?'ok':'warn')+'">'+(!c.fin.ht?'Pas encore de devis':!c.fin.ac?'Acompte à recevoir':f.rest?'Acompte reçu':'Payé')+'</span></div><div class="fin"><span>Devis signé (HT)</span><b>'+eur(c.fin.ht)+'</b><span>TVA '+fr(c.fin.tva)+' %</span><b>'+eur(f.tv)+'</b><span>Total TTC</span><b>'+eur(f.ttc)+'</b><span>Acompte reçu</span><b>− '+eur(c.fin.ac)+'</b>'+(c.fin.paid?'<span>Solde réglé</span><b>− '+eur(f.ttc-c.fin.ac)+'</b>':'')+'<span>À encaisser</span><b>'+eur(f.rest)+'</b></div>';
  if(c.fin.ht&&f.rest)h+='<div class="col cf-in" style="gap:10px">'+
@@ -680,11 +796,13 @@ function documents(c){var o=dos(c),L=[],vd=dossierVrai(c);
  var G={devis:[],fact:[],autre:[]};L.forEach(function(x){(/Devis|Pré-devis/.test(x.t)?G.devis:/Facture|acompte/i.test(x.t)?G.fact:G.autre).push(x)});
  var li=function(x){return '<button class="cf-li" type="button" '+x.a+'><span class="cf-av cf-doc">'+x.ic+'</span><span class="tx"><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span><span class="go">›</span></button>'};
  if(vd)return scanBtn()+scansHTML(c)+vd+creerVrai(c);
- return scanBtn()+scansHTML(c)+vd+'<div class="card"><b style="font-size:14px">Créer</b><div class="ch-new" style="margin-top:10px">'+[['pre','Pré-devis',IC.devis],['devis','Devis',IC.devis],['ac','Facture d\'acompte',IC.acompte],['fact','Facture',IC.fact]].map(function(x){return '<button type="button" class="btn" data-chnew="'+x[0]+'">'+x[2]+x[1]+'</button>'}).join('')+'</div>'+
-  '<p class="hint" style="margin-top:8px">Tout passe d\'abord par un brouillon que vous vérifiez. Factures et devis partent ensuite dans VosFactures.</p></div>'+
+ if(rfOn())return scanBtn()+scansHTML(c)+tuilesRF(c,'Documents du chantier',L.map(function(x){return {a:x.a,ic:x.ic,t:x.t,s:String(x.s).split(' · ').pop(),s2:x.s}}),'docs',[tuileRF('data-chcreer=""',SVG('<path d="M12 5v14M5 12h14"/>'),'Créer','devis, facture…')])+(L.length||(c.scans||[]).length?'':'<p class="hint">Aucun document pour ce chantier.</p>');
+ return scanBtn()+scansHTML(c)+vd+creerHTML(c)+
   [['Devis',G.devis],['Factures',G.fact],['Autres documents',G.autre]].map(function(g){return g[1].length?'<div><div class="sec-h"><h2>'+g[0]+'</h2><span>'+g[1].length+'</span></div><div class="card lst cf-l ch-docs">'+g[1].map(li).join('')+'</div></div>':''}).join('')+
   (L.length||vd||(c.scans||[]).length?'':'<p class="hint">Aucun document pour ce chantier.</p>');}
-function scanBtn(){return '<button type="button" class="btn go cf-go" data-chscan><span class="lab"><span class="ic">'+SVG(PW.sc)+'</span><span>Scanner un document</span></span></button>'}
+function creerHTML(c){return '<div class="card"><b style="font-size:14px">Créer</b><div class="ch-new" style="margin-top:10px">'+[['pre','Pré-devis',IC.devis],['devis','Devis',IC.devis],['ac','Facture d\'acompte',IC.acompte],['fact','Facture',IC.fact]].map(function(x){return '<button type="button" class="btn" data-chnew="'+x[0]+'">'+x[2]+x[1]+'</button>'}).join('')+'</div>'+
+  '<p class="hint" style="margin-top:8px">Tout passe d\'abord par un brouillon que vous vérifiez. Factures et devis partent ensuite dans VosFactures.</p></div>'}
+function scanBtn(){if(rfOn())return '';return '<button type="button" class="btn go cf-go" data-chscan><span class="lab"><span class="ic">'+SVG(PW.sc)+'</span><span>Scanner un document</span></span></button>'}
 function pdf(c,d){var o=dos(c),t={ht:d.ht,ttc:d.ttc,tv:r2(d.ttc-d.ht)};
  return '<div class="pdf" role="document"><span class="stamp s-'+(d.st==='brouillon'?'draft':'sent')+'">'+(d.st==='brouillon'?'Brouillon':'Créé'+(d.ty==='devis'?'':'e'))+'</span><div class="pdf-h"><div><b>Dupont Rénovation</b><span>[Adresse] · SIRET [numéro]</span></div><div class="r"><span class="pdf-t">'+esc(TYD[d.ty].toUpperCase())+'</span><span>N° '+(d.st==='brouillon'?'non numéroté':'[numéro VosFactures]')+'</span><span>'+esc(d.d)+'</span></div></div>'+
   '<div class="pdf-c"><span class="pdf-k">Client</span><b>'+esc(o?o.n:c.n)+'</b><span>'+esc(o?o.adr:c.v)+'</span><span class="pdf-k" style="margin-top:6px">Chantier</span><span>'+esc(c.t)+'</span></div>'+
@@ -800,8 +918,12 @@ function lier(c){var id=c.id;
  var agv=$('#ch-agvoir');if(agv)agv.addEventListener('click',function(){var L=evsCh(c),T=X.iso(X.TODAY),n=L.filter(function(e){return e.d>=T})[0];voirPlanning(n?n.d:null)});
  $$('#chx [data-agd]').forEach(function(b){b.addEventListener('click',function(){voirPlanning(b.dataset.agd)})});
  $$('#chx [data-aller]').forEach(function(b){b.addEventListener('click',function(){ouvrir(id,b.dataset.aller)})});
- if(ong){$$('#chx [data-chscan]').forEach(function(b){b.addEventListener('click',function(){scanChantier(c)})})}
+ if(ong||rfOn()){$$('#chx [data-chscan]').forEach(function(b){b.addEventListener('click',function(){scanChantier(c)})})}
  $$('#chx [data-chsv]').forEach(function(b){b.addEventListener('click',function(){scanVoir(c,b.dataset.chsv)})});
+ $$('#chx [data-chall]').forEach(function(b){b.addEventListener('click',function(){tuilesTout(c,b.dataset.chall)})});
+ $$('#chx [data-chcreer]').forEach(function(b){b.addEventListener('click',function(){creerFenetre(c,false)})});
+ $$('#chx [data-rfr]').forEach(function(b){b.addEventListener('click',function(){rentaOuvre(c,b.dataset.rfr)})});
+ if(rfOn()){requestAnimationFrame(chSerre);setTimeout(chSerre,600);var vdo=$('#ch-vdos');if(vdo&&window.MutationObserver)new MutationObserver(function(){requestAnimationFrame(chSerre)}).observe(vdo,{childList:true})}
  $$('#chx [data-eqt]').forEach(function(b){b.addEventListener('click',function(){EQT=b.dataset.eqt;var v=$('#chx .cp-vues');if(v)v.setAttribute('data-t',EQT);$$('#chx .cp-tabs [data-eqt]').forEach(function(x){x.setAttribute('aria-selected',String(x.dataset.eqt===EQT))});
    if(!b.closest('.cp-tabs')){var tg=$('#chx .cp-v-'+EQT);if(tg)tg.scrollIntoView({behavior:'smooth',block:'start'})}})});
  var mm=$('#chx .ch-mini [aria-selected="true"]');if(mm){var pm=mm.parentNode;pm.scrollLeft=mm.offsetLeft-pm.offsetLeft-pm.clientWidth/2+mm.offsetWidth/2}

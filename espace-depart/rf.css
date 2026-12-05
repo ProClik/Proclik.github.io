@@ -895,6 +895,76 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
    angles écrasés) ; il est maintenant pile à la largeur de l'écran, avec le même angle 48 px que l'Accueil et les autres pages. */
 html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p) #f2m.rfm .rfb:not(.rf-x0){margin:0!important}
 
+/* « VOICI VOTRE JOURNÉE » au nouveau style (Cyril 5/12 0h22 « mets-la dans le même style que le reste ») :
+   pleine page comme les autres fenêtres, bloc noir collé en haut (l'essentiel : bonjour + la phrase du jour), rendez-vous = cartes du Planning Jour,
+   à faire = tuiles de l'Accueil, la barre du bas reste visible par-dessus. */
+html.rf.rfpg-on body.pjo:not(#z) #rfnav{z-index:62}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj{background:transparent!important;align-items:stretch}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .f{width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;background:var(--rf-bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .poignee{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-1{padding:0!important;overflow:hidden!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj{height:100%;display:flex;flex-direction:column;padding:0 16px calc(var(--rf-nb) + 62px + 14px);overflow:hidden}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-b{margin:0 -16px!important;border-radius:0 0 48px 48px!important;max-height:var(--rf-hh);box-sizing:border-box;padding:calc(max(env(safe-area-inset-top),14px) + 10px) 22px 24px!important;flex:none;overflow:hidden}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-t{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-d{font-size:14px;color:var(--rf-mute)}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfw.x{width:40px!important;height:40px!important;border-radius:50%!important;background:#fff!important;color:#111!important;display:grid;place-items:center}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfw.x svg{width:18px;height:18px;stroke-width:1.6}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj h2{font-size:24px!important;font-weight:500!important;letter-spacing:-.03em!important;line-height:1.15;color:#fff!important;margin:6px 0 0!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj h2 span{display:block;color:var(--rf-mute)!important;font-weight:500}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-r{margin:14px 0 0;font-size:15px;line-height:1.45;color:#C7C7CC;max-width:34ch}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-r b{color:#fff;font-weight:600}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-c{flex:1;min-height:0;display:flex;flex-direction:column}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-c .rfh2{margin:20px 8px 10px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-l{display:flex;flex-direction:column;gap:8px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .tu{opacity:1!important;transform:none!important;border:0!important;min-height:0!important;box-shadow:none!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfcd{background:var(--rf-card)!important;color:var(--rf-ink)!important;border-radius:26px!important;padding:14px 12px 14px 16px!important;flex-direction:row!important;justify-content:flex-start!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfcd.rf-dk{background:var(--rf-dkt)!important;color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfcd .rf-x b{font-size:16.5px!important;font-weight:600!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfcd .rf-x small{font-size:12.5px!important;color:var(--rf-mute)!important;margin-top:3px!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfcd .rf-ch{color:var(--rf-mute);display:grid;place-items:center;flex:none}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfcd .rf-ch svg{width:16px;height:16px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfrw .rf-tc{padding-top:15px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-g{gap:10px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rftl{background:var(--rf-card)!important;color:var(--rf-ink)!important;border-radius:34px!important;padding:16px!important;min-height:112px!important;justify-content:flex-start!important;align-items:stretch!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rftl.rf-dk{background:var(--rf-dkt)!important;color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rftl .rf-bot{margin-top:auto;padding-top:12px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rftl .rf-bot b{font-size:15px!important;font-weight:600!important;line-height:1.2;white-space:normal!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rftl .rf-bot small{white-space:normal!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-c{overflow:hidden}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rftl .rf-bot small{font-size:12px!important;color:var(--rf-mute)!important;margin-top:4px!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-pt{width:8px;height:8px;border-radius:50%;background:var(--rf-la)}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-bas{flex:none;display:flex;gap:10px;margin-top:14px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-go{flex:1;height:54px;border-radius:999px;background:var(--rf-blk);color:#fff;font-size:16px;font-weight:600;text-align:center}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-mic{width:54px;height:54px;border-radius:50%;background:var(--rf-card);color:var(--rf-ink);display:grid;place-items:center;flex:none}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-mic svg{width:22px;height:22px}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y) #f2pj.rfj .rfj-go{background:#F4F4F5;color:#111}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfgap{text-align:center}
+/* petits iPhone : on serre pas à pas (rfj-s1…s8) pour que tout tienne sans défiler ; la phrase (redite du 1er rdv) part avant les détails des cartes */
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s1 .rfj-r{font-size:14px;margin-top:8px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s1 .rfh2{margin:14px 8px 8px;font-size:17px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s1 .rfcd{padding:11px 12px 11px 14px!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s1 .rfrw .rf-tc{padding-top:11px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s1 .rftl{min-height:104px!important;padding:13px!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s1 .rfj-bas{margin-top:10px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s2 .rfj-r{display:none}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s3 .rfrw .rf-tc small{display:none}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s3 .rftl{min-height:92px!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s3 .rftl .rfic{width:34px;height:34px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s4 .rftl .rf-bot small{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s4 .rftl{min-height:84px!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s5 .rfcd .rf-x small{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s5 .rfj-l{gap:6px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s6 h2 span{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s7 .rfj-go{height:48px}.rfj-s7 .rfj-mic{width:48px;height:48px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s8 .rftl .rfic{display:none}.rfj-s8 .rftl{min-height:64px!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s8 .rfh2{margin:10px 8px 6px;font-size:16px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s8 .rfcd{padding:8px 12px 8px 14px!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s8 .rfrw .rf-tc{padding-top:8px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s8 .rftl{padding:11px 12px!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s8 .rftl .rf-bot{padding-top:0}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s8 .rftl .rf-bot b{font-size:14px!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s8 .rfj-b{padding-bottom:18px!important}
+
 /* 5/12 0h35 Cyril « quand on change de fenêtre, la barre blanche revient » : la bande de l'heure (iOS 26) prenait le fond clair
    dès qu'on passait sur un écran que l'Espace ne compte pas comme « page refaite » (html sans .rfp). Le fond noir de html/body
    vaut maintenant pour TOUT l'Espace au nouveau style sur téléphone, quel que soit l'écran ou la fenêtre. */
@@ -902,4 +972,178 @@ html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not
 html.rf.rfpg-on{background-color:var(--rf-blk)!important;background-image:none!important}
 html.rf.rfpg-on body:not(#z){background-color:var(--rf-blk)!important;background-image:linear-gradient(var(--rf-bg),var(--rf-bg))!important}
 html.rf.rfpg-on.rf-inv[data-theme=dark],html.rf.rfpg-on.rf-inv[data-theme=dark] body:not(#z){background-color:#FFFFFF!important}
+/* les fenêtres posées par-dessus (feuilles, panneaux, Voici votre journée) : même astuce, couleur du bloc dessous et le clair en image,
+   ainsi la bande de l'heure reste noire même pendant un changement de fenêtre (rendu identique à l'écran) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #f2pj.rfj .f{background-color:var(--rf-blk)!important;background-image:linear-gradient(var(--rf-bg),var(--rf-bg))!important}
 }
+/* la case ouverte (un rendez-vous, une chose à faire) : carte blanche de l'Espace, sans verre ni traits */
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2{background:var(--rf-card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;border-radius:34px!important;box-shadow:0 30px 70px -24px rgba(0,0,0,.4)!important;font-family:'RFG',system-ui,-apple-system,sans-serif;letter-spacing:-.015em;color:var(--rf-ink)}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 svg{stroke-width:1.35!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .retour{background:var(--rf-soft)!important;font-weight:500!important;font-size:14px!important;height:38px!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .x{width:40px!important;height:40px!important;background:var(--rf-soft)!important;border:0!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .rond{background:var(--rf-soft)!important;color:var(--rf-ink)!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .rond.lai{background:var(--rf-la)!important;color:#fff!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .lab{text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:500!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 h3{font-weight:600!important;letter-spacing:-.02em!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .chif .big{font-weight:500!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .bar{background:var(--rf-soft)!important;height:4px!important;border-radius:4px!important}html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .bar i{background:var(--rf-la)!important;border-radius:4px!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .lignes{background:none!important;border:0!important;padding:0!important;display:flex;flex-direction:column;gap:6px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .lg{border:0!important;background:var(--rf-bg);border-radius:22px;padding:11px 14px!important;font-size:14px}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .lg .tic{background:var(--rf-card)!important;color:var(--rf-ink)}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .lg b{font-weight:600!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .pill.l{height:52px!important;border-radius:999px!important;background:var(--rf-blk)!important;color:#fff!important;border:0!important;box-shadow:none!important;font-weight:600!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .pill.l.c{background:var(--rf-soft)!important;color:var(--rf-ink)!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .pill.l:not(.c){background:#F4F4F5!important;color:#111!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .pts i{background:var(--rf-soft)!important}html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2 .pts i.on{background:var(--rf-ink)!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj #f2pj-2{top:calc(50% - (var(--rf-nb) + 62px)/2)!important;max-height:calc(100% - var(--rf-nb) - 62px - 24px)!important}
+
+/* « Cliky lit votre document » (Cyril 5/12 0h27 « une petite animation de Cliky en plein milieu pour montrer que ça charge ») :
+   la tête de Cliky au trait fin, un trait laiton qui la parcourt comme une lecture, les yeux qui clignent, l'antenne qui respire. Sobre, sans rebond. */
+.bc-ck{display:none}
+html.rf.rfpg-on .bc-lu:has(.bc-ck){min-height:230px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:10px 0}
+html.rf.rfpg-on .bc-ck{display:grid;place-items:center;width:108px;height:108px;border-radius:50%;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);animation:bcck-f 3.2s cubic-bezier(.45,0,.55,1) infinite}
+html.rf.rfpg-on .bc-ck svg{width:66px;height:66px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+html.rf.rfpg-on .bc-ck .bc-cky circle,html.rf.rfpg-on .bc-ck .bc-ckp{fill:currentColor;stroke:none}
+html.rf.rfpg-on .bc-ck .bc-ckp{fill:var(--rf-la,#D2AE72);transform-origin:32px 9px;animation:bcck-p 1.6s ease-in-out infinite}
+html.rf.rfpg-on .bc-ck .bc-cky{transform-origin:32px 31px;animation:bcck-y 3.6s ease-in-out infinite}
+html.rf.rfpg-on .bc-ck .bc-ckl{fill:var(--rf-la,#D2AE72);stroke:none;opacity:.9;animation:bcck-l 1.8s cubic-bezier(.45,0,.55,1) infinite alternate}
+html.rf.rfpg-on .bc-lu:has(.bc-ck) .bc-att{flex-direction:column;text-align:center;max-width:260px;gap:0;font-size:14px;line-height:1.45;color:var(--rf-mute,#8E8E93)}
+html.rf.rfpg-on .bc-lu:has(.bc-ck) .bc-sp{display:none}
+@keyframes bcck-f{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes bcck-p{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+@keyframes bcck-y{0%,44%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes bcck-l{from{transform:translateY(0)}to{transform:translateY(24px)}}
+@media (prefers-reduced-motion:reduce){html.rf.rfpg-on .bc-ck,html.rf.rfpg-on .bc-ck *{animation:none!important}}
+
+/* fiche chantier : les documents scannés en petites tuiles côte à côte (Cyril 5/12 0h31) */
+html.rf.rfpg-on .ch-stg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html.rf.rfpg-on .ch-st{background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);border:0;border-radius:26px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;min-height:104px;font:inherit;font-family:'RFG',system-ui,-apple-system,sans-serif;letter-spacing:-.015em;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s}
+html.rf.rfpg-on .ch-st:active{transform:scale(.97)}
+html.rf.rfpg-on .ch-st .ch-sti{width:34px;height:34px;border-radius:50%;background:var(--rf-soft,#E9E9EB);display:grid;place-items:center;flex:none}
+html.rf.rfpg-on .ch-st .ch-sti svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.35}
+html.rf.rfpg-on .ch-st b{margin-top:auto;padding-top:10px;font-size:13.5px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;width:100%}
+html.rf.rfpg-on .ch-st small{font-size:11.5px;color:var(--rf-mute,#8E8E93);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+/* rangée de tuiles : documents du chantier, bouton Créer, dossier du client (vrai compte) — tout tient au-dessus de la barre */
+html.rf.rfpg-on .ch-st b{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
+html.rf.rfpg-on #chx .card:has(>.ch-new){background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+html.rf.rfpg-on #chx .card:has(>.ch-new)>b{display:block;margin:18px 4px 8px;font-size:17px!important;font-weight:600}
+html.rf.rfpg-on #chx .card:has(>.ch-new)>.hint{display:none}
+html.rf.rfpg-on #chx .ch-new{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;margin-top:0!important}
+html.rf.rfpg-on #chx .ch-new>button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;height:auto!important;min-height:0!important;padding:10px 4px!important;background:var(--rf-card)!important;border:0!important;box-shadow:none!important;border-radius:22px!important;font-size:12px!important;font-weight:500!important;line-height:1.15!important;text-align:center!important;color:var(--rf-ink)!important;white-space:normal!important}
+html.rf.rfpg-on #chx .ch-new>button svg{width:18px!important;height:18px!important;padding:8px;box-sizing:content-box;border-radius:50%;background:var(--rf-soft);margin:0!important;stroke-width:1.35}
+html.rf.rfpg-on #ch-vdos .card.lst{display:grid!important;grid-auto-flow:column;grid-auto-columns:calc((100% - 16px)/3);gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html.rf.rfpg-on #ch-vdos .card.lst::-webkit-scrollbar{display:none}
+html.rf.rfpg-on #ch-vdos .card.lst>.cf-li{scroll-snap-align:start;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;background:var(--rf-card)!important;border:0!important;border-radius:26px!important;padding:12px!important;min-height:104px;text-align:left}
+html.rf.rfpg-on #ch-vdos .card.lst>.cf-li::before,html.rf.rfpg-on #ch-vdos .card.lst>.cf-li::after{display:none!important}
+html.rf.rfpg-on #ch-vdos .cf-li .cf-av{width:34px!important;height:34px!important}
+html.rf.rfpg-on #ch-vdos .cf-li .tx{margin-top:auto;padding-top:8px;min-width:0;width:100%}
+html.rf.rfpg-on #ch-vdos .cf-li .tx b{font-size:13px!important;line-height:1.2;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal!important}
+html.rf.rfpg-on #ch-vdos .cf-li .tx small{font-size:11.5px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;display:block}
+html.rf.rfpg-on #ch-vdos .cf-li .cf-m{position:absolute;top:12px;right:10px}html.rf.rfpg-on #ch-vdos .cf-li{position:relative}
+html.rf.rfpg-on #ch-vdos .cf-li .cf-m b{display:none}
+html.rf.rfpg-on #ch-vdos .cf-li .go{display:none!important}
+html.rf.rfpg-on #ch-vdos .sec-h span{display:none}
+html.rf.rfpg-on .ch-st.ch-st-a .ch-sti{background:var(--rf-blk);color:#fff}
+html.rf.rfpg-on[data-theme=dark] .ch-st.ch-st-a .ch-sti{background:#F4F4F5;color:#111}
+html.rf.rfpg-on #chx.ch-s1 .ch-st{min-height:88px;padding:10px}html.rf.rfpg-on #chx.ch-s1 .ch-st .ch-sti{width:30px;height:30px}
+html.rf.rfpg-on #chx.ch-s1 .sec-h{margin-top:10px!important;margin-bottom:6px!important}
+html.rf.rfpg-on #chx.ch-s2 .ch-st small{display:none}html.rf.rfpg-on #chx.ch-s2 .ch-st{min-height:76px}
+html.rf.rfpg-on #chx.ch-s3 .ch-st .ch-sti{display:none}html.rf.rfpg-on #chx.ch-s3 .ch-st{min-height:56px;justify-content:center}html.rf.rfpg-on #chx.ch-s3 .ch-st b{padding-top:0;margin:0}
+/* ===== 5/12 RENTABILITÉ DU CHANTIER (page Finances au nouveau style) ===== */
+html.rf.rfpg-on .ch-st.ch-st-m small{color:var(--rf-ink,#0F0F10);font-weight:600;font-size:12px}
+html.rf.rfpg-on[data-theme=dark] .ch-st.ch-st-m small{color:#F4F4F5}
+html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m small{display:block}html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m .ch-sti{display:none}html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m b{padding-top:0}
+html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m{justify-content:flex-end}
+html.rf.rfpg-on .ch-st[data-rffini] .ch-sti{background:var(--rf-soft,#E9E9EB)!important;color:var(--rf-mute,#8E8E93)!important}
+html.rf.rfpg-on .ch-st[data-rffini] b{color:var(--rf-mute,#8E8E93)}
+/* fenêtres du détail : cartes séparées 26 px (comme les cartes du Planning Jour), jamais de traits */
+html.rf.rfpg-on #xsheet .rfl{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+html.rf.rfpg-on #xsheet .rfl-c{display:flex;align-items:center;gap:12px;width:100%;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);border:0;border-radius:26px;padding:12px 16px 12px 12px;text-align:left;font:inherit;font-family:'RFG',system-ui,-apple-system,sans-serif;letter-spacing:-.015em;min-height:62px;-webkit-tap-highlight-color:transparent;transition:transform .2s;box-shadow:none}
+html.rf.rfpg-on #xsheet button.rfl-c:active{transform:scale(.98)}
+html.rf.rfpg-on #xsheet .rfl-i{width:38px;height:38px;border-radius:50%;background:var(--rf-soft,#E9E9EB);display:grid;place-items:center;flex:none;box-shadow:none}
+html.rf.rfpg-on #xsheet .rfl-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.35}
+html.rf.rfpg-on #xsheet .rfl-t{flex:1;min-width:0;display:flex;flex-direction:column}
+html.rf.rfpg-on #xsheet .rfl-t b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf.rfpg-on #xsheet .rfl-t small{font-size:12px;color:var(--rf-mute,#8E8E93);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf.rfpg-on #xsheet .rfl-c strong{font-size:14.5px;font-weight:600;white-space:nowrap;flex:none}
+html.rf.rfpg-on #xsheet .rfl-go{font-style:normal;color:var(--rf-mute,#8E8E93);font-size:18px;margin-left:-4px}
+html.rf.rfpg-on #xsheet .rfl-c.rf-dk{background:var(--rf-blk);color:#fff}html.rf.rfpg-on #xsheet .rfl-c.rf-dk .rfl-i{background:rgba(255,255,255,.12);color:#fff}html.rf.rfpg-on #xsheet .rfl-c.rf-dk small{color:rgba(255,255,255,.6)}
+html.rf.rfpg-on[data-theme=dark] #xsheet .rfl-c.rf-dk{background:#F4F4F5;color:#111}html.rf.rfpg-on[data-theme=dark] #xsheet .rfl-c.rf-dk .rfl-i{background:rgba(0,0,0,.08);color:#111}html.rf.rfpg-on[data-theme=dark] #xsheet .rfl-c.rf-dk small{color:rgba(0,0,0,.55)}
+html.rf.rfpg-on #xsheet .rfl-s{display:grid;grid-template-columns:1fr auto;gap:8px 12px;background:var(--rf-card,#fff);border-radius:26px;padding:16px 18px;margin:0 0 8px;font-family:'RFG',system-ui,-apple-system,sans-serif;font-size:14px}
+html.rf.rfpg-on #xsheet .rfl-s span{color:var(--rf-mute,#8E8E93)}html.rf.rfpg-on #xsheet .rfl-s b{font-weight:600;text-align:right}html.rf.rfpg-on #xsheet .rfl-s b.rfl-st{font-size:16px}
+html.rf.rfpg-on #xsheet .rfl-cmp{border-radius:26px}html.rf.rfpg-on #xsheet .rfl-h{display:block;font-size:14px;margin-bottom:8px}
+html.rf.rfpg-on #xsheet .sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:6px 4px 8px}html.rf.rfpg-on #xsheet .sec-h h2{font-size:17px;font-weight:600;margin:0}html.rf.rfpg-on #xsheet .sec-h span{color:var(--rf-mute,#8E8E93);font-size:13px}
+/* 5/12 : « ‹ Chantiers » en pastille = ancien style → simple chevron fin, comme le retour de la fiche chantier */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #xsheet .xhead > div > #f2bk{font-size:0!important;color:transparent!important;background:none!important;border:0!important;box-shadow:none!important;width:34px;height:30px;padding:0!important;margin:0 0 6px -6px!important;position:relative;display:block;border-radius:0!important}
+html.rf.rfpg-on body:not(#z) #xsheet #f2bk::before{content:"";position:absolute;left:12px;top:8px;width:12px;height:12px;border-left:1.6px solid #fff;border-bottom:1.6px solid #fff;transform:rotate(45deg)}
+html.rf.rfpg-on.rf-inv[data-theme=dark] body:not(#z) #xsheet #f2bk::before{border-color:#111}
+html.rf.rfpg-on #xsheet .rfl-hd{display:flex;justify-content:space-between;align-items:baseline;margin:4px 6px 8px;font-family:'RFG',system-ui,-apple-system,sans-serif}html.rf.rfpg-on #xsheet .rfl-hd b{font-size:17px;font-weight:600}html.rf.rfpg-on #xsheet .rfl-hd span{color:var(--rf-mute,#8E8E93);font-size:13px}
+html.rf.rfpg-on #xsheet .rfl-c[hidden]{display:none}
+html.rf.rfpg-on #xsheet #x-in.rfl-s1 .rfl{gap:6px;margin-bottom:10px}html.rf.rfpg-on #xsheet #x-in.rfl-s1 .rfl-c{min-height:52px;padding:8px 14px 8px 8px}html.rf.rfpg-on #xsheet #x-in.rfl-s1 .rfl-i{width:34px;height:34px}
+html.rf.rfpg-on #xsheet #x-in.rfl-s2 .rfl-c small{display:none}html.rf.rfpg-on #xsheet #x-in.rfl-s2 .rfl-c{min-height:46px}html.rf.rfpg-on #xsheet #x-in.rfl-s2 .rfl-s{padding:12px 16px;gap:4px 12px}
+html.rf.rfpg-on #xsheet #x-in.ch-s1 .ch-st{min-height:88px;padding:10px}html.rf.rfpg-on #xsheet #x-in.ch-s1 .ch-st .ch-sti{width:30px;height:30px}
+html.rf.rfpg-on #xsheet #x-in.ch-s1 .sec-h{margin-top:10px!important;margin-bottom:6px!important}
+html.rf.rfpg-on #xsheet #x-in.ch-s2 .ch-st small{display:none}html.rf.rfpg-on #xsheet #x-in.ch-s2 .ch-st{min-height:76px}
+html.rf.rfpg-on #xsheet #x-in.ch-s3 .ch-st .ch-sti{display:none}html.rf.rfpg-on #xsheet #x-in.ch-s3 .ch-st{min-height:56px;justify-content:center}html.rf.rfpg-on #xsheet #x-in.ch-s3 .ch-st b{padding-top:0;margin:0}
+html.rf.rfpg-on #xsheet .ch-row + .ch-row{margin-top:6px}
+html.rf.rfpg-on body:not(#z) #xsheet .ch-row .sec-h .ti-ic{display:none!important}html.rf.rfpg-on body:not(#z) #xsheet .ch-row .sec-h{margin:2px 6px 8px!important}html.rf.rfpg-on body:not(#z) #xsheet .ch-row .sec-h h2{font-size:17px!important;font-weight:600!important;margin:0!important}
+html.rf.rfpg-on .ch-st.rf-dk{background:var(--rf-blk);color:#fff}html.rf.rfpg-on .ch-st.rf-dk .ch-sti{background:rgba(255,255,255,.12);color:#fff}html.rf.rfpg-on .ch-st.rf-dk small{color:rgba(255,255,255,.6)}html.rf.rfpg-on[data-theme=dark] .ch-st.rf-dk{background:#F4F4F5;color:#111}html.rf.rfpg-on[data-theme=dark] .ch-st.rf-dk .ch-sti{background:rgba(0,0,0,.08);color:#111}html.rf.rfpg-on[data-theme=dark] .ch-st.rf-dk small{color:rgba(0,0,0,.55)}
+/* ===== 5/12 RÉGLAGES EN TUILES ===== */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf:has(.rg-home) .rg-tt{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf:has(.rg-home) .rg-gr:not(.rg-on){display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-home{margin:4px 0 10px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-bk{display:flex;align-items:center;gap:6px;background:none!important;border:0!important;box-shadow:none!important;padding:2px 0!important;margin:0 0 2px -4px;font:600 17px 'RFG',system-ui,-apple-system,sans-serif;letter-spacing:-.015em;color:var(--rf-ink,#0F0F10);cursor:pointer}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-bk{color:#F4F4F5}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-bk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on>*{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;background:var(--rf-card,#fff)!important;color:var(--rf-ink,#0F0F10)!important;border:0!important;border-radius:26px!important;padding:12px!important;min-height:104px;box-shadow:none!important;text-align:left;width:auto;min-width:0;font-family:'RFG',system-ui,-apple-system,sans-serif;letter-spacing:-.015em;transition:transform .2s}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on>*:active{transform:scale(.97)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on .av{width:34px!important;height:34px!important;min-width:34px;border-radius:50%!important;background:var(--rf-soft,#E9E9EB)!important;color:inherit!important;display:grid!important;place-items:center;flex:none;font-size:12px;font-weight:600;box-shadow:none!important;margin:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on .av svg{width:17px!important;height:17px!important;stroke-width:1.35!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on .tx{margin-top:auto;padding-top:10px;width:100%;min-width:0;display:flex;flex-direction:column}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on .tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;font-weight:600;line-height:1.2;-webkit-hyphens:auto;hyphens:auto}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on .tx small{font-size:11.5px;color:var(--rf-mute,#8E8E93);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on .go{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on .sw{position:absolute;top:14px;right:12px;transform:scale(.8);transform-origin:top right;margin:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on>*>:not(.av):not(.tx):not(.sw){display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s1 .rg-gr.rg-on>*{min-height:88px;padding:10px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s2 .rg-gr.rg-on>* small{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s2 .rg-gr.rg-on>*{min-height:76px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on .av{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on>*{min-height:56px;justify-content:center}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on .av{align-self:flex-start!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on .tx>:not(b):not(small){display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on>*:has(.sw) .tx{padding-right:44px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on .sw{top:50%;margin-top:-12px!important}
+html.rf.rfpg-on #xsheet .rg-home .ch-st b{-webkit-hyphens:manual;hyphens:manual;overflow-wrap:normal}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s1 .rg-gr.rg-on .av{width:28px!important;height:28px!important;min-width:28px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s1 .rg-gr.rg-on .tx{padding-top:6px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s1 .rg-home{margin:0 0 6px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on>* .tx{padding-right:46px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on>*:not(:has(.sw)) .tx{padding-right:0}
+html.rf.rfpg-on #xsheet #x-in.ch-s1 .rg-home .ch-st .ch-sti{width:28px;height:28px}
+@media (max-width:360px){html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg.rf-n3 button{font-size:12.5px;letter-spacing:-.02em;padding:9px 2px}html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg.rf-n3 button em{font-size:11px;margin-left:1px}}
+/* 5/12 nuit (tour de la fiche chantier) : dans une sous-page du chantier (Fournitures, Travaux, Planning, Client…) le bas était COUPÉ, impossible à atteindre.
+   Même règle que les listes validées le 4/12 : le contenu défile DANS la page, avec le fondu en bas ; le bloc noir et la barre ne bougent pas. */
+html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x) #chx>.cf.chw-sous{overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent);padding-bottom:22px!important}
+/* ===== 5/12 SOUS-PAGES DU CHANTIER : plus de listes à traits (consigne Cyril) =====
+   La carte qui contient une liste devient transparente ; chaque ligne devient sa propre carte blanche 26 px (comme le Planning Jour). */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous :is(#ch-four,#ch-trav,#ch-liste,.cp-af,#ch-notes){background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous :is(#ch-four>.row,#ch-trav>.trw-hd,#ch-liste>.row,.cp-af>.cp-af-h,#ch-notes>h3){padding:4px 6px 8px!important;margin:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-trav>.prog{margin:0 6px 12px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous :is(#ch-four .lst,.trw-l,.cp-af-l){display:flex!important;flex-direction:column;gap:8px;background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous :is(#ch-four .lst>.it,.trw-l>.trw-o,#ch-liste>.rl-lx,.cp-af-l>button,#ch-notes>.n){background:var(--rf-card,#fff)!important;border:0!important;border-radius:26px!important;padding:12px 14px!important;margin:0!important;box-shadow:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous :is(#ch-liste>.rl-lx,#ch-notes>.n){margin:0 0 8px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four>.fprop{background:var(--rf-card,#fff)!important;border:0!important;border-radius:26px!important;padding:14px 16px!important;margin:0 0 8px!important;box-shadow:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four>.fprop b{color:inherit!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-liste>.rl-add{background:var(--rf-card,#fff)!important;border-radius:26px!important;padding:12px 14px!important;border:0!important}
+/* 5/12 : deux retours l'un sous l'autre (« ‹ » + pastille « ‹ Retour ») dans une fenêtre ouverte par-dessus une autre → un seul chevron fin, qui revient à la fenêtre d'avant */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet .xhead:has(#x-back:not([hidden])) > div > #f2bk{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet .xhead > div > #x-back:not([hidden]){font-size:0!important;color:transparent!important;background:none!important;border:0!important;box-shadow:none!important;width:34px;height:30px;padding:0!important;margin:0 0 6px -6px!important;position:relative;display:block;border-radius:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet .xhead > div > #x-back:not([hidden])::before{content:"";position:absolute;left:12px;top:8px;width:12px;height:12px;border-left:1.6px solid #fff;border-bottom:1.6px solid #fff;transform:rotate(45deg)}
+html.rf.rfpg-on.rf-inv[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet .xhead > div > #x-back::before{border-color:#111}
+/* 5/12 : Planning du chantier (équipe jour par jour) = cartes séparées comme le Planning Jour */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-equipe{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-equipe>.cp-af-h{padding:4px 6px 8px!important;margin:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-equipe .cheq-l{display:flex!important;flex-direction:column;gap:8px;border:0!important;padding:0!important;margin:0 0 10px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-equipe .cheq-l>.cheq-j{background:var(--rf-card,#fff)!important;border:0!important;border-radius:26px!important;padding:12px 14px!important;margin:0!important;box-shadow:none!important}

@@ -441,7 +441,9 @@ function heroChantiers(V){var t=$(".chw-tete",V);if(t)return heroFiche(V,t);var 
   cache(k);var sh=k.previousElementSibling;if(sh&&sh.matches(".sec-h"))cache(sh);var m=$("#ch-map",V),av=parseInt((K[1]||[])[1])||0;
   return {k:(K[3]||[])[0],n:(K[3]||[])[1],s:(K[0]?K[0][1]+" "+K[0][0].toLowerCase():"")+(K[2]?" · signé "+K[2][1]:""),bar:av,more:"Avancement moyen "+((K[1]||[])[1]||"0 %"),go:px(m,"hmap"),ic:I.nav}}
 /* la fiche d'un chantier : le client et où il en est dans le bloc noir (comme l'Accueil), les tuiles dessous */
-function heroFiche(V,t){cache(t);var av=$(".chw-av",V),fin=$('[data-epk="fin"]',V),nx=$(".chw-nx",V);[av,fin,nx].forEach(cache);
+var HFIN={}; /* 5/12 : dans une sous-page (Documents…) le montant n'est pas affiché : on reprend celui de la fiche (plus de « Encaissé » tout seul) */
+function heroFiche(V,t){var o=heroFiche0(V,t);if(!o)return o;if(o.n){HFIN[o.titre]={k:o.k,n:o.n,u:o.u,s:o.s}}else if(HFIN[o.titre]){var h=HFIN[o.titre];o.k=h.k;o.n=h.n;o.u=h.u;o.s=h.s}else{o.k="";o.s=""}return o}
+function heroFiche0(V,t){cache(t);var av=$(".chw-av",V),fin=$('[data-epk="fin"]',V),nx=$(".chw-nx",V);[av,fin,nx].forEach(cache);
   var ring=av&&$(".ring",av),pc=ring?parseInt(txt(ring))||0:0,mo=av?txt($("small",av)).replace(/^En ce moment\s*:\s*/i,""):"";
   var rest=fin&&$(".pcm-pt b",fin),enc=fin?txt($(".chw-n",fin)).replace(/(\d)€/,"$1 €"):"",sur=fin?txt($(":scope>span:last-child>small",fin)):"",pj=nx&&$(".chw-pj",nx),plus=nx&&$(".chw-tv",nx);
   return {fiche:1,back:px($("#ch-back",V),"hback"),scan:px($("[data-chscan]",V),"hscan"),titre:txt($(".chw-t b",t)),sous:txt($(".chw-t small",t)),
@@ -482,7 +484,9 @@ root.classList.toggle("rfpg-on",RFPG);
 function xsHero(x){var xi=$("#x-in",x),hd=$(".xhead",x);if(!xi||!hd)return;var o=null,act="",bk=$("#x-back",x),sous=bk&&!bk.hidden;
   if(!sous&&x.classList.contains("rf-plein")){
    var ou=$(".clw-ou",xi),tot=$(".dv-tot",xi),col=$(".colis",xi),rg=$("#m-id",xi),pl=$(".pl-2",xi);
-   if(ou){cache(ou);var id=$(".cl-id",xi),R=$$(".clw-r",xi);R.forEach(cache);
+   var xhd=$(".rf-xhd",xi); /* 5/12 : une fenêtre peut donner elle-même son chiffre au bloc noir (rentabilité du chantier) */
+   if(xhd){o={k:xhd.dataset.k,n:xhd.dataset.n,u:xhd.dataset.u,s:xhd.dataset.s}}
+   else if(ou){cache(ou);var id=$(".cl-id",xi),R=$$(".clw-r",xi);R.forEach(cache);
      o={k:txt($("small",ou)),n:txt($("b",ou)),mot:1,s:id?txt($("small",id)):"",go:px($("button",ou),"xou"),more:txt($("button",ou))};
      act='<div class="rf-xact">'+R.map(function(b,i){var ic=$(".clw-ri",b);return '<button type="button" class="rf-xa" data-rfg="'+esc(px(b,"xa"+i))+'"'+(b.disabled?" disabled":"")+'><span>'+(ic?ic.innerHTML:"")+"</span><small>"+esc(txt($(".clw-rn",b)))+"</small></button>"}).join("")+"</div>"}
    else if(tot){cache(tot);var T=$$(":scope>div",tot).map(function(z){return [txt($("small",z)),txt($("b,span",z))]});
@@ -526,7 +530,7 @@ setInterval(function(){if(!tel()||!root.classList.contains("rfpg-on"))return;hhM
 function vue(v){return $("#v-"+v)}
 function txt(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim():""}
 function ongletInfo(b){var l=$("b:not(.tm-n)",b)||$("span:not([class])",b),n=$(".dvw-n,.clw-n,.prw-n,.tm-n",b);
-  var lab=l?txt(l).replace(/\s*\d+$/,""):txt(b).replace(/\d+.*$/,"");if(!lab)lab=txt(b);
+  /* 5/12 : sans libellé à part, on ne prend que le texte direct du bouton (« Mes prix », pas « Mes prixvos tarifs ») */var dir=[].filter.call(b.childNodes,function(z){return z.nodeType===3}).map(function(z){return z.textContent}).join("").trim();var lab=l?txt(l).replace(/\s*\d+$/,""):(dir||txt(b)).replace(/\d+.*$/,"").trim();if(!lab)lab=txt(b);
   return {l:lab.replace(/^Tous les chantiers$/,"Tous"),n:n?txt(n):"",r:!!$("i.rouge",b),on:b.getAttribute("aria-selected")==="true"||b.getAttribute("aria-pressed")==="true"||b.classList.contains("on")}}
 function pgTete(v){var V=vue(v),c=PG[v];if(!V)return "";
   var te=c.tete?$(c.tete,V):$(".cf-top",V),h=te?$("h2",te):$("h2",V),sub=te?$(".cf-n,small,.f2a-ey",te):null;
@@ -629,3 +633,27 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  function go(){if(t)return;t=setTimeout(function(){t=0;fit()},150)}
  new MutationObserver(go).observe(d.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
  addEventListener("resize",go);addEventListener("load",go);go();setTimeout(go,1200);setTimeout(go,3000)})();
+/* 5/12 nuit (consigne Cyril : toutes les fenêtres au nouveau style, aucune ne défile) : RÉGLAGES en tuiles.
+   L'accueil des Réglages = une tuile par groupe (Mon entreprise, Mon travail…). Un appui = les réglages du groupe en tuiles,
+   « ‹ » revient aux groupes. Ce sont les vraies lignes des Réglages (mêmes boutons, mêmes interrupteurs), seule la forme change. */
+(function(){var d=document,R=d.documentElement,$=function(s,r){return (r||d).querySelector(s)},$$=function(s,r){return [].slice.call((r||d).querySelectorAll(s))};
+ var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+ var CHV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
+ function rg(){var xi=$("#x-in");if(!xi||!R.classList.contains("rfpg-on")||!$("#rg-moi",xi)){return}
+  var G=$$(".rg-gr",xi).filter(function(g){return g.id&&!g.hidden&&$$(":scope>*",g).some(function(r){return !r.hidden})});if(!G.length)return;
+  var home=$(".rg-home",xi);
+  if(!home){home=d.createElement("div");home.className="rg-home";var t0=$(".rg-tt",xi)||G[0];t0.parentNode.insertBefore(home,t0);
+   home.addEventListener("click",function(e){var t=e.target.closest("[data-rgo]");if(!t)return;if(t.dataset.rgo)home.dataset.o=t.dataset.rgo;else delete home.dataset.o;rg()})}
+  var o=home.dataset.o,g0=o&&$("#"+o,xi);if(o&&(!g0||G.indexOf(g0)<0)){delete home.dataset.o;o=null;g0=null}
+  var h;
+  if(!o){h='<div class="ch-stg">'+G.map(function(g){var tt=$("#"+g.id+"-t",xi),L=$$(":scope>*",g).filter(function(r){return !r.hidden}),ic=null;
+     L.some(function(r){var a=$(".av svg",r);if(a){ic=a.outerHTML;return true}});
+     return '<button type="button" class="ch-st" data-rgo="'+g.id+'"><span class="ch-sti">'+(ic||"")+'</span><b>'+esc((tt?tt.textContent:"").replace(/^(Mon|Ma|Mes) /,"").replace(/^./,function(c){return c.toUpperCase()}))+'</b><small>'+L.length+' réglage'+(L.length>1?'s':'')+'</small></button>'}).join("")+'</div>'}
+  else{var tt2=$("#"+o+"-t",xi);h='<button type="button" class="rg-bk" data-rgo="">'+CHV+'<span>'+esc(tt2?tt2.textContent:"")+'</span></button>'}
+  if(home._h!==h){home._h=h;home.innerHTML=h}
+  G.forEach(function(g){g.classList.toggle("rg-on",g===g0)});xi.classList.add("rg-rf");
+  /* rien ne défile : les tuiles se resserrent pas à pas (iPhone SE) */
+  ["ch-s1","ch-s2","ch-s3"].forEach(function(k){xi.classList.remove(k)});["ch-s1","ch-s2","ch-s3"].forEach(function(k){if(xi.scrollHeight>xi.clientHeight)xi.classList.add(k)})}
+ var tm=0;function go(){if(tm)return;tm=setTimeout(function(){tm=0;rg()},60)}
+ function brancher(){var xi=$("#x-in");if(!xi){setTimeout(brancher,500);return}new MutationObserver(function(M){if(M.every(function(m){return m.target.closest&&m.target.closest(".rg-home")}))return;go()}).observe(xi,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]})}
+ brancher()})();
