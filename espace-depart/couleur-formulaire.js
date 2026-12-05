@@ -11,7 +11,7 @@ var lsG=function(k,v){try{var x=JSON.parse(localStorage.getItem(k));return x==nu
 var lsS=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 var toast=function(a,b){if(X&&X.toast)X.toast(a,b)};
 var SERVICE=String(window.PC_SERVICE||'').replace(/\/+$/,'');if(!/^https:\/\/[a-z0-9.-]+$/i.test(SERVICE))SERVICE='';
-var C=[['nuit','Bleu nuit','#1B2440','#EFEBE2'],['sapin','Sapin','#2F4A3E','#A9CDB8'],['canard','Canard','#1F5560','#94CBD3'],['ardoise','Ardoise','#3A5470','#B3C7DE'],['noyer','Noyer','#4A3A2E','#D8C3B0'],['encre','Encre','#17181D','#FFFFFF']];
+var C=[['nuit','Bleu nuit','#262628','#EFEBE2'],['sapin','Sapin','#2F4A3E','#A9CDB8'],['canard','Canard','#1F5560','#94CBD3'],['ardoise','Ardoise','#3A5470','#B3C7DE'],['noyer','Noyer','#4A3A2E','#D8C3B0'],['encre','Encre','#17181D','#FFFFFF']];
 var FC=new URL('fc/',location.href).href;
 var info=function(k){for(var i=0;i<C.length;i++)if(C[i][0]===k)return C[i];return C[0]};
 var espaceCoul=function(){var k=lsG('pc-couleur-espace','nuit');return info(k)[0]};

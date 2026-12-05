@@ -185,7 +185,7 @@ if(menu)menu.addEventListener('click',function(){setTimeout(function(){if(!vrai(
 
 /* ---------- styles (pastille Nouveau + bandeau du haut) ---------- */
 var st=d.createElement('style');st.textContent=
- ':root{--pcn-a:var(--f2-act-j,#1B2440);--pcn-s:var(--f2-sur-j,#fff);--pcn-l:#A8823F}:root[data-theme=dark]{--pcn-a:var(--f2-act-n,#EFEBE2);--pcn-s:var(--f2-sur-n,#1B2440);--pcn-l:#D4B483}'+
+ ':root{--pcn-a:var(--f2-act-j,#262628);--pcn-s:var(--f2-sur-j,#fff);--pcn-l:#A8823F}:root[data-theme=dark]{--pcn-a:var(--f2-act-n,#EFEBE2);--pcn-s:var(--f2-sur-n,#262628);--pcn-l:#D4B483}'+
  '.pc-nv{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;letter-spacing:.01em;padding:4px 10px 4px 8px;border-radius:20px;background:var(--pcn-a);color:var(--pcn-s);white-space:nowrap;line-height:1.2}'+
  '.pc-nv:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pcn-l)}'+
  '.f2 .f2a .hero .lab{flex-wrap:wrap}.f2 .f2a .hero .lab .pc-nv{margin-left:auto}'+

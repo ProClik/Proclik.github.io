@@ -478,8 +478,8 @@ html body .tdb .pr{display:none}
   html body .tdb .pv-a .pt-nv,html body .tdb .pv-b .pt-nv,html body .tdb .pv-c .pt-nv{display:none}
 }
 /* §24 Le point du jour reste BLEU NUIT la nuit aussi (Cyril, 19/11 : « sur iPad tu as changé la couleur ») : mêmes valeurs qu'en jour, dans le bloc seulement */
-:root[data-theme="dark"] body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]){--n1-nuit:#1B2440;--n1-nuit-fg:#fff;--n1-go-sh:0 8px 18px -6px rgba(0,0,0,.6)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]){--n1-nuit:#1B2440;--n1-nuit-fg:#fff}}
+:root[data-theme="dark"] body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]){--n1-nuit:#262628;--n1-nuit-fg:#fff;--n1-go-sh:0 8px 18px -6px rgba(0,0,0,.6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]){--n1-nuit:#262628;--n1-nuit-fg:#fff}}
 /* §25 Frise touchable : chaque icône ouvre son moment juste en dessous (étape du jour, matériel, Y aller, Voir le chantier) */
 html body .tdb .fr-b{display:grid;justify-items:center;gap:5px;width:100%;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html body .tdb .fr-e.sel:not(.ici) .fr-i{box-shadow:0 0 0 2px var(--n1-nuit),0 0 0 3.5px var(--n1-nuit-fg)}
@@ -495,16 +495,16 @@ html body .tdb .fo-li svg{width:15px;height:15px;fill:none;stroke:currentColor;s
 html body .tdb .fo-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 html body .tdb .fo-b .fo-go svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html body .tdb .fo-d b{font-size:inherit}
-html body .tdb .fr-now{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--n1-laiton);color:#1B2440;margin:-2px 0 1px}
+html body .tdb .fr-now{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--n1-laiton);color:#262628;margin:-2px 0 1px}
 html body .tdb .fo>small{font-size:12.5px}
 html body .tdb .fo>div b{font-size:19px}
 /* §26 Le point : carte claire le jour, sombre la nuit (couleurs des autres blocs) + tout visible sans défiler */
-html body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]){--n1-nuit:var(--n1-calme);--n1-nuit-fg:#1B2440;background:var(--n1-calme)!important;box-shadow:var(--up)!important}
+html body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]){--n1-nuit:var(--n1-calme);--n1-nuit-fg:#262628;background:var(--n1-calme)!important;box-shadow:var(--up)!important}
 :root[data-theme="dark"] body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]){--n1-nuit:var(--n1-calme);--n1-nuit-fg:#E8EAF2}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]){--n1-nuit:var(--n1-calme);--n1-nuit-fg:#E8EAF2}}
 html body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]) .pt-go{color:#fff}
 :root[data-theme="dark"] body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]) .pt-go{color:#141927}
-html body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]) .pt-go i{background:#fff;color:#1B2440}
+html body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]) .pt-go i{background:#fff;color:#262628}
 :root[data-theme="dark"] body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]) .pt-go i{background:#141927;color:#E8EAF2}
 html body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]) .fr-e.ici .fr-i{color:#fff}
 :root[data-theme="dark"] body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]) .fr-e.ici .fr-i{color:#141927}
@@ -546,7 +546,7 @@ html body .tdb .fo-d li>span:last-child{white-space:normal;overflow:visible}
 html body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]) .pt-h{flex-wrap:nowrap}
 html body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]) .pt-dv{display:inline-flex!important;margin-left:auto;flex:none;align-items:center;gap:8px;padding:6px 10px 6px 6px;border:0;border-radius:999px;background:var(--n1-nuit-fg);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 6px 14px -6px rgba(14,19,34,.55)}
 :root[data-theme="dark"] body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]) .pt-dv{color:#141927;box-shadow:0 6px 14px -6px rgba(0,0,0,.7)}
-html body .tdb .pt-dvn{display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:var(--n1-laiton);color:#1B2440;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+html body .tdb .pt-dvn{display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:var(--n1-laiton);color:#262628;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
 html body .tdb .pt-dv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 html body .tdb .pt-dv:active{transform:scale(.96)}
 @media (min-width:700px){html body .tdb .w:is([data-w=point],[data-w=afaire],[data-w=jour],[data-w=chiffres],[data-w=chantiers],[data-w=nouveau]) .pt-dv{font-size:15px;padding:8px 14px 8px 8px}html body .tdb .pt-dvn{min-width:30px;height:30px}}

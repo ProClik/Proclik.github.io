@@ -5,7 +5,7 @@ if(/[?&]forme=0\b/.test(location.search))return;
 var d=document,root=d.documentElement,$=function(s,c){return (c||d).querySelector(s)},$$=function(s,c){return [].slice.call((c||d).querySelectorAll(s))};
 root.classList.add("f2on");
 /* la couleur choisie pour l'Espace (« Votre couleur ») */
-var COUL={nuit:["#1B2440","#FFFFFF","#EFEBE2","#1B2440"],sapin:["#2F4A3E","#FFFFFF","#A9CDB8","#141927"],canard:["#1F5560","#FFFFFF","#94CBD3","#141927"],
+var COUL={nuit:["#262628","#FFFFFF","#EFEBE2","#262628"],sapin:["#2F4A3E","#FFFFFF","#A9CDB8","#141927"],canard:["#1F5560","#FFFFFF","#94CBD3","#141927"],
   ardoise:["#3A5470","#FFFFFF","#B3C7DE","#141927"],noyer:["#4A3A2E","#FFFFFF","#D8C3B0","#141927"],encre:["#17181D","#FFFFFF","#FFFFFF","#141927"]};
 function lsG(k,v){try{var x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}}
 var c=COUL[lsG("pc-couleur-espace","nuit")]||COUL.nuit;

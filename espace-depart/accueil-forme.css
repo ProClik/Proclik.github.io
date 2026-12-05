@@ -1,14 +1,14 @@
 /* Accueil dans sa nouvelle forme : styles repris tels quels de la maquette figée le 21/11 (ACCUEIL-FIGE-v32), rangés sous .f2 pour ne rien toucher ailleurs. */
 .f2{--bg:#F3F3F1;--tile:#FBFBFA;--tile2:#EEEEEB;--fg:#17181D;--mut:#737680;--faint:#A9ABB2;--line:rgba(23,24,29,.07);
- --nuit:var(--f2-act-j,#1B2440);--sur-nuit:var(--f2-sur-j,#FFFFFF);--laiton:#A8823F;--rose:#E26D6D;--ok:#3E8E6A;
+ --nuit:var(--f2-act-j,#262628);--sur-nuit:var(--f2-sur-j,#FFFFFF);--laiton:#A8823F;--rose:#E26D6D;--ok:#3E8E6A;
  --verre:rgba(236,237,240,.78);--tv:rgba(255,255,255,.55);
  --ombre:0 1px 1px rgba(23,24,29,.03),0 10px 26px -18px rgba(23,24,29,.25);
  --f:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .f2{--bg:#0F1117;--tile:#191C24;--tile2:#22252F;--fg:#F0F1F4;--mut:#A2A6B2;--faint:#666B78;--line:rgba(255,255,255,.07);
- --nuit:var(--f2-act-n,#EFEBE2);--sur-nuit:var(--f2-sur-n,#1B2440);--laiton:#D4B483;--rose:#F09A9A;--ok:#6FC39B;
+ --nuit:var(--f2-act-n,#EFEBE2);--sur-nuit:var(--f2-sur-n,#262628);--laiton:#D4B483;--rose:#F09A9A;--ok:#6FC39B;
  --verre:rgba(22,25,33,.8);--tv:rgba(255,255,255,.06);--ombre:0 10px 26px -18px rgba(0,0,0,.8);color-scheme:dark}}
 :root[data-theme="dark"] .f2{--bg:#0F1117;--tile:#191C24;--tile2:#22252F;--fg:#F0F1F4;--mut:#A2A6B2;--faint:#666B78;--line:rgba(255,255,255,.07);
- --nuit:var(--f2-act-n,#EFEBE2);--sur-nuit:var(--f2-sur-n,#1B2440);--laiton:#D4B483;--rose:#F09A9A;--ok:#6FC39B;
+ --nuit:var(--f2-act-n,#EFEBE2);--sur-nuit:var(--f2-sur-n,#262628);--laiton:#D4B483;--rose:#F09A9A;--ok:#6FC39B;
  --verre:rgba(22,25,33,.8);--tv:rgba(255,255,255,.06);--ombre:0 10px 26px -18px rgba(0,0,0,.8);color-scheme:dark}
 .f2,.f2 *{box-sizing:border-box}
 .f2{background:var(--bg);color:var(--fg)}
@@ -447,7 +447,7 @@ body.pjo .pb{opacity:0;transform:translateY(30px);pointer-events:none}
 .f2perso button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 16px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line);font-size:15px;font-weight:600;color:var(--fg)}
 .f2perso i{width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;flex-shrink:0;transition:background .2s}
 .f2perso i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
-.f2perso [aria-checked="true"] i{background:var(--n1-nuit,#1B2440)}
+.f2perso [aria-checked="true"] i{background:var(--n1-nuit,#262628)}
 .f2perso [aria-checked="true"] i::after{transform:translateX(18px)}
 .f2 .pj[hidden]{display:none}
 /* Déposer un document : accès direct depuis l'Accueil */
@@ -460,32 +460,32 @@ body.pjo .pb{opacity:0;transform:translateY(30px);pointer-events:none}
 /* fenêtre « Déposer un document » : 3 grands choix */
 .f2dc{display:grid;gap:10px}
 .f2dc button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;border-radius:20px;background:var(--card,#fff);border:1px solid var(--line);color:var(--fg);min-height:76px}
-.f2dc .f2dc-i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:var(--n1-nuit,#1B2440);color:#fff}
-:root[data-theme="dark"] .f2dc .f2dc-i{background:#EFEBE2;color:#1B2440}
+.f2dc .f2dc-i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:var(--n1-nuit,#262628);color:#fff}
+:root[data-theme="dark"] .f2dc .f2dc-i{background:#EFEBE2;color:#262628}
 .f2dc .f2dc-i svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .f2dc b{display:block;font-size:15.5px;font-weight:700}
 .f2dc small{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.35}
 .f2 .f2a .f2doc .rond svg.i{width:20px;height:20px}
 /* Scanner (mode Cliky) : recherche de prix en haut de la fenêtre */
 .f2sc{margin-bottom:6px}
-.f2sc .sc-q{display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;min-height:56px;border-radius:999px;background:var(--card,#fff);border:1.5px solid var(--n1-nuit,#1B2440)}
+.f2sc .sc-q{display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;min-height:56px;border-radius:999px;background:var(--card,#fff);border:1.5px solid var(--n1-nuit,#262628)}
 :root[data-theme="dark"] .f2sc .sc-q{border-color:#EFEBE2}
 .f2sc .sc-q>svg.i{width:20px;height:20px;flex-shrink:0;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round}
 .f2sc input,.f2sc input:focus{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;-webkit-appearance:none;appearance:none;font:inherit;font-size:16.5px;color:var(--fg);outline:none;padding:0}
-.f2sc .sc-mic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:var(--n1-nuit,#1B2440);color:#fff;border:0}
-:root[data-theme="dark"] .f2sc .sc-mic{background:#EFEBE2;color:#1B2440}
+.f2sc .sc-mic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:var(--n1-nuit,#262628);color:#fff;border:0}
+:root[data-theme="dark"] .f2sc .sc-mic{background:#EFEBE2;color:#262628}
 .f2sc .sc-mic svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .f2sc .sc-mic.on{background:#A8823F;color:#fff;animation:scmic 1.2s ease-in-out infinite}
 @keyframes scmic{50%{box-shadow:0 0 0 8px rgba(168,130,63,.18)}}
 .f2sc .sc-r{display:grid;gap:6px;margin-top:10px}
 .f2sc .sc-l{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line);color:var(--fg);min-height:56px}
-.f2sc .sc-i{width:34px;height:34px;display:grid;place-items:center;flex-shrink:0;color:var(--n1-nuit,#1B2440)}
+.f2sc .sc-i{width:34px;height:34px;display:grid;place-items:center;flex-shrink:0;color:var(--n1-nuit,#262628)}
 :root[data-theme="dark"] .f2sc .sc-i{color:#EFEBE2}
 .f2sc .sc-i svg{width:24px;height:24px;fill:none!important;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .f2sc .sc-d{flex:1;min-width:0;font-size:15px;line-height:1.3}
 .f2sc .sc-d small{display:block;font-size:12px;color:var(--muted)}
 .f2sc .sc-l b{font-size:15px;white-space:nowrap}
-.f2sc .sc-tout{background:none;border:0;color:var(--n1-nuit,#1B2440);font-weight:700;padding:8px;text-align:center}
+.f2sc .sc-tout{background:none;border:0;color:var(--n1-nuit,#262628);font-weight:700;padding:8px;text-align:center}
 :root[data-theme="dark"] .f2sc .sc-tout{color:#EFEBE2}
 .f2sc .sc-vide{font-size:14px;color:var(--muted);margin:4px 6px;line-height:1.4}
 .f2sc-t{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:18px 4px 8px}
@@ -507,7 +507,7 @@ body.pjo .pb{opacity:0;transform:translateY(30px);pointer-events:none}
 /* 24/11 (Cyril : « celle d'avant, mais plus visible ») : même carte claire, qui ressort davantage :
    rond du café plein en couleur d'action, titre plus grand, ombre plus marquée, fin liseré, rendez-vous à suivre surligné. */
 .f2 .f2a .jr2{padding:10px 20px 10px;border-radius:28px;border:1.5px solid color-mix(in srgb,var(--nuit) 16%,transparent);
- box-shadow:0 2px 4px rgba(23,24,29,.05),0 24px 44px -22px rgba(27,36,64,.42)}
+ box-shadow:0 2px 4px rgba(23,24,29,.05),0 24px 44px -22px rgba(38,38,40,.42)}
 .f2 .f2a .jr2 .jr2-h{padding:12px 0 16px}
 .f2 .f2a .jr2 .jr2-h .rond{width:48px;height:48px;background:var(--nuit);color:var(--sur-nuit);border:0}
 .f2 .f2a .jr2 .jr2-h .rond svg.i{width:21px;height:21px}
@@ -578,8 +578,8 @@ body.pjo .pb{opacity:0;transform:translateY(30px);pointer-events:none}
 .f2perso .f2pt{font-size:13px;font-weight:700;color:var(--muted);margin:8px 4px 0}
 .f2perso .f2pt:first-child{margin-top:0}
 .f2perso .f2pv{font-size:14px;color:var(--muted);padding:8px 4px}
-:root[data-theme="dark"] .f2perso [aria-checked="true"] i::after{background:#1B2440}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .f2perso [aria-checked="true"] i::after{background:#1B2440}}
+:root[data-theme="dark"] .f2perso [aria-checked="true"] i::after{background:#262628}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .f2perso [aria-checked="true"] i::after{background:#262628}}
 .f2 .f2a .f2k:not(.f2k-scanner)+.f2k-ouetes{margin-top:22px}
 /* ===== 26/11 Cyril : fenêtre du matin, nouvelles formes (1 Liste, 2 Chiffres, 3 Fil). Rien ne déborde, la fenêtre prend la hauteur de son contenu. ===== */
 .f2 .pj.nv .f{height:auto;max-height:min(calc(100% - 20px - env(safe-area-inset-top,0px)),780px)}

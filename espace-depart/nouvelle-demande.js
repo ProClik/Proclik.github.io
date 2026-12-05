@@ -18,7 +18,7 @@ var css=d.createElement('style');css.textContent=[
 '.ndov-h .t small{display:block;font-weight:600;font-size:12px;color:var(--muted)}',
 '.ndov-h button{appearance:none;border:0;cursor:pointer;font:800 14px var(--f,inherit);border-radius:14px;min-height:42px;display:inline-flex;align-items:center;gap:6px;padding:0 14px}',
 '.ndov-h .x{background:var(--n1-calme,var(--card));color:inherit;box-shadow:var(--n1-pk);padding:0 12px}',
-'.ndov-h .pl{background:var(--nuit,#1B2440);color:var(--nuit-fg,#fff)}',
+'.ndov-h .pl{background:var(--nuit,#262628);color:var(--nuit-fg,#fff)}',
 '.ndov-h svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}',
 '@media (max-width:420px){.ndov-h .t small{display:none}.ndov-h .pl span{display:none}.ndov-h .pl::after{content:"Plan"}}',
 '.ndov iframe{flex:1 1 0;border:0;width:100%;min-height:0;background:var(--n1-bg,var(--bg))}'

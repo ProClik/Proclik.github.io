@@ -1,11 +1,11 @@
 /* Prise de cotes au style du nouvel Espace (maquettes figées du 21/11). Actif avec html.f2on (cotes-forme.js), ?forme=0 = ancien. */
 html.f2on{--z-bg:#F3F3F1;--z-tile:#FBFBFA;--z-tile2:#EEEEEB;--z-fg:#17181D;--z-mut:#737680;--z-line:rgba(23,24,29,.07);--z-ok:#2E8B57;
- --z-nuit:var(--f2-act-j,#1B2440);--z-sur:var(--f2-sur-j,#FFFFFF);
+ --z-nuit:var(--f2-act-j,#262628);--z-sur:var(--f2-sur-j,#FFFFFF);
  --z-ombre:0 1px 2px rgba(23,24,29,.04),0 10px 26px -18px rgba(23,24,29,.28);--z-ombre-s:0 1px 2px rgba(23,24,29,.05),0 6px 14px -10px rgba(23,24,29,.35)}
 html.f2on[data-theme="dark"]{--z-bg:#0F1117;--z-tile:#1F232D;--z-tile2:#2A2E3A;--z-fg:#F0F1F4;--z-mut:#A2A6B2;--z-line:rgba(255,255,255,.07);--z-ok:#6FCF97;
- --z-nuit:var(--f2-act-n,#EFEBE2);--z-sur:var(--f2-sur-n,#1B2440);--z-ombre:none;--z-ombre-s:none}
+ --z-nuit:var(--f2-act-n,#EFEBE2);--z-sur:var(--f2-sur-n,#262628);--z-ombre:none;--z-ombre-s:none}
 @media (prefers-color-scheme:dark){html.f2on:not([data-theme="light"]){--z-bg:#0F1117;--z-tile:#1F232D;--z-tile2:#2A2E3A;--z-fg:#F0F1F4;--z-mut:#A2A6B2;--z-line:rgba(255,255,255,.07);--z-ok:#6FCF97;
- --z-nuit:var(--f2-act-n,#EFEBE2);--z-sur:var(--f2-sur-n,#1B2440);--z-ombre:none;--z-ombre-s:none}}
+ --z-nuit:var(--f2-act-n,#EFEBE2);--z-sur:var(--f2-sur-n,#262628);--z-ombre:none;--z-ombre-s:none}}
 /* la matière de la page : à plat, tuiles claires, couleur de l'Espace pour les actions */
 html.f2on body{--bg:var(--z-bg);--fg:var(--z-fg);--muted:var(--z-mut);--line:var(--z-line);--nuit:var(--z-nuit);--nuit-fg:var(--z-sur);
  --calme:var(--z-tile);--calme-sh:var(--z-ombre);--teinte:var(--z-tile2);--pk:var(--z-ombre-s);--in:none;--up:var(--z-ombre-s);--ok:var(--z-ok);

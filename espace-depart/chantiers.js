@@ -123,7 +123,7 @@ function planSVG(P){var F=(P.floors||[]).filter(function(f){return (f.pieces||[]
  var x0=Math.min.apply(null,xs),y0=Math.min.apply(null,ys),w=Math.max.apply(null,xs)-x0||1,h=Math.max.apply(null,ys)-y0||1,m=Math.max(w,h)*.06,fs=Math.max(w,h)*.045;
  var cen=function(r){if(r.l&&r.l.length===2)return r.l;var a=0,cx=0,cy=0,P=r.pts;for(var i=0;i<P.length;i++){var p=P[i],q=P[(i+1)%P.length],c=p[0]*q[1]-q[0]*p[1];a+=c;cx+=(p[0]+q[0])*c;cy+=(p[1]+q[1])*c}a/=2;return a?[cx/(6*a),cy/(6*a)]:P[0]};
  return '<svg class="ch-pmini" viewBox="'+(x0-m)+' '+(y0-m)+' '+(w+2*m)+' '+(h+2*m)+'" role="img" aria-label="Plan '+esc(f.nom||'')+'">'+
-  R.map(function(r){return '<polygon points="'+r.pts.map(function(q){return (+q[0])+','+(+q[1])}).join(' ')+'" fill="var(--soft,#EEF1F6)" stroke="var(--n1-nuit,#1B2440)" stroke-width="'+(Math.max(w,h)*.012)+'" stroke-linejoin="round"/>'}).join('')+
+  R.map(function(r){return '<polygon points="'+r.pts.map(function(q){return (+q[0])+','+(+q[1])}).join(' ')+'" fill="var(--soft,#EEF1F6)" stroke="var(--n1-nuit,#262628)" stroke-width="'+(Math.max(w,h)*.012)+'" stroke-linejoin="round"/>'}).join('')+
   R.map(function(r){var c=cen(r);return '<text x="'+c[0]+'" y="'+c[1]+'" font-size="'+fs+'" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="var(--fg,#0E1322)">'+esc(r.n||'')+'</text>'}).join('')+'</svg>'}
 function planVraiHTML(k){var x=VD[k];if(!x&&!lsJ('pc-planmod-'+k))return '<div class="card"><p class="hint" style="margin:0">Chargement du plan…</p></div>';
  var p=planDe(k);

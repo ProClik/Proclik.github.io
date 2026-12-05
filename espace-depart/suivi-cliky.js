@@ -26,7 +26,7 @@ css.textContent=[
 '.vsu-h{border-left:4px solid var(--acc,#A8823F)}.vsu-h ul{margin:6px 0 10px;padding-left:18px;font-size:13.5px}',
 '.vsu-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0 0}',
 '.vsu-gc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:6px;align-content:start;background:var(--card)}',
-'.vsu-gc.dem{border-color:var(--nuit,#1B2440);box-shadow:0 0 0 1px var(--nuit,#1B2440) inset}',
+'.vsu-gc.dem{border-color:var(--nuit,#262628);box-shadow:0 0 0 1px var(--nuit,#262628) inset}',
 '.vsu-gc b.n{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.vsu-gc b.t{font-size:19px}.vsu-gc ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--muted)}',
 '.vsu-q{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}.vsu-q li{font-size:13.5px}.vsu-q li b{display:block}.vsu-q li span{color:var(--muted)}',
 '.vsu-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.vsu-btns .vbtn{flex:1 1 140px}',

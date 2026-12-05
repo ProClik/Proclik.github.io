@@ -74,10 +74,10 @@ html.rx-on #cltools,html.rx-on #legend,html.rx-on #clbanner,html.nt-on #rx-seg{d
 #rx-card .it .c{flex:none;width:30px;height:30px;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font:800 11.5px var(--f)}
 #rx-card .it.on .c{border-color:#B8924F;background:rgba(184,146,79,.16)}
 #rx-card .it span{flex:1;min-width:0}#rx-card .it b{display:block;font-size:14.5px}#rx-card .it small{color:var(--muted)}#rx-card .it em{font-style:normal;font-weight:800;white-space:nowrap}
-#rx-card .go{appearance:none;width:100%;min-height:50px;border:0;border-radius:999px;background:#1B2440;color:#fff;font:800 15.5px var(--f);cursor:pointer;margin:10px 0 0}
-:root[data-theme="dark"] #rx-card .go{background:#F2EEE4;color:#1B2440}
+#rx-card .go{appearance:none;width:100%;min-height:50px;border:0;border-radius:999px;background:#262628;color:#fff;font:800 15.5px var(--f);cursor:pointer;margin:10px 0 0}
+:root[data-theme="dark"] #rx-card .go{background:#F2EEE4;color:#262628}
 #rx-card .muted{color:var(--muted)}
-:root{--rx-ink:#1B2440}:root[data-theme="dark"]{--rx-ink:#F2EEE4}
+:root{--rx-ink:#262628}:root[data-theme="dark"]{--rx-ink:#F2EEE4}
 #svg .rx-veil{fill:var(--bg);opacity:.5}
 #svg .rx-l{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.95}#svg .rx-l.pl{stroke:#9AA0AA;stroke-dasharray:.12 .1;opacity:.8}#svg .rx-l.dash{stroke-dasharray:.14 .1}#svg .rx-l.on{stroke:#B8924F!important;opacity:1;stroke-dasharray:none}
 #svg .rx-l.cmdc{stroke:#E8590C;stroke-dasharray:.08 .08}

@@ -25,12 +25,12 @@ html.vues #fx{position:fixed;inset:0;padding:0!important;overflow:hidden!importa
 #pv .dz>svg{width:100%!important;height:100%!important;max-width:100%;max-height:100%;aspect-ratio:auto!important;margin:0!important}
 #pv .pts{flex:none;display:flex;justify-content:center;gap:6px;padding:8px 0 2px}
 #pv .pts i{width:7px;height:7px;border-radius:50%;background:rgba(20,24,42,.18);transition:width .2s}
-#pv .pts i.on{background:var(--fg,#1B2440);width:18px;border-radius:4px}
+#pv .pts i.on{background:var(--fg,#262628);width:18px;border-radius:4px}
 :root[data-theme="dark"] #pv .pts i{background:rgba(242,238,228,.25)}:root[data-theme="dark"] #pv .pts i.on{background:#F2EEE4}
 #pv #svg .pl{stroke:none}
 #pv .dz{overflow:hidden;position:relative}
 #pv .dz>svg{transform-origin:0 0}
-#pv .zr{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;gap:6px;appearance:none;border:0;border-radius:999px;height:40px;padding:0 16px 0 12px;background:var(--fg,#1B2440);color:var(--bg,#fff);font:800 13px var(--f);box-shadow:0 4px 14px -4px rgba(0,0,0,.35);cursor:pointer}
+#pv .zr{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;gap:6px;appearance:none;border:0;border-radius:999px;height:40px;padding:0 16px 0 12px;background:var(--fg,#262628);color:var(--bg,#fff);font:800 13px var(--f);box-shadow:0 4px 14px -4px rgba(0,0,0,.35);cursor:pointer}
 #pv .zr[hidden]{display:none}
 #pv .zr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #pv .att{margin:auto;font:600 14px var(--f);color:var(--muted)}

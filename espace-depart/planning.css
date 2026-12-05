@@ -198,8 +198,8 @@ html body .pcx-plein .pcx-plein-b{color:var(--accx)}
 html[data-theme=dark] #v-planning{--plw-card:#1A2134;--plw-om:0 1px 2px rgba(0,0,0,.25),0 12px 26px -16px rgba(0,0,0,.6)}
 html body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;width:100%;flex:1 1 100%;overflow:visible!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important}
 html body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu>button{appearance:none;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;height:auto!important;min-height:0!important;aspect-ratio:1/1;padding:6px 2px!important;border:0!important;border-radius:18px!important;background:var(--plw-card)!important;box-shadow:var(--plw-om)!important;color:var(--fg)!important;font-size:11.5px!important;font-weight:800!important;min-width:0!important;flex:none!important}
-html body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu>button[aria-selected="true"]{background:var(--n1-nuit,#1B2440)!important;color:#fff!important}
-html[data-theme=dark] body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu>button[aria-selected="true"]{background:#F2EEE4!important;color:#1B2440!important}
+html body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu>button[aria-selected="true"]{background:var(--n1-nuit,#262628)!important;color:#fff!important}
+html[data-theme=dark] body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu>button[aria-selected="true"]{background:#F2EEE4!important;color:#262628!important}
 html body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu>button>*{color:inherit!important}
 #v-planning .seg.pl-tu .pl-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
 #v-planning .seg.pl-tu .pl-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -207,7 +207,7 @@ html body:not(#z) #v-planning:not(#z) #p-semaine .wkc{background:var(--plw-card)
 html body:not(#z) #v-planning:not(#z) #p-semaine .wkc-s{max-height:none!important;overflow:visible!important}
 html body:not(#z) #v-planning:not(#z) #p-semaine .wkc-col{background:transparent!important}
 html body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div:not(:first-child){background:transparent!important}
-html body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy{background:var(--n1-nuit,#1B2440)!important}
+html body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy{background:var(--n1-nuit,#262628)!important}
 html[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy{background:#F2EEE4!important}
 html body:not(#z) #v-planning:not(#z) #p-semaine>.hint{display:none!important}
 @media (min-width:700px){html body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu{grid-template-columns:repeat(5,minmax(0,110px))!important}html body:not(#z) #v-planning:not(#z) .seg.pl-tu.pl-tu.pl-tu>button{aspect-ratio:auto;min-height:74px!important;font-size:13px!important}}
@@ -220,7 +220,7 @@ html body:not(#z) #v-planning:not(#z) #p-semaine>.hint{display:none!important}
  html body:not(#z) #v-planning:not(#z) #p-semaine .cal-nav button.nb{width:36px!important;min-width:36px!important}
  html body:not(#z) #v-planning:not(#z) #p-semaine #wk-today{padding:0 12px!important;font-size:13px!important}
 }
-html[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy,html[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy *{color:#1B2440!important}
+html[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy,html[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy *{color:#262628!important}
 /* 1/12 Cyril : Jour, Mois, Carte, Équipe : un bloc qui défile seul, flèche + léger flou */
 .plw-w{position:relative}
 .plw-s{overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}

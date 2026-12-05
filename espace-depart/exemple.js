@@ -210,7 +210,7 @@ window.PC_EX={k:k,nom:nom,m:met,R:L,ic:MET[k]||MET.autre,adapte:!!R[k]||k==='pla
 
 /* Bandeau « Exemple » + un seul bouton */
 var css='html.pc-ex #vco{display:none!important}'+
- '.pcx-b{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:var(--n1-nuit,#1B2440);color:var(--n1-nuit-fg,#fff);font:600 13px/1.3 Manrope,system-ui,sans-serif}'+
+ '.pcx-b{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:var(--n1-nuit,#262628);color:var(--n1-nuit-fg,#fff);font:600 13px/1.3 Manrope,system-ui,sans-serif}'+
  '.pcx-b .i{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--n1-laiton,#A8823F);background:rgba(255,255,255,.1)}'+
  '.pcx-b .i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}'+
  '.pcx-b .t{flex:1;min-width:0}.pcx-b .t b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcx-b .t small{display:block;font-weight:500;font-size:11.5px;opacity:.75}'+

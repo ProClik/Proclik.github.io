@@ -51,7 +51,7 @@ if(!$("#f2-sprite"))d.body.insertAdjacentHTML("beforeend",SP);
 function ic(n){return '<svg class="i" aria-hidden="true"><use href="#f2i-'+n+'"/></svg>'}
 
 /* ---------- la couleur de l'Espace (6 couleurs figées le 21/11) : boutons et actions ---------- */
-var COUL={nuit:["#1B2440","#FFFFFF","#EFEBE2","#1B2440"],sapin:["#2F4A3E","#FFFFFF","#A9CDB8","#141927"],canard:["#1F5560","#FFFFFF","#94CBD3","#141927"],
+var COUL={nuit:["#262628","#FFFFFF","#EFEBE2","#262628"],sapin:["#2F4A3E","#FFFFFF","#A9CDB8","#141927"],canard:["#1F5560","#FFFFFF","#94CBD3","#141927"],
   ardoise:["#3A5470","#FFFFFF","#B3C7DE","#141927"],noyer:["#4A3A2E","#FFFFFF","#D8C3B0","#141927"],encre:["#17181D","#FFFFFF","#FFFFFF","#141927"]};
 function couleur(){var c=COUL[lsG("pc-couleur-espace","nuit")]||COUL.nuit;
   root.style.setProperty("--f2-act-j",c[0]);root.style.setProperty("--f2-sur-j",c[1]);root.style.setProperty("--f2-act-n",c[2]);root.style.setProperty("--f2-sur-n",c[3])}

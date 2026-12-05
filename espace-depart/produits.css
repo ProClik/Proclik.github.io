@@ -81,7 +81,7 @@
 .bc-sp{flex:none;width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accx);animation:bcsp 1s linear infinite}
 @keyframes bcsp{to{transform:rotate(360deg)}}
 .bc-lp{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer}
-.bc-lp input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc,#1B2440)}
+.bc-lp input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc,#262628)}
 .bc-lp span{min-width:0;display:grid;gap:2px}.bc-lp span b{font-size:14px;line-height:1.3;overflow-wrap:anywhere}
 .bc-lp small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
 .bc-lp em{font-style:normal;font-size:12.5px;color:#C2410C;font-weight:600}
@@ -102,7 +102,7 @@
 .pr-li .pr-px{padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card,#fff)}
 .pr-ed{padding:12px 0;border-bottom:1px solid var(--line)}
 .cf-l>.pr-ed:last-child{border-bottom:0}
-.f2sc .pr-ed{padding:12px 14px;border:1.5px solid var(--n1-nuit,#1B2440);border-radius:16px;background:var(--card,#fff)}
+.f2sc .pr-ed{padding:12px 14px;border:1.5px solid var(--n1-nuit,#262628);border-radius:16px;background:var(--card,#fff)}
 :root[data-theme="dark"] .f2sc .pr-ed{border-color:#EFEBE2}
 .pr-ed-n{display:block;font-size:15px;font-weight:700;margin-bottom:8px;color:var(--fg)}
 .pr-ed-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
