@@ -161,3 +161,21 @@ html.adrf #p-clients .adw-l{flex:1 0 auto}
 /* tablette et PC : les tuiles de la fiche remplissent l'écran jusqu'à la barre */
 @media (min-width:700px){html.adrf #adw-fg{grid-auto-rows:minmax(110px,180px)}html.adrf #adw-fg .adw-r .adw-ri{width:52px;height:52px}html.adrf #adw-fg .adw-r .adw-ri svg{width:26px;height:26px}html.adrf #adw-fg .adw-rn{font-size:14px}}
 html.adrf #fiche.adw-neuf>.card:first-child>h2:first-child,html.adrf #fiche.adw-neuf>.card:first-child>h2:first-child+p.mu{display:none}
+/* ---- rouge = problème, vert = tout va bien : bien visible (Cyril 6/12) ---- */
+html.adrf:root{--a-redbg:rgba(229,72,77,.13);--a-okbg:rgba(47,143,91,.13);--a-wbg:rgba(168,130,63,.15)}
+html.adrf .adrf-etat{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:12.5px;font-weight:600;padding:3px 10px 3px 8px;border-radius:999px;margin-top:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.adrf .adrf-etat::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+html.adrf .adrf-etat.al{color:var(--a-red);background:var(--a-redbg)}
+html.adrf .adrf-etat.ok{color:var(--a-ok);background:var(--a-okbg)}
+html.adrf .adrf-etat.w{color:var(--a-w);background:var(--a-wbg)}
+html.adrf .adw-li .adw-ln b+.adrf-etat+span{margin-top:3px}
+html.adrf .adw-li .adw-av i{width:14px;height:14px;border-width:2.5px}
+html.adrf .adw-li.adrf-al .adw-av{background:var(--a-redbg);color:var(--a-red)}
+html.adrf .adw-li.adrf-ok .adw-av{background:var(--a-okbg);color:var(--a-ok)}
+html.adrf .adw-li.adrf-w .adw-av{background:var(--a-wbg);color:var(--a-w)}
+html.adrf .adw-li.adrf-al .adw-av i{background:var(--a-red)}html.adrf .adw-li.adrf-ok .adw-av i{background:var(--a-ok)}html.adrf .adw-li.adrf-w .adw-av i{background:var(--a-w)}
+/* dans le bloc noir : le rond de l'essentiel prend la couleur */
+html.adrf .adrf-ev.al .adrf-evi{background:rgba(255,107,110,.2);color:#FF6B6E}
+html.adrf .adrf-ev.ok .adrf-evi{background:rgba(91,196,138,.2);color:#5BC48A}
+html.adrf .adrf-ev.w .adrf-evi{background:rgba(210,174,114,.2);color:#D2AE72}
+@media (prefers-color-scheme:dark){html.adrf:root{--a-redbg:rgba(255,107,110,.16);--a-okbg:rgba(91,196,138,.16);--a-wbg:rgba(210,174,114,.16)}}

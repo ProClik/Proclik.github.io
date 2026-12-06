@@ -74,11 +74,11 @@ function contenuHaut(E){var D=data(),C=(D.clients||[]).filter(function(c){return
   if(!c)return {t:'Client',s:'',e:'',back:1};
   var x=souci(c),mes=$('#adw-fg .adw-ring span'),st=[depuis(c.suivi&&c.suivi.vu)];if(mes&&mes.textContent)st.push('mise en service '+mes.textContent);
   return {t:c.entreprise||c.id,s:[c.actif?'Actif':'Accès coupé',c.activite].filter(Boolean).join(' · '),back:1,
-   e:x?ligne(IC.alerte,x[1],st.join(' · '),x[0]):ligne(IC.ok,'Tout va bien',st.join(' · '))}}
+   e:x?ligne(IC.alerte,x[1],st.join(' · '),x[0]):ligne(IC.ok,'Tout va bien',st.join(' · '),'ok')}}
  if(E.tab==='clients'){var S=C.map(function(c){return [c,souci(c)]}).filter(function(x){return x[1]}),al=S.filter(function(x){return x[1][0]==='al'});
   var e=al.length?ligne(IC.alerte,pl(al.length,'client')+' à régler',resume(al),'al'):
-   S.length?ligne(IC.cle,pl(S.length,'petite chose')+' à faire',resume(S)):
-   ligne(IC.ok,'Tout va bien',C.length?pl(C.length,'client')+', rien à régler':'Aucun client pour l\'instant');
+   S.length?ligne(IC.cle,pl(S.length,'petite chose')+' à faire',resume(S),'w'):
+   ligne(IC.ok,'Tout va bien',C.length?pl(C.length,'client')+', rien à régler':'Aucun client pour l\'instant','ok');
   return {t:salut(),s:'',e:e,acc:1}}
  var t=TITRES[E.tab]||'',s='';
  if(E.tab==='messages'){var n=$$('#messages>.card h2').length;s=n?pl(n,'client')+' vous '+(n>1?'ont':'a')+' écrit':'Les messages de vos clients'}
@@ -89,6 +89,15 @@ function contenuHaut(E){var D=data(),C=(D.clients||[]).filter(function(c){return
  else if(E.tab==='notifs')s='Messages, produits, signalements, pannes';
  return {t:t,s:s,e:''}}
 
+/* ---------- rouge = problème, vert = tout va bien, bien visible sur chaque client (Cyril 6/12) ---------- */
+function etats(){var par={};(data().clients||[]).forEach(function(c){par[c.id]=c});
+ $$('#liste .adw-li[data-adwid]').forEach(function(b){var c=par[b.dataset.adwid];if(!c)return;var x=souci(c),k=x?x[0]:'ok',t=x?x[1]:'Tout va bien';
+  if(b.dataset.adrfE===k+t)return;b.dataset.adrfE=k+t;
+  b.classList.remove('adrf-al','adrf-w','adrf-ok');b.classList.add('adrf-'+k);
+  var ln=$('.adw-ln',b);if(!ln)return;var old=$('.adrf-etat',ln);if(old)old.remove();
+  var sp=$('span',ln);if(x&&sp)sp.hidden=true;
+  var e=d.createElement('em');e.className='adrf-etat '+k;e.textContent=t;ln.insertBefore(e,$('b',ln).nextSibling)})}
+
 /* ---------- on pose tout ---------- */
 var DERN='';
 function rendre(){var E=ecran(),H=contenuHaut(E),cle=JSON.stringify([E,H]);
@@ -97,6 +106,7 @@ function rendre(){var E=ecran(),H=contenuHaut(E),cle=JSON.stringify([E,H]);
  R.classList.toggle('adrf-acc',!!H.acc);
  $$('#adrf-nav [data-adrf]').forEach(function(b){var on=E.v==='fiche'?b.dataset.adrf==='clients':E.v==='liste'&&b.dataset.adrf===E.tab;b.classList.toggle('adrf-on',on)});
  var FI=$('#fiche');if(FI&&E.v==='fiche'&&E.neuf&&!FI.classList.contains('adw-pan'))FI.classList.add('adw-pan');
+ etats();
  var fg=$('#adw-fg');if(fg&&!fg.classList.contains('adw-pan'))fg.classList.add('adw-pan');
  if(cle!==DERN){DERN=cle;
   if(H1)H1.textContent=H.t;if(SM){SM.textContent=H.s||'';SM.hidden=!H.s}
