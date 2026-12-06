@@ -1193,7 +1193,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 
 /* 5/12 9h32 CHOIX Cyril (B « coin doux ») : le bas des blocs noirs du haut a un coin doux (super-ellipse, comme les coins de
    l'iPhone : il commence plus haut et s'arrondit petit à petit), partout : pages, fenêtres, Tout, Mes options, Votre journée, plans. */
-html.rf.rfpg-on{--rf-coin:56px}
+html.rf.rfpg-on{--rf-coin:40px}
 
 /* 5/12 « PARLEZ À PROCLIK » au nouveau style : pleine page, le micro et ce qu'on dit dans le bloc noir (coin doux),
    les exemples en cartes 26 px, « Appliquer » en pastille noire ; barre du bas visible */
