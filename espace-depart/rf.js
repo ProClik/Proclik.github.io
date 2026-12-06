@@ -13,9 +13,9 @@ if(/[?&]rf=0\b/.test(location.search))return;
 var d=document,root=d.documentElement,F=window.PCF2;
 if(!F||!window.PCEP||!window.PCBarre)return;
 var A=F.A,X=F.X;
-var MQ=matchMedia("(max-width:700px),(min-width:901px) and (orientation:landscape)");
+var MQ=matchMedia("(max-width:700px),(min-width:701px)");
 /* 6/12 (Cyril, piste F « tableau de bord ») : la tablette couchée et le PC passent au nouveau style ; la tablette debout garde l'ancien pour l'instant */
-var GE=matchMedia("(min-width:901px) and (orientation:landscape)");
+var GE=matchMedia("(min-width:701px)");
 function ge(){return GE.matches}
 function tel(){return MQ.matches}
 function mets(){root.classList.toggle("rf",tel());root.classList.toggle("rfgr",tel()&&ge())}
@@ -212,7 +212,7 @@ function accueil(){var D=jours14(),j=D[SEL],dm=A.donnees(),demo=!!dm.demo;
     '<button type="button" class="rfav" data-rf="compte" aria-label="Mon compte">'+esc((prenom()||"?").slice(0,2).toUpperCase())+"</button></div>"+bande(D,SEL,"j:")+
     '<div class="rfnow">'+carte(j)+'</div><div class="rfmore">'+plusLigne(j)+'</div><div class="rfrows">'+lignes(j)+'</div><div class="rfclose"><span>Replier '+I.up+"</span></div></div>";
   if(ge()){h=h.replace('<div class="rfclose">',grJour()+'<div class="rfclose">');
-    h+='<div class="rfbelow rfgr-b'+(OUV?" rf-dn":"")+'"><div class="rfgr-c rfgr-af"><div class="rfh2">À faire</div>'+afaire()+'</div><div class="rfgr-c rfgr-ch"><div class="rfh2">Chantiers en cours</div>'+grChantiers()+'</div><div class="rfgr-c rfgr-m"><div class="rfh2">Mon argent</div>'+grArgent()+"</div></div></div>";return h}
+    h+='<div class="rfbelow rfgr-b'+(OUV?" rf-dn":"")+'"><div class="rfgr-c rfgr-af"><div class="rfh2">À faire</div>'+afaire()+'</div><div class="rfgr-c rfgr-ch"><div class="rfh2">Chantiers en cours</div>'+grChantiers()+'</div><div class="rfgr-c rfgr-m"><div class="rfh2">Mon argent</div>'+grArgent()+'</div><div class="rfgr-c rfgr-s"><div class="rfh2">Les jours suivants</div>'+grSemaine()+"</div></div></div>";return h}
   h+='<div class="rfbelow'+(OUV?" rf-dn":"")+'"><div class="rfh2">À faire aujourd’hui</div>'+afaire()+"</div></div>";
   return h}
 /* 6/12 (Cyril, piste F « tableau de bord ») : tablette couchée et PC. Le bloc noir garde la journée à gauche et montre à droite
@@ -225,6 +225,11 @@ function grJour(){var t=auj(),k=TOD(),n=now(),L=evs(k).filter(function(e){return
   var m=L.slice(0,4);
   return '<div class="rfgr-j"><div class="rfgr-jh"><b>'+esc(tt)+'</b><small>'+L.length+" rendez-vous</small></div>"+m.map(function(e){var c=encours(e,k);
     return '<button type="button" class="rfgr-ev'+(c?" rf-on":"")+'" data-rfgo="planning"><span class="rf-h">'+esc(hh(e.s))+'</span><span class="rf-x"><b>'+esc(e.t)+"</b><small>"+esc(e.w||"")+"</small></span></button>"}).join("")+"</div>"}
+/* très grand écran (Cyril 6/12 « c'est parti ») : une 4e colonne avec les rendez-vous des jours suivants, plutôt que des tuiles géantes */
+function grSemaine(){var t=auj(),n=now(),k0=TOD(),L0=evs(k0).filter(function(e){return A.hm(e.e||e.s)>n}),i0=0;while(!L0.length&&i0<7){i0++;L0=evs(iso(plus(t,i0)))}
+  var h="",c=0;for(var i=i0+1;i<=i0+7&&c<6;i++){var k=iso(plus(t,i)),L=evs(k).filter(function(e){return e.k!=="free"});if(!L.length)continue;var x=dte(k);
+    h+='<div class="rfgr-sj"><b>'+esc(JL[x.getDay()]+" "+x.getDate())+"</b>"+L.slice(0,3).map(function(e){c++;return '<button type="button" class="rfgr-se" data-rfgo="planning"><span>'+esc(hh(e.s))+"</span><em>"+esc(e.t)+"</em></button>"}).join("")+"</div>"}
+  return '<div class="rfgr-ss">'+(h||'<div class="rfgr-cd rf-vide"><span>Rien de prévu</span></div>')+"</div>"}
 function grChantiers(){var CH=X&&X.CH||{},L=Object.keys(CH).map(function(k){return CH[k]}).filter(function(c){return c.st!=="done"});
   if(!L.length)return '<div class="rfgr-cds"><div class="rfgr-cd rf-vide"><span>Aucun chantier en cours</span></div></div>';
   var cal='<svg viewBox="0 0 24 24" class="rfi" aria-hidden="true">'+(RFICM.planning||"")+"</svg>";

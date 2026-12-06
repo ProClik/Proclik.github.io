@@ -625,7 +625,7 @@ html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):no
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet .dv-mod{background:var(--rf-soft,#E9E9EB)!important;box-shadow:none!important;border:0!important;color:var(--rf-ink,#111)!important}
 /* Cyril 4/12 13h43 : « la barre du bas tout le temps, sur n'importe quelle page ; la page s'adapte à elle » →
    la barre passe au-dessus de tout, les fenêtres (fiches, Réglages, Mes plans, ajouts, Mes options) s'arrêtent juste au-dessus */
-@media (max-width:700px),(min-width:901px) and (orientation:landscape){
+@media all{
 html.rf.rfpg-on{--rf-nav:calc(var(--rf-nb) + 72px)}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x) #rfnav{z-index:2147482000!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet{bottom:var(--rf-nav)!important;max-height:calc(100% - var(--rf-nav))!important;padding-bottom:0!important;border-radius:28px 28px 28px 28px!important}
@@ -634,7 +634,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sh
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein .xhead{margin:0 0 6px!important;border-radius:0 0 var(--rf-coin,32px) var(--rf-coin,32px)!important;padding-top:calc(max(env(safe-area-inset-top),14px) + 10px)!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mo-boite{bottom:var(--rf-nav)!important;max-height:calc(100% - var(--rf-nav) - 8px)!important}
 }
-@media (max-width:700px),(min-width:901px) and (orientation:landscape){
+@media all{
 /* les boutons du bas d'une fenêtre (Modifier / Envoyer, Valider le pré-devis…) font partie de la fenêtre, juste au-dessus de la barre */
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .sheet-foot:not([hidden]){position:static!important;bottom:auto!important;left:auto!important;right:auto!important;flex:none;padding:10px 12px 12px!important;background:none!important;pointer-events:auto!important}
 }
@@ -690,7 +690,7 @@ html.rf .vov .vla-dk .vla-chg,html.rf .vov .vla-dk .vla-chg *{color:#0F0F10!impo
 /* 4/12 18h Cyril « toutes les fenêtres, le bloc à la même hauteur en haut, de partout » : une fenêtre pleine page
    prend tout l'écran comme une page (bloc noir collé en haut, fond jusqu'en bas, la barre du bas posée dessus) ; sa couleur de fond
    est celle du bloc (bande de l'heure noire sur iPhone), le clair est posé en image */
-@media (max-width:700px),(min-width:901px) and (orientation:landscape){
+@media all{
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .sheet.rf-plein{top:0!important;bottom:0!important;height:100%!important;max-height:none!important;border-radius:0!important;padding-bottom:var(--rf-nav)!important;background-color:var(--rf-blk)!important;background-image:linear-gradient(var(--rf-bg),var(--rf-bg))!important;box-shadow:none!important}
 html.rf.rfpg-on.rf-inv[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .sheet.rf-plein{background-color:#FFFFFF!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .scrim{background:var(--rf-blk)!important;opacity:0!important}
@@ -724,7 +724,7 @@ html.rf.rfp body:not(#z):not(#y) #v-devis.view.rfpg.rf-act:not(#z):not(#y):not(#
 html.rf.rfp body:not(#z):not(#y) #v-devis.view.rfpg.rf-act:not(#z):not(#y):not(#x) #vd>.cf .cf-go{display:none!important}
 html.rf.rfp body:not(#z):not(#y) #v-devis.view.rfpg.rf-act:not(#z):not(#y):not(#x):has(#vd .dvw-lw)>.grid2>#dright{flex:none!important;min-height:0!important;height:auto!important}
 /* 4/12 18h Cyril « toutes les fenêtres » : les fenêtres plein écran (.pcov : demande, pré-devis, Supprimer ?, nouvelle demande…) ont le même bloc noir en haut que les pages */
-@media (max-width:700px),(min-width:901px) and (orientation:landscape){
+@media all{
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) .pcov{background-color:var(--rf-blk)!important;background-image:linear-gradient(var(--rf-bg),var(--rf-bg))!important;color:var(--rf-ink)}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) .pcov>.pcov-h{background:var(--rf-blk)!important;color:#fff!important;border:0!important;border-radius:0 0 var(--rf-coin,32px) var(--rf-coin,32px)!important;padding:calc(max(env(safe-area-inset-top),14px) + 14px) 18px 22px 22px!important;align-items:flex-start!important;box-shadow:none!important;min-height:0!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) .pcov>.pcov-h>b{font-size:26px!important;font-weight:600!important;letter-spacing:-.02em;line-height:1.15;color:#fff!important;white-space:normal!important}
@@ -766,7 +766,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #jr-mv .vh-add{height:48px!important}
 /* 4/12 21h24 Cyril : un bloc avec peu de contenu se raccourcit (pas de vide), jamais plus haut que celui de l'Accueil.
    (avant, 19h05 : TOUS les blocs du haut = la hauteur du bloc de l'Accueil (--rf-hh, mesurée par rf.js), l'essentiel dedans) */
-@media (max-width:700px),(min-width:901px) and (orientation:landscape){
+@media all{
 html.rf.rfpg-on{--rf-hh:calc(max(env(safe-area-inset-top),14px) + 218px)}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .view.rfpg>.rfpgh .rfb:not(.rf-x0),
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .sheet.rf-plein .xhead,
@@ -787,11 +787,11 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre4 .rfh-k{display:none!impo
 html.rf.rfpg-on body:not(#z):not(#y):not(#x) #v-factures:has(#vfa)>:not(.rfpgh):not(#vfa){display:none!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #v-factures #vfa .vst.rf-cache{display:none!important}
 }
-@media (max-width:700px),(min-width:901px) and (orientation:landscape){
+@media all{
 /* Prise de cotes : son bloc continue dans la grande carte « Mesurer » ; le haut garde sa taille naturelle */
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #v-cotes.view.rfpg>.rfpgh .rfb:not(.rf-x0){height:auto!important;min-height:0!important;max-height:none!important}
 }
-@media (max-width:700px),(min-width:901px) and (orientation:landscape){
+@media all{
 /* fenêtre pleine page : la barre est déjà comptée par la fenêtre, pas de second vide sous le contenu */
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .sheet.rf-plein #x-in{padding-bottom:12px!important}
 }
@@ -825,19 +825,19 @@ html.rf .rfa .rf-pt b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-
 @media (max-width:350px){html.rf body:not(#z):not(#y) .rfb .rft h1{font-size:20px!important}html.rf body:not(#z) .rfb .rfnu{width:38px!important}html.rf body:not(#z) .rfb .rfav{margin-left:2px}}
 html.rf .rfga.rf-cpt3 .rftl .rf-bot small,html.rf .rfa .rfga.rf-cpt3 .rf-pt small{display:none!important}
 /* 4/12 21h18 Cyril « toutes les pages pareil » : Mes options prend tout l'écran comme les autres pages, son bloc noir collé en haut à la hauteur de l'Accueil */
-@media (max-width:700px),(min-width:901px) and (orientation:landscape){
+@media all{
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mo-boite{left:0!important;top:0!important;bottom:0!important;width:100%!important;max-height:none!important;border-radius:0!important;transform:none!important;padding:0 0 calc(var(--rf-nav,96px) + 8px)!important;box-shadow:none!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mq-tt{border-radius:0!important;margin:0!important;padding:calc(max(env(safe-area-inset-top),14px) + 10px) 22px 8px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mq-hero{border-radius:0 0 var(--rf-coin,32px) var(--rf-coin,32px)!important;margin:0 0 6px!important;padding:8px 22px 22px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mo-boite>:not(.mq-tt):not(.mq-hero){margin-left:14px!important;margin-right:14px!important}
 }
 /* 4/12 21h24 Cyril « réduis un peu quand il y a trop de vide dans le bloc » : Tout garde un bloc à la taille de son contenu ; les tuiles se partagent la place jusqu'à la barre (rien ne passe dessous, même sur iPhone SE) */
-@media (max-width:700px),(min-width:901px) and (orientation:landscape){
+@media all{
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #f2m.rfm .rfmo{grid-template-rows:1.3fr 1.3fr 1fr 1fr!important;height:min(364px,calc(100dvh - 152px - var(--rf-nav,96px) - 28px))!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #f2m.rfm .rfmo>*{min-height:0!important;height:auto!important}
 }
 /* Mes options en pleine page : les tuiles tiennent entre le bloc et la barre (rien ne passe dessous) */
-@media (max-width:700px),(min-width:901px) and (orientation:landscape){
+@media all{
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-tuiles{gap:6px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-t{padding:7px 10px 8px!important;min-height:0!important;height:auto!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-t .mq-i{width:28px!important;height:28px!important;margin-bottom:2px!important}
@@ -845,10 +845,10 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-sec{margin-top:6px!important;margin-bottom:4px!important}
 }
 /* 4/12 22h05 Cyril « oui » : la petite phrase « Exemples de démonstration » ne se montre plus au-dessus de la barre (téléphone, nouveau style) */
-@media (max-width:700px),(min-width:901px) and (orientation:landscape){html.rf.rfpg-on body:not(#z):not(#y) .exemple{display:none!important}}
+@media all{html.rf.rfpg-on body:not(#z):not(#y) .exemple{display:none!important}}
 
 /* 4/12 22h12-22h18 Cyril : Mes options rangé comme Tout (« ok »), toutes les tuiles de la même taille, les options branchées ont une coche à la place du +, icônes au même trait que Tout, icône du négoce dans le bloc du haut */
-@media (max-width:700px),(min-width:901px) and (orientation:landscape){
+@media all{
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .mo-pan .mq-tuiles{grid-template-columns:repeat(4,1fr)!important;gap:8px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .mo-pan .mq-t{height:74px!important;border-radius:24px!important;padding:6px 4px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;text-align:center!important;background:var(--rf-card)!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .mo-pan .mq-t .mq-i{width:auto!important;height:auto!important;background:none!important;margin:0!important}
@@ -872,7 +872,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 }
 
 /* 4/12 22h26 Cyril : tuiles de Mes options plus grosses et toutes rangées ensemble (3 par ligne, les branchées d'abord, coche gardée) */
-@media (max-width:700px),(min-width:901px) and (orientation:landscape){
+@media all{
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o) .mo-pan .mo-boite{display:grid!important;grid-template-columns:repeat(3,1fr)!important;grid-auto-rows:min-content;column-gap:10px!important;row-gap:10px!important;align-content:start!important;padding-left:14px!important;padding-right:14px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o) .mo-pan .mo-boite>.mq-tt,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o) .mo-pan .mo-boite>.mq-hero{grid-column:1 / -1!important;margin-left:-14px!important;margin-right:-14px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o) .mo-pan .mo-boite>.mq-hero{margin-bottom:8px!important}
@@ -968,7 +968,7 @@ html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s8 .rfj-b{padding-bottom:18p
 /* 5/12 0h35 Cyril « quand on change de fenêtre, la barre blanche revient » : la bande de l'heure (iOS 26) prenait le fond clair
    dès qu'on passait sur un écran que l'Espace ne compte pas comme « page refaite » (html sans .rfp). Le fond noir de html/body
    vaut maintenant pour TOUT l'Espace au nouveau style sur téléphone, quel que soit l'écran ou la fenêtre. */
-@media (max-width:700px),(min-width:901px) and (orientation:landscape){
+@media all{
 html.rf.rfpg-on{background-color:var(--rf-blk)!important;background-image:none!important}
 html.rf.rfpg-on body:not(#z){background-color:var(--rf-blk)!important;background-image:linear-gradient(var(--rf-bg),var(--rf-bg))!important}
 html.rf.rfpg-on.rf-inv[data-theme=dark],html.rf.rfpg-on.rf-inv[data-theme=dark] body:not(#z){background-color:#FFFFFF!important}
@@ -1383,3 +1383,46 @@ html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s
 html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .cf-cherche{flex-direction:row!important;align-items:center!important;gap:10px!important;height:52px!important;min-height:52px!important;padding:0 18px!important;border-radius:26px!important;box-sizing:border-box!important}
 html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .cf-cherche input{flex:1 1 auto!important;height:auto!important;min-width:0!important;padding:12px 0!important;line-height:1.3!important}
 html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .cf-cherche svg{order:-1}
+/* 6/12 tablette DEBOUT (même principe que la piste F) : sous le bloc noir, À faire en une rangée de 4 tuiles, puis les chantiers côte à côte et l'argent */
+@media (orientation:portrait){
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfa .rfbelow.rfgr-b{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-af>.rfg.rfga{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-af>.rfg.rfga>*{grid-row:auto!important;grid-column:auto!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cds{flex-direction:row!important;flex-wrap:wrap!important;align-content:stretch}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cds>.rfgr-cd{flex:1 1 0!important;min-width:0!important;flex-direction:column!important;align-items:flex-start!important;justify-content:space-between!important;border-radius:34px!important;padding:20px!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cds>.rfgr-enc{flex:0 0 100%!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cds>.rfgr-cd .rf-x{width:100%}
+}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfa .rfbelow.rfgr-b,html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-c{overflow:hidden!important}
+@media (orientation:portrait){
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfa .rfbelow.rfgr-b{grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cds>.rfgr-cd{padding:16px 20px!important;gap:8px!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cds>.rfgr-cd .rf-pc{width:46px!important;height:46px!important;font-size:13.5px!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cds>.rfgr-enc{padding:12px 24px!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cds>.rfgr-enc .rf-m{font-size:28px!important}
+}
+@media (orientation:portrait) and (max-height:1100px){
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cds>.rfgr-cd .rf-dt{display:none!important}
+}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-c.rfgr-af{overflow:visible!important}
+@media (orientation:portrait){html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-pj{grid-template-columns:repeat(2,minmax(0,1fr))!important}html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-pj>.rfgr-pc:nth-child(3){display:none!important}}
+/* très grand écran : 4e colonne « Cette semaine », bande des jours moins étalée */
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-s{display:none!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-ss{flex:1 1 0;min-height:0;overflow:hidden;background:var(--rf-card);border-radius:34px;padding:18px 18px;display:flex;flex-direction:column;gap:14px}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-sj{display:flex;flex-direction:column;gap:6px}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-sj>b{font-size:14px;font-weight:600;color:var(--rf-ink);padding-left:4px}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-se{display:flex;gap:12px;align-items:baseline;border:0;background:var(--rf-soft)!important;color:var(--rf-ink);border-radius:18px;padding:9px 14px;text-align:left;font:inherit;cursor:pointer;min-width:0}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-se span{font-size:13px;font-weight:600;width:40px;flex:none}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-se em{font-style:normal;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (min-width:1300px){html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfa .rfb.rfblk .rfwk{max-width:620px}}
+@media (min-width:1700px){
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfa .rfbelow.rfgr-b{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.8fr)!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-s{display:flex!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfa .rfb.rfblk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-se em{color:var(--rf-ink)!important;font-weight:500}
+/* grand écran : l'accueil des Réglages remplit jusqu'à la barre (plus de vide en bas) */
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #xsheet #x-in.rg-rf .rg-home:not([data-o]){flex:1 1 auto!important;display:flex!important;min-height:0!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #xsheet #x-in.rg-rf .rg-home>.ch-stg{flex:1 1 auto!important;grid-auto-rows:minmax(0,1fr)!important;align-content:stretch!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #xsheet #x-in.rg-rf .rg-home>.ch-stg>*{height:auto!important;min-height:0!important;justify-content:space-between!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #xsheet #x-in.rg-rf .ch-stg{gap:12px!important}
