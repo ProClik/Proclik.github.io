@@ -1,0 +1,116 @@
+/* Admin ProClik au nouveau style de l'Espace (Cyril 6/12 : « Tu peux mettre l'espace admin dans le nouveau style ? »).
+   Même principe que rf.js pour l'Espace : index.html et adw.js gardent toute leur logique, ce fichier pose les mêmes briques par-dessus :
+   - en haut, le bloc noir collé en haut (logo, titre, et l'essentiel de l'écran) ;
+   - dessous, des tuiles et des cartes blanches ; seule une liste défile, dans son bloc, avec un fondu ;
+   - en bas, la barre noire toujours visible (Accueil, Messages, Journal, Réglages) et le rond + (nouveau client).
+   Rien n'est enlevé : les boutons des barres touchent les vrais onglets, le rond ‹ touche le vrai retour. */
+(function(){'use strict';
+var A=window.PCADM;if(!A)return;
+var d=document,R=d.documentElement,$=function(s,r){return (r||d).querySelector(s)},$$=function(s,r){return [].slice.call((r||d).querySelectorAll(s))},esc=A.esc;
+R.classList.add('adrf');
+var P='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+var IC={
+ accueil:P+'<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>',
+ messages:P+'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg>',
+ journal:P+'<path d="M7 4h10a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>',
+ reglages:P+'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.3 14H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.3V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
+ plus:P+'<path d="M12 5v14M5 12h14"/></svg>',
+ retour:P+'<path d="M15 5l-7 7 7 7"/></svg>',
+ alerte:P+'<path d="M12 4 3 19.5h18z"/><path d="M12 10v4.5M12 17.2v.3"/></svg>',
+ ok:P+'<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.5 2.5 5-5.2"/></svg>',
+ cle:P+'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg>',
+ cadenas:P+'<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>'};
+var LOGO='<div class="adrf-logo" aria-hidden="true"><svg viewBox="29.5 18 53 53"><path fill-rule="evenodd" d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z" fill="#F4F4F5"/><circle cx="56" cy="42.82" r="4.71" fill="#D2AE72"/></svg></div>';
+
+function data(){try{return (A.donnees&&A.donnees())||{clients:[]}}catch(e){return {clients:[]}}}
+function courant(){var id=A.courant&&A.courant();return (data().clients||[]).filter(function(c){return c.id===id})[0]||null}
+/* Même ordre que adw.js : ce qui cloche chez un client, du plus grave au moins grave. */
+function souci(c){var s=c.sante||{},a=c.abo||{},sv=c.sauvegarde;
+ if(!c.actif)return ['al','Accès coupé'];if(a.statut==='suspendu')return ['al','Espace en pause'];if(a.statut==='retard')return ['al','Paiement en retard'];
+ if(s.ghl&&!s.ghl.ok&&c.secrets&&c.secrets.ghl.pose)return ['al','GHL ne répond pas'];if(s.vf&&!s.vf.ok&&c.secrets&&c.secrets.vf.pose)return ['al','VosFactures ne répond pas'];
+ if(sv&&!sv.ok&&!sv.attente)return ['al','Sauvegarde à régler'];
+ if(c.secrets&&(!c.secrets.ghl.pose||!c.secrets.vf.pose))return ['w','Clé '+(!c.secrets.ghl.pose?'GHL':'VosFactures')+' à poser'];
+ if(c.acces==='pas encore d\'accès')return ['w','Pas encore d\'accès'];
+ return null}
+function depuis(iso){if(!iso)return 'jamais vu';var m=Math.round((Date.now()-Date.parse(iso))/60000);if(m<2)return 'vu à l\'instant';if(m<60)return 'vu il y a '+m+' min';var h=Math.round(m/60);if(h<48)return 'vu il y a '+h+' h';return 'vu il y a '+Math.round(h/24)+' j'}
+/* « Sauvegarde à régler : BRS, ProClik Test » : un souci, puis les clients concernés. */
+function resume(L){var par={},ordre=[];L.forEach(function(x){var k=x[1][1];if(!par[k]){par[k]=[];ordre.push(k)}par[k].push(x[0].entreprise||x[0].id)});
+ return ordre.map(function(k){return k+' : '+par[k].join(', ')}).join(' · ')}
+function salut(){var h=new Date().getHours();return (h>=18||h<5?'Bonsoir':'Bonjour')+' Cyril'}
+function pl(n,m){return n+' '+m+(n>1?'s':'')}
+
+/* ---------- le bloc noir du haut ---------- */
+var W=$('.wrap'),HD=$('header');if(!W||!HD)return;
+var TOP=d.createElement('div');TOP.id='adrf-top';TOP.className='adrf-b';
+TOP.innerHTML=LOGO;W.insertBefore(TOP,W.firstChild);TOP.appendChild(HD);
+var BK=d.createElement('button');BK.type='button';BK.id='adrf-back';BK.className='adrf-rd';BK.setAttribute('aria-label','Retour');BK.innerHTML=IC.retour;HD.insertBefore(BK,HD.firstChild);
+var ESS=d.createElement('div');ESS.className='adrf-ess';TOP.appendChild(ESS);
+BK.addEventListener('click',function(){var b=$('#adw-back');if(b)b.click();else{var r=$('#retour');if(r)r.click()}});
+var H1=$('h1',HD),SM=$('small',HD);
+
+/* ---------- la barre du bas ---------- */
+var NAV=d.createElement('nav');NAV.id='adrf-nav';NAV.setAttribute('aria-label','Menu');
+var BAR=[['accueil','Accueil','clients'],['messages','Messages','messages'],['journal','Journal','journal'],['reglages','Réglages','reglages']];
+NAV.innerHTML='<div class="adrf-pil">'+BAR.map(function(b){return '<button type="button" data-adrf="'+b[2]+'">'+IC[b[0]]+'<span>'+b[1]+'</span></button>'}).join('')+'</div><button type="button" class="adrf-plus" aria-label="Nouveau client">'+IC.plus+'</button>';
+d.body.appendChild(NAV);
+function versListe(){var f=$('#v-fiche');if(f&&!f.hidden){var r=$('#retour');if(r)r.click()}}
+NAV.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('adrf-plus')){versListe();var n=$('#nouveau');if(n)n.click();return}
+ versListe();var t=$('#v-liste>.tabs [data-tab='+b.dataset.adrf+']');if(t)t.click();rendre()});
+
+/* ---------- quel écran est affiché ---------- */
+function ecran(){var lg=$('#v-login'),fi=$('#v-fiche');
+ if(lg&&!lg.hidden)return {v:'login'};
+ if(fi&&!fi.hidden){var on=$('#fiche>.card.adw-on'),ft=$('#adw-ft');return {v:'fiche',neuf:!!$('#fiche.adw-neuf'),sec:on?((ft&&ft.textContent)||(($('h2',on)||{}).textContent||'')).trim():''}}
+ var b=$('#v-liste>.tabs [aria-selected=true]');return {v:'liste',tab:b?b.dataset.tab:'clients'}}
+function nbVerif(){var t=$('[data-tab=apprend]'),m=t&&/\((\d+)\)/.exec(t.textContent);return m?+m[1]:0}
+function ligne(ic,b,s,cls){return '<div class="adrf-ev'+(cls?' '+cls:'')+'"><span class="adrf-evi">'+ic+'</span><span class="adrf-evt"><b>'+esc(b)+'</b>'+(s?'<small>'+esc(s)+'</small>':'')+'</span></div>'}
+var TITRES={messages:'Messages',journal:'Journal',reglages:'Réglages',apprend:'Cliky apprend',conso:'Coût de Cliky',notifs:'Notifications'};
+function contenuHaut(E){var D=data(),C=(D.clients||[]).filter(function(c){return !c.archive});
+ if(E.v==='login')return {t:'Admin ProClik',s:'Réservé à Cyril',e:''};
+ if(E.v==='fiche'){var c=courant();
+  if(E.neuf)return {t:'Nouveau client',s:'Remplissez ce que vous avez',e:'',back:1};
+  if(E.sec)return {t:E.sec,s:c?c.entreprise:'',e:'',back:1};
+  if(!c)return {t:'Client',s:'',e:'',back:1};
+  var x=souci(c),mes=$('#adw-fg .adw-ring span'),st=[depuis(c.suivi&&c.suivi.vu)];if(mes&&mes.textContent)st.push('mise en service '+mes.textContent);
+  return {t:c.entreprise||c.id,s:[c.actif?'Actif':'Accès coupé',c.activite].filter(Boolean).join(' · '),back:1,
+   e:x?ligne(IC.alerte,x[1],st.join(' · '),x[0]):ligne(IC.ok,'Tout va bien',st.join(' · '))}}
+ if(E.tab==='clients'){var S=C.map(function(c){return [c,souci(c)]}).filter(function(x){return x[1]}),al=S.filter(function(x){return x[1][0]==='al'});
+  var e=al.length?ligne(IC.alerte,pl(al.length,'client')+' à régler',resume(al),'al'):
+   S.length?ligne(IC.cle,pl(S.length,'petite chose')+' à faire',resume(S)):
+   ligne(IC.ok,'Tout va bien',C.length?pl(C.length,'client')+', rien à régler':'Aucun client pour l\'instant');
+  return {t:salut(),s:'',e:e,acc:1}}
+ var t=TITRES[E.tab]||'',s='';
+ if(E.tab==='messages'){var n=$$('#messages>.card h2').length;s=n?pl(n,'client')+' vous '+(n>1?'ont':'a')+' écrit':'Les messages de vos clients'}
+ else if(E.tab==='journal'){var j=$$('#journal .jl').length;s=j?j+' dernier'+(j>1?'s':'')+' événement'+(j>1?'s':''):'Tout ce qui se passe'}
+ else if(E.tab==='reglages')s=D.deuxfa?'Double sécurité activée':'Double sécurité à activer';
+ else if(E.tab==='apprend'){var v=nbVerif();s=v?pl(v,'produit')+' à vérifier':'Rien à vérifier'}
+ else if(E.tab==='conso')s='Ce que coûtent les lectures de Cliky';
+ else if(E.tab==='notifs')s='Messages, produits, signalements, pannes';
+ return {t:t,s:s,e:''}}
+
+/* ---------- on pose tout ---------- */
+var DERN='';
+function rendre(){var E=ecran(),H=contenuHaut(E),cle=JSON.stringify([E,H]);
+ R.classList.toggle('adrf-login',E.v==='login');
+ var L=$('#v-liste');if(L)L.classList.toggle('adrf-acc',E.v==='liste'&&E.tab==='clients');
+ R.classList.toggle('adrf-acc',!!H.acc);
+ $$('#adrf-nav [data-adrf]').forEach(function(b){var on=E.v==='fiche'?b.dataset.adrf==='clients':E.v==='liste'&&b.dataset.adrf===E.tab;b.classList.toggle('adrf-on',on)});
+ var FI=$('#fiche');if(FI&&E.v==='fiche'&&E.neuf&&!FI.classList.contains('adw-pan'))FI.classList.add('adw-pan');
+ var fg=$('#adw-fg');if(fg&&!fg.classList.contains('adw-pan'))fg.classList.add('adw-pan');
+ if(cle!==DERN){DERN=cle;
+  if(H1)H1.textContent=H.t;if(SM){SM.textContent=H.s||'';SM.hidden=!H.s}
+  BK.hidden=!H.back;ESS.innerHTML=H.e||'';ESS.hidden=!H.e;
+  clearTimeout(rendre.r);rendre.r=setTimeout(function(){try{dispatchEvent(new Event('resize'))}catch(e){}},40)}
+ clearTimeout(caler.t);caler.t=setTimeout(caler,160)}
+/* Fondu en bas (et en haut) d'une liste qui défile, seulement quand il reste quelque chose à voir. */
+function fondu(p){var h=p.scrollHeight-p.clientHeight;p.classList.toggle('adrf-fb',h>4&&p.scrollTop<h-4);p.classList.toggle('adrf-ft',h>4&&p.scrollTop>4)}
+function fondus(){$$('.adw-pan').forEach(fondu)}
+/* Chaque liste s'arrête au-dessus de la barre, même sur un petit écran (adw.js renonçait sous 150 px). */
+function caler(){var pil=$('#adrf-nav .adrf-pil'),bas=R.classList.contains('adrf-login')||!pil?innerHeight-14:pil.getBoundingClientRect().top-10;
+ $$('.adw-pan').forEach(function(p){if(!p.offsetParent)return;var t=p.getBoundingClientRect().top,h=Math.floor(bas-t);p.style.maxHeight=Math.max(h,56)+'px';if(p.id==='p-clients')p.style.height=p.style.maxHeight});fondus()}
+d.addEventListener('scroll',function(e){var p=e.target;if(p&&p.classList&&p.classList.contains('adw-pan'))fondu(p)},true);
+addEventListener('resize',function(){clearTimeout(caler.t);caler.t=setTimeout(caler,140)});
+new MutationObserver(function(M){if(M.every(function(m){return TOP.contains(m.target)||NAV.contains(m.target)}))return;clearTimeout(rendre.t);rendre.t=setTimeout(rendre,30)}).observe(d.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','aria-selected']});
+rendre();
+})();
