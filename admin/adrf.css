@@ -60,7 +60,7 @@ html.adrf .toast{bottom:calc(var(--a-nav) + 10px);border-radius:999px;background
 html.adrf.adrf-login .toast{bottom:calc(20px + env(safe-area-inset-bottom))}
 
 /* ---- briques : cartes 26 px, boutons en pastille, champs à plat ---- */
-html.adrf .card,html.adrf.adw .card{background:var(--a-card);border-radius:26px;box-shadow:none;border:0;padding:16px}
+html.adrf .card,html.adrf.adw .card{background:var(--a-card);border-radius:26px;box-shadow:none;border:0;padding:14px}
 html.adrf .card h2{font-size:17px;font-weight:600;letter-spacing:-.01em}
 html.adrf .mu{color:var(--a-mute)}
 html.adrf .btn,html.adrf.adw .btn{background:var(--a-soft);border:0;box-shadow:none;border-radius:999px;font-weight:600;color:var(--a-ink)}
