@@ -382,20 +382,23 @@ function rapprocheFaire(c,R){c.four=c.four||[];
 /* ---------- le Scanner du chantier ---------- */
 var SCTY={bl:['Bon de livraison',PW.truck,'photo ou PDF'],ff:['Facture fournisseur',PW.fact,'va aussi dans Dépenses'],df:['Devis fournisseur',PW.dev,'prix à reporter'],autre:['Autre document',PW.docs,'PV, plan, photo…']};
 var SCN=null;
-function scanChantier(c,ty){SCN={ty:ty||'bl',L:[]};
+function scanChantier(c,ty){SCN={ty:ty||'bl',L:[],cid:c.id};SCQ=[];
  X.xopen('Scanner pour ce chantier','Rangé dans les Documents de '+c.n,
-  '<div class="chs-4">'+Object.keys(SCTY).map(function(k){var t=SCTY[k];return '<button type="button" class="chs-t" data-chst="'+k+'" aria-pressed="'+(k===SCN.ty)+'">'+SVG(t[1])+'<b>'+t[0]+'</b><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
-  '<div id="chs-ff" class="chs-ff" hidden><label>Fournisseur<input id="chs-fo" autocomplete="off" placeholder="Point P, Gedimat…"></label><label>Montant TTC<input id="chs-mt" inputmode="decimal" placeholder="0,00"></label></div>'+
+  '<div class="chs-4">'+Object.keys(SCTY).map(function(k){var t=SCTY[k];return '<button type="button" class="chs-t" data-chst="'+k+'" aria-pressed="'+(k===SCN.ty)+'">'+SVG(t[1])+'<b>'+t[0]+'</b><i class="chs-c">'+({bl:'Livraison',ff:'Facture',df:'Devis',autre:'Autre'}[k])+'</i><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
+  '<div id="chs-ff" class="chs-ff" hidden><label>Fournisseur<input id="chs-fo" autocomplete="off" aria-label="Fournisseur" placeholder="Fournisseur : Point P, Gedimat…"></label><label>Montant TTC<input id="chs-mt" inputmode="decimal" aria-label="Montant TTC" placeholder="Montant TTC"></label></div>'+
   '<div id="chs-ap" class="chs-ap"></div>'+
-  '<div class="chs-b"><button type="button" class="btn go chs-go" data-chsf="cam">'+SVG(PW.cam)+'Prendre en photo</button>'+
-  '<button type="button" class="btn chs-alt" data-chsf="fi">'+SVG(PW.dl)+'Choisir un fichier (PDF, photo)</button></div>'+
+  '<div class="chs-b"><button type="button" class="btn go chs-go" data-chsf="cam">'+SVG(PW.cam)+'<span>Prendre en photo</span></button>'+
+  '<button type="button" class="btn chs-alt" data-chsf="fi">'+SVG(PW.dl)+'<span>Choisir un fichier<span class="chs-pl"> (PDF, photo)</span></span></button></div>'+
   (cliky()?'<p class="hint chs-n">Avec Cliky, les prix d\'une facture, d\'un devis ou d\'un bon de livraison sont lus et mis à jour dans vos produits.</p>':'')+
   '<p class="hint chs-n">'+SVG('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/>',14)+' Bientôt : les envoyer par e-mail à votre adresse ProClik.</p>',
   '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="chs-ok" disabled>Ranger dans le chantier</button>',function(){
   function majTy(){$$('[data-chst]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.chst===SCN.ty))});var ff=$('#chs-ff');if(ff)ff.hidden=SCN.ty!=='ff';if(SCN.L&&SCN.L.length>1)scanListe()}
   $$('[data-chst]').forEach(function(b){b.addEventListener('click',function(){SCN.ty=b.dataset.chst;majTy()})});majTy();
   $$('[data-chsf]').forEach(scanBouton);
-  $('#chs-ok').addEventListener('click',function(){scanRanger(c)})})}
+  $('#chs-ok').addEventListener('click',function(){scanRanger(c)});
+  /* Annuler ou la croix : les documents pas rangés sont oubliés (seul un plantage les garde) */
+  var xs=$('#xsheet');if(xs&&!xs._scObs){xs._scObs=new MutationObserver(function(){if(SCN&&(!xs.classList.contains('on')||!document.getElementById('chs-ap'))){scanOublie();SCN=null;SCQ=[]}});xs._scObs.observe(xs,{attributes:true,attributeFilter:['class'],childList:true,subtree:true})}
+  ['#chs-fo','#chs-mt'].forEach(function(q){var i=$(q);if(i)i.addEventListener('change',scanGarde)})})}
 /* 3/12 (Cyril, iPhone : « Prendre en photo » et « Choisir un fichier » n'ouvraient rien, même après la 1re correction) :
    plus de champ fichier dans un libellé. Un vrai bouton ouvre le champ fichier du téléphone DIRECTEMENT au moment où le doigt
    se lève (touchend = geste de l'utilisateur, accepté par l'iPhone), sans attendre un « clic » que l'iPhone n'envoie pas
@@ -418,11 +421,41 @@ function scanBouton(b){var k=b.getAttribute('data-chsf');
 /* 3/12 (Cyril : « on devrait pouvoir mettre plusieurs fichiers d'un coup ») : « Choisir un fichier » prend plusieurs fichiers,
    « Prendre en photo » ajoute une photo à chaque fois. Un seul document : même aperçu qu'avant. Plusieurs : une ligne par
    document (petite vue, nom, ×) ; facture fournisseur = un montant par facture sur sa ligne, chacune va dans Dépenses. */
-function scanLire(f){var L=SCN.L=SCN.L||[];
- if(/^image\//.test(f.type)){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=1400,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
-   var dt;try{dt=cv.toDataURL('image/jpeg',.7)}catch(e){dt=r.result}L.push({f:f,nom:f.name||'photo',mime:'image/jpeg',data:dt,ko:Math.round(dt.length*.75/1024),mt:''});scanListe()};im.onerror=function(){X.toast('Image illisible','Essayez avec une autre.')};im.src=r.result};r.readAsDataURL(f);return}
- if(f.size>2.5e6){X.toast('PDF trop lourd','« '+(f.name||'document')+' » dépasse 2,5 Mo : prenez-le plutôt en photo.');return}
- var r2=new FileReader();r2.onload=function(){L.push({f:f,nom:f.name||'document',mime:f.type||'',data:r2.result,ko:Math.round(f.size/1024),mt:''});scanListe()};r2.readAsDataURL(f)}
+/* 6/12 (Cyril : « après avoir rentré des fichiers avec le Scan, l'appli plante, me ramène à l'Accueil sans rien garder ») :
+   1) les photos sont lues UNE PAR UNE, sans copie en texte de l'original (URL.createObjectURL) : avant, 5 photos d'iPhone
+      choisies d'un coup étaient ouvertes en même temps (plusieurs centaines de Mo) et l'iPhone fermait la page ;
+   2) tant qu'ils ne sont pas rangés, les documents sont gardés sur l'appareil (IndexedDB) : si la page se recharge quand même,
+      le Scanner se rouvre tout seul sur le même chantier avec les mêmes documents. */
+var SCQ=[],SCQon=0;
+function scanLire(f){SCQ.push(f);scanSuite()}
+function scanSuite(){if(SCQon||!SCQ.length)return;if(!SCN){SCQ=[];return}SCQon=1;var f=SCQ.shift(),L=SCN.L=SCN.L||[];
+ var fin=function(x){SCQon=0;if(x&&SCN){L.push(x);scanListe();scanGarde()}setTimeout(scanSuite,30)};
+ if(/^image\//.test(f.type)||(!f.type&&/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name||''))){var u=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){var m=1400,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas'),dt='';cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+   try{cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);dt=cv.toDataURL('image/jpeg',.7)}catch(e){dt=''}
+   cv.width=cv.height=0;URL.revokeObjectURL(u);im.src='';
+   if(!dt||dt.length<100){X.toast('Image illisible','« '+(f.name||'photo')+' » : essayez avec une autre.');return fin(null)}
+   fin({f:f,nom:f.name||'photo',mime:'image/jpeg',data:dt,ko:Math.round(dt.length*.75/1024),mt:''})};
+  im.onerror=function(){URL.revokeObjectURL(u);X.toast('Image illisible','« '+(f.name||'photo')+' » : essayez avec une autre.');fin(null)};im.src=u;return}
+ if(f.size>2.5e6){X.toast('PDF trop lourd','« '+(f.name||'document')+' » dépasse 2,5 Mo : prenez-le plutôt en photo.');return fin(null)}
+ var r2=new FileReader();r2.onload=function(){fin({f:f,nom:f.name||'document',mime:f.type||'application/pdf',data:String(r2.result),ko:Math.round(f.size/1024),mt:''})};
+ r2.onerror=function(){X.toast('Fichier illisible','« '+(f.name||'document')+' » : essayez avec un autre.');fin(null)};r2.readAsDataURL(f)}
+/* documents pas encore rangés, gardés sur l'appareil */
+var SCDB=null;
+function scanDB(){if(SCDB)return SCDB;SCDB=new Promise(function(ok,ko){try{var q=indexedDB.open('pc-scan',1);q.onupgradeneeded=function(){q.result.createObjectStore('s')};q.onsuccess=function(){ok(q.result)};q.onerror=function(){ko(q.error)}}catch(e){ko(e)}});SCDB.catch(function(){SCDB=null});return SCDB}
+function scanIDB(mode,fn){return scanDB().then(function(db){return new Promise(function(ok,ko){var t=db.transaction('s',mode),st=t.objectStore('s'),r=fn(st);t.oncomplete=function(){ok(r&&r.result)};t.onerror=function(){ko(t.error)}})})}
+function scanGarde(){if(!SCN||!SCN.cid)return;scanMt();var fo=(($('#chs-fo')||{}).value||''),mt=(($('#chs-mt')||{}).value||'');
+ var o={cid:SCN.cid,ty:SCN.ty,fo:fo,mt:mt,le:Date.now(),L:(SCN.L||[]).map(function(x){return {nom:x.nom,mime:x.mime,data:x.data,ko:x.ko,mt:x.mt||''}})};
+ scanIDB('readwrite',function(st){return o.L.length?st.put(o,'en-cours'):st.delete('en-cours')}).catch(function(){})}
+function scanOublie(){scanIDB('readwrite',function(st){return st.delete('en-cours')}).catch(function(){})}
+function dataFichier(x){try{var p=String(x.data).split(','),b=atob(p[1]),n=b.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=b.charCodeAt(i);var bl=new Blob([u],{type:x.mime});try{return new File([bl],x.nom,{type:x.mime})}catch(e){bl.name=x.nom;return bl}}catch(e){return null}}
+function scanReprendre(){scanIDB('readonly',function(st){return st.get('en-cours')}).then(function(o){
+ if(!o||!o.L||!o.L.length)return;if(Date.now()-(o.le||0)>864e5){scanOublie();return}var c=CH[o.cid];if(!c){scanOublie();return}
+ var nc=$('#nb-chantiers')||$('#tt-chantiers');if(nc)nc.click();
+ setTimeout(function(){try{ouvrir(c.id)}catch(e){}setTimeout(function(){scanChantier(c,o.ty);
+  SCN.L=o.L.map(function(x){x.f=dataFichier(x);return x});
+  var fo=$('#chs-fo'),mt=$('#chs-mt');if(fo)fo.value=o.fo||'';if(mt)mt.value=o.mt||'';scanListe();
+  X.toast((o.L.length>1?o.L.length+' documents gardés':'Document gardé'),'Le Scanner a été rouvert là où vous en étiez.')},350)},250)},function(){})}
 function scanMt(){var L=SCN.L||[];$$('#chs-ap [data-chsmt]').forEach(function(i){var x=L[+i.dataset.chsmt];if(x)x.mt=i.value})}
 function scanListe(){var L=SCN.L||[],ap=$('#chs-ap'),ok=$('#chs-ok'),plus=L.length>1,ff=SCN.ty==='ff';if(!ap)return;scanMt();
  var mtg=$('#chs-mt'),lm=mtg&&mtg.closest('label');if(lm)lm.hidden=plus;var ffb=$('#chs-ff');if(ffb)ffb.classList.toggle('un',plus);
@@ -431,8 +464,9 @@ function scanListe(){var L=SCN.L||[],ap=$('#chs-ap'),ok=$('#chs-ok'),plus=L.leng
  else ap.innerHTML='<div class="chs-n2">'+L.length+' documents</div><div class="chs-l">'+L.map(function(x,k){return '<div class="chs-r">'+(/^image\//.test(x.mime)?'<img alt="" src="'+x.data+'">':'<span class="chs-ic">'+SVG(PW.docs,18)+'</span>')+
    '<span class="chs-x"><b>'+esc(x.nom)+'</b><small>'+x.ko+' Ko</small></span>'+(ff?'<input data-chsmt="'+k+'" inputmode="decimal" placeholder="€ TTC" aria-label="Montant TTC de '+esc(x.nom)+'" value="'+esc(x.mt||'')+'">':'')+
    '<button type="button" class="chs-del" data-chsdel="'+k+'" aria-label="Retirer '+esc(x.nom)+'">×</button></div>'}).join('')+'</div>';
- $$('#chs-ap [data-chsdel]').forEach(function(b){b.addEventListener('click',function(){scanMt();L.splice(+b.dataset.chsdel,1);scanListe()})});
- if(ok){ok.disabled=!L.length;ok.textContent=plus?'Ranger les '+L.length+' documents':'Ranger dans le chantier'}}
+ $$('#chs-ap [data-chsdel]').forEach(function(b){b.addEventListener('click',function(){scanMt();L.splice(+b.dataset.chsdel,1);scanListe();scanGarde()})});
+ if(ok){ok.disabled=!L.length;ok.textContent=plus?'Ranger les '+L.length+' documents':'Ranger dans le chantier'}
+ var cl=$('#chs-ap .chs-l');if(cl){var fd=function(){var h=cl.scrollHeight-cl.clientHeight;cl.classList.toggle('chs-fb',h>4&&cl.scrollTop<h-4);cl.classList.toggle('chs-ft',h>4&&cl.scrollTop>4)};cl.addEventListener('scroll',fd,{passive:true});setTimeout(fd,30);if(plus&&cl.lastElementChild)setTimeout(function(){cl.scrollTop=cl.scrollHeight;fd()},40)}}
 function scanRanger(c){var L=(SCN&&SCN.L)||[];if(!L.length)return;scanMt();
  var t=SCTY[SCN.ty],ty=SCN.ty,fo=(($('#chs-fo')||{}).value||'').trim(),mt1=nb2(($('#chs-mt')||{}).value),n0=Date.now(),D=L.map(function(x,k){
   return {id:'sc'+(n0+k).toString(36),ty:ty,t:t[0],n:x.nom,fo:fo,mt:(L.length>1?nb2(x.mt):mt1)||0,d:maint(),j:auj(),mime:x.mime,data:x.data}});
@@ -444,7 +478,7 @@ function scanRanger(c){var L=(SCN&&SCN.L)||[];if(!L.length)return;scanMt();
  c.scans=c.scans||[];var avant=c.scans.slice();c.scans=D.slice().reverse().concat(c.scans);
  try{saveCH()}catch(e){c.scans=avant;X.toast('Plus de place sur cet appareil',(D.length>1?'Les documents n\'ont pas pu être gardés':'Le document n\'a pas pu être gardé')+'. Supprimez d\'anciennes photos ou prenez des photos plus légères.');return}
  if(ty==='ff'&&window.PCDEP&&PCDEP.ajoute)D.forEach(function(d){PCDEP.ajoute({cat:'mat',ou:d.fo||'Facture fournisseur',ttc:d.mt,tva:20,ch:c.id,src:'photo',ph:1,doc:d.id})});
- var sansMt=D.filter(function(d){return !d.mt}).length,n=D.length;X.xclose();recharger('docs');
+ scanOublie();var sansMt=D.filter(function(d){return !d.mt}).length,n=D.length;X.xclose();recharger('docs');
  X.toast(n>1?n+' documents rangés dans le chantier':t[0]+' rangé'+(ty==='ff'?'e':'')+' dans le chantier',ty==='ff'?(sansMt?'Ajouté'+(n>1?'es':'e')+' aussi aux Dépenses : pensez '+(sansMt>1?'aux montants':'au montant')+'.':'Ajouté'+(n>1?'es':'e')+' aussi aux Dépenses.'):'');
  /* 3/12 (Cyril : « c'est Cliky qui lit les documents, remplit pour l'artisan, il n'a plus qu'à confirmer, le chantier se remplit tout seul ») :
     avec Cliky, chaque document est lu l'un après l'autre ; le chantier est déjà choisi ; à « Valider », le montant lu remplit la dépense
@@ -1428,4 +1462,5 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
  var b=e.target.closest&&e.target.closest('[data-chplan]');if(!b)return;e.preventDefault();var k=b.getAttribute('data-chplan'),p=planDe(k);if(window.PCPLANS&&PCPLANS.ouvrirPour)PCPLANS.ouvrirPour(k,p&&p.plan)});
 window.PCCH={metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer};
 if(X.setCurCh)liste();
+setTimeout(scanReprendre,1200);
 })();
