@@ -625,7 +625,7 @@ html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):no
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet .dv-mod{background:var(--rf-soft,#E9E9EB)!important;box-shadow:none!important;border:0!important;color:var(--rf-ink,#111)!important}
 /* Cyril 4/12 13h43 : « la barre du bas tout le temps, sur n'importe quelle page ; la page s'adapte à elle » →
    la barre passe au-dessus de tout, les fenêtres (fiches, Réglages, Mes plans, ajouts, Mes options) s'arrêtent juste au-dessus */
-@media (max-width:700px){
+@media (max-width:700px),(min-width:901px) and (orientation:landscape){
 html.rf.rfpg-on{--rf-nav:calc(var(--rf-nb) + 72px)}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x) #rfnav{z-index:2147482000!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet{bottom:var(--rf-nav)!important;max-height:calc(100% - var(--rf-nav))!important;padding-bottom:0!important;border-radius:28px 28px 28px 28px!important}
@@ -634,7 +634,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sh
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein .xhead{margin:0 0 6px!important;border-radius:0 0 var(--rf-coin,32px) var(--rf-coin,32px)!important;padding-top:calc(max(env(safe-area-inset-top),14px) + 10px)!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .mo-pan .mo-boite{bottom:var(--rf-nav)!important;max-height:calc(100% - var(--rf-nav) - 8px)!important}
 }
-@media (max-width:700px){
+@media (max-width:700px),(min-width:901px) and (orientation:landscape){
 /* les boutons du bas d'une fenêtre (Modifier / Envoyer, Valider le pré-devis…) font partie de la fenêtre, juste au-dessus de la barre */
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .sheet-foot:not([hidden]){position:static!important;bottom:auto!important;left:auto!important;right:auto!important;flex:none;padding:10px 12px 12px!important;background:none!important;pointer-events:auto!important}
 }
@@ -690,7 +690,7 @@ html.rf .vov .vla-dk .vla-chg,html.rf .vov .vla-dk .vla-chg *{color:#0F0F10!impo
 /* 4/12 18h Cyril « toutes les fenêtres, le bloc à la même hauteur en haut, de partout » : une fenêtre pleine page
    prend tout l'écran comme une page (bloc noir collé en haut, fond jusqu'en bas, la barre du bas posée dessus) ; sa couleur de fond
    est celle du bloc (bande de l'heure noire sur iPhone), le clair est posé en image */
-@media (max-width:700px){
+@media (max-width:700px),(min-width:901px) and (orientation:landscape){
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .sheet.rf-plein{top:0!important;bottom:0!important;height:100%!important;max-height:none!important;border-radius:0!important;padding-bottom:var(--rf-nav)!important;background-color:var(--rf-blk)!important;background-image:linear-gradient(var(--rf-bg),var(--rf-bg))!important;box-shadow:none!important}
 html.rf.rfpg-on.rf-inv[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .sheet.rf-plein{background-color:#FFFFFF!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .scrim{background:var(--rf-blk)!important;opacity:0!important}
@@ -724,7 +724,7 @@ html.rf.rfp body:not(#z):not(#y) #v-devis.view.rfpg.rf-act:not(#z):not(#y):not(#
 html.rf.rfp body:not(#z):not(#y) #v-devis.view.rfpg.rf-act:not(#z):not(#y):not(#x) #vd>.cf .cf-go{display:none!important}
 html.rf.rfp body:not(#z):not(#y) #v-devis.view.rfpg.rf-act:not(#z):not(#y):not(#x):has(#vd .dvw-lw)>.grid2>#dright{flex:none!important;min-height:0!important;height:auto!important}
 /* 4/12 18h Cyril « toutes les fenêtres » : les fenêtres plein écran (.pcov : demande, pré-devis, Supprimer ?, nouvelle demande…) ont le même bloc noir en haut que les pages */
-@media (max-width:700px){
+@media (max-width:700px),(min-width:901px) and (orientation:landscape){
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) .pcov{background-color:var(--rf-blk)!important;background-image:linear-gradient(var(--rf-bg),var(--rf-bg))!important;color:var(--rf-ink)}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) .pcov>.pcov-h{background:var(--rf-blk)!important;color:#fff!important;border:0!important;border-radius:0 0 var(--rf-coin,32px) var(--rf-coin,32px)!important;padding:calc(max(env(safe-area-inset-top),14px) + 14px) 18px 22px 22px!important;align-items:flex-start!important;box-shadow:none!important;min-height:0!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) .pcov>.pcov-h>b{font-size:26px!important;font-weight:600!important;letter-spacing:-.02em;line-height:1.15;color:#fff!important;white-space:normal!important}
@@ -766,7 +766,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #jr-mv .vh-add{height:48px!important}
 /* 4/12 21h24 Cyril : un bloc avec peu de contenu se raccourcit (pas de vide), jamais plus haut que celui de l'Accueil.
    (avant, 19h05 : TOUS les blocs du haut = la hauteur du bloc de l'Accueil (--rf-hh, mesurée par rf.js), l'essentiel dedans) */
-@media (max-width:700px){
+@media (max-width:700px),(min-width:901px) and (orientation:landscape){
 html.rf.rfpg-on{--rf-hh:calc(max(env(safe-area-inset-top),14px) + 218px)}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .view.rfpg>.rfpgh .rfb:not(.rf-x0),
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .sheet.rf-plein .xhead,
@@ -787,11 +787,11 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre4 .rfh-k{display:none!impo
 html.rf.rfpg-on body:not(#z):not(#y):not(#x) #v-factures:has(#vfa)>:not(.rfpgh):not(#vfa){display:none!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #v-factures #vfa .vst.rf-cache{display:none!important}
 }
-@media (max-width:700px){
+@media (max-width:700px),(min-width:901px) and (orientation:landscape){
 /* Prise de cotes : son bloc continue dans la grande carte « Mesurer » ; le haut garde sa taille naturelle */
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #v-cotes.view.rfpg>.rfpgh .rfb:not(.rf-x0){height:auto!important;min-height:0!important;max-height:none!important}
 }
-@media (max-width:700px){
+@media (max-width:700px),(min-width:901px) and (orientation:landscape){
 /* fenêtre pleine page : la barre est déjà comptée par la fenêtre, pas de second vide sous le contenu */
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .sheet.rf-plein #x-in{padding-bottom:12px!important}
 }
@@ -825,19 +825,19 @@ html.rf .rfa .rf-pt b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-
 @media (max-width:350px){html.rf body:not(#z):not(#y) .rfb .rft h1{font-size:20px!important}html.rf body:not(#z) .rfb .rfnu{width:38px!important}html.rf body:not(#z) .rfb .rfav{margin-left:2px}}
 html.rf .rfga.rf-cpt3 .rftl .rf-bot small,html.rf .rfa .rfga.rf-cpt3 .rf-pt small{display:none!important}
 /* 4/12 21h18 Cyril « toutes les pages pareil » : Mes options prend tout l'écran comme les autres pages, son bloc noir collé en haut à la hauteur de l'Accueil */
-@media (max-width:700px){
+@media (max-width:700px),(min-width:901px) and (orientation:landscape){
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mo-boite{left:0!important;top:0!important;bottom:0!important;width:100%!important;max-height:none!important;border-radius:0!important;transform:none!important;padding:0 0 calc(var(--rf-nav,96px) + 8px)!important;box-shadow:none!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mq-tt{border-radius:0!important;margin:0!important;padding:calc(max(env(safe-area-inset-top),14px) + 10px) 22px 8px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mq-hero{border-radius:0 0 var(--rf-coin,32px) var(--rf-coin,32px)!important;margin:0 0 6px!important;padding:8px 22px 22px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mo-boite>:not(.mq-tt):not(.mq-hero){margin-left:14px!important;margin-right:14px!important}
 }
 /* 4/12 21h24 Cyril « réduis un peu quand il y a trop de vide dans le bloc » : Tout garde un bloc à la taille de son contenu ; les tuiles se partagent la place jusqu'à la barre (rien ne passe dessous, même sur iPhone SE) */
-@media (max-width:700px){
+@media (max-width:700px),(min-width:901px) and (orientation:landscape){
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #f2m.rfm .rfmo{grid-template-rows:1.3fr 1.3fr 1fr 1fr!important;height:min(364px,calc(100dvh - 152px - var(--rf-nav,96px) - 28px))!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #f2m.rfm .rfmo>*{min-height:0!important;height:auto!important}
 }
 /* Mes options en pleine page : les tuiles tiennent entre le bloc et la barre (rien ne passe dessous) */
-@media (max-width:700px){
+@media (max-width:700px),(min-width:901px) and (orientation:landscape){
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-tuiles{gap:6px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-t{padding:7px 10px 8px!important;min-height:0!important;height:auto!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-t .mq-i{width:28px!important;height:28px!important;margin-bottom:2px!important}
@@ -845,10 +845,10 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-sec{margin-top:6px!important;margin-bottom:4px!important}
 }
 /* 4/12 22h05 Cyril « oui » : la petite phrase « Exemples de démonstration » ne se montre plus au-dessus de la barre (téléphone, nouveau style) */
-@media (max-width:700px){html.rf.rfpg-on body:not(#z):not(#y) .exemple{display:none!important}}
+@media (max-width:700px),(min-width:901px) and (orientation:landscape){html.rf.rfpg-on body:not(#z):not(#y) .exemple{display:none!important}}
 
 /* 4/12 22h12-22h18 Cyril : Mes options rangé comme Tout (« ok »), toutes les tuiles de la même taille, les options branchées ont une coche à la place du +, icônes au même trait que Tout, icône du négoce dans le bloc du haut */
-@media (max-width:700px){
+@media (max-width:700px),(min-width:901px) and (orientation:landscape){
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .mo-pan .mq-tuiles{grid-template-columns:repeat(4,1fr)!important;gap:8px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .mo-pan .mq-t{height:74px!important;border-radius:24px!important;padding:6px 4px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;text-align:center!important;background:var(--rf-card)!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .mo-pan .mq-t .mq-i{width:auto!important;height:auto!important;background:none!important;margin:0!important}
@@ -872,7 +872,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 }
 
 /* 4/12 22h26 Cyril : tuiles de Mes options plus grosses et toutes rangées ensemble (3 par ligne, les branchées d'abord, coche gardée) */
-@media (max-width:700px){
+@media (max-width:700px),(min-width:901px) and (orientation:landscape){
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o) .mo-pan .mo-boite{display:grid!important;grid-template-columns:repeat(3,1fr)!important;grid-auto-rows:min-content;column-gap:10px!important;row-gap:10px!important;align-content:start!important;padding-left:14px!important;padding-right:14px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o) .mo-pan .mo-boite>.mq-tt,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o) .mo-pan .mo-boite>.mq-hero{grid-column:1 / -1!important;margin-left:-14px!important;margin-right:-14px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o) .mo-pan .mo-boite>.mq-hero{margin-bottom:8px!important}
@@ -968,7 +968,7 @@ html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj-s8 .rfj-b{padding-bottom:18p
 /* 5/12 0h35 Cyril « quand on change de fenêtre, la barre blanche revient » : la bande de l'heure (iOS 26) prenait le fond clair
    dès qu'on passait sur un écran que l'Espace ne compte pas comme « page refaite » (html sans .rfp). Le fond noir de html/body
    vaut maintenant pour TOUT l'Espace au nouveau style sur téléphone, quel que soit l'écran ou la fenêtre. */
-@media (max-width:700px){
+@media (max-width:700px),(min-width:901px) and (orientation:landscape){
 html.rf.rfpg-on{background-color:var(--rf-blk)!important;background-image:none!important}
 html.rf.rfpg-on body:not(#z){background-color:var(--rf-blk)!important;background-image:linear-gradient(var(--rf-bg),var(--rf-bg))!important}
 html.rf.rfpg-on.rf-inv[data-theme=dark],html.rf.rfpg-on.rf-inv[data-theme=dark] body:not(#z){background-color:#FFFFFF!important}
@@ -1276,3 +1276,106 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n) .rfmo .rf-sm span{font-size:11px!important;letter-spacing:-.02em}}
 /* 5/12 SE : Prise de cotes, le titre du bloc noir ne déborde plus sous les tuiles (dessin plus bas, titre un peu plus petit) */
 @media (max-height:620px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #v-cotes .rf-ctgo .rf-desw{height:62px!important;min-height:0!important;max-height:62px!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #v-cotes .rf-ctgo .rf-bot b{font-size:19px!important;line-height:1.15!important}}
+
+/* ===== 6/12 PISTE F « tableau de bord » (Cyril) : tablette couchée et PC (html.rfgr) ===== */
+html.rf.rfgr nav.fam,html.rf.rfgr #fam{display:none!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k){padding-left:0!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .app{margin:0!important;padding:0!important;max-width:none!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) main{max-width:none!important;padding:0 28px!important;margin:0!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .f2a{display:block!important;padding:0!important;max-width:none!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) :is(.rfa,.rfx){width:auto!important;max-width:none!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #rfnav{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important}
+/* le bloc noir : la journée à gauche, les rendez-vous qui arrivent à droite */
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfa .rfb.rfblk{margin:0 -28px!important;padding-left:44px!important;padding-right:44px!important;display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:44px;align-content:start;max-height:none!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfa .rfb.rfblk>*{grid-column:1}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfa .rfb.rfblk>.rflogo{grid-column:1/-1}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfa .rfb.rfblk>.rfgr-j{grid-column:2;grid-row:2/span 6;align-self:start;display:flex;flex-direction:column;gap:10px;min-width:0}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfa .rfb.rfblk>:is(.rfmore,.rfrows,.rfclose){display:none!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-jh{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px 2px}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-jh b{font-size:15px;font-weight:600;color:#fff}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-jh small{font-size:13px;color:#A1A1A6}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-ev{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:var(--rf-blk2,#2C2C2E)!important;color:#fff;border-radius:22px;padding:11px 16px;font:inherit;cursor:pointer;position:relative;overflow:hidden}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-ev.rf-on:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--rf-la)}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-ev .rf-h{font-size:15px;font-weight:600;width:46px;flex:none}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-ev .rf-x{display:flex;flex-direction:column;min-width:0}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-ev .rf-x b{font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-ev .rf-x small{font-size:12.5px;color:#A1A1A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-ev.rf-vide{background:none!important;border:1px dashed #4A4A4E;color:#8E8E93;justify-content:center;font-size:13.5px}
+/* dessous : trois colonnes (À faire, Chantiers, Mon argent) ; sur tablette, l'argent passe en bande noire sous les chantiers */
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfa .rfbelow.rfgr-b{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;padding-top:4px;box-sizing:border-box;min-height:0}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-c{display:flex;flex-direction:column;min-height:0;min-width:0}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-c>.rfh2{flex:none}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-c>.rfg.rfga{flex:1 1 0!important;min-height:0!important;height:auto!important;margin:0!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-m{display:none!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cds{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:12px}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cd{flex:1 1 0;min-height:0;display:flex;align-items:center;gap:16px;background:var(--rf-card)!important;color:var(--rf-ink);border:0;border-radius:26px;padding:14px 20px;text-align:left;font:inherit;cursor:pointer;overflow:hidden}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cd .rf-pc{width:54px;height:54px;border-radius:50%;background:var(--rf-soft);display:grid;place-items:center;font-weight:700;font-size:14.5px;flex:none}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cd .rf-x{display:flex;flex-direction:column;min-width:0;align-items:flex-start}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cd .rf-x b{font-size:16.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cd .rf-x small{font-size:13px;color:var(--rf-mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cd .rf-dt{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--rf-mute);border:1px solid rgba(128,128,128,.22);border-radius:12px;padding:3px 10px;margin-top:8px}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cd .rf-dt svg{width:14px;height:14px}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-cd.rf-vide{justify-content:center;color:var(--rf-mute);background:none!important;border:1px dashed rgba(128,128,128,.35)}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-enc{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--rf-blk)!important;color:#fff;border:0;border-radius:26px;padding:16px 24px;font:inherit;cursor:pointer;text-align:left}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-enc .rf-l{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#A1A1A6}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rf-m{font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rf-m small{font-size:.6em;color:#8E8E93;font-weight:600;letter-spacing:-.01em}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-ms{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:12px}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-ms>.rfgr-mt{flex:1 1 0;min-height:0;width:100%}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-mt .rf-top small{font-size:13px;color:var(--rf-mute);margin-left:auto}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-mt.rf-dk .rf-top small{margin-left:0;color:#A1A1A6}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-mt .rf-m{font-size:40px;margin-bottom:6px}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-mt.rf-dk .rf-m{font-size:46px}
+@media (min-width:1300px){
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfa .rfbelow.rfgr-b{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.8fr)}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-m{display:flex!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-enc{display:none!important}
+}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rf-m small{display:inline!important;margin:0!important;font-size:.6em!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rf-m{display:block}
+
+/* piste F : Planning Jour = trois jours côte à côte */
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-pj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:18px 4px 0}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-pc{display:flex;flex-direction:column;min-width:0}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-pc>.rfh2{margin:0 0 4px 6px;display:flex;align-items:baseline;gap:8px}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-pc>.rfh2 small{font-size:13px;color:var(--rf-mute);font-weight:500}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-pc .rfpj{margin:8px 0 0!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfgr-pc .rfdem{display:none!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #rfpl .rfseg{max-width:620px}
+/* piste F : tous les blocs noirs du haut bord à bord, contenu à 44 px du bord */
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) main :is(.rfb,.rfpgh .rfb):not(.rf-x0){margin-left:-28px!important;margin-right:-28px!important;padding-left:44px!important;padding-right:44px!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #f2m.rfm{padding:0 28px!important;box-sizing:border-box!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #f2m.rfm .rfb{margin:0 -28px 0!important;padding-left:44px!important;padding-right:44px!important}
+/* piste F : Tout l'Espace remplit l'écran jusqu'à la barre */
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #f2m.rfm{display:flex!important;flex-direction:column!important;height:calc(100dvh - 100px)!important;overflow:hidden!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #f2m.rfm .rfmo{flex:1 1 0!important;min-height:0!important;grid-auto-rows:1fr!important;align-content:stretch!important;margin-bottom:0!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #f2m.rfm .rfmo>*{height:auto!important;min-height:0!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #f2m.rfm .rfmo{grid-template-rows:1.6fr 1fr 1fr!important;gap:14px!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #f2m.rfm .rfmo>.rf-bg{grid-column:span 1!important;flex-direction:column!important;align-items:flex-start!important;justify-content:space-between!important;padding:20px!important;border-radius:34px!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #f2m.rfm .rfmo>.rf-bg>.rfic{width:48px!important;height:48px!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #f2m.rfm .rfmo>.rf-sm{border-radius:34px!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #f2m.rfm .rfmo>.rf-vide{display:none!important}
+/* piste F : les listes des pages passent en deux colonnes de cartes, collées en haut */
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .view.rfpg .cf{align-content:start!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .view.rfpg :is(.card.lst,.cf-l){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-content:start!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .view.rfpg :is(.card.lst,.cf-l)>*{margin:0!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .view.rfpg #chx .col:has(.chrow){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-content:start!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .view.rfpg :is(.card.lst,.cf-l)>:not(.cf-li):not(.pk):not(.it){grid-column:1/-1!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .view.rfpg #chx .col:has(.chrow){width:100%!important;max-width:none!important;justify-self:stretch!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .view.rfpg #chx>.cf{max-width:none!important;width:100%!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .view .rfpgh{align-self:stretch!important;width:auto!important}
+/* piste F : les fenêtres en pleine page comme sur téléphone (avant : panneau sur la droite de l'ancien Espace) */
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #xsheet.sheet.rf-plein{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;transform:none!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #xsheet.sheet.rf-plein .xhead{padding-left:44px!important;padding-right:44px!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #xsheet.sheet.rf-plein #x-in{padding-left:28px!important;padding-right:28px!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfb .rft>div:has(h1){flex:1 1 auto!important;min-width:0!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rfb .rft h1{max-width:none!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .mo-pan .mq-hero{padding-left:44px!important;padding-right:44px!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) .rg-home{grid-auto-rows:minmax(150px,auto)!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #chx .chw.chw-cv{grid-column:1/-1!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #xsheet #x-in.rg-rf .rg-home{grid-auto-rows:minmax(170px,auto)!important}
+/* piste F : « Parlez à ProClik » en pleine page comme sur téléphone (avant : petite fenêtre centrée qui sortait par le haut) */
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #vsheet.sheet{left:0!important;right:0!important;top:0!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;transform:none!important;margin:0!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #vsheet.sheet:not(.on){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #vsheet .listen{padding-left:44px!important;padding-right:44px!important}
+html.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k) #vsheet #vex{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;padding-left:28px!important;padding-right:28px!important}
