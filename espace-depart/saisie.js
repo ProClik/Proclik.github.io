@@ -7,7 +7,7 @@
 (function(){"use strict";
 var d=document,R=d.documentElement;
 /* en attendant le go de Cyril : seulement avec les autres pages au nouveau style (?rfpg=1) */
-function pg(){try{return JSON.parse(localStorage.getItem("pc-rf-pg-off"))!==true}catch(e){return true}}
+function pg(){return true}
 function actif(){if(/[?&]rf=1\b/.test(location.search))return true;return R.classList.contains("rf")&&pg()}
 var NUM=/^(number|tel)$/,TXT=/^(text|email|url|)$/;
 function genre(e){if(!e||e.disabled||e.readOnly||e.closest("[data-nosx],#sx"))return null;
