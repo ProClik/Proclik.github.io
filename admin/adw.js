@@ -32,20 +32,23 @@ var IC={
  sauv:P+'<path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5z"/><path d="M12 11v5M9.8 13.8L12 16l2.2-2.2"/></svg>',
  donnees:P+'<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg>',
  conso:P+'<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.2c-.5-.9-1.5-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2 2.6.8 2.6 2-1.1 2-2.6 2c-1.2 0-2.2-.5-2.7-1.4M12 6.3v1.5M12 16.2v1.5"/></svg>',
+ bugs:P+'<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 12v8M9 5.5l1.5 2.5M15 5.5 13.5 8M4 12h3M17 12h3M4.5 18l2.7-1.5M19.5 18l-2.7-1.5M4.5 7l2.7 1.5M19.5 7l-2.7 1.5"/></svg>',
  archiver:P+'<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg>'};
 /* Rubriques de la fiche, reconnues par le titre de leur bloc. */
 var SECS=[['acces',/^Accès du client/,'Accès','c-b'],['sante',/^Santé/,'Santé','c-v'],['abo',/^Abonnement/,'Abonnement','c-v'],['cles',/^Clés GHL/,'Clés','c-l'],
  ['mes',/^Mise en service/,'Mise en service','c-l'],['sm',/^Sur mesure/,'Sur mesure','c-p'],['notes',/^Notes/,'Notes','c-b'],['ident',/^Identité/,'Identité','c-p'],
- ['cliky',/^Cliky/,'Cliky','c-l'],['sauv',/^Sauvegardes/,'Sauvegardes','c-b'],['donnees',/^Données/,'Données','c-p'],['archiver',/^Archiver/,'Archiver','c-o']];
+ ['cliky',/^Cliky/,'Cliky','c-l'],['sauv',/^Sauvegardes/,'Sauvegardes','c-b'],['donnees',/^Données/,'Données','c-p'],['bugs',/^Bugs/,'Bugs','c-o'],['archiver',/^Archiver/,'Archiver','c-o']];
 function data(){try{return (A.donnees&&A.donnees())||{clients:[]}}catch(e){return {clients:[]}}}
 function initiales(n){var m=String(n||'?').replace(/[^A-Za-zÀ-ÿ0-9 ]/g,' ').trim().split(/\s+/);return ((m[0]||'?').charAt(0)+(m[1]?m[1].charAt(0):'')).toUpperCase()}
 /* Ce qui cloche chez un client, du plus grave au moins grave. */
 function souci(c){var s=c.sante||{},a=c.abo||{},sv=c.sauvegarde;
  if(!c.actif)return ['al','Accès coupé'];if(a.statut==='suspendu')return ['al','Espace en pause'];if(a.statut==='retard')return ['al','Paiement en retard'];
  if(s.ghl&&!s.ghl.ok&&c.secrets&&c.secrets.ghl.pose)return ['al','GHL ne répond pas'];if(s.vf&&!s.vf.ok&&c.secrets&&c.secrets.vf.pose)return ['al','VosFactures ne répond pas'];
+ if(c.bugs&&c.bugs.ouverts)return ['al',c.bugs.ouverts+' bug'+(c.bugs.ouverts>1?'s':'')+' à corriger'];
  if(sv&&!sv.ok&&!sv.attente)return ['al','Sauvegarde à régler'];
  if(c.secrets&&(!c.secrets.ghl.pose||!c.secrets.vf.pose))return ['w','Clé '+(!c.secrets.ghl.pose?'GHL':'VosFactures')+' à poser'];
  if(c.acces==='pas encore d\'accès')return ['w','Pas encore d\'accès'];
+ var vu=Date.parse((c.suivi&&c.suivi.vu)||'');if(c.actif&&vu){var nj=Math.floor((Date.now()-vu)/864e5);if(nj>=7)return ['w','Pas venu depuis '+nj+' jours']}
  return null}
 function depuis(iso){if(!iso)return 'jamais vu';var m=Math.round((Date.now()-Date.parse(iso))/60000);if(m<2)return 'vu à l\'instant';if(m<60)return 'vu il y a '+m+' min';var h=Math.round(m/60);if(h<48)return 'vu il y a '+h+' h';return 'vu il y a '+Math.round(h/24)+' j'}
 

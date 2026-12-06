@@ -179,3 +179,37 @@ html.adrf .adrf-ev.al .adrf-evi{background:rgba(255,107,110,.2);color:#FF6B6E}
 html.adrf .adrf-ev.ok .adrf-evi{background:rgba(91,196,138,.2);color:#5BC48A}
 html.adrf .adrf-ev.w .adrf-evi{background:rgba(210,174,114,.2);color:#D2AE72}
 @media (prefers-color-scheme:dark){html.adrf:root{--a-redbg:rgba(255,107,110,.16);--a-okbg:rgba(91,196,138,.16);--a-wbg:rgba(210,174,114,.16)}}
+html.adrf #fbugs .res{margin-top:8px}html.adrf #fbugs .sec{white-space:normal}
+/* argent : abonnements du mois à côté du coût de Cliky ; ce que paie le client sur sa tuile Abonnement */
+html.adrf #adw-acc #adrf-argent{cursor:default}
+html.adrf #adw-acc #adrf-argent .adw-i{width:34px;height:34px;padding:7px;border-radius:50%;background:var(--a-soft);box-sizing:border-box}
+html.adrf #adw-acc #adrf-argent .adw-n{font-size:24px;font-weight:300}
+@media (max-width:699px){html.adrf #adw-acc .adw-W{grid-column:span 1;flex-direction:column;align-items:flex-start;gap:6px;min-height:0;padding:12px 14px;position:relative}
+ html.adrf #adw-acc .adw-W .adw-n{position:absolute;top:14px;right:14px;font-size:20px}
+ html.adrf #adw-acc .adw-W .adw-Wt{width:100%}html.adrf #adw-acc .adw-W .adw-cap{font-size:15px}html.adrf #adw-acc .adw-W .adw-s{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+html.adrf #adw-fg .adrf-sub{font-size:11px;color:var(--a-mute);line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+/* chercher un client */
+html.adrf #liste .adw-lt{flex-wrap:wrap;gap:8px}
+html.adrf #adrf-ch{flex:1 1 140px;min-width:0;max-width:220px;height:36px;border:0;border-radius:999px;background:var(--a-in);padding:0 14px;font:inherit;font-size:14px;color:var(--a-ink);outline:none}
+html.adrf #adrf-ch:focus{box-shadow:0 0 0 1.5px var(--a-ink)}
+html.adrf .adw-li[hidden]{display:none!important}
+/* la prochaine étape de la mise en service : carte noire */
+html.adrf.adw .mes.adrf-next{background:var(--a-blk)!important;color:#fff}
+html.adrf.adw .mes.adrf-next .mu{color:#A1A1A6}
+html.adrf.adw .mes.adrf-next .pill{background:var(--a-dk2);color:#fff}
+html.adrf.adw .mes.adrf-next input[type=checkbox]{border-color:#5A5A5E}
+html.adrf .mes .adrf-go{margin:8px 0 0 34px;background:#fff!important;color:#111!important}
+@media (prefers-color-scheme:dark){html.adrf.adw .mes.adrf-next{background:#F4F4F5!important;color:#0F0F10}html.adrf.adw .mes.adrf-next b{color:#0F0F10}html.adrf.adw .mes.adrf-next .pill{background:#E2E2E4;color:#0F0F10}html.adrf.adw .mes.adrf-next .mu{color:#5A5A5E}html.adrf .mes .adrf-go{background:#0F0F10!important;color:#fff!important}}
+/* iPhone SE : la 2e rangée (Coût de Cliky, Abonnements) se fait mince pour laisser voir la liste des clients */
+@media (max-height:600px) and (max-width:699px){html.adrf #adw-acc .adw-W{flex-direction:row;align-items:center;gap:8px;padding:9px 14px;min-height:0}
+ html.adrf #adw-acc .adw-W .adw-i{display:none}html.adrf #adw-acc .adw-W .adw-s{display:none}
+ html.adrf #adw-acc .adw-W .adw-cap{margin:0;font-size:13px}html.adrf #adw-acc .adw-W .adw-n{position:static;margin-left:auto;font-size:17px}}
+@media (max-height:600px) and (max-width:699px){html.adrf #adw-acc .adw-W .adw-Wt{width:auto;min-width:0}html.adrf #adw-acc .adw-W .adw-cap{white-space:nowrap}html.adrf #adw-acc #adrf-argent .adw-n,html.adrf #adw-acc .adw-W .adw-n{font-size:17px;white-space:nowrap}}
+@media (max-height:600px) and (max-width:699px){html.adrf #adw-acc .adw-W{padding:9px 12px;gap:6px}html.adrf #adw-acc .adw-W .adw-Wt{flex:1 1 auto;overflow:hidden}html.adrf #adw-acc .adw-W .adw-cap{font-size:12px;overflow:hidden;text-overflow:ellipsis;display:block}html.adrf #adw-acc #adrf-argent .adw-n,html.adrf #adw-acc .adw-W .adw-n{font-size:15px;flex:0 0 auto}}
+@media (max-height:600px) and (max-width:399px){html.adrf #adw-acc .adw-W{padding:9px 10px 9px 12px}html.adrf #adw-acc .adw-W .adw-cap{font-size:11px;letter-spacing:-.1px}html.adrf #adw-acc #adrf-argent .adw-n,html.adrf #adw-acc .adw-W .adw-n{font-size:14px}}
+/* Tablette / PC : les 4 tuiles sur une seule rangée, même forme que Clients (icône en haut, nombre à droite, titre en bas) */
+@media (min-width:700px){html.adrf #adw-acc .adw-W{grid-column:span 1;flex-direction:column;align-items:flex-start;justify-content:space-between;position:relative;padding:14px 16px;min-height:132px}
+ html.adrf #adw-acc .adw-W .adw-n,html.adrf #adw-acc #adrf-argent .adw-n{position:absolute;top:14px;right:16px;font-size:28px;font-weight:300}
+ html.adrf #adw-acc .adw-W .adw-Wt{width:100%}html.adrf #adw-acc .adw-W .adw-cap{font-size:15px;font-weight:600}html.adrf #adw-acc .adw-W .adw-s{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}}
+@media (min-width:700px){html.adrf #adw-acc .adw-W .adw-Wt{flex:0 0 auto}}
+html.adrf.adw .mes input[type=checkbox]:checked::after{border-color:var(--a-card)}
