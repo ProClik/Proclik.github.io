@@ -6,11 +6,14 @@
    - Tout l'Espace en mosaïque (4 grandes tuiles + les autres écrans) ;
    - Planning : Jour, Semaine, Mois, Carte (la vraie carte, fond blanc + détails), Équipe (une tuile par personne).
    Téléphone seulement (l'iPad garde l'Espace d'avant pour l'instant). Les vraies données de l'Espace, les vrais boutons
-   (#nb-…, PCEP.agir, PCBarre, PCEQ, la vraie carte). ?rf=0 = l'Espace d'avant. */
+   (#nb-…, PCEP.agir, PCBarre, PCEQ, la vraie carte). */
 (function(){
 "use strict";
-if(/[?&]rf=0\b/.test(location.search))return;
 var d=document,root=d.documentElement,F=window.PCF2;
+/* 6/12 (Cyril : « supprime l'ancienne version ») : plus de retour possible à l'Espace d'avant (?rf=0, ?rfpg=0 retirés) ;
+   le nouveau style est posé avant tout, même si une autre partie de l'Espace n'a pas chargé */
+root.classList.add("rf","rfpg-on");root.classList.toggle("rfgr",matchMedia("(min-width:701px)").matches);
+try{localStorage.removeItem("pc-rf-pg-off")}catch(e){}
 if(!F||!window.PCEP||!window.PCBarre)return;
 var A=F.A,X=F.X;
 var MQ=matchMedia("(max-width:700px),(min-width:701px)");
@@ -25,9 +28,7 @@ var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){r
 var lsG=function(k,v){try{var x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}};
 /* 5/12 (Cyril : « quand il y a un bug, ça revient à l'ancienne version ») : le nouveau style est posé dès le départ,
    avant tout le reste ; avant, un plantage plus haut dans ce fichier empêchait d'arriver jusqu'ici (ligne ~480). */
-if(/[?&]rfpg=1\b/.test(location.search))try{localStorage.setItem("pc-rf-pg-off","false")}catch(e){}
-if(/[?&]rfpg=0\b/.test(location.search))try{localStorage.setItem("pc-rf-pg-off","true")}catch(e){}
-var RFPG=!lsG("pc-rf-pg-off",false);
+var RFPG=true;
 root.classList.toggle("rfpg-on",RFPG);
 var lsS=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function sv(p,w){return '<svg viewBox="0 0 24 24" aria-hidden="true"'+(w?' style="stroke-width:'+(Math.round(w*68)/100)+'"':'')+'>'+p+'</svg>'}
@@ -521,8 +522,7 @@ var PG={
  reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete",ligne:function(V){var o=$(".rs-tag .opt-s",V),c=$("[data-rs=comptes] small",V);return o?esc(txt(o))+(c?" · "+esc(txt(c)):""):""},corps:corpsReseaux},
  predevis:{tabs:"#vpd .pdv-pills button",add:"#vpd .pdv-big",hero:heroPredevis}
 };
-/* go de Cyril 4/12 14h17 : tout l'Espace au nouveau style pour tout le monde ; ?rfpg=0 = revoir l'ancien (pc-rf-pg-off), ?rfpg=1 = revenir au nouveau */
-if(!RFPG)PG={};
+/* go de Cyril 4/12 14h17 : tout l'Espace au nouveau style pour tout le monde (6/12 : l'ancien n'existe plus) */
 /* la barre d'état de l'iPhone prend la couleur du bloc noir (le noir monte jusqu'en haut) */
 (function(){var m=d.querySelector('meta[name="theme-color"]');if(!m){m=d.createElement("meta");m.name="theme-color";d.head.appendChild(m)}
  var f=function(){if(!tel())return;var c=root.getAttribute("data-theme")==="dark"?(root.classList.contains("rf-inv")?"#0A0A0B":"#1C1C1E"):"#262628";if(m.content!==c)m.content=c};f();new MutationObserver(f).observe(root,{attributes:true,attributeFilter:["data-theme","class"]})})();
