@@ -1,12 +1,12 @@
 /* Lot 1 du nouvel Espace (maquettes figées du 21/11, FIGE-21-11) : Planning, Clients, Devis, Factures.
    Seulement l'aspect : le contenu, les boutons et les données restent ceux de l'Espace. Actif avec html.f2on (accueil-forme.js), ?forme=0 = ancien. */
 html.f2on{--z-bg:#F3F3F1;--z-tile:#FBFBFA;--z-tile2:#EEEEEB;--z-fg:#17181D;--z-mut:#737680;--z-faint:#A9ABB2;--z-line:rgba(23,24,29,.07);
- --z-nuit:var(--f2-act-j,#1B2440);--z-sur:var(--f2-sur-j,#FFFFFF);--z-laiton:#A8823F;--z-rose:#E26D6D;
+ --z-nuit:var(--f2-act-j,#262628);--z-sur:var(--f2-sur-j,#FFFFFF);--z-laiton:#A8823F;--z-rose:#E26D6D;
  --z-ombre:0 1px 2px rgba(23,24,29,.04),0 10px 26px -18px rgba(23,24,29,.28);--z-ombre-s:0 1px 2px rgba(23,24,29,.05),0 6px 14px -10px rgba(23,24,29,.35);--z-dash:color-mix(in srgb,#17181D 16%,transparent)}
 html.f2on[data-theme="dark"]{--z-bg:#0F1117;--z-tile:#1F232D;--z-tile2:#2A2E3A;--z-fg:#F0F1F4;--z-mut:#A2A6B2;--z-faint:#666B78;--z-line:rgba(255,255,255,.07);
- --z-nuit:var(--f2-act-n,#EFEBE2);--z-sur:var(--f2-sur-n,#1B2440);--z-laiton:#D4B483;--z-rose:#F09A9A;--z-ombre:none;--z-ombre-s:none;--z-dash:rgba(255,255,255,.16)}
+ --z-nuit:var(--f2-act-n,#EFEBE2);--z-sur:var(--f2-sur-n,#262628);--z-laiton:#D4B483;--z-rose:#F09A9A;--z-ombre:none;--z-ombre-s:none;--z-dash:rgba(255,255,255,.16)}
 @media (prefers-color-scheme:dark){html.f2on:not([data-theme="light"]){--z-bg:#0F1117;--z-tile:#1F232D;--z-tile2:#2A2E3A;--z-fg:#F0F1F4;--z-mut:#A2A6B2;--z-faint:#666B78;--z-line:rgba(255,255,255,.07);
- --z-nuit:var(--f2-act-n,#EFEBE2);--z-sur:var(--f2-sur-n,#1B2440);--z-laiton:#D4B483;--z-rose:#F09A9A;--z-ombre:none;--z-ombre-s:none;--z-dash:rgba(255,255,255,.16)}}
+ --z-nuit:var(--f2-act-n,#EFEBE2);--z-sur:var(--f2-sur-n,#262628);--z-laiton:#D4B483;--z-rose:#F09A9A;--z-ombre:none;--z-ombre-s:none;--z-dash:rgba(255,255,255,.16)}}
 
 /* ---------- commun aux écrans du lot : fond, titre de page, pilules d'affichage, bouton + rond ---------- */
 html.f2on body,html.f2on body .app{background:var(--z-bg)!important}
@@ -175,6 +175,6 @@ html.f2on body:not(#z) #v-planning:not(#z) #ev-add{width:56px!important;height:5
 html.f2on body:not(#z) #v-planning:not(#z) #ev-add svg{display:none!important}
 html.f2on body:not(#z) #v-planning:not(#z) #ev-add .ic{display:block!important;width:24px!important;height:24px!important;background:linear-gradient(currentColor,currentColor) center/24px 2.6px no-repeat,linear-gradient(currentColor,currentColor) center/2.6px 24px no-repeat!important;border-radius:2px}
 /* 1/12 21h01 Cyril : plus de fond bleu, juste le tour du bouton en bleu nuit (crème la nuit) */
-html.f2on body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits,#v-planning):not(#z) :is(.btn.go.cf-go.oi-a,#ev-add){background:var(--z-tile,#FAFAF8)!important;color:#1B2440!important;box-shadow:inset 0 0 0 2.2px #1B2440,0 1px 2px rgba(20,24,42,.05),0 10px 22px -14px rgba(20,24,42,.25)!important;border:0!important}
+html.f2on body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits,#v-planning):not(#z) :is(.btn.go.cf-go.oi-a,#ev-add){background:var(--z-tile,#FAFAF8)!important;color:#262628!important;box-shadow:inset 0 0 0 2.2px #262628,0 1px 2px rgba(20,24,42,.05),0 10px 22px -14px rgba(20,24,42,.25)!important;border:0!important}
 html.f2on[data-theme="dark"] body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits,#v-planning):not(#z) :is(.btn.go.cf-go.oi-a,#ev-add){background:transparent!important;color:#F2EEE4!important;box-shadow:inset 0 0 0 2.2px #F2EEE4!important}
 html.f2on body:not(#z) :is(#v-clients,#v-predevis,#v-devis,#v-factures,#v-chantiers,#v-depenses,#v-prix,#v-produits,#v-planning):not(#z) :is(.btn.go.cf-go.oi-a,#ev-add){width:50px!important;height:50px!important}

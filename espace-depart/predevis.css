@@ -14,14 +14,14 @@ html body:not(#z) .pdv-lien{display:flex;align-items:center;gap:12px;width:100%;
 .pdv-lien>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .pdv-lien b{font-size:14px;font-weight:800}.pdv-lien small{font-size:12px;font-weight:600;color:var(--muted)}
 .pdv-lien .go{font-size:22px;color:var(--muted);line-height:1}
-.pdv-rob{width:32px;height:32px;border-radius:10px;background:var(--z-nuit,#1B2440);color:var(--z-sur,#fff);display:grid;place-items:center;flex:none}
+.pdv-rob{width:32px;height:32px;border-radius:10px;background:var(--z-nuit,#262628);color:var(--z-sur,#fff);display:grid;place-items:center;flex:none}
 .pdv-rob svg{width:19px;height:19px}
 .pdv-docs{margin-top:12px}
 /* Accueil, « Créer » : 6 ronds (Pré-devis et Devis séparés) */
 html body:not(#z) .f2 .f2a .r6 button{width:16.66%!important;font-size:11.5px}
 html body:not(#z) .f2 .f2a .r6 span{width:50px;height:50px;position:relative}
 html body:not(#z) .f2 .f2a .r6 button.f2off{opacity:.5}
-.f2optm{position:absolute;right:-3px;top:-3px;width:20px;height:20px;border-radius:50%;background:var(--z-nuit,#1B2440);color:var(--z-sur,#fff);display:grid;place-items:center}
+.f2optm{position:absolute;right:-3px;top:-3px;width:20px;height:20px;border-radius:50%;background:var(--z-nuit,#262628);color:var(--z-sur,#fff);display:grid;place-items:center}
 .f2optm svg{width:13px;height:13px}
 @media (max-width:360px){html body:not(#z) .f2 .f2a .r6 span{width:44px;height:44px}html body:not(#z) .f2 .f2a .r6 button{font-size:10.5px}}
 /* Plans rangés par genre */
@@ -35,9 +35,9 @@ html body:not(#z) .f2 .f2a .r6 button.f2off{opacity:.5}
 html body:not(#z) .pdv-gt{margin:22px 2px 8px}.pdv-gt b{font-size:16px;font-weight:800}
 /* pastilles de l'écran Pré-devis (même dessin que les autres choix de l'Espace) */
 html body:not(#z):not(#y) .pdv-pills>button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--zc-bd,var(--line));background:var(--zc-fld,var(--card));color:var(--fg);font:600 14px var(--f,inherit);box-shadow:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
-html body:not(#z):not(#y) .pdv-pills>button[aria-pressed="true"]{background:var(--z-nuit,#1B2440);border-color:var(--z-nuit,#1B2440);color:var(--z-sur,#fff)}
+html body:not(#z):not(#y) .pdv-pills>button[aria-pressed="true"]{background:var(--z-nuit,#262628);border-color:var(--z-nuit,#262628);color:var(--z-sur,#fff)}
 /* 1/12 8h56 (Cyril, signalement 162 : « enlève le bleu du bloc Nouveau pré-devis, laisse juste le bouton + bien en évidence, ça chargera moins la page ») */
-html body:not(#z) .pdv-big[data-vpdnew]{background:var(--card,#fff)!important;color:var(--ink,var(--fg,#1B2440))!important;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 16px -10px rgba(0,0,0,.18)!important;border:0!important}
-html body:not(#z) .pdv-big[data-vpdnew] .pdv-p{width:46px;height:46px;background:var(--n1-nuit,#1B2440);color:#F2EEE4;box-shadow:0 8px 16px -8px rgba(27,36,64,.55)}
-:root[data-theme="dark"] body:not(#z) .pdv-big[data-vpdnew] .pdv-p{background:#F2EEE4;color:#1B2440;box-shadow:none}
+html body:not(#z) .pdv-big[data-vpdnew]{background:var(--card,#fff)!important;color:var(--ink,var(--fg,#262628))!important;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 16px -10px rgba(0,0,0,.18)!important;border:0!important}
+html body:not(#z) .pdv-big[data-vpdnew] .pdv-p{width:46px;height:46px;background:var(--n1-nuit,#262628);color:#F2EEE4;box-shadow:0 8px 16px -8px rgba(38,38,40,.55)}
+:root[data-theme="dark"] body:not(#z) .pdv-big[data-vpdnew] .pdv-p{background:#F2EEE4;color:#262628;box-shadow:none}
 html body:not(#z) .pdv-big[data-vpdnew] .pdv-t small{color:var(--muted);opacity:1}

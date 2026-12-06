@@ -2,7 +2,7 @@
    Tout tient dans l'écran (pas de défilement), plus de gros bouton en bas :
    « ‹ Demande » au trait et la croix en haut, au style des pages en widgets. */
 html[data-theme=dark] .vov{--cd-line:rgba(255,255,255,.14)}
-.vov.vcadre{--cd-card:#FAFAF8;--cd-line:rgba(20,24,42,.12);--cd-nuit:var(--n1-nuit,#1B2440)}
+.vov.vcadre{--cd-card:#FAFAF8;--cd-line:rgba(20,24,42,.12);--cd-nuit:var(--n1-nuit,#262628)}
 html[data-theme=dark] html[data-theme=dark] .vov{--cd-line:rgba(255,255,255,.14)}
 .vov.vcadre{--cd-card:#1A2134;--cd-line:rgba(255,255,255,.14);--cd-nuit:#F2EEE4}
 html body:not(#z):not(#y):not(#w):not(#v) .vov.vcadre #vov-b{display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:6px max(6px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))!important;max-width:none!important;gap:0!important}

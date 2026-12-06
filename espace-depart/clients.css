@@ -180,7 +180,7 @@ html body .cf .cl-seg button{overflow:visible}
 :root[data-theme="dark"] .cl-sup.vcorb{color:var(--muted)}
 
 /* Corbeille des pré-devis : vrai bouton bordé, bien visible, avec le nombre (Cyril 27/11, signalement n°86) */
-.vcorb2{display:flex;align-items:center;justify-content:center;gap:9px;margin:18px auto 6px;padding:0 20px;min-height:48px;border-radius:999px;border:1.5px solid var(--line,#d8dce4);background:var(--card,#fff);color:var(--fg,#1B2440);font:700 15px/1 var(--f,inherit);box-shadow:0 2px 8px -4px rgba(11,18,38,.25);cursor:pointer}
+.vcorb2{display:flex;align-items:center;justify-content:center;gap:9px;margin:18px auto 6px;padding:0 20px;min-height:48px;border-radius:999px;border:1.5px solid var(--line,#d8dce4);background:var(--card,#fff);color:var(--fg,#262628);font:700 15px/1 var(--f,inherit);box-shadow:0 2px 8px -4px rgba(11,18,38,.25);cursor:pointer}
 .vcorb2 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .vcorb2 i{font-style:normal;min-width:24px;height:24px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;background:#C2413B;color:#fff;font:800 13px/1 var(--f,inherit)}
 .vcorb2.plein{border-color:#C2413B}
@@ -216,9 +216,9 @@ html[data-theme=dark] #xsheet .cl-f .clw-ri.c1{color:#7FA8DA}html[data-theme=dar
 #xsheet .cl-f .clw-i{color:var(--muted)}#xsheet .cl-f .clw-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #xsheet .cl-f .clw-n{font-size:26px;font-weight:300;letter-spacing:-.03em;line-height:1}
 #xsheet .cl-f .clw-dt b{font-size:13px;font-weight:800;line-height:1.2}
-html body:not(#z) #xsheet .cl-f .clw-dt[aria-selected="true"]:not(#z){background:var(--n1-nuit,#1B2440)!important;color:var(--n1-nuit-fg,#fff)!important}
+html body:not(#z) #xsheet .cl-f .clw-dt[aria-selected="true"]:not(#z){background:var(--n1-nuit,#262628)!important;color:var(--n1-nuit-fg,#fff)!important}
 #xsheet .cl-f .clw-dt[aria-selected="true"] .clw-i{color:inherit;opacity:.75}
-html[data-theme=dark] body:not(#z) #xsheet .cl-f .clw-dt[aria-selected="true"]:not(#z){background:#F2EEE4!important;color:#1B2440!important}
+html[data-theme=dark] body:not(#z) #xsheet .cl-f .clw-dt[aria-selected="true"]:not(#z){background:#F2EEE4!important;color:#262628!important}
 @media (min-width:700px){#xsheet .cl-f .clw-id{grid-column:span 4}}
 /* contrat d'entretien en widget (une ligne quand il n'y en a pas) */
 html body:not(#z) #xsheet .cl-f .ent-bloc:not(#z){background:var(--clw-card)!important;border:0!important;border-radius:22px!important;padding:11px 12px!important;box-shadow:var(--clw-om)!important;margin:0!important;display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:8px}
@@ -273,9 +273,9 @@ html body:not(#z) #v-clients .cl .clw-dt:not(#z){appearance:none;border:0!import
 #v-clients .cl .clw-dt .clw-i{color:var(--muted)}#v-clients .cl .clw-dt .clw-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #v-clients .cl .clw-dt .clw-n{font-size:30px;font-weight:300;letter-spacing:-.03em;line-height:1}
 #v-clients .cl .clw-dt b{font-size:12px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body:not(#z) #v-clients .cl .clw-dt[aria-selected="true"]:not(#z){background:var(--n1-nuit,#1B2440)!important;color:var(--n1-nuit-fg,#fff)!important}
+html body:not(#z) #v-clients .cl .clw-dt[aria-selected="true"]:not(#z){background:var(--n1-nuit,#262628)!important;color:var(--n1-nuit-fg,#fff)!important}
 #v-clients .cl .clw-dt[aria-selected="true"] .clw-i{color:inherit;opacity:.75}
-html[data-theme=dark] body:not(#z) #v-clients .cl .clw-dt[aria-selected="true"]:not(#z){background:#F2EEE4!important;color:#1B2440!important}
+html[data-theme=dark] body:not(#z) #v-clients .cl .clw-dt[aria-selected="true"]:not(#z){background:#F2EEE4!important;color:#262628!important}
 html body:not(#z) #v-clients .cl .cf-cherche:not(#z){background:var(--clw-card)!important;box-shadow:var(--clw-om)!important;border:0!important;border-radius:20px!important}
 html body:not(#z) #v-clients .cl .clw-l:not(#z){background:var(--clw-card)!important;box-shadow:var(--clw-om)!important;border:0!important;border-radius:22px!important;padding:4px 6px!important;margin-top:10px}
 html body:not(#z) #v-clients .cl .clw-l .cf-li:not(#z){background:none!important;border-radius:0!important;padding:9px 8px!important;border-bottom:1px solid var(--line)!important;min-height:0}

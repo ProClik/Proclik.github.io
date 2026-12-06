@@ -14,7 +14,7 @@ window.PCICO={svg:svg,a:function(k){return !!M[k]}};
 var st=document.createElement("style");
 st.textContent='svg.pci{background:currentColor!important;fill:none!important;stroke:none!important;-webkit-mask:var(--pci) center/contain no-repeat;mask:var(--pci) center/contain no-repeat}svg.pci:not([class*=" "]){display:inline-block;vertical-align:middle}'+
  /* 2/12 (Cyril « trop coloré ») : dans les pages, les icônes pleines sont bleu nuit (crème la nuit) ; la barre, le menu, les grandes icônes de fond, la corbeille et les alertes gardent leur couleur */
- 'body svg.pci[data-pcc]:not(.ep-deco):not([data-pci=corbeille]):not([data-pci=alerte]):not(:is(.f2b,.f2m,nav.fam,.f2mic) *){color:#1B2440!important}'+
+ 'body svg.pci[data-pcc]:not(.ep-deco):not([data-pci=corbeille]):not([data-pci=alerte]):not(:is(.f2b,.f2m,nav.fam,.f2mic) *){color:#262628!important}'+
  '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body svg.pci[data-pcc]:not(.ep-deco):not([data-pci=corbeille]):not([data-pci=alerte]):not(:is(.f2b,.f2m,nav.fam,.f2mic) *){color:#F2EEE4!important}}'+
  /* 2/12 14h (Cyril « des icônes font trop massif ») : dans les pages, version légère (contour épais, blanc dedans, détails en bleu) */
  'body svg.pci[data-pct]:not([data-pcw]):not(.ep-deco):not(:is(.f2b,.f2m,nav.fam,.f2mic,header.head,.ep-tete) *){-webkit-mask-image:var(--pci2)!important;mask-image:var(--pci2)!important}'+

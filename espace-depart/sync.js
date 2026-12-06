@@ -92,7 +92,7 @@ function guetter(){if(!actif()||document.visibilityState!=='visible'||enCours||v
   var n=CLES.filter(function(k){var e=m.k[k]||{};return T[k]&&!e.sale&&T[k]>(e.maj||0)});if(!n.length)return;
   vuNeuf=1;var b=document.createElement('button');b.type='button';b.id='pc-neuf';b.setAttribute('role','status');
   b.innerHTML='<span style="width:8px;height:8px;border-radius:50%;background:var(--n1-laiton,#B08A3E);flex:none"></span>'+(n.indexOf('pc-ch9')>=0?'Du nouveau sur vos chantiers':'Du nouveau dans votre Espace')+'<b style="margin-left:6px">Afficher</b>';
-  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:9999;display:flex;align-items:center;gap:8px;padding:10px 16px;border:0;border-radius:999px;background:var(--n1-nuit,#1B2440);color:#fff;font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;width:max-content;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;max-width:calc(100% - 32px)';
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:9999;display:flex;align-items:center;gap:8px;padding:10px 16px;border:0;border-radius:999px;background:var(--n1-nuit,#262628);color:#fff;font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;width:max-content;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;max-width:calc(100% - 32px)';
   b.addEventListener('click',function(){b.remove();vuNeuf=0;try{sessionStorage.removeItem('pc-sync-rl')}catch(e){}tirer()});
   document.body.appendChild(b)},function(){})}
 setInterval(guetter,60000);

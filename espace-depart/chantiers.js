@@ -123,7 +123,7 @@ function planSVG(P){var F=(P.floors||[]).filter(function(f){return (f.pieces||[]
  var x0=Math.min.apply(null,xs),y0=Math.min.apply(null,ys),w=Math.max.apply(null,xs)-x0||1,h=Math.max.apply(null,ys)-y0||1,m=Math.max(w,h)*.06,fs=Math.max(w,h)*.045;
  var cen=function(r){if(r.l&&r.l.length===2)return r.l;var a=0,cx=0,cy=0,P=r.pts;for(var i=0;i<P.length;i++){var p=P[i],q=P[(i+1)%P.length],c=p[0]*q[1]-q[0]*p[1];a+=c;cx+=(p[0]+q[0])*c;cy+=(p[1]+q[1])*c}a/=2;return a?[cx/(6*a),cy/(6*a)]:P[0]};
  return '<svg class="ch-pmini" viewBox="'+(x0-m)+' '+(y0-m)+' '+(w+2*m)+' '+(h+2*m)+'" role="img" aria-label="Plan '+esc(f.nom||'')+'">'+
-  R.map(function(r){return '<polygon points="'+r.pts.map(function(q){return (+q[0])+','+(+q[1])}).join(' ')+'" fill="var(--soft,#EEF1F6)" stroke="var(--n1-nuit,#1B2440)" stroke-width="'+(Math.max(w,h)*.012)+'" stroke-linejoin="round"/>'}).join('')+
+  R.map(function(r){return '<polygon points="'+r.pts.map(function(q){return (+q[0])+','+(+q[1])}).join(' ')+'" fill="var(--soft,#EEF1F6)" stroke="var(--n1-nuit,#262628)" stroke-width="'+(Math.max(w,h)*.012)+'" stroke-linejoin="round"/>'}).join('')+
   R.map(function(r){var c=cen(r);return '<text x="'+c[0]+'" y="'+c[1]+'" font-size="'+fs+'" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="var(--fg,#0E1322)">'+esc(r.n||'')+'</text>'}).join('')+'</svg>'}
 function planVraiHTML(k){var x=VD[k];if(!x&&!lsJ('pc-planmod-'+k))return '<div class="card"><p class="hint" style="margin:0">Chargement du plan…</p></div>';
  var p=planDe(k);
@@ -240,7 +240,7 @@ function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four'].conca
  /* 1/12 20h16 Cyril : sans « À faire », Conversation et Prochains jours en grand, côte à côte sous les petites tuiles */
  if(c.v!==2)c={v:2,on:{af:false},t:{conv:'G',nx:'G'}};
  c.ordre=(c.ordre||[]).filter(function(k){return D.indexOf(k)>=0});D.forEach(function(k){if(c.ordre.indexOf(k)<0)c.ordre.push(k)});
- c.on=c.on||{};c.t=c.t||{};D.forEach(function(k){if(c.on[k]==null)c.on[k]=!(k==='r-fin'||k==='r-four'||k==='af');if(!c.t[k])c.t[k]=chwTailles(k)[0]});return c}
+ c.on=c.on||{};c.t=c.t||{};if(!c.rg5){c.rg5=1;c.on['r-fin']=true;c.t['r-fin']='S'}D.forEach(function(k){if(c.on[k]==null)c.on[k]=!(k==='r-fin'||k==='r-four'||k==='af');if(!c.t[k])c.t[k]=chwTailles(k)[0]});return c}
 function chwGarde(c){X.lsSet('pc-chw1',c);if(cur&&!ong)ouvrir(cur)}
 var CHWE=false,CHWBLOQ=0;
 function chwNom(k){return k==='conv'?'Conversation':k==='av'?'Avancement':k==='fin'?'Finances':k==='four'?'Fournitures':k==='af'?'À faire':k==='nx'?'Prochains jours':(ONG.filter(function(o){return 'r-'+o[0]===k})[0]||[0,k])[1]}
@@ -284,6 +284,7 @@ function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
  if(z==='G')return chwGrand(c,k,o,nm,b);
  if(z==='P'){var inf=chwInfo(c,o),CO2={trav:'c3',agenda:'c1',cli:'c1',docs:'c4',equipe:'c5'};
   return '<button type="button" class="chw chw-P chw-rc" data-epk="'+k+'" data-chwgo="'+o+'"><span class="chw-h"><span class="chw-i chw-ri '+(CO2[o]||'')+'">'+(IC[o]||'')+'</span><span class="chw-n">'+inf[0]+'</span></span><span><b>'+esc(nm)+'</b><small>'+esc(inf[1])+'</small></span>'+(b?'<i class="chw-b">'+b+'</i>':'')+'</button>'}
+ if(o==='fin'&&rfOn()&&c.fin&&c.fin.ht&&window.PCMARGE){var mg=PCMARGE.ch(c);return '<button type="button" class="chw chw-S chw-r chw-rg" data-epk="'+k+'" data-chwgo="fin">'+rentaBarre(c,1)+'<span class="chw-rgt"><b class="chw-rgv'+(mg.reste<0?' neg':'')+'">'+(mg.reste<0?'−':'')+Math.abs(mg.pct)+' %</b><small class="chw-rgp">'+(mg.reste<0?'perte':'reste')+'</small></span></button>'}
  var CO={trav:'c3',agenda:'c1',cli:'c1',docs:'c4',equipe:'c5'};return '<button type="button" class="chw chw-S chw-r" data-epk="'+k+'" data-chwgo="'+o+'"><span class="chw-ri '+(CO[o]||'')+'">'+(IC[o]||'')+'</span><span class="chw-rn">'+esc(nm)+'</span>'+(b?'<i class="chw-b">'+b+'</i>':'')+'</button>'}
 /* le chiffre et la petite phrase d'une rubrique en carte */
 function chwInfo(c,o){var L,x;
@@ -595,6 +596,14 @@ function rentaData(c){var f=cfin(c),m=window.PCMARGE?PCMARGE.ch(c):null,D2=c.doc
  var FF=(c.fact&&c.fact.length?c.fact.map(function(x,i){return {t:x.n,s:(x.ty||'Facture')+' · '+x.d,mt:x.tot,a:'data-fact="'+i+'"',ht:1}}):(c.reel||[]).map(function(r){return {t:r[0],s:'achat rangé',mt:num(r[1]),ht:1}}))
   .concat(dep.filter(function(x){return x.cat==='mat'}).map(function(x){return {t:x.ou||'Facture fournisseur',s:(x.d||'')+(x.doc?' · scannée':''),mt:x.ttc,ttc:1,a:x.doc?'data-chsv="'+x.doc+'"':''}}));
  return {f:f,m:m,FC:FC,DV:DV,dvo:dvo,CMD:CMD,BL:BL,FF:FF,dep:dep}}
+/* 5/12 8h14 Cyril : « un graphique dans le bloc noir qui montre tout, qu'on verrait aussi dans une petite tuile sur la fiche chantier ».
+   Une seule barre = le prix vendu HT : achats, frais, salariés, et ce qu'il vous reste (laiton). Si le coût dépasse le prix, la part en trop est marquée « perte ». */
+function rentaBarre(c,mini){var m=window.PCMARGE&&c.fin&&c.fin.ht?PCMARGE.ch(c):null;if(!m)return '';
+ var cout=m.ach+m.frais+m.sal,tot=Math.max(m.ht,cout)||1,pc=function(v){return Math.max(0,v)/tot*100},e0=function(v){return eur(v).replace(/,\d\d/,'')};
+ var P=[['a','Achats',m.ach],['f','Frais',m.frais],['s','Salariés',m.sal],[m.reste<0?'p':'r',m.reste<0?'Perte':'Il vous reste',Math.abs(m.reste)]];
+ var bar='<div class="rfg-b'+(mini?' rfg-mini':'')+'">'+P.filter(function(x){return x[2]>0}).map(function(x){return '<i class="rfg-'+x[0]+'" style="width:'+pc(x[2]).toFixed(1)+'%"></i>'}).join('')+'</div>';
+ if(mini)return bar;
+ return bar+'<div class="rfg-l">'+P.map(function(x){return '<span><i class="rfg-'+x[0]+'"></i>'+x[1]+' <b>'+e0(x[2])+'</b></span>'}).join('')+'</div>'}
 function rentaRF(c){var R=rentaData(c),f=R.f,m=R.m,cout=m?r2(m.ach+m.frais+m.sal):0;
  var e0=function(v){return eur(v).replace(/,\d\d/,'')};
  var nDv=R.DV.length+(R.dvo?1:0),fsub=R.FC.length?R.FC.length+' · encaissé '+e0(f.ttc-f.rest):c.fin.ac?'encaissé '+e0(c.fin.ac):'aucune';
@@ -605,7 +614,7 @@ function rentaRF(c){var R=rentaData(c),f=R.f,m=R.m,cout=m?r2(m.ach+m.frais+m.sal
   {a:'data-rfr="cmd"',ic:SVG(PW.truck),t:'Commandes',s:(R.CMD.length||R.BL.length)?R.CMD.length+' · '+R.BL.length+' livraison'+(R.BL.length>1?'s':''):'aucune'}];
  var tu=function(x){return '<button class="ch-st ch-st-m" type="button" '+x.a+'><span class="ch-sti">'+x.ic+'</span><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></button>'};
  var fini=!c.fin.ht||!f.rest;
- return '<div class="ch-row"><div class="sec-h"><h2>Vendu</h2>'+(c.fin.ht?'<span>'+e0(f.ttc)+' TTC</span>':'')+'</div><div class="ch-stg">'+V.map(tu).join('')+
+ return '<div class="rf-rg" hidden>'+rentaBarre(c)+'</div><div class="ch-row"><div class="sec-h"><h2>Vendu</h2>'+(c.fin.ht?'<span>'+e0(f.ttc)+' TTC</span>':'')+'</div><div class="ch-stg">'+V.map(tu).join('')+
    tuileRF('data-rfr="facturer"'+(fini?' data-rffini="1"':''),SVG('<path d="M12 5v14M5 12h14"/>'),'Facturer',!c.fin.ht?'après le devis':!f.rest?'tout est facturé':!c.fin.ac?'l\'acompte':'situation, solde')+'</div></div>'+
   '<div class="ch-row"><div class="sec-h"><h2>Dépensé</h2>'+(m?'<span>'+(m.reste<0?'perte ':'reste ')+m.pct+' %</span>':'')+'</div><div class="ch-stg">'+Dp.map(tu).join('')+'</div></div>'}
 function rentaOuvre(c,k){var R=rentaData(c),f=R.f,m=R.m,h='',t='',st=function(x){return x==='brouillon'?'brouillon':''};

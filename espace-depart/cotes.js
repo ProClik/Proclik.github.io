@@ -18,7 +18,7 @@ var IC={metre:S('<circle cx="10" cy="12" r="7"/><circle cx="10" cy="12" r="2"/><
  plus:S('<path d="M12 5v14M5 12h14"/>'),fl:S('<path d="M9 5l7 7-7 7"/>'),fen:S('<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M12 3v18M5 12h14"/>')};
 
 var css=d.createElement('style');css.textContent=[
-'#v-cotes .ct-go{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 18px;padding:16px 18px;border:0;border-radius:18px;background:var(--nuit,#1B2440);color:var(--nuit-fg,#fff);font:800 16px var(--f,inherit);text-align:left;cursor:pointer;box-shadow:var(--n1-go-sh,0 8px 18px -6px rgba(14,19,34,.35))}',
+'#v-cotes .ct-go{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 18px;padding:16px 18px;border:0;border-radius:18px;background:var(--nuit,#262628);color:var(--nuit-fg,#fff);font:800 16px var(--f,inherit);text-align:left;cursor:pointer;box-shadow:var(--n1-go-sh,0 8px 18px -6px rgba(14,19,34,.35))}',
 '#v-cotes .ct-go svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}',
 '#v-cotes .ct-go small{display:block;font-weight:600;font-size:12.5px;opacity:.8}',
 '#v-cotes .ct-l{display:grid;gap:10px}',
@@ -35,7 +35,7 @@ var css=d.createElement('style');css.textContent=[
 '.ctnew h3{margin:0;font:800 19px var(--f,inherit)}.ctnew p{margin:0;color:var(--muted);font-size:13.5px}',
 '.ctnew .ch{display:grid;gap:8px}.ctnew .ch button,.ctnew .row2 button{padding:13px 14px;border:0;border-radius:14px;background:var(--n1-calme,var(--card));color:inherit;font:700 15px var(--f,inherit);text-align:left;cursor:pointer;box-shadow:var(--n1-pk)}',
 '.ctnew input{width:100%;padding:13px 14px;border:0;border-radius:14px;background:var(--n1-bg,var(--bg));box-shadow:var(--n1-in);color:inherit;font:600 16px var(--f,inherit)}',
-'.ctnew .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ctnew .row2 .go{background:var(--nuit,#1B2440);color:var(--nuit-fg,#fff);text-align:center}.ctnew .row2 .an{text-align:center}'
+'.ctnew .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ctnew .row2 .go{background:var(--nuit,#262628);color:var(--nuit-fg,#fff);text-align:center}.ctnew .row2 .an{text-align:center}'
 ].join('');d.head.appendChild(css);
 
 function tous(){return lsG(KEY,{})||{}}

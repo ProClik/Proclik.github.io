@@ -51,7 +51,7 @@ if(!$("#f2-sprite"))d.body.insertAdjacentHTML("beforeend",SP);
 function ic(n){return '<svg class="i" aria-hidden="true"><use href="#f2i-'+n+'"/></svg>'}
 
 /* ---------- la couleur de l'Espace (6 couleurs figées le 21/11) : boutons et actions ---------- */
-var COUL={nuit:["#1B2440","#FFFFFF","#EFEBE2","#1B2440"],sapin:["#2F4A3E","#FFFFFF","#A9CDB8","#141927"],canard:["#1F5560","#FFFFFF","#94CBD3","#141927"],
+var COUL={nuit:["#262628","#FFFFFF","#EFEBE2","#262628"],sapin:["#2F4A3E","#FFFFFF","#A9CDB8","#141927"],canard:["#1F5560","#FFFFFF","#94CBD3","#141927"],
   ardoise:["#3A5470","#FFFFFF","#B3C7DE","#141927"],noyer:["#4A3A2E","#FFFFFF","#D8C3B0","#141927"],encre:["#17181D","#FFFFFF","#FFFFFF","#141927"]};
 function couleur(){var c=COUL[lsG("pc-couleur-espace","nuit")]||COUL.nuit;
   root.style.setProperty("--f2-act-j",c[0]);root.style.setProperty("--f2-sur-j",c[1]);root.style.setProperty("--f2-act-n",c[2]);root.style.setProperty("--f2-sur-n",c[3])}
@@ -319,9 +319,9 @@ function deposer(){
   X.xopen("Scanner","Cherchez un prix (touchez-le pour le changer), ou prenez une photo",
     '<div class="f2sc"><label class="sc-q"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sc-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Un produit, un prix… « BA13 »"><button type="button" class="sc-mic" id="sc-mic" aria-label="Dicter">'+ic("mic")+'</button></label><div class="sc-r" id="sc-r" hidden></div></div>'+
     '<p class="f2sc-t">Ou prenez une photo</p>'+
-    '<div class="f2dc"><button type="button" data-f2dc="four"><span class="f2dc-i">'+ic("facture")+'</span><span><b>Les prix d\'un fournisseur</b><small>Facture, devis, bon de livraison ou tarif : Cliky met vos prix à jour et range l\'achat dans le chantier</small></span></button>'+
-    '<button type="button" data-f2dc="plan"><span class="f2dc-i">'+ic("plan")+'</span><span><b>Un plan</b><small>D\'architecte, de vente ou un croquis : Cliky le dessine, pièce par pièce</small></span></button>'+
-    '<button type="button" data-f2dc="mur"><span class="f2dc-i">'+ic("photo")+'</span><span><b>Un mur vu de face</b><small>Ouvrez le plan du client, touchez le mur, puis « Photo » : Cliky note ce qui est déjà en place</small></span></button></div>',
+    '<div class="f2dc"><button type="button" data-f2dc="four"><span class="f2dc-i">'+ic("facture")+'</span><span><b>Les prix d\'un fournisseur</b><em class="f2dc-c">Facture, tarif, bon</em><small>Facture, devis, bon de livraison ou tarif : Cliky met vos prix à jour et range l\'achat dans le chantier</small></span></button>'+
+    '<button type="button" data-f2dc="plan"><span class="f2dc-i">'+ic("plan")+'</span><span><b>Un plan</b><em class="f2dc-c">Cliky le dessine</em><small>D\'architecte, de vente ou un croquis : Cliky le dessine, pièce par pièce</small></span></button>'+
+    '<button type="button" data-f2dc="mur"><span class="f2dc-i">'+ic("photo")+'</span><span><b>Un mur vu de face</b><em class="f2dc-c">Photo sur le plan</em><small>Ouvrez le plan du client, touchez le mur, puis « Photo » : Cliky note ce qui est déjà en place</small></span></button></div>',
     '<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
       var qi=$("#sc-q");if(qi){qi.addEventListener("input",function(){scResultats(qi.value)})}
       var r=$("#sc-r");if(r)r.addEventListener("click",function(e){var l=e.target.closest("[data-sc-c]");if(l&&window.PCPROD&&PCPROD.editPrix){PCPROD.editPrix(l,l.getAttribute("data-sc-c"),function(){scResultats(qi?qi.value:"")});return}

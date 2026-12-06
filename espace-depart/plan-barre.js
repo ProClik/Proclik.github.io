@@ -7,14 +7,14 @@ const st=document.createElement("style");st.textContent=`html.pzb #pl-bul,html.p
 html.pzb #plinfo:not(:has(> :not(#clbanner):not(#clb-open))){display:none!important}
 html.pzb #floors{display:flex!important;align-items:center;flex-wrap:wrap;row-gap:6px}
 html.pzb #pz-bout{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex:none}
-html.pzb #pz-bout #p-lock{width:34px;height:34px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.3px solid var(--line,#d9dbe1);background:transparent;box-shadow:none;color:var(--fg,#1B2440)}
+html.pzb #pz-bout #p-lock{width:34px;height:34px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.3px solid var(--line,#d9dbe1);background:transparent;box-shadow:none;color:var(--fg,#262628)}
 html.pzb #pz-bout #p-lock svg{width:19px;height:19px}
 html.pzb #pz-bout #chk-btn{position:static!important;inset:auto!important;transform:none!important;margin:0!important;height:30px;min-height:0;padding:0 10px;font-size:13px;box-shadow:none}
 html.pzb #pz-bar{position:absolute;z-index:8;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around;gap:2px;padding:5px;border-radius:22px;background:var(--surface,#fff);border:1px solid var(--line,#e2e4ea);box-shadow:0 8px 24px -10px rgba(14,19,34,.35);max-width:520px;margin:0 auto}
-html.pzb #pz-bar button{appearance:none;flex:1 1 0;min-width:0;border:0;background:none;color:var(--fg,#1B2440);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:16px;font:700 11.5px var(--f,Manrope,system-ui);white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html.pzb #pz-bar button{appearance:none;flex:1 1 0;min-width:0;border:0;background:none;color:var(--fg,#262628);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:16px;font:700 11.5px var(--f,Manrope,system-ui);white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html.pzb #pz-bar button svg{width:23px;height:23px}
-html.pzb #pz-bar button[aria-pressed="true"]{background:var(--n1-nuit,#1B2440);color:#fff}
-:root[data-theme="dark"].pzb #pz-bar button[aria-pressed="true"]{background:#F2EEE4;color:#1B2440}
+html.pzb #pz-bar button[aria-pressed="true"]{background:var(--n1-nuit,#262628);color:#fff}
+:root[data-theme="dark"].pzb #pz-bar button[aria-pressed="true"]{background:#F2EEE4;color:#262628}
 html.pzb #pl-box{bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
 @media (orientation:landscape) and (max-height:520px){html.pzb #pz-bar{left:auto;right:8px;top:8px;bottom:8px;flex-direction:column;width:76px;padding:4px}html.pzb #pz-bar button{font-size:10.5px}html.pzb #pl-box{right:92px!important;bottom:8px!important}}
 `;document.head.appendChild(st);

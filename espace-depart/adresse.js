@@ -68,7 +68,7 @@ var css=d.createElement("style");
 css.textContent=".pcadr{margin:6px 0 2px;background:var(--bg,#ECEEF2);border-radius:16px;box-shadow:var(--up-s,0 2px 8px rgba(14,19,34,.12)),0 10px 24px rgba(14,19,34,.14);padding:6px;max-height:260px;overflow:auto}"+
  ".pcadr-h{font-size:12px;color:var(--muted);margin:4px 10px 6px}"+
  ".pcadr-i{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:10px 12px;border:0;border-radius:12px;background:transparent;box-shadow:none;color:var(--fg);font:inherit;font-weight:600;font-size:15px;text-align:left;cursor:pointer}"+
- ".pcadr-i:active,.pcadr-i:hover{background:var(--n1-teinte,rgba(27,36,64,.06))}.pcadr-i small{color:var(--muted);font-weight:500;font-size:13.5px;white-space:nowrap}"+
+ ".pcadr-i:active,.pcadr-i:hover{background:var(--n1-teinte,rgba(38,38,40,.06))}.pcadr-i small{color:var(--muted);font-weight:500;font-size:13.5px;white-space:nowrap}"+
  /* dans une case <label> les styles des titres de champ ne doivent pas déteindre sur la liste */
  ".pcadr .pcadr-i span{display:block;margin:0;font-size:15.5px!important;font-weight:600!important;color:var(--fg)!important;text-transform:none;letter-spacing:0}.pcadr .pcadr-i small{display:inline;margin:0;font-size:13.5px!important;font-weight:500!important;color:var(--muted)!important}";
 d.head.appendChild(css);

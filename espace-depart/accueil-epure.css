@@ -1,11 +1,11 @@
 /* Accueil ÉPURÉ en widgets (30/11, maquettes p15/p16 validées par Cyril). Couleurs ProClik seulement :
-   jour bleu nuit #1B2440 / fond #ECEEF2 / carte #F6F7F9 / laiton #A8823F ; nuit fond #121829 / carte #1B2440 / crème #F2EEE4 / laiton #D9B26A.
+   jour bleu nuit #262628 / fond #ECEEF2 / carte #F6F7F9 / laiton #A8823F ; nuit fond #121829 / carte #262628 / crème #F2EEE4 / laiton #D9B26A.
    Seul ce qui se touche est en relief. Grands chiffres fins. */
-.f2.f2ep{--bg:var(--z-bg,#F3F3F1);--card:var(--z-tile,#FBFBFA);--ink:#1B2440;--mu:#7C8293;--ep-line:#DFE2E8;--acc:#A8823F;--inv:#fff;
- --sh:6px 6px 16px rgba(27,36,64,.08),-6px -6px 16px rgba(255,255,255,.95);--plat:0 1px 2px rgba(27,36,64,.05);--deco:.055;--ep-row:150px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .f2.f2ep{--bg:var(--z-bg,#0F1117);--card:#1B2440;--ink:#F2EEE4;--mu:#8B92A8;--ep-line:#2A3454;--acc:#D9B26A;--inv:#1B2440;
+.f2.f2ep{--bg:var(--z-bg,#F3F3F1);--card:var(--z-tile,#FBFBFA);--ink:#262628;--mu:#7C8293;--ep-line:#DFE2E8;--acc:#A8823F;--inv:#fff;
+ --sh:6px 6px 16px rgba(38,38,40,.08),-6px -6px 16px rgba(255,255,255,.95);--plat:0 1px 2px rgba(38,38,40,.05);--deco:.055;--ep-row:150px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .f2.f2ep{--bg:var(--z-bg,#0F1117);--card:#262628;--ink:#F2EEE4;--mu:#8B92A8;--ep-line:#2A3454;--acc:#D9B26A;--inv:#262628;
  --sh:0 1px 0 rgba(255,255,255,.05) inset,0 14px 30px -18px rgba(0,0,0,.9);--plat:none;--deco:.07}}
-:root[data-theme="dark"] .f2.f2ep{--bg:var(--z-bg,#0F1117);--card:#1B2440;--ink:#F2EEE4;--mu:#8B92A8;--ep-line:#2A3454;--acc:#D9B26A;--inv:#1B2440;
+:root[data-theme="dark"] .f2.f2ep{--bg:var(--z-bg,#0F1117);--card:#262628;--ink:#F2EEE4;--mu:#8B92A8;--ep-line:#2A3454;--acc:#D9B26A;--inv:#262628;
  --sh:0 1px 0 rgba(255,255,255,.05) inset,0 14px 30px -18px rgba(0,0,0,.9);--plat:none;--deco:.07}
 .f2.f2ep .f2a{color:var(--ink);font-feature-settings:"tnum" 1}
 .f2ep .cap{font-size:9.5px;font-weight:800;letter-spacing:.14em;color:var(--mu);text-transform:uppercase;line-height:1.3}
@@ -179,7 +179,7 @@
 .f2ep .ep-muschoix button,.ep-muschoix button{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line);font-size:15px;font-weight:600}
 .ep-muschoix i{width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;flex-shrink:0}
 .ep-muschoix i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
-.ep-muschoix [aria-checked="true"] i{background:var(--n1-nuit,#1B2440)}
+.ep-muschoix [aria-checked="true"] i{background:var(--n1-nuit,#262628)}
 .ep-muschoix [aria-checked="true"] i::after{transform:translateX(18px)}
 /* Où êtes-vous ? : la carte de roles.js garde sa forme */
 .f2ep .ep-w-ouetes{padding:0;background:transparent;box-shadow:none;overflow:visible;grid-row:auto!important}
@@ -200,7 +200,7 @@
 .ep-perso .off .ep-sw span{color:var(--muted,#7C8293)}
 .ep-perso .ep-sw i{width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;flex-shrink:0;transition:background .2s}
 .ep-perso .ep-sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
-.ep-perso .ep-sw[aria-checked="true"] i{background:var(--n1-nuit,#1B2440)}
+.ep-perso .ep-sw[aria-checked="true"] i{background:var(--n1-nuit,#262628)}
 .ep-perso .ep-sw[aria-checked="true"] i::after{transform:translateX(18px)}
 .ep-perso .ep-fl{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
 .ep-perso .ep-fl:disabled{opacity:.25;cursor:default}
@@ -473,9 +473,9 @@ html.f2bar .f2b .og:not(.mid) .b{top:6px;right:calc(50% - 22px)}
 html body nav.fam .pk:not(.fam-c),html body nav.fam .pk:not(.fam-c) .ico{background:transparent!important;box-shadow:none!important;border-color:transparent!important;outline:0!important}
 html body nav.fam .pk[aria-selected=true]:not(.fam-c){font-weight:800;color:var(--fg)}
 html body nav.fam .pk[aria-selected=true]:not(.fam-c) .ico svg{stroke-width:2.2}
-html body nav.fam .fam-c{background:#1B2440!important;color:#F2EEE4!important;box-shadow:none!important;border:0!important}
-:root[data-theme="dark"] body nav.fam .fam-c{background:#F2EEE4!important;color:#1B2440!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body nav.fam .fam-c{background:#F2EEE4!important;color:#1B2440!important}}
+html body nav.fam .fam-c{background:#262628!important;color:#F2EEE4!important;box-shadow:none!important;border:0!important}
+:root[data-theme="dark"] body nav.fam .fam-c{background:#F2EEE4!important;color:#262628!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body nav.fam .fam-c{background:#F2EEE4!important;color:#262628!important}}
 html body nav.fam .fam-c svg{stroke:currentColor!important;color:inherit!important}
 /* 1/12 (Cyril) : « Où êtes-vous ? » prend toute sa case, à la même taille que le widget d'à côté ; ses boutons se centrent dedans */
 .f2ep .ep-w-ouetes{align-self:stretch}
@@ -522,7 +522,7 @@ html.ep-edition #sg-b{opacity:0;pointer-events:none}
 .f2ep .ep-dt-go{font-style:normal;font-weight:800;margin-left:4px;color:var(--ink)}
 
 /* 1/12 8h45 (Cyril « C est bien comme ça ») : icône du titre en couleur, sans pavé ni contour, une couleur par famille de menus. Fond inchangé. */
-.f2ep{--t-lai:#9A7432;--t-lai-b:rgba(176,138,62,.16);--t-nui:#1B2440;--t-nui-b:rgba(27,36,64,.09);--t-sau:#4F7560;--t-sau-b:rgba(95,140,112,.16);--t-ter:#A5573B;--t-ter-b:rgba(181,101,74,.14);--t-ciel:#3C6C9E;--t-ciel-b:rgba(74,125,181,.14)}
+.f2ep{--t-lai:#9A7432;--t-lai-b:rgba(176,138,62,.16);--t-nui:#262628;--t-nui-b:rgba(38,38,40,.09);--t-sau:#4F7560;--t-sau-b:rgba(95,140,112,.16);--t-ter:#A5573B;--t-ter-b:rgba(181,101,74,.14);--t-ciel:#3C6C9E;--t-ciel-b:rgba(74,125,181,.14)}
 :root[data-theme="dark"] .f2ep{--t-lai:#E2C182;--t-lai-b:rgba(226,193,130,.16);--t-nui:#C9D3F0;--t-nui-b:rgba(201,211,240,.12);--t-sau:#A9D2B8;--t-sau-b:rgba(169,210,184,.14);--t-ter:#F0B49C;--t-ter-b:rgba(240,180,156,.14);--t-ciel:#A8C8EC;--t-ciel-b:rgba(168,200,236,.14)}
 .f2ep .ep-ti .ep-ti-i,.f2ep .ep-mt .ep-ti-i{color:var(--tc);stroke-width:2.2!important}
 .f2ep .ep-w-encaisser,.f2ep .ep-w-m-factures{--tc:var(--t-lai);--tb:var(--t-lai-b)}
@@ -532,13 +532,13 @@ html.ep-edition #sg-b{opacity:0;pointer-events:none}
 .f2ep .ep-w-demandes,.f2ep .ep-w-m-planning,.f2ep .ep-w-menu{--tc:var(--t-ciel);--tb:var(--t-ciel-b)}
 
 /* 1/12 8h53 (Cyril) : en mode modifier, la place d'un widget enlevé reste en pointillés, avec un + pour en mettre un autre */
-.f2ep .ep-trou{position:relative;box-sizing:border-box;background:transparent!important;box-shadow:none!important;border:2px dashed color-mix(in srgb,var(--ink,#1B2440) 30%,transparent);border-radius:22px;padding:0!important;animation:none!important}
+.f2ep .ep-trou{position:relative;box-sizing:border-box;background:transparent!important;box-shadow:none!important;border:2px dashed color-mix(in srgb,var(--ink,#262628) 30%,transparent);border-radius:22px;padding:0!important;animation:none!important}
 .f2ep section.ep-trou>button{all:unset;box-sizing:border-box;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--muted,#667);border-radius:20px;-webkit-tap-highlight-color:transparent}
-.f2ep button.ep-trou{appearance:none;-webkit-appearance:none;font:inherit;margin:0;padding:0;background:transparent;box-sizing:border-box;display:grid;place-items:center;cursor:pointer;color:var(--muted,#667);border:2px dashed color-mix(in srgb,var(--ink,#1B2440) 30%,transparent);border-radius:16px;-webkit-tap-highlight-color:transparent}
-.f2ep .ep-trou svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;padding:8px;border-radius:50%;background:color-mix(in srgb,var(--ink,#1B2440) 7%,transparent)}
+.f2ep button.ep-trou{appearance:none;-webkit-appearance:none;font:inherit;margin:0;padding:0;background:transparent;box-sizing:border-box;display:grid;place-items:center;cursor:pointer;color:var(--muted,#667);border:2px dashed color-mix(in srgb,var(--ink,#262628) 30%,transparent);border-radius:16px;-webkit-tap-highlight-color:transparent}
+.f2ep .ep-trou svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;padding:8px;border-radius:50%;background:color-mix(in srgb,var(--ink,#262628) 7%,transparent)}
 .f2ep .ep-trou small{font-size:12.5px;font-weight:700;text-align:center;padding:0 8px}
 .f2ep .ep-S .ep-trou small,.f2ep .ep-trou.ep-S small{display:none}
-.f2ep .ep-trou:active{background:color-mix(in srgb,var(--ink,#1B2440) 6%,transparent)!important}
+.f2ep .ep-trou:active{background:color-mix(in srgb,var(--ink,#262628) 6%,transparent)!important}
 
 /* 1/12 9h20 (Cyril choisit « C4 sans couleur ») : boutons des widgets = rond cerclé + icône de l'action + texte ; bleu nuit le jour, blanc la nuit */
 .f2ep .ep-pill.ep-c4>i{display:none}
