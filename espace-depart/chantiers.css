@@ -833,3 +833,18 @@ html[data-theme=dark] .ch-cle-t{background:#1A1A1C}html[data-theme=dark] .ch-cle
 html[data-theme=dark] .ch-cle-big{background:#0A0A0B}html[data-theme=dark] .ch-cle-bh{background:#1C1C1E}
 .ch-cle{display:flex;flex-direction:column;gap:10px}.ch-cle>.field{margin:0!important}.ch-cle .ch-cle-ph{margin:2px 0 0}
 @media (min-width:700px){.ch-cle .ch-cle-ph{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* 7/12 boîte à clé dessinée : les chiffres s'écrivent dans les molettes */
+.ch-cle-des{background:var(--rf-card,#fff);border-radius:26px;padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:16px}
+.ch-cle-dt{display:flex;flex-direction:column;gap:3px;min-width:0}.ch-cle-dt b{font-size:15px;font-weight:600;color:var(--rf-ink,#0F0F10)}html[data-theme=dark] .ch-cle-dt b{color:#F4F4F5}
+.ch-cle-dz{position:relative;display:block;flex:none;width:132px}
+.ch-cle-svg{display:block;width:100%;height:auto}
+.ch-cle-svg .t{fill:none;stroke:var(--rf-ink,#0F0F10);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ch-cle-svg .m{fill:var(--rf-blk,#262628)}
+.ch-cle-svg .r{stroke:rgba(255,255,255,.16);stroke-width:1.2;stroke-linecap:round}
+.ch-cle-svg .c{fill:#fff;font:600 24px/1 Geist,system-ui,-apple-system,sans-serif;text-anchor:middle}
+.ch-cle-svg .c.v{fill:rgba(255,255,255,.35)}.ch-cle-svg .c.l{font-size:20px}.ch-cle-svg .c.s{font-size:17px}
+.ch-cle-dz input{position:absolute;left:8%;right:8%;top:36%;height:32%;opacity:0;border:0;padding:0;margin:0;font-size:16px;cursor:pointer}
+.ch-cle-des small{font-size:12.5px;color:var(--rf-mute,#8E8E93)}
+html[data-theme=dark] .ch-cle-des{background:#1A1A1C}html[data-theme=dark] .ch-cle-svg .t{stroke:#F4F4F5}html[data-theme=dark] .ch-cle-svg .m{fill:#3A3A3D}
+@media (min-width:700px){.ch-cle-dz{width:150px}}
+@media (max-height:700px){.ch-cle>.hint{display:none}}

@@ -358,8 +358,23 @@ function chwLier(c){var id=c.id;
  var ck=$('#chx [data-chwcle]');if(ck)ck.addEventListener('click',function(){if(!CHWE)cleFenetre(c)});
  chwDecore();chwRemplir()}
 /* 7/12 Cyril : « un endroit pour mettre le code de la boîte à clé ». Une fenêtre, un champ, Enregistrer : on revient sur la page du chantier */
+/* 7/12 Cyril : « un dessin style ProClik de la boîte à clé, on pourra mettre directement les numéros dedans ».
+   Boîte à code en trait fin (anse en haut, molettes noires comme le bloc du haut, couvercle en bas) ; les chiffres du code
+   s'écrivent dans les molettes. Le vrai champ est posé (invisible) sur les molettes : on touche les chiffres pour écrire. */
+function cleDessin(cd){cd=String(cd||'');var court=/^[0-9A-Za-z]{0,6}$/.test(cd),n=court?Math.max(4,cd.length):1,W=240,
+  mw=n>4?20:30,gap=n>4?5:8,tot=court?n*mw+(n-1)*gap:144,x0=(W-tot)/2,h='';
+ if(court)for(var i=0;i<n;i++){var ch=cd.charAt(i),x=x0+i*(mw+gap);
+  h+='<rect class="m" x="'+x+'" y="104" width="'+mw+'" height="50" rx="10"/><path class="r" d="M'+(x+6)+' 112h'+(mw-12)+'M'+(x+6)+' 146h'+(mw-12)+'"/>'+
+   '<text x="'+(x+mw/2)+'" y="'+(n>4?135:137)+'" class="'+(ch?'c':'c v')+(n>4?' s':'')+'">'+(ch?esc(ch):'–')+'</text>'}
+ else h='<rect class="m" x="'+x0+'" y="104" width="'+tot+'" height="50" rx="12"/><text x="'+(W/2)+'" y="136" class="c l">'+esc(cd.length>10?cd.slice(0,9)+'…':cd)+'</text>';
+ return '<svg class="ch-cle-svg" viewBox="0 0 240 250" aria-hidden="true">'+
+  '<path class="t" d="M84 62V44a36 36 0 0 1 72 0v18"/><path class="t" d="M96 62V46a24 24 0 0 1 48 0v16"/>'+
+  '<rect class="t b" x="24" y="62" width="192" height="176" rx="34"/>'+
+  '<rect class="t" x="38" y="88" width="164" height="82" rx="20"/>'+h+
+  '<rect class="t" x="70" y="186" width="100" height="34" rx="12"/><path class="t" d="M110 203h20"/>'+
+  '</svg>'}
 function cleFenetre(c){var cd=String(c.cle||''),PL=(c.clePh||[]).slice(),MAXP=5;
- X.xopen('Boîte à clé',c.n+(c.v?' · '+c.v:''),'<div class="ch-cle"><label class="field">Code de la boîte à clé<input id="ch-cle-in" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex. : 4712" maxlength="16" value="'+esc(cd)+'"></label>'+
+ X.xopen('Boîte à clé',c.n+(c.v?' · '+c.v:''),'<div class="ch-cle"><div class="ch-cle-des"><span class="ch-cle-dz">'+cleDessin(cd)+'<input id="ch-cle-in" aria-label="Code de la boîte à clé" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" value="'+esc(cd)+'"></span><span class="ch-cle-dt"><b>Code de la boîte</b><small>Touchez les chiffres pour l\'écrire</small></span></div>'+
   '<label class="field">Où est la boîte<input id="ch-cle-ou" autocomplete="off" placeholder="Ex. : à gauche du portail" maxlength="80" value="'+esc(String(c.cleOu||''))+'"></label>'+
   '<div class="ch-cle-ph" id="ch-cle-ph"></div>'+
   '<p class="hint">Il s\'affiche sur la page du chantier, pour vous et pour ceux qui ont accès à ce chantier. Laissez le code vide pour l\'enlever.</p></div>',
@@ -372,6 +387,7 @@ function cleFenetre(c){var cd=String(c.cle||''),PL=(c.clePh||[]).slice(),MAXP=5;
    $$('#ch-cle-ph [data-clez]').forEach(function(b){b.addEventListener('click',function(){cleGrand(PL,+b.dataset.clez)})});
    var ad=$('#ch-cle-add');if(ad)boutonFichier(ad,'cle-ph','image/*',false,true,function(F){var place=MAXP-PL.length;F.slice(0,place).forEach(function(f){cleReduire(f,function(u){if(u&&PL.length<MAXP){PL.push(u);vue()}})});if(F.length>place)X.toast('5 photos au plus','Les premières sont gardées.')})}
   vue();
+  var ci=$('#ch-cle-in'),dz=$('.ch-cle-dz');if(ci&&dz){var maj=function(){var sv=$('.ch-cle-svg',dz);if(sv)sv.outerHTML=cleDessin(ci.value.trim())};ci.addEventListener('input',maj);ci.addEventListener('change',maj)}
   var ok=$('#ch-cle-ok');if(ok)ok.addEventListener('click',function(){var v=String(($('#ch-cle-in')||{}).value||'').trim().slice(0,16);
    var w=String(($('#ch-cle-ou')||{}).value||'').trim().slice(0,80);
    if(v)c.cle=v;else delete c.cle;if(w)c.cleOu=w;else delete c.cleOu;if(PL.length)c.clePh=PL.slice();else delete c.clePh;saveCH();X.xclose();if(cur===c.id&&!ong)ouvrir(c.id);X.toast(v?'Code enregistré':'Code enlevé',v?'Boîte à clé : '+v+(w?' · '+w:''):c.n)})})}
