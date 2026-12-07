@@ -52,7 +52,7 @@ function pose(L,x,o,ombre){L.forEach(function(e){e.style.setProperty("transform"
  if(ombre!=null)L[0].style.setProperty("box-shadow",ombre,"important")}
 function nettoie(L){L.forEach(function(e){e.style.setProperty("transition","none","important");["transform","opacity","box-shadow"].forEach(function(k){e.style.removeProperty(k)});e.style.willChange=""});
  setTimeout(function(){L.forEach(function(e){e.style.removeProperty("transition")})},30)}
-addEventListener("touchstart",function(e){G=null;if(e.touches.length!==1||d.getElementById("sx"))return;var t=e.touches[0];if(t.clientX>26)return;var f=fenetre();if(!f)return;
+addEventListener("touchstart",function(e){G=null;if(e.touches.length!==1||d.getElementById("sx")||d.getElementById("ch-phv"))return;var t=e.touches[0];if(t.clientX>26)return;var f=fenetre();if(!f)return;
  G={f:f,x:t.clientX,y:t.clientY,dx:0,on:false}},{passive:true,capture:true});
 addEventListener("touchmove",function(e){if(!G)return;var t=e.touches[0],dx=t.clientX-G.x,dy=t.clientY-G.y;
  if(!G.on){if(Math.abs(dy)>14&&Math.abs(dy)>dx){G=null;return}if(dx<10)return;G.on=true;G.L=els(G.f);G.page=!G.f.classList.contains("sheet");
