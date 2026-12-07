@@ -849,6 +849,7 @@ html[data-theme=dark] .ch-cle-des{background:#1A1A1C}html[data-theme=dark] .ch-c
 @media (min-width:700px){.ch-cle-dz{width:150px}}
 @media (max-height:700px){.ch-cle>.hint{display:none}}
 
-/* bouton « Écrire le code » (7/12, Cyril : on ne voyait pas assez où écrire) */
-.ch-cle-ec{margin-top:9px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:#0F0F10;color:#fff;border:0;border-radius:999px;padding:11px 18px;font:600 15px/1.1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}.ch-cle-ec svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
-html[data-theme=dark] .ch-cle-ec{background:#F4F4F5;color:#0F0F10}
+/* champ « Écrire le code » (7/12, Cyril choix 2 : champ gris avec crayon) */
+.ch-cle-ec{margin-top:9px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#F2F2F4;color:#0F0F10;border:0;border-radius:16px;padding:12px 14px;font:600 17px/1.1 inherit;font-family:inherit;letter-spacing:.04em;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.ch-cle-ec span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ch-cle-ec span.v{color:#8E8E93;font-weight:400;font-size:15px;letter-spacing:0}.ch-cle-ec svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html[data-theme=dark] .ch-cle-ec{background:#2C2C2E;color:#F4F4F5}
+.ch-cle-dt{flex:1}

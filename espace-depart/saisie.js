@@ -37,6 +37,9 @@ var st=d.createElement("style");st.textContent=
 '#sx:before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#DDDDE0;margin:0 auto 10px}'+
 '#sx .sxt{font-size:13px;color:#77777C;min-height:16px}'+
 '#sx .sxbig{font-size:48px;font-weight:600;letter-spacing:-.04em;line-height:1.05;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+'#sx.sxch .sxbig{position:relative;background:#F2F2F4;border-radius:18px;padding:12px 46px;font-size:40px;text-align:center}#sx.sxch .sxbig .sxph{font-size:22px;font-weight:500;letter-spacing:-.01em;vertical-align:.4em}'+
+'#sx .sxpen{position:absolute;right:16px;top:50%;margin-top:-10px;width:20px;height:20px;fill:none;stroke:#111;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}'+
+'#sx.sxch textarea{background:#F2F2F4!important;border-radius:18px!important;padding:12px 44px 12px 16px!important}#sx .sxtw{position:relative}'+
 '#sx .sxbig .sxu{color:#B5B5BA;font-size:.55em;margin-left:6px;letter-spacing:0}#sx .sxbig .sxph{color:#C9C9CE}'+
 '#sx .sxbig .sxcur{display:inline-block;width:3px;height:.8em;background:#111;vertical-align:-.06em;margin-left:2px;animation:sxc 1s steps(1) infinite}@keyframes sxc{50%{opacity:0}}'+
 '#sx .sxpad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px}'+
@@ -53,7 +56,7 @@ var st=d.createElement("style");st.textContent=
 '#sx .sxmic svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}#sx .sxmic.on{background:#D2AE72}'+
 '#sx .sxf{font-size:13px;color:#AEAEB2;margin-top:6px}'+
 '#sx .sxft{display:flex;gap:8px;margin-top:12px}#sx .sxft button{flex:1;border:0;border-radius:999px;padding:15px;font-size:16px;font-weight:600;font-family:inherit;background:#F2F2F4;color:#111}#sx .sxft .sxok{background:#111;color:#fff;flex:2}'+
-':root[data-theme=dark] #sx{background:#1C1C1E;color:#fff}:root[data-theme=dark] #sx .sxpad button,:root[data-theme=dark] #sx textarea{color:#fff}:root[data-theme=dark] #sx .sxpad svg{stroke:#fff}'+
+':root[data-theme=dark] #sx{background:#1C1C1E;color:#fff}:root[data-theme=dark] #sx .sxpad button,:root[data-theme=dark] #sx textarea{color:#fff}:root[data-theme=dark] #sx .sxpad svg{stroke:#fff}:root[data-theme=dark] #sx.sxch .sxbig,:root[data-theme=dark] #sx.sxch textarea{background:#2C2C2E!important}:root[data-theme=dark] #sx .sxpen{stroke:#fff}'+
 ':root[data-theme=dark] #sx .sxlet button,:root[data-theme=dark] #sx .sxpad .sxabc span{background:#2C2C2E;color:#fff}:root[data-theme=dark] #sx .sxlet button:active{background:#3A3A3C}:root[data-theme=dark] #sx .sxlet svg{stroke:#fff}'+
 ':root[data-theme=dark] #sx .sxbig .sxcur{background:#fff}:root[data-theme=dark] #sx .sxpad button:active{background:#2C2C2E}:root[data-theme=dark] #sx:before{background:#3A3A3C}'+
 '#sx .sxl{display:flex;flex-direction:column;gap:4px;margin-top:12px;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;text-align:left}'+
@@ -67,7 +70,7 @@ var ouvertA=0,avant="",monte=null,cible=null,val="",kind="",ov=null,sh=null,dern
 function fmt(v,k){if(k==="tel")return v.replace(/(\d{2})(?=\d)/g,"$1 ");var p=v.split(",");p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g," ");return p.join(",")}
 function apercu(v){if(!cible)return;cible.value=cible.type==="number"?v.replace(",","."):(kind==="n"?fmt(v,kind):v)}
 function dessine(){if(kind==="t")return;apercu(val);var b=sh.querySelector(".sxbig"),u=unite(cible);
- b.innerHTML=(val?fmt(val,kind):'<span class="sxph">'+(kind==="code"?"Code":cible.placeholder&&!/^\D+$/.test(cible.placeholder)?cible.placeholder:"0")+"</span>")+'<span class="sxcur"></span>'+(u?'<span class="sxu">'+u+"</span>":"")}
+ b.innerHTML=(val?fmt(val,kind):'<span class="sxph">'+(kind==="code"?"Écrire le code":cible.placeholder&&!/^\D+$/.test(cible.placeholder)?cible.placeholder:"0")+"</span>")+'<span class="sxcur"></span>'+(u?'<span class="sxu">'+u+"</span>":"")+(sh.classList.contains("sxch")?'<svg class="sxpen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>':"")}
 function ferme(garde){if(!sh)return;if(!garde&&cible)cible.value=avant;if(cible)cible.classList.remove("sx-cible");if(monte){monte.style.transform="";var m=monte;setTimeout(function(){m.classList.remove("sx-monte")},350);monte=null}var a=sh,o=ov;sh=ov=null;a.classList.remove("on");o.classList.remove("on");setTimeout(function(){a.remove();o.remove()},320);if(rec)try{rec.stop()}catch(e){}rec=null}
 function pose(v){var e=cible;if(!e)return;var w=e.type==="number"?v.replace(",","."):v;
  var setter=Object.getOwnPropertyDescriptor(e.tagName==="TEXTAREA"?HTMLTextAreaElement.prototype:HTMLInputElement.prototype,"value").set;setter.call(e,w);
@@ -79,9 +82,9 @@ function lettres(){var b=function(c){return '<button type="button" data-k="'+c+'
 var IC={del:'<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>',mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
 function ouvre(e){var k=genre(e);if(!k)return false;cible=e;kind=k;val=String(e.value||"").replace(".",",");if(k==="tel")val=val.replace(/\s/g,"");if(k==="code")val=String(e.value||"");
  if(sh){sh.remove();ov.remove()}
- ov=d.createElement("div");ov.id="sxo";sh=d.createElement("div");sh.id="sx";sh.setAttribute("role","dialog");sh.setAttribute("aria-label",lib(e)||"Saisie");
+ ov=d.createElement("div");ov.id="sxo";sh=d.createElement("div");sh.id="sx";sh.setAttribute("role","dialog");if(e.closest(".ch-cle"))sh.classList.add("sxch");sh.setAttribute("aria-label",lib(e)||"Saisie");
  var h='<div class="sxt">'+esc(lib(e))+"</div>";
- if(k==="t")h+='<textarea rows="3" placeholder="'+esc(/^\s*$/.test(e.placeholder||"")?"Écrivez ici":e.placeholder)+'"></textarea>'+(SR?'<button type="button" class="sxmic" aria-label="Dicter">'+IC.mic+'</button><div class="sxf">Touchez pour parler, ou écrivez</div>':"");
+ if(k==="t")h+='<div class="sxtw"><textarea rows="3" placeholder="'+esc(/^\s*$/.test(e.placeholder||"")?"Écrivez ici":e.placeholder)+'"></textarea>'+(e.closest(".ch-cle")?'<svg class="sxpen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>':"")+"</div>"+(SR?'<button type="button" class="sxmic" aria-label="Dicter">'+IC.mic+'</button><div class="sxf">Touchez pour parler, ou écrivez</div>':"");
  else if(k==="l"){h+='<div class="sxl" role="listbox">';var og=null;[].forEach.call(e.options,function(o,i){if(o.hidden||o.disabled&&!o.value)return;var g=o.parentNode.tagName==="OPTGROUP"?o.parentNode.label:null;if(g&&g!==og){h+='<div class="sxg">'+esc(g)+"</div>";og=g}h+='<button type="button" role="option" data-i="'+i+'" aria-pressed="'+(i===e.selectedIndex)+'"'+(o.disabled?" disabled":"")+">"+esc(o.textContent.trim())+"</button>"});h+="</div>"}
  else h+='<div class="sxbig"></div><div class="sxpad">'+["1","2","3","4","5","6","7","8","9",k==="code"?"abc":k==="tel"?"":",","0","del"].map(function(x){return x==="abc"?'<button type="button" class="sxabc" data-k="abc" aria-label="Lettres"><span>ABC</span></button>':'<button type="button" data-k="'+x+'"'+(x?"":' style="visibility:hidden"')+">"+(x==="del"?IC.del:x)+"</button>"}).join("")+"</div>"+(k==="code"?lettres():"");
  h+='<div class="sxft"><button type="button" class="sxno">'+(k==="l"?"Fermer":"Annuler")+'</button>'+(k==="l"?"":'<button type="button" class="sxok">Enregistrer</button>')+'</div>';
