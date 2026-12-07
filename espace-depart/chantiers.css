@@ -806,3 +806,6 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #xsheet #x-
  #xsheet #x-in>#chs-ff{margin-top:8px!important}
 }
 @media (max-height:600px){#xsheet #x-in:has(>.chs-4){gap:8px!important}#xsheet #x-in:has(>.chs-4)>*{margin-top:0!important}}
+
+/* 7/12 boîte à clé : un code long ne dépasse jamais de sa tuile */
+html body:not(#z):not(#y):not(#x) #chx .chw.chw-cle .chw-rn{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:6px;padding-right:6px;box-sizing:border-box}
