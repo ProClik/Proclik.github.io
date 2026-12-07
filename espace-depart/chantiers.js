@@ -290,7 +290,10 @@ function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
  if(z==='P'){var inf=chwInfo(c,o),CO2={trav:'c3',agenda:'c1',cli:'c1',docs:'c4',equipe:'c5'};
   return '<button type="button" class="chw chw-P chw-rc" data-epk="'+k+'" data-chwgo="'+o+'"><span class="chw-h"><span class="chw-i chw-ri '+(CO2[o]||'')+'">'+(IC[o]||'')+'</span><span class="chw-n">'+inf[0]+'</span></span><span><b>'+esc(nm)+'</b><small>'+esc(inf[1])+'</small></span>'+(b?'<i class="chw-b">'+b+'</i>':'')+'</button>'}
  if(o==='fin'&&rfOn()&&c.fin&&c.fin.ht&&window.PCMARGE){var mg=PCMARGE.ch(c);return '<button type="button" class="chw chw-S chw-r chw-rg" data-epk="'+k+'" data-chwgo="fin">'+rentaBarre(c,1)+'<span class="chw-rgt"><b class="chw-rgv'+(mg.reste<0?' neg':'')+'">'+(mg.reste<0?'−':'')+Math.abs(mg.pct)+' %</b><small class="chw-rgp">'+(mg.reste<0?'perte':'reste')+'</small></span></button>'}
- var CO={trav:'c3',agenda:'c1',cli:'c1',docs:'c4',equipe:'c5'};return '<button type="button" class="chw chw-S chw-r" data-epk="'+k+'" data-chwgo="'+o+'"><span class="chw-ri '+(CO[o]||'')+'">'+(IC[o]||'')+'</span><span class="chw-rn">'+esc(nm)+'</span>'+(b?'<i class="chw-b">'+b+'</i>':'')+'</button>'}
+ var CO={trav:'c3',agenda:'c1',cli:'c1',docs:'c4',equipe:'c5'};
+ /* Cyril 7/12 : le nombre quand il y en a (photos, notes, documents, entreprises, jours prévus), en gris discret ; le rouge reste pour ce qui demande une action */
+ var nb=!b&&/^(photo|notes|docs|equipe|agenda)$/.test(o)?parseInt(chwInfo(c,o)[0],10)||0:0;
+ return '<button type="button" class="chw chw-S chw-r" data-epk="'+k+'" data-chwgo="'+o+'"'+(nb?' aria-label="'+esc(nm)+' : '+nb+'"':'')+'><span class="chw-ri '+(CO[o]||'')+'">'+(IC[o]||'')+'</span><span class="chw-rn">'+esc(nm)+'</span>'+(b?'<i class="chw-b">'+b+'</i>':nb?'<i class="chw-nb">'+nb+'</i>':'')+'</button>'}
 /* le chiffre et la petite phrase d'une rubrique en carte */
 function chwInfo(c,o){var L,x;
  if(o==='trav'){x=(c.ouv||[]).filter(function(y){return y[2]<100})[0];return [avc(c)+'<small>%</small>',x?'en ce moment : '+String(x[0]).toLowerCase():'travaux finis']}
