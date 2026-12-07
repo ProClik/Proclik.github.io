@@ -483,8 +483,11 @@ function pjContenu(){var D=A.donnees(),J=jour(),L=J.L,AF=aFaire(D),u=D.urgent,tu
   ORDRE=$$(".tu",v1).map(function(b){return b.getAttribute("data-d")})}
 var PJD=null;
 function dosFait(o){return !PJD.CUR[o.k]||!!PJD.S.m[o.k]}
-function dosCarte(){var L=PJD.S.l,f=L.filter(dosFait).length,r=L.length-f;
-  return '<button class="rfj-dos'+(r?"":" fini")+'" type="button" data-pjdos><span class="rfic">'+ic(r?"dossier":"coche")+'</span><span class="rf-x"><b>À faire aujourd’hui</b><small>'+(r?(f?f+" sur "+L.length+" "+(f>1?"faites":"faite"):L.length+" "+pl(L.length,"chose","choses")):"Tout est fait, bravo")+'</small></span>'+(r?'<span class="rfj-dn">'+r+"</span>":"")+'<span class="rf-ch">'+ic("d")+"</span></button>"}
+function dosCarte(){var L=PJD.S.l,R=L.filter(function(o){return !dosFait(o)}),r=R.length,o=R[0],m=Math.min(r-1,3),b="";
+  /* 7/12 Cyril (choix B) : une pile basse pleine largeur, comme la pile de l'Accueil : la 1re chose à faire devant, les autres derrière, le nombre à droite */
+  for(var k=m;k>=1;k--)b+='<span class="rfj-pf" style="--k:'+k+'"></span>';
+  if(!r)return '<button class="rfj-dos rfj-pl fini" type="button" data-pjdos><span class="rfj-pd"><span class="rfic">'+ic("coche")+'</span><span class="rf-x"><b>Tout est fait, bravo</b><small>'+L.length+" "+pl(L.length,"chose faite","choses faites")+" aujourd’hui</small></span></span></button>";
+  return '<button class="rfj-dos rfj-pl" type="button" data-pjdos aria-label="À faire aujourd’hui : '+r+'">'+b+'<span class="rfj-pd"><span class="rfic">'+ic(o.i||"dossier")+'</span><span class="rf-x"><b>'+esc(o.t)+"</b><small>"+(r>1?"puis "+(r-1)+" autre"+(r>2?"s":"")+" à faire":esc(o.s||"à faire"))+'</small></span><span class="rfj-dn">'+r+"</span></span></button>"}
 function dosFen(){var L=PJD.S.l,f=L.filter(dosFait).length;
   return '<div class="rfj-dw-t"><span><b>À faire aujourd’hui</b><small>'+f+" sur "+L.length+" "+(f>1?"faites":"faite")+'</small></span><button class="rfw x" type="button" data-pjdosx aria-label="Fermer">'+ic("x")+'</button></div><div class="rfj-dw-l">'+
     L.map(function(o){var ok=dosFait(o);return '<div class="rfj-dw-r'+(ok?" ok":"")+'"><button class="rfj-co" type="button" data-pjcoche="'+o.k+'" aria-label="'+(ok?"Pas encore fait":"Marquer comme fait")+'">'+ic("coche")+'</button><button class="rfj-dw-c" type="button"'+(!ok&&DET[o.k]?' data-pjdd="'+o.k+'"':"")+'><span class="rf-x"><b>'+esc(o.t)+"</b><small>"+esc(ok?"fait":o.s||"")+"</small></span>"+(!ok&&DET[o.k]?'<span class="rf-ch">'+ic("d")+"</span>":"")+"</button></div>"}).join("")+

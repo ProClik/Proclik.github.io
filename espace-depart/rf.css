@@ -1548,3 +1548,14 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-r
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-c{height:100%;box-sizing:border-box;padding-top:0;padding-bottom:0}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-c small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-t{padding-left:46px;padding-right:46px}@media (max-width:340px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-t b{font-size:23px}}
+/* 7/12 Cyril (choix B) : le dossier en pile basse, pleine largeur */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-pl{position:relative;display:block;background:none;padding:0 6px 6px 0;height:auto;box-sizing:border-box}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-pl .rfj-pf{position:absolute;left:calc(var(--k)*2px);top:calc(var(--k)*2px);width:calc(100% - 6px);height:calc(100% - 6px);border-radius:26px;background:var(--rf-card);box-shadow:0 0 0 1px rgba(0,0,0,.05),2px 3px 8px rgba(0,0,0,.05);transform:rotate(calc(var(--k)*.5deg))}
+html[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-pl .rfj-pf{box-shadow:0 0 0 1px rgba(255,255,255,.07),2px 3px 8px rgba(0,0,0,.35)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-pl .rfj-pd{position:relative;z-index:1;display:flex;align-items:center;gap:12px;background:var(--rf-card);border-radius:26px;padding:12px 14px 12px 12px;box-shadow:4px 6px 16px rgba(0,0,0,.08)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-pl .rfic{background:var(--rf-bg);color:var(--rf-ink);width:40px;height:40px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-pl .rfic svg{width:20px;height:20px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-pl.fini .rfic{background:var(--rf-dkt);color:#fff}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-pl .rfj-dn{margin-left:auto;flex:none}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-pl:active .rfj-pd{transform:scale(.97)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-pl .rfj-pd{transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
