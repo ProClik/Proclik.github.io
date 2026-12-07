@@ -64,6 +64,12 @@ d.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(
   if(el.id==="jr-vdep"&&x.p.postcode)poser(d.getElementById("jr-vcp"),x.p.postcode)}
  toutVider()},true);
 
+/* pour la fenêtre de saisie du bas (saisie.js) : mêmes bases, propositions affichées dans la fenêtre */
+window.PCAdr={norm:norm,
+ communesCp:function(cp){return lire(GEO+"codePostal="+cp).then(function(j){return (j||[]).map(function(c){return {ville:c.nom,cp:cp}}).sort(function(a,b){return a.ville.localeCompare(b.ville,"fr")})})},
+ communesNom:function(nom){return lire(GEO+"nom="+encodeURIComponent(nom)+"&boost=population&limit=8").then(function(j){var L=[];(j||[]).forEach(function(c){(c.codesPostaux||[]).forEach(function(p){L.push({ville:c.nom,cp:p})})});return L.slice(0,6)})},
+ adresses:function(q){return lire(BAN+encodeURIComponent(q.slice(0,200))).then(function(j){return ((j&&j.features)||[]).map(function(f){var p=f.properties||{};return {rue:p.name||p.label,cp:p.postcode||"",ville:p.city||"",label:p.label||""}}).filter(function(x){return x.rue})})}};
+
 var css=d.createElement("style");
 css.textContent=".pcadr{margin:6px 0 2px;background:var(--bg,#ECEEF2);border-radius:16px;box-shadow:var(--up-s,0 2px 8px rgba(14,19,34,.12)),0 10px 24px rgba(14,19,34,.14);padding:6px;max-height:260px;overflow:auto}"+
  ".pcadr-h{font-size:12px;color:var(--muted);margin:4px 10px 6px}"+

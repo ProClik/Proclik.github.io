@@ -15,6 +15,9 @@ var d=document,root=d.documentElement,KV='pc-pd-vus';
 function lit(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function ecrit(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function vrai(){return root.classList.contains('pcvrai')&&!lit('pc-membre')}
+/* 7/12 : un salarié connecté a aussi ses notifications (quand le patron le met sur un chantier) ; le service les range à part */
+function membre(){return root.classList.contains('pcvrai')&&!!lit('pc-membre')}
+function pushPour(){return vrai()||membre()}
 function valider(x){return /valider/i.test(x.etape||'')}
 /* la « version » d'un pré-devis : sa date (un pré-devis recalculé plus tard redevient nouveau) */
 function cle(x){return String(x.contact||'')+'|'+String(x.pre_devis_le||x.cree_le||'')}
@@ -74,30 +77,90 @@ var SUR={demande:'Nouvelle demande',signe:'Devis signé',message:'Nouveau messag
 var Q=[],ban=null,tmB=null,enCours=null,montres={};
 function occupe(){var w=d.getElementById('welcome');return !!(d.getElementById('pc-ouv')||d.getElementById('pc-ouk')||(w&&!w.hidden)||d.getElementById('pc-ini'))}
 function pousse(it){if(Q.some(function(y){return y.k===it.k})||(enCours&&enCours.k===it.k))return;Q.push(it);suivant()}
+
+/* ---------- LA BULLE QUI SORT DU LOGO (Cyril 5/12 0h19, version « bulle G » bloquée) ----------
+   Petite bulle claire, icône à gauche dans un rond gris + point laiton, « Voir » en pastille noire.
+   Elle naît du logo ProClik (en haut de l'Accueil) et y retourne, en un seul mouvement doux, sans rebond.
+   Pas de logo à l'écran (autres pages) : même mouvement depuis un rond à la place du logo, en haut au centre.
+   Toucher = ouvrir ; pousser vers le haut = la renvoyer dans le logo ; sinon elle rentre seule après 7 s. */
+var DOUX='cubic-bezier(.32,.72,0,1)',RET='cubic-bezier(.4,0,.2,1)';
+function calme(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
+function vu(el){if(!el)return false;var r=el.getBoundingClientRect(),h=el.offsetParent!==undefined?el:el.parentElement;return !!(h&&h.offsetParent)&&r.width>4&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(el).visibility!=='hidden'}
+function leLogo(){var L=[].slice.call(d.querySelectorAll('.rfblk .rflogo svg'));for(var i=0;i<L.length;i++)if(vu(L[i]))return L[i];return null}
+/* d'où elle part : le logo s'il est là, sinon sa place habituelle (haut, au centre) */
+function source(){var lg=leLogo(),W=innerWidth;
+  if(lg){var r=lg.getBoundingClientRect();return {lg:lg,cx:r.left+r.width/2,cy:r.top+r.height/2,L:r.width,top:r.top}}
+  var st=0,p=d.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:1px;visibility:hidden;pointer-events:none;height:env(safe-area-inset-top,0px)';d.body.appendChild(p);st=p.getBoundingClientRect().height||0;p.remove();
+  var t=Math.max(10,st+8);return {lg:null,cx:W/2,cy:t+15,L:30,top:t}}
+function bulle(it){
+  var S=source(),W=innerWidth,w=Math.min(W-24,366),h=76,x1=(W-w)/2,y1=S.top+4,R=24;
+  var b=d.createElement('div');b.className='pc-bulle';b.setAttribute('role','status');b.setAttribute('aria-live','polite');
+  b.style.cssText='left:'+x1+'px;top:'+y1+'px;width:'+w+'px;height:'+h+'px';
+  b.innerHTML='<div class="bc" style="width:'+w+'px;height:'+h+'px"><span class="ri">'+(it.ic||ICT.cloche)+'<i></i></span>'+
+    '<span class="tx"><small>'+esc(it.sur)+(it.quand?' · '+esc(it.quand):'')+'</small><b>'+esc(it.titre)+'</b>'+(it.sous?'<span>'+esc(it.sous)+'</span>':'')+'</span>'+
+    '<span class="go">'+esc(it.go||'Voir')+'</span></div>';
+  d.body.appendChild(b);var bc=b.firstChild;
+  var fr=function(x,y,ww,hh,r,o){return {left:x+'px',top:y+'px',width:ww+'px',height:hh+'px',borderRadius:r+'px',opacity:o}};
+  var cx=S.cx,cy=S.cy,L=S.L,lg=S.lg,parti=false;
+  if(!b.animate||calme()){b.style.borderRadius=R+'px';b.style.opacity='0';b.style.transition='opacity .25s';requestAnimationFrame(function(){b.style.opacity='1'})}
+  else{
+    /* SORTIE : un rond clair de la taille du logo apparaît à sa place, descend en s'étirant doucement et s'ouvre */
+    if(lg)lg.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:0}],{duration:360,easing:DOUX,fill:'forwards'});
+    b.animate([
+      Object.assign(fr(cx-L/2,cy-L/2,L,L,L/2,0),{offset:0}),
+      Object.assign(fr(cx-L/2,cy-L/2,L,L,L/2,1),{offset:.22}),
+      Object.assign(fr(cx-w*.22,y1+h*.04,w*.44,h*.84,h*.42,1),{offset:.58}),
+      Object.assign(fr(x1,y1,w,h,R,1),{offset:1})],{duration:980,easing:DOUX,fill:'both'});
+    bc.animate([{opacity:0,transform:'scale(.98)',filter:'blur(4px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:520,delay:620,easing:DOUX,fill:'both'})}
+  /* RENTRÉE : elle se resserre et rentre dans le logo, qui revient ; un point laiton se pose sur la photo */
+  b.rentre=function(fin,point){if(parti)return;parti=true;var r=b.getBoundingClientRect();b.style.transform='';
+    var lg2=leLogo();if(lg2&&lg2!==lg){var q=lg2.getBoundingClientRect();cx=q.left+q.width/2;cy=q.top+q.height/2;L=q.width}
+    var lgr=lg2||lg,fini=function(){b.remove();if(fin)fin()};
+    if(!b.animate||calme()){b.style.opacity='0';if(lgr)lgr.getAnimations&&lgr.getAnimations().forEach(function(a){a.cancel()});setTimeout(fini,260);return}
+    bc.animate([{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(4px)'}],{duration:220,easing:RET,fill:'forwards'});
+    var A=b.animate([
+      Object.assign(fr(r.left,r.top,r.width,r.height,R,1),{offset:0}),
+      Object.assign(fr(cx-w*.2,Math.max(cy-L*.2,r.top+h*.08),w*.4,h*.8,h*.4,1),{offset:.42}),
+      Object.assign(fr(cx-L/2,cy-L/2,L,L,L/2,1),{offset:.82}),
+      Object.assign(fr(cx-L/2+2,cy-L/2+2,L-4,L-4,L/2,0),{offset:1})],{duration:860,easing:RET,fill:'forwards'});
+    if(lgr){var la=lgr.animate([{transform:'scale(.86)',opacity:0},{transform:'scale(.86)',opacity:0,offset:.7},{transform:'scale(1)',opacity:1}],{duration:1000,easing:DOUX,fill:'forwards'});
+      la.onfinish=function(){try{la.cancel()}catch(e){}if(lg&&lg!==lgr)lg.getAnimations().forEach(function(a){a.cancel()})}}
+    else if(lg)lg.getAnimations().forEach(function(a){a.cancel()});
+    if(point)pointLaiton();
+    A.onfinish=fini};
+  /* pousser vers le haut : la bulle suit le doigt, au-delà de 28 px elle rentre */
+  var y0=null,dy=0,bouge=false;
+  b.addEventListener('pointerdown',function(e){y0=e.clientY;dy=0;bouge=false;try{b.setPointerCapture(e.pointerId)}catch(x){}});
+  b.addEventListener('pointermove',function(e){if(y0==null||parti)return;dy=e.clientY-y0;if(Math.abs(dy)>6)bouge=true;b.style.transform='translateY('+(dy<0?dy:dy*.25)+'px)'});
+  b.addEventListener('pointerup',function(){if(y0==null)return;y0=null;
+    if(dy<-28){b.dispatchEvent(new CustomEvent('pcn-pousse'));return}
+    if(dy!==0&&b.animate)b.animate([{transform:b.style.transform||'none'},{transform:'none'}],{duration:420,easing:DOUX});b.style.transform='';
+    if(!bouge)b.dispatchEvent(new CustomEvent('pcn-touche'))});
+  b.addEventListener('pointercancel',function(){y0=null;b.style.transform=''});
+  return b}
+/* le point laiton sur la photo du compte : « il s'est passé quelque chose », il s'efface doucement après */
+function pointLaiton(){var av=[].slice.call(d.querySelectorAll('.rfav')).filter(vu)[0];if(!av)return;
+  var o=av.querySelector('.pcn-pt');if(o)o.remove();var p=d.createElement('span');p.className='pcn-pt';av.appendChild(p);
+  if(!p.animate)return setTimeout(function(){p.remove()},4000);
+  p.animate([{transform:'scale(0)',opacity:0},{transform:'scale(0)',opacity:0,offset:.6},{transform:'scale(1)',opacity:1}],{duration:1100,easing:DOUX,fill:'both'});
+  setTimeout(function(){if(!p.parentNode)return;var f=p.animate([{opacity:1},{opacity:0}],{duration:600,easing:DOUX,fill:'forwards'});f.onfinish=function(){p.remove()}},6000)}
 function suivant(){if(enCours||!Q.length)return;
   if(occupe()||d.hidden){setTimeout(suivant,500);return}
   var it=Q.shift();if(it.encore&&!it.encore())return suivant();
-  enCours=it;
-  if(!ban){ban=d.createElement('div');ban.className='pc-ban';ban.setAttribute('role','status');ban.setAttribute('aria-live','polite');d.body.appendChild(ban);
-    ban.addEventListener('click',function(e){var x=enCours;if(e.target.closest('.pc-ban-x')){if(x&&x.non)x.non();cache();return}cache();if(x&&x.act)x.act()});
-    /* glisser vers le haut = fermer */
-    var y0=null;ban.addEventListener('touchstart',function(e){y0=e.touches[0].clientY},{passive:true});
-    ban.addEventListener('touchmove',function(e){if(y0!=null&&e.touches[0].clientY-y0<-25){y0=null;cache()}},{passive:true})}
-  ban.innerHTML='<button type="button" class="pc-ban-b"><span class="rond">'+(it.ic||ICT.cloche)+'</span><span class="x"><small>'+esc(it.sur)+'</small>'+
-    '<b>'+esc(it.titre)+'</b>'+(it.sous?'<span>'+esc(it.sous)+'</span>':'')+'</span>'+
-    '<span class="go">'+esc(it.go||'Voir')+'</span></button><button type="button" class="pc-ban-x" aria-label="Fermer">'+ICX+'</button>';
-  ban.hidden=false;requestAnimationFrame(function(){requestAnimationFrame(function(){ban.classList.add('on')})});
+  enCours=it;ban=bulle(it);var b=ban;
+  b.addEventListener('pcn-touche',function(){if(enCours!==it)return;cache(false);if(it.act)it.act()});
+  b.addEventListener('pcn-pousse',function(){if(enCours!==it)return;if(it.non)it.non();cache(true)});
   try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}
-  clearTimeout(tmB);tmB=setTimeout(cache,it.ms||7000)}
-function cache(){clearTimeout(tmB);if(!ban)return;ban.classList.remove('on');
-  setTimeout(function(){if(ban&&!ban.classList.contains('on'))ban.hidden=true;enCours=null;setTimeout(suivant,350)},400)}
+  clearTimeout(tmB);tmB=setTimeout(function(){cache(true)},it.ms||7000)}
+function cache(point){clearTimeout(tmB);var b=ban;ban=null;if(!b){enCours=null;return}
+  b.rentre(function(){enCours=null;setTimeout(suivant,350)},point)}
 
 /* les pré-devis pas encore ouverts */
 function annonce(){if(!vrai())return;var L=nouveaux().filter(function(x){return !montres[cle(x)]});if(!L.length)return;
   L.forEach(function(x){montres[cle(x)]=1});var x=L[0],plus=L.length>1;
   pousse({k:'pd:'+L.map(cle).join(','),ic:IC,sur:plus?L.length+' nouveaux pré-devis':'Nouveau pré-devis',
     titre:plus?L.map(function(y){return y.client||'Client'}).slice(0,3).join(', ')+(L.length>3?'…':''):(x.client||'Client'),
-    sous:plus?'Touchez pour les voir':[x.total_ht!=null?eur(x.total_ht):'',quand(x.pre_devis_le||x.cree_le)].filter(Boolean).join(' · '),
+    sous:plus?'Touchez pour les voir':x.total_ht!=null?eur(x.total_ht):'',quand:plus?'':quand(x.pre_devis_le||x.cree_le),
     go:plus?'Voir':'Vérifier',encore:function(){return L.some(function(y){return estNouveau(y.contact)})},
     act:function(){if(plus){var t=d.getElementById('nb-devis');if(t)t.click();return}marquerVu(x.contact);if(window.PCV&&PCV.ouvrirDemande)PCV.ouvrirDemande(x.contact)}})}
 function suit(){var s=signature();if(s!==sig){sig=s;annonce();icone();try{d.dispatchEvent(new CustomEvent('pc-notifs'))}catch(e){}}}
@@ -121,7 +184,7 @@ function fil(){if(!vrai()||!lit('pc-vrai-jeton'))return;chargeF=Date.now();
     ecrit(KD,Math.max.apply(null,L.map(function(n){return n.t}).concat([dep])));
     L.slice().reverse().filter(function(n){return n.type!=='predevis'}).slice(-5).forEach(function(n){
       pousse({k:'nf:'+n.id,ic:ICT[n.type]||ICT.cloche,sur:SUR[n.type]||'Nouveau',titre:/^(demande|signe)$/.test(n.type)?String(n.titre||'').split(' · ').slice(1).join(' · ')||n.titre:String(n.titre||''),
-        sous:n.texte||'',go:n.c?'Ouvrir':'Voir',act:function(){va(n)}})})},function(){})}
+        sous:n.texte||'',quand:n.t?quand(new Date(n.t).toISOString()):'',go:n.c?'Ouvrir':'Voir',act:function(){va(n)}})})},function(){})}
 function auRetour(){if(!d.hidden){suit();icone();if(Date.now()-chargeF>120000)fil()}}
 
 /* ouvrir une demande (Accueil, Devis, bandeau…) = elle n'est plus nouvelle */
@@ -159,12 +222,12 @@ function activer(){var e=etatPush();
     return enregistrer().then(function(reg){return abonner(reg,false)}).then(function(){toast('Notifications activées','Un essai vient d\'arriver sur cet appareil.');majReglage()})})
   .catch(function(x){toast('Pas pu activer',String(x&&x.message||x))})}
 /* déjà autorisé : on garde l'abonnement à jour une fois par jour (il change parfois tout seul) */
-function garder(){if(!vrai()||!pushOk()||Notification.permission!=='granted')return;var j=new Date().toDateString();if(lit('pc-push-jour')===j)return;
+function garder(){if(!pushPour()||!pushOk()||Notification.permission!=='granted')return;var j=new Date().toDateString();if(lit('pc-push-jour')===j)return;
   enregistrer().then(function(reg){return abonner(reg,true)}).then(function(){ecrit('pc-push-jour',j)},function(){})}
 /* l'invitation, une fois l'ouverture passée (et pas plus d'une fois tous les 14 jours si on dit non) */
-function invite(){var e=etatPush();if(!vrai()||(e!=='off'&&e!=='installer'))return;if(Date.now()-(+lit(KN)||0)<14*864e5)return;
+function invite(){var e=etatPush();if(!pushPour()||(e!=='off'&&e!=='installer'))return;if(Date.now()-(+lit(KN)||0)<14*864e5)return;
   pousse({k:'push-invite',ic:ICT.cloche,sur:'Notifications',titre:'Être prévenu sur ce '+(appareil()==='iPad'?'iPad':'téléphone')+' ?',
-    sous:e==='installer'?'Ajoutez d\'abord l\'Espace à l\'écran d\'accueil : nouvelles demandes, pré-devis, messages arrivent même Espace fermé.':'Nouvelles demandes, pré-devis, messages… même Espace fermé.',
+    sous:membre()?(e==='installer'?'Ajoutez d\'abord l\'Espace à l\'écran d\'accueil : vous serez prévenu quand on vous met sur un chantier.':'Quand on vous met sur un chantier ou qu\'on change vos jours.'):e==='installer'?'Ajoutez d\'abord l\'Espace à l\'écran d\'accueil : nouvelles demandes, pré-devis, messages arrivent même Espace fermé.':'Nouvelles demandes, pré-devis, messages… même Espace fermé.',
     go:e==='installer'?'Comment ?':'Activer',ms:12000,act:activer,non:function(){ecrit(KN,Date.now())}})}
 /* les clics sur une notification du téléphone quand l'Espace est déjà ouvert (sw.js) */
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){
@@ -178,37 +241,33 @@ var MOT={on:['Activées sur cet appareil','sw on'],'a-finir':['Touchez pour fini
   installer:['Ajoutez d\'abord l\'Espace à l\'écran d\'accueil','sw'],impossible:['Pas possible sur ce navigateur','sw']};
 function majReglage(){var b=d.getElementById('pcn-reg');if(!b)return;var m=MOT[etatPush()];b.querySelector('small').textContent=m[0];b.querySelector('.sw').className=m[1]}
 var menu=d.getElementById('menu');
-if(menu)menu.addEventListener('click',function(){setTimeout(function(){if(!vrai())return;var c=d.querySelector('#x-in .card.menu');if(!c||d.getElementById('pcn-reg'))return;
+if(menu)menu.addEventListener('click',function(){setTimeout(function(){if(!pushPour())return;var c=d.querySelector('#x-in .card.menu');if(!c||d.getElementById('pcn-reg'))return;
   var b=d.createElement('button');b.id='pcn-reg';b.innerHTML='<span class="av">'+ICT.cloche+'</span><span class="tx"><b>Notifications</b><small></small></span><span class="sw" role="switch" aria-hidden="true"><i></i></span>';
   var a=d.getElementById('rg-aides');/* 29/11 : les Réglages sont rangés en groupes, « Aides » n'est plus directement dans la carte */if(a&&a.parentNode)a.parentNode.insertBefore(b,a);else c.insertBefore(b,c.firstChild);majReglage();
   b.addEventListener('click',function(){var e=etatPush();if(e==='on'){api('/espace/push/essai',{method:'POST',body:{}}).then(function(){toast('Essai envoyé','Il arrive sur vos appareils dans un instant.')},function(x){toast('Pas pu envoyer',x.message)});return}activer()})},60)});
 
-/* ---------- styles (pastille Nouveau + bandeau du haut) ---------- */
+/* ---------- styles (pastille Nouveau + bulle du haut) ---------- */
 var st=d.createElement('style');st.textContent=
  ':root{--pcn-a:var(--f2-act-j,#262628);--pcn-s:var(--f2-sur-j,#fff);--pcn-l:#A8823F}:root[data-theme=dark]{--pcn-a:var(--f2-act-n,#EFEBE2);--pcn-s:var(--f2-sur-n,#262628);--pcn-l:#D4B483}'+
  '.pc-nv{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;letter-spacing:.01em;padding:4px 10px 4px 8px;border-radius:20px;background:var(--pcn-a);color:var(--pcn-s);white-space:nowrap;line-height:1.2}'+
  '.pc-nv:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pcn-l)}'+
  '.f2 .f2a .hero .lab{flex-wrap:wrap}.f2 .f2a .hero .lab .pc-nv{margin-left:auto}'+
- '.pc-ban{position:fixed;z-index:120;left:50%;top:calc(10px + env(safe-area-inset-top,0px));width:min(560px,calc(100vw - 24px));transform:translate(-50%,-140%);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s;display:flex;align-items:stretch;border-radius:22px;background:#fff;color:#17181D;box-shadow:0 2px 6px rgba(23,24,29,.08),0 18px 40px -14px rgba(23,24,29,.45)}'+
- '.pc-ban.on{transform:translate(-50%,0);opacity:1}'+
- '[data-theme=dark] .pc-ban{background:#262B36;color:#F2EEE4;box-shadow:0 18px 40px -14px rgba(0,0,0,.7)}'+
- '.pc-ban button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}'+
- '.pc-ban .pc-ban-b{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 6px 12px 14px}'+
- '.pc-ban .pc-ban-b:active{opacity:.8}'+
- '.pc-ban .rond{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--pcn-a);color:var(--pcn-s)}'+
- '.pc-ban .rond svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}'+
- '.pc-ban .x{flex:1;min-width:0;display:grid;gap:1px}'+
- '.pc-ban .x small{font-size:12px;font-weight:700;color:var(--pcn-l);letter-spacing:.01em}'+
- '.pc-ban .x b{font-size:16px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}'+
- '.pc-ban .x span{font-size:13px;opacity:.7}'+
- '.pc-ban .go{flex:none;font-size:13.5px;font-weight:700;padding:8px 14px;border-radius:20px;background:var(--pcn-a);color:var(--pcn-s)}'+
- '.pc-ban .pc-ban-x{flex:none;width:40px;display:grid;place-items:center;opacity:.55}'+
- '.pc-ban .pc-ban-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}'+
- '@media (prefers-reduced-motion:reduce){.pc-ban{transition:opacity .2s}}'+
+ '.pc-bulle{position:fixed;z-index:230;border-radius:24px;background:#F4F4F5;color:#0F0F10;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;box-shadow:0 18px 40px -16px rgba(0,0,0,.55);font-family:RFG,Geist,-apple-system,system-ui,sans-serif}'+
+ '.pc-bulle .bc{position:absolute;left:0;top:0;display:flex;align-items:center;gap:12px;padding:0 10px 0 14px;box-sizing:border-box}'+
+ '.pc-bulle .ri{flex:none;width:46px;height:46px;border-radius:50%;background:#E4E4E6;display:grid;place-items:center;position:relative;color:#0F0F10}'+
+ '.pc-bulle .ri svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}'+
+ '.pc-bulle .ri i{position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:#D2AE72;box-shadow:0 0 0 2px #E4E4E6}'+
+ '.pc-bulle .tx{flex:1;min-width:0;display:block}'+
+ '.pc-bulle .tx small{display:block;font-size:11.5px;color:#8E8E93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+ '.pc-bulle .tx b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+ '.pc-bulle .tx span{display:block;font-size:12.5px;color:#8E8E93;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+ '.pc-bulle .go{flex:none;height:48px;padding:0 18px;border-radius:15px;background:#262628;color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;white-space:nowrap}'+
+ '@media (max-width:350px){.pc-bulle .bc{gap:9px;padding:0 8px 0 10px}.pc-bulle .ri{width:40px;height:40px}.pc-bulle .tx small{font-size:11px}.pc-bulle .tx b{font-size:16px}.pc-bulle .go{height:44px;padding:0 11px;font-size:13px}}'+
+ 'html .rfav .pcn-pt{position:absolute;right:-1px;top:-1px;width:9px;height:9px;border-radius:50%;background:#D2AE72;box-shadow:0 0 0 2px var(--rf-blk,#262628);pointer-events:none}'+
  '.vcard .pc-nv{margin-left:8px;vertical-align:1px}';
 d.head.appendChild(st);
 
-window.PCNotif={nouveaux:nouveaux,estNouveau:estNouveau,vu:marquerVu,activer:activer,etat:etatPush,montre:pousse,nb:function(){return nouveaux().length},
+window.PCNotif={icones:ICT,nouveaux:nouveaux,estNouveau:estNouveau,vu:marquerVu,activer:activer,etat:etatPush,montre:pousse,nb:function(){return nouveaux().length},
   pastille:function(){return '<span class="pc-nv">Nouveau</span>'}};
 sig=signature();setTimeout(function(){annonce();sig=signature();icone();fil();lienHash();garder();setTimeout(invite,2500)},1200);
 })();

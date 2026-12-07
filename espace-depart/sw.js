@@ -7,7 +7,7 @@
    - les fichiers avec ?v= : la copie directement (une nouvelle version change le ?v=, donc une nouvelle adresse) ;
    - les autres fichiers du site : la copie tout de suite, mise à jour en arrière-plan.
    Les données (service proclik-calcul, GHL, cartes…) ne passent JAMAIS par la copie : seulement les fichiers de ce site. */
-var COPIE = 'pc-espace-9'; /* 26/11 : + pastille de l'icône (push) ; 5/12 : nouvelle copie, les téléphones gardaient une ancienne version (plantage du scan) */
+var COPIE = 'pc-espace-25'; /* 26/11 : + pastille de l'icône (push) ; 5/12 : nouvelle copie, les téléphones gardaient une ancienne version (plantage du scan) */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (L) {
@@ -38,10 +38,26 @@ self.addEventListener('fetch', function (e) {
     /* la page : internet d'abord ; si internet tarde (1,5 s) ou manque, la copie */
     e.respondWith(new Promise(function (ok, ko) {
       var fini = false, net = reseau(req);
+      /* 7/12 (cliky#181) : un iPhone a rouvert une copie du 28/11 (internet lent), avec un bug déjà corrigé.
+         - une copie de plus de 2 jours ne sert plus quand internet est juste lent (seulement sans internet du tout) ;
+         - si la copie servie n'est pas la dernière version, la page se recharge dès que la nouvelle est arrivée. */
+      var servie = null;
       var t = setTimeout(function () {
-        caches.match(req, { ignoreSearch: true }).then(function (c) { if (c && !fini) { fini = true; ok(c); } });
+        caches.match(req, { ignoreSearch: true }).then(function (c) {
+          var age = c ? Date.now() - (Date.parse(c.headers.get('date') || '') || 0) : 0;
+          if (c && !fini && age < 2 * 864e5) { fini = true; servie = c; ok(c); }
+        });
       }, 1500);
-      net.then(function (rep) { clearTimeout(t); if (!fini) { fini = true; ok(rep); } }, function (err) {
+      net.then(function (rep) {
+        clearTimeout(t);
+        if (!fini) { fini = true; ok(rep); return; }
+        var lm = function (r) { return r && (r.headers.get('last-modified') || r.headers.get('etag')) || ''; };
+        if (servie && lm(rep) && lm(rep) !== lm(servie)) {
+          setTimeout(function () {
+            self.clients.matchAll({ type: 'window' }).then(function (L) { L.forEach(function (w) { w.postMessage({ pcNouvelleVersion: 1 }); }); });
+          }, 300);
+        }
+      }, function (err) {
         clearTimeout(t);
         caches.match(req, { ignoreSearch: true }).then(function (c) { if (fini) return; fini = true; c ? ok(c) : ko(err); });
       });
