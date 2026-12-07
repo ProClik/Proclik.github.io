@@ -193,7 +193,7 @@ html.nvon #app{height:100%}
 .nvring .x{min-width:0}.nvring .x small{display:block;font-size:13px;color:#AEAEB2}.nvring .x b{display:block;font-size:21px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nvring .x span{display:block;font-size:13.5px;color:#C7C7CC;margin-top:2px}
 .nvbd{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 10px max(10px,env(safe-area-inset-bottom))}
 .nvh{display:flex;align-items:center;gap:8px;padding:0 2px}
-.nvh b{flex:1;font-size:17px;font-weight:600}.nvh b small{font-size:13px;color:var(--c-mute);font-weight:400;margin-left:6px}
+.nvh b{flex:1;min-width:0;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nvh b small{font-size:13px;color:var(--c-mute);font-weight:400;margin-left:6px}
 .nva{width:34px;height:34px;border-radius:50%;background:var(--c-card);color:var(--c-ink);display:grid;place-items:center;font-size:18px;line-height:1}
 .nvw{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:minmax(0,1fr);gap:8px;flex:1;min-height:86px;max-height:230px}
 .nvj{border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px dashed rgba(128,128,128,.35);min-width:0;overflow:hidden;color:var(--c-ink);background:transparent}
@@ -460,6 +460,7 @@ function activerNotif(){if(!REEL||!REEL.api){toast('Démonstration : sur votre v
    Les fenêtres reprennent les mêmes contenus qu'avant (réserves, conversation, plan, photos) : rien n'est perdu. */
 var FEN=null,FENO=null,SEM=null;
 document.documentElement.classList.add('nvon');
+var semNo=function(x){var y=new Date(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())),n=y.getUTCDay()||7;y.setUTCDate(y.getUTCDate()+4-n);var a=new Date(Date.UTC(y.getUTCFullYear(),0,1));return Math.ceil(((y-a)/864e5+1)/7)};
 function pad(n){return (n<10?'0':'')+n}
 function isoL(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function plusJ(k,n){var d=dd(k);d.setDate(d.getDate()+n);return isoL(d)}
@@ -489,7 +490,7 @@ function nvEnt(){var nx=J.filter(function(j){return j[0]>=AUJ})[0],o=mesPres(),J
   (nx?'<div class="nvk">Votre prochain jour</div><div class="nvn">'+esc(jourLong(nx[0]))+'</div><div class="nvs">'+esc(nx[1])+(nx[2]?' · '+esc(nx[2]):'')+'</div>'+
    '<div class="nvbt"><button class="'+(conf?'d':'w')+'" id="jy">'+IC.check+(!conf?'Je serai là':tousOk?'C’est confirmé':'Réponse envoyée')+'</button><button class="d" id="iti">'+IC.route+'Itinéraire</button></div>'
   :'<div class="nvk">Vos jours</div><div class="nvn">À caler</div><div class="nvs">'+esc(ARTISAN)+' vous prévient dès que c’est calé.</div>')+'</div>'+
-  '<div class="nvbd"><div class="nvh"><button class="nva" data-sw="-7" aria-label="Semaine d’avant">‹</button><b>'+(cette?'Cette semaine':'Semaine du '+dd(w).getDate())+'<small>'+dd(w).getDate()+' → '+dd(fin).getDate()+' '+MC[dd(fin).getMonth()]+'</small></b><button class="nva" data-sw="7" aria-label="Semaine d’après">›</button></div>'+
+  '<div class="nvbd"><div class="nvh"><button class="nva" data-sw="-7" aria-label="Semaine d’avant">‹</button><b>Semaine '+semNo(dd(w))+'<small>'+dd(w).getDate()+' → '+dd(fin).getDate()+' '+MC[dd(fin).getMonth()]+'</small></b><button class="nva" data-sw="7" aria-label="Semaine d’après">›</button></div>'+
   '<div class="nvw">'+[0,1,2,3,4].map(function(i){var k=plusJ(w,i),d=dd(k),j=J[Jk.indexOf(k)],av=k>=AUJ,pr=o[k];
    var cl='nvj'+(j?(pr==='non'&&av?' non':' on'):'')+(!av?' pa':'')+(k===AUJ?' tod':''),e=j?(pr==='non'&&av?'Pas là':pr==='ok'&&av?'<i class="nvok"></i>':esc(heureCourte(j[1]))):'';
    return (j&&av?'<button type="button" data-pj="'+k+'" class="'+cl+'">':'<div class="'+cl+'">')+'<small>'+JL[d.getDay()]+'</small><b>'+d.getDate()+'</b><span class="e">'+e+'</span>'+(j&&av?'</button>':'</div>')}).join('')+'</div>'+
@@ -509,7 +510,7 @@ function appeler(){var t=REEL&&REEL.artisan&&REEL.artisan.tel;if(t){location.hre
 /* Le client sait seulement si on vient ou pas (Cyril 7/12 : « il doit savoir le minimum ») : des jours en noir, rien d'autre. */
 function viennent(){if(REEL)return REEL.viennent||[];var L=['2026-10-14','2026-10-15','2026-10-16','2026-10-19'];Object.keys(JOURS).forEach(function(k){JOURS[k].forEach(function(j){if(L.indexOf(j[0])<0)L.push(j[0])})});return L.sort()}
 function semaineCli(){var V=viennent(),nx=V.filter(function(k){return k>=AUJ})[0],w=SEM||lundiDe(nx||AUJ),fin=plusJ(w,4),cette=AUJ>=w&&AUJ<=plusJ(w,6);
- return '<div class="nvbd"><div class="nvh"><button class="nva" data-sw="-7" aria-label="Semaine d’avant">‹</button><b>'+(cette?'Cette semaine':'Semaine du '+dd(w).getDate())+'<small>'+dd(w).getDate()+' → '+dd(fin).getDate()+' '+MC[dd(fin).getMonth()]+'</small></b><button class="nva" data-sw="7" aria-label="Semaine d’après">›</button></div>'+
+ return '<div class="nvbd"><div class="nvh"><button class="nva" data-sw="-7" aria-label="Semaine d’avant">‹</button><b>Semaine '+semNo(dd(w))+'<small>'+dd(w).getDate()+' → '+dd(fin).getDate()+' '+MC[dd(fin).getMonth()]+'</small></b><button class="nva" data-sw="7" aria-label="Semaine d’après">›</button></div>'+
   '<div class="nvw">'+[0,1,2,3,4].map(function(i){var k=plusJ(w,i),d=dd(k),on=V.indexOf(k)>-1;return '<div class="nvj'+(on?' on':'')+(k<AUJ?' pa':'')+(k===AUJ?' tod':'')+'"><small>'+JL[d.getDay()]+'</small><b>'+d.getDate()+'</b><span class="e">'+(on?'On vient':'')+'</span></div>'}).join('')+'</div>'+
   '<p class="nvaide">'+(nx?'Prochain passage : '+esc(jourLong(nx))+'.':'Pas de passage prévu pour l’instant.')+'</p>'+ligneNotif()}
 function nvCli(){var k=P.cli||{n:'',msgs:[],commun:0},a=REEL?[REEL.avc||0,REEL.etape||(REEL.avc>=100?'Travaux terminés':'Préparation'),P.fin?dt(P.fin):'','']:AVC[CID]||[0,'Préparation','',''];

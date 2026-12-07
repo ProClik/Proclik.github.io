@@ -131,7 +131,8 @@ if(O&&O.actif('equipe')===false)return;
 var WK=0;
 function kj(j){return iso(plus(LUN0,7*WK+j))}
 function date(j){return plus(LUN0,7*WK+j).getDate()}
-function titreSem(){var a=plus(LUN0,7*WK),b=plus(a,4);return 'Semaine du '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+MOIS[a.getMonth()]:'')+' au '+b.getDate()+' '+MOIS[b.getMonth()]}
+var semNo=function(x){var y=new Date(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())),n=y.getUTCDay()||7;y.setUTCDate(y.getUTCDate()+4-n);var a=new Date(Date.UTC(y.getUTCFullYear(),0,1));return Math.ceil(((y-a)/864e5+1)/7)};
+function titreSem(){var a=plus(LUN0,7*WK),b=plus(a,4);return 'Semaine '+semNo(a)+' · du '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+MOIS[a.getMonth()]:'')+' au '+b.getDate()+' '+MOIS[b.getMonth()]}
 
 /* ---------- la vue ---------- */
 var seg=$('#v-planning .seg'),pv=d.createElement('div');pv.id='p-equipe';pv.className='pv';pv.hidden=true;pv.style.marginTop='12px';

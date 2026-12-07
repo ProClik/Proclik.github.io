@@ -399,7 +399,7 @@ function vueEquipe(k){var E=window.PCEQ;if(!E||!E.EQ||!E.EQ.length)return '<div 
   return '<div class="rfge rfg" style="margin:16px 8px 0">'+h+"</div>"}
 function tete(){var k=psel(),D=[],t=auj();for(var i=-XT;i<14-XT;i++)D.push({k:iso(plus(t,i)),x:plus(t,i),ev:evs(iso(plus(t,i)))});var si=-1;D.forEach(function(j,i){if(j.k===k)si=i});
   var wk=(PT==="jour"||PT==="equipe")&&si>=0?bande(D,si,"pd:"):"",tabs=[["jour","Jour"],["semaine","Semaine"],["mois","Mois"],["carte","Carte"]];if($('[data-seg="equipe"]'))tabs.push(["equipe","Équipe"]);
-  var titre=PT==="semaine"?"Semaine "+semaineNo(dte(k)):mois(k);
+  var titre=PT==="semaine"?"Semaine "+semaineNo(dte(k)):PT==="mois"?mois(k):"Semaine "+semaineNo(dte(k));
   return '<div class="rfb" style="padding-bottom:'+(wk?18:16)+'px"><div class="rft"><h1>Planning</h1><small>'+esc(titre)+'</small><span style="margin-left:auto"></span><button type="button" class="rfnu" data-rfp="mic" aria-label="Parler">'+I.mic+'</button><button type="button" class="rfw" data-rfp="add" aria-label="Ajouter">'+I.plus+"</button></div>"+
    '<div class="rfseg">'+tabs.map(function(x){return '<button type="button" class="'+(x[0]===PT?"rf-on":"")+'" data-rfp="t:'+x[0]+'">'+x[1]+"</button>"}).join("")+"</div>"+wk+"</div>"}
 function semaineNo(x){var y=new Date(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate()));var n=y.getUTCDay()||7;y.setUTCDate(y.getUTCDate()+4-n);var a=new Date(Date.UTC(y.getUTCFullYear(),0,1));return Math.ceil(((y-a)/864e5+1)/7)}
