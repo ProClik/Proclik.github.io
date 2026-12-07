@@ -32,17 +32,42 @@ function retour(f){var b;
  if(f.classList.contains("sheet")){b=[].slice.call(f.querySelectorAll(".xback,.xclose,[data-xclose],[aria-label=Fermer]")).filter(function(x){return !x.hidden&&vu(x)})[0]}
  else b=d.getElementById("ch-fback")||d.getElementById("ch-back");
  if(b){b.click();return true}return false}
-var G=null;
-addEventListener("touchstart",function(e){G=null;if(e.touches.length!==1||d.getElementById("sx"))return;var t=e.touches[0];if(t.clientX>26)return;var f=fenetre();if(!f)return;
+/* 7/12 20h15 Cyril (vidéo) : « pas toute la page se décale en même temps » → dans une sous-page du chantier, c'est TOUTE la page
+   qui glisse (bloc noir + contenu + barre d'outils), avec une ombre au bord ; une fois lâchée, la fiche arrive doucement de la gauche. */
+var G=null,FI=null;
+/* 7/12 20h23 Cyril : voir la fiche DESSOUS pendant le glissement → à chaque appui sur la fiche du chantier, on garde une copie
+   (image seulement, sans id ni clic) ; pendant le geste elle s'affiche derrière la sous-page, puis la vraie fiche la remplace. */
+addEventListener("pointerdown",function(){if(fenetre())return;var c=d.getElementById("chx");if(!c||!vu(c))return;var v=c.closest(".view");if(!v)return;
+ try{var k=v.cloneNode(true);k.removeAttribute("id");[].forEach.call(k.querySelectorAll("[id]"),function(e){e.removeAttribute("id")});
+  FI={v:v,k:k,y:v.getBoundingClientRect().top}}catch(x){FI=null}},{passive:true,capture:true});
+function dessous(v){if(!FI||FI.v!==v||d.getElementById("ch-fback"))return null;var k=FI.k,r=v.getBoundingClientRect();
+ k.setAttribute("aria-hidden","true");k.className+=" rf-dessous";
+ k.style.cssText="position:fixed;left:0;top:"+FI.y+"px;width:"+r.width+"px;margin:0;z-index:0;pointer-events:none;transform:translateX(-28%);opacity:.85;display:block";
+ v.parentNode.insertBefore(k,v);v.style.setProperty("position","relative","important");v.style.setProperty("z-index","1","important");
+ var bg="",e=v.parentElement;while(e&&e!==H){bg=getComputedStyle(e).backgroundColor;if(bg&&bg!=="rgba(0, 0, 0, 0)"&&bg!=="transparent")break;bg="";e=e.parentElement}
+ if(!bg){var t=getComputedStyle(H).getPropertyValue("--c-bg").trim();bg=t||"#F2F2F4"}v.style.setProperty("background-color",bg,"important");return k}
+function enleve(g){if(g.k){g.k.remove();g.k.className=g.k.className.replace(" rf-dessous","");}if(g.page){g.L[0].style.removeProperty("position");g.L[0].style.removeProperty("z-index");g.L[0].style.removeProperty("background-color")}}
+function els(f){if(f.classList.contains("sheet"))return [f];var v=f.closest(".view")||f,L=[v];if(bar&&!bar.hidden)L.push(bar);return L}
+function pose(L,x,o,ombre){L.forEach(function(e){e.style.setProperty("transform","translateX("+x+"px)","important");if(o!=null)e.style.setProperty("opacity",String(o),"important")});
+ if(ombre!=null)L[0].style.setProperty("box-shadow",ombre,"important")}
+function nettoie(L){L.forEach(function(e){e.style.setProperty("transition","none","important");["transform","opacity","box-shadow"].forEach(function(k){e.style.removeProperty(k)});e.style.willChange=""});
+ setTimeout(function(){L.forEach(function(e){e.style.removeProperty("transition")})},30)}
+addEventListener("touchstart",function(e){G=null;if(e.touches.length!==1||d.getElementById("sx")||d.getElementById("ch-phv"))return;var t=e.touches[0];if(t.clientX>26)return;var f=fenetre();if(!f)return;
  G={f:f,x:t.clientX,y:t.clientY,dx:0,on:false}},{passive:true,capture:true});
 addEventListener("touchmove",function(e){if(!G)return;var t=e.touches[0],dx=t.clientX-G.x,dy=t.clientY-G.y;
- if(!G.on){if(Math.abs(dy)>14&&Math.abs(dy)>dx){G=null;return}if(dx<10)return;G.on=true;G.f.style.setProperty("transition","none","important");G.f.style.willChange="transform"}
- G.dx=Math.max(0,dx);G.f.style.setProperty("transform","translateX("+G.dx+"px)","important");G.f.style.setProperty("opacity",String(1-Math.min(.35,G.dx/innerWidth*.5)),"important")},{passive:true,capture:true});
-function fin(){if(!G)return;var g=G;G=null;if(!g.on)return;var f=g.f,loin=g.dx>Math.min(110,innerWidth*.28);
- f.style.setProperty("transition","transform .22s cubic-bezier(.22,1,.36,1),opacity .22s","important");
- if(loin){f.style.setProperty("transform","translateX("+innerWidth+"px)","important");f.style.setProperty("opacity","0","important");if(navigator.vibrate)try{navigator.vibrate(6)}catch(x){}
-  setTimeout(function(){retour(f);f.style.setProperty("transition","none","important");f.style.removeProperty("transform");f.style.removeProperty("opacity");f.style.willChange="";setTimeout(function(){f.style.removeProperty("transition")},30)},200)}
- else{f.style.removeProperty("transform");f.style.removeProperty("opacity");setTimeout(function(){f.style.removeProperty("transition");f.style.willChange=""},240)}}
+ if(!G.on){if(Math.abs(dy)>14&&Math.abs(dy)>dx){G=null;return}if(dx<10)return;G.on=true;G.L=els(G.f);G.page=!G.f.classList.contains("sheet");
+  G.L.forEach(function(x){x.style.setProperty("transition","none","important");x.style.willChange="transform"});if(G.page)G.k=dessous(G.L[0])}
+ G.dx=Math.max(0,dx);
+ if(G.k){var q=G.dx/innerWidth;G.k.style.transform="translateX("+(-28*(1-q))+"%)";G.k.style.opacity=String(.85+.15*q)}
+ if(G.page)pose(G.L,G.dx,null,"-10px 0 28px rgba(0,0,0,"+(.16*(1-G.dx/innerWidth)).toFixed(3)+")");
+ else pose(G.L,G.dx,1-Math.min(.35,G.dx/innerWidth*.5))},{passive:true,capture:true});
+function fin(){if(!G)return;var g=G;G=null;if(!g.on)return;var f=g.f,L=g.L,loin=g.dx>Math.min(110,innerWidth*.28);
+ L.forEach(function(e){e.style.setProperty("transition","transform .22s cubic-bezier(.22,1,.36,1),opacity .22s,box-shadow .22s","important")});
+ if(g.k){g.k.style.transition="transform .22s cubic-bezier(.22,1,.36,1),opacity .22s";g.k.style.transform=loin?"none":"translateX(-28%)";g.k.style.opacity=loin?"1":".85"}
+ if(loin){pose(L,innerWidth,g.page?null:0,g.page?"0 0 0 transparent":null);if(navigator.vibrate)try{navigator.vibrate(6)}catch(x){}
+  setTimeout(function(){retour(f);nettoie(L);var avait=!!g.k;enleve(g);
+   if(!avait&&g.page&&L[0].animate)try{L[0].animate([{transform:"translateX(-28%)",opacity:.55},{transform:"none",opacity:1}],{duration:260,easing:"cubic-bezier(.22,1,.36,1)"})}catch(x){}},200)}
+ else{pose(L,0,g.page?null:1,g.page?"0 0 0 transparent":null);setTimeout(function(){nettoie(L);enleve(g)},240)}}
 addEventListener("touchend",fin,{capture:true});addEventListener("touchcancel",fin,{capture:true});
 new MutationObserver(plus).observe(d.body||H,{subtree:true,childList:true,attributes:true,attributeFilter:["class","hidden"]});
 addEventListener("resize",plus);plus();

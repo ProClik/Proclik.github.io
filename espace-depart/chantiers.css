@@ -858,3 +858,18 @@ html[data-theme=dark] .ch-cle-ec{background:#2C2C2E;color:#F4F4F5}
 /* 7/12 nombre discret sur les petites tuiles du chantier (photos, notes, documents…) */
 #chx .chw .chw-nb{position:absolute;top:9px;right:10px;min-width:22px;height:22px;border-radius:11px;padding:0 6px;display:grid;place-items:center;background:rgba(120,120,128,.14);color:inherit;font-size:12px;font-weight:700;font-style:normal;font-variant-numeric:tabular-nums;line-height:1}
 #chx .chw-g.ep-edit .chw-nb{display:none}
+
+/* 7/12 23h45 : la photo du chantier en grand */
+#ch-phv{position:fixed;inset:0;z-index:2147483000;background:#0F0F10;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 18px);font-family:'RFG',system-ui,-apple-system,sans-serif;touch-action:pan-y}
+#ch-phv .phv-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#ch-phv .phv-t{min-width:0;display:grid;gap:3px}#ch-phv .phv-t b{font-size:20px;font-weight:600;letter-spacing:-.02em}#ch-phv .phv-t small{font-size:13px;color:rgba(255,255,255,.6)}
+#ch-phv .phv-r{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#0F0F10;display:grid;place-items:center;padding:0}
+#ch-phv .phv-r svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#ch-phv .phv-r[hidden]{visibility:hidden;display:grid}
+#ch-phv .phv-im{flex:1 1 auto;min-height:0;overflow:hidden;margin:16px -16px;touch-action:none}
+#ch-phv .phv-tr{display:flex;height:100%;will-change:transform}
+#ch-phv .phv-im span{flex:0 0 100%;box-sizing:border-box;align-self:center;height:100%;border-radius:20px;background:center/contain no-repeat;background-origin:content-box;background-clip:content-box;padding:0 16px}
+#ch-phv .phv-im span.g0{background-image:linear-gradient(135deg,#2B3558,#262628)}#ch-phv .phv-im span.g1{background-image:linear-gradient(135deg,#F2EEE4,#E4DED0)}#ch-phv .phv-im span.g2{background-image:linear-gradient(135deg,#3A4566,#232C4A)}#ch-phv .phv-im span.g3{background-image:linear-gradient(135deg,#E9E4D8,#D8CFBC)}
+#ch-phv .phv-im span[class^=g]{height:auto;aspect-ratio:4/3;background-size:cover;padding:0;border-left:16px solid #0F0F10;border-right:16px solid #0F0F10;border-radius:36px}
+#ch-phv .phv-b{display:flex;align-items:center;justify-content:space-between}#ch-phv .phv-n{font-size:15px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.8)}
+.ch-ph figure[data-phv]{cursor:pointer}.ch-ph figure[data-phv]:active{transform:scale(.98)}
