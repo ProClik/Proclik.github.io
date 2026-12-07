@@ -1663,3 +1663,4 @@ html.rf body:not(#z) #chx .chag-ji i.st svg{width:11px;height:11px}}
 @media (min-height:780px){html.rf body:not(#z) #chx .chag-w{max-height:330px}}
 @media (min-height:900px){html.rf body:not(#z) #chx .chag-w{max-height:400px}}
 @media (max-height:700px){html.rf body:not(#z) #chx .chag-ji{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px;width:100%}html.rf body:not(#z) #chx .chag-j{padding-left:3px;padding-right:3px}html.rf body:not(#z) #chx .chag-ji i{width:19px;height:19px;font-size:9.5px}html.rf body:not(#z) #chx .chag-ji i.st{width:auto;min-width:19px;height:19px;padding:0 4px 0 3px}html.rf body:not(#z) #chx .chag-ji i.st svg{width:11px;height:11px}}
+html.rf body:not(#z) #x-in .chag-j.nonj{border:1.5px solid var(--rf-red2)}html.rf body:not(#z) #x-in .chag-j.nonj .chag-ail{color:var(--rf-red2);font-weight:600}

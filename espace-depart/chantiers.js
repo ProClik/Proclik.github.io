@@ -1122,7 +1122,17 @@ function agLier(c){var id=c.id;
  $$('#chx [data-agw]').forEach(function(b){b.addEventListener('click',function(){AGW[id]=agPlus(agSemaine(c),+b.dataset.agw);recharger('agenda')})});
  var dt=$('#ch-agdates');if(dt)dt.addEventListener('click',function(){agDates(c)});
  var p=$('#ch-agplus');if(p)p.addEventListener('click',function(){agAjout(c)});
- var Q=agQui(c,agSemaine(c));$$('#chx [data-agq]').forEach(function(b){b.addEventListener('click',function(){var x=Q[+b.dataset.agq];if(x.sal)agSalJours(c,x.n);else if(x.st)agStJours(c,x.st)})})}
+ var Q=agQui(c,agSemaine(c)),mb=moiMembre();$$('#chx [data-agq]').forEach(function(b){b.addEventListener('click',function(){var x=Q[+b.dataset.agq];
+  /* un salarié connecté : son rond = « Mes jours ici » (il dit s'il sera là) ; il ne change pas les jours des autres */
+  if(mb&&mb.col!=='dir'){if(x.sal&&x.n===mb.n)agMesJours(c,x.j);return}
+  if(x.sal)agSalJours(c,x.n);else if(x.st)agStJours(c,x.st)})})}
+/* 7/12 LE SALARIÉ DIT S'IL SERA LÀ, depuis son Espace : « Je serai là », ou toucher un jour = « Pas là » (POST /espace/presence) */
+function agMesJours(c,J){var mb=moiMembre(),q='sal:'+mb.n;
+ function pres(){c.part=c.part||{};c.part.pres=c.part.pres||{};var o={},a=c.part.pres[q]||{};for(var k in a)if(k!=='_r')o[k]=a[k];return o}
+ function envoyer(o,msg){c.part.pres[q]=o;if(window.PCROLE&&PCROLE.api)PCROLE.api('/espace/presence',{ch:c.id,jours:o}).then(function(x){if(x&&x.ok)X.toast(msg,(PCROLE.patron||'Votre patron')+' le voit tout de suite');else X.toast('Pas enregistré',(x&&x.erreur)||'Réessayez dans un instant.')},function(){X.toast('Pas de réseau','Réessayez quand vous aurez du réseau.')});else X.toast(msg,'')}
+ function corps(){var o=pres();return '<p class="hint" style="margin:0 0 10px">Pas là un jour ? Touchez-le.</p><div class="chag-w">'+[0,1,2,3,4].map(function(i){return agPlus(agSemaine(c),i)}).map(function(k){var v=o[k],dd=new Date(k+'T12:00:00');if(J.indexOf(k)<0)return '<span class="chag-j"><small>'+JS7[dd.getDay()]+'</small><b>'+dd.getDate()+'</b><span class="chag-js"></span></span>';return '<button type="button" class="chag-j'+(v==='non'?' nonj':' on')+'" data-agm="'+k+'"><small>'+JS7[dd.getDay()]+'</small><b>'+dd.getDate()+'</b><span class="chag-js">'+(v==='non'?'<em class="chag-ail">Pas là</em>':v==='ok'?AGOK:'')+'</span></button>'}).join('')+'</div>'}
+ function lie(){$$('#x-in [data-agm]').forEach(function(b){b.onclick=function(){var k=b.dataset.agm,o=pres();o[k]=o[k]==='non'?'ok':'non';envoyer(o,o[k]==='non'?'Noté : pas là '+agMoisC(k):'Noté : là '+agMoisC(k));$('#x-in').innerHTML=corps();lie()}})}
+ X.xopen('Mes jours ici',c.n,corps(),'<button class="btn go" id="agm-ok" style="width:100%">Je serai là</button>',function(){lie();$('#agm-ok').addEventListener('click',function(){var o=pres();J.forEach(function(k){if(o[k]!=='non')o[k]='ok'});envoyer(o,'C’est confirmé');X.xclose();recharger('agenda')})})}
 /* Les sous-traitants qui viennent sur ce chantier (15/11) : leurs jours, et un bouton pour les leur envoyer par SMS */
 function sousTraitants(c,av){var P=window.PCPLAN&&PCPLAN.st;if(!P)return '';var ids=[];
  av.forEach(function(e){if(e.k==='st'&&e.x&&e.x.st&&ids.indexOf(e.x.st)<0)ids.push(e.x.st)});
