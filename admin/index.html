@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../n1.css?v=2">
 <link rel="stylesheet" href="adw.css?v=5">
-<link rel="stylesheet" href="adrf.css?v=3">
+<link rel="stylesheet" href="adrf.css?v=4">
 <script src="../espace-depart/config.js?v=2"></script>
 <script src="/lib/qrcodejs-1.0.0/qrcode.min.js" defer></script>
 <style>
@@ -159,9 +159,10 @@ function rendreListe(){var tous=DATA.clients.filter(function(c){return !!c.archi
   return '<div class="card"><button class="cl" type="button" data-id="'+esc(c.id)+'"><span class="n"><b>'+esc(c.entreprise||c.id)+'</b><span class="mu">'+(c.activite?esc(c.activite)+' · ':'')+esc(c.prenom||'')+(c.email?' · '+esc(c.email):'')+'</span><div>'+etat(c)+'</div>'+
    '<div class="mu" style="margin-top:6px">'+(alerte(c).length?'<span class="pill al">● '+esc(alerte(c).join(' · '))+'</span><br>':'')+'Vu '+esc(depuis(c.suivi&&c.suivi.vu))+(c.suivi&&c.suivi.derniere_demande?' · dernière demande '+esc(depuis(c.suivi.derniere_demande)):'')+'<br>'+(c.effectif?c.effectif+' personne'+(c.effectif>1?'s':'')+' · ':'')+'Options : '+(on.length?esc(on.join(', ')):'aucune')+(function(){var off=Object.keys(c.menus||{}).filter(function(k){return c.menus[k]===false}).map(function(k){return MENUS[k]||k});return off.length?' · Menus masqués : '+esc(off.join(', ')):''})()+'</div></span><span aria-hidden="true" style="font-size:22px;color:var(--mu)">›</span></button></div>'}).join(''):'<div class="card mu">Aucun client pour l\'instant.</div>'}
 /* Alertes (17/11) : un service payant a lâché (crédit Claude, clé Google…). Seulement les nouvelles. */
-function alertes(){api('/admin/alertes').then(function(j){var n=j.nouvelles||0,L=(j.alertes||[]).slice(0,n);if(!n){$('#alertes-bandeau').innerHTML='';return}
- $('#alertes-bandeau').innerHTML='<div class="card" style="border:1.5px solid var(--n1-alert)"><h2>⚠ '+(n>1?n+' alertes':'Une alerte')+' à regarder</h2>'+L.slice(0,5).map(function(a){return '<p style="margin:0 0 10px"><b>'+esc(a.titre)+'</b><br>'+esc(a.msg)+'.<br><span class="mu">'+esc(a.ou)+'</span><br><span class="pill w">'+esc(new Date(a.t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))+'</span>'+(a.mail==='envoyé'?'<span class="pill ok">e-mail envoyé</span>':'')+'</p>'}).join('')+(j.mail!=='branché'?'<p class="mu" style="margin:0 0 10px">E-mail d\'alerte pas encore branché (secret ALERTE_EMAIL).</p>':'')+'<button class="btn sm go" type="button" id="alok">C\'est réglé</button></div>';
- $('#alok').addEventListener('click',function(){api('/admin/alertes',{method:'POST',body:{}}).then(function(){$('#alertes-bandeau').innerHTML='';toast('Alertes marquées comme vues')},function(){})})},function(){})}
+/* Alertes (pannes Claude, Google, sauvegarde, coût) : regroupées par le service, « réglé le … » quand ça remarche (Cyril 7/12).
+   Affichées par adrf.js : dans le bloc noir de l'Accueil, et en grand dans la fenêtre « Alertes ». */
+function alertes(){api('/admin/alertes').then(function(j){window.PCADM.alertes=j;$('#alertes-bandeau').innerHTML='';try{dispatchEvent(new Event('pc-alertes'))}catch(e){}},function(){})}
+window.PCADM.alertesMaj=alertes;
 function charger(){return api('/admin/clients').then(function(j){DATA=j;bandeau2fa();alertes();if(window.PCPROP)PCPROP.compter();vue(COUR?'fiche':'liste');rendreListe();if(COUR){var c=DATA.clients.filter(function(x){return x.id===COUR})[0];if(c)fiche(c)}},function(e){if(lj())toast(e.message)})}
 $('#liste').addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(!b)return;var c=DATA.clients.filter(function(x){return x.id===b.dataset.id})[0];if(c){COUR=c.id;fiche(c);vue('fiche')}});
 $('#voirarch').addEventListener('click',function(){ARCH=!ARCH;rendreListe()});
@@ -367,6 +368,6 @@ if(!S){vue('login');$('#aerr').textContent='Adresse du service ProClik absente.'
 else if(lj())charger().then(function(){if(!lj())vue('login')});else vue('login');
 })();
 </script>
-<script src="cliky.js?v=3"></script><script src="propositions.js?v=3"></script><script src="banc.js?v=1"></script><script src="conso.js?v=2"></script><script src="donnees.js?v=7"></script><script src="notifs.js?v=2"></script><script src="bugs.js?v=1"></script><script src="adw.js?v=5"></script><script src="adrf.js?v=3"></script>
+<script src="cliky.js?v=3"></script><script src="propositions.js?v=3"></script><script src="banc.js?v=1"></script><script src="conso.js?v=2"></script><script src="donnees.js?v=7"></script><script src="notifs.js?v=2"></script><script src="bugs.js?v=1"></script><script src="adw.js?v=5"></script><script src="adrf.js?v=4"></script>
 </body>
 </html>
