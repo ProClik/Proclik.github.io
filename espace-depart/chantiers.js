@@ -206,7 +206,7 @@ function cliCard(c,o,court){if(!o)return '<div class="card"><b>Client</b><p clas
 function partie(c,o){
  if(o==='trav')return travaux(c);
  if(o==='fin')return finances(c);
- if(o==='four'&&rfOn()&&X.fourHTML&&(c.four||[]).length)return X.fourHTML(c)+(window.flistOn?'':fourTuiles(c))+'</div>';
+ if(o==='four'&&rfOn()&&X.fourHTML&&(c.four||[]).length)return X.fourHTML(c)+(window.flistOn?'':fourTuiles(c))+(cliky()&&c.st!=='done'?'<button type="button" id="ch-fscan" hidden data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button>':'')+'</div>';
  if(o==='four')return (X.fourHTML?X.fourHTML(c)+achats(c)+'</div>':'')+(window.PCPLAN&&PCPLAN.livHTML?PCPLAN.livHTML(c):'');
  if((o==='plan'||o==='cli'||o==='docs')&&enVrai()&&monCh(c)&&!(dos(c)&&dos(c).vrai))return relierHTML(c);
  if(o==='plan'&&dos(c)&&dos(c).vrai&&enVrai())return '<div id="ch-vplan" data-c="'+esc(c.dos)+'">'+planVraiHTML(c.dos)+'</div>';
@@ -847,7 +847,7 @@ function pfValider(){var b=$('#pf-ok'),c=CH[PF.c],t=pfTot();
 /* notes : un salarié écrit des notes signées de son prénom si la Direction le permet (Cyril 24/11, « Écrire des notes ») */
 function peutNoter(){var m=window.PCROLE&&PCROLE.membre?PCROLE.membre():null;return !m||m.col==='dir'||!window.PCROLE.peut||PCROLE.peut('notes_ecr')}
 function notes(c){var P={},ord=[];(c.notes||[]).forEach(function(n){var p=n[2]||'Tout le chantier';if(!P[p]){P[p]=[];ord.push(p)}P[p].push(n)});
- return (peutNoter()?'<button type="button" class="btn go cf-go" id="ch-nadd"><span class="lab"><span class="ic">'+IC.plus+'</span><span>Ajouter une note</span></span></button>':'')+
+ return (peutNoter()?'<button type="button" class="btn go cf-go" id="ch-nadd" data-outil="p" data-ol="Ajouter une note" data-oi="plus"><span class="lab"><span class="ic">'+IC.plus+'</span><span>Ajouter une note</span></span></button>':'')+
   '<div class="card ch-nt" id="ch-notes">'+(ord.length?ord.map(function(p){return '<h3>'+esc(p)+'</h3>'+P[p].slice().reverse().map(function(n){return '<div class="n">'+esc(n[1])+'<small>'+esc(n[0])+(n[3]?' · '+esc(n[3]):'')+'</small></div>'}).join('')}).join(''):'<p class="hint">Aucune note pour l\'instant.</p>')+'</div>';}
 var NP=null;
 function choixPieces(c,sel,id){var P=pieces(c);return '<div class="ch-pcs" id="'+id+'">'+['Tout le chantier'].concat(P).map(function(p){return '<button type="button" class="btn" data-pc="'+esc(p)+'" aria-pressed="'+(sel===p)+'">'+esc(p)+'</button>'}).join('')+'<button type="button" class="btn" data-pcnew>+ Autre pièce</button></div>'}
@@ -879,7 +879,7 @@ function dictee(btn,ta){var SR=window.SpeechRecognition||window.webkitSpeechReco
 
 /* ---------- Photos : prises ou choisies ici, rangées par pièce, avec une note ---------- */
 function photos(c){var ck=cliky();
- return '<button type="button" class="btn go cf-go" id="ch-padd"><span class="lab"><span class="ic">'+IC.photo+'</span><span>Ajouter une photo</span></span></button>'+
+ return '<button type="button" class="btn go cf-go" id="ch-padd" data-outil="p" data-ol="Ajouter une photo" data-oi="cam"><span class="lab"><span class="ic">'+IC.photo+'</span><span>Ajouter une photo</span></span></button>'+
   '<div class="card" id="ch-ph"><div class="row" style="margin-bottom:10px"><b>Photos</b><span style="font-size:12px;color:var(--muted)">'+(c.ph||[]).length+' photo'+((c.ph||[]).length>1?'s':'')+'</span></div>'+
   ((c.ph||[]).length?'<div class="ch-ph">'+c.ph.map(function(p){var mine=p.length>2;return '<figure><span class="im"'+(p[2]?' style="background-image:url('+p[2]+')"':'')+'></span><figcaption><b>'+esc(p[0])+'</b>'+(mine?(p[1]?'<small>'+esc(p[1])+'</small>':'')+'<small>'+esc(p[3]||'')+'</small>':ck?'<span class="ck">Cliky : '+esc(p[1])+'</span>':'')+'</figcaption></figure>'}).join('')+'</div>':'<p class="hint">Aucune photo pour l\'instant.</p>')+
   (ck?'<p class="hint" style="margin-top:10px">Avec Cliky, les photos sont aussi analysées (hauteur estimée, défauts repérés).</p>':'')+'</div>';}
@@ -1073,9 +1073,15 @@ function lier(c){var id=c.id;
  $$('#chx [data-fchk]').forEach(function(b){b.addEventListener('change',function(){var x=c.four[+b.dataset.fchk];x[2]=b.checked?(x[2]==='pris au dépôt'?x[2]:'livré'):'à prévoir';if(x[5])c.fst[x[5]]=x[2];saveCH();attente('four');recharger('four','#ch-four')})});
  $$('#chx [data-fst]').forEach(function(b){b.addEventListener('click',function(){var x=c.four[+b.dataset.fst];x[2]=FST[(FST.indexOf(x[2])+1)%FST.length];if(x[5])c.fst[x[5]]=x[2];saveCH();recharger('four','#ch-four')})});
  var ff=$('#ch-ff');if(ff){ff.addEventListener('submit',function(e){e.preventDefault();var a=$('#ch-fa').value.trim(),q=$('#ch-fq').value.trim();if(!a)return;var fu=(($('#ch-fq').placeholder||'').match(/\(([^)]+)\)/)||[])[1];if(q&&fu&&/^[\d\s,.]+$/.test(q))q+=' '+fu;(c.cote?(c.extra=c.extra||[]):c.four).push([a,q||'1 u','à prévoir','main']);saveCH();attente('four');recharger('four','#ch-ff');X.toast('Ajouté aux fournitures',a+(q?' · '+q:''));});
+  /* 7/12 Cyril : « Ajouter » de la barre d'outils = Article (produits proposés) puis Quantité à la molette, puis ajouté */
+  var fa=$('#ch-fa'),fq=$('#ch-fq'),fad=$('#ch-fadd'),fAj=false;
+  if(fad&&fa&&fq){fad.addEventListener('click',function(){fAj=true;fa.value='';fq.value='';fq.placeholder='Qté';window.PCSaisie?PCSaisie.ouvre(fa):fa.focus()});
+   fa.addEventListener('pc-sxferme',function(e){if(!fAj)return;if(!e.detail.garde){fAj=false;return}setTimeout(function(){if(fAj&&fa.value.trim()&&!fq.classList.contains('sx-cible')&&window.PCSaisie)PCSaisie.ouvre(fq)},60)});
+   fq.addEventListener('pc-sxferme',function(e){if(!fAj)return;fAj=false;if(!e.detail.garde){fa.value='';fq.placeholder='Qté';return}setTimeout(function(){ff.requestSubmit?ff.requestSubmit():ff.dispatchEvent(new Event('submit',{cancelable:true}))},30)})}
   suggerer($('#ch-fa'),$('#ch-fsug'),function(p){$('#ch-fa').value=p.d;var q=$('#ch-fq');if(q){if(p.u&&!q.value)q.placeholder='Qté ('+p.u+')';q.focus()}});}
  var fc=$('#ch-fcalc');if(fc)fc.addEventListener('click',function(){window.fcalcOn=!window.fcalcOn;recharger('four','#ch-four')});
  [['#ch-flist',true],['#ch-fback',false]].forEach(function(z){var e=$(z[0]);if(e)e.addEventListener('click',function(){window.flistOn=z[1];recharger('four')})});
+ var fsc=$('#ch-fscan');if(fsc)fsc.addEventListener('click',function(){scanChantier(c,'bl')});/* 7/12 Cyril : avec Cliky, scanner le bon de livraison depuis les Fournitures */
  var fv=$('#ch-fv');if(fv&&X.dicter)fv.addEventListener('click',function(){X.dicter(3)});
  var fdp=$('#ch-fdp');if(fdp)fdp.addEventListener('click',function(){var L=c.four.filter(function(x){return x[2]==='à prévoir'});X.xopen('Demande de prix','Préparée à partir des fournitures de '+c.n,'<label class="field">Fournisseur<select id="fd-sup"><option value="pd">Placo Dauphiné</option><option value="nim">Négoce Isère Matériaux</option></select></label><div class="mail">'+L.map(function(x){return '• '+esc(x[0])+' · '+esc(x[1])}).join('\n')+'</div><p class="hint">Ni vos prix de vente ni votre marge. Vous relisez, puis elle part de votre adresse.</p>','<button class="btn" data-xclose>Annuler</button><button class="btn go" id="fd-go">Envoyer depuis ma messagerie</button>',function(){$('#fd-go').addEventListener('click',function(){var sp=$('#fd-sup').value,DP=X.DP;DP.unshift({id:'DP-0'+(14+DP.length-3),sup:sp,dos:c.dos||'alpes',st:'wait',sent:'à l\'instant',since:'0 h',items:L.map(function(x){return[x[0],x[1]]})});L.forEach(function(x){x[2]='prix demandé';if(x[5])c.fst[x[5]]='prix demandé'});X.saveDP();saveCH();if(X.renderFour)X.renderFour();X.xclose();recharger('four');X.toast('Demande de prix envoyée',X.SUP[sp].n+' · ProClik surveille la réponse.');attente('dp');})})});
  if(window.PCPLAN&&PCPLAN.lierLiv)PCPLAN.lierLiv(c);

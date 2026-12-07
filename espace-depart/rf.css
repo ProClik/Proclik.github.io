@@ -1572,3 +1572,25 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tu{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:12px!important;border:0!important;border-radius:22px!important;background:var(--rf-card,#fff)!important;box-shadow:none!important;color:inherit;font:inherit;text-align:left;cursor:pointer;margin:0!important;width:auto!important;height:auto!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tu .fo-ti{width:32px;height:32px;border-radius:50%;background:rgba(120,120,128,.12);display:grid;place-items:center;margin-bottom:6px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tu .fo-ti svg{width:17px;height:17px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tu b{font-size:14px!important;font-weight:600!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tu small{font-size:12px!important;color:var(--muted,#8E8E93)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* 7/12 Cyril : fenêtre ouverte = pas de barre du bas ni de +, mais les outils de la fenêtre (outils.js) */
+html.rf.rf-fen body:not(#z):not(#y):not(#x):not(#w) #rfnav{display:none!important}
+html.rf.rfpg-on.rf-fen0{--rf-nav:calc(var(--rf-nb) + 10px)}
+html.rf.rf-fen0 body:not(#z):not(#y):not(#x):not(#w) .rfpage{padding-bottom:calc(var(--rf-nb) + 12px)!important}
+html.rf #rfout{position:fixed;left:16px;right:16px;bottom:var(--rf-nb);z-index:30;height:58px;border-radius:999px;background:var(--rf-blk);display:flex;align-items:center;gap:2px;padding:5px;box-shadow:0 14px 34px rgba(0,0,0,.18);box-sizing:border-box;animation:rfoIn .35s cubic-bezier(.22,1,.36,1)}
+html.rf #rfout[hidden]{display:none!important}
+@keyframes rfoIn{from{opacity:0;transform:translateY(16px)}}
+html.rf #rfout button{border:0;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.rf #rfout .rfo-s{flex:none;min-width:66px;height:48px;padding:0 10px;border-radius:999px;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;white-space:nowrap}
+html.rf #rfout .rfo-s:active{background:rgba(255,255,255,.12)}
+html.rf #rfout .rfo-p{flex:1;min-width:0;height:48px;border-radius:999px;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden}
+html.rf #rfout .rfo-p:active{transform:scale(.97)}
+html.rf #rfout svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.rf #rfout .rfo-p svg{width:20px;height:20px;stroke-width:1.9}
+html.rf.rf-out body:not(#z):not(#y):not(#x):not(#w) [data-outil]{display:none!important}
+html.rf.rf-out body:not(#z):not(#y):not(#x):not(#w) #chx #ch-ff{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;margin:0!important;padding:0!important;border:0!important}
+html.rf.rf-out body:not(#z):not(#y):not(#x):not(#w) #chx #ch-fbt,html.rf.rf-out body:not(#z):not(#y):not(#x):not(#w) #chx #ch-fbt+p.hint{display:none!important}
+html.rf #rfout .rfo-s span{max-width:78px;white-space:normal;text-align:center;line-height:1.1}
+html.rf #rfout:has(.rfo-s:nth-child(3)) .rfo-s{min-width:0;padding:0 6px}
+html.rf #rfout:has(.rfo-s:nth-child(3)) .rfo-s svg{width:20px;height:20px}
+html.rf.rfp.rf-fen0 body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x){height:calc(var(--rf-bas,760px) + 62px)!important;max-height:calc(var(--rf-bas,760px) + 62px)!important}
