@@ -1536,3 +1536,15 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-dw-ok{margin
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfx.rfj{position:relative}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-dw-l{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent);padding-bottom:22px}
 @media (max-width:340px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-dos .rf-x b{font-size:15px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-dos .rfic{width:38px;height:38px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-dos{gap:10px;padding:10px 12px 10px 10px}}
+/* 7/12 Cyril « que des pages pleines, pas de scroll » : la fenêtre du dossier prend toute la page, la liste se serre pour tout montrer */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw{background:var(--rf-bg)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-f{height:100%;max-height:none;border-radius:0;padding:calc(max(env(safe-area-inset-top),14px) + 10px) 16px calc(max(env(safe-area-inset-bottom,0px),12px) + 10px)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-t{position:relative;justify-content:center;text-align:center;min-height:44px;padding:0 0 18px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-t span{align-items:center}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-t b{font-size:28px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-t .rfw.x{position:absolute;right:0;top:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-l{flex:1;overflow:hidden;-webkit-mask-image:none;mask-image:none;padding-bottom:0;justify-content:center}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-r{flex:1 1 0;min-height:0;max-height:68px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-c{height:100%;box-sizing:border-box;padding-top:0;padding-bottom:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-c small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-t{padding-left:46px;padding-right:46px}@media (max-width:340px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-dw-t b{font-size:23px}}
