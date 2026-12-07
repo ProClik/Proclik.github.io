@@ -146,7 +146,12 @@ function api(chemin,corps){return fetch(SERVICE+chemin,{method:corps?'POST':'GET
 /* Boutons « déjà écrits » (Cyril 7/12) : SMS sur le téléphone, e-mail sur tablette/PC ; l'artisan touche Envoyer. */
 function lienSms(tel,txt){return 'sms:'+encodeURIComponent(String(tel||'').replace(/[^\d+]/g,''))+'?&body='+encodeURIComponent(txt)}
 function lienMail(mail,sujet,txt){return 'mailto:'+encodeURIComponent(mail||'')+'?subject='+encodeURIComponent(sujet)+'&body='+encodeURIComponent(txt)}
-function boutonsEnvoi(tel,mail,sujet,txt,plus){return '<div class="rl-fb">'+(tel?'<a class="btn go" href="'+lienSms(tel,txt)+'">Par SMS</a>':'')+'<a class="btn'+(tel?'':' go')+'" href="'+lienMail(mail,sujet,txt)+'">Par e-mail</a>'+(plus||'')+'</div>'}
+/* 7/12 23h Cyril « des boutons plus jolis, tous de la même taille, avec l'icône qui lui va » : tuiles de l'Espace (rond gris + icône, titre en bas) */
+var ICE={sms:'<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16h0a1 1 0 0 1-1-1z"/><path d="M8.5 9h7M8.5 12h4.5"/>',
+ mail:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/>',
+ cop:'<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>'};
+function icE(k){return '<span class="rl-ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICE[k]+'</svg></span>'}
+function boutonsEnvoi(tel,mail,sujet,txt,plus){return '<div class="rl-fb rl-env">'+(tel?'<a class="btn go" href="'+lienSms(tel,txt)+'">'+icE('sms')+'<b>Par SMS</b></a>':'')+'<a class="btn'+(tel?'':' go')+'" href="'+lienMail(mail,sujet,txt)+'">'+icE('mail')+'<b>Par e-mail</b></a>'+String(plus||'').replace(/>Copier<\/button>/,'>'+icE('cop')+'<b>Copier</b></button>')+'</div>'}
 /* Envoyer un lien personnel (salarié, entreprise invitée, client du chantier) : numéro, lien, SMS/e-mail/Copier, couper. */
 function envoyerLien(o){/* o = {titre, sous, qui, expl, corps, tel, couper} */
   X.xopen(o.titre,o.sous,o.expl+'<form class="rl-tel" id="rl-tel"><label for="rl-teli">Son portable</label><input id="rl-teli" type="tel" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78"><label for="rl-maili">Son e-mail (le lien part tout seul)</label><input id="rl-maili" type="email" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="prenom@exemple.fr" style="letter-spacing:0;font-size:16px"><button type="submit" class="btn go">Créer son lien</button></form><div class="rl-lien" id="rl-lien" hidden></div>','<button class="btn" data-xclose>Fermer</button>',function(){
