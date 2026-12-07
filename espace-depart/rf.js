@@ -397,26 +397,6 @@ function eqAjout(k){var h='<div class="chag-pp"><button type="button" class="rfc
       else if(a==="st"){if(window.PCPLAN&&PCPLAN.fiche)PCPLAN.fiche({ty:"st",st:"+",d:k})}
       else orig(true)},180)}})})}
 function eqH(t){return String(t||"").replace(/\b0(\d)h/g,"$1h").replace(/h00\b/g,"h")}
-/* version C : les tuiles par personne (brique validée), le lieu écrit en clair */
-function vueEqT(k){var E=window.PCEQ,C=X.CH||{},x=dte(k),lun=plus(x,-((x.getDay()+6)%7)),wk=[0,1,2,3,4].map(function(i){return iso(plus(lun,i))}),P=E.EQ.slice(),h="",auj1=k===TOD();
-  var libre=P.filter(function(p){return !E.get(k,p.n)}),lib=libre[0];
-  if(lib){var cons=null;[k,iso(plus(x,1))].forEach(function(j){if(cons)return;Object.keys(C).forEach(function(id){var c=C[id];if(cons||!c||c.st==="done")return;var b=E.besoin(id,j),q=E.qui(id,j).length;if(b>q)cons={id:id,n:c.n,m:b-q,j:j}})});
-    h+='<div class="rftl rf-dk rfet-pl"><span class="rfav" style="width:36px;height:36px;margin:0;border:0">'+E.ini(lib.n)+'</span><span class="rfet-x"><small>À placer</small><b>'+esc(lib.n)+'</b></span>'+(cons?'<button type="button" class="rfpill" data-rfp="pl:'+esc(lib.n)+":"+esc(cons.id)+":"+k+'">Chez '+esc(eqCourt(cons.n))+"</button>":"")+"</div>"}
-  P.filter(function(p){return p!==lib}).forEach(function(p){var v=E.get(k,p.n),c=v&&C[v],o=auj1&&E.ouSuis?E.ouSuis(p.n):null,st=o?((E.OU&&E.OU[o.v])||""):"";if(st==="Sur le chantier")st="Sur place";
-    var l1=c?eqCourt(c.n):v?E.nomCase(v).replace("Repos ou congé","Repos"):"Rien de prévu",l2=c?[c.v,E.heures?eqH(E.heures(v,k)):""].filter(Boolean).join(" · "):"";
-    h+='<button type="button" class="rftl rfet" data-rfp="orig"><span class="rf-top"><span class="rfav'+(p.r==="Apprenti"?"":" rf-b")+'">'+E.ini(p.n)+"</span>"+(st?'<span class="rf-st"><i></i>'+esc(st)+"</span>":"")+'</span><span class="rf-bot"><b>'+esc(p.n)+'</b><span class="rfet-ou'+(c?"":" rfet-no")+'">'+(c?EQPIN:"")+'<span class="rfet-t">'+esc(l1)+"</span></span>"+(l2?'<small class="rfet-h">'+esc(l2)+"</small>":"")+'<span class="rfwm">'+
-      wk.map(function(j,i){var w=E.get(j,p.n),cc=w&&C[w];return '<span class="'+(cc?"rf-f":"")+(j===k?" rf-t":"")+'">'+"LMMJV".charAt(i)+"</span>"}).join("")+"</span></span></button>"});
-  return '<div class="rfeq rfeq-vc rfet-g">'+h+"</div>"}
-/* versions C simplifiées : on lit d'abord OÙ est chacun (le chantier en grand) */
-function vueEqS(k,V){var E=window.PCEQ,C=X.CH||{},x=dte(k),P=E.EQ.slice(),h="",auj1=k===TOD();
-  var info=function(p){var v=E.get(k,p.n),c=v&&C[v],o=auj1&&E.ouSuis?E.ouSuis(p.n):null,st=o?((E.OU&&E.OU[o.v])||""):"";if(st==="Sur le chantier")st="Sur place";if(st&&o.h)st+=" "+o.h.replace(":","h");
-    return {v:v,c:c,st:st,t:c?eqCourt(c.n):v?E.nomCase(v).replace("Repos ou congé","Repos"):"Rien de prévu",l:c?[c.v,E.heures?eqH(E.heures(v,k)):""].filter(Boolean).join(" · "):""}};
-  var cons=null;if(P.some(function(p){return !E.get(k,p.n)})){[k,iso(plus(x,1))].forEach(function(j){if(cons)return;Object.keys(C).forEach(function(id){var c=C[id];if(cons||!c||c.st==="done")return;var b=E.besoin(id,j),q=E.qui(id,j).length;if(b>q)cons={id:id,n:c.n,m:b-q,j:j}})})}
-  P.forEach(function(p){var I2=info(p),rien=!I2.v,av='<span class="rfav'+(p.r==="Apprenti"?"":" rf-b")+'">'+E.ini(p.n)+"</span>";
-    var act=rien&&cons?'<span class="rfpill" data-rfp="pl:'+esc(p.n)+":"+esc(cons.id)+":"+k+'">Placer chez '+esc(eqCourt(cons.n))+"</span>":"";
-    if(V==="c1")h+='<button type="button" class="rftl rfes'+(rien?" rf-dk":"")+'" data-rfp="orig"><span class="rfes-p">'+av+"<b>"+esc(p.n)+"</b></span>"+(I2.st?'<span class="rfes-st">'+esc(I2.st)+"</span>":"")+'<span class="rfes-t'+(I2.c?"":" rfes-g")+'">'+esc(I2.t)+"</span>"+(I2.l?'<small class="rfes-l">'+esc(I2.l)+"</small>":"")+act+"</button>";
-    else h+='<div class="rfer"><span class="rfer-p">'+av+"<b>"+esc(p.n)+'</b></span><button type="button" class="rfer-c'+(rien?" rf-dk":"")+'" data-rfp="orig"><span class="rfes-t'+(I2.c?"":" rfes-g")+'">'+esc(I2.t)+"</span>"+(I2.l||I2.st?'<small class="rfes-l">'+esc([I2.st,I2.l].filter(Boolean).join(" · "))+"</small>":"")+act+"</button></div>"});
-  return '<div class="rfeq rfeq-v'+V+(V==="c1"?" rfes-g2":" rfer-g")+'">'+h+"</div>"}
 /* version E : rangé PAR CHANTIER, avec la brique validée du Planning Jour (colonne de gauche + carte 26 px) ; tient même avec beaucoup de monde */
 function vueEqE(k){var E=window.PCEQ,C=X.CH||{},x=dte(k),P=E.EQ.slice(),h="";
   var av=function(p){return '<span class="rfav'+(p.r==="Apprenti"?"":" rf-b")+'">'+E.ini(p.n)+"</span>"};
@@ -454,33 +434,7 @@ function vueEqEGE(k){var E=window.PCEQ,C=X.CH||{},x=dte(k),P=E.EQ.slice(),auj1=k
     cols.push(h+"</div>")}
   return '<div class="rfeg" style="grid-template-columns:repeat('+Math.min(4,Math.max(2,cols.length))+',minmax(0,1fr))">'+cols.join("")+"</div>"}
 function eqCourt(n){return String(n||"").replace(/^(M\.|Mme|Mlle|Mr|Monsieur|Madame)\s+/,"")}
-var EQV=lsG("pc-eq-v","a");
-function vueEquipe(k){var E=window.PCEQ;if(EQV==="e"&&E&&E.EQ&&E.EQ.length)return ge()?vueEqEGE(k):vueEqE(k);if((EQV==="c1"||EQV==="c2")&&E&&E.EQ&&E.EQ.length)return vueEqS(k,EQV);if(EQV==="c"&&E&&E.EQ&&E.EQ.length)return vueEqT(k);if(!E||!E.EQ||!E.EQ.length)return '<div class="rfeq"><button type="button" class="rftl rfeq-vide" data-rfp="eqadd"><b>Votre équipe est vide</b><small>Touchez ici ou le « + » en haut pour ajouter une personne ou un sous-traitant</small></button></div>';
-  var x=dte(k),lun=plus(x,-((x.getDay()+6)%7)),wk=[0,1,2,3,4].map(function(i){return iso(plus(lun,i))}),C=X.CH||{},P=E.EQ.slice(),auj1=k===TOD(),h="";
-  var estCh=function(v){return !!(v&&C[v])};
-  /* une couleur différente par chantier sur cet écran */
-  var PAL=["var(--k-run)","var(--k-visit)","var(--k-liv)","var(--k-autre)","var(--k-devis)","var(--k-plan)"],COL={},pris=[];
-  var col=function(id){if(COL[id])return COL[id];var c=E.couleur?E.couleur(id):PAL[0];if(pris.indexOf(c)>-1)c=PAL.filter(function(x){return pris.indexOf(x)<0})[0]||c;pris.push(c);COL[id]=c;return c};Object.keys(C).forEach(col);
-  var st=function(n){var o=auj1&&E.ouSuis?E.ouSuis(n):null;if(!o)return "";var t=(E.OU&&E.OU[o.v])||"";if(t==="Sur le chantier")t="Sur place";return t+(o.h?" "+o.h.replace(":","h"):"")};
-  var pers=function(p,lib){var s=st(p.n);return '<span class="rfeq-p"><span class="rfav'+(p.r==="Apprenti"?"":" rf-b")+'">'+E.ini(p.n)+'</span><span class="rfeq-pt"><b>'+esc(p.n)+'</b>'+(lib||s?'<small'+(s?' class="rf-on"':"")+'>'+esc(lib||s)+"</small>":"")+"</span></span>"};
-  /* ceux qui ne sont pas sur un chantier */
-  var A=P.filter(function(p){return !estCh(E.get(k,p.n))});
-  if(A.length){var lib=A.filter(function(p){return !E.get(k,p.n)}),cons=null;
-    if(lib.length){[k,iso(plus(x,1))].forEach(function(j){if(cons)return;Object.keys(C).forEach(function(id){var c=C[id];if(cons||!c||c.st==="done")return;var b=E.besoin(id,j),q=E.qui(id,j).length;if(b>q)cons={id:id,n:c.n,m:b-q,j:j}})})}
-    h+='<div class="rftl rfeq-c rfeq-a'+(lib.length?" rf-dk":"")+'"><span class="rfeq-h"><b>'+(lib.length?"À placer":"Pas sur un chantier")+'</b>'+(lib.length&&cons?'<button type="button" class="rfpill" data-rfp="pl:'+esc(lib[0].n)+":"+esc(cons.id)+":"+k+'">Placer chez '+esc(eqCourt(cons.n))+"</button>":"")+'</span><span class="rfeq-ps">'+
-      A.map(function(p){var v=E.get(k,p.n);return pers(p,v?E.nomCase(v).replace("Repos ou congé","Repos"):"Rien de prévu")}).join("")+"</span></div>"}
-  /* les lieux du jour */
-  var L=Object.keys(C).map(function(id){return C[id]}).filter(function(c){return c&&(E.qui(c.id,k).length||(c.st!=="done"&&E.besoin(c.id,k)>0))}).sort(function(a,b){return E.qui(b.id,k).length-E.qui(a.id,k).length});
-  L.forEach(function(c){var Q=E.qui(c.id,k),B=E.besoin(c.id,k),m=B-Q.length,hr=E.heures?eqH(E.heures(c.id,k)):"";
-    h+='<button type="button" class="rftl rfeq-c" data-rfp="orig" style="--cc:'+col(c.id)+'"><span class="rfeq-h"><i class="rfeq-pt0"></i><b>'+esc(c.n)+'</b>'+(m>0?'<em class="rfeq-m">Il manque '+m+"</em>":'<em>'+Q.length+" pers.</em>")+'</span><small class="rfeq-ou">'+EQPIN+esc([c.v,hr].filter(Boolean).join(" · "))+'</small><span class="rfeq-ps">'+(Q.length?Q.map(function(p){return pers(p)}).join(""):'<span class="rfeq-pv">Personne pour l’instant</span>')+"</span></button>"});
-  h='<div class="rfeq-d">'+h+"</div>";
-  /* la semaine de chacun, en couleurs de chantier */
-  var vus=[];
-  if(EQV!=="d")h+='<div class="rftl rfeq-s"><span class="rfeq-sh"><b>Semaine '+semaineNo(x)+"</b>"+wk.map(function(j,i){return '<span class="'+(j===k?"rf-t":"")+'">'+"LMMJV".charAt(i)+"</span>"}).join("")+"</span>"+
-    P.map(function(p){return '<button type="button" class="rfeq-r" data-rfp="orig"><span class="rfeq-rn">'+esc(p.n)+"</span>"+wk.map(function(j){var v=E.get(j,p.n),c=estCh(v)?C[v]:null;if(c&&vus.indexOf(v)<0)vus.push(v);
-      var ab=v&&(v==="repos"||(E.ABS&&E.ABS[v]));return '<span class="rfeq-j'+(c?" ch":v==="bureau"?" bu":ab?" ab":" vi")+(j===k?" rf-t":"")+'"'+(c?' style="--cc:'+col(v)+'"':"")+">"+(c?esc(eqCourt(c.n).charAt(0).toUpperCase()):v==="bureau"?"B":ab?"–":"")+"</span>"}).join("")+"</button>"}).join("")+
-    '<span class="rfeq-lg">'+vus.map(function(v){return '<span data-l="'+esc(eqCourt(C[v].n).charAt(0).toUpperCase())+'" style="--cc:'+col(v)+'"><i>'+esc(eqCourt(C[v].n).charAt(0).toUpperCase())+"</i>"+esc(eqCourt(C[v].n))+"</span>"}).join("")+'<span class="bu"><i>B</i>Bureau</span></span></div>';
-  return '<div class="rfeq rfeq-v'+EQV+'">'+h+"</div>"}
+function vueEquipe(k){var E=window.PCEQ;if(!E||!E.EQ||!E.EQ.length)return '<div class="rfeq"><button type="button" class="rftl rfeq-vide" data-rfp="eqadd"><b>Votre équipe est vide</b><small>Touchez ici ou le « + » en haut pour ajouter une personne ou un sous-traitant</small></button></div>';return ge()?vueEqEGE(k):vueEqE(k)}
 function tete(){var k=psel(),D=[],t=auj();for(var i=-XT;i<14-XT;i++)D.push({k:iso(plus(t,i)),x:plus(t,i),ev:evs(iso(plus(t,i)))});var si=-1;D.forEach(function(j,i){if(j.k===k)si=i});
   var wk=(PT==="jour"||PT==="equipe")&&si>=0?bande(D,si,"pd:"):"",tabs=[["jour","Jour"],["semaine","Semaine"],["mois","Mois"],["carte","Carte"]];if($('[data-seg="equipe"]'))tabs.push(["equipe","Équipe"]);
   var titre=PT==="semaine"?"Semaine "+semaineNo(dte(k)):PT==="mois"?mois(k):"Semaine "+semaineNo(dte(k));
