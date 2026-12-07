@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr" class="rf">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette : planning du client et du sous-traitant</title>
+<link rel="stylesheet" href="rf.css">
+<style>
+/* maquette 7/12 (pas en ligne) : la page du client et du sous-traitant au style de l'Espace, sans défilement */
+html,body{margin:0;height:100%;overflow:hidden;background:var(--rf-bg);color:var(--rf-ink);font-family:Manrope,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+button{font:inherit;border:0;background:none;color:inherit;padding:0;cursor:pointer}
+.pg{height:100%;display:flex;flex-direction:column}
+html.rf .rfb{margin:0;border-radius:0 0 24px 24px;padding:calc(max(env(safe-area-inset-top),18px) + 4px) 18px 18px}
+.hd-s{font-size:13px;color:#AEAEB2;padding:0 4px}
+.hd-t{font-size:22px;font-weight:600;letter-spacing:-.02em;padding:2px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hk{margin-top:16px;padding:0 4px;font-size:13px;color:#AEAEB2}
+.hn{padding:0 4px;font-size:38px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.hs{padding:0 4px;font-size:14px;color:#C7C7CC;margin-top:4px}
+.hb{display:flex;gap:8px;margin-top:14px}
+.hb button{flex:1;height:46px;border-radius:999px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.hb .w{background:#fff;color:#111}.hb .d{background:#3A3A3D;color:#fff}
+.hb svg,.rfic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ring{display:flex;align-items:center;gap:14px;margin-top:14px;padding:0 4px}
+.ring b.p{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:conic-gradient(var(--rf-la) 75%,#3A3A3D 0);position:relative}
+.ring b.p:before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--rf-blk)}
+.ring b.p span{position:relative}
+.bd{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 10px 12px;gap:8px}
+.h2{font-size:17px;font-weight:600;margin:2px 6px 2px}
+.rfcd.pa{opacity:.45}
+.tl{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+html.rf .rftl{min-height:88px;padding:12px 6px 10px;align-items:center;text-align:center;border-radius:26px}
+html.rf .rftl .rf-top{justify-content:center;position:relative}
+html.rf .rftl .rf-top .nb{position:absolute;right:-12px;top:-6px;min-width:20px;height:20px;font-size:11.5px}
+html.rf .rftl .rf-bot{margin-top:8px}
+html.rf .rftl .rf-bot b{font-size:12.5px;-webkit-line-clamp:1!important}
+html.rf .rftl .rf-bot small{display:none!important}
+html.rf .rftl .rf-bot small{display:block;font-size:12px;color:var(--rf-mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf .rftl.rf-dk .rf-bot small{color:#AEAEB2}
+.nb{min-width:24px;height:24px;border-radius:12px;background:var(--rf-red);color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.qui{font-size:12px;color:var(--rf-mute)}
+.rf-dk .qui{color:#AEAEB2}
+</style>
+</head>
+<body>
+<div class="pg" id="pg"></div>
+<script>
+var Q=new URLSearchParams(location.search),V=Q.get('v')||'st';
+var S={ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',nav:'<svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>',
+ res:'<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',lieu:'<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+ plan:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 12h6M14 12h6.5M12 3.5v5M12 13v7.5"/></svg>',
+ msg:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg>',
+ photo:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
+function rw(j,n,t,s,dk,pa){return '<div class="rfrw"><div class="rf-tc rf-d"><small>'+j+'</small><b>'+n+'</b></div><div class="rf-bd"><div class="rfcd'+(dk?' rf-dk':'')+(pa?' pa':'')+'"><span class="rf-x"><b>'+t+'</b><small>'+s+'</small></span></div></div></div>'}
+function tu(ic,t,s,nb,dk){return '<button class="rftl'+(dk?' rf-dk':'')+'"><span class="rf-top"><span class="rfic">'+ic+'</span>'+(nb?'<span class="nb">'+nb+'</span>':'')+'</span><span class="rf-bot"><b>'+t+'</b><small>'+s+'</small></span></button>'}
+var h;
+if(V==='st'){
+ h='<div class="rfb"><div class="hd-s">Invité par ProClik Test</div><div class="hd-t">Cabinet Alpes Kiné · Meylan</div>'+
+  '<div class="hk">Votre prochain passage</div><div class="hn">Lun 19 oct</div><div class="hs">8 h – 12 h · Spots de l’accueil</div>'+
+  '<div class="hb"><button class="w">'+S.ok+'J’y serai</button><button class="d">'+S.nav+'Itinéraire</button></div></div>'+
+  '<div class="bd"><div class="h2">Vos jours sur ce chantier</div>'+
+  rw('Mer','14','Saignées et gaines','13 h – 17 h · fait',0,1)+rw('Jeu','15','Boîtiers et câbles','8 h – 12 h · fait',0,1)+rw('Lun','19','Spots de l’accueil','8 h – 12 h',1)+
+  '<div class="tl">'+tu(S.res,'Réserve','Un spot de l’accueil clignote',1,1)+tu(S.lieu,'Accès','Adresse, clés, horaires')+tu(S.plan,'Plan','Dernière version')+tu(S.msg,'Messages','Tout le chantier','')+'</div></div>'}
+else{
+ h='<div class="rfb"><div class="hd-s">Suivi par ProClik Test</div><div class="hd-t">Cabinet Alpes Kiné · Meylan</div>'+
+  '<div class="ring"><b class="p"><span>75 %</span></b><div><div style="font-size:13px;color:#AEAEB2">En ce moment</div><div style="font-size:22px;font-weight:600;letter-spacing:-.02em">Bandes et joints</div><div style="font-size:13.5px;color:#C7C7CC;margin-top:2px">Fin prévue lun 19 oct</div></div></div></div>'+
+  '<div class="bd"><div class="h2">Qui vient, et quand</div>'+
+  rw('Lun','19','Élec Belledonne','8 h – 12 h · spots de l’accueil')+rw('','','Plomberie du Vercors','13 h – 16 h · pose du lavabo')+rw('','','Réception avec vous','15 h 30 · ProClik Test',1)+
+  '<div class="tl">'+tu(S.res,'Réserves','3 en cours',3,0)+tu(S.msg,'Messages','Bonjour, les patients…',1)+tu(S.plan,'Plan','Dernière version')+tu(S.photo,'Photos','Au fil des jours')+'</div></div>'}
+document.getElementById('pg').innerHTML=h;
+/* petit écran : les jours déjà passés s'effacent d'abord */
+var tl=document.querySelector('.tl'),pa=[].slice.call(document.querySelectorAll('.rfcd.pa'));while(tl&&tl.getBoundingClientRect().bottom>innerHeight-12&&pa.length){pa.shift().closest('.rfrw').style.display='none'}
+</script>
+</body>
+</html>
