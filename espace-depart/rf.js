@@ -705,7 +705,12 @@ function pgSync(v){var V=vue(v);if(!V||!tel())return;var c=PG[v],t=$("#rfpgh",V)
   if(v==="chantiers"&&$(".chw-tete.rf-cache",V))requestAnimationFrame(function(){var g=$(".chw-g",V),nb=$("#rfnav .rf-pil");if(!g||!g.offsetParent)return;
     /* la fiche chantier : les tuiles prennent toute la place jusqu'à la barre (pas de vide en bas) */
     var bas=(nb?nb.getBoundingClientRect().top:innerHeight-80)-12,h=Math.floor(bas-g.getBoundingClientRect().top);if(h>200&&Math.abs(h-g.offsetHeight)>2){g.style.height=h+"px";g.style.alignContent="stretch"}});
-  if(!V.classList.contains("rfpg"))V.classList.add("rfpg");var nb=$("#rfnav .rf-pil");if(nb){var bb=Math.round(nb.getBoundingClientRect().top-V.getBoundingClientRect().top-10);if(bb>200)root.style.setProperty("--rf-bas",bb+"px")}}
+  if(!V.classList.contains("rfpg"))V.classList.add("rfpg");majBas(V)}
+/* 8/12 0h34 RÈGLE Cyril : s'adapter à toutes les tailles. Le bas de page suit la barre du bas, ou la barre d'outils d'une fenêtre
+   (barre du bas cachée), et se recalcule quand la taille change (rotation, barre Safari, fenêtre PC) : rien ne passe dessous. */
+function majBas(V){var nb=$("#rfnav .rf-pil"),r=nb&&nb.getBoundingClientRect();if(!r||!r.height){var o=$("#rfout");r=o&&o.getBoundingClientRect()}
+  if(r&&r.height){var bb=Math.round(r.top-V.getBoundingClientRect().top-10);if(bb>200)root.style.setProperty("--rf-bas",bb+"px")}}
+var tBas=0;addEventListener("resize",function(){clearTimeout(tBas);tBas=setTimeout(function(){var v=courant();if(root.classList.contains("rfp-"+v))pgSync(v);else{var V=vue(v);if(V&&tel())majBas(V)}},120)});
 var PGOBS={};
 function pgVeille(v){var V=vue(v);if(!V||PGOBS[v])return;var tm=0;
   PGOBS[v]=new MutationObserver(function(rs){if(!rs.some(function(r){var t=r.target;return !(t.closest&&t.closest("#rfpgh,#rfpgc"))}))return;

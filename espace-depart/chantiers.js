@@ -930,17 +930,18 @@ function fourTuiles(c){var BLs=(c.scans||[]).filter(function(d){return d.ty==='b
  h+=matTuile(c);
  return h?'<div class="fo-tus">'+h+'</div>':''}
 /* les dossiers de la page Documents : la liste du dossier en fenêtre (cartes), le plus récent en haut */
-function dosVrais(){var v=document.getElementById('ch-vdos');return v?[].slice.call(v.querySelectorAll('.rfl-c')):[]}
+/* 8/12 0h23 Cyril : le dossier « Devis et factures » ne compte que les vrais devis et factures (pas la demande du formulaire ni ses pré-devis, data-vc) */
+function dosVrais(){var v=document.getElementById('ch-vdos');return v?[].slice.call(v.querySelectorAll('.rfl-c')).filter(function(x){return !x.hasAttribute('data-vc')}):[]}
 /* où en est l'argent avec le client : le devis ou la facture le plus récent et son état (VosFactures), sinon le pré-devis / la demande */
 function cliEtat(c){var x=VD[c.dos],D=x&&x.docs||[];
  if(D.length){var d=D.filter(function(y){return y.type!=='avoir'}).sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))})[0];
-  if(d)return (d.type==='devis'?'Devis':/acompte|advance/i.test(d.type)?'Facture d\'acompte':'Facture')+(d.numero?' '+d.numero:'')+((d.statut_libelle||d.statut)?' · '+(d.statut_libelle||d.statut):'')}
+  if(d)return (d.type==='devis'?'Devis':/acompte|advance/i.test(d.type)?'Facture d\'acompte':d.type==='solde'?'Facture finale':'Facture')+(d.numero?' '+d.numero:'')+((d.statut_libelle||d.statut)?' · '+(d.statut_libelle||d.statut):'')}
  var L=c.docs||[],l=L[L.length-1];if(l)return (TYD[l.ty]||'Document')+' · '+(l.st==='brouillon'?'brouillon':'créé'+(l.ty==='devis'?'':'e'))+(l.ttc?' · '+eur(l.ttc):'');
- if(x&&x.dem&&(x.dem.pre_devis||[]).length)return 'Pré-devis à vérifier';if(x&&x.dem)return 'Demande du formulaire';return ''}
+ return ''}
 function dosMajCli(){var c=CH[cur];if(!c||!c._dosG)return;var g=c._dosG[0],V=dosVrais(),n=g[4].length+V.length,e=document.getElementById('ch-dcn'),sm=document.getElementById('ch-dcs');
  if(e)e.textContent=n||'';if(sm&&!sm.classList.contains('ch-dos-av')){sm.textContent=cliEtat(c)||(n?'devis, factures':'vide')}var bt=e&&e.closest('.ch-dos-t');if(bt)bt.classList.toggle('vide',!n)}
 function dosOuvrir(c,k){var g=(c._dosG||[]).filter(function(x){return x[0]===k})[0];if(!g)return;var V=k==='cli'?dosVrais():[],n=g[4].length+V.length;
- X.xopen(g[1],(n?n+' document'+(n>1?'s':''):'Aucun document')+' · '+c.n,(g[4].length?rfCartes(g[4]):'')+(V.length?'<div class="rfl">'+V.map(function(x){return x.outerHTML}).join('')+'</div>':'')+(n?'':'<p class="hint" style="margin:4px 6px">Rien dans ce dossier pour l\'instant. Touchez « Scanner » pour en ajouter.</p>'),
+ X.xopen(g[1],(n?n+' document'+(n>1?'s':''):'Aucun document')+' · '+c.n,(g[4].length?rfCartes(g[4]):'')+(V.length?'<div class="rfl">'+V.map(function(x){return x.outerHTML}).join('')+'</div>':'')+(n?'':'<p class="hint" style="margin:4px 6px">'+(k==='cli'?'Pas encore de devis ni de facture. Touchez « Créer » pour en faire un.':'Rien dans ce dossier pour l\'instant. Touchez « Scanner » pour en ajouter.')+'</p>'),
   '<button class="btn" data-xclose>Fermer</button>'+(k==='cli'?'<button class="btn go" id="ch-dcreer">Créer</button>':'<button class="btn go" id="ch-dscan">Scanner</button>'),function(){
   $$('#xsheet [data-chsv]').forEach(function(b){b.addEventListener('click',function(){scanVoir(c,b.dataset.chsv)})});
   $$('#xsheet [data-cdoc]').forEach(function(b){b.addEventListener('click',function(){voirDoc(c,b.dataset.cdoc)})});
@@ -1095,7 +1096,7 @@ function documents(c){var o=dos(c),L=[],vd=dossierVrai(c);
   /* 7/12 23h18 Cyril : « la liste déroulante fait un peu brouillon, les classer dans des DOSSIERS à ouvrir » → la page = 5 dossiers
      en tuiles (nombre + dernier ajouté), pleine page sans défilement ; toucher un dossier = sa liste en fenêtre, le plus récent en haut.
      Le dossier du client (formulaire, pré-devis, devis VosFactures) se charge dans #ch-vdos (caché) et entre dans « Client ». */
-  var GR=[['cli','Client','devis, factures','<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/>',[]],['ff','Factures fournisseurs','',PW.fact,[]],['bl','Bons de livraison','',PW.truck,[]],['df','Devis fournisseurs','',PW.dev,[]],['autre','Autres','PV, plans…',PW.docs,[]]],gi=function(k){return GR.filter(function(g){return g[0]===k})[0]||GR[4]};
+  var GR=[['cli','Devis et factures','devis, factures','<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/>',[]],['ff','Factures fournisseurs','',PW.fact,[]],['bl','Bons de livraison','',PW.truck,[]],['df','Devis fournisseurs','',PW.dev,[]],['autre','Autres','PV, plans…',PW.docs,[]]],gi=function(k){return GR.filter(function(g){return g[0]===k})[0]||GR[4]};
   (c.scans||[]).forEach(function(d,i){gi(d.ty)[4].push(LS[i])});LD.forEach(function(x){gi('cli')[4].push(x)});c._dosG=GR;
   /* 7/12 23h26 Cyril OK : tuile Client = où en est l'argent avec le client ; pastille rouge = documents « à vérifier » (double possible) */
   var AV={};(c.scans||[]).forEach(function(d){if(d.adbl){var k=gi(d.ty)[0];AV[k]=(AV[k]||0)+1}});
