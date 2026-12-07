@@ -849,6 +849,12 @@ html[data-theme=dark] .ch-cle-des{background:#1A1A1C}html[data-theme=dark] .ch-c
 @media (min-width:700px){.ch-cle-dz{width:150px}}
 @media (max-height:700px){.ch-cle>.hint{display:none}}
 
+/* champ « Écrire le code » (7/12, Cyril choix 2 : champ gris avec crayon) */
+.ch-cle-ec{margin-top:9px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#F2F2F4;color:#0F0F10;border:0;border-radius:16px;padding:12px 14px;font:600 17px/1.1 inherit;font-family:inherit;letter-spacing:.04em;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.ch-cle-ec span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ch-cle-ec span.v{color:#8E8E93;font-weight:400;font-size:15px;letter-spacing:0}.ch-cle-ec svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html[data-theme=dark] .ch-cle-ec{background:#2C2C2E;color:#F4F4F5}
+.ch-cle-dt{flex:1}
+@media (max-width:380px){.ch-cle-des{gap:10px;padding:12px}.ch-cle-ec{padding:11px 10px;gap:4px}.ch-cle-ec span.v{font-size:14px}}
+@media (max-width:340px){.ch-cle-ec svg{display:none}.ch-cle-ec span.v{font-size:13.5px}}
 /* 7/12 nombre discret sur les petites tuiles du chantier (photos, notes, documents…) */
 #chx .chw .chw-nb{position:absolute;top:9px;right:10px;min-width:22px;height:22px;border-radius:11px;padding:0 6px;display:grid;place-items:center;background:rgba(120,120,128,.14);color:inherit;font-size:12px;font-weight:700;font-style:normal;font-variant-numeric:tabular-nums;line-height:1}
 #chx .chw-g.ep-edit .chw-nb{display:none}

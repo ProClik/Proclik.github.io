@@ -377,7 +377,7 @@ function cleDessin(cd){cd=String(cd||'');var court=/^[0-9A-Za-z]{0,6}$/.test(cd)
   '<rect class="t" x="70" y="186" width="100" height="34" rx="12"/><path class="t" d="M110 203h20"/>'+
   '</svg>'}
 function cleFenetre(c){var cd=String(c.cle||''),PL=(c.clePh||[]).slice(),MAXP=5;
- X.xopen('Boîte à clé',c.n+(c.v?' · '+c.v:''),'<div class="ch-cle"><div class="ch-cle-des"><span class="ch-cle-dz">'+cleDessin(cd)+'<input id="ch-cle-in" aria-label="Code de la boîte à clé" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" value="'+esc(cd)+'"></span><span class="ch-cle-dt"><b>Code de la boîte</b><small>Touchez les chiffres pour l\'écrire</small></span></div>'+
+ X.xopen('Boîte à clé',c.n+(c.v?' · '+c.v:''),'<div class="ch-cle"><div class="ch-cle-des"><span class="ch-cle-dz">'+cleDessin(cd)+'<input id="ch-cle-in" aria-label="Code de la boîte à clé" inputmode="tel" data-sxcode autocomplete="off" spellcheck="false" maxlength="16" value="'+esc(cd)+'"></span><span class="ch-cle-dt"><b>Code de la boîte</b><button type="button" class="ch-cle-ec" id="ch-cle-ec"><span class="v">'+(cd?'Changer le code':'Écrire le code')+'</span><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button></span></div>'+
   '<label class="field">Où est la boîte<input id="ch-cle-ou" autocomplete="off" placeholder="Ex. : à gauche du portail" maxlength="80" value="'+esc(String(c.cleOu||''))+'"></label>'+
   '<div class="ch-cle-ph" id="ch-cle-ph"></div>'+
   '<p class="hint">Il s\'affiche sur la page du chantier, pour vous et pour ceux qui ont accès à ce chantier. Laissez le code vide pour l\'enlever.</p></div>',
@@ -390,7 +390,8 @@ function cleFenetre(c){var cd=String(c.cle||''),PL=(c.clePh||[]).slice(),MAXP=5;
    $$('#ch-cle-ph [data-clez]').forEach(function(b){b.addEventListener('click',function(){cleGrand(PL,+b.dataset.clez)})});
    var ad=$('#ch-cle-add');if(ad)boutonFichier(ad,'cle-ph','image/*',false,true,function(F){var place=MAXP-PL.length;F.slice(0,place).forEach(function(f){cleReduire(f,function(u){if(u&&PL.length<MAXP){PL.push(u);vue()}})});if(F.length>place)X.toast('5 photos au plus','Les premières sont gardées.')})}
   vue();
-  var ci=$('#ch-cle-in'),dz=$('.ch-cle-dz');if(ci&&dz){var maj=function(){var sv=$('.ch-cle-svg',dz);if(sv)sv.outerHTML=cleDessin(ci.value.trim())};ci.addEventListener('input',maj);ci.addEventListener('change',maj)}
+  var ec=$('#ch-cle-ec');if(ec)ec.addEventListener('click',function(){var i=$('#ch-cle-in');if(!i)return;if(!(window.PCSaisie&&PCSaisie.ouvre(i)))i.focus()});
+  var ci=$('#ch-cle-in'),dz=$('.ch-cle-dz');if(ci&&dz){var maj=function(){var v=ci.value.trim(),sv=$('.ch-cle-svg',dz),t=$('#ch-cle-ec span');if(sv)sv.outerHTML=cleDessin(v);if(t)t.textContent=v?'Changer le code':'Écrire le code'};ci.addEventListener('input',maj);ci.addEventListener('change',maj)}
   var ok=$('#ch-cle-ok');if(ok)ok.addEventListener('click',function(){var v=String(($('#ch-cle-in')||{}).value||'').trim().slice(0,16);
    var w=String(($('#ch-cle-ou')||{}).value||'').trim().slice(0,80);
    if(v)c.cle=v;else delete c.cle;if(w)c.cleOu=w;else delete c.cleOu;if(PL.length)c.clePh=PL.slice();else delete c.clePh;saveCH();X.xclose();if(cur===c.id&&!ong)ouvrir(c.id);X.toast(v?'Code enregistré':'Code enlevé',v?'Boîte à clé : '+v+(w?' · '+w:''):c.n)})})}
