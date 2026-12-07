@@ -603,7 +603,7 @@ function get(chemin,jeton){return fetch(SERVICE+chemin,{headers:{Authorization:'
 function message(t,s){app.innerHTML='<div class="porte"><div class="card monte"><div class="logo">'+LOGO+'</div><h1>'+esc(t)+'</h1><p>'+esc(s)+'</p></div></div>'}
 /* écran du code : même porte que la démo, cette fois avec le vrai code reçu par SMS */
 function porte(o){/* o = {n, ent, tel, envoye, envoyer(), valider(code)} */
-  function txt(x){return x.envoye?'Pour vérifier que c\'est bien vous, nous venons d\'envoyer un code par SMS'+(x.tel?' au '+esc(x.tel):'')+'.':'Demandez le code à '+esc(o.ent||'l\'entreprise')+' : il s\'affiche sur son téléphone.'}
+  function txt(x){return x.envoye?'Pour vérifier que c\'est bien vous, nous venons d\'envoyer un code par SMS'+(x.tel?' au '+esc(x.tel):'')+'.':esc(o.ent||'L\'entreprise')+' vient de recevoir votre code : elle vous l\'envoie par SMS ou par e-mail.'}
   app.innerHTML='<div class="porte"><div class="card monte"><div class="logo">'+LOGO+'</div><h1>Bonjour'+(o.n?' '+esc(o.n):'')+'</h1>'+
    '<p>'+(o.ent?'<b>'+esc(o.ent)+'</b> '+(o.pose?'vous donne accès à vos poses.':'vous ouvre ce chantier.')+'<br>':'')+'<span id="ptx">'+txt(o)+'</span></p>'+
    '<div class="cases">'+[0,1,2,3,4,5].map(function(i){return '<input inputmode="numeric" maxlength="1" autocomplete="'+(i?'off':'one-time-code')+'" aria-label="Chiffre '+(i+1)+'" data-c="'+i+'">'}).join('')+'</div>'+
@@ -670,7 +670,9 @@ function ouvrir(ch){if(ch==='pose'){ouvrirPose();return}var j=JT[ch];get('/espac
    message('Chantier indisponible',x.erreur||'Réessayez dans un instant.')},
   function(){message('Pas de réseau','Rouvrez la page quand vous aurez du réseau.')})}
 if(SERVICE&&ACC){var envL=function(){return post('/espace/acces',{code:ACC[1]})};
-  envL().then(function(x){if(!x.ok||x.etape!=='code'){message('Lien plus valable',(x.erreur||'Ce lien n\'est plus valable.'));return}
+  var ouvreI=function(y){if(y.ok&&y.invite){JT[y.invite.ch]=y.jeton;ecrit('pc-inv-j',JT);try{history.replaceState(null,'','invite.html?ch='+encodeURIComponent(y.invite.ch))}catch(e){}ouvrir(y.invite.ch)}else if(y.ok){location.href='./'}};
+  envL().then(function(x){if(x.ok&&x.jeton){ouvreI(x);return}/* sans l'option SMS : le lien suffit (7/12) */
+    if(!x.ok||x.etape!=='code'){message('Lien plus valable',(x.erreur||'Ce lien n\'est plus valable.'));return}
     porte({n:x.n,ent:x.entreprise,pose:x.kind==='pose',tel:x.tel,envoye:x.envoye,envoyer:envL,valider:function(v){return post('/espace/acces',{code:ACC[1],otp:v}).then(function(y){
       if(y.ok&&y.invite){JT[y.invite.ch]=y.jeton;ecrit('pc-inv-j',JT);try{history.replaceState(null,'','invite.html?ch='+encodeURIComponent(y.invite.ch))}catch(e){}ouvrir(y.invite.ch)}
       else if(y.ok){location.href='./'}return y})}})},function(){message('Pas de réseau','Rouvrez le lien quand vous aurez du réseau.')});return}
