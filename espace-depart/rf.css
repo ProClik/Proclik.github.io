@@ -1604,3 +1604,20 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(4)) .fo-tu{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:0;align-items:center}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(4)) .fo-tu .fo-ti{grid-row:1/3;margin:0!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(4)) .fo-tu b,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(4)) .fo-tu small{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 7/12 Cyril : au-dessus de l'iPhone SE, les blocs des Fournitures s'agrandissent pour prendre tout l'écran */
+@media (min-height:700px){
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous:has(#ch-four.fo-rs){display:flex!important;flex-direction:column}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-pane:has(#ch-four.fo-rs){flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs{flex:1 1 auto;display:flex!important;flex-direction:column;min-height:0;margin-bottom:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-liste{flex:1 1 0;min-height:84px;max-height:260px;display:grid!important;grid-template-columns:1fr auto;grid-template-rows:1fr auto;align-items:start;padding:20px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-liste .fo-ln{grid-column:1;grid-row:1}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-liste .fo-pv{grid-column:2;grid-row:1}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-liste .tx{grid-column:1/3;grid-row:2;align-self:end}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-liste .fo-ln{font-size:56px!important;line-height:1}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus{flex:2 1 0;min-height:0;grid-auto-rows:1fr;max-height:440px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu{height:100%;justify-content:space-between}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus:has(.fo-tu:nth-child(4)) .fo-tu{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:14px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus:has(.fo-tu:nth-child(4)) .fo-tu .fo-ti{width:38px!important;height:38px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu b{font-size:17px;margin-top:auto}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs>.jr-four{flex:none}
+}

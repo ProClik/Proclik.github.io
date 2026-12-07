@@ -27,6 +27,23 @@ function maj(){rq=0;if(!H.classList.contains("rf"))return;
  bar.innerHTML=S.map(function(b){return '<button type="button" class="rfo-s" data-i="'+T.indexOf(b)+'">'+svg(b.getAttribute("data-oi"))+'<span>'+b.getAttribute("data-ol")+'</span></button>'}).join("")+
   P.map(function(b){return '<button type="button" class="rfo-p" data-i="'+T.indexOf(b)+'">'+svg(b.getAttribute("data-oi"))+'<span>'+b.getAttribute("data-ol")+'</span></button>'}).join("")}
 function plus(){if(!rq)rq=requestAnimationFrame(maj)}
+/* 7/12 Cyril « bonne idée » : comme sur iPhone, glisser depuis le bord gauche = revenir en arrière dans une fenêtre (la flèche reste) */
+function retour(f){var b;
+ if(f.classList.contains("sheet")){b=[].slice.call(f.querySelectorAll(".xback,.xclose,[data-xclose],[aria-label=Fermer]")).filter(function(x){return !x.hidden&&vu(x)})[0]}
+ else b=d.getElementById("ch-fback")||d.getElementById("ch-back");
+ if(b){b.click();return true}return false}
+var G=null;
+addEventListener("touchstart",function(e){G=null;if(e.touches.length!==1||d.getElementById("sx"))return;var t=e.touches[0];if(t.clientX>26)return;var f=fenetre();if(!f)return;
+ G={f:f,x:t.clientX,y:t.clientY,dx:0,on:false}},{passive:true,capture:true});
+addEventListener("touchmove",function(e){if(!G)return;var t=e.touches[0],dx=t.clientX-G.x,dy=t.clientY-G.y;
+ if(!G.on){if(Math.abs(dy)>14&&Math.abs(dy)>dx){G=null;return}if(dx<10)return;G.on=true;G.f.style.setProperty("transition","none","important");G.f.style.willChange="transform"}
+ G.dx=Math.max(0,dx);G.f.style.setProperty("transform","translateX("+G.dx+"px)","important");G.f.style.setProperty("opacity",String(1-Math.min(.35,G.dx/innerWidth*.5)),"important")},{passive:true,capture:true});
+function fin(){if(!G)return;var g=G;G=null;if(!g.on)return;var f=g.f,loin=g.dx>Math.min(110,innerWidth*.28);
+ f.style.setProperty("transition","transform .22s cubic-bezier(.22,1,.36,1),opacity .22s","important");
+ if(loin){f.style.setProperty("transform","translateX("+innerWidth+"px)","important");f.style.setProperty("opacity","0","important");if(navigator.vibrate)try{navigator.vibrate(6)}catch(x){}
+  setTimeout(function(){retour(f);f.style.setProperty("transition","none","important");f.style.removeProperty("transform");f.style.removeProperty("opacity");f.style.willChange="";setTimeout(function(){f.style.removeProperty("transition")},30)},200)}
+ else{f.style.removeProperty("transform");f.style.removeProperty("opacity");setTimeout(function(){f.style.removeProperty("transition");f.style.willChange=""},240)}}
+addEventListener("touchend",fin,{capture:true});addEventListener("touchcancel",fin,{capture:true});
 new MutationObserver(plus).observe(d.body||H,{subtree:true,childList:true,attributes:true,attributeFilter:["class","hidden"]});
 addEventListener("resize",plus);plus();
 })();
