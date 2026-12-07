@@ -166,6 +166,93 @@ button.jour{border:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highl
 @keyframes monte{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .monte{animation:monte .4s cubic-bezier(.22,1,.36,1) both}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== 7/12 NOUVEAU STYLE de l'Espace (Cyril : « tous les espaces, client, salarié et sous-traitant, à jour avec la dernière version ») =====
+   Mêmes briques que l'Espace : bloc noir collé en haut (arrondi 24 en bas), grands jours de la semaine, tuiles arrondies ; pas de défilement de la page.
+   Chaque tuile ouvre une fenêtre pleine page (bloc noir + croix) qui revient à la page. */
+:root{--c-bg:#F2F2F2;--c-card:#fff;--c-soft:#E9E9EB;--c-ink:#0F0F10;--c-mute:#8E8E93;--c-blk:#262628;--c-dk:#262628;--c-la:#D2AE72;--c-red:#E5484D;--c-coin:24px}
+:root[data-theme=dark]{--c-bg:#0A0A0B;--c-card:#1A1A1C;--c-soft:#232326;--c-ink:#F4F4F5;--c-blk:#1C1C1E;--c-dk:#2C2C2E}
+html.nvon,html.nvon body{background:var(--c-bg);color:var(--c-ink);height:100%;overflow:hidden}
+html.nvon #app{height:100%}
+.nv{height:100%;height:100dvh;display:flex;flex-direction:column;background:var(--c-bg);color:var(--c-ink)}
+.nv svg.i{width:20px;height:20px}
+.nvb{background:var(--c-blk);color:#fff;border-radius:0 0 var(--c-coin) var(--c-coin);padding:calc(max(env(safe-area-inset-top),16px) + 4px) 18px 18px;flex:none}
+.nvt{display:flex;align-items:center;gap:10px}
+.nvx{flex:1;min-width:0}.nvx small{display:block;font-size:13px;color:#AEAEB2}.nvx b{display:block;font-size:21px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nvr{flex:none;width:40px;height:40px;border-radius:50%;background:#3A3A3D;color:#fff;display:grid;place-items:center}
+.nvk{margin-top:14px;font-size:13px;color:#AEAEB2}
+.nvn{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.nvs{font-size:14px;color:#C7C7CC;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nvbt{display:flex;gap:8px;margin-top:14px}
+.nvbt button{flex:1;min-width:0;height:46px;border-radius:999px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.nvbt .w{background:#fff;color:#111}.nvbt .d{background:#3A3A3D;color:#fff}
+.nvbt button:active,.nvtl button:active,.nvw button:active{transform:scale(.97)}
+.nvring{display:flex;align-items:center;gap:14px;margin-top:14px}
+.nvring b.p{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:600;position:relative;flex:none;background:conic-gradient(var(--c-la) calc(var(--p)*1%),#3A3A3D 0)}
+.nvring b.p:before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--c-blk)}.nvring b.p span{position:relative}
+.nvring .x{min-width:0}.nvring .x small{display:block;font-size:13px;color:#AEAEB2}.nvring .x b{display:block;font-size:21px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nvring .x span{display:block;font-size:13.5px;color:#C7C7CC;margin-top:2px}
+.nvbd{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 10px max(10px,env(safe-area-inset-bottom))}
+.nvh{display:flex;align-items:center;gap:8px;padding:0 2px}
+.nvh b{flex:1;font-size:17px;font-weight:600}.nvh b small{font-size:13px;color:var(--c-mute);font-weight:400;margin-left:6px}
+.nva{width:34px;height:34px;border-radius:50%;background:var(--c-card);color:var(--c-ink);display:grid;place-items:center;font-size:18px;line-height:1}
+.nvw{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:minmax(0,1fr);gap:8px;flex:1;min-height:86px;max-height:230px}
+.nvj{border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px dashed rgba(128,128,128,.35);min-width:0;overflow:hidden;color:var(--c-ink);background:transparent}
+.nvj small{font-size:12.5px;color:var(--c-mute)}.nvj b{font-size:22px;font-weight:600;line-height:1.1}
+.nvj .e{font-size:11px;margin-top:6px;color:#AEAEB2;min-height:14px;text-align:center;line-height:1.15;padding:0 2px}
+.nvj.on{background:var(--c-dk);border:1.5px solid var(--c-dk);color:#fff}.nvj.on small{color:#AEAEB2}
+.nvj.non{border:1.5px solid var(--c-red)}.nvj.non .e{color:var(--c-red);font-weight:600}
+.nvj.pa{opacity:.45}.nvj.tod small{color:var(--c-la);font-weight:700}
+.nvok{display:block;width:12px;height:6px;border-left:2px solid var(--c-la);border-bottom:2px solid var(--c-la);transform:rotate(-45deg);margin:2px auto 4px}
+.nvj .ji{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:6px;padding:0 3px}
+.nvj .ji i{min-width:22px;height:22px;border-radius:11px;background:#3A3A3D;color:#fff;font-style:normal;font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:2px;padding:0 5px}
+.nvj .ji i svg{width:11px;height:11px}
+.nvaide{margin:-2px 4px 0;font-size:12.5px;color:var(--c-mute)}
+.nvnt{display:flex;align-items:center;gap:10px;width:100%;background:var(--c-card);border-radius:22px;padding:9px 10px 9px 14px;text-align:left;color:var(--c-ink)}
+.nvnt .tx{flex:1;min-width:0;font-size:13.5px;font-weight:600;line-height:1.25}.nvnt .tx small{display:block;font-weight:400;color:var(--c-mute);font-size:12px}
+.nvnt span.b{flex:none;background:var(--c-dk);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
+.nvtl{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nvtl button{min-height:84px;border-radius:26px;background:var(--c-card);color:var(--c-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 4px;position:relative;min-width:0}
+.nvtl button .r{width:40px;height:40px;border-radius:50%;background:var(--c-soft);display:grid;place-items:center}
+.nvtl button b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.nvtl button.nvdk{background:var(--c-dk);color:#fff}.nvtl button.nvdk .r{background:#3A3A3D}
+.nvtl .nb{position:absolute;top:8px;right:calc(50% - 30px);min-width:20px;height:20px;border-radius:10px;background:var(--c-red);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.nvtl.g2{grid-template-columns:1fr 1fr;flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);margin-top:0}
+@media (min-height:780px){.nvw{max-height:330px}}
+@media (min-height:1000px){.nvw{max-height:420px}}
+@media (min-width:700px){.nvw{max-height:none}.nvtl button{min-height:130px}.nvtl button b{font-size:15px}.nvj b{font-size:30px}.nvj small{font-size:15px}}
+.nvtl.g2 button{min-height:0;align-items:flex-start;justify-content:space-between;padding:16px;text-align:left}
+.nvtl.g2 button b{font-size:16px}.nvtl.g2 button small{font-size:12.5px;color:var(--c-mute);display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.nvtl.g2 button.nvdk small{color:#AEAEB2}.nvtl.g2 .nb{top:14px;right:14px}
+.nvtl.g2 button .bt{width:100%;min-width:0}
+/* fenêtre pleine page */
+.nvf{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--c-bg);color:var(--c-ink);animation:nvup .28s cubic-bezier(.22,1,.36,1)}
+@keyframes nvup{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.nvfh{background:var(--c-blk);color:#fff;border-radius:0 0 var(--c-coin) var(--c-coin);padding:calc(max(env(safe-area-inset-top),16px) + 4px) 18px 18px;display:flex;align-items:flex-start;gap:10px;flex:none}
+.nvfh .x{flex:1;min-width:0}.nvfh .x b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em}.nvfh .x small{display:block;font-size:13.5px;color:#AEAEB2;margin-top:2px}
+.nvfh .nvr{font-size:20px}
+.nvfb{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 10px;display:flex;flex-direction:column;gap:10px}
+.nvff{flex:none;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:var(--c-bg)}
+.nvf .card,.nvf .now{background:var(--c-card);box-shadow:none;border-radius:26px;margin:0;padding:16px}
+.nvf .card>h2{display:none}
+.nvf .vide{color:var(--c-mute);text-align:center;margin:30px 10px;font-size:14.5px}
+.nvf .go{background:var(--c-dk);color:#fff;box-shadow:none;border-radius:999px}
+.nvf .b2.pk,.nvf .pk{box-shadow:none;background:var(--c-soft);border-radius:999px}
+.nvf .ln{border-radius:20px}
+.nvf .fil{max-height:none}
+.nvf .w{display:flex;gap:8px;align-items:flex-end}
+.nvf .w textarea{flex:1;min-width:0;border:0;border-radius:22px;background:var(--c-card);padding:12px 14px;resize:none;color:var(--c-ink);font-size:15px}
+.nvf .w .ro{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none}
+.nvf .w .ro.go{padding:0}
+.nvf .planr svg,.nvf svg.plan{width:100%;height:auto}
+html.nvon #toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+html.nvon{--n1-nuit:#262628;--n1-nuit-fg:#fff}html.nvon[data-theme=dark]{--n1-nuit:#3A3A3D;--n1-nuit-fg:#fff}
+.nvf .ln{background:var(--c-soft);box-shadow:none}.nvf button.ln:active{transform:scale(.98)}
+.nvf .res .rs:first-of-type{border-top:0}
+/* entrée (code SMS) et messages, au même style */
+html.nvon .porte .card{background:var(--c-card);box-shadow:none;border-radius:34px}
+html.nvon .porte .go{background:var(--c-dk);color:#fff;box-shadow:none;border-radius:999px}
+@media (max-height:600px){.nvn{font-size:28px}.nvk{margin-top:10px}.nvbt{margin-top:10px}.nvbt button{height:42px}.nvaide{display:none}.nvbd{gap:8px;padding-top:8px}.nvtl button{min-height:72px;gap:5px}.nvtl button .r{width:34px;height:34px}.nvring{margin-top:10px}.nvring b.p{width:54px;height:54px}}
+@media (max-width:340px){.nvbt button{font-size:14px}.nvj b{font-size:19px}.nvj .e{font-size:10px}.nvtl button b{font-size:11.5px}.nvn{font-size:28px}}
 </style><style id="pc-logo-c">/* logo ProClik graphite (Cyril 4/12) */:root{--pc-logo:#262628}:root[data-theme="dark"]{--pc-logo:#F4F4F5}</style>
 </head><body>
 <div id="app"></div>
@@ -304,48 +391,7 @@ function offre(){if(J.filter(function(j){return j[0]<AUJ}).length<2)return '';
 
 /* ---------- la page du client (Cyril 19/11) : son chantier, ses réserves, sa conversation ---------- */
 var AVC={alpes:[75,'Bandes et joints','lun. 19/10','Réception avec vous lundi à 15 h 30']};
-function client(){var k=P.cli||{n:'',msgs:[],commun:0},a=REEL?[REEL.avc||0,REEL.etape||(REEL.avc>=100?'Travaux terminés':'Préparation'),P.fin?dt(P.fin):'','']:AVC[CID]||[0,'Préparation','',''],R=P.res,o=R.filter(function(r){return r.st!=='val'}).length;
- var qv=[];if(!REEL)P.ent.forEach(function(e){(JOURS[e.id]||[]).forEach(function(j){if(j[0]>=AUJ)qv.push([j[0],e,j[2],j[1]])})});qv.sort(function(x,y){return x[0]<y[0]?-1:1});
- var conv=k.commun?P.msgs:k.msgs;
- var h='<header class="top"><div class="topin"><span class="logo">'+LOGO+'</span><div class="marque"><b>'+esc(ch.n)+' · '+esc(ch.v)+'</b><small>Suivi par '+esc(ARTISAN)+'</small></div><button class="rb pk" id="theme" aria-label="Jour ou nuit"></button></div></header>'+
- '<main><div class="hi monte"><h1>Bonjour '+esc(k.n)+'</h1><p>Vos travaux · '+esc(ch.t)+' '+(REEL?'':'<span class="demo">Démonstration</span>')+'</p></div><div class="grille"><div class="col">'+
- (REEL&&REEL.avc==null?'':'<section class="now monte"><span class="k">Votre chantier</span><div class="avc"><span class="ring" style="--p:'+a[0]+'"><b>'+a[0]+' %</b></span><div><b class="t">'+esc(a[1])+'</b><p>'+(a[2]?'Fin prévue '+esc(a[2])+'. ':'')+esc(a[3])+'</p></div></div></section>')+
- (qv.length?'<section class="card monte"><h2><span class="ic">'+IC.cal+'</span>Qui vient, et quand</h2>'+qv.slice(0,4).map(function(q){var d=dd(q[0]);return '<div class="ln"><span class="r">'+icM(q[1].ic)+'</span><span class="tx"><b>'+JC[d.getDay()]+' '+d.getDate()+' '+MC[d.getMonth()]+' · '+esc(q[1].n)+'</b><small>'+esc(q[2])+' · '+esc(q[3])+'</small></span></div>'}).join('')+'</section>':'')+
- '<section class="card monte res" id="cres"><h2><span class="ic">'+IC.flag+'</span>Un souci ? Les réserves<span class="sp"></span><small>'+(R.length?(o?o+' en cours':'toutes levées'):'aucune')+'</small></h2>'+
-  (!REEL&&PZ.length>1?'<svg class="plan" viewBox="0 0 160 100" aria-label="Plan avec les réserves"><g fill="none" stroke="var(--n1-fg)" stroke-width="2.2" stroke-linejoin="round"><rect x="8" y="8" width="144" height="84" rx="4"/><path d="M76 8v46M8 54h44M76 54h76M112 54v38"/></g>'+
-   PZ.map(function(p){return '<text x="'+(p[1]+p[3]/2)+'" y="'+(p[2]+p[4]-6)+'" text-anchor="middle" class="plt">'+esc(p[0])+'</text>'}).join('')+pins(R)+'</svg>':'')+
-  R.map(function(r,i){var q=quiM(r.ent),nx=(r.phx||[]).length;return '<div class="rs">'+PCPH.vg(r,i,'rn '+RST[r.st][1])+'<div class="tx"><b>'+esc(r.t)+'</b><small>'+esc(r.pc)+' · '+esc(REEL&&r.ent==='pris'?'Pris en charge par '+ARTISAN:r.ent?q.n:ARTISAN+' choisit qui corrige')+(nx?' · '+nx+' photo'+(nx>1?'s':'')+' ajoutée'+(nx>1?'s':''):'')+'</small><span class="pill '+RST[r.st][1]+'">'+RST[r.st][0]+'</span>'+
-   (r.st!=='val'?'<button class="b2 pk fx" data-addph="'+i+'">'+IC.photo+'Ajouter une photo</button>':'')+'</div>'+PCPH.mini(r)+'</div>'}).join('')+
-  '<div id="sig"></div>'+(P.recep?'':'<button class="go" id="sg" style="margin-top:12px">'+IC.flag+'Signaler un problème</button>')+
-  (P.recep?'<button class="ln" data-doc="Procès-verbal de réception" style="margin-top:12px"><span class="r">'+IC.docs+'</span><span class="tx"><b>Réception signée le '+esc(dt(P.recep.d))+'</b><small>Le procès-verbal, avec '+(P.recep.n||'aucune')+' réserve'+(P.recep.n>1?'s':'')+'</small></span>'+IC.chev+'</button>':'')+'</section>'+
- '</div><div class="col">'+
- '<section class="card monte"><h2><span class="ic">'+IC.fil+'</span>'+(k.commun?'La conversation du chantier':'Avec '+esc(ARTISAN))+'</h2>'+
-  (k.commun?luC():'<p class="lu priv">'+IC.lock+'<span>Privé : vous et '+esc(ARTISAN)+' seulement. Les autres entreprises du chantier ne lisent pas ces messages.</span></p>')+'<div class="fil" id="fil">'+cmsgs(conv)+'</div>'+
-  '<div class="w"><textarea id="t" rows="1" placeholder="'+(k.commun?'Écrire à tout le chantier…':'Écrire à '+esc(ARTISAN)+'…')+'"></textarea><button class="ro pk" id="mic" aria-label="Dicter">'+IC.mic+'</button><button class="ro go" id="env" aria-label="Envoyer">'+IC.send+'</button></div></section>'+
- (REEL?partageReel():'<section class="card monte"><h2><span class="ic">'+IC.docs+'</span>Plans et photos</h2>'+
-  '<button class="ln" data-doc="Plan"><span class="r">'+IC.plan+'</span><span class="tx"><b>Le plan</b><small>La dernière version</small></span>'+IC.chev+'</button>'+
-  '<button class="ln" data-doc="Photos du chantier"><span class="r">'+IC.photo+'</span><span class="tx"><b>Photos du chantier</b><small>Ajoutées au fil des jours</small></span>'+IC.chev+'</button></section>')+
- '<p class="acces">'+IC.lock+'<span>Cette page est à vous seul, pour ce chantier. Vous ne voyez ni les prix des entreprises, ni leurs échanges entre elles.</span></p>'+
- '</div></div></main>';
- $('#app').innerHTML=h;
- var th=$('#theme'),rt=document.documentElement,icT=function(){th.innerHTML=rt.getAttribute('data-theme')==='dark'?IC.soleil:IC.lune};icT();
- th.addEventListener('click',function(){var d=rt.getAttribute('data-theme')==='dark'?'light':'dark';rt.setAttribute('data-theme',d);try{localStorage.setItem('pc-theme',d)}catch(e){}icT()});
- [].forEach.call(document.querySelectorAll('[data-doc]'),function(b){b.addEventListener('click',function(){toast(b.dataset.doc+' (démo)')})});lierPartage();
- [].forEach.call(document.querySelectorAll('[data-addph]'),function(b){b.addEventListener('click',function(){var r=P.res[+b.dataset.addph],d=new Date();r.phx=r.phx||[];r.phx.push([k.n,JC[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)]);sauver();toast('Photo ajoutée : '+ARTISAN+' la voit dans la réserve');client()})});
- var sg=$('#sg');if(sg)sg.addEventListener('click',function(){var F={pc:PZ.length===1?PZ[0][0]:'',ph:0};sg.hidden=true;
-  $('#sig').innerHTML='<div class="sigf"><button class="phb" id="sph">'+IC.photo+'<span>Prendre une photo</span></button><textarea id="st" rows="2" placeholder="Ce qui ne va pas, en une phrase…"></textarea>'+
-   (PZ.length>1?'<p class="muted" style="font-size:13px;margin:4px 0 6px">Où ?</p><div class="chs">'+PZ.map(function(p){return '<button class="b2 pk" data-pc="'+esc(p[0])+'" aria-pressed="false">'+esc(p[0])+'</button>'}).join('')+'</div>':'')+
-   '<button class="go" id="sok" style="margin-top:10px">Envoyer à '+esc(ARTISAN)+'</button></div>';
-  $('#sph').addEventListener('click',function(){F.ph=1;var x=$('#sph');x.classList.add('on');x.innerHTML='<span>Photo prise</span>'});
-  [].forEach.call(document.querySelectorAll('[data-pc]'),function(b){b.addEventListener('click',function(){F.pc=b.dataset.pc;[].forEach.call(document.querySelectorAll('[data-pc]'),function(x){x.setAttribute('aria-pressed',String(x===b))})})});
-  $('#sok').addEventListener('click',function(){var t=$('#st').value.trim();if(!t){$('#st').focus();toast('Une phrase suffit');return}if(!F.pc){toast('Touchez la pièce');return}
-   var d=new Date();P.res.push({id:'r'+Date.now().toString(36),t:t,ent:'',pc:F.pc,st:'ouv',par:'cli',d:JC[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1),ph:F.ph});sauver();toast(ARTISAN+' est prévenu : il confie la réserve à la bonne entreprise');client()})});
- var t=$('#t');t.addEventListener('input',function(){t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'});
- $('#mic').addEventListener('click',function(){t.focus();toast('Touchez le micro du clavier pour dicter')});
- $('#env').addEventListener('click',function(){var v=t.value.trim();if(!v){t.focus();return}var d=new Date();
-  conv.push({de:'cli',t:v,h:JC[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+' · '+d.getHours()+' h '+('0'+d.getMinutes()).slice(-2),lu:0});if(k.commun)P.nl=(P.nl||0)+1;else k.nl=(k.nl||0)+1;sauver();
-  $('#fil').innerHTML=cmsgs(conv);t.value='';t.style.height='auto';toast(k.commun?'Envoyé à tout le chantier':'Envoyé à '+ARTISAN+' seulement')});
-}
+function client(){return nvCli()}
 /* TRÈS PRIVÉ (Cyril 19/11) : qui lit la conversation commune, juste au-dessus de la case */
 function luC(){var L=[ARTISAN].concat(P.ent.filter(function(e){return !e.coupe&&e.id!==moi.id}).map(function(e){return e.n}));if(P.cli&&P.cli.commun&&moi.id!=='cli')L.push(P.cli.n+' (client)');
  return '<p class="lu">'+IC.lock+'<span>Lu par : vous, '+esc(L.join(', '))+'</span></p>'}
@@ -409,50 +455,130 @@ function activerNotif(){if(!REEL||!REEL.api){toast('Démonstration : sur votre v
   .then(function(s){return REEL.api('/espace/push/abonner',{abonnement:s.toJSON(),appareil:ios()?'iPhone':'Téléphone'})})
   .then(function(x){if(!x||!x.ok)throw new Error((x&&x.erreur)||'service');ecrit('pc-inv-push-'+CID,Date.now());toast('C’est activé : vous serez prévenu ici');chantier()})})
  .catch(function(){toast('Pas pu activer. Réessayez dans un instant.')})}
-function chantier(){
- if(termine)return fini();
- if(ROLE==='cli')return client();
- var nx=J.filter(function(j){return j[0]>=AUJ})[0],dec=P.msgs.filter(function(x){return x.epi});
- var h='<header class="top"><div class="topin"><span class="logo">'+LOGO+'</span><div class="marque"><b>'+esc(ch.n)+' · '+esc(ch.v)+'</b><small>'+(ROLE==='sal'?'Votre équipe · '+esc(ARTISAN):'Invité par '+esc(ARTISAN))+'</small></div><button class="rb pk" id="theme" aria-label="Jour ou nuit"></button></div></header>'+
- '<main><div class="hi monte"><h1>Bonjour '+esc(moi.n)+'</h1><p>'+esc(moi.m)+' · '+esc(ch.t)+' '+(REEL?'':'<span class="demo">Démonstration</span>')+'</p></div><div class="grille"><div class="col">'+mesRes()+
- (nx?'<section class="now monte"><span class="k">Votre prochain passage</span><b class="t">'+esc(dt(nx[0]))+' · '+esc(nx[1])+'</b><p>'+esc(nx[2])+'. '+esc(ARTISAN)+' compte sur vous ce jour-là.</p>'+
-  '<div class="row"><button class="w'+(toutConfirme()?' ok':'')+'" id="jy">'+IC.check+(!toutConfirme()?'Je serai là':aVenir().every(function(k){return mesPres()[k]==='ok'})?'C\'est confirmé':'Réponse envoyée')+'</button><button class="h" id="iti">'+IC.route+'Itinéraire</button></div></section>':'')+
- carteNotif()+'<section class="card monte"><h2><span class="ic">'+IC.cal+'</span>Vos jours sur ce chantier</h2>'+(J.length?'':'<p class="muted" style="margin:0">Pas encore de jour prévu. '+esc(ARTISAN)+' vous prévient dès que c\'est calé.</p>')+'<div class="jours">'+J.map(function(j){var d=dd(j[0]),av=j[0]>=AUJ,pr=mesPres()[j[0]],t=av?'button type="button" data-pj="'+j[0]+'"':'div';return '<'+t+' class="jour'+(pr==='non'&&av?' non':pr==='ok'&&av?' ok':j===nx?' next':!av?' passe':'')+'"><small>'+JC[d.getDay()]+'</small><b>'+d.getDate()+'</b><span>'+MC[d.getMonth()]+' · '+esc(j[1])+'</span>'+(av&&pr?'<span class="pr">'+(pr==='non'?'Pas là':'Confirmé')+'</span>':'')+'</'+(av?'button':'div')+'>'}).join('')+'</div>'+(J.some(function(j){return j[0]>=AUJ})?'<p class="muted" style="margin:10px 2px 0;font-size:12.5px">Pas là un jour ? Touchez-le.</p>':'')+'</section>'+
- '<section class="card monte"><h2><span class="ic">'+IC.map+'</span>Le chantier</h2>'+
-  '<div class="ln"><span class="r">'+IC.map+'</span><span class="tx">'+(REEL?'<b>'+esc(ch.adr||ch.v||'Adresse à demander')+'</b><small>'+(ch.adr?'Touchez « Itinéraire » pour y aller':'L\'adresse exacte : demandez-la à '+esc(ARTISAN))+'</small>':'<b>[adresse], Meylan</b><small>Rez-de-chaussée · se garer sur le parking du cabinet</small>')+'</span></div>'+
-  (REEL?'':'<div class="ln"><span class="r">'+IC.key+'</span><span class="tx"><b>Clés à l\'accueil du cabinet</b><small>Demander Mme Garnier</small></span></div>'+
-  '<div class="ln"><span class="r">'+IC.clock+'</span><span class="tx"><b>8 h – 17 h</b><small>Pas de bruit pendant les consultations du matin</small></span></div>')+
-  '<button class="ln" id="appel"><span class="r">'+IC.tel+'</span><span class="tx"><b>Appeler '+esc(ARTISAN)+'</b><small>Pour toute question sur le chantier</small></span>'+IC.chev+'</button></section>'+
- (REEL?partageReel():'<section class="card monte"><h2><span class="ic">'+IC.plan+'</span>Le plan<span class="sp"></span><small>dernière version</small></h2>'+plan()+
-  '<p class="muted" style="font-size:12.5px;margin:8px 2px 0">En laiton : la zone du faux plafond.</p></section>'+
- '<section class="card monte"><h2><span class="ic">'+IC.docs+'</span>Documents et photos</h2>'+
-  '<button class="ln" data-doc="Plan du local"><span class="r">'+IC.plan+'</span><span class="tx"><b>Plan du local</b><small>Mis à jour le 12/10</small></span>'+IC.chev+'</button>'+
-  '<button class="ln" data-doc="Photos du chantier"><span class="r">'+IC.photo+'</span><span class="tx"><b>Photos du chantier</b><small>6 photos · accueil et couloir</small></span>'+IC.chev+'</button></section>')+
- '</div><div class="col">'+
- '<section class="card monte"><h2><span class="ic">'+IC.fil+'</span>La conversation du chantier</h2>'+
-  (dec.length?'<div class="dec"><span class="dk">Ce qui est décidé</span>'+dec.map(function(x){return '<p>'+esc(x.t)+'<small>'+esc(ARTISAN)+' · '+esc(String(x.h).split(' · ')[0])+'</small></p>'}).join('')+'</div>':'')+
-  '<div class="fil" id="fil">'+msgs()+'</div>'+
-  luC()+'<div class="w"><textarea id="t" rows="1" placeholder="Écrire à tout le chantier…"></textarea><button class="ro pk" id="mic" aria-label="Dicter">'+IC.mic+'</button><button class="ro go" id="env" aria-label="Envoyer">'+IC.send+'</button></div></section>'+
- '<p class="acces">'+IC.lock+'<span>Votre accès est personnel et dure '+(REEL&&!P.fin?'jusqu\'à la fin du chantier':'jusqu\'au '+esc(dt(P.fin||'2026-10-19'))+', fin du chantier')+'. Vous ne voyez que ce chantier.</span></p>'+
- (ROLE==='ent'&&!REEL?offre():'')+
- '</div></div></main>';
+/* ===== 7/12 NOUVEAU STYLE (Cyril : « tous les espaces, client, salarié et sous-traitant, à jour avec la dernière version ») =====
+   La page tient sur l'écran : bloc noir (l'essentiel), la semaine, des tuiles. Chaque tuile ouvre une fenêtre pleine page qui revient ici.
+   Les fenêtres reprennent les mêmes contenus qu'avant (réserves, conversation, plan, photos) : rien n'est perdu. */
+var FEN=null,FENO=null,SEM=null;
+document.documentElement.classList.add('nvon');
+function pad(n){return (n<10?'0':'')+n}
+function isoL(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function plusJ(k,n){var d=dd(k);d.setDate(d.getDate()+n);return isoL(d)}
+function lundiDe(k){var d=dd(k);d.setDate(d.getDate()-((d.getDay()+6)%7));return isoL(d)}
+var JL=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+function jourLong(k){var d=dd(k);return JL[d.getDay()]+' '+d.getDate()+' '+MC[d.getMonth()].replace('.','')}
+function heureCourte(t){var s=String(t||'').split(/[–-]/)[0].trim();return /\d\s*h/.test(s)?s.replace(/^0/,'').replace(/ h 00$/,' h'):''}
+function themeBtn(){return '<button class="nvr" id="theme" aria-label="Jour ou nuit"></button>'}
+function lierTheme(){var th=$('#theme'),r=document.documentElement;if(!th)return;var icT=function(){th.innerHTML=r.getAttribute('data-theme')==='dark'?IC.soleil:IC.lune};icT();
+ th.addEventListener('click',function(){var d=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',d);try{localStorage.setItem('pc-theme',d)}catch(e){}icT()})}
+function tuile(id,t,ic,nb,dk,sous){return '<button type="button" class="'+(dk?'nvdk':'')+'" data-fen="'+id+'"><span class="r">'+ic+'</span>'+(nb?'<span class="nb">'+nb+'</span>':'')+'<span class="bt"><b>'+esc(t)+'</b>'+(sous!=null?'<small>'+esc(sous)+'</small>':'')+'</span></button>'}
+var CLOCHE=I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>');
+function ligneNotif(){var e=etatNotif();if(e==='on'||e==='impossible'||(e==='demo'&&REEL))return '';
+ var s=e==='installer'?'D’abord : Partager › « Sur l’écran d’accueil »':e==='bloque'?'Refusées : à autoriser dans les réglages':(ROLE==='cli'?'Quand il y a du nouveau sur votre chantier':'Quand on change vos jours');
+ return '<button type="button" class="nvnt" id="ntf"><span class="r">'+CLOCHE+'</span><span class="tx">Être prévenu sur ce téléphone<small>'+s+'</small></span>'+(e==='off'||e==='demo'?'<span class="b">Activer</span>':'')+'</button>'}
+function lierCommun(){lierTheme();
+ [].forEach.call(document.querySelectorAll('#app [data-fen]'),function(b){b.addEventListener('click',function(){fen(b.dataset.fen)})});
+ var n=$('#ntf');if(n)n.addEventListener('click',function(){var e=etatNotif();if(e==='off'||e==='demo')activerNotif();else if(e==='installer')toast('Sur iPhone : Partager › « Sur l’écran d’accueil », puis rouvrez la page depuis son icône');else toast('Autorisez les notifications dans les réglages du téléphone')});
+ if(FEN)fen(FEN,FENO,1)}
+
+/* ---------- la page de l'entreprise invitée (sous-traitant) ou du salarié ---------- */
+function nvEnt(){var nx=J.filter(function(j){return j[0]>=AUJ})[0],o=mesPres(),Jk=J.map(function(j){return j[0]});
+ var w=SEM||lundiDe(nx?nx[0]:AUJ),fin=plusJ(w,4),cette=AUJ>=w&&AUJ<=plusJ(w,6);
+ var L=aVenir(),conf=toutConfirme(),tousOk=L.length&&L.every(function(k){return o[k]==='ok'});
+ var mr=P.res.filter(function(r){return r.ent===moi.id&&r.st==='ouv'}).length;
+ var h='<div class="nv"><div class="nvb"><div class="nvt"><div class="nvx"><small>'+(ROLE==='sal'?'Votre équipe · ':'Invité par ')+esc(ARTISAN)+(REEL?'':' · démonstration')+'</small><b>'+esc(ch.n)+(ch.v?' · '+esc(ch.v):'')+'</b></div>'+themeBtn()+'</div>'+
+  (nx?'<div class="nvk">Votre prochain jour</div><div class="nvn">'+esc(jourLong(nx[0]))+'</div><div class="nvs">'+esc(nx[1])+(nx[2]?' · '+esc(nx[2]):'')+'</div>'+
+   '<div class="nvbt"><button class="'+(conf?'d':'w')+'" id="jy">'+IC.check+(!conf?'Je serai là':tousOk?'C’est confirmé':'Réponse envoyée')+'</button><button class="d" id="iti">'+IC.route+'Itinéraire</button></div>'
+  :'<div class="nvk">Vos jours</div><div class="nvn">À caler</div><div class="nvs">'+esc(ARTISAN)+' vous prévient dès que c’est calé.</div>')+'</div>'+
+  '<div class="nvbd"><div class="nvh"><button class="nva" data-sw="-7" aria-label="Semaine d’avant">‹</button><b>'+(cette?'Cette semaine':'Semaine du '+dd(w).getDate())+'<small>'+dd(w).getDate()+' → '+dd(fin).getDate()+' '+MC[dd(fin).getMonth()]+'</small></b><button class="nva" data-sw="7" aria-label="Semaine d’après">›</button></div>'+
+  '<div class="nvw">'+[0,1,2,3,4].map(function(i){var k=plusJ(w,i),d=dd(k),j=J[Jk.indexOf(k)],av=k>=AUJ,pr=o[k];
+   var cl='nvj'+(j?(pr==='non'&&av?' non':' on'):'')+(!av?' pa':'')+(k===AUJ?' tod':''),e=j?(pr==='non'&&av?'Pas là':pr==='ok'&&av?'<i class="nvok"></i>':esc(heureCourte(j[1]))):'';
+   return (j&&av?'<button type="button" data-pj="'+k+'" class="'+cl+'">':'<div class="'+cl+'">')+'<small>'+JL[d.getDay()]+'</small><b>'+d.getDate()+'</b><span class="e">'+e+'</span>'+(j&&av?'</button>':'</div>')}).join('')+'</div>'+
+  '<p class="nvaide">'+(L.length?(conf?'Pas là un jour ? Touchez-le.':'Touchez « Je serai là », ou un jour où vous ne pouvez pas venir.'):'Vos jours arrivent ici.')+'</p>'+
+  ligneNotif()+
+  '<div class="nvtl">'+tuile('res','Réserve'+(mr>1?'s':''),IC.flag,mr,mr>0)+tuile('acc','Accès',IC.map)+tuile('plan','Plan',IC.plan)+tuile('msg','Messages',IC.fil)+'</div></div></div>';
  $('#app').innerHTML=h;
- var th=$('#theme'),r=document.documentElement,icT=function(){th.innerHTML=r.getAttribute('data-theme')==='dark'?IC.soleil:IC.lune};icT();
- th.addEventListener('click',function(){var d=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',d);try{localStorage.setItem('pc-theme',d)}catch(e){}icT()});
- lierRes();
- var jy=$('#jy');if(jy)jy.addEventListener('click',function(){var o=mesPres(),L=aVenir().filter(function(k){return o[k]!=='non'});L.forEach(function(k){poser(k,'ok',1)});sauver();garderHaut(chantier);toast(ARTISAN+' voit que vous serez là')});
- [].forEach.call(document.querySelectorAll('[data-pj]'),function(b){b.addEventListener('click',function(){var k=b.dataset.pj,v=mesPres()[k]==='non'?'ok':'non';poser(k,v);garderHaut(chantier);toast(v==='non'?ARTISAN+' voit que vous ne serez pas là '+jourCourt(k):'Noté : vous serez là '+jourCourt(k))})});
- var ntf=$('#ntf');if(ntf)ntf.addEventListener('click',activerNotif);
- var it=$('#iti');if(it)it.addEventListener('click',function(){if(REEL){var q=ch.adr||ch.v;if(q){location.href='https://maps.apple.com/?daddr='+encodeURIComponent(q);return}toast('Adresse à demander à '+ARTISAN);return}toast('Ouverture du GPS (démo)')});
- $('#appel').addEventListener('click',function(){var t=REEL&&REEL.artisan&&REEL.artisan.tel;if(t){location.href='tel:'+String(t).replace(/[^\d+]/g,'');return}toast(REEL?'Le numéro de '+ARTISAN+' n\'est pas encore renseigné':'Appel de '+ARTISAN+' (démo)')});
- [].forEach.call(document.querySelectorAll('[data-doc]'),function(b){b.addEventListener('click',function(){toast(b.dataset.doc+' (démo)')})});lierPartage();
- var t=$('#t');t.addEventListener('input',function(){t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'});
- $('#mic').addEventListener('click',function(){t.focus();toast('Touchez le micro du clavier pour dicter')});
- $('#env').addEventListener('click',function(){var v=t.value.trim();if(!v){t.focus();return}var d=new Date();
-  P.msgs.push({de:moi.id,t:v,h:JC[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+' · '+d.getHours()+' h '+('0'+d.getMinutes()).slice(-2),lu:0});P.nl=(P.nl||0)+1;
-  sauver();
-  $('#fil').innerHTML=msgs();t.value='';t.style.height='auto';toast('Envoyé à tout le chantier')});
-}
+ var jy=$('#jy');if(jy)jy.addEventListener('click',function(){var o=mesPres();aVenir().filter(function(k){return o[k]!=='non'}).forEach(function(k){poser(k,'ok',1)});sauver();toast(ARTISAN+' voit que vous serez là');nvEnt()});
+ [].forEach.call(document.querySelectorAll('[data-pj]'),function(b){b.addEventListener('click',function(){var k=b.dataset.pj,v=mesPres()[k]==='non'?'ok':'non';poser(k,v);toast(v==='non'?ARTISAN+' voit que vous ne serez pas là '+jourCourt(k):'Noté : vous serez là '+jourCourt(k));nvEnt()})});
+ [].forEach.call(document.querySelectorAll('[data-sw]'),function(b){b.addEventListener('click',function(){SEM=plusJ(w,+b.dataset.sw);nvEnt()})});
+ var it=$('#iti');if(it)it.addEventListener('click',itineraire);
+ lierCommun()}
+function itineraire(){if(REEL){var q=ch.adr||ch.v;if(q){location.href='https://maps.apple.com/?daddr='+encodeURIComponent(q);return}toast('Adresse à demander à '+ARTISAN);return}toast('Ouverture du GPS (démo)')}
+function appeler(){var t=REEL&&REEL.artisan&&REEL.artisan.tel;if(t){location.href='tel:'+String(t).replace(/[^\d+]/g,'');return}toast(REEL?'Le numéro de '+ARTISAN+' n\'est pas encore renseigné':'Appel de '+ARTISAN+' (démo)')}
+
+/* ---------- la page du client ---------- */
+function nvCli(){var k=P.cli||{n:'',msgs:[],commun:0},a=REEL?[REEL.avc||0,REEL.etape||(REEL.avc>=100?'Travaux terminés':'Préparation'),P.fin?dt(P.fin):'','']:AVC[CID]||[0,'Préparation','',''];
+ var R=P.res,o=R.filter(function(r){return r.st!=='val'}).length,avc=!(REEL&&REEL.avc==null),nph=REEL?(REEL.photos||[]).length:6,plan=REEL?!!REEL.plan:true;
+ var h='<div class="nv"><div class="nvb"><div class="nvt"><div class="nvx"><small>Suivi par '+esc(ARTISAN)+(REEL?'':' · démonstration')+'</small><b>'+esc(ch.n)+(ch.v?' · '+esc(ch.v):'')+'</b></div>'+themeBtn()+'</div>'+
+  (avc?'<div class="nvring"><b class="p" style="--p:'+(+a[0]||0)+'"><span>'+(+a[0]||0)+' %</span></b><div class="x"><small>En ce moment</small><b>'+esc(a[1])+'</b><span>'+(a[2]?'Fin prévue '+esc(a[2]):esc(ch.t||''))+'</span></div></div>'
+   :'<div class="nvk">Vos travaux</div><div class="nvn" style="font-size:26px">'+esc(ch.t||'Votre chantier')+'</div>'+(P.fin?'<div class="nvs">Fin prévue '+esc(dt(P.fin))+'</div>':''))+
+  '<div class="nvbt">'+(P.recep?'<button class="d" data-fen="recep">'+IC.docs+'Réception signée le '+esc(dt(P.recep.d))+'</button>':'<button class="w" id="sg0">'+IC.flag+'Signaler un problème</button>')+'</div></div>'+
+  '<div class="nvbd"><div class="nvh"><b>Bonjour '+esc(k.n||'')+'</b></div>'+
+  '<div class="nvtl g2">'+tuile('res','Réserves',IC.flag,0,o>0,R.length?(o?o+' en cours':'Toutes levées'):'Aucune')+tuile('msg','Messages',IC.fil,k.nl&&0,false,'Avec '+ARTISAN)+
+   tuile('plan','Le plan',IC.plan,0,false,plan?'La dernière version':'Pas encore partagé')+tuile('photos','Photos',IC.photo,0,false,nph?nph+' photo'+(nph>1?'s':''):'Pas encore partagées')+'</div>'+
+  ligneNotif()+'</div></div>';
+ $('#app').innerHTML=h;
+ var s=$('#sg0');if(s)s.addEventListener('click',function(){fen('res',{sig:1})});
+ lierCommun()}
+
+/* ---------- les fenêtres pleine page ---------- */
+function fermerFen(){var f=$('#nvf');if(f)f.remove();FEN=null;FENO=null}
+function fen(id,opt,sansAnim){fermerFen();FEN=id;FENO=opt||null;var cli=ROLE==='cli',T='',S=ch.n,B='',F='';
+ if(id==='res'){T=cli?'Les réserves':'Vos réserves';B=cli?cliRes():(mesRes()||'<p class="vide">Rien à corriger pour vous.</p>')}
+ else if(id==='acc'){T='Accès au chantier';
+  B='<section class="card">'+'<div class="ln"><span class="r">'+IC.map+'</span><span class="tx">'+(REEL?'<b>'+esc(ch.adr||ch.v||'Adresse à demander')+'</b><small>'+(ch.adr?'Touchez « Itinéraire » pour y aller':'L\'adresse exacte : demandez-la à '+esc(ARTISAN))+'</small>':'<b>[adresse], Meylan</b><small>Rez-de-chaussée · se garer sur le parking du cabinet</small>')+'</span></div>'+
+   (REEL?'':'<div class="ln"><span class="r">'+IC.key+'</span><span class="tx"><b>Clés à l\'accueil du cabinet</b><small>Demander Mme Garnier</small></span></div><div class="ln"><span class="r">'+IC.clock+'</span><span class="tx"><b>8 h – 17 h</b><small>Pas de bruit pendant les consultations du matin</small></span></div>')+
+   '<button class="ln" id="appel"><span class="r">'+IC.tel+'</span><span class="tx"><b>Appeler '+esc(ARTISAN)+'</b><small>Pour toute question sur le chantier</small></span>'+IC.chev+'</button></section>';
+  F='<button class="go" id="iti2">'+IC.route+'Itinéraire</button>'}
+ else if(id==='plan'){T='Le plan';S='Lecture seule';
+  if(cli)B=REEL?(REEL.plan?'<section class="card"><div class="planr">'+REEL.plan+'</div></section>':'<p class="vide">'+esc(ARTISAN)+' n’a pas encore partagé le plan.</p>'):'<section class="card">'+plan()+'</section>';
+  else B=REEL?(partageReel()||'<p class="vide">Pas encore de plan ni de photo partagés.</p>'):'<section class="card">'+plan()+'<p class="muted" style="font-size:12.5px;margin:8px 2px 0">En laiton : la zone du faux plafond.</p></section>'+
+   '<section class="card"><button class="ln" data-doc="Plan du local"><span class="r">'+IC.plan+'</span><span class="tx"><b>Plan du local</b><small>Mis à jour le 12/10</small></span>'+IC.chev+'</button><button class="ln" data-doc="Photos du chantier"><span class="r">'+IC.photo+'</span><span class="tx"><b>Photos du chantier</b><small>6 photos · accueil et couloir</small></span>'+IC.chev+'</button></section>'}
+ else if(id==='photos'){T='Photos du chantier';var Ph=REEL?(REEL.photos||[]):[];
+  B=REEL?(Ph.length?'<section class="card"><div class="phr">'+Ph.map(function(f,i){return '<button type="button" class="phb" data-phr="'+i+'" aria-label="Agrandir la photo '+esc(f.pc)+'"><img alt="" loading="lazy" src="'+esc(f.im)+'"><span>'+esc(f.pc)+'</span></button>'}).join('')+'</div></section>':'<p class="vide">Pas encore de photo partagée.</p>'):'<section class="card"><button class="ln" data-doc="Photos du chantier"><span class="r">'+IC.photo+'</span><span class="tx"><b>Photos du chantier</b><small>Ajoutées au fil des jours</small></span>'+IC.chev+'</button></section>'}
+ else if(id==='recep'){T='Réception';B='<section class="card"><button class="ln" data-doc="Procès-verbal de réception"><span class="r">'+IC.docs+'</span><span class="tx"><b>Réception signée le '+esc(dt(P.recep.d))+'</b><small>Le procès-verbal, avec '+(P.recep.n||'aucune')+' réserve'+(P.recep.n>1?'s':'')+'</small></span>'+IC.chev+'</button></section>'}
+ else if(id==='msg'){var k=P.cli||{msgs:[]},conv=cli?(k.commun?P.msgs:k.msgs):P.msgs,dec=cli?[]:P.msgs.filter(function(x){return x.epi});
+  T=cli&&!k.commun?'Avec '+ARTISAN:'La conversation';S=cli&&!k.commun?'Privé : vous et '+ARTISAN+' seulement':'Tout le chantier';
+  B=(dec.length?'<div class="dec"><span class="dk">Ce qui est décidé</span>'+dec.map(function(x){return '<p>'+esc(x.t)+'<small>'+esc(ARTISAN)+' · '+esc(String(x.h).split(' · ')[0])+'</small></p>'}).join('')+'</div>':'')+
+   (cli&&!k.commun?'':luC())+'<div class="fil" id="fil">'+(cli?cmsgs(conv):msgs())+'</div>';
+  F='<div class="w"><textarea id="t" rows="1" placeholder="'+(cli&&!k.commun?'Écrire à '+esc(ARTISAN)+'…':'Écrire à tout le chantier…')+'"></textarea><button class="ro pk" id="mic" aria-label="Dicter">'+IC.mic+'</button><button class="ro go" id="env" aria-label="Envoyer">'+IC.send+'</button></div>'}
+ var d=document.createElement('div');d.className='nvf';d.id='nvf';if(sansAnim)d.style.animation='none';d.setAttribute('role','dialog');
+ d.innerHTML='<div class="nvfh"><div class="x"><b>'+esc(T)+'</b><small>'+esc(S)+'</small></div><button class="nvr" id="nvfx" aria-label="Fermer">×</button></div><div class="nvfb" id="nvfb">'+B+'</div>'+(F?'<div class="nvff">'+F+'</div>':'');
+ $('#app').appendChild(d);
+ $('#nvfx').addEventListener('click',fermerFen);
+ [].forEach.call(d.querySelectorAll('[data-doc]'),function(b){b.addEventListener('click',function(){toast(b.dataset.doc+' (démo)')})});
+ if(id==='res'){if(cli)cliLier(FENO);else lierRes()}
+ if(id==='acc'){$('#appel').addEventListener('click',appeler);$('#iti2').addEventListener('click',itineraire)}
+ if(id==='plan'||id==='photos')lierPartage();
+ if(id==='msg'){var b=$('#nvfb');b.scrollTop=b.scrollHeight;var t=$('#t');
+  t.addEventListener('input',function(){t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'});
+  $('#mic').addEventListener('click',function(){t.focus();toast('Touchez le micro du clavier pour dicter')});
+  $('#env').addEventListener('click',function(){var v=t.value.trim();if(!v){t.focus();return}var dn=new Date(),hm=JC[dn.getDay()]+' '+dn.getDate()+'/'+(dn.getMonth()+1)+' · '+dn.getHours()+' h '+('0'+dn.getMinutes()).slice(-2);
+   if(cli){var k=P.cli,conv=k.commun?P.msgs:k.msgs;conv.push({de:'cli',t:v,h:hm,lu:0});if(k.commun)P.nl=(P.nl||0)+1;else k.nl=(k.nl||0)+1;sauver();$('#fil').innerHTML=cmsgs(conv);toast(k.commun?'Envoyé à tout le chantier':'Envoyé à '+ARTISAN+' seulement')}
+   else{P.msgs.push({de:moi.id,t:v,h:hm,lu:0});P.nl=(P.nl||0)+1;sauver();$('#fil').innerHTML=msgs();toast('Envoyé à tout le chantier')}
+   t.value='';t.style.height='auto';b.scrollTop=b.scrollHeight})}}
+
+/* les réserves du client (même contenu qu'avant, dans la fenêtre) */
+function cliRes(){var k=P.cli||{n:''},R=P.res;
+ return (!REEL&&PZ.length>1?'<section class="card"><svg class="plan" viewBox="0 0 160 100" aria-label="Plan avec les réserves"><g fill="none" stroke="var(--n1-fg)" stroke-width="2.2" stroke-linejoin="round"><rect x="8" y="8" width="144" height="84" rx="4"/><path d="M76 8v46M8 54h44M76 54h76M112 54v38"/></g>'+
+   PZ.map(function(p){return '<text x="'+(p[1]+p[3]/2)+'" y="'+(p[2]+p[4]-6)+'" text-anchor="middle" class="plt">'+esc(p[0])+'</text>'}).join('')+pins(R)+'</svg></section>':'')+
+  '<section class="card res" id="cres">'+(R.length?'':'<p class="vide" style="margin:10px">Aucune réserve. Un souci ? Signalez-le ici.</p>')+
+  R.map(function(r,i){var q=quiM(r.ent),nx=(r.phx||[]).length;return '<div class="rs">'+PCPH.vg(r,i,'rn '+RST[r.st][1])+'<div class="tx"><b>'+esc(r.t)+'</b><small>'+esc(r.pc)+' · '+esc(REEL&&r.ent==='pris'?'Pris en charge par '+ARTISAN:r.ent?q.n:ARTISAN+' choisit qui corrige')+(nx?' · '+nx+' photo'+(nx>1?'s':'')+' ajoutée'+(nx>1?'s':''):'')+'</small><span class="pill '+RST[r.st][1]+'">'+RST[r.st][0]+'</span>'+
+   (r.st!=='val'?'<button class="b2 pk fx" data-addph="'+i+'">'+IC.photo+'Ajouter une photo</button>':'')+'</div>'+PCPH.mini(r)+'</div>'}).join('')+
+  '<div id="sig"></div>'+(P.recep?'':'<button class="go" id="sg" style="margin-top:12px">'+IC.flag+'Signaler un problème</button>')+'</section>'}
+function cliLier(o){var k=P.cli||{n:''};
+ [].forEach.call(document.querySelectorAll('[data-addph]'),function(b){b.addEventListener('click',function(){var r=P.res[+b.dataset.addph],d=new Date();r.phx=r.phx||[];r.phx.push([k.n,JC[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)]);sauver();toast('Photo ajoutée : '+ARTISAN+' la voit dans la réserve');FENO=null;nvCli()})});
+ var sg=$('#sg');if(!sg)return;sg.addEventListener('click',function(){var F={pc:PZ.length===1?PZ[0][0]:'',ph:0};sg.hidden=true;
+  $('#sig').innerHTML='<div class="sigf"><button class="phb" id="sph">'+IC.photo+'<span>Prendre une photo</span></button><textarea id="st" rows="2" placeholder="Ce qui ne va pas, en une phrase…"></textarea>'+
+   (PZ.length>1?'<p class="muted" style="font-size:13px;margin:4px 0 6px">Où ?</p><div class="chs">'+PZ.map(function(p){return '<button class="b2 pk" data-pc="'+esc(p[0])+'" aria-pressed="false">'+esc(p[0])+'</button>'}).join('')+'</div>':'')+
+   '<button class="go" id="sok" style="margin-top:10px">Envoyer à '+esc(ARTISAN)+'</button></div>';
+  $('#sph').addEventListener('click',function(){F.ph=1;var x=$('#sph');x.classList.add('on');x.innerHTML='<span>Photo prise</span>'});
+  [].forEach.call(document.querySelectorAll('[data-pc]'),function(b){b.addEventListener('click',function(){F.pc=b.dataset.pc;[].forEach.call(document.querySelectorAll('[data-pc]'),function(x){x.setAttribute('aria-pressed',String(x===b))})})});
+  $('#sok').addEventListener('click',function(){var t=$('#st').value.trim();if(!t){$('#st').focus();toast('Une phrase suffit');return}if(!F.pc){toast('Touchez la pièce');return}
+   var d=new Date();P.res.push({id:'r'+Date.now().toString(36),t:t,ent:'',pc:F.pc,st:'ouv',par:'cli',d:JC[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1),ph:F.ph});sauver();toast(ARTISAN+' est prévenu : il confie la réserve à la bonne entreprise');FENO=null;nvCli()});
+  var b=$('#nvfb');if(b)setTimeout(function(){b.scrollTop=b.scrollHeight},50)});
+ if(o&&o.sig)sg.click()}
+
+function chantier(){if(termine)return fini();if(ROLE==='cli')return nvCli();return nvEnt()}
 function garderHaut(f){var y=scrollY;f();scrollTo(0,y)}
 if(REEL){if(termine)fini();else chantier()}else if(termine)fini();else if(lit(cle))chantier();else porte();
 }
