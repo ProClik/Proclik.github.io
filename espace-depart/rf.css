@@ -1838,3 +1838,7 @@ html.rf body:not(#z) #rfpl .rfeg .rfcd.rf-dk .rfee-go{margin-left:52px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(2):last-child){grid-template-columns:1fr 1fr!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:only-child){grid-template-columns:1fr!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-foot a.btn{display:flex!important;align-items:center;justify-content:center;text-decoration:none!important}
+
+/* 7/12 « Pas prévenu » sur les ronds du planning du chantier */
+html.rf body:not(#z) .chag-pa.np{outline:2px dashed var(--rf-red2);outline-offset:-2px}
+html.rf body:not(#z) .chag-p .chag-pe.np{color:var(--rf-red2);font-weight:600}

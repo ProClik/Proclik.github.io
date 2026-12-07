@@ -186,6 +186,8 @@ var TI={predevis:["ok",function(n){return n>1?"Valider "+n+" pré‑devis":"Vali
 function enRetard(){var R=[];try{(F.fa()||[]).forEach(function(f){if((f.st==="attente"||f.st==="apayer")&&f.rel){var v=0;try{v=X.cf.ftot(f).ttc}catch(e){}R.push({f:f,v:v})}})}catch(e){}return R}
 function choses(){var D=A.donnees(),L=[];
   enRetard().forEach(function(r){L.push({ic:"rel",t:"Relancer "+nomCli(r.f.cli),s:eur(r.v)+" € · en retard",dk:1,at:'data-accv="factures"'})});
+  /* 7/12 Cyril : rappel « Pas prévenu » (planning des chantiers, cette semaine et la suivante) */
+  try{(window.PCCH&&PCCH.pasPrevenus?PCCH.pasPrevenus():[]).forEach(function(x){var n=x.qui.length;L.push({ic:"env",t:"Prévenir · "+x.n,s:(n>2?x.qui.slice(0,2).join(", ")+" +"+(n-2):x.qui.join(" et "))+" · pas prévenu"+(n>1?"s":""),at:'data-rfprev="'+esc(x.id)+'"'})})}catch(e){}
   (F.aFaire(D)||[]).filter(function(x){return x[4]!=="suivre"}).forEach(function(x){var T=TI[x[1]],n=x[0]||1;
     L.push({ic:T?T[0]:"arr",t:T?T[1](n):(x[2]+" "+x[3]),s:x[6]||"",at:'data-accv="'+esc(x[5]||"devis")+'"',v:x[5]||"devis"})});
   return L}
@@ -301,6 +303,7 @@ PCEP.apres=function(){if(!tel())return oApres.apply(this,arguments);var w=$(".rf
   if(d.fonts&&d.fonts.ready)d.fonts.ready.then(function(){remplir();centre($(".rfa .rfwk"),SEL)})};
 PCEP.agir=function(v,el){if(tel()&&v&&String(v).indexOf("rf")===0)return true;return oAgir.apply(this,arguments)};
 /* les gestes de l'Accueil (le reste passe par les vrais boutons : data-f2, data-accv) */
+d.addEventListener("click",function(e){var g=e.target.closest("[data-rfprev]");if(!g||!window.PCCH)return;e.preventDefault();e.stopPropagation();try{feuille(false)}catch(_){}var n=d.getElementById("nb-chantiers"),id=g.dataset.rfprev;if(n)n.click();setTimeout(function(){PCCH.ouvrir(id,"agenda")},80)},true);
 d.addEventListener("click",function(e){var g=e.target.closest(".rfa [data-rfgo]");if(!g)return;var n=d.getElementById("nb-"+g.dataset.rfgo);if(n){e.preventDefault();n.click()}});
 d.addEventListener("click",function(e){if(!tel())return;var a=e.target.closest(".rfa [data-rf]");if(!a)return;var v=a.dataset.rf;
   if(v.indexOf("j:")===0){e.stopPropagation();jour(+v.slice(2));return}
