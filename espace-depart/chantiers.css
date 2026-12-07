@@ -946,6 +946,6 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo
 #chx .chw-p .chw-G.chw-cvd{position:relative}
 #chx .chw-cvd .chw-cvf{position:absolute;left:50%;width:22px;height:14px;margin-left:-11px;border-radius:7px;background:var(--rf-card,#fff);box-shadow:0 1px 4px rgba(0,0,0,.14);display:none;place-items:center;pointer-events:none;z-index:2}
 #chx .chw-cvd .chw-cvf::before{content:"";width:5px;height:5px;border:solid var(--muted,#8E8E93);border-width:1.6px 1.6px 0 0}
-#chx .chw-cvd .chw-cvf.h{top:calc(var(--cvt,40px) - 7px)}#chx .chw-cvd .chw-cvf.h::before{transform:translateY(1.5px) rotate(-45deg)}
+#chx .chw-cvd .chw-cvf.h{top:calc(var(--cvt,40px) - 15px)}#chx .chw-cvd .chw-cvf.h::before{transform:translateY(1.5px) rotate(-45deg)}
 #chx .chw-cvd .chw-cvf.b{bottom:calc(var(--cvb,10px) - 7px)}#chx .chw-cvd .chw-cvf.b::before{transform:translateY(-1.5px) rotate(135deg)}
 #chx .chw-cvd.ht .chw-cvf.h,#chx .chw-cvd.hb .chw-cvf.b{display:grid}
