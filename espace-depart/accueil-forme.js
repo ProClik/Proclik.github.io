@@ -456,7 +456,7 @@ function pjContenu(){var D=A.donnees(),J=jour(),L=J.L,AF=aFaire(D),u=D.urgent,tu
     if(S.l.length)hj+=dosCarte();
     /* 7/12 Cyril (idée 3 « le mot du matin ») : un conseil tiré des vraies données de la journée, calculé ici (pas besoin de Cliky) ; signé « Cliky » seulement si le client a Cliky */
     var cs="",fo=AF.filter(function(x){return x[1]==="fournisseur"})[0],at=AF.filter(function(x){return x[1]==="attente"})[0],dp=AF.filter(function(x){return x[1]==="depense"})[0];
-    if(mq&&mq.n&&mc)cs="Avant de partir : il manque encore <b>"+mq.n+" "+esc(String(mq.art).toLowerCase())+"</b> pour le chantier "+esc(/^(M\.|Mme|Mmes|MM\.)\s/.test(mc.n)?"de "+mc.n:mc.n)+".";
+    if(mq&&mq.n&&mc)cs="Il manque encore <b>"+mq.n+" "+esc(String(mq.art).toLowerCase())+"</b> chez "+esc(mc.n)+".";
     else if(L.length>=4){var lz=L[L.length-1];cs="Grosse journée : <b>"+L.length+" rendez-vous</b>, de "+A.hTxt(L[0].s)+" à "+A.hTxt(lz.e||lz.s)+". Gardez un œil sur l’heure.";}
     else if(fo)cs="<b>"+fo[0]+" "+(fo[0]>1?"prix fournisseur ont":"prix fournisseur a")+" changé</b> : vérifiez avant d’envoyer vos devis.";
     else if(pd)cs="<b>"+pd[0]+" "+pl(pd[0],"pré-devis","pré-devis")+"</b> "+(pd[0]>1?"attendent":"attend")+" votre accord : vos clients attendent leur prix.";
@@ -497,8 +497,8 @@ function dosOuvre(){var w=$(".rfj-dw",pj);if(!w){w=d.createElement("div");w.clas
 function dosFerme(vite){var w=$(".rfj-dw",pj);if(!w||w.hidden)return;var fin=function(){w.hidden=true;w.classList.remove("on")};if(vite||reduit)return fin();
   $(".rfj-dw-f",w).animate([{transform:"none"},{transform:"translateY(100%)"}],{duration:320,easing:"cubic-bezier(.4,0,.8,.4)"});w.animate([{opacity:1},{opacity:0}],{duration:320}).onfinish=fin}
 function dosMaj(){var w=$(".rfj-dw",pj);if(w&&!w.hidden)$(".rfj-dw-f",w).innerHTML=dosFen();var c=$("[data-pjdos]",v1);if(c)c.outerHTML=dosCarte()}
-var pjT0=0,pjMajT=0;/* 7/12 : pas de nouveau rendu pendant l’animation d’ouverture (les fiches du dossier se déplient), on le fait juste après */
-function pjMaj(){if(!pj.classList.contains("vis"))return;var r=5200-(Date.now()-pjT0);if(r>0){clearTimeout(pjMajT);pjMajT=setTimeout(pjMaj,r);return}if(!v2.classList.contains("on"))pjContenu()}
+var pjT0=0,pjMajT=0,pjLent=true,pjCnt=null;/* 7/12 : pas de nouveau rendu pendant l’animation d’ouverture (les fiches du dossier se déplient), on le fait juste après */
+function pjMaj(){if(!pj.classList.contains("vis"))return;var r=(pjLent?5200:1800)-(Date.now()-pjT0);if(r>0){clearTimeout(pjMajT);pjMajT=setTimeout(pjMaj,r);return}if(!v2.classList.contains("on"))pjContenu()}
 function carte(k){var D=DET[k];
   return '<div class="top" style="padding:0"><button class="retour" type="button" data-retour id="f2pj-r">'+ic("d")+'Ma journée</button><button class="x" type="button" data-retour aria-label="Revenir à ma journée">'+ic("x")+"</button></div>"+
     '<div class="grand"><span class="rond'+(D.lai?" lai":"")+'">'+ic(D.i)+'</span><span><span class="lab">'+D.lab+"</span><h3>"+esc(D.t)+'</h3></span></div><div class="sous">'+esc(D.s)+"</div>"+(D.c||"")+
@@ -538,6 +538,9 @@ function lache(){if(gx===null)return;gx=null;if(!glisse){v2.style.transform="";r
   finir=function(){if(fait)return;fait=true;finir=null;voir(k,v1.querySelector('.tu[data-d="'+k+'"]'),sens);v2.getAnimations().forEach(function(x){x.cancel()});v2.style.transform="";if(f1)f1.remove()};
   v2.animate([{transform:dep},{transform:"translateY(-50%) translateX("+(-sens*w)+"px) rotate("+(-sens*5)+"deg)"}],{duration:560,easing:ez,fill:"forwards"});
   if(f1)f1.animate([{transform:fdep},{transform:"translateY(-50%)"}],{duration:560,easing:ez,fill:"forwards"}).onfinish=function(){finir&&finir()};else finir()}
+/* 7/12 Cyril : toucher l'écran pendant l'arrivée affiche tout tout de suite (sans déclencher le bouton touché) */
+pj.addEventListener("pointerdown",function(){if(!pj.classList.contains("rfj"))return;var an=v1.getAnimations({subtree:true}).filter(function(a){return a.playState==="running"&&(a.currentTime||0)<((a.effect&&a.effect.getComputedTiming().endTime)||0)});
+  if(!an.length&&!pjCnt)return;an.forEach(function(a){try{a.finish()}catch(_){}});if(pjCnt)pjCnt();vientDeGlisser=Date.now()},true);
 pj.addEventListener("pointerup",lache);pj.addEventListener("pointercancel",lache);
 pj.addEventListener("click",function(e){
   if(Date.now()-vientDeGlisser<400){e.preventDefault();e.stopPropagation();return}
@@ -562,14 +565,16 @@ function pjOuvre(depuis){pj.hidden=false;pjContenu();pjT0=Date.now();src=depuis|
     ord=$$(".rfj-d,.rfj-b h2,.rfj-b h2 span,.rfj-r,.rfj-c>.rfh2,.rfj-c .rfrw,.rfj-c .rfgap,.rfj-pl,.rfj-bas",v1).filter(function(el){return el.offsetParent!==null||getComputedStyle(el).display!=="none"});
     var ls0=$(".rfj-ls",v1);if(ls0){var vis0=function(el){var r=el.getBoundingClientRect(),q=ls0.getBoundingClientRect();return r.bottom>q.top&&r.top<q.bottom};ord=ord.filter(function(el){return !ls0.contains(el)||vis0(el)})}
     /* 7/12 Cyril « plus lentement : le message, ensuite la journée, ensuite le dossier ; le client a le temps de lire » : 3 temps */
-    var T1=200,T2=1700,T3=3100,n1=0,n2=0;
+    /* 7/12 Cyril : l'arrivée lente seulement à la 1re ouverture du jour ; ensuite tout arrive en une seconde */
+    var jvu="pc-pj-vu-"+A.iso(A.AUJ()),lent=!lsG(jvu,0);lsS(jvu,1);pjLent=lent;
+    var T1=lent?200:80,T2=lent?1700:380,T3=lent?3100:680,n1=0,n2=0,P1=lent?160:60,P2=lent?140:50,DU=lent?1:.7;
     ord.forEach(function(el){var g=el.closest(".rfj-b")?1:(el.classList.contains("rfj-pl")||el.classList.contains("rfj-bas")||(el.classList.contains("rfh2")&&el.nextElementSibling&&el.nextElementSibling.classList.contains("rfj-pl")))?3:2;
-      var de=g===1?T1+(n1++)*160:g===2?T2+(n2++)*140:T3+(el.classList.contains("rfj-bas")?350:0);if(el.classList.contains("rfj-pl"))dd=de;
-      el.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:g===1?1000:900,delay:de,easing:EZ2,fill:"backwards"})});
+      var de=g===1?T1+(n1++)*P1:g===2?T2+(n2++)*P2:T3+(el.classList.contains("rfj-bas")?(lent?350:120):0);if(el.classList.contains("rfj-pl"))dd=de;
+      el.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:(g===1?1000:900)*DU,delay:de,easing:EZ2,fill:"backwards"})});
     var pl0=$(".rfj-pl",v1);if(pl0){
       /* 7/12 Cyril (choix 1) : le chiffre compte de 0 jusqu'au nombre de choses à faire (comme les montants de l'Espace), les fiches du dessous arrivent en fondu */
       $$(".rfj-pf",pl0).forEach(function(f){var k=+getComputedStyle(f).getPropertyValue("--k")||1;f.animate([{opacity:0},{opacity:1}],{duration:500,delay:dd+300+k*120,easing:"cubic-bezier(.32,.72,0,1)",fill:"backwards"})});
-      var nb=$(".rfj-dn",pl0),N=nb?+nb.textContent:0;if(N>1){nb.textContent="0";var t0=performance.now()+dd+200,pas=function(t){var q=Math.max(0,Math.min(1,(t-t0)/900));q=1-Math.pow(1-q,3);nb.textContent=Math.round(N*q);if(q<1&&nb.isConnected)requestAnimationFrame(pas);else nb.textContent=N};requestAnimationFrame(pas)}}
+      var nb=$(".rfj-dn",pl0),N=nb?+nb.textContent:0;if(N>1){nb.textContent="0";var t0=performance.now()+dd+200,pas=function(t){var q=Math.max(0,Math.min(1,(t-t0)/900));q=1-Math.pow(1-q,3);nb.textContent=Math.round(N*q);if(q<1&&nb.isConnected&&pjCnt)requestAnimationFrame(pas);else{nb.textContent=N;if(pjCnt){pjCnt=null;try{if(navigator.vibrate)navigator.vibrate(8)}catch(_){}}}};pjCnt=function(){pjCnt=null;nb.textContent=N};requestAnimationFrame(pas)}}
     return}
   if(vis(src)){f.animate([{clipPath:clipDe(src,f),opacity:.6},{clipPath:"inset(0 0 0 0 round 34px)",opacity:1}],{duration:560,easing:EZ});
     v1.animate([{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}],{duration:420,delay:140,easing:EZ,fill:"backwards"})}
