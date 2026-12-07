@@ -1667,3 +1667,5 @@ html.rf body:not(#z) #x-in .chag-j.nonj{border:1.5px solid var(--rf-red2)}html.r
 
 /* 7/12 numéro de semaine : sur une ligne */
 html.rf body:not(#z) #chx .chag-nav b,html.rf body:not(#z) #chx .chag-nav small{white-space:nowrap}html.rf body:not(#z) #chx .chag-nav small{overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* 7/12 Planning › Équipe sur petit écran (hauteur ≤ 600) : tout tient sans défiler ni se chevaucher */
+@media (max-height:600px){html.rf body:not(#z) #rfpl .rfge .rftl{padding:10px 12px!important}html.rf body:not(#z) #rfpl .rfge .rfav{width:28px!important;height:28px!important;font-size:11px!important}html.rf body:not(#z) #rfpl .rfge .rf-bot small{display:none!important}html.rf body:not(#z) #rfpl .rfge .rf-bot b{font-size:15px!important}}
