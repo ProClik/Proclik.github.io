@@ -158,7 +158,7 @@ function envoyerLien(o){/* o = {titre, sous, qui, expl, corps, tel, couper} */
       var b=$('#rl-lien');b.hidden=false;b.innerHTML='<span>Préparation du lien…</span>';
       api('/espace/equipe-acces',Object.assign({op:'lien'},t?{tel:t}:{},ml?{mail:ml}:{},o.corps)).then(function(x){
       if(!x.ok){b.innerHTML='<span>'+esc(x.erreur||'Le service ne répond pas. Réessayez dans un instant.')+'</span>';return}
-      f.hidden=true;var qui=esc(o.qui);
+      f.hidden=true;/* 7/12 : l'explication part une fois le lien créé (le message la redit), pour que tout tienne sans défiler sur iPhone SE */var ex=f.previousElementSibling;while(ex){if(ex.matches('p.hint'))ex.hidden=true;ex=ex.previousElementSibling}var qui=esc(o.qui);
       var txt='Bonjour, voici votre accès '+(o.corps.kind?'au chantier « '+(o.chn||'')+' » ':'à l\'Espace ')+'de '+(ENT()||'l\'entreprise')+' : '+x.lien+(x.sms?' (un code vous sera envoyé par SMS à l\'ouverture)':'');
       b.innerHTML='<span>Lien personnel de '+qui+' · valable 7 jours, une seule fois</span><b>'+esc(x.lien)+'</b>'+
         '<small class="rl-sms">'+(x.parMail||x.parSms?'<b style="font-size:inherit;word-break:normal">Déjà envoyé '+(x.parMail&&x.parSms?'par e-mail et par SMS':x.parMail?'par e-mail':'par SMS')+'.</b> ':'')+(x.sms?'Le code partira par SMS au '+esc(x.tel||'')+' quand '+qui+' ouvrira le lien.':'Ce lien ne sert qu\'une fois. Vous serez prévenu dès que '+qui+' l\'aura ouvert.')+(x.parMail&&!x.parSms&&t?' Vous pouvez aussi lui envoyer par SMS :':'')+'</small>'+

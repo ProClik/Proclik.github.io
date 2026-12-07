@@ -1842,3 +1842,9 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-foot
 /* 7/12 « Pas prévenu » sur les ronds du planning du chantier */
 html.rf body:not(#z) .chag-pa.np{outline:2px dashed var(--rf-red2);outline-offset:-2px}
 html.rf body:not(#z) .chag-p .chag-pe.np{color:var(--rf-red2);font-weight:600}
+/* 7/12 Cyril « les boutons ne sont pas du tout bien » : Par SMS / Par e-mail / Copier = même style que les boutons du pied des fenêtres (blanc sans ombre, noir pour le principal), même largeur */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .rl-fb{gap:8px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .rl-lien>.btn{height:50px!important;min-height:0!important;background:var(--rf-card)!important;color:var(--rf-ink)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;font-size:15px!important;font-weight:600!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .rl-fb .btn{flex:1 1 0!important;min-width:0!important;height:50px!important;min-height:0!important;padding:0 6px!important;background:var(--rf-card)!important;color:var(--rf-ink)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;font-size:15px!important;font-weight:600!important;display:flex!important;align-items:center;justify-content:center;text-decoration:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .rl-fb .btn.go{background:var(--rf-blk)!important;color:#fff!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .rl-fb .btn.go{background:#fff!important;color:#111!important}
