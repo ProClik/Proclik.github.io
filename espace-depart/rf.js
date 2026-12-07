@@ -407,9 +407,34 @@ function vueEqT(k){var E=window.PCEQ,C=X.CH||{},x=dte(k),lun=plus(x,-((x.getDay(
     h+='<button type="button" class="rftl rfet" data-rfp="orig"><span class="rf-top"><span class="rfav'+(p.r==="Apprenti"?"":" rf-b")+'">'+E.ini(p.n)+"</span>"+(st?'<span class="rf-st"><i></i>'+esc(st)+"</span>":"")+'</span><span class="rf-bot"><b>'+esc(p.n)+'</b><span class="rfet-ou'+(c?"":" rfet-no")+'">'+(c?EQPIN:"")+'<span class="rfet-t">'+esc(l1)+"</span></span>"+(l2?'<small class="rfet-h">'+esc(l2)+"</small>":"")+'<span class="rfwm">'+
       wk.map(function(j,i){var w=E.get(j,p.n),cc=w&&C[w];return '<span class="'+(cc?"rf-f":"")+(j===k?" rf-t":"")+'">'+"LMMJV".charAt(i)+"</span>"}).join("")+"</span></span></button>"});
   return '<div class="rfeq rfeq-vc rfet-g">'+h+"</div>"}
+/* versions C simplifiées : on lit d'abord OÙ est chacun (le chantier en grand) */
+function vueEqS(k,V){var E=window.PCEQ,C=X.CH||{},x=dte(k),P=E.EQ.slice(),h="",auj1=k===TOD();
+  var info=function(p){var v=E.get(k,p.n),c=v&&C[v],o=auj1&&E.ouSuis?E.ouSuis(p.n):null,st=o?((E.OU&&E.OU[o.v])||""):"";if(st==="Sur le chantier")st="Sur place";if(st&&o.h)st+=" "+o.h.replace(":","h");
+    return {v:v,c:c,st:st,t:c?eqCourt(c.n):v?E.nomCase(v).replace("Repos ou congé","Repos"):"Rien de prévu",l:c?[c.v,E.heures?eqH(E.heures(v,k)):""].filter(Boolean).join(" · "):""}};
+  var cons=null;if(P.some(function(p){return !E.get(k,p.n)})){[k,iso(plus(x,1))].forEach(function(j){if(cons)return;Object.keys(C).forEach(function(id){var c=C[id];if(cons||!c||c.st==="done")return;var b=E.besoin(id,j),q=E.qui(id,j).length;if(b>q)cons={id:id,n:c.n,m:b-q,j:j}})})}
+  P.forEach(function(p){var I2=info(p),rien=!I2.v,av='<span class="rfav'+(p.r==="Apprenti"?"":" rf-b")+'">'+E.ini(p.n)+"</span>";
+    var act=rien&&cons?'<span class="rfpill" data-rfp="pl:'+esc(p.n)+":"+esc(cons.id)+":"+k+'">Placer chez '+esc(eqCourt(cons.n))+"</span>":"";
+    if(V==="c1")h+='<button type="button" class="rftl rfes'+(rien?" rf-dk":"")+'" data-rfp="orig"><span class="rfes-p">'+av+"<b>"+esc(p.n)+"</b></span>"+(I2.st?'<span class="rfes-st">'+esc(I2.st)+"</span>":"")+'<span class="rfes-t'+(I2.c?"":" rfes-g")+'">'+esc(I2.t)+"</span>"+(I2.l?'<small class="rfes-l">'+esc(I2.l)+"</small>":"")+act+"</button>";
+    else h+='<div class="rfer"><span class="rfer-p">'+av+"<b>"+esc(p.n)+'</b></span><button type="button" class="rfer-c'+(rien?" rf-dk":"")+'" data-rfp="orig"><span class="rfes-t'+(I2.c?"":" rfes-g")+'">'+esc(I2.t)+"</span>"+(I2.l||I2.st?'<small class="rfes-l">'+esc([I2.st,I2.l].filter(Boolean).join(" · "))+"</small>":"")+act+"</button></div>"});
+  return '<div class="rfeq rfeq-v'+V+(V==="c1"?" rfes-g2":" rfer-g")+'">'+h+"</div>"}
+/* version E : rangé PAR CHANTIER, tient même avec beaucoup de monde (ronds qui se chevauchent + prénoms) */
+function vueEqE(k){var E=window.PCEQ,C=X.CH||{},x=dte(k),P=E.EQ.slice(),h="";
+  var av=function(p){return '<span class="rfav'+(p.r==="Apprenti"?"":" rf-b")+'">'+E.ini(p.n)+"</span>"};
+  var noms=function(Q){var n=Q.map(function(p){return p.n});return n.length>1?n.slice(0,-1).join(", ")+" et "+n[n.length-1]:n.join("")};
+  var pile=function(Q){return '<span class="rfee-av">'+Q.slice(0,5).map(av).join("")+(Q.length>5?'<span class="rfav rfee-n">+'+(Q.length-5)+"</span>":"")+"</span>"};
+  var lib=P.filter(function(p){return !E.get(k,p.n)}),cons=null;
+  if(lib.length){[k,iso(plus(x,1))].forEach(function(j){if(cons)return;Object.keys(C).forEach(function(id){var c=C[id];if(cons||!c||c.st==="done")return;var b=E.besoin(id,j),q=E.qui(id,j).length;if(b>q)cons={id:id,n:c.n,m:b-q,j:j}})});
+    h+='<div class="rftl rf-dk rfee rfee-pl"><span class="rfee-h"><b>À placer</b>'+(cons?'<button type="button" class="rfpill" data-rfp="pl:'+esc(lib[0].n)+":"+esc(cons.id)+":"+k+'">Placer chez '+esc(eqCourt(cons.n))+"</button>":"")+'</span><span class="rfee-q">'+pile(lib)+"<span>"+esc(noms(lib))+"</span></span></div>"}
+  Object.keys(C).map(function(id){return C[id]}).filter(function(c){return c&&(E.qui(c.id,k).length||(c.st!=="done"&&E.besoin(c.id,k)>0))}).sort(function(a,b){return E.qui(b.id,k).length-E.qui(a.id,k).length}).forEach(function(c){
+    var Q=E.qui(c.id,k),m=E.besoin(c.id,k)-Q.length;
+    h+='<button type="button" class="rftl rfee" data-rfp="orig"><span class="rfee-h"><b>'+esc(eqCourt(c.n))+"</b>"+(m>0?'<em class="rfee-m">Il manque '+m+"</em>":"")+'</span><small class="rfee-l">'+esc([c.v,E.heures?eqH(E.heures(c.id,k)):""].filter(Boolean).join(" · "))+'</small><span class="rfee-q">'+(Q.length?pile(Q)+"<span>"+esc(noms(Q))+"</span>":"<span>Personne pour l’instant</span>")+"</span></button>"});
+  var A=P.filter(function(p){var v=E.get(k,p.n);return v&&!C[v]});
+  if(A.length){var G={};A.forEach(function(p){var t=E.nomCase(E.get(k,p.n)).replace("Repos ou congé","Repos");(G[t]=G[t]||[]).push(p)});
+    h+='<button type="button" class="rftl rfee rfee-ai" data-rfp="orig">'+Object.keys(G).map(function(t){return '<span class="rfee-q"><b>'+esc(t)+"</b>"+pile(G[t])+"<span>"+esc(noms(G[t]))+"</span></span>"}).join("")+"</button>"}
+  return '<div class="rfeq rfeq-ve"><div class="rfeq-d">'+h+"</div></div>"}
 function eqCourt(n){return String(n||"").replace(/^(M\.|Mme|Mlle|Mr|Monsieur|Madame)\s+/,"")}
 var EQV=lsG("pc-eq-v","a");
-function vueEquipe(k){var E=window.PCEQ;if(EQV==="c"&&E&&E.EQ&&E.EQ.length)return vueEqT(k);if(!E||!E.EQ||!E.EQ.length)return '<div class="rfeq"><button type="button" class="rftl rfeq-vide" data-rfp="eqadd"><b>Votre équipe est vide</b><small>Touchez ici ou le « + » en haut pour ajouter une personne ou un sous-traitant</small></button></div>';
+function vueEquipe(k){var E=window.PCEQ;if(EQV==="e"&&E&&E.EQ&&E.EQ.length)return vueEqE(k);if((EQV==="c1"||EQV==="c2")&&E&&E.EQ&&E.EQ.length)return vueEqS(k,EQV);if(EQV==="c"&&E&&E.EQ&&E.EQ.length)return vueEqT(k);if(!E||!E.EQ||!E.EQ.length)return '<div class="rfeq"><button type="button" class="rftl rfeq-vide" data-rfp="eqadd"><b>Votre équipe est vide</b><small>Touchez ici ou le « + » en haut pour ajouter une personne ou un sous-traitant</small></button></div>';
   var x=dte(k),lun=plus(x,-((x.getDay()+6)%7)),wk=[0,1,2,3,4].map(function(i){return iso(plus(lun,i))}),C=X.CH||{},P=E.EQ.slice(),auj1=k===TOD(),h="";
   var estCh=function(v){return !!(v&&C[v])};
   /* une couleur différente par chantier sur cet écran */
