@@ -557,10 +557,12 @@ var appEl=$(".app");
 function pjOuvre(depuis){pj.hidden=false;pjContenu();pjT0=Date.now();src=depuis||null;retour(true);pj.classList.add("on","vis");d.body.classList.add("pjo");d.body.style.overflow="hidden";f.style.transform="";
   if(reduit)return;
   if(pj.classList.contains("rfj")){var bb=$(".rfj-b",v1);f.animate([{opacity:0},{opacity:1}],{duration:320,easing:"ease-out"});
-    if(bb)bb.animate([{transform:"translateY(-24px)"},{transform:"none"}],{duration:620,easing:"cubic-bezier(.32,.72,0,1)"});
-    $$(".rfh2,.rfrw,.rfgap,.rftl,.rfj-bas",v1).forEach(function(el,i){el.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:520,delay:120+i*45,easing:"cubic-bezier(.32,.72,0,1)",fill:"backwards"})});
-    /* 7/12 Cyril : à l'ouverture, les fiches du dossier sont rangées sous la première, puis se déplient lentement à leur place (mouvement fluide et doux) */
-    var pl0=$(".rfj-pl",v1);if(pl0){var dd=120+$$(".rfh2,.rfrw,.rfgap,.rftl,.rfj-bas",v1).length*45;pl0.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:520,delay:dd,easing:"cubic-bezier(.32,.72,0,1)",fill:"backwards"});
+    /* 7/12 Cyril « que tout n'arrive pas en même temps, doux et fluide » : chaque élément arrive l'un après l'autre, du haut vers le bas (fondu + 14 px, une seule courbe douce) */
+    var EZ2="cubic-bezier(.22,1,.36,1)",ord=[],pas0=110,dd=0;
+    ord=$$(".rfj-d,.rfj-b h2,.rfj-b h2 span,.rfj-r,.rfj-c>.rfh2,.rfj-c .rfrw,.rfj-c .rfgap,.rfj-pl,.rfj-bas",v1).filter(function(el){return el.offsetParent!==null||getComputedStyle(el).display!=="none"});
+    var ls0=$(".rfj-ls",v1);if(ls0){var vis0=function(el){var r=el.getBoundingClientRect(),q=ls0.getBoundingClientRect();return r.bottom>q.top&&r.top<q.bottom};ord=ord.filter(function(el){return !ls0.contains(el)||vis0(el)})}
+    ord.forEach(function(el,i){var de=180+i*pas0;if(el.classList.contains("rfj-pl"))dd=de;el.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:760,delay:de,easing:EZ2,fill:"backwards"})});
+    var pl0=$(".rfj-pl",v1);if(pl0){
       /* 7/12 Cyril (choix 1) : le chiffre compte de 0 jusqu'au nombre de choses à faire (comme les montants de l'Espace), les fiches du dessous arrivent en fondu */
       $$(".rfj-pf",pl0).forEach(function(f){var k=+getComputedStyle(f).getPropertyValue("--k")||1;f.animate([{opacity:0},{opacity:1}],{duration:500,delay:dd+300+k*120,easing:"cubic-bezier(.32,.72,0,1)",fill:"backwards"})});
       var nb=$(".rfj-dn",pl0),N=nb?+nb.textContent:0;if(N>1){nb.textContent="0";var t0=performance.now()+dd+200,pas=function(t){var q=Math.max(0,Math.min(1,(t-t0)/900));q=1-Math.pow(1-q,3);nb.textContent=Math.round(N*q);if(q<1&&nb.isConnected)requestAnimationFrame(pas);else nb.textContent=N};requestAnimationFrame(pas)}}
