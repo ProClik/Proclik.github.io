@@ -87,7 +87,16 @@ function clientsChoix(){var R={},out=[];
  return out.sort(function(a,b){return a.n.replace(/^(M\.|Mme)\s+/,'').localeCompare(b.n.replace(/^(M\.|Mme)\s+/,''),'fr')})}
 var VD={};
 function dossierVrai(c){var o=dos(c);if(!o||!o.vrai||!enVrai())return '';
- return '<div id="ch-vdos" data-c="'+esc(c.dos)+'">'+dossierHTML(c.dos)+'</div>'}
+ return '<div id="ch-vdos" data-c="'+esc(c.dos)+'">'+dossierRF(c.dos,c)+'</div>'}
+/* 7/12 Cyril (page Documents d'un vrai chantier : « pas adaptée, tout se monte dessus ») : au nouveau style, le dossier du client
+   devient des tuiles comme les Scannés (mêmes boutons, mêmes attributs, donc les mêmes clics), + la tuile « Créer » ;
+   plus de grande carte « Sa demande » ni de carte « Créer » à l'ancien style. */
+function dossierRF(k,c){var h=dossierHTML(k);if(!rfOn())return h;var t=document.createElement('div');t.innerHTML=h;
+ var L=[].map.call(t.querySelectorAll('button.cf-li'),function(b){var a=[].filter.call(b.attributes,function(x){return x.name!=='class'&&x.name!=='type'}).map(function(x){return x.name+'="'+esc(x.value)+'"'}).join(' '),
+  av=b.querySelector('.cf-av'),bt=b.querySelector('.tx b'),sm=b.querySelector('.tx small'),pi=b.querySelector('.pill'),mt=b.querySelector('.cf-m b');
+  return {a:a,ic:av?av.innerHTML:SVG(PW.docs),t:bt?bt.textContent:'',s:[mt&&mt.textContent,pi&&pi.textContent].filter(Boolean).join(' · ')||(sm?sm.textContent:''),s2:sm?sm.textContent:''}});
+ var hint=L.length?'':((t.querySelector('.hint')||{}).textContent||'');
+ return tuilesRF(c||CH[cur]||{},'Dossier du client',L,'vdos',[tuileRF('data-chcreer="v"',SVG('<path d="M12 5v14M5 12h14"/>'),'Créer','devis, facture…')])+(hint?'<p class="hint" style="margin:6px 4px 0">'+esc(hint)+'</p>':'')}
 function dossierHTML(k){var x=VD[k];
  if(!x)return '<div class="sec-h"><h2>Dossier du client</h2><span>formulaire, pré-devis, devis, factures</span></div><div class="card"><p class="hint" style="margin:0">Chargement du dossier…</p></div>';
  var d=x.dem,P=(d&&d.pre_devis)||[],D=x.docs||[],Dv=D.filter(function(y){return y.type==='devis'}),Fa=D.filter(function(y){return y.type!=='devis'&&y.type!=='avoir'});
@@ -135,7 +144,7 @@ function planVraiHTML(k){var x=VD[k];if(!x&&!lsJ('pc-planmod-'+k))return '<div c
   (F.length>1?'<p class="hint" style="margin:0 0 8px">Aperçu : '+esc(F[0].nom||'1er niveau')+'. Les autres niveaux sont dans le plan.</p>':'')+
   '<button class="btn go" style="width:100%" type="button" data-chplan="'+esc(k)+'">Ouvrir le plan</button></div>'}
 function chargerDossier(c){var o=dos(c);if(!o||!o.vrai||!enVrai())return;var k=c.dos,fini=0,x={dem:null,docs:[],err:''};
- var maj=function(){if(++fini<2)return;VD[k]=x;var b=document.getElementById('ch-vdos');if(b&&b.getAttribute('data-c')===k)b.innerHTML=dossierHTML(k);var v=document.getElementById('ch-vplan');if(v&&v.getAttribute('data-c')===k)v.innerHTML=planVraiHTML(k)};
+ var maj=function(){if(++fini<2)return;VD[k]=x;var b=document.getElementById('ch-vdos');if(b&&b.getAttribute('data-c')===k){var hm=document.querySelector('#chx .ch-hero');if(hm&&ong==='docs'&&rfOn())hm.outerHTML=heroSous(CH[cur],'docs');b.innerHTML=dossierRF(k,CH[cur]);[].forEach.call(b.querySelectorAll('[data-chcreer]'),function(z){z.addEventListener('click',function(){creerFenetre(CH[cur],true)})});[].forEach.call(b.querySelectorAll('[data-chall]'),function(z){z.addEventListener('click',function(){tuilesTout(CH[cur],z.dataset.chall)})})}var v=document.getElementById('ch-vplan');if(v&&v.getAttribute('data-c')===k)v.innerHTML=planVraiHTML(k)};
  PCV.api('/espace/demande?c='+encodeURIComponent(k)).then(function(r){x.dem=r.demande||null;maj()},function(e){if(!/introuvable|aucune|404/i.test(e.message))x.err=e.message;maj()});
  PCV.api('/espace/documents?c='+encodeURIComponent(k)).then(function(r){x.docs=r.documents||[];maj()},function(e){x.err=x.err||e.message;maj()});}
 function lignesDevis(c){if(c.L&&c.L.length)return c.L;var d=c.dv&&X.find(c.dv);if(d&&d.L)return d.L;return c.fin.ht?[{d:c.t,u:'forfait',q:1,p:c.fin.ht}]:[]}
@@ -272,7 +281,26 @@ function cliCard(c,o,court){if(!o)return '<div class="card"><b>Client</b><p clas
   '<div class="ch-acts">'+[['tel','Appeler',IC.tel],['sms','SMS',IC.sms],['mail','E-mail',IC.mail],['route','Itinéraire',IC.route]].map(function(x){return '<button type="button" data-cact="'+x[0]+'"><span class="r">'+x[2]+'</span>'+x[1]+'</button>'}).join('')+'</div>'+
   (court?'':'<button class="btn" style="width:100%;margin-top:14px" data-chdos="'+c.dos+'">Ouvrir le dossier complet</button>')+'</div>';}
 
-function partie(c,o){
+/* 7/12 20h RÈGLE Cyril : « tous les blocs noirs doivent correspondre à leur page et rien d'autre ».
+   Chaque sous-page du chantier donne au bloc noir SON essentiel (lu par rf.js heroFiche via .ch-hero) ;
+   data-go = le vrai bouton touché quand on appuie sur le bloc, data-cache = ce qui ferait doublon dans la page. */
+function heroSous(c,o){var at=function(k,v){return v==null||v===''?'':' data-'+k+'="'+esc(String(v))+'"'},pl=function(n,m){return n>1?m+'s':m},H=function(x){return '<div class="ch-hero" hidden'+at('k',x.k)+at('n',x.n)+at('u',x.u)+at('s',x.s)+at('bar',x.bar)+at('go',x.go)+at('cache',x.cache)+(x.mot?' data-mot="1"':'')+'></div>'};
+ if(o==='trav'){var a=avc(c),su=c.ouv.filter(function(x){return x[2]<100})[0];return H({k:'Avancement',n:a,u:' %',s:c.st==='done'?'Chantier terminé':a>=100?'Travaux finis':su?'En ce moment : '+su[0].toLowerCase():'',bar:a,cache:'#ch-trav>.trw-hd,#ch-trav>.prog'})}
+ if(o==='four'){var F=c.four||[],ok=F.filter(function(x){return x[2]==='livré'||x[2]==='pris au dépôt'}).length,td=F.filter(function(x){return x[2]==='à prévoir'}).length,en=F.length-ok-td,ls=!!window.flistOn;
+  if(!F.length)return H({k:'Fournitures',n:'Aucune',mot:1,s:'Ajoutez les articles de ce chantier'});
+  return H({k:ls?'Liste des fournitures':'Fournitures',n:F.length,u:' '+pl(F.length,'article'),s:[td?td+' à prévoir':'',en?en+' en cours':'',ok?ok+' '+pl(ok,'prêt'):''].filter(Boolean).join(' · '),bar:Math.round(ok/F.length*100),go:ls?'':'#ch-flist',cache:ls?'':'#ch-flist,#ch-four.fo-rs>.row'})}
+ if(o==='mat'){var M=matL(c),cnt=function(e){return M.filter(function(m){return m.st===e}).length},ok=cnt('ok');if(!M.length)return H({k:'Matériel du chantier',n:'Rien de prévu',mot:1,s:'Machines et outils à emporter'});
+  return H({k:'Matériel du chantier',n:M.length,u:' '+pl(M.length,'outil'),s:[[cnt('pr'),'à prendre'],[cnt('lo'),'à louer'],[cnt('re'),cnt('re')>1?'loués':'loué'],[ok,'sur place']].filter(function(x){return x[0]}).map(function(x){return x[0]+' '+x[1]}).join(' · '),bar:Math.round(ok/M.length*100),cache:'.ch-mat>.sec-h'})}
+ if(o==='notes'){var N=c.notes||[],l=N[N.length-1];return H({k:'Notes du chantier',n:N.length||'Aucune',u:N.length?' '+pl(N.length,'note'):'',mot:!N.length,s:l?'Dernière : '+String(l[1]).slice(0,60)+(String(l[1]).length>60?'…':''):'Touchez « Ajouter une note »'})}
+ if(o==='photo'){var P=c.ph||[],q=P[P.length-1];return H({k:'Photos du chantier',n:P.length||'Aucune',u:P.length?' '+pl(P.length,'photo'):'',mot:!P.length,s:q?'Dernière : '+q[0]:'Touchez « Ajouter une photo »',cache:'#ch-ph>.row'})}
+ if(o==='plan')return H({k:'Plan du chantier',n:'Plan & cotes',mot:1,s:'Pièces, cotes et photos par mur'});
+ if(o==='cli'){var k=cliDe(c);if(!k)return H({k:'Client',n:(dos(c)||{}).n||c.n,mot:1,s:c.v||''});var m=(k.msgs||[])[k.msgs.length-1];return H({k:'Conversation avec le client',n:k.n,mot:1,s:m?(m.de==='moi'?'Vous : ':'')+String(m.t).slice(0,50)+(String(m.t).length>50?'…':''):'Pas encore de message'})}
+ if(o==='docs'){var S=(c.scans||[]).length,D=c.docs||[],x=VD[c.dos],V=x?(x.docs||[]):[],dv=D.filter(function(d){return d.ty==='devis'||d.ty==='pre'}).length+V.filter(function(y){return y.type==='devis'}).length,fa=D.filter(function(d){return d.ty==='ac'||d.ty==='fact'||d.ty==='solde'}).length+V.filter(function(y){return y.type!=='devis'&&y.type!=='avoir'}).length,O;O=dos(c);if(!x&&O&&X.DOCS)(O.docs||[]).forEach(function(y){if(!X.DOCS[y]||y==='plan')return;if(y==='devis')dv++;else if(y==='acompte'||/fact/.test(y))fa++});var T=S+dv+fa;
+  return H({k:'Documents du chantier',n:T||'Aucun',u:T?' '+pl(T,'document'):'',mot:!T,s:[S?S+' '+pl(S,'scanné'):'',dv?dv+' devis':'Pas encore de devis',fa?fa+' '+pl(fa,'facture'):''].filter(Boolean).join(' · ')})}
+ if(o==='equipe'){var E=part(c).ent||[],rc=resL(c).filter(function(r){return r.st!=='ok'}).length,nl=nonLus(c);return H({k:'Chantier partagé',n:E.length||'Aucune',u:E.length?' '+pl(E.length,'entreprise'):'',mot:!E.length,s:[rc?rc+' '+pl(rc,'réserve')+' en cours':'',nl?nl+' '+pl(nl,'message')+' non lu'+(nl>1?'s':''):''].filter(Boolean).join(' · ')||'Rien à régler'})}
+ return ''}
+function partie(c,o){return (rfOn()?heroSous(c,o):'')+partie0(c,o)}
+function partie0(c,o){
  if(o==='trav')return travaux(c);
  if(o==='fin')return finances(c);
  if(o==='four'&&rfOn()&&X.fourHTML&&(c.four||[]).length)return X.fourHTML(c)+(window.flistOn?'':fourTuiles(c))+(cliky()&&c.st!=='done'?'<button type="button" id="ch-fscan" hidden data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button>':'')+'</div>';
@@ -986,7 +1014,7 @@ function documents(c){var o=dos(c),L=[],vd=dossierVrai(c);
  if(o)(o.docs||[]).forEach(function(x){if(X.DOCS&&X.DOCS[x])L.push({ic:x==='devis'?IC.devis:x==='acompte'?IC.acompte:x==='plan'?IC.plan:IC.docs,t:X.DOCS[x][0]+(x==='devis'&&c.dv?' '+c.dv:''),s:X.DOCS[x][1],a:'data-odoc="'+c.dos+'|'+x+'"'})});
  var G={devis:[],fact:[],autre:[]};L.forEach(function(x){(/Devis|Pré-devis/.test(x.t)?G.devis:/Facture|acompte/i.test(x.t)?G.fact:G.autre).push(x)});
  var li=function(x){return '<button class="cf-li" type="button" '+x.a+'><span class="cf-av cf-doc">'+x.ic+'</span><span class="tx"><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span><span class="go">›</span></button>'};
- if(vd)return scanBtn()+scansHTML(c)+vd+creerVrai(c);
+ if(vd)return scanBtn()+scansHTML(c)+vd+(rfOn()?'':creerVrai(c));
  if(rfOn())return scanBtn()+scansHTML(c)+tuilesRF(c,'Documents du chantier',L.map(function(x){return {a:x.a,ic:x.ic,t:x.t,s:String(x.s).split(' · ').pop(),s2:x.s}}),'docs',[tuileRF('data-chcreer=""',SVG('<path d="M12 5v14M5 12h14"/>'),'Créer','devis, facture…')])+(L.length||(c.scans||[]).length?'':'<p class="hint">Aucun document pour ce chantier.</p>');
  return scanBtn()+scansHTML(c)+vd+creerHTML(c)+
   [['Devis',G.devis],['Factures',G.fact],['Autres documents',G.autre]].map(function(g){return g[1].length?'<div><div class="sec-h"><h2>'+g[0]+'</h2><span>'+g[1].length+'</span></div><div class="card lst cf-l ch-docs">'+g[1].map(li).join('')+'</div></div>':''}).join('')+
@@ -1250,7 +1278,7 @@ function lier(c){var id=c.id;
  if(ong||rfOn()){$$('#chx [data-chscan]').forEach(function(b){b.addEventListener('click',function(){scanChantier(c)})})}
  $$('#chx [data-chsv]').forEach(function(b){b.addEventListener('click',function(){scanVoir(c,b.dataset.chsv)})});
  $$('#chx [data-chall]').forEach(function(b){b.addEventListener('click',function(){tuilesTout(c,b.dataset.chall)})});
- $$('#chx [data-chcreer]').forEach(function(b){b.addEventListener('click',function(){creerFenetre(c,false)})});
+ $$('#chx [data-chcreer]').forEach(function(b){b.addEventListener('click',function(){creerFenetre(c,b.getAttribute('data-chcreer')==='v')})});
  $$('#chx [data-rfr]').forEach(function(b){b.addEventListener('click',function(){rentaOuvre(c,b.dataset.rfr)})});
  if(rfOn()){requestAnimationFrame(chSerre);setTimeout(chSerre,600);var vdo=$('#ch-vdos');if(vdo&&window.MutationObserver)new MutationObserver(function(){requestAnimationFrame(chSerre)}).observe(vdo,{childList:true})}
  $$('#chx [data-eqt]').forEach(function(b){b.addEventListener('click',function(){EQT=b.dataset.eqt;var v=$('#chx .cp-vues');if(v)v.setAttribute('data-t',EQT);$$('#chx .cp-tabs [data-eqt]').forEach(function(x){x.setAttribute('aria-selected',String(x.dataset.eqt===EQT))});
