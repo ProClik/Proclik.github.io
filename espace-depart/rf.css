@@ -1815,3 +1815,21 @@ html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-a .rfpill{grid-column:3;grid-row:
 html.rf body:not(#z) .rfeq-ai svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 html.rf body:not(#z) #rfpl .rfeq-d{flex:0 1 auto}
 html.rf body:not(#z) #rfpl .rfeq>.rfeq-s{flex:1 0 auto;justify-content:space-between}
+/* 7/12 : la 1re lettre du chantier dans chaque case (plus besoin de chercher dans la légende) */
+html.rf body:not(#z) #rfpl .rfeq-j.ch{color:#fff;font-size:11px;font-weight:700}
+html.rf body:not(#z) #rfpl .rfeq-lg i{width:14px;height:14px;border-radius:4px;color:#fff;font-size:8.5px;font-weight:700;display:grid;place-items:center}
+/* beaucoup de chantiers le même jour : la semaine se fait plus petite pour que toutes les cartes se voient */
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-lg{display:none}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3>.rfeq-s{padding:8px 14px 8px 16px;gap:1px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-r{min-height:15px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-j{height:14px;font-size:9px;border-radius:4px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-rn{font-size:12px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-sh b{font-size:12px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-ou{font-size:11.5px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-h b{font-size:15px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-d>.rftl{padding:8px 14px 8px 16px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-d>.rfeq-c:not(.rfeq-a){flex-direction:row;flex-wrap:wrap;align-items:center}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-d>.rfeq-c:not(.rfeq-a) .rfeq-h{width:100%}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-d>.rfeq-c:not(.rfeq-a) .rfeq-ou{flex:0 1 auto;max-width:55%}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-d>.rfeq-c:not(.rfeq-a) .rfeq-ps{flex:1 1 0;min-width:0;margin:3px 0 0 10px;justify-content:flex-end;flex-wrap:nowrap;overflow:hidden}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-d>.rfeq-c:not(.rfeq-a) .rfeq-pt b{font-size:13px}
