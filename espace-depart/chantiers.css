@@ -765,9 +765,9 @@ html[data-theme=dark] body:not(#z):not(#y) #chx .trw-rg::-webkit-slider-thumb{bo
 #xsheet #x-in>.chs-ap:empty{display:none}
 #xsheet #x-in>.chs-ap>img{max-height:100%;min-height:0;object-fit:contain;width:auto;max-width:100%;margin:0 auto;border-radius:14px}
 #xsheet #x-in>.chs-ap .chs-l{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;align-content:start}
-#xsheet .chs-l.chs-fb{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+#xsheet .chs-l.chs-fb{-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}
 #xsheet .chs-l.chs-ft{-webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px)}
-#xsheet .chs-l.chs-fb.chs-ft{-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 34px),transparent)}
+#xsheet .chs-l.chs-fb.chs-ft{-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 14px),transparent)}
 #xsheet #x-in>.chs-b{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #xsheet #x-in>.chs-b .btn{min-height:50px;padding:0 10px!important;font-size:14px;line-height:1.15;white-space:normal;text-align:center}
 #xsheet #x-in>.chs-b .chs-pl{display:none}
@@ -928,6 +928,19 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo
 #chx .chw-p .chw-cvd .chw-cvs{display:flex;flex-direction:column;flex:1 1 0;min-height:126px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
 #chx .chw-p .chw-cvd .chw-cvs::-webkit-scrollbar{display:none}
 #chx .chw-p .chw-cvd .chw-cvs>.chw-msg{flex:none}
-#chx .chw-p .chw-cvd .chw-cvs.ht{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34px);mask-image:linear-gradient(to bottom,transparent 0,#000 34px)}
-#chx .chw-p .chw-cvd .chw-cvs.hb{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 34px);mask-image:linear-gradient(to top,transparent 0,#000 34px)}
-#chx .chw-p .chw-cvd .chw-cvs.ht.hb{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%)}
+#chx .chw-p .chw-cvd .chw-cvs.ht{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px);mask-image:linear-gradient(to bottom,transparent 0,#000 14px)}
+#chx .chw-p .chw-cvd .chw-cvs.hb{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 14px);mask-image:linear-gradient(to top,transparent 0,#000 14px)}
+#chx .chw-p .chw-cvd .chw-cvs.ht.hb{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+
+/* 8/12 0h11 Cyril : la conversation en grand (depuis la tuile de la fiche) : les messages défilent dans leur carte, la zone pour écrire reste en bas */
+#chx .chw-sous>#ch-pane:has(>.cp-seul){flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+#chx .cp-seul{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:10px}
+#chx .cp-seul>.cp-sw{flex:none;margin:0}
+#chx .cp-seul>.cp-sws{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#chx .cp-seul>.cp-sws[data-s="ch"]>.cp-sw-ch,#chx .cp-seul>.cp-sws[data-s="cli"]>.cp-sw-cli{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#chx .cp-seul>.cp-sws>div>.card,#chx .cp-seul>.card{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:0}
+#chx .cp-seul .card>.cp-fil{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#chx .cp-seul .card>.cp-dec,#chx .cp-seul .card>.cp-w,#chx .cp-seul .card>.cp-lu,#chx .cp-seul .card>.row{flex:none}
+#chx .cp-seul .opt-tag,#chx .cp-seul .card>p.hint{display:none}
+@media (max-height:700px){#chx .cp-seul .card>.cp-dec p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+@media (max-height:700px){#chx .cp-seul .card>.cp-lu{display:none}#chx .cp-seul .card>.cp-dec{padding-top:8px;padding-bottom:8px}#chx .cp-seul .card>.cp-dec p small{display:none}#chx .cp-seul .card>.cp-dec p{-webkit-line-clamp:1}}
