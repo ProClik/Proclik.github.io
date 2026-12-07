@@ -918,3 +918,6 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo
 #ch-phv .phv-im span[class^=g]{height:auto;aspect-ratio:4/3;background-size:cover}
 #ch-phv .phv-b{display:flex;align-items:center;justify-content:space-between}#ch-phv .phv-n{font-size:15px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.8)}
 .ch-ph figure[data-phv]{cursor:pointer}.ch-ph figure[data-phv]:active{transform:scale(.98)}
+
+/* 7/12 23h59 Cyril : Conversation en pleine largeur sur téléphone */
+@media (max-width:699px){html.rf #chx .chw-p .chw-G.chw-cv.rf-cvl{grid-column:1/-1!important}}
