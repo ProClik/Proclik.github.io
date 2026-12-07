@@ -294,7 +294,7 @@ function heroSous(c,o){var at=function(k,v){return v==null||v===''?'':' data-'+k
  if(o==='mat'){var M=matL(c),cnt=function(e){return M.filter(function(m){return m.st===e}).length},ok=cnt('ok');if(!M.length)return H({k:'Matériel du chantier',n:'Rien de prévu',mot:1,s:'Machines et outils à emporter'});
   return H({k:'Matériel du chantier',n:M.length,u:' '+pl(M.length,'outil'),s:[[cnt('pr'),'à prendre'],[cnt('lo'),'à louer'],[cnt('re'),cnt('re')>1?'loués':'loué'],[ok,'sur place']].filter(function(x){return x[0]}).map(function(x){return x[0]+' '+x[1]}).join(' · '),bar:Math.round(ok/M.length*100),cache:'.ch-mat>.sec-h'})}
  if(o==='notes'){var N=c.notes||[],l=N[N.length-1];return H({k:'Notes du chantier',n:N.length||'Aucune',u:N.length?' '+pl(N.length,'note'):'',mot:!N.length,s:l?'Dernière : '+String(l[1]).slice(0,60)+(String(l[1]).length>60?'…':''):'Touchez « Ajouter une note »'})}
- if(o==='photo'){var P=c.ph||[],q=P[P.length-1];return H({k:'Photos du chantier',n:P.length||'Aucune',u:P.length?' '+pl(P.length,'photo'):'',mot:!P.length,s:q?'Dernière : '+q[0]:'Touchez « Ajouter une photo »',cache:'#ch-ph>.row'})}
+ if(o==='photo'){var P=c.ph||[],q=P[P.length-1];return H({k:'Photos du chantier',n:P.length||'Aucune',u:P.length?' '+pl(P.length,'photo'):'',mot:!P.length,s:q?'Dernière : '+q[0]:'Touchez « Ajouter une photo »',cache:'#ch-ph>.row',go:q?'[data-phv="'+(P.length-1)+'"]':''})}
  if(o==='plan')return H({k:'Plan du chantier',n:'Plan & cotes',mot:1,s:'Pièces, cotes et photos par mur',go:'[data-chplan],[data-openplan]'});
  if(o==='cli'){var k=cliDe(c);if(!k)return H({k:'Client',n:(dos(c)||{}).n||c.n,mot:1,s:c.v||''});var m=(k.msgs||[])[k.msgs.length-1];return H({k:'Conversation avec le client',n:k.n,mot:1,s:m?(m.de==='moi'?'Vous : ':'')+String(m.t).slice(0,50)+(String(m.t).length>50?'…':''):'Pas encore de message'})}
  if(o==='docs'){var S=(c.scans||[]).length,D=c.docs||[],x=VD[c.dos],V=x?(x.docs||[]):[],dv=D.filter(function(d){return d.ty==='devis'||d.ty==='pre'}).length+V.filter(function(y){return y.type==='devis'}).length,fa=D.filter(function(d){return d.ty==='ac'||d.ty==='fact'||d.ty==='solde'}).length+V.filter(function(y){return y.type!=='devis'&&y.type!=='avoir'}).length,O;O=dos(c);if(!x&&O&&X.DOCS)(O.docs||[]).forEach(function(y){if(!X.DOCS[y]||y==='plan')return;if(y==='devis')dv++;else if(y==='acompte'||/fact/.test(y))fa++});var T=S+dv+fa;
@@ -941,6 +941,20 @@ function dosOuvrir(c,k){var g=(c._dosG||[]).filter(function(x){return x[0]===k})
   $$('#xsheet [data-odoc]').forEach(function(b){b.addEventListener('click',function(){var p=b.dataset.odoc.split('|');X.openDoc(p[0],p[1])})});
   var cr=$('#ch-dcreer');if(cr)cr.addEventListener('click',function(){X.xclose();setTimeout(function(){creerFenetre(c,!!document.getElementById('ch-vdos'))},300)});
   var sc=$('#ch-dscan');if(sc)sc.addEventListener('click',function(){X.xclose();setTimeout(function(){scanChantier(c,k==='autre'?'autre':k)},300)})})}
+/* 7/12 23h45 Cyril OK : la photo en grand (appui sur le bloc noir = la dernière ; appui sur une photo = celle-là), glisser ou ‹ › pour les autres */
+function phVoir(c,i){var P=c.ph||[];if(!P.length)return;var o=document.getElementById('ch-phv');if(o)o.remove();o=document.createElement('div');o.id='ch-phv';o.setAttribute('role','dialog');o.setAttribute('aria-label','Photo en grand');
+ o.innerHTML='<div class="phv-h"><span class="phv-t"><b></b><small></small></span><button type="button" class="phv-r" data-phvx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button></div><div class="phv-im"><span></span></div><div class="phv-b"><button type="button" class="phv-r" data-phvp aria-label="Photo précédente">'+SVG('<path d="M15 5l-7 7 7 7"/>')+'</button><span class="phv-n"></span><button type="button" class="phv-r" data-phvn aria-label="Photo suivante">'+SVG('<path d="M9 5l7 7-7 7"/>')+'</button></div>';
+ document.body.appendChild(o);
+ function vue(){i=(i+P.length)%P.length;var p=P[i],im=o.querySelector('.phv-im span');im.style.backgroundImage=p[2]?'url('+p[2]+')':'';im.className=p[2]?'':'g'+(i%4);
+  o.querySelector('.phv-t b').textContent=p[0]||'Photo';o.querySelector('.phv-t small').textContent=[p.length>2?p[1]:'',p.length>2?p[3]:p[1]?'Cliky : '+p[1]:''].filter(Boolean).join(' · ');
+  o.querySelector('.phv-n').textContent=(i+1)+' / '+P.length;o.querySelector('[data-phvp]').hidden=o.querySelector('[data-phvn]').hidden=P.length<2}
+ function ferme(){document.removeEventListener('keydown',kb);o.remove()}
+ function kb(e){if(e.key==='Escape')ferme();if(e.key==='ArrowLeft'){i--;vue()}if(e.key==='ArrowRight'){i++;vue()}}
+ document.addEventListener('keydown',kb);
+ o.addEventListener('click',function(e){if(e.target.closest('[data-phvx]'))ferme();else if(e.target.closest('[data-phvp]')){i--;vue()}else if(e.target.closest('[data-phvn]')){i++;vue()}});
+ var x0=null;o.addEventListener('pointerdown',function(e){x0=e.clientX});o.addEventListener('pointerup',function(e){if(x0==null)return;var d=e.clientX-x0;x0=null;if(Math.abs(d)>50&&P.length>1){i+=d<0?1:-1;vue()}});
+ vue()}
+document.addEventListener('click',function(e){var f=e.target.closest&&e.target.closest('[data-phv]');if(!f||!cur||!CH[cur])return;phVoir(CH[cur],+f.dataset.phv)});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-chdos]');if(!b||!cur||!CH[cur])return;dosOuvrir(CH[cur],b.dataset.chdos)});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fotu]');if(!b||!cur||!CH[cur])return;var c=CH[cur];
  if(b.dataset.fotu==='mat'){MATF=1;ouvrir(cur,'mat');return}
@@ -1032,7 +1046,7 @@ function dictee(btn,ta){var SR=window.SpeechRecognition||window.webkitSpeechReco
 function photos(c){var ck=cliky();
  return '<button type="button" class="btn go cf-go" id="ch-padd" data-outil="p" data-ol="Ajouter une photo" data-oi="cam"><span class="lab"><span class="ic">'+IC.photo+'</span><span>Ajouter une photo</span></span></button>'+
   '<div class="card" id="ch-ph"><div class="row" style="margin-bottom:10px"><b>Photos</b><span style="font-size:12px;color:var(--muted)">'+(c.ph||[]).length+' photo'+((c.ph||[]).length>1?'s':'')+'</span></div>'+
-  ((c.ph||[]).length?'<div class="ch-ph">'+c.ph.map(function(p){var mine=p.length>2;return '<figure><span class="im"'+(p[2]?' style="background-image:url('+p[2]+')"':'')+'></span><figcaption><b>'+esc(p[0])+'</b>'+(mine?(p[1]?'<small>'+esc(p[1])+'</small>':'')+'<small>'+esc(p[3]||'')+'</small>':ck?'<span class="ck">Cliky : '+esc(p[1])+'</span>':'')+'</figcaption></figure>'}).join('')+'</div>':'<p class="hint">Aucune photo pour l\'instant.</p>')+
+  ((c.ph||[]).length?'<div class="ch-ph">'+c.ph.map(function(p,i){var mine=p.length>2;return '<figure data-phv="'+i+'" role="button" tabindex="0" aria-label="Voir la photo en grand : '+esc(p[0])+'"><span class="im"'+(p[2]?' style="background-image:url('+p[2]+')"':'')+'></span><figcaption><b>'+esc(p[0])+'</b>'+(mine?(p[1]?'<small>'+esc(p[1])+'</small>':'')+'<small>'+esc(p[3]||'')+'</small>':ck?'<span class="ck">Cliky : '+esc(p[1])+'</span>':'')+'</figcaption></figure>'}).join('')+'</div>':'<p class="hint">Aucune photo pour l\'instant.</p>')+
   (ck?'<p class="hint" style="margin-top:10px">Avec Cliky, les photos sont aussi analysées (hauteur estimée, défauts repérés).</p>':'')+'</div>';}
 var PH=null;
 function photoSheet(c){PH={L:[],pc:pieces(c)[0]||'Tout le chantier'};

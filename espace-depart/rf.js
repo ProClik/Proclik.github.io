@@ -549,7 +549,7 @@ function heroClients(V){var L=$$("[data-cli]",V),c=L.filter(function(x){return $
   return {k:txt(et),n:txt($(".tx b",c)),mot:1,s:txt($(".clw-pl",c)),go:px(c,"hcli")}}
 function heroDepenses(V){var mt=$(".dp-mt",V);if(!mt)return null;var sm=txt($("small",mt)).split(" · "),m=/^(.*?)\s*(HT|TTC)$/.exec(sm[0]||"");
   var T=$$(".dvw-f .dvw-t",V),ai=-1,ar=T.map(ongletInfo).filter(function(o,i){var ok=/ranger/i.test(o.l)&&o.n;if(ok&&ai<0)ai=i;return ok})[0];
-  return {go:ar?px(T[ai],"hdep"):"",k:txt($("b",mt)),n:m?m[1]:sm[0],u:m?m[2]:"",s:sm.slice(1).join(" · ")+(ar?" · "+ar.n+" à ranger":"")}}
+  return {go:ar&&T[ai].getAttribute("aria-selected")!=="true"?px(T[ai],"hdep"):"",k:txt($("b",mt)),n:m?m[1]:sm[0],u:m?m[2]:"",s:sm.slice(1).join(" · ")+(ar?" · "+ar.n+" à ranger":"")}}
 function heroProduits(V){var T=$$(".prw-t .prw-d",V).map(ongletInfo);var h=$(".cf-top .cf-n",V),n=/(\d+)/.exec(txt(h));if(!n)return null;
   return {k:"Votre base",n:n[1],u:"produits",s:T.filter(function(o){return o.n&&!/cliky/i.test(o.l)}).map(function(o){return o.n+" "+o.l.toLowerCase()}).join(" · ")}}
 function heroPrix(V){var c=$(".f2a-hero",V);if(!c)return null;var vis=c.classList.contains("rf-cache")||c.offsetParent;if(!vis)return null;cache(c);var sh=c.previousElementSibling;if(sh&&sh.matches(".sec-h"))cache(sh);var bt=$(".f2a-go",c);
