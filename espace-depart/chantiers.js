@@ -336,6 +336,7 @@ var PW={sc:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0
  docs:'<path d="M8 7V3h9l3 3v11h-4"/><path d="M4 7h9l3 3v11H4z"/>',cam:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/>',
  dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',ed:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+ tool:'<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V5.5h6V8M3 13.5h18"/>',
  cle:'<circle cx="8" cy="15.5" r="4"/><path d="M10.9 12.6L19 4.5M15.5 8l2.5 2.5M13.3 10.2l2 2"/>'};
 var CHWT={S:'Mini',P:'Petit',M:'Large',G:'Grand'};
 function chwLarge(){try{return matchMedia('(min-width:700px)').matches}catch(e){return false}}
@@ -382,7 +383,7 @@ function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
  if(k==='fin'){n=c.fin.ht?Math.round(f.ttc-f.rest):null;
   return '<button type="button" class="chw chw-'+z+'" data-epk="fin" data-chwgo="fin"><span class="chw-h"><span class="chw-i c4">'+SVG(PW.eur)+'</span><span class="chw-n">'+(n==null?'—':n.toLocaleString('fr-FR')+'<small>€</small>')+'</span></span><span><b>Finances</b><small>'+(c.fin.ht?'encaissé sur '+eur(f.ttc).replace(/,\d\d/,''):'pas encore de devis')+'</small>'+(c.fin.ht&&window.PCMARGE?(function(){var m=PCMARGE.ch(c);return '<small class="pcm-pt'+(m.reste<0?' neg':'')+'">il vous reste <b>'+eur(m.reste).replace(/,\d\d/,'')+' HT</b></small>'})():'')+'</span></button>'}
  if(k==='four'){n=aPrevoir(c);var lv=liv(c).filter(function(x){return !x.passe})[0];
-  return '<button type="button" class="chw chw-'+z+'" data-epk="four" data-chwgo="four"><span class="chw-h"><span class="chw-i c2">'+SVG(PW.box)+'</span><span class="chw-n">'+(n||(c.four||[]).length)+'</span></span><span><b>Fournitures</b><small>'+(n?'à prévoir':(c.four||[]).length?'tout est prêt':'rien à prévoir')+(lv?' · livr. '+esc(String(lv.quand||'').split(' ')[0].slice(0,3))+'.':'')+'</small></span></button>'}
+  return '<button type="button" class="chw chw-'+z+'" data-epk="four" data-chwgo="four"><span class="chw-h"><span class="chw-i c2">'+SVG(PW.box)+'</span><span class="chw-n">'+(n||(c.four||[]).length)+'</span></span><span><b>Fournitures</b><small>'+(n?'à prévoir':(c.four||[]).length?'tout est prêt':'rien à prévoir')+(lv?' · livr. '+esc(String(lv.quand||'').split(' ')[0].slice(0,3))+'.':'')+'</small>'+(function(){var M=matL(c),m=M.filter(function(x){return x.st!=='ok'}).length;/* 7/12 23h Cyril : différencier fournitures et matériel → ligne à part, le grand chiffre reste celui des fournitures */return M.length?'<small class="chw-mt">'+SVG(PW.tool,12)+(m?m+' outil'+(m>1?'s':'')+' à préparer':'matériel prêt')+'</small>':''})()+'</span></button>'}
  if(k==='af'){var T=aFaireL(c),m=z==='G'?4:2;
   return '<div class="chw chw-'+z+' chw-af" data-epk="af"><span class="chw-l1"><b>À faire</b><button type="button" class="chw-tv" data-chwaf>'+(T.length>m?T.length+' · tout voir ›':T.length?'':'')+'</button></span>'+
    (T.length?T.slice(0,m).map(function(t){return '<button type="button" class="chw-li" data-aller="'+t[0]+'"><span class="k">'+t[1]+'</span><span class="tx">'+esc(t[2])+'</span><span class="go">›</span></button>'}).join(''):'<p class="chw-vide">Rien d\'urgent sur ce chantier.</p>')+'</div>'}
