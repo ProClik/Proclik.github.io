@@ -1629,3 +1629,37 @@ html.rf body:not(#z) #chx .chag-w{max-height:250px}
 
 html.rf body:not(#z) .chag-ji i.st{background:#fff;color:#111}
 html.rf body:not(#z) .chag-j:not(.on) .chag-ji i.st{background:var(--rf-soft);color:var(--rf-ink)}
+
+/* 7/12 13h52 : sous-traitant = icône du métier + initiales ; présence confirmée / absent */
+html.rf body:not(#z) .chag-ji i{position:relative}
+html.rf body:not(#z) .chag-ji i.st{width:auto;min-width:24px;padding:0 6px 0 4px;border-radius:12px;display:flex;align-items:center;gap:2px;background:#fff;color:#111}
+html.rf body:not(#z) .chag-ji i.st svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html.rf body:not(#z) .chag-ji i.st em{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:-.02em}
+html.rf body:not(#z) .chag-ji i.abs{opacity:.45;text-decoration:line-through}
+html.rf body:not(#z) .chag-bk{position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;border:2px solid var(--rf-dkt);display:block}
+html.rf body:not(#z) .chag-bk.ok{background:#fff}
+html.rf body:not(#z) .chag-bk.ok:after{content:"";position:absolute;left:2px;top:2.2px;width:4px;height:2px;border-left:1.4px solid #111;border-bottom:1.4px solid #111;transform:rotate(-45deg)}
+html.rf body:not(#z) .chag-bk.non{background:var(--rf-red2)}
+html.rf body:not(#z) .chag-pa{position:relative;overflow:visible}
+html.rf body:not(#z) .chag-pa .chag-bk{width:18px;height:18px;right:-2px;top:-2px;border-color:var(--rf-bg)}
+html.rf body:not(#z) .chag-pa .chag-bk.ok:after{left:4px;top:4.5px;width:7px;height:3.5px;border-width:0 0 2px 2px}
+html.rf body:not(#z) .chag-pa.non{box-shadow:inset 0 0 0 2px var(--rf-red2)}
+html.rf body:not(#z) .chag-pa i.st.gd{display:flex;flex-direction:column;align-items:center;gap:1px;font-style:normal}
+html.rf body:not(#z) .chag-pa i.st.gd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.rf body:not(#z) .chag-pa i.st.gd em{font-style:normal;font-size:11px;font-weight:700}
+html.rf body:not(#z) .chag-p .chag-pe{font-size:10.5px;color:var(--rf-mute);margin-top:-4px}
+html.rf body:not(#z) #chx .chag-j.pre{outline:2px solid var(--rf-la);outline-offset:2px}
+html.rf body:not(#z) #x-in .chag-j.ail{border-style:solid;background:var(--rf-soft)}
+html.rf body:not(#z) #x-in .chag-j.conf{outline:2px solid var(--rf-la);outline-offset:2px}
+html.rf body:not(#z) .chag-ail{font-style:normal;font-size:10.5px;color:var(--rf-mute);max-width:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+/* 7/12 petit écran (hauteur ≤ 600) : les jours ne débordent plus sur « Qui vient » ; pastilles plus petites, côte à côte */
+html.rf body:not(#z) #chx .chag-w{grid-template-rows:minmax(0,1fr)}
+@media (max-height:600px){html.rf body:not(#z) #chx .chag-j{height:auto;min-height:0;overflow:hidden;padding:4px 3px}
+html.rf body:not(#z) #chx .chag-ji{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:3px;width:100%}
+html.rf body:not(#z) #chx .chag-ji i{width:19px;height:19px;font-size:9.5px}
+html.rf body:not(#z) #chx .chag-ji i.st{width:auto;min-width:19px;height:19px;padding:0 4px 0 3px}
+html.rf body:not(#z) #chx .chag-ji i.st svg{width:11px;height:11px}}
+@media (max-height:600px){html.rf body:not(#z) #chx .chag-j b{font-size:20px;line-height:1.1}html.rf body:not(#z) #chx .chag-j small{font-size:11px}html.rf body:not(#z) #chx .chag-j{gap:0}html.rf body:not(#z) #chx .chag-js{margin-top:2px}html.rf body:not(#z) #chx .chag-ji{margin-top:0}html.rf body:not(#z) #chx .chag-rd{margin-top:2px;width:7px;height:7px}}
+@media (min-height:780px){html.rf body:not(#z) #chx .chag-w{max-height:330px}}
+@media (min-height:900px){html.rf body:not(#z) #chx .chag-w{max-height:400px}}
+@media (max-height:700px){html.rf body:not(#z) #chx .chag-ji{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px;width:100%}html.rf body:not(#z) #chx .chag-j{padding-left:3px;padding-right:3px}html.rf body:not(#z) #chx .chag-ji i{width:19px;height:19px;font-size:9.5px}html.rf body:not(#z) #chx .chag-ji i.st{width:auto;min-width:19px;height:19px;padding:0 4px 0 3px}html.rf body:not(#z) #chx .chag-ji i.st svg{width:11px;height:11px}}
