@@ -59,9 +59,7 @@ function fiche(id){var c=CMD.filter(function(x){return x.id===id})[0];if(!c)retu
  vue();})();
 /* Fiche du chantier : « Commander » sous les fournitures */
 var chx=$('#chx');if(chx)new MutationObserver(function(){var f=$('#ch-four'),k=X.curCh&&X.curCh();if(!f||!k||f.querySelector('[data-cmnew2]')||!CH[k]||CH[k].st==='done')return;
- var tu=f.querySelector('.fo-tus');/* 7/12 : en tuile à côté d'Achats et Livraisons */
- if(tu)tu.insertAdjacentHTML('beforeend','<button type="button" class="fo-tu cm-ch" data-cmnew2="'+k+'"><span class="fo-ti">'+IC.cmd+'</span><b>Commander</b><small>les fournitures</small></button>');
- else f.insertAdjacentHTML('beforeend','<button type="button" class="btn sm cm-ch" data-cmnew2="'+k+'">'+IC.cmd+'Commander les fournitures</button>')}).observe(chx,{childList:true,subtree:true});
+ f.insertAdjacentHTML('beforeend','<button type="button" class="btn sm cm-ch" data-cmnew2="'+k+'">'+IC.cmd+'Commander les fournitures</button>')}).observe(chx,{childList:true,subtree:true});
 
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cmdnew],[data-cmnew2],[data-cmd],[data-cmadd],[data-cmliv],[data-cmarm],[data-cmgo],[data-cmliv2]');if(!b)return;var a=function(n){return b.getAttribute(n)};
  if(b.hasAttribute('data-cmdnew'))form(a('data-cmdnew'));
