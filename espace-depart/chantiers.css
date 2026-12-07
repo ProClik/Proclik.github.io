@@ -888,3 +888,6 @@ html.rf.rfpg-on #chx .ch-mat .ch-st .ch-sti svg{width:20px;height:20px;stroke-li
 @media (max-height:620px){html.rf.rfpg-on #chx .ch-mat .ch-st{min-height:90px;padding:10px}html.rf.rfpg-on #chx .ch-mat .ch-st .ch-sti{width:30px;height:30px}html.rf.rfpg-on #chx .ch-mat .ch-st b{padding-top:6px}}
 /* 7/12 page Plan du chantier : la phrase d'explication était coupée sous la barre « Ouvrir le plan » sur les petits écrans → cachée quand la place manque */
 @media (max-height:760px){html.rf.rfpg-on #chx #ch-plan>p.hint{display:none}}
+/* 7/12 tuile Matériel dans la page Fournitures : 5 tuiles = Matériel en large sur la dernière ligne */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(5)) .fo-mat{grid-column:1/-1;order:9}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tu.fo-mat .fo-ti svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}

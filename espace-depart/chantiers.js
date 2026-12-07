@@ -50,7 +50,7 @@ var IC={
  epingle:I('<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v8"/>'),
  mat:I('<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V5.5h6V8M3 13.5h18M10.5 12v3h3v-3"/>'),
  oeil:I('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')};
-var ONG=[['trav','Travaux'],['agenda','Planning'],['fin','Finances'],['four','Fournitures'],['mat','Matériel'],['plan','Plan'],['notes','Notes'],['photo','Photos'],['cli','Client'],['docs','Documents'],['equipe','Entreprises']];
+var ONG=[['trav','Travaux'],['agenda','Planning'],['fin','Finances'],['four','Fournitures'],['plan','Plan'],['notes','Notes'],['photo','Photos'],['cli','Client'],['docs','Documents'],['equipe','Entreprises']];
 
 /* ---------- état ---------- */
 var vue=X.lsGet('pc-chv','cours');
@@ -178,7 +178,7 @@ function ouvrir(id,o){var c=CH[id];if(!c)return;if(o==='four'&&(ong!=='four'||cu
  var h='<div class="cf chw-sous"><div class="chw-tete"><button class="chw-rd" id="ch-back" type="button" aria-label="Retour au chantier">'+SVG(PW.back)+'</button><div class="chw-t"><small><i class="chw-dot '+e[1]+'"></i>'+esc(e[0])+' · '+esc(c.v||'')+'</small><b>'+esc(c.n)+'</b></div></div>'+
   '<div class="ch-pane" id="ch-pane">'+partie(c,ong)+'</div></div>';
  $('#chx').innerHTML=h;window.scrollTo(0,0);
- $('#ch-back').addEventListener('click',function(){ouvrir(id)});
+ $('#ch-back').addEventListener('click',function(){if(ong==='mat'&&MATF){MATF=0;ouvrir(id,'four')}else ouvrir(id)});
  var rb=$('#ch-res');if(rb)rb.addEventListener('click',function(){ouvrir(id)});
  $$('#chx [data-ong]').forEach(function(b){b.addEventListener('click',function(){ouvrir(id,ong===b.dataset.ong?null:b.dataset.ong)})});
  lier(c);if(!ong||ong==='docs'||ong==='plan')chargerDossier(c);}
@@ -216,7 +216,9 @@ function matSt(m){var e=MATE.filter(function(x){return x[0]===m.st})[0]||MATE[0]
 /* outils proposés d'après le texte des travaux et des lignes du devis */
 function matSug(c){var t=[c.t,c.n].concat((c.ouv||[]).map(function(x){return x[0]})).concat(lignesDevis(c).map(function(l){return l.d||l.t||l.n||''})).join(' ').toLowerCase(),deja={};matL(c).forEach(function(m){deja[m.k]=1});
  return MATC.filter(function(x){return x[3]&&!deja[x[0]]&&new RegExp(x[3]).test(t)}).map(function(x){return x[0]})}
-var MATMAX=9;
+var MATMAX=9,MATF=0;
+/* 7/12 21h08 Cyril : « c'est pas mieux de le mettre dans Fournitures ? » → la tuile Matériel est dans la page Fournitures (la fiche ne change pas) ; Retour ramène aux Fournitures */
+function matTuile(c){var L=matL(c),n=L.filter(function(m){return m.st!=='ok'}).length;return '<button type="button" class="fo-tu fo-mat" data-fotu="mat"><span class="fo-ti">'+IC.mat+'</span><b>Matériel</b><small>'+(L.length?(n?n+' à préparer':'tout est prêt')+' · '+L.length+' outil'+(L.length>1?'s':''):'machines, outils')+'</small></button>'}
 function materiel(c){var L=matL(c),pr=L.filter(function(m){return m.st==='ok'}).length,cap=L.length>MATMAX?MATMAX-1:L.length;
  var tu=function(m,i){return '<button class="ch-st'+(m.st!=='ok'?' rf-dk':'')+'" type="button" data-mati="'+i+'"><span class="ch-sti">'+matIc(m.k)+'</span><b>'+esc(m.n)+'</b><small>'+esc(matSt(m))+'</small></button>'};
  return '<div class="ch-row ch-mat"><div class="sec-h"><h2>Matériel</h2>'+(L.length?'<span class="pill '+(pr===L.length?'ok':'grey')+'">'+pr+' / '+L.length+' prêt'+(pr>1?'s':'')+'</span>':'')+'</div>'+
@@ -304,7 +306,7 @@ function partie0(c,o){
  if(o==='trav')return travaux(c);
  if(o==='fin')return finances(c);
  if(o==='four'&&rfOn()&&X.fourHTML&&(c.four||[]).length)return X.fourHTML(c)+(window.flistOn?'':fourTuiles(c))+(cliky()&&c.st!=='done'?'<button type="button" id="ch-fscan" hidden data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button>':'')+'</div>';
- if(o==='four')return (X.fourHTML?X.fourHTML(c)+achats(c)+'</div>':'')+(window.PCPLAN&&PCPLAN.livHTML?PCPLAN.livHTML(c):'');
+ if(o==='four')return (X.fourHTML?X.fourHTML(c)+achats(c)+'</div>':'')+(rfOn()?'<div class="ch-stg" style="margin-top:10px">'+matTuile(c).replace('fo-tu fo-mat','ch-st fo-mat').replace('fo-ti','ch-sti')+'</div>':'')+(window.PCPLAN&&PCPLAN.livHTML?PCPLAN.livHTML(c):'');
  if((o==='plan'||o==='cli'||o==='docs')&&enVrai()&&monCh(c)&&!(dos(c)&&dos(c).vrai))return relierHTML(c);
  if(o==='plan'&&dos(c)&&dos(c).vrai&&enVrai())return '<div id="ch-vplan" data-c="'+esc(c.dos)+'">'+planVraiHTML(c.dos)+'</div>';
  if(o==='mat')return materiel(c);
@@ -336,14 +338,12 @@ var CHWT={S:'Mini',P:'Petit',M:'Large',G:'Grand'};
 function chwLarge(){try{return matchMedia('(min-width:700px)').matches}catch(e){return false}}
 function chwTailles(k){var L=chwLarge();return k==='av'?['G','P','S','M']:k==='fin'||k==='four'?(L?['P','S','M','G']:['P','S','M']):k==='af'?['M','G']:k==='nx'?['G','M']:k==='conv'?['G','M','P','S']:k==='cle'?['S']:!L?['S']:(k==='r-plan'||k==='r-agenda'||k==='r-equipe'||k==='r-photo'||k==='r-notes')?['S','P','G']:['S','P']}
 function chwT(C,k){var T=chwTailles(k);return T.indexOf(C.t[k])>=0?C.t[k]:T[0]}
-function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four'].concat(ONG.filter(function(o){return o[0]!=='mat'}).map(function(o){return 'r-'+o[0]}),['cle','r-mat','conv','nx','af']);
+function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four'].concat(ONG.map(function(o){return 'r-'+o[0]}),['cle','conv','nx','af']);
  /* 1/12 20h16 Cyril : sans « À faire », Conversation et Prochains jours en grand, côte à côte sous les petites tuiles */
  if(c.v!==2)c={v:2,on:{af:false},t:{conv:'G',nx:'G'}};
  c.ordre=(c.ordre||[]).filter(function(k){return D.indexOf(k)>=0});
  /* 7/12 Cyril : code de la boîte à clé. Nouvelle petite tuile rangée juste après la dernière petite tuile (place libre), sans toucher au reste */
  if(c.ordre.length&&c.ordre.indexOf('cle')<0){var dr=-1;c.ordre.forEach(function(k,i){if(/^r-/.test(k))dr=i});c.ordre.splice(dr+1,0,'cle')}
- /* 7/12 Cyril : Matériel (machines et outils), petite tuile rangée juste après la boîte à clé */
- if(c.ordre.length&&c.ordre.indexOf('r-mat')<0){var ic=c.ordre.indexOf('cle');c.ordre.splice(ic<0?c.ordre.length:ic+1,0,'r-mat')}
  D.forEach(function(k){if(c.ordre.indexOf(k)<0)c.ordre.push(k)});
  c.on=c.on||{};c.t=c.t||{};if(!c.rg5){c.rg5=1;c.on['r-fin']=true;c.t['r-fin']='S'}D.forEach(function(k){if(c.on[k]==null)c.on[k]=!(k==='r-fin'||k==='r-four'||k==='af');if(!c.t[k])c.t[k]=chwTailles(k)[0]});return c}
 function chwGarde(c){X.lsSet('pc-chw1',c);if(cur&&!ong)ouvrir(cur)}
@@ -897,8 +897,10 @@ function fourTuiles(c){var BLs=(c.scans||[]).filter(function(d){return d.ty==='b
  if((window.PCPLAN&&PCPLAN.livHTML)||BLs.length)h+='<button type="button" class="fo-tu" data-fotu="liv"><span class="fo-ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><b>Livraisons</b><small>'+(!L.length&&BLs.length?BLs.length+' bon'+(BLs.length>1?'s':'')+' scanné'+(BLs.length>1?'s':''):L.length?esc(String(L[0].quand||'').split(' à ')[0].replace(/^(\S{3})\S*\s+(\d+)\s+(\S{3,4})\S*.*$/,'$1. $2 $3.'))+(L.length>1?' · +'+(L.length-1):''):'aucune prévue')+'</small></button>';
  /* 7/12 Cyril : « Demander un prix » sort de la barre d'outils (boutons trop petits) → tuile */
  var td=(c.four||[]).filter(function(x){return x[2]==='à prévoir'}).length;if(td&&c.st!=='done')h+='<button type="button" class="fo-tu" data-fotu="prix"><span class="fo-ti">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span><b>Prix</b><small>'+td+' à demander</small></button>';
+ h+=matTuile(c);
  return h?'<div class="fo-tus">'+h+'</div>':''}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fotu]');if(!b||!cur||!CH[cur])return;var c=CH[cur];
+ if(b.dataset.fotu==='mat'){MATF=1;ouvrir(cur,'mat');return}
  if(b.dataset.fotu==='prix'){var fp=$('#ch-fdp');if(fp)fp.click();return}
  if(b.dataset.fotu==='ach')X.xopen('Achats réels face au prévu',c.n,achats(c)||'<p class="hint">Pas encore d\'achat.</p>','<button class="btn" data-xclose>Fermer</button>');
  else{/* 7/12 Cyril : les bons de livraison scannés se retrouvent dans les Fournitures (Livraisons) */
