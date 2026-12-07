@@ -1838,3 +1838,5 @@ html.rf body:not(#z) #rfpl .rfeg .rfcd.rf-dk .rfee-go{margin-left:52px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(2):last-child){grid-template-columns:1fr 1fr!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:only-child){grid-template-columns:1fr!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-foot a.btn{display:flex!important;align-items:center;justify-content:center;text-decoration:none!important}
+/* 7/12 Cyril « bloc noir = l'essentiel de sa page » : ce que le bloc noir montre déjà ne se répète pas dans la page (heroSous, data-cache) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #chx .chw-sous .rf-cache.rf-cache{display:none!important}
