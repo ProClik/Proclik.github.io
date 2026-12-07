@@ -506,18 +506,23 @@ function itineraire(){if(REEL){var q=ch.adr||ch.v;if(q){location.href='https://m
 function appeler(){var t=REEL&&REEL.artisan&&REEL.artisan.tel;if(t){location.href='tel:'+String(t).replace(/[^\d+]/g,'');return}toast(REEL?'Le numéro de '+ARTISAN+' n\'est pas encore renseigné':'Appel de '+ARTISAN+' (démo)')}
 
 /* ---------- la page du client ---------- */
+/* Le client sait seulement si on vient ou pas (Cyril 7/12 : « il doit savoir le minimum ») : des jours en noir, rien d'autre. */
+function viennent(){if(REEL)return REEL.viennent||[];var L=['2026-10-14','2026-10-15','2026-10-16','2026-10-19'];Object.keys(JOURS).forEach(function(k){JOURS[k].forEach(function(j){if(L.indexOf(j[0])<0)L.push(j[0])})});return L.sort()}
+function semaineCli(){var V=viennent(),nx=V.filter(function(k){return k>=AUJ})[0],w=SEM||lundiDe(nx||AUJ),fin=plusJ(w,4),cette=AUJ>=w&&AUJ<=plusJ(w,6);
+ return '<div class="nvbd"><div class="nvh"><button class="nva" data-sw="-7" aria-label="Semaine d’avant">‹</button><b>'+(cette?'Cette semaine':'Semaine du '+dd(w).getDate())+'<small>'+dd(w).getDate()+' → '+dd(fin).getDate()+' '+MC[dd(fin).getMonth()]+'</small></b><button class="nva" data-sw="7" aria-label="Semaine d’après">›</button></div>'+
+  '<div class="nvw">'+[0,1,2,3,4].map(function(i){var k=plusJ(w,i),d=dd(k),on=V.indexOf(k)>-1;return '<div class="nvj'+(on?' on':'')+(k<AUJ?' pa':'')+(k===AUJ?' tod':'')+'"><small>'+JL[d.getDay()]+'</small><b>'+d.getDate()+'</b><span class="e">'+(on?'On vient':'')+'</span></div>'}).join('')+'</div>'+
+  '<p class="nvaide">'+(nx?'Prochain passage : '+esc(jourLong(nx))+'.':'Pas de passage prévu pour l’instant.')+'</p>'+ligneNotif()}
 function nvCli(){var k=P.cli||{n:'',msgs:[],commun:0},a=REEL?[REEL.avc||0,REEL.etape||(REEL.avc>=100?'Travaux terminés':'Préparation'),P.fin?dt(P.fin):'','']:AVC[CID]||[0,'Préparation','',''];
  var R=P.res,o=R.filter(function(r){return r.st!=='val'}).length,avc=!(REEL&&REEL.avc==null),nph=REEL?(REEL.photos||[]).length:6,plan=REEL?!!REEL.plan:true;
  var h='<div class="nv"><div class="nvb"><div class="nvt"><div class="nvx"><small>Suivi par '+esc(ARTISAN)+(REEL?'':' · démonstration')+'</small><b>'+esc(ch.n)+(ch.v?' · '+esc(ch.v):'')+'</b></div>'+themeBtn()+'</div>'+
   (avc?'<div class="nvring"><b class="p" style="--p:'+(+a[0]||0)+'"><span>'+(+a[0]||0)+' %</span></b><div class="x"><small>En ce moment</small><b>'+esc(a[1])+'</b><span>'+(a[2]?'Fin prévue '+esc(a[2]):esc(ch.t||''))+'</span></div></div>'
    :'<div class="nvk">Vos travaux</div><div class="nvn" style="font-size:26px">'+esc(ch.t||'Votre chantier')+'</div>'+(P.fin?'<div class="nvs">Fin prévue '+esc(dt(P.fin))+'</div>':''))+
   '<div class="nvbt">'+(P.recep?'<button class="d" data-fen="recep">'+IC.docs+'Réception signée le '+esc(dt(P.recep.d))+'</button>':'<button class="w" id="sg0">'+IC.flag+'Signaler un problème</button>')+'</div></div>'+
-  '<div class="nvbd"><div class="nvh"><b>Bonjour '+esc(k.n||'')+'</b></div>'+
-  '<div class="nvtl g2">'+tuile('res','Réserves',IC.flag,0,o>0,R.length?(o?o+' en cours':'Toutes levées'):'Aucune')+tuile('msg','Messages',IC.fil,k.nl&&0,false,'Avec '+ARTISAN)+
-   tuile('plan','Le plan',IC.plan,0,false,plan?'La dernière version':'Pas encore partagé')+tuile('photos','Photos',IC.photo,0,false,nph?nph+' photo'+(nph>1?'s':''):'Pas encore partagées')+'</div>'+
-  ligneNotif()+'</div></div>';
+  semaineCli()+
+  '<div class="nvtl">'+tuile('res','Réserves',IC.flag,o,o>0)+tuile('msg','Messages',IC.fil)+tuile('plan','Plan',IC.plan)+tuile('photos','Photos',IC.photo)+'</div></div></div>';
  $('#app').innerHTML=h;
  var s=$('#sg0');if(s)s.addEventListener('click',function(){fen('res',{sig:1})});
+ [].forEach.call(document.querySelectorAll('[data-sw]'),function(b){b.addEventListener('click',function(){var V=viennent(),nx=V.filter(function(k){return k>=AUJ})[0];SEM=plusJ(SEM||lundiDe(nx||AUJ),+b.dataset.sw);nvCli()})});
  lierCommun()}
 
 /* ---------- les fenêtres pleine page ---------- */
