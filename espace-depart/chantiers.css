@@ -858,3 +858,31 @@ html[data-theme=dark] .ch-cle-ec{background:#2C2C2E;color:#F4F4F5}
 /* 7/12 nombre discret sur les petites tuiles du chantier (photos, notes, documents…) */
 #chx .chw .chw-nb{position:absolute;top:9px;right:10px;min-width:22px;height:22px;border-radius:11px;padding:0 6px;display:grid;place-items:center;background:rgba(120,120,128,.14);color:inherit;font-size:12px;font-weight:700;font-style:normal;font-variant-numeric:tabular-nums;line-height:1}
 #chx .chw-g.ep-edit .chw-nb{display:none}
+/* 7/12 Matériel du chantier : fenêtres (état d'un outil, ajouter plusieurs outils, tout voir) — mêmes tuiles arrondies que la page */
+#xsheet .mt-w{display:flex;flex-direction:column;gap:12px;min-height:0}
+#xsheet .mt-h{display:flex;align-items:center;gap:10px}#xsheet .mt-h b{font-size:15px}
+#xsheet .mt-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#xsheet .mt-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#xsheet .mt-g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#xsheet .mt-sc{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
+#xsheet .mt-t{background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);border:0;border-radius:22px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;min-height:72px;font:inherit;cursor:pointer;box-shadow:none}
+#xsheet .mt-t:active{transform:scale(.97)}
+#xsheet .mt-t b{margin-top:auto;font-size:13.5px;font-weight:600;line-height:1.2;width:100%;overflow-wrap:anywhere}
+#xsheet .mt-t small{font-size:11.5px;color:var(--rf-mute,#8E8E93);margin-top:3px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xsheet .mt-t.on{background:var(--rf-blk,#262628);color:#fff}#xsheet .mt-t.on small{color:rgba(255,255,255,.65)}
+#xsheet .mt-i{width:34px;height:34px;border-radius:50%;background:var(--rf-soft,#E9E9EB);display:grid;place-items:center;flex:none;color:inherit}
+#xsheet .mt-t.on .mt-i{background:rgba(255,255,255,.14)}
+#xsheet .mt-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+#xsheet .mt-c{align-items:center;text-align:center;padding:10px 4px;border-radius:20px;min-height:84px}
+#xsheet .mt-c b{font-size:11.5px;margin-top:6px;text-align:center;-webkit-hyphens:auto;hyphens:auto}
+#xsheet .mt-c small{text-align:center;font-size:10px;margin-top:2px}
+#xsheet .mt-q{width:100%;min-height:46px;border-radius:16px;border:0;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);padding:10px 14px;font:inherit;font-size:16px;box-sizing:border-box}
+#xsheet .mt-del{align-self:flex-start;background:none;border:0;color:var(--rf-red,#E5484D);font:inherit;font-size:13.5px;font-weight:600;padding:4px 2px}
+html[data-theme=dark] #xsheet .mt-t.on{background:#F4F4F5;color:#111}html[data-theme=dark] #xsheet .mt-t.on small{color:rgba(0,0,0,.55)}
+@media (max-height:620px){#xsheet .mt-c{min-height:68px;padding:7px 3px}#xsheet .mt-c .mt-i{width:28px;height:28px}#xsheet .mt-t{min-height:60px;padding:9px 10px}}
+/* page Matériel : icônes un peu plus grandes que le trait des Documents (les outils se reconnaissent à leur forme) */
+html.rf.rfpg-on #chx .ch-mat .ch-st .ch-sti svg{width:20px;height:20px;stroke-linecap:round;stroke-linejoin:round}
+#xsheet .mt-sc{grid-auto-rows:max-content;align-content:start}#xsheet .mt-sc>.mt-t{min-height:72px}
+#xsheet .mt-c b{-webkit-hyphens:manual;hyphens:manual;overflow-wrap:normal;word-break:normal}
+@media (max-width:360px){#xsheet .mt-g4{grid-template-columns:repeat(3,minmax(0,1fr))}#xsheet .mt-c b{font-size:11px}}
+@media (max-height:620px){html.rf.rfpg-on #chx .ch-mat .ch-st{min-height:90px;padding:10px}html.rf.rfpg-on #chx .ch-mat .ch-st .ch-sti{width:30px;height:30px}html.rf.rfpg-on #chx .ch-mat .ch-st b{padding-top:6px}}

@@ -48,8 +48,9 @@ var IC={
  chantier:I('<path d="M3 20h18M6 20V10l6-4 6 4v10"/><path d="M10 20v-5h4v5"/>'),
  equipe:I('<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>'),
  epingle:I('<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v8"/>'),
+ mat:I('<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V5.5h6V8M3 13.5h18M10.5 12v3h3v-3"/>'),
  oeil:I('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')};
-var ONG=[['trav','Travaux'],['agenda','Planning'],['fin','Finances'],['four','Fournitures'],['plan','Plan'],['notes','Notes'],['photo','Photos'],['cli','Client'],['docs','Documents'],['equipe','Entreprises']];
+var ONG=[['trav','Travaux'],['agenda','Planning'],['fin','Finances'],['four','Fournitures'],['mat','Matériel'],['plan','Plan'],['notes','Notes'],['photo','Photos'],['cli','Client'],['docs','Documents'],['equipe','Entreprises']];
 
 /* ---------- état ---------- */
 var vue=X.lsGet('pc-chv','cours');
@@ -166,12 +167,94 @@ function ouvrir(id,o){var c=CH[id];if(!c)return;if(o==='four'&&(ong!=='four'||cu
  var e=etat(c),bad={four:aPrevoir(c),trav:c.st==='run'&&!c.pointSent?1:0,equipe:ong==='equipe'?0:nonLus(c)};
  if(!ong){$('#chx').innerHTML='<div class="cf chw-p">'+chwHTML(c,bad)+'</div>';window.scrollTo(0,0);$('#ch-back').addEventListener('click',function(){CHWE=false;document.documentElement.classList.toggle('chw-edition',false);liste()});chwLier(c);lier(c);return}
  var h='<div class="cf chw-sous"><div class="chw-tete"><button class="chw-rd" id="ch-back" type="button" aria-label="Retour au chantier">'+SVG(PW.back)+'</button><div class="chw-t"><small><i class="chw-dot '+e[1]+'"></i>'+esc(e[0])+' · '+esc(c.v||'')+'</small><b>'+esc(c.n)+'</b></div></div>'+
-  '<div class="ch-pane" id="ch-pane">'+partie(c,ong)+'</div></div>';
+  (function(pa){return sousHero(c,ong,pa)+'<div class="ch-pane" id="ch-pane">'+pa})(partie(c,ong))+'</div></div>';
  $('#chx').innerHTML=h;window.scrollTo(0,0);
  $('#ch-back').addEventListener('click',function(){ouvrir(id)});
  var rb=$('#ch-res');if(rb)rb.addEventListener('click',function(){ouvrir(id)});
  $$('#chx [data-ong]').forEach(function(b){b.addEventListener('click',function(){ouvrir(id,ong===b.dataset.ong?null:b.dataset.ong)})});
  lier(c);if(!ong||ong==='docs'||ong==='plan')chargerDossier(c);}
+/* ---------- 7/12 Cyril : MATÉRIEL du chantier (machines et outils à emporter), comme les Fournitures, avec les icônes qui vont bien ----------
+   c.mat = [{k:clé du catalogue ou 'autre', n:nom, st:'pr' à prendre | 'lo' à louer | 're' loué, réservé | 'ok' sur le chantier, q:chez qui / quand}]
+   Une tuile par outil (même brique que Documents) : NOIRE tant qu'il reste quelque chose à faire, blanche quand c'est prêt.
+   Toucher une tuile = fenêtre avec l'état (et Enregistrer) ; « Ajouter » (barre d'outils) = plusieurs outils d'un coup, ceux qui vont avec les travaux en premier. */
+var MATC=[
+ ['perfo','Perforateur','<path d="M3 8.5h11.5l2 2v2l-2 2H8.5"/><path d="M16.5 11.5H21"/><path d="M8.5 14.5L7.2 20h4.3l1.2-5.5"/><path d="M6 8.5V7"/>','percer|cheville|fixation|support|carrel|faïence|cuisine|salle de bain|électri'],
+ ['visse','Visseuse','<path d="M4 7.5h10l2 2v2l-2 2H9"/><path d="M16 10.5h4.5"/><path d="M9 13.5v4"/><rect x="6" y="17.5" width="7" height="3.5" rx="1"/>','plaque|ba13|cloison|plafond|meuble|cuisine|parquet|ossature|placo'],
+ ['scie','Scie circulaire','<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>','parquet|bois|plancher|lambourde|terrasse|charpente|porte'],
+ ['meul','Meuleuse','<circle cx="7" cy="12" r="4.2"/><path d="M11.2 10H20v4h-8.8"/><path d="M7 7.8V5.5"/>','carrel|faïence|métal|saignée|démoli'],
+ ['ponc','Ponceuse girafe','<circle cx="6.5" cy="6.5" r="3.5"/><path d="M9 9l11 11"/><path d="M16.5 14.5l3.5 3.5"/>','bandes|enduit|joint|peinture|plaque|ba13|plafond'],
+ ['laser','Laser niveau','<rect x="4" y="9" width="12" height="9" rx="1.5"/><circle cx="10" cy="13.5" r="2.2"/><path d="M16 13.5h5M10 9V4"/>','plafond|cloison|ossature|carrel|cuisine|niveau|meuble'],
+ ['leve','Lève-plaque','<path d="M4 4.5h16"/><path d="M12 4.5V18"/><path d="M8 21l4-3 4 3"/><path d="M9 9h6"/>','plafond|faux plafond|plaque|ba13'],
+ ['echaf','Échafaudage roulant','<path d="M6 3v16M18 3v16M6 8h12M6 14h12M6 8l12 6"/><circle cx="6" cy="20.5" r="1"/><circle cx="18" cy="20.5" r="1"/>','plafond|façade|hauteur|combles|isolation|toiture|cage'],
+ ['escab','Escabeau','<path d="M9 3h4l5 18M9 3L5 21M6.4 15h9.2M7.7 9h6.6"/>','plafond|peinture|électri|luminaire|spot'],
+ ['malax','Malaxeur','<rect x="8" y="3" width="8" height="5" rx="1"/><path d="M12 8v7"/><path d="M8.5 15h7l-1 6h-5z"/>','enduit|chape|ragréage|carrel|mortier|colle'],
+ ['aspi','Aspirateur de chantier','<rect x="4" y="9" width="10" height="11" rx="2"/><path d="M14 12h3a3 3 0 0 0 3-3V4"/><path d="M7 20v1M11 20v1"/>','ponçage|bandes|démoli|plaque|nettoyage|réception'],
+ ['carre','Coupe-carreau','<path d="M3 15h18v4H3z"/><path d="M5 15l4-8h6l4 8"/><path d="M12 7v8"/>','carrel|faïence|sol|douche|salle de bain'],
+ ['beton','Bétonnière','<path d="M6.5 5.5l9.5 3-2.2 8.5-9.3-3z"/><path d="M9 16l-3 5M14 17l2 4M4 21h16"/>','béton|dalle|maçonn|fondation|muret|chape'],
+ ['compr','Compresseur','<rect x="3" y="8" width="13" height="9" rx="4.5"/><path d="M16 12.5h3v6"/><circle cx="6.5" cy="19.5" r="1.5"/><circle cx="12.5" cy="19.5" r="1.5"/><path d="M8 8V5h4"/>','peinture|airless|cloueur|agrafe'],
+ ['deshu','Déshumidificateur','<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M12 8c-1.6 2-2.6 3.3-2.6 4.6a2.6 2.6 0 0 0 5.2 0C14.6 11.3 13.6 10 12 8z"/>','chape|enduit|humid|dégât|séchage'],
+ ['chauf','Chauffage de chantier','<rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M8 10c1-1 2 1 3 0s2 1 3 0M8 14c1-1 2 1 3 0s2 1 3 0"/>','hiver|séchage|chape|enduit'],
+ ['groupe','Groupe électrogène','<rect x="3" y="7" width="18" height="12" rx="2.5"/><path d="M13 9.5l-3 4.5h4l-3 4"/>','sans courant|neuf|extérieur|terrass'],
+ ['benne','Benne à gravats','<path d="M2.5 9h19l-3 9h-13z"/><circle cx="7" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>','démoli|gravats|dépose|évacuation'],
+ ['diable','Diable','<path d="M6 3l3 14h10"/><circle cx="10" cy="19" r="2"/><rect x="10.5" y="7" width="7" height="8" rx="1"/>','livraison|sacs|plaques|manutention'],
+ ['autre','Autre outil','<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V5.5h6V8M3 13.5h18"/>','']];
+var MATE=[['pr','À prendre','au dépôt ou dans le camion'],['lo','À louer','pas encore réservé'],['re','Loué','réservé chez le loueur'],['ok','Sur le chantier','prêt']];
+function matCat(k){return MATC.filter(function(x){return x[0]===k})[0]||MATC[MATC.length-1]}
+function matIc(k){return SVG(matCat(k)[2])}
+/* démo seulement (chantier d'exemple) : les vrais chantiers commencent vides */
+function matL(c){if(!c.mat&&c.id==='alpes')c.mat=[{k:'leve',n:'Lève-plaque',st:'lo',q:''},{k:'laser',n:'Laser niveau',st:'pr',q:''},{k:'echaf',n:'Échafaudage roulant',st:'re',q:'Kiloutou · jusqu\'au 14/12'},{k:'visse',n:'Visseuse',st:'ok',q:''},{k:'ponc',n:'Ponceuse girafe',st:'pr',q:''},{k:'aspi',n:'Aspirateur de chantier',st:'ok',q:''}];return c.mat||[]}
+function matSt(m){var e=MATE.filter(function(x){return x[0]===m.st})[0]||MATE[0];return m.q&&m.st!=='pr'?m.q:e[1].toLowerCase()}
+/* outils proposés d'après le texte des travaux et des lignes du devis */
+function matSug(c){var t=[c.t,c.n].concat((c.ouv||[]).map(function(x){return x[0]})).concat(lignesDevis(c).map(function(l){return l.d||l.t||l.n||''})).join(' ').toLowerCase(),deja={};matL(c).forEach(function(m){deja[m.k]=1});
+ return MATC.filter(function(x){return x[3]&&!deja[x[0]]&&new RegExp(x[3]).test(t)}).map(function(x){return x[0]})}
+var MATMAX=9;
+function materiel(c){var L=matL(c),pr=L.filter(function(m){return m.st==='ok'}).length,cap=L.length>MATMAX?MATMAX-1:L.length;
+ var tu=function(m,i){return '<button class="ch-st'+(m.st!=='ok'?' rf-dk':'')+'" type="button" data-mati="'+i+'"><span class="ch-sti">'+matIc(m.k)+'</span><b>'+esc(m.n)+'</b><small>'+esc(matSt(m))+'</small></button>'};
+ return '<div class="ch-row ch-mat"><div class="sec-h"><h2>Matériel</h2>'+(L.length?'<span class="pill '+(pr===L.length?'ok':'grey')+'">'+pr+' / '+L.length+' prêt'+(pr>1?'s':'')+'</span>':'')+'</div>'+
+  (L.length?'<div class="ch-stg">'+L.slice(0,cap).map(tu).join('')+(L.length>cap?'<button class="ch-st" type="button" data-matall><span class="ch-sti">'+IC.mat+'</span><b>Voir les '+L.length+'</b><small>tout le matériel</small></button>':'')+'</div>'
+   :'<div class="ch-stg"><button class="ch-st ch-st-a" type="button" data-matadd><span class="ch-sti">'+IC.plus+'</span><b>Ajouter</b><small>machines, outils</small></button></div><p class="hint" style="margin-top:10px">Notez ici les machines et outils à emporter ou à louer pour ce chantier. Ils restent noirs tant qu\'ils ne sont pas sur place.</p>')+
+  '</div>'+(c.st!=='done'?'<button type="button" class="btn go cf-go" id="ch-madd" data-outil="p" data-ol="Ajouter" data-oi="plus" hidden><span class="lab"><span class="ic">'+IC.plus+'</span><span>Ajouter</span></span></button>':'')}
+function matFenetre(c,i){var L=matL(c),m=L[i];if(!m)return;var st=m.st,q=m.q||'';
+ X.xopen(m.n,c.n,'<div class="mt-w"><div class="mt-h"><span class="mt-i">'+matIc(m.k)+'</span><b>Où en est-il ?</b></div><div class="mt-g mt-g2">'+MATE.map(function(e){return '<button class="mt-t'+(e[0]===st?' on':'')+'" type="button" data-mate="'+e[0]+'" aria-pressed="'+(e[0]===st)+'"><b>'+e[1]+'</b><small>'+e[2]+'</small></button>'}).join('')+'</div>'+
+  '<input class="mt-q" id="mat-q" value="'+esc(q)+'" placeholder="Chez qui, jusqu\'à quand (facultatif)" aria-label="Chez qui, jusqu\'à quand" autocomplete="off">'+
+  '<button type="button" class="mt-del" id="mat-del">Enlever de la liste</button></div>',
+  '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="mat-ok">Enregistrer</button>',function(){
+  $$('#xsheet [data-mate]').forEach(function(b){b.addEventListener('click',function(){st=b.dataset.mate;$$('#xsheet [data-mate]').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))})})});
+  $('#mat-ok').addEventListener('click',function(){m.st=st;m.q=($('#mat-q').value||'').trim();saveCH();X.xclose();recharger('mat');X.toast(m.n,matSt(m))});
+  $('#mat-del').addEventListener('click',function(){L.splice(i,1);saveCH();X.xclose();recharger('mat');X.toast('Enlevé',m.n)})})}
+function matTout(c){var L=matL(c);
+ X.xopen('Tout le matériel',c.n,'<div class="mt-w"><div class="mt-g mt-sc">'+L.map(function(m,i){return '<button class="mt-t'+(m.st!=='ok'?' on':'')+'" type="button" data-matx="'+i+'"><span class="mt-i">'+matIc(m.k)+'</span><b>'+esc(m.n)+'</b><small>'+esc(matSt(m))+'</small></button>'}).join('')+'</div></div>',
+  '<button class="btn go" data-xclose>Fermer</button>',function(){$$('#xsheet [data-matx]').forEach(function(b){b.addEventListener('click',function(){matFenetre(c,+b.dataset.matx)})})})}
+/* Ajouter : plusieurs outils d'un coup ; d'abord ceux qui vont avec les travaux (marqués « conseillé ») */
+function matAjout(c){var S=matSug(c),deja={},pris={};matL(c).forEach(function(m){deja[m.k]=1});
+ var A=S.map(matCat).concat(MATC.filter(function(x){return x[0]!=='autre'&&!deja[x[0]]&&S.indexOf(x[0])<0}));
+ X.xopen('Ajouter du matériel',c.n,'<div class="mt-w"><div class="mt-g mt-g4 mt-sc">'+A.map(function(x){var sg=S.indexOf(x[0])>=0;return '<button class="mt-t mt-c" type="button" data-matc="'+x[0]+'" aria-pressed="false"><span class="mt-i">'+SVG(x[2])+'</span><b>'+esc(x[1])+'</b>'+(sg?'<small>conseillé</small>':'')+'</button>'}).join('')+'</div>'+
+  '<input class="mt-q" id="mat-n" placeholder="Autre outil (ex. cloueur, pompe)" aria-label="Autre outil" autocomplete="off"></div>',
+  '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="mat-add">Ajouter</button>',function(){
+  var maj=function(){var n=Object.keys(pris).length+((($('#mat-n')||{}).value||'').trim()?1:0);$('#mat-add').textContent=n?'Ajouter ('+n+')':'Ajouter'};
+  $$('#xsheet [data-matc]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.matc,on=!pris[k];if(on)pris[k]=1;else delete pris[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));maj()})});
+  $('#mat-n').addEventListener('input',maj);
+  $('#mat-add').addEventListener('click',function(){var L=c.mat=matL(c).slice(),t=($('#mat-n').value||'').trim(),n0=L.length;
+   MATC.forEach(function(x){if(pris[x[0]])L.push({k:x[0],n:x[1],st:'pr',q:''})});if(t)L.push({k:'autre',n:t.charAt(0).toUpperCase()+t.slice(1),st:'pr',q:''});
+   if(L.length===n0){X.toast('Rien de choisi','Touchez les outils à ajouter.');return}
+   saveCH();X.xclose();recharger('mat');X.toast((L.length-n0)>1?(L.length-n0)+' outils ajoutés':'Outil ajouté','À prendre pour '+c.n)})})}
+function lierMat(c){$$('#chx [data-mati]').forEach(function(b){b.addEventListener('click',function(){matFenetre(c,+b.dataset.mati)})});
+ var a=$('#chx [data-matall]');if(a)a.addEventListener('click',function(){matTout(c)});
+ [$('#ch-madd'),$('#chx [data-matadd]')].forEach(function(b){if(b)b.addEventListener('click',function(){matAjout(c)})})}
+/* 7/12 RÈGLE Cyril : le bloc noir d'une sous-page montre l'essentiel de CETTE page (plus le « Il vous reste » de Finances partout).
+   Même accroche que le Planning (.chag-hero lu par rf.js heroFiche). Finances, Planning et Fournitures gardent le leur. */
+function sousHero(c,o,pa){if(!rfOn())return '';var k,n,s='',pl=function(x,m){return x+' '+m+(x>1?'s':'')},cou=function(t){t=String(t||'');return t.length>58?t.slice(0,56).replace(/\s+\S*$/,'')+'…':t};
+ if(o==='trav'){var a=avc(c),L=c.ouv||[],cur=L.filter(function(x){return x[2]>0&&x[2]<100})[0],fa=L.filter(function(x){return x[2]>=100}).length;k='Avancement';n=a+' %';s=cur?'En ce moment : '+cur[0]:fa+' étape'+(fa>1?'s':'')+' terminée'+(fa>1?'s':'')+' sur '+L.length}
+ else if(o==='four'){var F=c.four||[],ok=F.filter(function(x){return x[2]==='livré'||x[2]==='pris au dépôt'}).length,ap=aPrevoir(c);k='Fournitures';n=F.length?pl(F.length,'article'):'Rien de prévu';s=F.length?[ap?ap+' à prévoir':'',ok?pl(ok,'prêt'):''].filter(Boolean).join(' · ')||'tout est en cours':'Touchez Ajouter'}
+ else if(o==='mat'){var M=matL(c),cnt=function(e){return M.filter(function(m){return m.st===e}).length};k='Matériel';n=M.length?pl(M.length,'outil'):'Rien de prévu';s=M.length?[[cnt('pr'),'à prendre'],[cnt('lo'),'à louer'],[cnt('re'),cnt('re')>1?'loués':'loué'],[cnt('ok'),'sur place']].filter(function(x){return x[0]}).map(function(x){return x[0]+' '+x[1]}).join(' · '):'Machines et outils à emporter sur ce chantier'}
+ else if(o==='notes'){var N=c.notes||[],d=N[N.length-1];k='Notes';n=N.length?pl(N.length,'note'):'Aucune note';s=d?'Dernière : '+cou(d[1]):'Touchez Ajouter une note'}
+ else if(o==='photo'){var P=c.ph||[],q=P[P.length-1];k='Photos';n=P.length?pl(P.length,'photo'):'Aucune photo';s=q?'Dernière : '+cou(q[0]):'Touchez Ajouter une photo'}
+ else if(o==='plan'){var st=[],re=/<div><b>([^<]*)<\/b><span>([^<]*)<\/span><\/div>/g,m,rl=/class="pill[^"]*">([^<]*)</.exec(pa||'');while((m=re.exec(pa||'')))st.push([m[1],m[2]]);if(!st.length)return '';k='Plan & cotes';n=st[0][0]+' '+st[0][1];s=st.slice(1,2).map(function(x){return x[0]+' '+x[1]}).concat(rl?[rl[1]]:[]).join(' · ')}
+ else if(o==='cli'){var x=dos(c);if(!x)return '';k='Client';n=String(x.prenom?x.prenom+' '+(x.nom||x.n):x.contact||x.n).split(',')[0];s=x.adr||x.v||''}
+ else if(o==='docs'){var od=dos(c),nd=(c.docs||[]).length+((od&&od.docs)||[]).length,S=c.scans||[],sc=S[S.length-1];k='Documents';n=nd+S.length?pl(nd+S.length,'document'):'Aucun document';s=sc?'Dernier scanné : '+cou(sc.t+(sc.fo?' · '+sc.fo:'')):''}
+ else if(o==='equipe'){var E=part(c).ent||[],nl=nonLus(c);k='Entreprises';n=E.length?pl(E.length,'entreprise'):'Aucune entreprise';s=nl?pl(nl,'message')+' non lu'+(nl>1?'s':''):'Conversation à jour'}
+ else return '';
+ return '<div class="chag-hero" hidden data-k="'+esc(k)+'" data-n="'+esc(n)+'" data-s="'+esc(s)+'"></div>'}
 function recharger(o,sel){ouvrir(cur,o===undefined?ong:o);if(sel){var t=$(sel);if(t)t.scrollIntoView({block:'center'})}}
 
 function aFaireL(c){var a=avc(c),f=cfin(c);
@@ -210,6 +293,7 @@ function partie(c,o){
  if(o==='four')return (X.fourHTML?X.fourHTML(c)+achats(c)+'</div>':'')+(window.PCPLAN&&PCPLAN.livHTML?PCPLAN.livHTML(c):'');
  if((o==='plan'||o==='cli'||o==='docs')&&enVrai()&&monCh(c)&&!(dos(c)&&dos(c).vrai))return relierHTML(c);
  if(o==='plan'&&dos(c)&&dos(c).vrai&&enVrai())return '<div id="ch-vplan" data-c="'+esc(c.dos)+'">'+planVraiHTML(c.dos)+'</div>';
+ if(o==='mat')return materiel(c);
  if(o==='plan')return window.pcPlanCard?window.pcPlanCard(c):'<div class="card"><p class="hint">Pas de plan pour ce chantier.</p></div>';
  if(o==='agenda')return agenda(c);
  if(o==='notes')return notes(c);
@@ -238,12 +322,14 @@ var CHWT={S:'Mini',P:'Petit',M:'Large',G:'Grand'};
 function chwLarge(){try{return matchMedia('(min-width:700px)').matches}catch(e){return false}}
 function chwTailles(k){var L=chwLarge();return k==='av'?['G','P','S','M']:k==='fin'||k==='four'?(L?['P','S','M','G']:['P','S','M']):k==='af'?['M','G']:k==='nx'?['G','M']:k==='conv'?['G','M','P','S']:k==='cle'?['S']:!L?['S']:(k==='r-plan'||k==='r-agenda'||k==='r-equipe'||k==='r-photo'||k==='r-notes')?['S','P','G']:['S','P']}
 function chwT(C,k){var T=chwTailles(k);return T.indexOf(C.t[k])>=0?C.t[k]:T[0]}
-function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four'].concat(ONG.map(function(o){return 'r-'+o[0]}),['cle','conv','nx','af']);
+function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four'].concat(ONG.filter(function(o){return o[0]!=='mat'}).map(function(o){return 'r-'+o[0]}),['cle','r-mat','conv','nx','af']);
  /* 1/12 20h16 Cyril : sans « À faire », Conversation et Prochains jours en grand, côte à côte sous les petites tuiles */
  if(c.v!==2)c={v:2,on:{af:false},t:{conv:'G',nx:'G'}};
  c.ordre=(c.ordre||[]).filter(function(k){return D.indexOf(k)>=0});
  /* 7/12 Cyril : code de la boîte à clé. Nouvelle petite tuile rangée juste après la dernière petite tuile (place libre), sans toucher au reste */
  if(c.ordre.length&&c.ordre.indexOf('cle')<0){var dr=-1;c.ordre.forEach(function(k,i){if(/^r-/.test(k))dr=i});c.ordre.splice(dr+1,0,'cle')}
+ /* 7/12 Cyril : Matériel (machines et outils), petite tuile rangée juste après la boîte à clé */
+ if(c.ordre.length&&c.ordre.indexOf('r-mat')<0){var ic=c.ordre.indexOf('cle');c.ordre.splice(ic<0?c.ordre.length:ic+1,0,'r-mat')}
  D.forEach(function(k){if(c.ordre.indexOf(k)<0)c.ordre.push(k)});
  c.on=c.on||{};c.t=c.t||{};if(!c.rg5){c.rg5=1;c.on['r-fin']=true;c.t['r-fin']='S'}D.forEach(function(k){if(c.on[k]==null)c.on[k]=!(k==='r-fin'||k==='r-four'||k==='af');if(!c.t[k])c.t[k]=chwTailles(k)[0]});return c}
 function chwGarde(c){X.lsSet('pc-chw1',c);if(cur&&!ong)ouvrir(cur)}
@@ -293,7 +379,7 @@ function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
  if(o==='fin'&&rfOn()&&c.fin&&c.fin.ht&&window.PCMARGE){var mg=PCMARGE.ch(c);return '<button type="button" class="chw chw-S chw-r chw-rg" data-epk="'+k+'" data-chwgo="fin">'+rentaBarre(c,1)+'<span class="chw-rgt"><b class="chw-rgv'+(mg.reste<0?' neg':'')+'">'+(mg.reste<0?'−':'')+Math.abs(mg.pct)+' %</b><small class="chw-rgp">'+(mg.reste<0?'perte':'reste')+'</small></span></button>'}
  var CO={trav:'c3',agenda:'c1',cli:'c1',docs:'c4',equipe:'c5'};
  /* Cyril 7/12 : le nombre quand il y en a (photos, notes, documents, entreprises, jours prévus), en gris discret ; le rouge reste pour ce qui demande une action */
- var nb=!b&&/^(photo|notes|docs|equipe|agenda)$/.test(o)?parseInt(chwInfo(c,o)[0],10)||0:0;
+ var nb=!b&&/^(photo|notes|docs|equipe|agenda|mat)$/.test(o)?parseInt(chwInfo(c,o)[0],10)||0:0;
  return '<button type="button" class="chw chw-S chw-r" data-epk="'+k+'" data-chwgo="'+o+'"'+(nb?' aria-label="'+esc(nm)+' : '+nb+'"':'')+'><span class="chw-ri '+(CO[o]||'')+'">'+(IC[o]||'')+'</span><span class="chw-rn">'+esc(nm)+'</span>'+(b?'<i class="chw-b">'+b+'</i>':nb?'<i class="chw-nb">'+nb+'</i>':'')+'</button>'}
 /* le chiffre et la petite phrase d'une rubrique en carte */
 function chwInfo(c,o){var L,x;
@@ -301,6 +387,7 @@ function chwInfo(c,o){var L,x;
  if(o==='agenda'){L=chwProchains(c);x=L[0];return [L.length||'—',x?(x.liv?x.t:String(x.j||'')+' · '+x.t):'rien de prévu']}
  if(o==='plan'){L=pieces(c);return [L.length||'—',L.length?(L.length>1?'pièces · ':'pièce · ')+L.slice(0,2).join(', '):'touchez pour l\'ouvrir']}
  if(o==='notes'){L=c.notes||[];x=L[L.length-1];return [L.length,x?String(Array.isArray(x)?x[1]||x[0]:x.t||''):'aucune note']}
+ if(o==='mat'){L=matL(c);x=L.filter(function(m){return m.st!=='ok'}).length;return [L.length||'—',L.length?(x?x+' à préparer':'tout est prêt'):'rien de prévu']}
  if(o==='photo'){L=c.ph||[];return [L.length,L.length?(L.length>1?'photos du chantier':'photo du chantier'):'aucune photo']}
  if(o==='cli'){x=dos(c);return ['',x?(x.prenom?x.prenom+' '+(x.nom||''):x.contact||x.n||c.n)+(c.v?' · '+c.v:''):c.n]}
  if(o==='docs'){L=(c.docs||[]).length+(c.scans||[]).length;return [L,L?(L>1?'documents':'document'):'aucun document']}
@@ -1229,6 +1316,7 @@ function lier(c){var id=c.id;
  lierEquipe(c);
  /* notes, photos, documents */
  var na=$('#ch-nadd');if(na)na.addEventListener('click',function(){noteSheet(c)});
+ lierMat(c);
  var pa=$('#ch-padd');if(pa)pa.addEventListener('click',function(){photoSheet(c)});
  $$('#chx [data-chvrai]').forEach(function(b){b.addEventListener('click',function(){actionVrai(c,b.dataset.chvrai)})});
  $$('#chx [data-chnew]').forEach(function(b){b.addEventListener('click',function(){var t=b.dataset.chnew;if((t==='ac'||t==='fact')&&!c.fin.ht){X.toast('Créez d\'abord le devis','La facture reprend les lignes du devis.');return}preFacture(c,t==='fact'?'solde':t)})});
