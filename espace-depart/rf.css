@@ -1840,3 +1840,19 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-foot a.btn{display:flex!important;align-items:center;justify-content:center;text-decoration:none!important}
 /* 7/12 Cyril « bloc noir = l'essentiel de sa page » : ce que le bloc noir montre déjà ne se répète pas dans la page (heroSous, data-cache) */
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #chx .chw-sous .rf-cache.rf-cache{display:none!important}
+/* 7/12 Cyril : page Documents = une liste de tous les documents, qui défile dedans (la page, elle, ne défile pas) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dl{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dl #ch-vdos .rfl{margin-top:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-pane:has(.ch-dl){flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+/* la liste des Documents reprend les cartes des fenêtres (.rfl) */
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-c{display:flex;align-items:center;gap:12px;width:100%;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);border:0;border-radius:26px;padding:12px 16px 12px 12px;text-align:left;font:inherit;font-family:'RFG',system-ui,-apple-system,sans-serif;letter-spacing:-.015em;min-height:62px;-webkit-tap-highlight-color:transparent;transition:transform .2s;box-shadow:none}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl button.rfl-c:active{transform:scale(.98)}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-i{width:38px;height:38px;border-radius:50%;background:var(--rf-soft,#E9E9EB);display:grid;place-items:center;flex:none;box-shadow:none}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.35}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-t{flex:1;min-width:0;display:flex;flex-direction:column}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-t b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-t small{font-size:12px;color:var(--rf-mute,#8E8E93);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-c strong{font-size:14.5px;font-weight:600;white-space:nowrap;flex:none}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-go{font-style:normal;color:var(--rf-mute,#8E8E93);font-size:18px;margin-left:-4px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .ch-dl .rfl{margin:0}
