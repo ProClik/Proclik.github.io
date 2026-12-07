@@ -23,6 +23,7 @@ var IC={
  acces:P+'<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2"/></svg>',
  sante:P+'<path d="M3 12h4l2-4 3 8 2-4h7"/></svg>',
  abo:P+'<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10.5h9M4 13.5h9"/></svg>',
+ sms:P+'<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16a1 1 0 0 1-1-1z"/><path d="M8.5 9h7M8.5 12h4.5"/></svg>',
  cles:P+'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg>',
  mes:P+'<path d="M14.5 6.5a4 4 0 0 0-5.3 5L4 16.7V20h3.3l5.2-5.2a4 4 0 0 0 5-5.3l-2.4 2.4-2.6-.6-.6-2.6z"/></svg>',
  sm:P+'<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></svg>',
@@ -35,7 +36,7 @@ var IC={
  bugs:P+'<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 12v8M9 5.5l1.5 2.5M15 5.5 13.5 8M4 12h3M17 12h3M4.5 18l2.7-1.5M19.5 18l-2.7-1.5M4.5 7l2.7 1.5M19.5 7l-2.7 1.5"/></svg>',
  archiver:P+'<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg>'};
 /* Rubriques de la fiche, reconnues par le titre de leur bloc. */
-var SECS=[['acces',/^Accès du client/,'Accès','c-b'],['sante',/^Santé/,'Santé','c-v'],['abo',/^Abonnement/,'Abonnement','c-v'],['cles',/^Clés GHL/,'Clés','c-l'],
+var SECS=[['acces',/^Accès du client/,'Accès','c-b'],['sante',/^Santé/,'Santé','c-v'],['abo',/^Abonnement/,'Abonnement','c-v'],['cles',/^Clés GHL/,'Clés','c-l'],['sms',/^SMS à son nom/,'SMS','c-b'],
  ['mes',/^Mise en service/,'Mise en service','c-l'],['sm',/^Sur mesure/,'Sur mesure','c-p'],['notes',/^Notes/,'Notes','c-b'],['ident',/^Identité/,'Identité','c-p'],
  ['cliky',/^Cliky/,'Cliky','c-l'],['sauv',/^Sauvegardes/,'Sauvegardes','c-b'],['donnees',/^Données/,'Données','c-p'],['bugs',/^Bugs/,'Bugs','c-o'],['archiver',/^Archiver/,'Archiver','c-o']];
 function data(){try{return (A.donnees&&A.donnees())||{clients:[]}}catch(e){return {clients:[]}}}

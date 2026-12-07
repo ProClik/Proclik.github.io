@@ -143,49 +143,60 @@ function lierCh(n){var w=$('#rl-chv');if(!w)return;
 function ENT(){var a=lsg('pc-vrai-artisan',null)||{};return a.entreprise||''}
 function api(chemin,corps){return fetch(SERVICE+chemin,{method:corps?'POST':'GET',headers:corps?{'Content-Type':'application/json',Authorization:'Bearer '+jeton()}:{Authorization:'Bearer '+jeton()},body:corps?JSON.stringify(corps):undefined,cache:'no-store'})
   .then(function(r){return r.json().catch(function(){return {ok:false}}).then(function(x){x._s=r.status;return x})})}
-/* Envoyer un lien personnel (salarié, entreprise invitée, client du chantier) : numéro, lien, SMS/Copier, couper. */
+/* Boutons « déjà écrits » (Cyril 7/12) : SMS sur le téléphone, e-mail sur tablette/PC ; l'artisan touche Envoyer. */
+function lienSms(tel,txt){return 'sms:'+encodeURIComponent(String(tel||'').replace(/[^\d+]/g,''))+'?&body='+encodeURIComponent(txt)}
+function lienMail(mail,sujet,txt){return 'mailto:'+encodeURIComponent(mail||'').replace(/%40/g,'@')+'?subject='+encodeURIComponent(sujet)+'&body='+encodeURIComponent(txt)}
+/* 7/12 23h Cyril « des boutons plus jolis, tous de la même taille, avec l'icône qui lui va » : tuiles de l'Espace (rond gris + icône, titre en bas) */
+var ICE={sms:'<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16h0a1 1 0 0 1-1-1z"/><path d="M8.5 9h7M8.5 12h4.5"/>',
+ mail:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/>',
+ cop:'<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>'};
+function icE(k){return '<span class="rl-ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICE[k]+'</svg></span>'}
+function boutonsEnvoi(tel,mail,sujet,txt,plus){return '<div class="rl-fb rl-env">'+(tel?'<a class="btn go" href="'+lienSms(tel,txt)+'">'+icE('sms')+'<b>Par SMS</b></a>':'')+'<a class="btn'+(tel?'':' go')+'" href="'+lienMail(mail,sujet,txt)+'">'+icE('mail')+'<b>Par e-mail</b></a>'+String(plus||'').replace(/>Copier<\/button>/,'>'+icE('cop')+'<b>Copier</b></button>')+'</div>'}
+/* Envoyer un lien personnel (salarié, entreprise invitée, client du chantier) : numéro, lien, SMS/e-mail/Copier, couper. */
 function envoyerLien(o){/* o = {titre, sous, qui, expl, corps, tel, couper} */
-  X.xopen(o.titre,o.sous,o.expl+'<form class="rl-tel" id="rl-tel"><label for="rl-teli">Son portable (pour le code par SMS)</label><input id="rl-teli" type="tel" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78"><button type="submit" class="btn go">Créer son lien</button></form><div class="rl-lien" id="rl-lien" hidden></div>','<button class="btn" data-xclose>Fermer</button>',function(){
-    var f=$('#rl-tel'),i=$('#rl-teli'),beau=function(t){return String(t||'').replace(/^\+33/,'0').replace(/\D/g,'').replace(/(\d{2})(?=\d)/g,'$1 ')};
+  X.xopen(o.titre,o.sous,o.expl+'<form class="rl-tel" id="rl-tel"><label for="rl-teli">Son portable</label><input id="rl-teli" type="tel" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78"><label for="rl-maili">Son e-mail</label><input id="rl-maili" type="email" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="prenom@exemple.fr" style="letter-spacing:0;font-size:16px"><button type="submit" class="btn go">Créer son lien</button></form><div class="rl-lien" id="rl-lien" hidden></div>','<button class="btn" data-xclose>Fermer</button>',function(){
+    var f=$('#rl-tel'),i=$('#rl-teli'),im=$('#rl-maili'),beau=function(t){return String(t||'').replace(/^\+33/,'0').replace(/\D/g,'').replace(/(\d{2})(?=\d)/g,'$1 ')};
     if(o.tel)i.value=beau(o.tel);
-    api('/espace/equipe-acces').then(function(x){var m=(x.membres||[]).filter(o.trouve)[0];if(m&&m.tel&&!i.value)i.value=beau(m.tel)},function(){});
-    f.onsubmit=function(e){e.preventDefault();var t=i.value.trim();if(t.replace(/\D/g,'').length<10){X.toast('Le numéro de portable','Il faut 10 chiffres pour envoyer le code.');i.focus();return}
+    api('/espace/equipe-acces').then(function(x){var m=(x.membres||[]).filter(o.trouve)[0];if(m&&m.tel&&!i.value)i.value=beau(m.tel);if(m&&m.mail&&!im.value)im.value=m.mail},function(){});
+    if(o.mail)im.value=o.mail;
+    f.onsubmit=function(e){e.preventDefault();var t=i.value.trim(),ml=im.value.trim();if(ml&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(ml)){X.toast('L\'e-mail','Il n\'est pas lisible : vérifiez-le, ou laissez vide.');im.focus();return}if(!t&&!ml){X.toast('Son portable ou son e-mail','Il faut au moins l\'un des deux pour lui envoyer son lien.');i.focus();return}if(t&&t.replace(/\D/g,'').length<10){X.toast('Le numéro de portable','Il faut 10 chiffres, ou laissez vide pour l\'envoyer par e-mail.');i.focus();return}
       var b=$('#rl-lien');b.hidden=false;b.innerHTML='<span>Préparation du lien…</span>';
-      api('/espace/equipe-acces',Object.assign({op:'lien',tel:t},o.corps)).then(function(x){
+      api('/espace/equipe-acces',Object.assign({op:'lien'},t?{tel:t}:{},ml?{mail:ml}:{},o.corps)).then(function(x){
       if(!x.ok){b.innerHTML='<span>'+esc(x.erreur||'Le service ne répond pas. Réessayez dans un instant.')+'</span>';return}
-      f.hidden=true;var qui=esc(o.qui);
-      var txt='Bonjour, voici votre accès '+(o.corps.kind?'au chantier « '+(o.chn||'')+' » ':'à l\'Espace ')+'de '+(ENT()||'l\'entreprise')+' : '+x.lien+' (un code vous sera envoyé par SMS à l\'ouverture)';
+      f.hidden=true;/* 7/12 : l'explication part une fois le lien créé (le message la redit), pour que tout tienne sans défiler sur iPhone SE */var ex=f.previousElementSibling;while(ex){if(ex.matches('p.hint'))ex.hidden=true;ex=ex.previousElementSibling}var qui=esc(o.qui);
+      var txt='Bonjour, voici votre accès '+(o.corps.kind?'au chantier « '+(o.chn||'')+' » ':'à l\'Espace ')+'de '+(ENT()||'l\'entreprise')+' : '+x.lien+(x.sms?' (un code vous sera envoyé par SMS à l\'ouverture)':'');
       b.innerHTML='<span>Lien personnel de '+qui+' · valable 7 jours, une seule fois</span><b>'+esc(x.lien)+'</b>'+
-        '<small class="rl-sms">'+(x.sms?'Le code partira par SMS au '+esc(x.tel||'')+' quand '+qui+' ouvrira le lien.':'Le SMS du code n\'est pas encore branché : quand '+qui+' ouvrira le lien, son code s\'affichera dans sa fiche, ici. Donnez-le de vive voix.')+'</small>'+
-        '<div class="rl-fb"><a class="btn go" href="sms:'+encodeURIComponent(t.replace(/[^\d+]/g,''))+'?&body='+encodeURIComponent(txt)+'">Envoyer par SMS</a><button type="button" class="btn" data-lcp>Copier</button></div>'+
-        (o.couper?'<button type="button" class="btn" data-lcut style="width:100%;margin-top:8px">Couper son accès</button>':'');
+        '<small class="rl-sms">'+(x.parMail||x.parSms?'<b style="font-size:inherit;word-break:normal">Déjà envoyé '+(x.parMail&&x.parSms?'par e-mail et par SMS':x.parMail?'par e-mail':'par SMS')+'.</b> ':'')+(x.sms?'Le code partira par SMS au '+esc(x.tel||'')+' quand '+qui+' ouvrira le lien.':'Ce lien ne sert qu\'une fois. Vous serez prévenu dès que '+qui+' l\'aura ouvert.')+(x.parMail&&!x.parSms&&t?' Vous pouvez aussi lui envoyer par SMS :':!x.parMail&&!x.parSms?' Envoyez-le-lui, le message est déjà écrit :':'')+'</small>'+
+        boutonsEnvoi(t,ml,'Votre accès'+(ENT()?' '+ENT():''),txt,'<button type="button" class="btn" data-lcp>Copier</button>')+
+        (o.couper?'<button type="button" class="btn" data-lcut style="width:100%;margin-top:8px"><svg class="rl-cut" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>Couper son accès</button><div class="rl-cutq" hidden><b>Couper l\'accès de '+qui+' ?</b><small>'+qui+' sera déconnecté de tous ses appareils. Vous pourrez lui renvoyer un lien plus tard.</small><div class="rl-cutb"><button type="button" class="btn" data-lcno>Annuler</button><button type="button" class="btn rl-rouge" data-lcok>Couper</button></div></div>':'');
       $('[data-lcp]',b).onclick=function(){try{navigator.clipboard.writeText(txt).then(function(){X.toast('Lien copié','Collez-le dans un SMS ou un e-mail.')})}catch(e){X.toast('Copie impossible','Appuyez longuement sur le lien.')}};
-      var cu=$('[data-lcut]',b);if(cu)cu.onclick=o.couper})}})}
+      /* 7/12 Cyril : double validation avant de couper (la question s'ouvre sur place, Annuler la referme) */
+      var cu=$('[data-lcut]',b),cq=$('.rl-cutq',b);if(cu){var cache=function(v){[$('.rl-fb',b),$('.rl-sms',b)].forEach(function(e){if(e)e.hidden=v})};cu.onclick=function(){cu.hidden=true;cache(true);cq.hidden=false};$('[data-lcno]',b).onclick=function(){cq.hidden=true;cache(false);cu.hidden=false};$('[data-lcok]',b).onclick=o.couper}})}})}
 function accesPerso(n){var p=pers(n),c=p.g==='dir'?'dir':col(p),qui=esc(n);
-  var expl='<p class="hint" style="margin:0 0 10px">'+qui+' reçoit un lien sur son téléphone. À la première ouverture, un code à 6 chiffres lui arrive par SMS : c\'est la preuve que c\'est bien lui. Ensuite son Espace reste ouvert, sans mot de passe. Il ne voit que ce que vous lui permettez dans « Qui voit quoi ».</p>';
+  var expl='<p class="hint" style="margin:0 0 10px">'+qui+' reçoit un lien que vous lui envoyez par SMS ou par e-mail. Le lien ne sert qu\'une fois et vous êtes prévenu quand il l\'ouvre. Ensuite son Espace reste ouvert, sans mot de passe. Il ne voit que ce que vous lui permettez dans « Qui voit quoi ».</p>';
   if(!reel()){X.xopen('Accès de '+n,'Démo',expl+'<div class="rl-lien"><span>Exemple de lien</span><b>proclik.github.io/espace-depart/?acces=…</b></div><p class="hint" style="margin:10px 2px 0">En démo, rien n\'est envoyé. Quand votre Espace est connecté, ce bouton crée le vrai lien.</p>','<button class="btn" data-xclose>Fermer</button>');return}
   envoyerLien({titre:'Accès de '+n,sous:GN[p.g]+' · '+p.r,qui:n,expl:expl,corps:{n:n,col:c},trouve:function(m){return !m.kind&&m.n===n},couper:function(){couper(n)}})}
 /* entreprise invitée ou client d'un chantier (chantiers.js) : o = {kind:'ent'|'cli', ch, chn, eid, n, tel} */
 function lienInvite(o){var cli=o.kind==='cli';
-  envoyerLien({titre:'Lien de '+o.n,sous:'Chantier '+(o.chn||''),qui:o.n,chn:o.chn,tel:o.tel,
-    expl:'<p class="hint" style="margin:0 0 10px">'+esc(o.n)+' reçoit un lien pour '+(cli?'suivre son chantier':'ce chantier seulement')+'. À la première ouverture, un code à 6 chiffres arrive par SMS. '+(cli?'Il voit l\'avancement, les réserves et parle avec vous.':'Il voit ses jours, le plan, la conversation et ses réserves, jamais vos prix.')+'</p>',
+  envoyerLien({titre:'Lien de '+o.n,sous:'Chantier '+(o.chn||''),qui:o.n,chn:o.chn,tel:o.tel,mail:o.mail,
+    expl:'<p class="hint" style="margin:0 0 10px">'+esc(o.n)+' reçoit un lien pour '+(cli?'suivre son chantier':'ce chantier seulement')+'. Le lien ne sert qu\'une fois et vous êtes prévenu quand il l\'ouvre. '+(cli?'Il voit l\'avancement, les réserves et parle avec vous.':'Il voit ses jours, le plan, la conversation et ses réserves, jamais vos prix.')+'</p>',
     corps:{kind:o.kind,ch:o.ch,eid:o.eid||'',n:o.n},trouve:function(m){return m.kind===o.kind&&m.ch===o.ch&&(cli||m.eid===o.eid)},
     couper:function(){couperInvite(o);X.xclose()}})}
 function couperInvite(o){if(!reel())return;api('/espace/equipe-acces',{op:'couper',kind:o.kind,ch:o.ch,eid:o.eid||''}).then(function(){},function(){})}
 /* code que le SMS n'a pas pu porter, dans la fiche d'un invité */
 function codeInvite(o,el){if(!reel()||!el)return;api('/espace/equipe-acces').then(function(x){var m=(x.membres||[]).filter(function(m){return m.kind===o.kind&&m.ch===o.ch&&(o.kind==='cli'||m.eid===o.eid)})[0];
-  if(!m||!m.code||el.querySelector('.rl-cdv'))return;el.insertAdjacentHTML('afterbegin','<div class="rl-cdv"><span>Code à donner à '+esc(o.n)+'</span><b>'+m.code.slice(0,3)+' '+m.code.slice(3)+'</b><small>Valable 10 minutes. Donnez-le de vive voix, jamais par écrit.</small></div>')},function(){})}
+  if(!m||!m.code||el.querySelector('.rl-cdv'))return;el.insertAdjacentHTML('afterbegin','<div class="rl-cdv"><span>Code à donner à '+esc(o.n)+'</span><b>'+m.code.slice(0,3)+' '+m.code.slice(3)+'</b><small>Valable 10 minutes. Envoyez-le, ou dites-le de vive voix.</small>'+boutonsEnvoi(m.tel,m.mail||'','Votre code',m.code+' est votre code pour ouvrir l\'Espace'+(ENT()?' '+ENT():'')+'. Ne le donnez à personne.')+'</div>')},function(){})}
 function reel(){return !!(SERVICE&&jeton()&&!MB)}
 function couper(n){api('/espace/equipe-acces',{op:'couper',n:n}).then(function(x){X.xclose();X.toast(x.ok?'Accès coupé':'Pas d\'accès à couper',x.ok?n+' est déconnecté de tous ses appareils.':esc(x.erreur||''))})}
 /* fiche (patron) : le code que le SMS n'a pas pu porter, à donner de vive voix */
 function codeDansFiche(n){if(MB||!SERVICE||!jeton())return;api('/espace/equipe-acces').then(function(x){var m=(x.membres||[]).filter(function(m){return !m.kind&&m.n===n})[0],f=$('#x-in .rl-fi');
-  if(!m||!m.code||!f||$('#x-in .rl-cdv'))return;f.insertAdjacentHTML('beforebegin','<div class="rl-cdv"><span>Code à donner à '+esc(n)+'</span><b>'+m.code.slice(0,3)+' '+m.code.slice(3)+'</b><small>Valable 10 minutes. Donnez-le de vive voix, jamais par écrit.</small></div>')},function(){})}
+  if(!m||!m.code||!f||$('#x-in .rl-cdv'))return;f.insertAdjacentHTML('beforebegin','<div class="rl-cdv"><span>Code à donner à '+esc(n)+'</span><b>'+m.code.slice(0,3)+' '+m.code.slice(3)+'</b><small>Valable 10 minutes. Envoyez-le, ou dites-le de vive voix.</small>'+boutonsEnvoi(m.tel,m.mail||'','Votre code',m.code+' est votre code pour ouvrir l\'Espace'+(ENT()?' '+ENT():'')+'. Ne le donnez à personne.')+'</div>')},function(){})}
 
 /* ---------- écran « Tapez le code reçu par SMS » (salarié) ---------- */
 var cd=null;
 function ecranCode(o){/* o = {tel, envoye, n, envoyer(): Promise, valider(code): Promise} */
   if(!cd){cd=d.createElement('div');cd.id='rl-code';cd.setAttribute('role','dialog');cd.setAttribute('aria-modal','true');d.body.appendChild(cd)}
-  function msg(x){return x.envoye?'Nous venons d\'envoyer un code à 6 chiffres par SMS'+(x.tel?' au <b>'+esc(x.tel)+'</b>':'')+'.':'Demandez le code à votre patron : il s\'affiche sur son téléphone, dans votre fiche.'}
+  function msg(x){return x.envoye?'Nous venons d\'envoyer un code à 6 chiffres '+(x.parSms===false&&x.parMail?'par e-mail'+(x.mail?' à <b>'+esc(x.mail)+'</b>':''):'par SMS'+(x.tel?' au <b>'+esc(x.tel)+'</b>':''))+'.':'Votre patron vient de recevoir votre code : il vous l\'envoie par SMS ou par e-mail.'}
   cd.innerHTML='<div class="rl-cin"><span class="rl-clogo">'+ic('cle')+'</span><h1>'+(o.n?'Bonjour '+esc(o.n):'Votre code')+'</h1><p id="rl-cm">'+msg(o)+'</p>'+
     '<form id="rl-cf"><label for="rl-ci">Code reçu</label><input id="rl-ci" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" placeholder="••• •••"><p id="rl-ce" role="alert"></p>'+
     '<button type="submit" class="btn go">Ouvrir mon Espace</button></form><button type="button" class="rl-cre" id="rl-cr">Renvoyer un code</button>'+
@@ -202,7 +213,9 @@ var ACC=/[?&]acces=([a-z0-9-]{1,30}\.[A-Za-z0-9_-]{10,})/.exec(location.search);
 function propre(){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
 function finLien(m){lss('pc-membre-fin',m);propre();location.reload()}
 if(ACC&&SERVICE){var envoyerL=function(){return postJ('/espace/acces',{code:ACC[1]})};
-  envoyerL().then(function(x){if(!x||!x.ok||x.etape!=='code')return finLien((x&&x.erreur)||'Ce lien n\'est plus valable.');
+  var ouvreM=function(y){lss('pc-membre',y.membre);lss('pc-vrai-artisan',y.artisan);lss('pc-role',{qui:y.membre.n});lss('pc-vrai-jeton',y.jeton);propre();setTimeout(function(){location.reload()},300)};
+  envoyerL().then(function(x){if(x&&x.ok&&x.jeton&&x.membre)return ouvreM(x);/* sans l'option SMS : le lien suffit (7/12) */
+    if(!x||!x.ok||x.etape!=='code')return finLien((x&&x.erreur)||'Ce lien n\'est plus valable.');
     ecranCode({n:x.n,tel:x.tel,envoye:x.envoye,envoyer:envoyerL,valider:function(v){return postJ('/espace/acces',{code:ACC[1],otp:v}).then(function(y){
       if(y&&y.ok){lss('pc-membre',y.membre);lss('pc-vrai-artisan',y.artisan);lss('pc-role',{qui:y.membre.n});lss('pc-vrai-jeton',y.jeton);propre();setTimeout(function(){location.reload()},300)}
       else if(y&&!y.code)finLien(y.erreur||'Ce lien n\'est plus valable.');return y})}})},
@@ -216,7 +229,7 @@ if(MB&&SERVICE)api('/espace/moi').then(function(x){
     env1().then(function(y){ecranCode({n:MB.n,tel:y.tel||x.tel,envoye:!!y.envoye,confirmer:1,envoyer:env1,valider:function(v){return postJ('/espace/acces/confirmer',{otp:v},true).then(function(z){if(z&&z.ok)setTimeout(function(){location.reload()},300);return z})}})});return}
   if(x._s===401){['pc-membre','pc-vrai-jeton','pc-vrai-liste','pc-role'].forEach(function(k){lss(k,null)});lss('pc-membre-fin','Votre accès a été coupé ou n\'est plus valable.');location.reload();return}
   if(x.ok&&x.membre){MB.col=x.membre.col;MB.droits=x.membre.droits;lss('pc-membre',MB);applique()}},function(){});
-window.PCACCES={envoyer:accesPerso,couper:couper,ecranCode:ecranCode,reel:reel,lienInvite:lienInvite,couperInvite:couperInvite,codeInvite:codeInvite};
+window.PCACCES={boutonsEnvoi:boutonsEnvoi,envoyer:accesPerso,couper:couper,ecranCode:ecranCode,reel:reel,lienInvite:lienInvite,couperInvite:couperInvite,codeInvite:codeInvite};
 window.PCPERS={fiche:fiche,droit:droit,peut:peut,moi:function(){return moi()}};
 /* un prénom touché n'importe où (data-pers) ouvre sa fiche */
 d.addEventListener('click',function(e){var b=e.target.closest('[data-pers]');if(!b)return;e.preventDefault();e.stopPropagation();fiche(b.dataset.pers)},true);
@@ -372,7 +385,7 @@ st.textContent=
  '#terrain{position:fixed;inset:0;z-index:33;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--fg)}'+
  'svg.tri{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}'+
  '.rl-acc-b{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--bg);box-shadow:var(--n1-pk);text-align:left;color:var(--fg);min-height:56px}.rl-acc-b .tx{flex:1;min-width:0}.rl-acc-b b{display:block;font-size:15px}.rl-acc-b small{display:block;font-size:12.5px;color:var(--muted)}.rl-acc-b .av svg{width:20px;height:20px}'+
- '.rl-lien{display:grid;gap:6px;padding:12px 14px;border-radius:14px;background:var(--teinte,rgba(0,0,0,.05))}.rl-lien span{font-size:12.5px;color:var(--muted);font-weight:600}.rl-lien b{font-size:13.5px;word-break:break-all}.rl-lien .rl-fb a{text-decoration:none;display:flex;align-items:center;justify-content:center}'+
+ '.rl-lien{display:grid;gap:6px;padding:12px 14px;border-radius:14px;background:var(--teinte,rgba(0,0,0,.05))}.rl-lien span{font-size:12.5px;color:var(--muted);font-weight:600}.rl-lien b{font-size:13.5px;word-break:break-all}.rl-fb a{text-decoration:none;display:flex;align-items:center;justify-content:center}'+
  '.rl-tel{display:grid;gap:8px;margin:0 0 4px}.rl-tel label{font-size:13px;font-weight:700;color:var(--muted)}.rl-tel input{min-height:50px;border-radius:14px;padding:0 14px;font:600 18px var(--f,inherit);letter-spacing:.04em}.rl-tel[hidden]{display:none}'+
  '.rl-sms{display:block;font-size:12.5px;color:var(--fg);line-height:1.4}'+
  '.rl-cdv{display:grid;gap:2px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--n1-nuit,#262628);color:#fff}.rl-cdv span,.rl-cdv small{font-size:12.5px;opacity:.85}.rl-cdv b{font-size:30px;letter-spacing:.12em}'+
@@ -433,7 +446,7 @@ st.textContent=
  '.rl-acc thead th{font-size:13px;vertical-align:bottom;position:sticky;top:-1px;z-index:2;background:var(--rl-bg,var(--bg));padding-top:8px;padding-bottom:6px;box-shadow:0 -24px 0 0 var(--rl-bg,var(--bg)),0 6px 6px -6px rgba(20,24,36,.18)}.rl-acc thead th small{display:block;font-size:11px;color:var(--muted);font-weight:600}.rl-acc .dir{color:var(--muted)}.rl-acc tr.rl-nv th{animation:rlNv 1.6s ease-out}@keyframes rlNv{0%{color:var(--n1-laiton,#B08D57)}100%{color:inherit}}.rl-acc td.dir span{font-weight:800}'+
  '.rl-acc td button{width:44px;height:38px;min-height:0;padding:0;border-radius:12px;background:var(--bg);box-shadow:var(--n1-pk);color:var(--muted);font:800 16px var(--f,inherit)}.rl-acc td button[aria-pressed="true"]{background:var(--n1-nuit,#262628);color:#fff;box-shadow:none}'+
  '.rl-fi .rl-l{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.rl-fi .rl-l>span{flex:none;width:90px;color:var(--muted);font-size:13.5px}.rl-fi .rl-l small{color:var(--muted);font-weight:600}'+
- '.rl-fb{display:flex;gap:8px;margin-top:14px}.rl-fb .btn{flex:1;justify-content:center}'+
+ '.rl-fb{display:flex;gap:8px;margin-top:14px}.rl-fb .btn{flex:1;justify-content:center;white-space:nowrap;padding-left:8px;padding-right:8px}'+
  '#rl-m .av svg,#rl-qv .av svg{width:20px;height:20px}';
 d.head.appendChild(st);
 applique();

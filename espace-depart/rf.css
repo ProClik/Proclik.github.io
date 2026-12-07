@@ -1869,3 +1869,45 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-n{fo
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t b{display:block;font-size:15px;font-weight:600;margin-top:auto;padding-top:8px;line-height:1.2}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t small{display:block;font-size:12px;color:var(--rf-mute,#8E8E93);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t.vide{opacity:.5}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t{position:relative}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-b{position:absolute;top:10px;left:40px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#D9534F;color:#fff;font-size:11px;font-weight:700;font-style:normal;display:grid;place-items:center}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t small.ch-dos-av{color:#D9534F;font-weight:600}
+
+/* 7/12 « Pas prévenu » sur les ronds du planning du chantier */
+html.rf body:not(#z) .chag-pa.np{outline:2px dashed var(--rf-red2);outline-offset:-2px}
+html.rf body:not(#z) .chag-p .chag-pe.np{color:var(--rf-red2);font-weight:600}
+/* 7/12 Cyril « les boutons ne sont pas du tout bien » : Par SMS / Par e-mail / Copier = même style que les boutons du pied des fenêtres (blanc sans ombre, noir pour le principal), même largeur */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .rl-fb{gap:8px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .rl-lien>.btn{height:50px!important;min-height:0!important;background:var(--rf-card)!important;color:var(--rf-ink)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;font-size:15px!important;font-weight:600!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .rl-fb .btn{flex:1 1 0!important;min-width:0!important;height:50px!important;min-height:0!important;padding:0 6px!important;background:var(--rf-card)!important;color:var(--rf-ink)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;font-size:15px!important;font-weight:600!important;display:flex!important;align-items:center;justify-content:center;text-decoration:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .rl-fb .btn.go{background:var(--rf-blk)!important;color:#fff!important}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .rl-fb .btn.go{background:#fff!important;color:#111!important}
+
+/* 7/12 23h : Par SMS / Par e-mail / Copier en tuiles de l'Espace, toutes de la même taille, icône dans un rond gris en haut, titre en bas */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .btn{height:96px!important;min-height:0!important;width:auto!important;padding:12px 14px 13px!important;border-radius:26px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:space-between!important;text-align:left;white-space:nowrap}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .btn b{font-size:15px;font-weight:600;line-height:1.1;color:inherit}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .rl-ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--rf-soft);color:var(--rf-ink);flex:none}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .btn.go .rl-ic{background:rgba(255,255,255,.14);color:#fff}
+html.rf.rfpg-on[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .btn.go .rl-ic{background:rgba(0,0,0,.08);color:#111}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .rl-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:700px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .btn{height:110px!important;padding:16px 18px!important}}
+@media (max-width:360px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env{gap:8px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .btn{padding:11px 11px 12px!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .btn b{font-size:14px}}
+@media (max-height:600px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .btn{height:84px!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .rl-ic{width:34px;height:34px}}
+
+/* 7/12 23h30 (montré à Cyril) : « Couper son accès » = texte rouge, plus petit, pour ne pas le toucher par erreur */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-lien>.btn[data-lcut]{height:auto!important;min-height:0!important;margin-top:4px!important;padding:10px 0 2px!important;background:none!important;box-shadow:none!important;color:var(--rf-red2,#E5484D)!important;font-size:14px!important;font-weight:600!important;width:100%!important;display:flex!important;align-items:center;justify-content:center;gap:7px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-lien .rl-cut{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;flex:none}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-lien .rl-cutq:not([hidden]){display:grid;gap:4px;margin-top:6px;padding:14px;border-radius:22px;background:var(--rf-card)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-lien .rl-cutq b{font-size:15px;word-break:normal;color:var(--rf-ink)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-lien .rl-cutq small{font-size:13px;color:var(--rf-mute);line-height:1.35}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-lien .rl-cutb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-lien .rl-cutb .btn{height:46px!important;min-height:0!important;border:0!important;box-shadow:none!important;border-radius:999px!important;font-size:15px!important;font-weight:600!important;background:var(--rf-soft)!important;color:var(--rf-ink)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-lien .rl-cutb .btn.rl-rouge{background:var(--rf-red2,#E5484D)!important;color:#fff!important}
+/* 7/12 23h33 Cyril : icône centrée et un peu plus grosse, nom centré dessous */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .btn{align-items:center!important;justify-content:center!important;gap:10px;text-align:center}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .rl-ic{width:46px;height:46px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .rl-ic svg{width:24px;height:24px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env[hidden]{display:none!important}
+@media (max-height:600px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .btn{gap:7px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .rl-ic{width:40px;height:40px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .rl-ic svg{width:22px;height:22px}}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-lien [hidden]{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-lien>.btn[data-lcut][hidden]{display:none!important}
+/* 7/12 23h41 Cyril « icônes pas centrées dans leur rond » : la marge et l'alignement des icônes de .btn étaient hérités */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .rl-ic svg{margin:0!important;vertical-align:0!important;display:block!important;position:static!important}
