@@ -1621,3 +1621,9 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu b{font-size:17px;margin-top:auto}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs>.jr-four{flex:none}
 }
+
+/* 7/12 18h Cyril (capture) : le titre sortait du bloc noir ; 2 tuiles = 2 colonnes ; « Ouvrir » du document scanné aligné */
+@media (min-height:700px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-liste{min-height:150px!important;flex-shrink:0}}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(2):last-child){grid-template-columns:1fr 1fr!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:only-child){grid-template-columns:1fr!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-foot a.btn{display:flex!important;align-items:center;justify-content:center;text-decoration:none!important}
