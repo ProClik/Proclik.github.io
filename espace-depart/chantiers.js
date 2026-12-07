@@ -585,7 +585,7 @@ function scanRanger(c){var L=(SCN&&SCN.L)||[];if(!L.length)return;scanMt();
     /* 7/12 21h14 RÈGLE Cyril : « avant de supprimer ou d'écraser quelque chose, demander à l'artisan de vérifier »
        (2 bons de livraison différents du même fournisseur : le 2e avait été retiré tout seul). Un double possible est GARDÉ ;
        à la fin, l'artisan voit les deux côte à côte et choisit ; sa lecture (montant, fournitures) n'est appliquée que s'il garde les deux. */
-    if(dbl){d.adbl=1;try{saveCH()}catch(_){}DQ.push({d:d,dbl:dbl,go:function(){scanApplique(c,d,ty,lu,ht,MQ)}});return}
+    if(dbl){d.adbl=1;d.dblDe=dbl.s.id;d.dblCh=dbl.c.id;try{saveCH()}catch(_){}DQ.push({d:d,dbl:dbl,go:function(){scanApplique(c,d,ty,lu,ht,MQ)}});return}
     scanApplique(c,d,ty,lu,ht,MQ)}})})()}}
 function scanApplique(c,d,ty,lu,ht,MQ){var dd=lu&&lu.document||{},m=montantsLu(dd,ht);
     if(!d.fo&&dd.fournisseur)d.fo=dd.fournisseur;if(dd.numero)d.num=dd.numero;if(dd.fournisseur)d.fol=dd.fournisseur;
@@ -604,7 +604,7 @@ function doublesDemander(c,Q,fin){if(!Q.length){fin();return}var q=Q.shift(),d=q
   '<div class="chs-dbl" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><figure style="margin:0">'+im(o)+'<figcaption style="display:grid;gap:2px;margin-top:6px"><b>Déjà rangé</b><small>'+esc([o.fo,o.d,q.dbl.c.n].filter(Boolean).join(' · '))+'</small></figcaption></figure><figure style="margin:0">'+im(d)+'<figcaption style="display:grid;gap:2px;margin-top:6px"><b>Nouveau</b><small>'+esc([d.fo,d.d].filter(Boolean).join(' · '))+'</small></figcaption></figure></div>'+
   '<p class="hint" style="margin:10px 2px 0">Rien n\'est supprimé sans vous. Si ce sont deux documents différents, on garde les deux.</p>',
   '<button class="btn" id="chs-dmeme">C\'est le même, retirer le nouveau</button><button class="btn go" id="chs-ddeux">Deux documents différents</button>',function(){
-  $('#chs-ddeux').addEventListener('click',function(){if(fait)return;fait=true;delete d.adbl;d.pasDouble=o.id;try{q.go()}catch(_){}try{saveCH()}catch(_){}X.xclose();try{recharger('docs')}catch(_){}suite()});
+  $('#chs-ddeux').addEventListener('click',function(){if(fait)return;fait=true;delete d.adbl;delete d.dblDe;delete d.dblCh;d.pasDouble=o.id;try{q.go()}catch(_){}try{saveCH()}catch(_){}X.xclose();try{recharger('docs')}catch(_){}suite()});
   $('#chs-dmeme').addEventListener('click',function(){if(fait)return;fait=true;c.scans=(c.scans||[]).filter(function(z){return z.id!==d.id});try{saveCH()}catch(_){}if(window.PCDEP&&PCDEP.retireDoc)PCDEP.retireDoc(d.id);X.xclose();try{recharger('docs')}catch(_){}X.toast('Nouveau retiré','Le document déjà rangé est gardé.');suite()})})}
 /* 3/12 (Cyril « ok pour tous ») ---------------------------------------------------------------
    TVA : le TTC et le taux lus sur la facture ; sinon taux 20 % supposé (et dit). */
@@ -658,6 +658,8 @@ function scansHTML(c){var L=c.scans||[];if(!L.length&&!rfOn())return '';
  return '<div><div class="sec-h"><h2>Scannés</h2><span>'+L.length+'</span></div><div class="card lst cf-l ch-docs">'+L.map(function(d){var t=SCTY[d.ty]||SCTY.autre;
   return '<button class="cf-li" type="button" data-chsv="'+d.id+'"><span class="cf-av cf-doc">'+SVG(t[1])+'</span><span class="tx"><b>'+esc(d.t)+(d.fo?' · '+esc(d.fo):'')+'</b><small>'+esc(d.d)+(d.mt?' · '+eur(d.mt)+' TTC':'')+'</small></span><span class="go">›</span></button>'}).join('')+'</div></div>'}
 function scanVoir(c,id){var d=(c.scans||[]).filter(function(x){return x.id===id})[0];if(!d)return;
+ /* un document « à vérifier » : toucher = de nouveau les deux côte à côte pour choisir */
+ if(d.adbl){var oc=CH[d.dblCh]||c,os=(oc.scans||[]).filter(function(z){return z.id===d.dblDe})[0];if(os){doublesDemander(c,[{d:d,dbl:{s:os,c:oc},go:function(){}}],function(){});return}delete d.adbl;try{saveCH()}catch(_){}}
  X.xopen(d.t,(d.fo?d.fo+' · ':'')+d.d,/^data:image/.test(d.data)?'<img class="chs-big" alt="'+esc(d.t)+'" src="'+d.data+'">':'<div class="chs-pdf">'+SVG(PW.docs,22)+'<b>'+esc(d.n)+'</b></div>',
   '<button class="btn" id="chs-sup">Supprimer</button><a class="btn go" id="chs-open" download="'+esc(d.n||'document')+'" href="'+d.data+'">Ouvrir</a>',function(){
   $('#chs-sup').addEventListener('click',function(){if(!confirm('Supprimer ce document du chantier ?'))return;c.scans=(c.scans||[]).filter(function(x){return x.id!==id});saveCH();X.xclose();recharger('docs')})})}
@@ -841,8 +843,14 @@ function fourTuiles(c){var BLs=(c.scans||[]).filter(function(d){return d.ty==='b
  return h?'<div class="fo-tus">'+h+'</div>':''}
 /* les dossiers de la page Documents : la liste du dossier en fenêtre (cartes), le plus récent en haut */
 function dosVrais(){var v=document.getElementById('ch-vdos');return v?[].slice.call(v.querySelectorAll('.rfl-c')):[]}
+/* où en est l'argent avec le client : le devis ou la facture le plus récent et son état (VosFactures), sinon le pré-devis / la demande */
+function cliEtat(c){var x=VD[c.dos],D=x&&x.docs||[];
+ if(D.length){var d=D.filter(function(y){return y.type!=='avoir'}).sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))})[0];
+  if(d)return (d.type==='devis'?'Devis':/acompte|advance/i.test(d.type)?'Facture d\'acompte':'Facture')+(d.numero?' '+d.numero:'')+((d.statut_libelle||d.statut)?' · '+(d.statut_libelle||d.statut):'')}
+ var L=c.docs||[],l=L[L.length-1];if(l)return (TYD[l.ty]||'Document')+' · '+(l.st==='brouillon'?'brouillon':'créé'+(l.ty==='devis'?'':'e'))+(l.ttc?' · '+eur(l.ttc):'');
+ if(x&&x.dem&&(x.dem.pre_devis||[]).length)return 'Pré-devis à vérifier';if(x&&x.dem)return 'Demande du formulaire';return ''}
 function dosMajCli(){var c=CH[cur];if(!c||!c._dosG)return;var g=c._dosG[0],V=dosVrais(),n=g[4].length+V.length,e=document.getElementById('ch-dcn'),sm=document.getElementById('ch-dcs');
- if(e)e.textContent=n||'';if(sm){var t=g[4][0]?g[4][0].t:V[0]?(V[0].querySelector('b')||{}).textContent:'';sm.textContent=t||(n?'devis, factures':'vide')}var bt=e&&e.closest('.ch-dos-t');if(bt)bt.classList.toggle('vide',!n)}
+ if(e)e.textContent=n||'';if(sm&&!sm.classList.contains('ch-dos-av')){sm.textContent=cliEtat(c)||(n?'devis, factures':'vide')}var bt=e&&e.closest('.ch-dos-t');if(bt)bt.classList.toggle('vide',!n)}
 function dosOuvrir(c,k){var g=(c._dosG||[]).filter(function(x){return x[0]===k})[0];if(!g)return;var V=k==='cli'?dosVrais():[],n=g[4].length+V.length;
  X.xopen(g[1],(n?n+' document'+(n>1?'s':''):'Aucun document')+' · '+c.n,(g[4].length?rfCartes(g[4]):'')+(V.length?'<div class="rfl">'+V.map(function(x){return x.outerHTML}).join('')+'</div>':'')+(n?'':'<p class="hint" style="margin:4px 6px">Rien dans ce dossier pour l\'instant. Touchez « Scanner » pour en ajouter.</p>'),
   '<button class="btn" data-xclose>Fermer</button>'+(k==='cli'?'<button class="btn go" id="ch-dcreer">Créer</button>':'<button class="btn go" id="ch-dscan">Scanner</button>'),function(){
@@ -977,7 +985,9 @@ function documents(c){var o=dos(c),L=[],vd=dossierVrai(c);
      Le dossier du client (formulaire, pré-devis, devis VosFactures) se charge dans #ch-vdos (caché) et entre dans « Client ». */
   var GR=[['cli','Client','devis, factures','<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/>',[]],['ff','Factures fournisseurs','',PW.fact,[]],['bl','Bons de livraison','',PW.truck,[]],['df','Devis fournisseurs','',PW.dev,[]],['autre','Autres','PV, plans…',PW.docs,[]]],gi=function(k){return GR.filter(function(g){return g[0]===k})[0]||GR[4]};
   (c.scans||[]).forEach(function(d,i){gi(d.ty)[4].push(LS[i])});LD.forEach(function(x){gi('cli')[4].push(x)});c._dosG=GR;
-  var GH=GR.map(function(g){var n=g[4].length,der=g[4][0];return '<button type="button" class="ch-dos-t'+(n?'':' vide')+'" data-chdos="'+g[0]+'"><span class="ch-dos-h"><span class="ch-dos-i">'+SVG(g[3])+'</span><span class="ch-dos-n"'+(g[0]==='cli'?' id="ch-dcn"':'')+'>'+(n||'')+'</span></span><b>'+g[1]+'</b><small'+(g[0]==='cli'?' id="ch-dcs"':'')+'>'+esc(der?der.t.replace(/^(Facture fournisseur|Bon de livraison|Devis fournisseur|Autre document) · /,''):n?g[2]:'vide')+'</small></button>'}).join('');
+  /* 7/12 23h26 Cyril OK : tuile Client = où en est l'argent avec le client ; pastille rouge = documents « à vérifier » (double possible) */
+  var AV={};(c.scans||[]).forEach(function(d){if(d.adbl){var k=gi(d.ty)[0];AV[k]=(AV[k]||0)+1}});
+  var GH=GR.map(function(g){var n=g[4].length,der=g[4][0],av=AV[g[0]]||0,st=g[0]==='cli'?cliEtat(c):'';return '<button type="button" class="ch-dos-t'+(n?'':' vide')+'" data-chdos="'+g[0]+'">'+(av?'<i class="ch-dos-b" aria-label="'+av+' à vérifier">'+av+'</i>':'')+'<span class="ch-dos-h"><span class="ch-dos-i">'+SVG(g[3])+'</span><span class="ch-dos-n"'+(g[0]==='cli'?' id="ch-dcn"':'')+'>'+(n||'')+'</span></span><b>'+g[1]+'</b><small'+(g[0]==='cli'?' id="ch-dcs"':'')+(av?' class="ch-dos-av"':'')+'>'+esc(av?av+' à vérifier':st?st:der?der.t.replace(/^(Facture fournisseur|Bon de livraison|Devis fournisseur|Autre document) · /,''):n?g[2]:'vide')+'</small></button>'}).join('');
   return '<div class="ch-dos">'+GH+'</div>'+(vd?'<div hidden>'+vd+'</div>':'')+
 '<button type="button" hidden data-chscan data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button><button type="button" hidden data-chcreer="'+(vd?'v':'')+'" data-outil="p" data-ol="Créer" data-oi="plus">Créer</button>'}
  if(vd)return scanBtn()+scansHTML(c)+vd+creerVrai(c);
