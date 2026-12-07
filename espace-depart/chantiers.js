@@ -261,7 +261,7 @@ function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
    (der?'<span class="chw-cvl"><b>'+esc(nomDe(der))+'</b> '+esc(der.t||'')+'</span>':'<span class="chw-cvl">Pas encore de message avec les entreprises.</span>')+'</button>';
   return '<button type="button" class="chw chw-'+z+' chw-cv" data-epk="conv" data-chwgo="equipe" data-chwconv><span class="chw-l1"><b>Conversation</b>'+(nl?'<i class="chw-b chw-b2">'+nl+'</i>':'<span class="chw-tv">'+(M.length?'Lire ›':'Écrire ›')+'</span>')+'</span>'+
    (M.length?M.slice(-nbm).map(function(m){var moi=m.de==='moi';return '<span class="chw-msg'+(moi?' moi':'')+'"><small>'+esc(nomDe(m))+(m.h?' · '+esc(String(m.h).split(' · ').pop()):'')+'</small><span>'+esc(m.t||'')+'</span></span>'}).join(''):'<p class="chw-vide">Pas encore de message avec les entreprises.</p>')+'</button>'}
- if(k==='cle'){var cd=String(c.cle||'').trim();return '<button type="button" class="chw chw-S chw-r chw-cle'+(cd?' on':'')+'" data-epk="cle" data-chwcle aria-label="'+(cd?'Code de la boîte à clé : '+esc(cd)+'. Touchez pour le changer':'Ajouter le code de la boîte à clé')+'"><span class="chw-ri c2">'+SVG(PW.cle)+'</span><span class="chw-rn">'+(cd?esc(cd):'Boîte à clé')+'</span></button>'}
+ if(k==='cle'){var cd=String(c.cle||'').trim();return '<button type="button" class="chw chw-S chw-r chw-cle'+(cd?' on':'')+'" data-epk="cle" data-chwcle aria-label="'+(cd?'Code de la boîte à clé : '+esc(cd)+(c.cleOu?', '+esc(c.cleOu):'')+'. Touchez pour le changer':'Ajouter le code de la boîte à clé')+'"><span class="chw-ri c2">'+SVG(PW.cle)+'</span><span class="chw-rn">'+(cd?esc(cd):'Boîte à clé')+'</span></button>'}
  if(k==='av'&&z==='S')return '<button type="button" class="chw chw-S chw-r chw-avs" data-epk="av" data-chwgo="trav"><span class="chw-ri c3"><b>'+a+'%</b></span><span class="chw-rn">Avancement</span></button>';
  if(k==='av'){var suite=c.st==='done'?'Chantier terminé':a>=100?'Travaux finis':(c.ouv||[]).filter(function(x){return x[2]<100})[0];
   return '<button type="button" class="chw chw-'+z+' chw-av" data-epk="av" data-chwgo="trav"><span class="chw-cap">Avancement</span><span class="ring" style="--p:'+a+'"><span>'+a+'%</span></span><small>'+(typeof suite==='string'?esc(suite):suite?'En ce moment :<br>'+esc(suite[0]).toLowerCase():'')+'</small></button>'}
@@ -358,12 +358,56 @@ function chwLier(c){var id=c.id;
  var ck=$('#chx [data-chwcle]');if(ck)ck.addEventListener('click',function(){if(!CHWE)cleFenetre(c)});
  chwDecore();chwRemplir()}
 /* 7/12 Cyril : « un endroit pour mettre le code de la boîte à clé ». Une fenêtre, un champ, Enregistrer : on revient sur la page du chantier */
-function cleFenetre(c){var cd=String(c.cle||'');
- X.xopen('Boîte à clé',c.n+(c.v?' · '+c.v:''),'<div class="ch-cle"><label class="field">Code de la boîte à clé<input id="ch-cle-in" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex. : 4712" maxlength="16" value="'+esc(cd)+'"></label>'+
-  '<p class="hint">Il s\'affiche sur la page du chantier, pour vous et pour ceux qui ont accès à ce chantier. Laissez vide pour l\'enlever.</p></div>',
+/* 7/12 Cyril : « un dessin style ProClik de la boîte à clé, on pourra mettre directement les numéros dedans ».
+   Boîte à code en trait fin (anse en haut, molettes noires comme le bloc du haut, couvercle en bas) ; les chiffres du code
+   s'écrivent dans les molettes. Le vrai champ est posé (invisible) sur les molettes : on touche les chiffres pour écrire. */
+function cleDessin(cd){cd=String(cd||'');var court=/^[0-9A-Za-z]{0,6}$/.test(cd),n=court?Math.max(4,cd.length):1,W=240,
+  mw=n>4?20:30,gap=n>4?5:8,tot=court?n*mw+(n-1)*gap:144,x0=(W-tot)/2,h='';
+ if(court)for(var i=0;i<n;i++){var ch=cd.charAt(i),x=x0+i*(mw+gap);
+  h+='<rect class="m" x="'+x+'" y="104" width="'+mw+'" height="50" rx="10"/><path class="r" d="M'+(x+6)+' 112h'+(mw-12)+'M'+(x+6)+' 146h'+(mw-12)+'"/>'+
+   '<text x="'+(x+mw/2)+'" y="'+(n>4?135:137)+'" class="'+(ch?'c':'c v')+(n>4?' s':'')+'">'+(ch?esc(ch):'–')+'</text>'}
+ else h='<rect class="m" x="'+x0+'" y="104" width="'+tot+'" height="50" rx="12"/><text x="'+(W/2)+'" y="136" class="c l">'+esc(cd.length>10?cd.slice(0,9)+'…':cd)+'</text>';
+ return '<svg class="ch-cle-svg" viewBox="0 0 240 250" aria-hidden="true">'+
+  '<path class="t" d="M84 62V44a36 36 0 0 1 72 0v18"/><path class="t" d="M96 62V46a24 24 0 0 1 48 0v16"/>'+
+  '<rect class="t b" x="24" y="62" width="192" height="176" rx="34"/>'+
+  '<rect class="t" x="38" y="88" width="164" height="82" rx="20"/>'+h+
+  '<rect class="t" x="70" y="186" width="100" height="34" rx="12"/><path class="t" d="M110 203h20"/>'+
+  '</svg>'}
+function cleFenetre(c){var cd=String(c.cle||''),PL=(c.clePh||[]).slice(),MAXP=5;
+ X.xopen('Boîte à clé',c.n+(c.v?' · '+c.v:''),'<div class="ch-cle"><div class="ch-cle-des"><span class="ch-cle-dz">'+cleDessin(cd)+'<input id="ch-cle-in" aria-label="Code de la boîte à clé" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" value="'+esc(cd)+'"></span><span class="ch-cle-dt"><b>Code de la boîte</b><small>Touchez les chiffres pour l\'écrire</small></span></div>'+
+  '<label class="field">Où est la boîte<input id="ch-cle-ou" autocomplete="off" placeholder="Ex. : à gauche du portail" maxlength="80" value="'+esc(String(c.cleOu||''))+'"></label>'+
+  '<div class="ch-cle-ph" id="ch-cle-ph"></div>'+
+  '<p class="hint">Il s\'affiche sur la page du chantier, pour vous et pour ceux qui ont accès à ce chantier. Laissez le code vide pour l\'enlever.</p></div>',
   '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="ch-cle-ok">Enregistrer</button>',function(){
+  /* 7/12 Cyril : « une tuile avec la miniature de la photo ; quand on clique dessus elle s'ouvre en grand » (plusieurs d'un coup, règle du 3/12) */
+  function vue(){var z=$('#ch-cle-ph');if(!z)return;
+   z.innerHTML=PL.map(function(u,k){return '<span class="ch-cle-t"><button type="button" class="ch-cle-im" data-clez="'+k+'" aria-label="Voir la photo '+(k+1)+' en grand" style="background-image:url('+u+')"></button><button type="button" class="chs-del" data-cledel="'+k+'" aria-label="Retirer la photo '+(k+1)+'">×</button></span>'}).join('')+
+    (PL.length<MAXP?'<button type="button" class="ch-cle-t ch-cle-add" id="ch-cle-add"><span class="chw-ri">'+IC.photo+'</span><b>'+(PL.length?'Ajouter':'Photo de la boîte')+'</b></button>':'');
+   $$('#ch-cle-ph [data-cledel]').forEach(function(b){b.addEventListener('click',function(){PL.splice(+b.dataset.cledel,1);vue()})});
+   $$('#ch-cle-ph [data-clez]').forEach(function(b){b.addEventListener('click',function(){cleGrand(PL,+b.dataset.clez)})});
+   var ad=$('#ch-cle-add');if(ad)boutonFichier(ad,'cle-ph','image/*',false,true,function(F){var place=MAXP-PL.length;F.slice(0,place).forEach(function(f){cleReduire(f,function(u){if(u&&PL.length<MAXP){PL.push(u);vue()}})});if(F.length>place)X.toast('5 photos au plus','Les premières sont gardées.')})}
+  vue();
+  var ci=$('#ch-cle-in'),dz=$('.ch-cle-dz');if(ci&&dz){var maj=function(){var sv=$('.ch-cle-svg',dz);if(sv)sv.outerHTML=cleDessin(ci.value.trim())};ci.addEventListener('input',maj);ci.addEventListener('change',maj)}
   var ok=$('#ch-cle-ok');if(ok)ok.addEventListener('click',function(){var v=String(($('#ch-cle-in')||{}).value||'').trim().slice(0,16);
-   if(v)c.cle=v;else delete c.cle;saveCH();X.xclose();if(cur===c.id&&!ong)ouvrir(c.id);X.toast(v?'Code enregistré':'Code enlevé',v?'Boîte à clé : '+v:c.n)})})}
+   var w=String(($('#ch-cle-ou')||{}).value||'').trim().slice(0,80);
+   if(v)c.cle=v;else delete c.cle;if(w)c.cleOu=w;else delete c.cleOu;if(PL.length)c.clePh=PL.slice();else delete c.clePh;saveCH();X.xclose();if(cur===c.id&&!ong)ouvrir(c.id);X.toast(v?'Code enregistré':'Code enlevé',v?'Boîte à clé : '+v+(w?' · '+w:''):c.n)})})}
+/* une photo à la fois (URL.createObjectURL, sans copie de l'original : l'iPhone ne ferme plus la page), réduite à 1280 px */
+var CLEQ=[],CLEQon=0;
+function cleReduire(f,cb){CLEQ.push([f,cb]);cleSuite()}
+function cleSuite(){if(CLEQon||!CLEQ.length)return;CLEQon=1;var x=CLEQ.shift(),f=x[0],cb=x[1],u=URL.createObjectURL(f),im=new Image();
+ var fin=function(d){CLEQon=0;cb(d);setTimeout(cleSuite,30)};
+ im.onload=function(){var m=1280,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas'),d='';cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+  try{cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);d=cv.toDataURL('image/jpeg',.72)}catch(e){d=''}cv.width=cv.height=0;URL.revokeObjectURL(u);im.src='';
+  if(!d||d.length<100){X.toast('Photo illisible','Essayez avec une autre.');d=''}fin(d)};
+ im.onerror=function(){URL.revokeObjectURL(u);X.toast('Photo illisible','Essayez avec une autre.');fin('')};im.src=u}
+/* la photo en grand, par-dessus la fenêtre : « Fermer » ou la croix ramènent à la fenêtre telle qu'on l'a laissée */
+function cleGrand(L,k){var o=document.createElement('div');o.className='ch-cle-big';o.setAttribute('role','dialog');o.setAttribute('aria-label','Photo de la boîte à clé');
+ function rendu(){o.innerHTML='<div class="ch-cle-bh"><b>Boîte à clé</b><small>'+(L.length>1?'Photo '+(k+1)+' sur '+L.length:'Photo')+'</small><button type="button" class="ch-cle-bx" data-bfin aria-label="Fermer">×</button></div>'+
+  '<div class="ch-cle-bi"><img alt="" src="'+L[k]+'">'+(L.length>1?'<button type="button" class="ch-cle-nv p" data-bnv="-1" aria-label="Photo d\'avant">‹</button><button type="button" class="ch-cle-nv n" data-bnv="1" aria-label="Photo suivante">›</button>':'')+'</div>'+
+  '<div class="ch-cle-bf"><button type="button" class="btn go" data-bfin>Fermer</button></div>';
+  $$('[data-bfin]',o).forEach(function(b){b.addEventListener('click',function(){if(o.parentNode)o.parentNode.removeChild(o)})});
+  $$('[data-bnv]',o).forEach(function(b){b.addEventListener('click',function(){k=(k+(+b.dataset.bnv)+L.length)%L.length;rendu()})})}
+ rendu();document.body.appendChild(o)}
 /* les widgets prennent toute la hauteur libre de l'écran (comme la maquette), sans jamais dépasser */
 function chwRemplir(){var g=$('#chx .chw-g');if(!g)return;g.style.height='';g.style.alignContent='';if(chwLarge())return;
  var bar=$('.f2.f2b')||$('nav.fam'),bas=bar&&bar.getBoundingClientRect().height?bar.getBoundingClientRect().top:innerHeight,r=g.getBoundingClientRect(),libre=bas-12-r.bottom;
