@@ -341,7 +341,11 @@ var PW={sc:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0
 var CHWT={S:'Mini',P:'Petit',M:'Large',G:'Grand'};
 function chwLarge(){try{return matchMedia('(min-width:700px)').matches}catch(e){return false}}
 function chwTailles(k){var L=chwLarge();return k==='av'?['G','P','S','M']:k==='fin'||k==='four'?(L?['P','S','M','G']:['P','S','M']):k==='af'?['M','G']:k==='nx'?['G','M']:k==='conv'?['G','M','P','S']:k==='cle'?['S']:!L?['S']:(k==='r-plan'||k==='r-agenda'||k==='r-equipe'||k==='r-photo'||k==='r-notes')?['S','P','G']:['S','P']}
-function chwT(C,k){var T=chwTailles(k);return T.indexOf(C.t[k])>=0?C.t[k]:T[0]}
+function chwT(C,k){var T=chwTailles(k);
+ /* 7/12 23h24 Cyril (iPhone SE : « la conversation est cachée, le mieux c'est de réduire les fournitures ») : sur un petit téléphone,
+    Fournitures passe en petite tuile (son chiffre reste en pastille) et la Conversation prend la largeur en bas */
+ if(!chwLarge()&&rfOn()&&innerHeight<=700){if(k==='four')return 'S';if(k==='conv')return innerHeight<=620?C.t[k]:'M'}
+ return T.indexOf(C.t[k])>=0?C.t[k]:T[0]}
 function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four'].concat(ONG.map(function(o){return 'r-'+o[0]}),['cle','conv','nx','af']);
  /* 1/12 20h16 Cyril : sans « À faire », Conversation et Prochains jours en grand, côte à côte sous les petites tuiles */
  if(c.v!==2)c={v:2,on:{af:false},t:{conv:'G',nx:'G'}};
