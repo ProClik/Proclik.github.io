@@ -1445,3 +1445,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
  html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .chw.chw-cv .chw-l1 b{font-size:10px!important;letter-spacing:-.45px;text-align:center;width:100%;white-space:nowrap}
  html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .chw.chw-cv .chw-b{position:absolute!important;top:6px;right:7px}
 }
+/* 7/12 (Cyril : « avec la barre en bas on n'a pas l'impression d'être sur une fenêtre d'accueil ») : « Voici votre journée » a SA barre
+   (C'est parti + micro) : la barre principale se cache pendant qu'elle est ouverte, et C'est parti descend tout en bas à sa place. */
+html.rf body:has(#f2pj.rfj:not([hidden])) #rfnav{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),12px) + 10px)!important}
