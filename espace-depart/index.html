@@ -1835,4 +1835,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <link rel="stylesheet" href="rf.css?v=86"><script src="vue-devis.js?v=12"></script>
 <script src="rf.js?v=38"></script><script src="rf-anim.js?v=2"></script><script src="saisie.js?v=7"></script>
 
-<script>/* 26/11 (Cyril) : copie de l'Espace sur l'appareil (sw.js), pour qu'il se rouvre tout de suite */if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){setTimeout(function(){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}},1500)});</script>
+<script>/* 26/11 (Cyril) : copie de l'Espace sur l'appareil (sw.js), pour qu'il se rouvre tout de suite */if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){setTimeout(function(){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}},1500)});
+/* 7/12 : la copie ouverte n'était pas la dernière version : on recharge une fois, tout de suite (pas en pleine saisie : seulement dans les 20 premières secondes) */
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.pcNouvelleVersion&&performance.now()<20000){try{if(sessionStorage.getItem('pc-rel'))return;sessionStorage.setItem('pc-rel','1')}catch(_){}location.reload()}});</script>
