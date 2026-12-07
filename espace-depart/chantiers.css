@@ -886,3 +886,5 @@ html.rf.rfpg-on #chx .ch-mat .ch-st .ch-sti svg{width:20px;height:20px;stroke-li
 #xsheet .mt-c b{-webkit-hyphens:manual;hyphens:manual;overflow-wrap:normal;word-break:normal}
 @media (max-width:360px){#xsheet .mt-g4{grid-template-columns:repeat(3,minmax(0,1fr))}#xsheet .mt-c b{font-size:11px}}
 @media (max-height:620px){html.rf.rfpg-on #chx .ch-mat .ch-st{min-height:90px;padding:10px}html.rf.rfpg-on #chx .ch-mat .ch-st .ch-sti{width:30px;height:30px}html.rf.rfpg-on #chx .ch-mat .ch-st b{padding-top:6px}}
+/* 7/12 page Plan du chantier : la phrase d'explication était coupée sous la barre « Ouvrir le plan » sur les petits écrans → cachée quand la place manque */
+@media (max-height:760px){html.rf.rfpg-on #chx #ch-plan>p.hint{display:none}}
