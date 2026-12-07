@@ -1925,3 +1925,35 @@ html.rf body:not(#z) #rfpl .rfeq-ve .rfrw>.rfcd,html.rf body:not(#z) #rfpl .rfeq
 html.rf body:not(#z) #rfpl .rfeq-ve .rfee-m{color:var(--rf-red);font-weight:600}
 html.rf body:not(#z) #rfpl .rfee-ai span{display:block}
 html.rf body:not(#z) #rfpl .rfee-ai b{display:inline}
+/* aujourd'hui : point doré = sur place (avec l'heure), anneau doré = en route */
+html.rf body:not(#z) #rfpl .rfee-o{white-space:nowrap}
+html.rf body:not(#z) #rfpl .rfee-o i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rf-la);margin:0 5px 1px 0;vertical-align:middle}
+html.rf body:not(#z) #rfpl .rfee-o.rt i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rf-la)}
+html.rf body:not(#z) #rfpl .rfee-o small{font-size:12px;font-weight:500;color:var(--rf-mute)}
+html.rf body:not(#z) #rfpl .rfcd .rf-x .rfee-o small{display:inline;margin:0;font-size:12px;white-space:nowrap}
+html.rf body:not(#z) #rfpl .rfee-nm{-webkit-line-clamp:3}
+/* Équipe tablette / PC : une colonne par chantier (même brique que le Jour en colonnes) */
+html.rf body:not(#z) #rfpl .rfeg{align-items:start}
+html.rf body:not(#z) #rfpl .rfeg>.rfeg-c{gap:10px;max-height:100%;overflow-y:auto;scrollbar-width:none;padding-bottom:12px}
+html.rf body:not(#z) #rfpl .rfeg>.rfeg-c::-webkit-scrollbar{display:none}
+html.rf body:not(#z) #rfpl .rfeg-h{display:flex;align-items:baseline;gap:10px;min-width:0}
+html.rf body:not(#z) #rfpl .rfeg-h span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.rf body:not(#z) #rfpl .rfeg-h em{font-style:normal;font-size:13px;font-weight:500;color:var(--rf-mute);margin-left:auto;flex:none}
+html.rf body:not(#z) #rfpl .rfeg-h em.rfee-m{color:var(--rf-red);font-weight:600}
+html.rf body:not(#z) #rfpl .rfeg-l{font-size:13px;color:var(--rf-mute);margin:-4px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf body:not(#z) #rfpl .rfeg .rfrw{flex:none}
+html.rf body:not(#z) #rfpl .rfeg .rfrw>.rfcd,html.rf body:not(#z) #rfpl .rfeg .rfrw>.rfdem,html.rf body:not(#z) #rfpl .rfeg .rfrw>.rfgap{flex:1 1 auto;min-width:0;width:auto}
+html.rf body:not(#z) #rfpl .rfeg .rfav{width:40px;height:40px;margin:0;font-size:13px;flex:none}
+html.rf body:not(#z) #rfpl .rfeg-a{display:flex;align-items:center;gap:12px}
+html.rf body:not(#z) #rfpl .rfeg-a .rf-x b{display:block;font-size:15px;font-weight:600}
+html.rf body:not(#z) #rfpl .rfeg-a .rf-x small{display:block;font-size:12.5px;color:var(--rf-mute)}
+html.rf body:not(#z) #rfpl .rfeg .rfee-o i{margin-right:7px}
+html.rf body:not(#z) #rfpl .rfeg .rfee-go{height:34px;padding:0 14px;font-size:12.5px}
+html.rf body:not(#z) #rfpl .rfeg-add{height:52px;display:flex;align-items:center;padding:0 16px;font-size:13.5px;color:var(--rf-mute)}
+html.rf body:not(#z) #rfpl .rfeg .rfcd.rfeg-gr{background:var(--rf-soft)}
+html.rf body:not(#z) #rfpl .rfeg{display:grid;gap:22px;margin:18px 4px 0}
+html.rf body:not(#z) #rfpl .rfeg-c{display:flex;flex-direction:column;min-width:0}
+@media (orientation:portrait){html.rf body:not(#z) #rfpl .rfeg{grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow-y:auto;scrollbar-width:none}html.rf body:not(#z) #rfpl .rfeg>.rfeg-c{max-height:none;overflow:visible}}
+/* À placer : le bouton passe sous le prénom pour ne jamais l'écraser */
+html.rf body:not(#z) #rfpl .rfeg .rfcd.rf-dk{flex-wrap:wrap}
+html.rf body:not(#z) #rfpl .rfeg .rfcd.rf-dk .rfee-go{margin-left:52px}
