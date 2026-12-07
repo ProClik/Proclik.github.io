@@ -450,7 +450,17 @@ function pjContenu(){var D=A.donnees(),J=jour(),L=J.L,AF=aFaire(D),u=D.urgent,tu
     var tt=tf.slice();if(!tt.length&&DET.relance)tt=[["relance","","Relancer","1 devis","en attente","envoi"]];
     if(tt.length)hj+='<div class="rfh2">À faire aujourd’hui</div><div class="rfg rfj-g" style="grid-template-columns:repeat('+tt.length+',minmax(0,1fr))">'+tt.map(function(x){
       return '<button class="rftl tu'+(x[1]==="urg"?" rf-dk":"")+'" type="button" data-d="'+x[0]+'"><span class="rf-top"><span class="rfic">'+ic(x[5])+"</span>"+(x[1]==="att"?'<i class="rfj-pt"></i>':"")+'</span><span class="rf-bot"><b>'+esc(x[2])+" "+esc(x[3])+"</b><small>"+esc(x[4])+"</small></span></button>"}).join("")+"</div>";
-    v1.innerHTML='<div class="rfx rfj"><div class="rfb rfj-b"><div class="rfj-t"><span class="rfj-d">'+esc(cap(jourTxt(J.j)))+'</span><button class="rfw x" type="button" data-ferme aria-label="Fermer">'+ic("x")+'</button></div><h2 id="f2pj-t">'+esc(salut())+' !<span>Voici votre journée.</span></h2><p class="rfj-r">'+res+'</p></div>'+
+    /* 7/12 Cyril (idée 3 « le mot du matin ») : un conseil tiré des vraies données de la journée, calculé ici (pas besoin de Cliky) ; signé « Cliky » seulement si le client a Cliky */
+    var cs="",fo=AF.filter(function(x){return x[1]==="fournisseur"})[0],at=AF.filter(function(x){return x[1]==="attente"})[0],dp=AF.filter(function(x){return x[1]==="depense"})[0];
+    if(mq&&mq.n&&mc)cs="Avant de partir : il manque encore <b>"+mq.n+" "+esc(String(mq.art).toLowerCase())+"</b> pour le chantier "+esc(/^(M\.|Mme|Mmes|MM\.)\s/.test(mc.n)?"de "+mc.n:mc.n)+".";
+    else if(L.length>=4){var lz=L[L.length-1];cs="Grosse journée : <b>"+L.length+" rendez-vous</b>, de "+A.hTxt(L[0].s)+" à "+A.hTxt(lz.e||lz.s)+". Gardez un œil sur l’heure.";}
+    else if(fo)cs="<b>"+fo[0]+" "+(fo[0]>1?"prix fournisseur ont":"prix fournisseur a")+" changé</b> : vérifiez avant d’envoyer vos devis.";
+    else if(pd)cs="<b>"+pd[0]+" "+pl(pd[0],"pré-devis","pré-devis")+"</b> "+(pd[0]>1?"attendent":"attend")+" votre accord : vos clients attendent leur prix.";
+    else if(fa)cs="<b>"+fa[0]+" "+pl(fa[0],"facture prête","factures prêtes")+"</b> : envoyée ce matin, elle sera payée plus vite.";
+    else if(at)cs="<b>"+at[0]+" "+pl(at[0],"devis","devis")+" sans réponse</b> : un petit message suffit souvent.";
+    else if(!L.length)cs="Journée libre : un bon moment pour "+(dp?"ranger vos dépenses":"préparer la semaine")+".";
+    if(cs)res='<span class="rfj-ck"><i></i>'+(clikyOn()?"Cliky":"Le conseil du jour")+"</span>"+cs;
+    v1.innerHTML='<div class="rfx rfj"><div class="rfb rfj-b"><div class="rfj-t"><span class="rfj-d">'+esc(cap(jourTxt(J.j)))+'</span><button class="rfw x" type="button" data-ferme aria-label="Fermer">'+ic("x")+'</button></div><h2 id="f2pj-t">'+esc(salut())+' !<span>Voici votre journée.</span></h2><p class="rfj-r'+(cs?" rfj-cs":"")+'">'+res+'</p></div>'+
       '<div class="rfj-c">'+hj+'</div><div class="rfj-bas"><button class="rfj-go" type="button" data-ferme>C’est parti</button><button class="rfj-mic" type="button" data-f2pjmic aria-label="Parler à ProClik">'+ic("mic")+"</button></div></div>";
     ORDRE=$$(".tu",v1).map(function(b){return b.getAttribute("data-d")});
     /* aucune page ne défile : si ça ne tient pas, on serre (petits iPhone) */

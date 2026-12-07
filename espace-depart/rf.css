@@ -1495,3 +1495,9 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-mic{width:50
 }
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rftl .rf-bot b{-webkit-line-clamp:3!important;overflow-wrap:normal}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-c{justify-content:center}
+/* 7/12 le conseil du jour (idée 3), en carte 26 px sous le Bonjour */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-r.rfj-cs{max-width:32ch!important;background:var(--rf-card);border-radius:26px;padding:12px 16px 13px!important;text-align:left;color:var(--rf-ink)!important;font-size:14px!important;line-height:1.4;margin-top:12px!important;display:block!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-ck{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--rf-mute);margin-bottom:3px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-ck i{width:9px;height:9px;border-radius:50%;background:#C9A15B;box-shadow:0 0 0 3px rgba(201,161,91,.25)}
+@media (max-height:600px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-r.rfj-cs{font-size:13px!important;padding:9px 14px 10px!important;margin-top:8px!important;line-height:1.35}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-ck{margin-bottom:1px;font-size:11.5px}}
+@media (max-height:600px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-b:has(.rfj-cs) h2 span{display:none!important}}
