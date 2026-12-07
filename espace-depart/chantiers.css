@@ -949,3 +949,19 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo
 #chx .chw-cvd .chw-cvf.h{top:calc(var(--cvt,40px) - 15px)}#chx .chw-cvd .chw-cvf.h::before{transform:translateY(1.5px) rotate(-45deg)}
 #chx .chw-cvd .chw-cvf.b{bottom:calc(var(--cvb,10px) - 7px)}#chx .chw-cvd .chw-cvf.b::before{transform:translateY(-1.5px) rotate(135deg)}
 #chx .chw-cvd.ht .chw-cvf.h,#chx .chw-cvd.hb .chw-cvf.b{display:grid}
+
+/* 8/12 0h41 Cyril : Mon matériel (Réglages) */
+#xsheet .mm-w{display:flex;flex-direction:column;gap:10px;min-height:0}
+#xsheet .mm-w .mt-c.mm-sel{box-shadow:0 0 0 2px var(--rf-gold,#C9A46A)}
+#xsheet .mm-h{margin:0;font-size:12.5px;color:var(--rf-mute,#8E8E93);text-align:center;padding:4px 8px}
+#xsheet .mm-ed{display:grid!important;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;align-items:center;gap:8px 10px;background:var(--rf-card,#fff);border-radius:22px;padding:10px 12px}
+#xsheet .mm-ed .mt-i{grid-row:1}
+#xsheet .mm-ed .mm-n{font-size:14px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#xsheet .mm-qt{display:flex;align-items:center;gap:6px}#xsheet .mm-qt>b{min-width:22px;text-align:center;font-size:16px}
+#xsheet .mm-b{width:34px;height:34px;border-radius:50%;border:0;background:var(--rf-soft,#EBEBE7);color:inherit;font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
+#xsheet .mm-ou{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#xsheet .mm-p{border:0;border-radius:14px;background:var(--rf-soft,#EBEBE7);color:inherit;font-size:13px;font-weight:600;padding:9px 4px}
+#xsheet .mm-p.on{background:var(--rf-blk,#262628);color:#fff}
+#xsheet .mm-av,#xsheet .mm-in{margin:0;font-size:12.5px;line-height:1.35;border-radius:16px;padding:9px 12px}
+#xsheet .mm-av{background:rgba(255,59,48,.1);color:#B3261E}#xsheet .mm-in{background:var(--rf-soft,#EBEBE7);color:var(--rf-mute,#6C6C70)}
+@media (max-height:620px){#xsheet .mm-ed{padding:8px 10px;gap:6px 8px}#xsheet .mm-b{width:30px;height:30px}#xsheet .mm-p{padding:7px 4px}}

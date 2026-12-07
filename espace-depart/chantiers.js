@@ -241,16 +241,27 @@ function matSt(m){var e=MATE.filter(function(x){return x[0]===m.st})[0]||MATE[0]
 function matSug(c){var t=[c.t,c.n].concat((c.ouv||[]).map(function(x){return x[0]})).concat(lignesDevis(c).map(function(l){return l.d||l.t||l.n||''})).join(' ').toLowerCase(),deja={};matL(c).forEach(function(m){deja[m.k]=1});
  return MATC.filter(function(x){return x[3]&&!deja[x[0]]&&new RegExp(x[3]).test(t)}).map(function(x){return x[0]})}
 var MATMAX=9,MATF=0;
+/* 8/12 0h41 Cyril : « Mon matériel » dans les Réglages = ce qu'on possède (combien, où). Sur les chantiers : à prendre si on l'a, à louer sinon,
+   ses outils proposés en premier, et un mot quand le même outil est déjà prévu ailleurs. Gardé sur cet appareil (pc-mon-mat). */
+var MM_K='pc-mon-mat',MM_OU=['Dépôt','Camion','Atelier'];
+function monMat(){var o=X.lsGet(MM_K,null);if(o&&typeof o==='object')return o;
+ return enVrai()?{}:{visse:{q:2,ou:'Camion'},perfo:{q:1,ou:'Camion'},laser:{q:1,ou:'Dépôt'},escab:{q:2,ou:'Dépôt'},aspi:{q:1,ou:'Dépôt'},malax:{q:1,ou:'Dépôt'},ponc:{q:1,ou:'Dépôt'},scsau:{q:1,ou:'Camion'}}}
+function mmQ(k){var o=monMat()[k];return o&&o.q>0?o.q:0}
+/* les autres chantiers en cours qui comptent sur le même outil (à prendre ou déjà sur place) */
+function matAilleurs(c,k){return Object.keys(CH).map(function(id){return CH[id]}).filter(function(x){return x&&x.id!==c.id&&x.st!=='done'&&(x.mat||[]).some(function(m){return m.k===k&&(m.st==='pr'||m.st==='ok')})})}
+function matConflit(c,m){if(m.k==='autre'||(m.st!=='pr'&&m.st!=='ok'))return null;var q=mmQ(m.k);if(!q)return null;var A=matAilleurs(c,m.k);return A.length+1>q?A:null}
 /* 7/12 21h08 Cyril : « c'est pas mieux de le mettre dans Fournitures ? » → la tuile Matériel est dans la page Fournitures (la fiche ne change pas) ; Retour ramène aux Fournitures */
 function matTuile(c){var L=matL(c),n=L.filter(function(m){return m.st!=='ok'}).length;return '<button type="button" class="fo-tu fo-mat" data-fotu="mat"><span class="fo-ti">'+IC.mat+'</span><b>Matériel</b><small>'+(L.length?(n?n+' à préparer':'tout est prêt')+' · '+L.length+' outil'+(L.length>1?'s':''):'machines, outils')+'</small></button>'}
 function materiel(c){var L=matL(c),pr=L.filter(function(m){return m.st==='ok'}).length,cap=L.length>MATMAX?MATMAX-1:L.length;
- var tu=function(m,i){return '<button class="ch-st'+(m.st!=='ok'?' rf-dk':'')+'" type="button" data-mati="'+i+'"><span class="ch-sti">'+matIc(m.k)+'</span><b>'+esc(m.n)+'</b><small>'+esc(matSt(m))+'</small></button>'};
+ var tu=function(m,i){return '<button class="ch-st'+(m.st!=='ok'?' rf-dk':'')+'" type="button" data-mati="'+i+'"><span class="ch-sti">'+matIc(m.k)+'</span><b>'+esc(m.n)+'</b><small>'+esc((function(){var A=matConflit(c,m);return A?'aussi sur '+A[0].n:matSt(m)})())+'</small></button>'};
  return '<div class="ch-row ch-mat"><div class="sec-h"><h2>Matériel</h2>'+(L.length?'<span class="pill '+(pr===L.length?'ok':'grey')+'">'+pr+' / '+L.length+' prêt'+(pr>1?'s':'')+'</span>':'')+'</div>'+
   (L.length?'<div class="ch-stg">'+L.slice(0,cap).map(tu).join('')+(L.length>cap?'<button class="ch-st" type="button" data-matall><span class="ch-sti">'+IC.mat+'</span><b>Voir les '+L.length+'</b><small>tout le matériel</small></button>':'')+'</div>'
    :'<div class="ch-stg"><button class="ch-st ch-st-a" type="button" data-matadd><span class="ch-sti">'+IC.plus+'</span><b>Ajouter</b><small>machines, outils</small></button></div><p class="hint" style="margin-top:10px">Notez ici les machines et outils à emporter ou à louer pour ce chantier. Ils restent noirs tant qu\'ils ne sont pas sur place.</p>')+
   '</div>'+(c.st!=='done'?'<button type="button" class="btn go cf-go" id="ch-madd" data-outil="p" data-ol="Ajouter" data-oi="plus" hidden><span class="lab"><span class="ic">'+IC.plus+'</span><span>Ajouter</span></span></button>':'')}
 function matFenetre(c,i){var L=matL(c),m=L[i];if(!m)return;var st=m.st,q=m.q||'';
- X.xopen(m.n,c.n,'<div class="mt-w"><div class="mt-h"><span class="mt-i">'+matIc(m.k)+'</span><b>Où en est-il ?</b></div><div class="mt-g mt-g2">'+MATE.map(function(e){return '<button class="mt-t'+(e[0]===st?' on':'')+'" type="button" data-mate="'+e[0]+'" aria-pressed="'+(e[0]===st)+'"><b>'+e[1]+'</b><small>'+e[2]+'</small></button>'}).join('')+'</div>'+
+ var Af=matConflit(c,m),qf=m.k==='autre'?0:mmQ(m.k),of=(monMat()[m.k]||{}).ou;
+ X.xopen(m.n,c.n,'<div class="mt-w"><div class="mt-h"><span class="mt-i">'+matIc(m.k)+'</span><b>Où en est-il ?</b></div>'+
+  (Af?'<p class="mm-av">Vous en avez '+qf+' : '+(Af.length>1?'aussi prévu sur '+Af.length+' autres chantiers ('+Af.map(function(x){return esc(x.n)}).join(', ')+')':'aussi prévu sur '+esc(Af[0].n))+'.</p>':qf?'<p class="mm-in">Dans votre matériel : '+qf+(of?' · '+esc(of):'')+'</p>':'')+'<div class="mt-g mt-g2">'+MATE.map(function(e){return '<button class="mt-t'+(e[0]===st?' on':'')+'" type="button" data-mate="'+e[0]+'" aria-pressed="'+(e[0]===st)+'"><b>'+e[1]+'</b><small>'+e[2]+'</small></button>'}).join('')+'</div>'+
   '<input class="mt-q" id="mat-q" value="'+esc(q)+'" placeholder="Chez qui, jusqu\'à quand (facultatif)" aria-label="Chez qui, jusqu\'à quand" autocomplete="off">'+
   '<button type="button" class="mt-del" id="mat-del">Enlever de la liste</button></div>',
   '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="mat-ok">Enregistrer</button>',function(){
@@ -262,17 +273,41 @@ function matTout(c){var L=matL(c);
   '<button class="btn go" data-xclose>Fermer</button>',function(){$$('#xsheet [data-matx]').forEach(function(b){b.addEventListener('click',function(){matFenetre(c,+b.dataset.matx)})})})}
 /* Ajouter : plusieurs outils d'un coup ; d'abord ceux qui vont avec les travaux (marqués « conseillé ») */
 function matAjout(c){var S=matSug(c),deja={},pris={};matL(c).forEach(function(m){deja[m.k]=1});
- var A=S.map(matCat).concat(MATC.filter(function(x){return x[0]!=='autre'&&!deja[x[0]]&&S.indexOf(x[0])<0}));
- X.xopen('Ajouter du matériel',c.n,'<div class="mt-w"><div class="mt-g mt-g4 mt-sc">'+A.map(function(x){var sg=S.indexOf(x[0])>=0;return '<button class="mt-t mt-c" type="button" data-matc="'+x[0]+'" aria-pressed="false"><span class="mt-i">'+SVG(x[2])+'</span><b>'+esc(x[1])+'</b>'+(sg?'<small>conseillé</small>':'')+'</button>'}).join('')+'</div>'+
+ var R0=MATC.filter(function(x){return x[0]!=='autre'&&!deja[x[0]]}),rg=function(x){var sg=S.indexOf(x[0])>=0,mi=mmQ(x[0])>0;return sg&&mi?0:sg?1:mi?2:3};
+ var A=R0.map(function(x,i){return [rg(x),i,x]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(y){return y[2]});
+ X.xopen('Ajouter du matériel',c.n,'<div class="mt-w"><div class="mt-g mt-g4 mt-sc">'+A.map(function(x){var sg=S.indexOf(x[0])>=0;return '<button class="mt-t mt-c" type="button" data-matc="'+x[0]+'" aria-pressed="false"><span class="mt-i">'+SVG(x[2])+'</span><b>'+esc(x[1])+'</b>'+(function(){var mi=mmQ(x[0])>0;return sg||mi?'<small>'+[mi?'à vous':'',sg?'conseillé':''].filter(Boolean).join(' · ')+'</small>':''})()+'</button>'}).join('')+'</div>'+
   '<input class="mt-q" id="mat-n" placeholder="Autre outil (ex. pompe de relevage)" aria-label="Autre outil" autocomplete="off"></div>',
   '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="mat-add">Ajouter</button>',function(){
   var maj=function(){var n=Object.keys(pris).length+((($('#mat-n')||{}).value||'').trim()?1:0);$('#mat-add').textContent=n?'Ajouter ('+n+')':'Ajouter'};
   $$('#xsheet [data-matc]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.matc,on=!pris[k];if(on)pris[k]=1;else delete pris[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));maj()})});
   $('#mat-n').addEventListener('input',maj);
   $('#mat-add').addEventListener('click',function(){var L=c.mat=matL(c).slice(),t=($('#mat-n').value||'').trim(),n0=L.length;
-   MATC.forEach(function(x){if(pris[x[0]])L.push({k:x[0],n:x[1],st:'pr',q:''})});if(t)L.push({k:'autre',n:t.charAt(0).toUpperCase()+t.slice(1),st:'pr',q:''});
+   MATC.forEach(function(x){if(pris[x[0]])L.push({k:x[0],n:x[1],st:mmQ(x[0])>0?'pr':'lo',q:''})});if(t)L.push({k:'autre',n:t.charAt(0).toUpperCase()+t.slice(1),st:'pr',q:''});
    if(L.length===n0){X.toast('Rien de choisi','Touchez les outils à ajouter.');return}
-   saveCH();X.xclose();recharger('mat');X.toast((L.length-n0)>1?(L.length-n0)+' outils ajoutés':'Outil ajouté','À prendre pour '+c.n)})})}
+   saveCH();X.xclose();recharger('mat');var np=L.slice(n0).filter(function(m){return m.st==='pr'}).length,nl=L.length-n0-np;X.toast((L.length-n0)>1?(L.length-n0)+' outils ajoutés':'Outil ajouté',[np?np+' à prendre':'',nl?nl+' à louer':''].filter(Boolean).join(' · '))})})}
+/* Réglages › Mon travail › Mon matériel */
+function monMatOuvrir(){var S=JSON.parse(JSON.stringify(monMat())),sel=null,C=MATC.filter(function(x){return x[0]!=='autre'});
+ var tot=function(){return Object.keys(S).filter(function(k){return S[k]&&S[k].q>0})},
+  tu=function(x){var o=S[x[0]],q=o&&o.q>0?o.q:0;return '<button class="mt-t mt-c'+(q?' on':'')+(sel===x[0]?' mm-sel':'')+'" type="button" data-mmk="'+x[0]+'" aria-pressed="'+(q>0)+'"><span class="mt-i">'+SVG(x[2])+'</span><b>'+esc(x[1])+'</b>'+(q?'<small>× '+q+(o.ou?' · '+esc(o.ou):'')+'</small>':'')+'</button>'},
+  ed=function(){var o=sel&&S[sel];if(!o)return '<p class="mm-h">Touchez les outils que vous avez. Touchez-en un coché pour dire combien et où.</p>';var x=matCat(sel);
+   return '<div class="mm-ed mt-g"><span class="mt-i">'+SVG(x[2])+'</span><b class="mm-n">'+esc(x[1])+'</b><span class="mm-qt"><button type="button" class="mm-b" data-mmq="-1" aria-label="Un de moins">−</button><b>'+o.q+'</b><button type="button" class="mm-b" data-mmq="1" aria-label="Un de plus">+</button></span>'+
+    '<span class="mm-ou">'+MM_OU.map(function(u){return '<button type="button" class="mm-p'+(o.ou===u?' on':'')+'" data-mmou="'+u+'" aria-pressed="'+(o.ou===u)+'">'+u+'</button>'}).join('')+'</span></div>'};
+ var peint=function(){var g=$('#mm-g'),e=$('#mm-e');if(!g||!e)return;var y=g.scrollTop;g.innerHTML=C.map(tu).join('');g.scrollTop=y;e.innerHTML=ed();var n=tot().length,b=$('#mm-ok');if(b)b.textContent='Enregistrer'+(n?' ('+n+')':'')};
+ X.xopen('Mon matériel','Ce que vous avez au dépôt ou dans le camion','<div class="mt-w mm-w"><div class="mt-g mt-g4 mt-sc" id="mm-g"></div><div id="mm-e"></div></div>',
+  '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="mm-ok">Enregistrer</button>',function(){
+  peint();
+  $('#mm-g').addEventListener('click',function(ev){var b=ev.target.closest('[data-mmk]');if(!b)return;var k=b.dataset.mmk;if(!S[k]||!(S[k].q>0)){S[k]={q:1,ou:(S[k]&&S[k].ou)||''};sel=k}else sel=sel===k?null:k;peint()});
+  $('#mm-e').addEventListener('click',function(ev){var o=sel&&S[sel];if(!o)return;var q=ev.target.closest('[data-mmq]'),u=ev.target.closest('[data-mmou]');
+   if(q){o.q=Math.max(0,Math.min(99,o.q+(+q.dataset.mmq)));if(!o.q){delete S[sel];sel=null}}
+   if(u)o.ou=o.ou===u.dataset.mmou?'':u.dataset.mmou;peint()});
+  $('#mm-ok').addEventListener('click',function(){var n=tot().length;X.lsSet(MM_K,S);X.xclose();mmPoser(true);X.toast('Mon matériel enregistré',n?n+(n>1?' outils':' outil')+' : ils passent « à prendre » sur vos chantiers':'Aucun outil')})})}
+function mmPoser(maj){var t=$('#x-t')||{dataset:{}},tx=t.textContent;if(!(tx==='Votre espace'||(t.dataset.f2t==='Votre espace'&&tx===t.dataset.f2n)))return;
+ var n=Object.keys(monMat()).filter(function(k){return mmQ(k)>0}).length,sm=n?n+(n>1?' outils':' outil')+' · à prendre ou à louer sur les chantiers':'Ce que vous avez : le reste passe « à louer »',b=$('#x-in #mm-ligne');
+ if(b){var s0=b.querySelector('small');if(s0&&maj)s0.textContent=sm;return}
+ var c=$('#x-in .card.menu');if(!c)return;b=document.createElement('button');b.type='button';b.id='mm-ligne';
+ b.innerHTML='<span class="av">'+IC.mat+'</span><span class="tx"><b>Mon matériel</b><small>'+sm+'</small></span><span class="go">›</span>';
+ b.addEventListener('click',monMatOuvrir);c.appendChild(b)}
+window.PCMonMat={ouvrir:monMatOuvrir,poser:function(){mmPoser()},q:mmQ};
 function lierMat(c){$$('#chx [data-mati]').forEach(function(b){b.addEventListener('click',function(){matFenetre(c,+b.dataset.mati)})});
  var a=$('#chx [data-matall]');if(a)a.addEventListener('click',function(){matTout(c)});
  [$('#ch-madd'),$('#chx [data-matadd]')].forEach(function(b){if(b)b.addEventListener('click',function(){matAjout(c)})})}
