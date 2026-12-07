@@ -1445,6 +1445,9 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
  html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .chw.chw-cv .chw-l1 b{font-size:10px!important;letter-spacing:-.45px;text-align:center;width:100%;white-space:nowrap}
  html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .chw.chw-cv .chw-b{position:absolute!important;top:6px;right:7px}
 }
+/* 7/12 iPhone SE (Cyril 23h35 « l'icône et le texte pas à la même place que les autres ») : la petite tuile Conversation suit exactement
+   la mise en page des autres petites tuiles : rond 42 px + nom dessous, l'ensemble centré dans la tuile, nom 10,5 px */
+@media (max-height:620px){html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .chw.chw-cv{justify-content:center!important;padding:46px 2px 0!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .chw.chw-cv::before,html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .chw.chw-cv::after{top:calc(50% - 30.5px)}html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .chw.chw-cv .chw-l1 b{font-size:10.5px!important}}
 /* 7/12 (Cyril : « avec la barre en bas on n'a pas l'impression d'être sur une fenêtre d'accueil ») : « Voici votre journée » a SA barre
    (C'est parti + micro) : la barre principale se cache pendant qu'elle est ouverte, et C'est parti descend tout en bas à sa place. */
 html.rf body:has(#f2pj.rfj:not([hidden])) #rfnav{display:none!important}
