@@ -1004,7 +1004,7 @@ function eqcPrev(c){var Q=PCEQ,J=Q.jours(c.id),par={};J.forEach(function(k){Q.qu
   return '<div class="cp-rel"><span class="cheq-av"><i>'+(window.PCEQ&&PCEQ.ini?PCEQ.ini(n):esc(n.charAt(0)))+'</i></span><span class="tx"><b>'+esc(n)+'</b><small>'+par[n].join('<br>')+'</small></span></div>'}).join('')+'</div>';
  X.xopen('Prévenir l\'équipe',c.n,h,'<button class="btn" data-xclose>Annuler</button><button class="btn go" id="cheq-ok">Envoyer</button>',function(){
   var ok=$('#cheq-ok');if(ok)ok.addEventListener('click',function(){Q.prevenir(c.id);X.xclose();X.toast('Équipe prévenue',N.length+(N.length>1?' personnes ont':' personne a')+' reçu ses jours (démo).');recharger('agenda','#ch-equipe')})})}
-function agenda(c){var T=X.iso?X.iso(X.TODAY||new Date()):'',L=evsCh(c),av=L.filter(function(e){return e.d>=T}),pa=L.filter(function(e){return e.d<T});
+function agenda(c){if(rfOn())return agendaV(c);var T=X.iso?X.iso(X.TODAY||new Date()):'',L=evsCh(c),av=L.filter(function(e){return e.d>=T}),pa=L.filter(function(e){return e.d<T});
  function ligne(e){var d=new Date(e.d+'T12:00:00'),col=(window.PCCOUL&&PCCOUL.ev(e))||'var(--k-'+e.k+')',jour=e.x&&e.x.jour;
   return '<button type="button" class="cf-li ch-ag" data-agd="'+e.d+'" style="--c:'+col+'"><span class="ch-agd"><small>'+JC[d.getDay()]+'</small><b>'+d.getDate()+'</b><small>'+MC[d.getMonth()]+'</small></span>'+
    '<span class="tx"><b>'+esc(e.t)+'</b><small>'+(jour?'Toute la journée':e.s.replace(':','h')+' – '+e.e.replace(':','h'))+(e.w?' · '+esc(e.w):'')+'</small></span><span class="pill">'+(TYC[e.k]||'')+'</span></button>'}
@@ -1015,6 +1015,141 @@ function agenda(c){var T=X.iso?X.iso(X.TODAY||new Date()):'',L=evsCh(c),av=L.fil
  h+=sousTraitants(c,av);
  if(pa.length)h+='<div class="card"><details><summary style="cursor:pointer;font-weight:700">Déjà passés ('+pa.length+')</summary><div class="lst cf-l" style="padding:0!important;margin-top:8px">'+pa.slice().reverse().map(ligne).join('')+'</div></details></div>';
  return h}
+/* 7/12 Cyril « le planning du chantier est trop compliqué » puis « savoir la semaine d'un regard, ajouter des jours quand on veut d'ici,
+   d'un clic ajouter un sous-traitant ou un salarié, rentrer les dates directement dans le chantier ».
+   Une page sans défilement : le bloc noir = les dates du chantier (touchez pour les changer) ; dessous la semaine, lundi → vendredi,
+   un jour libre en pointillés s'ajoute d'un appui ; en bas, + Salarié, + Sous-traitant, Liste (et Prévenir s'il y a une équipe). */
+var JS7=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'],AGW={};
+function agSolo(){if(/[?&]chsolo=1/.test(location.search))return true;try{if(localStorage.getItem('pc-chag-solo')==='1')return true}catch(_){}return !(window.PCEQ&&equipeOn()&&PCEQ.EQ&&PCEQ.EQ.length)}
+function agIso(d){return X.iso(d)}
+function agLun(k){var d=new Date(k+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return agIso(d)}
+function agPlus(k,n){var d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return agIso(d)}
+function agH(x){return String(x||'').replace(/^0/,'').replace(':00',' h').replace(':','h')}
+function agEstCh(e){return /^(run|plan|done)$/.test(e.k)}
+function agJourCh(c,k){return evsCh(c).filter(function(e){return e.d===k})}
+function agBornes(c){var L=evsCh(c).filter(agEstCh).map(function(e){return e.d}).sort();return L.length?[L[0],L[L.length-1],L.filter(function(d,i){return L.indexOf(d)===i})]:null}
+/* 7/12 Cyril : « de partout le numéro de la semaine » (semaine ISO, comme les calendriers en France) */
+var agSemNo=function(x){var y=new Date(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())),n=y.getUTCDay()||7;y.setUTCDate(y.getUTCDate()+4-n);var a=new Date(Date.UTC(y.getUTCFullYear(),0,1));return Math.ceil(((y-a)/864e5+1)/7)};
+function agSemTxt(w){return 'semaine '+agSemNo(new Date(w+'T12:00:00'))}
+function agMoisC(k){var d=new Date(k+'T12:00:00');return d.getDate()+' '+MC[d.getMonth()].replace('.','')}
+function agSemaine(c){if(AGW[c.id])return AGW[c.id];var T=agIso(X.TODAY||new Date()),B=agBornes(c),k=T;if(B&&B[0]>T)k=B[0];return agLun(k)}
+/* 7/12 13h52 Cyril : sous-traitant = icône de son métier + initiales ; chacun confirme sa présence dans son Espace (ou dit « pas là » tel jour) */
+function agIniSt(n){return String(n||'?').replace(/\b(du|de|des|la|le|les|et|d'|l')\b/gi,' ').split(/[\s\-']+/).filter(Boolean).slice(0,2).map(function(m){return m.charAt(0).toUpperCase()}).join('')}
+function agStCh(t,petit){return '<i class="st'+(petit?'':' gd')+'">'+metSvg(t.ic||metDe(t.m))+'<em>'+esc(agIniSt(t.n))+'</em></i>'}
+/* présence : part.pres[qui][jour] = 'ok' (je serai là) | 'non' (pas là) ; qui = 'sal:Kevin', l'id du sous-traitant, 'cli' */
+function agPres(c,qui,k){var P=(c.part||{}).pres||{};return (P[qui]||{})[k]||''}
+function agBadge(s){return s==='ok'?'<b class="chag-bk ok"></b>':s==='non'?'<b class="chag-bk non"></b>':''}
+function agQui(c,w){var R=[],D=[0,1,2,3,4,5].map(function(i){return agPlus(w,i)});
+ if(window.PCEQ&&equipeOn()&&PCEQ.EQ)PCEQ.EQ.forEach(function(p){var j=D.filter(function(k){return PCEQ.get(k,p.n)===c.id});if(j.length)R.push({n:p.n,ini:PCEQ.ini(p.n),j:j,sal:1,qui:'sal:'+p.n})});
+ var S={};evsCh(c).forEach(function(e){if(e.k==='st'&&e.x&&e.x.st&&D.indexOf(e.d)>-1){(S[e.x.st]=S[e.x.st]||[]).push(e.d)}});
+ Object.keys(S).forEach(function(id){var t=window.PCPLAN&&PCPLAN.st.de(id);if(t)R.push({n:t.n,t:t,j:S[id],st:id,qui:id})});
+ R.forEach(function(p){var ok=p.j.filter(function(k){return agPres(c,p.qui,k)==='ok'}).length,non=p.j.filter(function(k){return agPres(c,p.qui,k)==='non'}).length;p.etat=non?'non':ok&&ok===p.j.length?'ok':'';p.non=non});return R}
+function agPer(a,b){if(a===b)return agMoisC(a);var x=new Date(a+'T12:00:00'),y=new Date(b+'T12:00:00');return x.getMonth()===y.getMonth()?x.getDate()+' → '+agMoisC(b):agMoisC(a)+' → '+agMoisC(b)}
+var AGOK='<i class="chag-ok"></i>';
+function agendaV(c){var eq=!agSolo()&&eqcOn(c),T=agIso(X.TODAY||new Date()),fini=c.st==='done',B=agBornes(c),w=agSemaine(c),hero,jr='';
+ if(B)hero='<div class="chag-hero" hidden data-k="Dates du chantier" data-n="'+agPer(B[0],B[1])+'" data-s="'+B[2].length+' jour'+(B[2].length>1?'s':'')+' de chantier"></div>';
+ else hero='<div class="chag-hero" hidden data-k="Dates du chantier" data-n="À fixer" data-s="Touchez pour rentrer le début et la fin"></div>';
+ for(var i=0;i<5;i++){var k=agPlus(w,i),d=new Date(k+'T12:00:00'),L=agJourCh(c,k),jc=L.some(agEstCh),q=eq&&jc?PCEQ.qui(c.id,k):[];
+  var sq=L.filter(function(e){return e.k==='st'&&e.x&&e.x.st}).map(function(e){return PCPLAN.st.de(e.x.st)}).filter(Boolean);
+  var abs=q.filter(function(p){return agPres(c,'sal:'+p.n,k)==='non'}).length+sq.filter(function(t){return agPres(c,t.id,k)==='non'}).length;
+  var man=eq&&jc?Math.max(0,PCEQ.besoin(c.id,k)-q.length)+abs:abs;
+  var ch=q.slice(0,3).map(function(p){return '<i class="'+(agPres(c,'sal:'+p.n,k)==='non'?'abs':'')+'">'+PCEQ.ini(p.n)+'</i>'}).join('')+sq.slice(0,2).map(function(t){var s=agPres(c,t.id,k);return agStCh(t,1).replace('<i class="st','<i class="st'+(s==='non'?' abs':''))}).join('');
+  jr+='<button type="button" class="chag-j'+(jc?' on':'')+(k===T?' tod':'')+'" data-agk="'+k+'"'+(fini?' disabled':'')+'><small>'+JS7[d.getDay()]+'</small><b>'+d.getDate()+'</b><span class="chag-js">'+(jc||sq.length?(ch?'<span class="chag-ji">'+ch+'</span>':'')+(man?'<i class="chag-rd"></i>':ch?'':AGOK):'+')+'</span></button>'}
+ var Q=agQui(c,w),wf=agPlus(w,4);
+ var nav='<div class="chag-nav"><button type="button" class="chag-fl" data-agw="-7" aria-label="Semaine d’avant">‹</button><b>Semaine '+agSemNo(new Date(w+'T12:00:00'))+'</b><small>'+agPer(w,wf)+'</small><button type="button" class="chag-fl" data-agw="7" aria-label="Semaine d’après">›</button></div>';
+ var qui='<div class="chag-qh">Qui vient cette semaine</div><div class="chag-q">'+Q.map(function(p,i){return '<button type="button" class="chag-p" data-agq="'+i+'"><span class="chag-pa'+(p.st?' st':'')+(p.etat?' '+p.etat:'')+'">'+(p.st?agStCh(p.t):p.ini)+agBadge(p.etat)+'</span><small>'+esc(p.st?agIniSt(p.n)===''?p.n:String(p.n).split(' ')[0]:String(p.n).split(' ')[0])+'</small><small class="chag-pe">'+(p.etat==='ok'?'Confirmé':p.etat==='non'?'Absent '+p.non+' j':'En attente')+'</small></button>'}).join('')+(fini?'':'<button type="button" class="chag-p" id="ch-agplus"><span class="chag-pa plus">+</span><small>Ajouter</small><small class="chag-pe">&nbsp;</small></button>')+'</div>';
+ return hero+'<button type="button" id="ch-agdates" hidden></button><div class="chag">'+nav+'<div class="chag-w">'+jr+'</div><p class="chag-aide">'+(fini?'Chantier terminé.':'Touchez un jour, ou glissez le doigt sur plusieurs jours.')+'</p>'+qui+'</div>'}
+/* petit écran : les rangées se serrent */
+function agCaler(){}
+/* les dates du chantier : début et fin, les jours de semaine entre les deux vont dans le planning */
+function agDates(c){var B=agBornes(c),T=agIso(X.TODAY||new Date()),d1=B?B[0]:T,d2=B?B[1]:agPlus(T,4);
+ X.xopen('Dates du chantier',c.n,'<p class="hint" style="margin:0 0 12px">Du lundi au vendredi entre ces deux dates. Vous pourrez ensuite ajouter ou retirer un jour d’un appui sur la semaine.</p>'+
+  '<label class="chag-fd"><span>Début</span><input type="date" id="agd1" value="'+d1+'"></label><label class="chag-fd"><span>Fin</span><input type="date" id="agd2" value="'+d2+'"></label>',
+  '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="agd-ok">Enregistrer</button>',function(){
+  $('#agd-ok').addEventListener('click',function(){var a=$('#agd1').value,b=$('#agd2').value;if(!a)return;if(!b||b<a)b=a;
+   var deja=agBornes(c),have=deja?deja[2]:[],n=0,dd;for(dd=a;dd<=b&&n<80;dd=agPlus(dd,1)){var wd=new Date(dd+'T12:00:00').getDay();if(wd&&wd!==6&&have.indexOf(dd)<0){PCPLAN.chantier(c,dd,dd);n++}}
+   var ret=agRetirer(c,function(k){return k<a||k>b});X.xclose();AGW[c.id]=agLun(a);recharger('agenda');
+   X.toast('Dates enregistrées',agMoisC(a)+' → '+agMoisC(b)+(n?' · '+n+' jour'+(n>1?'s':'')+' ajouté'+(n>1?'s':''):'')+(ret?' · '+ret+' retiré'+(ret>1?'s':''):''))})})}
+/* retirer des jours de chantier (ceux ajoutés depuis l'Espace) */
+function agRetirer(c,f){return PCPLAN.retire(function(e){return agEstCh(e)&&e.x&&e.x.ch===c.id&&f(e.d)})}
+/* un jour de la semaine : qui vient (équipe), ou retirer ce jour (seul) */
+function agJour(c,k){var eq=!agSolo()&&eqcOn(c);if(eq&&agJourCh(c,k).some(agEstCh)){eqcJour(c,k);return}
+ var L=agJourCh(c,k),d=new Date(k+'T12:00:00');
+ X.xopen(JS7[d.getDay()]+' '+agMoisC(k),c.n,'<div style="display:flex;flex-direction:column;gap:8px">'+L.map(function(e){return '<div class="rfcd"><span class="rf-x"><b>'+esc(agEstCh(e)?'Sur le chantier':e.t)+'</b><small>'+(e.x&&e.x.jour?'Toute la journée':agH(e.s)+' – '+agH(e.e))+'</small></span></div>'}).join('')+'</div>',
+  (L.some(agEstCh)?'<button class="btn" id="agj-del">Retirer ce jour</button>':'')+'<button class="btn go" data-xclose>Fermer</button>',function(){var b=$('#agj-del');if(b)b.addEventListener('click',function(){agRetirer(c,function(x){return x===k});X.xclose();recharger('agenda');X.toast('Jour retiré',JS7[d.getDay()]+' '+agMoisC(k))})})}
+/* + Salarié : une personne, puis ses jours de la semaine sur ce chantier */
+function agSalarie(c){var Q=window.PCEQ;if(!Q||!Q.EQ||!Q.EQ.length){X.toast('Aucun salarié','Ajoutez d’abord votre équipe dans Planning › Équipe.');return}
+ var w=agSemaine(c),D=[0,1,2,3,4].map(function(i){return agPlus(w,i)}),qui=null;
+ function corps(){if(!qui)return '<div class="chag-pp">'+Q.EQ.map(function(p){return '<button type="button" class="rfcd" data-agp="'+esc(p.n)+'"><span class="chag-av"><i>'+Q.ini(p.n)+'</i></span><span class="rf-x"><b>'+esc(p.n)+'</b><small>'+esc(p.r||'')+'</small></span></button>'}).join('')+'</div>';
+  return '<p class="hint" style="margin:0 0 10px">Touchez ses jours sur ce chantier, '+agSemTxt(w)+' (du '+agMoisC(w)+').</p><div class="chag-jj">'+D.map(function(k){var v=Q.get(k,qui),on=v===c.id,dd=new Date(k+'T12:00:00');return '<button type="button" class="'+(on?'on':'')+'" data-agk="'+k+'"><small>'+JS7[dd.getDay()]+'</small><b>'+dd.getDate()+'</b>'+(v&&!on&&v!=='repos'?'<em>'+esc(Q.nomCase(v))+'</em>':'')+'</button>'}).join('')+'</div>'}
+ function lie(){$$('#x-in [data-agp]').forEach(function(b){b.onclick=function(){qui=b.dataset.agp;$('#x-in').innerHTML=corps();$('#x-s').textContent=qui+' · '+c.n;lie()}});
+  $$('#x-in [data-agk]').forEach(function(b){b.onclick=function(){var k=b.dataset.agk;Q.set(k,qui,Q.get(k,qui)===c.id?'':c.id);if(Q.get(k,qui)===c.id&&!agJourCh(c,k).some(agEstCh))PCPLAN.chantier(c,k,k);$('#x-in').innerHTML=corps();lie()}})}
+ X.xopen('Ajouter un salarié',c.n,corps(),'<button class="btn go" id="agsal-ok" style="width:100%">C’est bon</button>',function(){lie();$('#agsal-ok').addEventListener('click',function(){X.xclose();recharger('agenda')})})}
+/* « + » : un salarié ou un sous-traitant, d'un appui */
+function agAjout(c){var E=(window.PCEQ&&equipeOn()&&PCEQ.EQ)||[],S=(window.PCPLAN&&PCPLAN.st.tous())||[];
+ var h='<div class="chag-pp">'+E.map(function(p){return '<button type="button" class="rfcd" data-ags="'+esc(p.n)+'"><span class="chag-pa">'+PCEQ.ini(p.n)+'</span><span class="rf-x"><b>'+esc(p.n)+'</b><small>'+esc(p.r||'Salarié')+'</small></span></button>'}).join('')+
+  S.map(function(t){return '<button type="button" class="rfcd" data-agt="'+esc(t.id)+'"><span class="chag-pa st">'+agStCh(t)+'</span><span class="rf-x"><b>'+esc(t.n)+'</b><small>'+esc(t.m||'Sous-traitant')+'</small></span></button>'}).join('')+
+  '<button type="button" class="rfgap rf-l" data-agt="+">+ Un nouveau sous-traitant</button></div>';
+ X.xopen('Qui vient ?',c.n,h,'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
+  $$('#x-in [data-ags]').forEach(function(b){b.onclick=function(){X.xclose();agSalJours(c,b.dataset.ags,1)}});
+  $$('#x-in [data-agt]').forEach(function(b){b.onclick=function(){X.xclose();if(b.dataset.agt==='+')PCPLAN.fiche({ty:'st',ch:c.id,st:'+',d:agSemaine(c)});else agStJours(c,b.dataset.agt,1)}})})}
+/* un salarié : ses jours de la semaine sur ce chantier (d'office les jours du chantier quand on vient de l'ajouter) */
+/* 7/12 Cyril « juste une notification ? les deux en même temps ? » : on prévient pour de vrai.
+   Le service envoie une notification s'il l'a activée sur son téléphone, sinon un SMS avec le lien de sa page (jamais les deux).
+   Pas encore de page (aucun lien envoyé) : on propose de lui envoyer son lien. En démo : simple message. */
+function agPrevenir(c,p,nouveau){var A=window.PCACCES,R=window.PCROLE,nom=p.n||'';
+ if(!(A&&A.reel&&A.reel()&&R&&R.api)){X.toast(nom+' est prévenu',(nouveau?'Ajouté · ':'')+'il voit ses jours dans son Espace');return}
+ R.api('/espace/prevenir',{ch:c.id,chn:c.n,personnes:[p]}).then(function(x){var e=x&&x.ok&&x.personnes&&x.personnes[0]?x.personnes[0].etat:'';
+  if(e==='notif')X.toast(nom+' est prévenu','Par une notification sur son téléphone');
+  else if(e==='sms')X.toast(nom+' est prévenu','Par SMS, avec le lien de sa page');
+  else if(e==='sans-acces'){X.toast(nom+' n’a pas encore sa page','Envoyez-lui son lien : il verra ses jours et pourra confirmer');setTimeout(function(){if(p.kind==='sal')A.envoyer(p.n);else A.lienInvite({kind:p.kind,ch:c.id,eid:p.eid||'',n:p.n})},500)}
+  else X.toast('Pas pu le prévenir',e==='sans-tel'?'Il n’a pas de numéro de portable : ajoutez-le dans sa fiche.':'Réessayez dans un instant.')},
+  function(){X.toast('Pas de réseau','Réessayez quand vous aurez du réseau.')})}
+function agSalJours(c,n,nouveau){var Q=PCEQ,w=agSemaine(c),D=[0,1,2,3,4].map(function(i){return agPlus(w,i)});
+ if(nouveau){var J=D.filter(function(k){return agJourCh(c,k).some(agEstCh)});J.forEach(function(k){if(!Q.get(k,n))Q.set(k,n,c.id)})}
+ var CONF=null;function corps(){var ail=D.filter(function(k){var v=Q.get(k,n);return v&&v!==c.id});return '<p class="hint" style="margin:0 0 10px">Ses jours sur ce chantier, '+agSemTxt(w)+' (du '+agMoisC(w)+').</p><div class="chag-w">'+D.map(function(k){var v=Q.get(k,n),on=v===c.id,au=v&&!on,dd=new Date(k+'T12:00:00');return '<button type="button" class="chag-j'+(on?' on':'')+(au?' ail':'')+(CONF===k?' conf':'')+'" data-agk2="'+k+'"><small>'+JS7[dd.getDay()]+'</small><b>'+dd.getDate()+'</b><span class="chag-js">'+(on?AGOK:au?'<em class="chag-ail">'+esc(CONF===k?'Ici ?':Q.nomCase(v))+'</em>':'+')+'</span></button>'}).join('')+'</div>'+(ail.length?'<p class="hint" style="margin:10px 0 0">'+(CONF?'Touchez encore pour le déplacer sur ce chantier.':'En gris : il est déjà ailleurs ce jour-là.')+'</p>':'')}
+ function lie(){$$('#x-in [data-agk2]').forEach(function(b){b.onclick=function(){var k=b.dataset.agk2,v=Q.get(k,n);if(v&&v!==c.id&&CONF!==k){CONF=k;$('#x-in').innerHTML=corps();lie();return}CONF=null;Q.set(k,n,v===c.id?'':c.id);if(Q.get(k,n)===c.id&&!agJourCh(c,k).some(agEstCh))PCPLAN.chantier(c,k,k);$('#x-in').innerHTML=corps();lie()}})}
+ X.xopen(n,c.n,corps(),'<button class="btn go" id="agsj-ok" style="width:100%">C’est bon</button>',function(){lie();$('#agsj-ok').addEventListener('click',function(){X.xclose();try{PCEQ.prevenir(c.id)}catch(_){}recharger('agenda');agPrevenir(c,{kind:'sal',n:n,jours:D.filter(function(k){return Q.get(k,n)===c.id})},nouveau)})})}
+/* un sous-traitant : ses jours de la semaine sur ce chantier (comme un salarié), et ses jours par SMS */
+function agStJours(c,id,nouveau){var t=PCPLAN.st.de(id);if(!t)return;var w=agSemaine(c),D=[0,1,2,3,4].map(function(i){return agPlus(w,i)});
+ function a(k){return X.EV.some(function(e){return e.k==='st'&&e.x&&e.x.st===id&&e.x.ch===c.id&&e.d===k})}
+ function ail(k){return X.EV.some(function(e){return e.k==='st'&&e.x&&e.x.st===id&&e.x.ch&&e.x.ch!==c.id&&e.d===k})}
+ function mettre(k){PCPLAN.ajoute({d:k,s:'08:00',e:'17:00',k:'st',t:t.n+' · '+c.n,w:[c.v,'toute la journée'].filter(Boolean).join(' · '),x:{ch:c.id,st:id,jour:1}})}
+ if(nouveau&&!D.some(a))D.filter(function(k){return agJourCh(c,k).some(agEstCh)}).forEach(function(k){if(!ail(k))mettre(k)});
+ function corps(){return '<p class="hint" style="margin:0 0 10px">'+esc(t.m||'Sous-traitant')+' · ses jours sur ce chantier, '+agSemTxt(w)+' (du '+agMoisC(w)+').</p><div class="chag-w">'+D.map(function(k){var on=a(k),dd=new Date(k+'T12:00:00');return '<button type="button" class="chag-j'+(on?' on':'')+'" data-agk3="'+k+'"><small>'+JS7[dd.getDay()]+'</small><b>'+dd.getDate()+'</b><span class="chag-js">'+(on?AGOK:ail(k)?'·':'+')+'</span></button>'}).join('')+'</div>'}
+ function lie(){$$('#x-in [data-agk3]').forEach(function(b){b.onclick=function(){var k=b.dataset.agk3;if(a(k))PCPLAN.retire(function(e){return e.k==='st'&&e.x&&e.x.st===id&&e.x.ch===c.id&&e.d===k});else mettre(k);$('#x-in').innerHTML=corps();lie()}})}
+ X.xopen(t.n,c.n,corps(),'<button class="btn" id="agst-sms">Lui envoyer par SMS</button><button class="btn go" id="agst-ok">C’est bon</button>',function(){lie();
+  $('#agst-sms').addEventListener('click',function(){PCPLAN.st.sms(id,c.id)});
+  $('#agst-ok').addEventListener('click',function(){X.xclose();recharger('agenda');agPrevenir(c,{kind:'ent',eid:id,n:t.n,jours:D.filter(a)},nouveau)})})}
+function agListe(c){X.xopen('Liste du chantier',c.n+' · tout le monde la voit',PCLISTE.html(c.id),'<button class="btn go" data-xclose style="width:100%">C’est bon</button>',function(){var z=document.querySelector('#x-in #ch-liste');if(z)PCLISTE.lier(z,c.id,function(){X.xclose();agListe(c)})})}
+function agBasc(c,k,mettre){var dd=new Date(k+'T12:00:00');
+ if(!mettre){agRetirer(c,function(x){return x===k});PCPLAN.retire(function(e){return e.k==='st'&&e.x&&e.x.ch===c.id&&e.d===k});if(window.PCEQ&&PCEQ.EQ)PCEQ.EQ.forEach(function(p){if(PCEQ.get(k,p.n)===c.id)PCEQ.set(k,p.n,'')})}
+ else if(!agJourCh(c,k).some(agEstCh))PCPLAN.chantier(c,k,k)}
+/* un appui = un jour ; glisser le doigt = plusieurs jours d'un geste (le 1er jour touché dit s'il faut ajouter ou retirer) */
+function agGlisser(c){var W=$('#chx .chag-w');if(!W||c.st==='done')return;var mode=null,S=[];
+ function jour(e){var el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest&&el.closest('#chx [data-agk]')}
+ W.addEventListener('pointerdown',function(e){var b=jour(e);if(!b)return;mode=!b.classList.contains('on');S=[b.dataset.agk];b.classList.add('pre');try{W.setPointerCapture(e.pointerId)}catch(_){}});
+ W.addEventListener('pointermove',function(e){if(mode===null)return;var b=jour(e);if(b&&S.indexOf(b.dataset.agk)<0){S.push(b.dataset.agk);b.classList.add('pre');if(navigator.vibrate)navigator.vibrate(5)}});
+ function fin(){if(mode===null)return;var m=mode;mode=null;S.forEach(function(k){agBasc(c,k,m)});var n=S.length,k0=S[0],dd=new Date(k0+'T12:00:00');S=[];recharger('agenda');
+  X.toast(m?(n>1?n+' jours ajoutés':'Jour ajouté'):(n>1?n+' jours retirés':'Jour retiré'),n>1?c.n:JS7[dd.getDay()]+' '+agMoisC(k0)+' · '+c.n)}
+ W.addEventListener('pointerup',fin);W.addEventListener('pointercancel',function(){mode=null;S=[];$$('#chx .chag-j.pre').forEach(function(b){b.classList.remove('pre')})});
+ W.style.touchAction='none'}
+function agLier(c){var id=c.id;
+ agGlisser(c);
+ $$('#chx [data-agw]').forEach(function(b){b.addEventListener('click',function(){AGW[id]=agPlus(agSemaine(c),+b.dataset.agw);recharger('agenda')})});
+ var dt=$('#ch-agdates');if(dt)dt.addEventListener('click',function(){agDates(c)});
+ var p=$('#ch-agplus');if(p)p.addEventListener('click',function(){agAjout(c)});
+ var Q=agQui(c,agSemaine(c)),mb=moiMembre();$$('#chx [data-agq]').forEach(function(b){b.addEventListener('click',function(){var x=Q[+b.dataset.agq];
+  /* un salarié connecté : son rond = « Mes jours ici » (il dit s'il sera là) ; il ne change pas les jours des autres */
+  if(mb&&mb.col!=='dir'){if(x.sal&&x.n===mb.n)agMesJours(c,x.j);return}
+  if(x.sal)agSalJours(c,x.n);else if(x.st)agStJours(c,x.st)})})}
+/* 7/12 LE SALARIÉ DIT S'IL SERA LÀ, depuis son Espace : « Je serai là », ou toucher un jour = « Pas là » (POST /espace/presence) */
+function agMesJours(c,J){var mb=moiMembre(),q='sal:'+mb.n;
+ function pres(){c.part=c.part||{};c.part.pres=c.part.pres||{};var o={},a=c.part.pres[q]||{};for(var k in a)if(k!=='_r')o[k]=a[k];return o}
+ function envoyer(o,msg){c.part.pres[q]=o;if(window.PCROLE&&PCROLE.api)PCROLE.api('/espace/presence',{ch:c.id,jours:o}).then(function(x){if(x&&x.ok)X.toast(msg,(PCROLE.patron||'Votre patron')+' le voit tout de suite');else X.toast('Pas enregistré',(x&&x.erreur)||'Réessayez dans un instant.')},function(){X.toast('Pas de réseau','Réessayez quand vous aurez du réseau.')});else X.toast(msg,'')}
+ function corps(){var o=pres();return '<p class="hint" style="margin:0 0 10px">Pas là un jour ? Touchez-le.</p><div class="chag-w">'+[0,1,2,3,4].map(function(i){return agPlus(agSemaine(c),i)}).map(function(k){var v=o[k],dd=new Date(k+'T12:00:00');if(J.indexOf(k)<0)return '<span class="chag-j"><small>'+JS7[dd.getDay()]+'</small><b>'+dd.getDate()+'</b><span class="chag-js"></span></span>';return '<button type="button" class="chag-j'+(v==='non'?' nonj':' on')+'" data-agm="'+k+'"><small>'+JS7[dd.getDay()]+'</small><b>'+dd.getDate()+'</b><span class="chag-js">'+(v==='non'?'<em class="chag-ail">Pas là</em>':v==='ok'?AGOK:'')+'</span></button>'}).join('')+'</div>'}
+ function lie(){$$('#x-in [data-agm]').forEach(function(b){b.onclick=function(){var k=b.dataset.agm,o=pres();o[k]=o[k]==='non'?'ok':'non';envoyer(o,o[k]==='non'?'Noté : pas là '+agMoisC(k):'Noté : là '+agMoisC(k));$('#x-in').innerHTML=corps();lie()}})}
+ X.xopen('Mes jours ici',c.n+' · '+agSemTxt(agSemaine(c)),corps(),'<button class="btn go" id="agm-ok" style="width:100%">Je serai là</button>',function(){lie();$('#agm-ok').addEventListener('click',function(){var o=pres();J.forEach(function(k){if(o[k]!=='non')o[k]='ok'});envoyer(o,'C’est confirmé');X.xclose();recharger('agenda')})})}
 /* Les sous-traitants qui viennent sur ce chantier (15/11) : leurs jours, et un bouton pour les leur envoyer par SMS */
 function sousTraitants(c,av){var P=window.PCPLAN&&PCPLAN.st;if(!P)return '';var ids=[];
  av.forEach(function(e){if(e.k==='st'&&e.x&&e.x.st&&ids.indexOf(e.x.st)<0)ids.push(e.x.st)});
@@ -1037,6 +1172,7 @@ function lier(c){var id=c.id;
  $$('#chx [data-stsms]').forEach(function(b){b.addEventListener('click',function(){PCPLAN.st.sms(b.dataset.stsms,id)})});
  var agv=$('#ch-agvoir');if(agv)agv.addEventListener('click',function(){var L=evsCh(c),T=X.iso(X.TODAY),n=L.filter(function(e){return e.d>=T})[0];voirPlanning(n?n.d:null)});
  $$('#chx [data-agd]').forEach(function(b){b.addEventListener('click',function(){voirPlanning(b.dataset.agd)})});
+ if($('#chx .chag'))agLier(c);
  $$('#chx [data-aller]').forEach(function(b){b.addEventListener('click',function(){ouvrir(id,b.dataset.aller)})});
  if(ong||rfOn()){$$('#chx [data-chscan]').forEach(function(b){b.addEventListener('click',function(){scanChantier(c)})})}
  $$('#chx [data-chsv]').forEach(function(b){b.addEventListener('click',function(){scanVoir(c,b.dataset.chsv)})});
