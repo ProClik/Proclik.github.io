@@ -127,7 +127,7 @@ d.addEventListener("click",function(ev){if(!sh||!sh.contains(ev.target)&&ev.targ
  if(b.classList.contains("sxmic")&&SR){if(rec){try{rec.stop()}catch(x){}return}rec=new SR();rec.lang="fr-FR";rec.interimResults=true;var ta=sh.querySelector("textarea"),dep=ta.value?ta.value.replace(/\s*$/," "):"";b.classList.add("on");
   rec.onresult=function(r){var t="";for(var i=0;i<r.results.length;i++)t+=r.results[i][0].transcript;ta.value=dep+t;apercu(ta.value)};rec.onend=function(){b.classList.remove("on");rec=null};try{rec.start()}catch(x){}return}
  if(b.dataset.i!=null&&kind==="l"){var se=cible,ix=+b.dataset.i;[].forEach.call(sh.querySelectorAll(".sxl button"),function(x){x.setAttribute("aria-pressed",x===b)});ferme(true);if(se.selectedIndex!==ix){se.selectedIndex=ix;se.dispatchEvent(new Event("input",{bubbles:true}));se.dispatchEvent(new Event("change",{bubbles:true}))}dernier=Date.now();return}
- var k=b.dataset.k;if(k==null)return;if(k==="del")val=val.slice(0,-1);else if(k===","){if(kind!=="cp"&&val.indexOf(",")<0)val=(val||"0")+","}else{if(val.replace(/\D/g,"").length<(kind==="cp"?5:12))val=(val==="0"?"":val)+k}
+ var k=b.dataset.k;if(k==null)return;if(k==="del")val=val.slice(0,-1);else if(k===","){if(kind!=="cp"&&val.indexOf(",")<0)val=(val||"0")+","}else{if(val.replace(/\D/g,"").length<(kind==="cp"?5:12))val=(val==="0"&&kind==="n"?"":val)+k}
  if(navigator.vibrate)try{navigator.vibrate(5)}catch(x){}dessine()},true);
 /* on intercepte le toucher avant que l'iPhone ouvre son clavier */
 d.addEventListener("pointerdown",function(ev){if(!actif()||sh)return;var e=ev.target.closest&&ev.target.closest("input,textarea,select");if(!e||!genre(e))return;ev.preventDefault();ev.stopPropagation();ouvre(e)},true);
