@@ -497,7 +497,8 @@ function dosOuvre(){var w=$(".rfj-dw",pj);if(!w){w=d.createElement("div");w.clas
 function dosFerme(vite){var w=$(".rfj-dw",pj);if(!w||w.hidden)return;var fin=function(){w.hidden=true;w.classList.remove("on")};if(vite||reduit)return fin();
   $(".rfj-dw-f",w).animate([{transform:"none"},{transform:"translateY(100%)"}],{duration:320,easing:"cubic-bezier(.4,0,.8,.4)"});w.animate([{opacity:1},{opacity:0}],{duration:320}).onfinish=fin}
 function dosMaj(){var w=$(".rfj-dw",pj);if(w&&!w.hidden)$(".rfj-dw-f",w).innerHTML=dosFen();var c=$("[data-pjdos]",v1);if(c)c.outerHTML=dosCarte()}
-function pjMaj(){if(!pj.classList.contains("vis"))return;if(!v2.classList.contains("on"))pjContenu()}
+var pjT0=0,pjMajT=0;/* 7/12 : pas de nouveau rendu pendant l’animation d’ouverture (les fiches du dossier se déplient), on le fait juste après */
+function pjMaj(){if(!pj.classList.contains("vis"))return;var r=3000-(Date.now()-pjT0);if(r>0){clearTimeout(pjMajT);pjMajT=setTimeout(pjMaj,r);return}if(!v2.classList.contains("on"))pjContenu()}
 function carte(k){var D=DET[k];
   return '<div class="top" style="padding:0"><button class="retour" type="button" data-retour id="f2pj-r">'+ic("d")+'Ma journée</button><button class="x" type="button" data-retour aria-label="Revenir à ma journée">'+ic("x")+"</button></div>"+
     '<div class="grand"><span class="rond'+(D.lai?" lai":"")+'">'+ic(D.i)+'</span><span><span class="lab">'+D.lab+"</span><h3>"+esc(D.t)+'</h3></span></div><div class="sous">'+esc(D.s)+"</div>"+(D.c||"")+
@@ -553,11 +554,15 @@ pj.addEventListener("click",function(e){
   if(e.target.closest("[data-gps],[data-vc]")){ferme();return}
   var b=e.target.closest("[data-d]");if(b)voir(b.getAttribute("data-d"),b)});
 var appEl=$(".app");
-function pjOuvre(depuis){pj.hidden=false;pjContenu();src=depuis||null;retour(true);pj.classList.add("on","vis");d.body.classList.add("pjo");d.body.style.overflow="hidden";f.style.transform="";
+function pjOuvre(depuis){pj.hidden=false;pjContenu();pjT0=Date.now();src=depuis||null;retour(true);pj.classList.add("on","vis");d.body.classList.add("pjo");d.body.style.overflow="hidden";f.style.transform="";
   if(reduit)return;
   if(pj.classList.contains("rfj")){var bb=$(".rfj-b",v1);f.animate([{opacity:0},{opacity:1}],{duration:320,easing:"ease-out"});
     if(bb)bb.animate([{transform:"translateY(-24px)"},{transform:"none"}],{duration:620,easing:"cubic-bezier(.32,.72,0,1)"});
-    $$(".rfh2,.rfrw,.rfgap,.rftl,.rfj-bas",v1).forEach(function(el,i){el.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:520,delay:120+i*45,easing:"cubic-bezier(.32,.72,0,1)",fill:"backwards"})});return}
+    $$(".rfh2,.rfrw,.rfgap,.rftl,.rfj-bas",v1).forEach(function(el,i){el.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:520,delay:120+i*45,easing:"cubic-bezier(.32,.72,0,1)",fill:"backwards"})});
+    /* 7/12 Cyril : à l'ouverture, les fiches du dossier sont rangées sous la première, puis se déplient lentement à leur place (mouvement fluide et doux) */
+    var pl0=$(".rfj-pl",v1);if(pl0){var dd=120+$$(".rfh2,.rfrw,.rfgap,.rftl,.rfj-bas",v1).length*45;pl0.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:520,delay:dd,easing:"cubic-bezier(.32,.72,0,1)",fill:"backwards"});
+      $$(".rfj-pf",pl0).forEach(function(f){var k=+getComputedStyle(f).getPropertyValue("--k")||1;f.animate([{transform:"translate("+(-k*2)+"px,"+(-k*2)+"px) rotate(0deg)",offset:0},{transform:"translate("+(k*7)+"px,"+(k*6)+"px) rotate("+(k*2.2)+"deg)",offset:.55},{transform:"rotate("+(k*.5)+"deg)",offset:1}],{duration:1500+k*120,delay:dd+380+k*110,easing:"cubic-bezier(.45,0,.25,1)",fill:"backwards"})})}
+    return}
   if(vis(src)){f.animate([{clipPath:clipDe(src,f),opacity:.6},{clipPath:"inset(0 0 0 0 round 34px)",opacity:1}],{duration:560,easing:EZ});
     v1.animate([{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}],{duration:420,delay:140,easing:EZ,fill:"backwards"})}
   else f.animate([{transform:"translateY(105%)"},{transform:"none"}],{duration:520,easing:EZ})}
