@@ -935,7 +935,7 @@ function dosVrais(){var v=document.getElementById('ch-vdos');return v?[].slice.c
 /* où en est l'argent avec le client : le devis ou la facture le plus récent et son état (VosFactures), sinon le pré-devis / la demande */
 function cliEtat(c){var x=VD[c.dos],D=x&&x.docs||[];
  if(D.length){var d=D.filter(function(y){return y.type!=='avoir'}).sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))})[0];
-  if(d)return (d.type==='devis'?'Devis':/acompte|advance/i.test(d.type)?'Facture d\'acompte':'Facture')+(d.numero?' '+d.numero:'')+((d.statut_libelle||d.statut)?' · '+(d.statut_libelle||d.statut):'')}
+  if(d)return (d.type==='devis'?'Devis':/acompte|advance/i.test(d.type)?'Facture d\'acompte':d.type==='solde'?'Facture finale':'Facture')+(d.numero?' '+d.numero:'')+((d.statut_libelle||d.statut)?' · '+(d.statut_libelle||d.statut):'')}
  var L=c.docs||[],l=L[L.length-1];if(l)return (TYD[l.ty]||'Document')+' · '+(l.st==='brouillon'?'brouillon':'créé'+(l.ty==='devis'?'':'e'))+(l.ttc?' · '+eur(l.ttc):'');
  return ''}
 function dosMajCli(){var c=CH[cur];if(!c||!c._dosG)return;var g=c._dosG[0],V=dosVrais(),n=g[4].length+V.length,e=document.getElementById('ch-dcn'),sm=document.getElementById('ch-dcs');
