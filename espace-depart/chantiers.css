@@ -765,9 +765,9 @@ html[data-theme=dark] body:not(#z):not(#y) #chx .trw-rg::-webkit-slider-thumb{bo
 #xsheet #x-in>.chs-ap:empty{display:none}
 #xsheet #x-in>.chs-ap>img{max-height:100%;min-height:0;object-fit:contain;width:auto;max-width:100%;margin:0 auto;border-radius:14px}
 #xsheet #x-in>.chs-ap .chs-l{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;align-content:start}
-#xsheet .chs-l.chs-fb{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+#xsheet .chs-l.chs-fb{-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}
 #xsheet .chs-l.chs-ft{-webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px)}
-#xsheet .chs-l.chs-fb.chs-ft{-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 26px),transparent)}
+#xsheet .chs-l.chs-fb.chs-ft{-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 14px),transparent)}
 #xsheet #x-in>.chs-b{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #xsheet #x-in>.chs-b .btn{min-height:50px;padding:0 10px!important;font-size:14px;line-height:1.15;white-space:normal;text-align:center}
 #xsheet #x-in>.chs-b .chs-pl{display:none}
@@ -858,6 +858,52 @@ html[data-theme=dark] .ch-cle-ec{background:#2C2C2E;color:#F4F4F5}
 /* 7/12 nombre discret sur les petites tuiles du chantier (photos, notes, documents…) */
 #chx .chw .chw-nb{position:absolute;top:9px;right:10px;min-width:22px;height:22px;border-radius:11px;padding:0 6px;display:grid;place-items:center;background:rgba(120,120,128,.14);color:inherit;font-size:12px;font-weight:700;font-style:normal;font-variant-numeric:tabular-nums;line-height:1}
 #chx .chw-g.ep-edit .chw-nb{display:none}
+/* 7/12 Matériel du chantier : fenêtres (état d'un outil, ajouter plusieurs outils, tout voir) — mêmes tuiles arrondies que la page */
+#xsheet .mt-w{display:flex;flex-direction:column;gap:12px;min-height:0}
+#xsheet .mt-h{display:flex;align-items:center;gap:10px}#xsheet .mt-h b{font-size:15px}
+#xsheet .mt-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#xsheet .mt-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#xsheet .mt-g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#xsheet .mt-sc{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
+#xsheet .mt-t{background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);border:0;border-radius:22px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;min-height:72px;font:inherit;cursor:pointer;box-shadow:none}
+#xsheet .mt-t:active{transform:scale(.97)}
+#xsheet .mt-t b{margin-top:auto;font-size:13.5px;font-weight:600;line-height:1.2;width:100%;overflow-wrap:anywhere}
+#xsheet .mt-t small{font-size:11.5px;color:var(--rf-mute,#8E8E93);margin-top:3px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xsheet .mt-t.on{background:var(--rf-blk,#262628);color:#fff}#xsheet .mt-t.on small{color:rgba(255,255,255,.65)}
+#xsheet .mt-i{width:34px;height:34px;border-radius:50%;background:var(--rf-soft,#E9E9EB);display:grid;place-items:center;flex:none;color:inherit}
+#xsheet .mt-t.on .mt-i{background:rgba(255,255,255,.14)}
+#xsheet .mt-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+#xsheet .mt-c{align-items:center;text-align:center;padding:10px 4px;border-radius:20px;min-height:84px}
+#xsheet .mt-c b{font-size:11.5px;margin-top:6px;text-align:center;-webkit-hyphens:auto;hyphens:auto}
+#xsheet .mt-c small{text-align:center;font-size:10px;margin-top:2px}
+#xsheet .mt-q{width:100%;min-height:46px;border-radius:16px;border:0;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);padding:10px 14px;font:inherit;font-size:16px;box-sizing:border-box}
+#xsheet .mt-del{align-self:flex-start;background:none;border:0;color:var(--rf-red,#E5484D);font:inherit;font-size:13.5px;font-weight:600;padding:4px 2px}
+html[data-theme=dark] #xsheet .mt-t.on{background:#F4F4F5;color:#111}html[data-theme=dark] #xsheet .mt-t.on small{color:rgba(0,0,0,.55)}
+@media (max-height:620px){#xsheet .mt-c{min-height:68px;padding:7px 3px}#xsheet .mt-c .mt-i{width:28px;height:28px}#xsheet .mt-t{min-height:60px;padding:9px 10px}}
+/* page Matériel : icônes un peu plus grandes que le trait des Documents (les outils se reconnaissent à leur forme) */
+html.rf.rfpg-on #chx .ch-mat .ch-st .ch-sti svg{width:20px;height:20px;stroke-linecap:round;stroke-linejoin:round}
+#xsheet .mt-sc{grid-auto-rows:max-content;align-content:start}#xsheet .mt-sc>.mt-t{min-height:72px}
+#xsheet .mt-c b{-webkit-hyphens:manual;hyphens:manual;overflow-wrap:normal;word-break:normal}
+@media (max-width:360px){#xsheet .mt-g4{grid-template-columns:repeat(3,minmax(0,1fr))}#xsheet .mt-c b{font-size:11px}}
+@media (max-height:620px){html.rf.rfpg-on #chx .ch-mat .ch-st{min-height:90px;padding:10px}html.rf.rfpg-on #chx .ch-mat .ch-st .ch-sti{width:30px;height:30px}html.rf.rfpg-on #chx .ch-mat .ch-st b{padding-top:6px}}
+/* 7/12 page Plan du chantier : la phrase d'explication était coupée sous la barre « Ouvrir le plan » sur les petits écrans → cachée quand la place manque */
+@media (max-height:760px){html.rf.rfpg-on #chx #ch-plan>p.hint{display:none}}
+/* 7/12 tuile Matériel dans la page Fournitures : 5 tuiles = Matériel en large sur la dernière ligne */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(5)) .fo-mat{grid-column:1/-1;order:9}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tu.fo-mat .fo-ti svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+/* 7/12 23h tuile Fournitures de la fiche : ligne Matériel à part (le chiffre reste celui des fournitures) */
+#chx .chw .chw-mt{display:flex!important;align-items:center;gap:4px;margin-top:2px}#chx .chw .chw-mt svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;flex:none}
+/* 7/12 23h35 Cyril : petite icône bulle devant « Conversation » (même dessin que la petite tuile du SE) */
+#chx .chw-cv .chw-l1 b .chw-cvi{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;vertical-align:-4px}
+#chx .chw-cv .chw-l1 b .chw-cvi svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media (max-height:620px){#chx .chw.chw-cv .chw-l1 b .chw-cvi{display:none}}
+/* 7/12 23h40 Cyril (SE 2/3) : Fournitures en grand = seulement plus LARGE, même hauteur que les petites tuiles → contenu resserré */
+@media (max-width:699px) and (min-height:621px) and (max-height:700px){
+ html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .chw-g>.chw[data-epk="four"]{padding:10px 12px!important;min-height:0!important;contain:size}
+ html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .chw-g>.chw[data-epk="four"] .chw-n{font-size:24px!important;line-height:1!important}
+ html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .chw-g>.chw[data-epk="four"] b{font-size:13px!important;line-height:1.15!important}
+ html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .chw-g>.chw[data-epk="four"] small{font-size:10.5px!important;line-height:1.2!important;margin-top:1px!important}
+}
 
 /* 7/12 23h45 : la photo du chantier en grand */
 #ch-phv{position:fixed;inset:0;z-index:2147483000;background:#0F0F10;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 18px);font-family:'RFG',system-ui,-apple-system,sans-serif;touch-action:pan-y}
@@ -873,3 +919,33 @@ html[data-theme=dark] .ch-cle-ec{background:#2C2C2E;color:#F4F4F5}
 #ch-phv .phv-im span[class^=g]{height:auto;aspect-ratio:4/3;background-size:cover;padding:0;border-left:16px solid #0F0F10;border-right:16px solid #0F0F10;border-radius:36px}
 #ch-phv .phv-b{display:flex;align-items:center;justify-content:space-between}#ch-phv .phv-n{font-size:15px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.8)}
 .ch-ph figure[data-phv]{cursor:pointer}.ch-ph figure[data-phv]:active{transform:scale(.98)}
+
+/* 7/12 23h59 Cyril : Conversation en pleine largeur sur téléphone */
+@media (max-width:699px){html.rf #chx .chw-p .chw-G.chw-cv.rf-cvl{grid-column:1/-1!important}}
+
+/* 8/12 0h06 Cyril : Conversation qui defile dans sa tuile, fondu en haut/bas s'il y a d'autres messages */
+#chx .chw-p .chw-G.chw-cvd{cursor:pointer;-webkit-user-select:none;user-select:none;text-align:left}
+#chx .chw-p .chw-cvd .chw-cvs{display:flex;flex-direction:column;flex:1 1 0;min-height:126px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+#chx .chw-p .chw-cvd .chw-cvs::-webkit-scrollbar{display:none}
+#chx .chw-p .chw-cvd .chw-cvs>.chw-msg{flex:none}
+
+/* 8/12 0h11 Cyril : la conversation en grand (depuis la tuile de la fiche) : les messages défilent dans leur carte, la zone pour écrire reste en bas */
+#chx .chw-sous>#ch-pane:has(>.cp-seul){flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+#chx .cp-seul{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:10px}
+#chx .cp-seul>.cp-sw{flex:none;margin:0}
+#chx .cp-seul>.cp-sws{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#chx .cp-seul>.cp-sws[data-s="ch"]>.cp-sw-ch,#chx .cp-seul>.cp-sws[data-s="cli"]>.cp-sw-cli{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#chx .cp-seul>.cp-sws>div>.card,#chx .cp-seul>.card{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:0}
+#chx .cp-seul .card>.cp-fil{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#chx .cp-seul .card>.cp-dec,#chx .cp-seul .card>.cp-w,#chx .cp-seul .card>.cp-lu,#chx .cp-seul .card>.row{flex:none}
+#chx .cp-seul .opt-tag,#chx .cp-seul .card>p.hint{display:none}
+@media (max-height:700px){#chx .cp-seul .card>.cp-dec p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+@media (max-height:700px){#chx .cp-seul .card>.cp-lu{display:none}#chx .cp-seul .card>.cp-dec{padding-top:8px;padding-bottom:8px}#chx .cp-seul .card>.cp-dec p small{display:none}#chx .cp-seul .card>.cp-dec p{-webkit-line-clamp:1}}
+
+/* 8/12 0h20 Cyril : pas de flou, deux petites flèches qui disent qu'il y a d'autres messages au-dessus / en dessous */
+#chx .chw-p .chw-G.chw-cvd{position:relative}
+#chx .chw-cvd .chw-cvf{position:absolute;left:50%;width:22px;height:14px;margin-left:-11px;border-radius:7px;background:var(--rf-card,#fff);box-shadow:0 1px 4px rgba(0,0,0,.14);display:none;place-items:center;pointer-events:none;z-index:2}
+#chx .chw-cvd .chw-cvf::before{content:"";width:5px;height:5px;border:solid var(--muted,#8E8E93);border-width:1.6px 1.6px 0 0}
+#chx .chw-cvd .chw-cvf.h{top:calc(var(--cvt,40px) - 15px)}#chx .chw-cvd .chw-cvf.h::before{transform:translateY(1.5px) rotate(-45deg)}
+#chx .chw-cvd .chw-cvf.b{bottom:calc(var(--cvb,10px) - 7px)}#chx .chw-cvd .chw-cvf.b::before{transform:translateY(-1.5px) rotate(135deg)}
+#chx .chw-cvd.ht .chw-cvf.h,#chx .chw-cvd.hb .chw-cvf.b{display:grid}
