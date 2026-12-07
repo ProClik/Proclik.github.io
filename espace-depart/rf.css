@@ -1856,3 +1856,4 @@ html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-t small{font-size:12px;col
 html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-c strong{font-size:14.5px;font-weight:600;white-space:nowrap;flex:none}
 html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-go{font-style:normal;color:var(--rf-mute,#8E8E93);font-size:18px;margin-left:-4px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .ch-dl .rfl{margin:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .ch-dl .rfl-hd{display:flex;justify-content:space-between;align-items:baseline;margin:10px 6px 0;font-family:'RFG',system-ui,-apple-system,sans-serif}html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .ch-dl .rfl-hd:first-child{margin-top:2px}html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .ch-dl .rfl-hd b{font-size:17px;font-weight:600}html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .ch-dl .rfl-hd span{color:var(--rf-mute,#8E8E93);font-size:13px}

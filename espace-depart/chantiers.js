@@ -959,7 +959,11 @@ function documents(c){var o=dos(c),L=[],vd=dossierVrai(c);
     documents du chantier / dossier du client), qui défile dedans ; Scanner et Créer dans la barre d'outils du bas (règle des fenêtres). */
  if(rfOn()){var LS=(c.scans||[]).map(function(d){var t=SCTY[d.ty]||SCTY.autre;return {a:'data-chsv="'+d.id+'"',ic:SVG(t[1]),t:d.t+(d.fo?' · '+d.fo:''),s:(d.adbl?'À vérifier · ':'')+d.d+(d.mt?' · '+eur(d.mt)+' TTC':'')}}),
    LD=L.map(function(x){return {a:x.a,ic:x.ic,t:x.t,s:x.s}}),vide=!LS.length&&!LD.length&&!vd;
-  return '<div class="ch-dl">'+(LS.length||LD.length?rfCartes(LS.concat(LD)):'')+vd+(vide?'<p class="hint" style="margin:8px 4px">Aucun document pour ce chantier. Touchez « Scanner » ou « Créer ».</p>':'')+'</div>'+
+  /* 7/12 23h11 Cyril : rangés par TYPE (petits titres), le plus récent en haut ; le fournisseur reste sur chaque ligne */
+  var GR=[['cli','Devis et factures du client',[]],['ff','Factures fournisseurs',[]],['bl','Bons de livraison',[]],['df','Devis fournisseurs',[]],['autre','Autres',[]]],gi=function(k){return GR.filter(function(g){return g[0]===k})[0]||GR[4]};
+  (c.scans||[]).forEach(function(d,i){gi(d.ty)[2].push(LS[i])});LD.forEach(function(x){gi('cli')[2].push(x)});
+  var GH=GR.filter(function(g){return g[2].length}).map(function(g){return '<div class="rfl-hd"><b>'+g[1]+'</b><span>'+g[2].length+'</span></div>'+rfCartes(g[2])}).join('');
+  return '<div class="ch-dl">'+(vd?'<div class="rfl-hd"><b>Devis et factures du client</b></div>':'')+vd+GH+(vide?'<p class="hint" style="margin:8px 4px">Aucun document pour ce chantier. Touchez « Scanner » ou « Créer ».</p>':'')+'</div>'+
    '<button type="button" hidden data-chscan data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button><button type="button" hidden data-chcreer="'+(vd?'v':'')+'" data-outil="p" data-ol="Créer" data-oi="plus">Créer</button>'}
  if(vd)return scanBtn()+scansHTML(c)+vd+creerVrai(c);
  if(rfOn())return scanBtn()+scansHTML(c)+tuilesRF(c,'Documents du chantier',L.map(function(x){return {a:x.a,ic:x.ic,t:x.t,s:String(x.s).split(' · ').pop(),s2:x.s}}),'docs',[tuileRF('data-chcreer=""',SVG('<path d="M12 5v14M5 12h14"/>'),'Créer','devis, facture…')])+(L.length||(c.scans||[]).length?'':'<p class="hint">Aucun document pour ce chantier.</p>');
