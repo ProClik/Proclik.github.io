@@ -143,7 +143,7 @@ function planVraiHTML(k){var x=VD[k];if(!x&&!lsJ('pc-planmod-'+k))return '<div c
   (F.length>1?'<p class="hint" style="margin:0 0 8px">Aperçu : '+esc(F[0].nom||'1er niveau')+'. Les autres niveaux sont dans le plan.</p>':'')+
   '<button class="btn go" style="width:100%" type="button" data-chplan="'+esc(k)+'">Ouvrir le plan</button></div>'}
 function chargerDossier(c){var o=dos(c);if(!o||!o.vrai||!enVrai())return;var k=c.dos,fini=0,x={dem:null,docs:[],err:''};
- var maj=function(){if(++fini<2)return;VD[k]=x;var b=document.getElementById('ch-vdos');if(b&&b.getAttribute('data-c')===k){var hm=document.querySelector('#chx .ch-hero');if(hm&&ong==='docs'&&rfOn())hm.outerHTML=heroSous(CH[cur],'docs');b.innerHTML=dossierRF(k,CH[cur]);[].forEach.call(b.querySelectorAll('[data-chcreer]'),function(z){z.addEventListener('click',function(){creerFenetre(CH[cur],true)})});[].forEach.call(b.querySelectorAll('[data-chall]'),function(z){z.addEventListener('click',function(){tuilesTout(CH[cur],z.dataset.chall)})})}var v=document.getElementById('ch-vplan');if(v&&v.getAttribute('data-c')===k)v.innerHTML=planVraiHTML(k)};
+ var maj=function(){if(++fini<2)return;VD[k]=x;var b=document.getElementById('ch-vdos');if(b&&b.getAttribute('data-c')===k){var hm=document.querySelector('#chx .ch-hero');if(hm&&ong==='docs'&&rfOn())hm.outerHTML=heroSous(CH[cur],'docs');b.innerHTML=dossierRF(k,CH[cur]);dosMajCli();[].forEach.call(b.querySelectorAll('[data-chcreer]'),function(z){z.addEventListener('click',function(){creerFenetre(CH[cur],true)})});[].forEach.call(b.querySelectorAll('[data-chall]'),function(z){z.addEventListener('click',function(){tuilesTout(CH[cur],z.dataset.chall)})})}var v=document.getElementById('ch-vplan');if(v&&v.getAttribute('data-c')===k)v.innerHTML=planVraiHTML(k)};
  PCV.api('/espace/demande?c='+encodeURIComponent(k)).then(function(r){x.dem=r.demande||null;maj()},function(e){if(!/introuvable|aucune|404/i.test(e.message))x.err=e.message;maj()});
  PCV.api('/espace/documents?c='+encodeURIComponent(k)).then(function(r){x.docs=r.documents||[];maj()},function(e){x.err=x.err||e.message;maj()});}
 function lignesDevis(c){if(c.L&&c.L.length)return c.L;var d=c.dv&&X.find(c.dv);if(d&&d.L)return d.L;return c.fin.ht?[{d:c.t,u:'forfait',q:1,p:c.fin.ht}]:[]}
@@ -839,6 +839,19 @@ function fourTuiles(c){var BLs=(c.scans||[]).filter(function(d){return d.ty==='b
  /* 7/12 Cyril : « Demander un prix » sort de la barre d'outils (boutons trop petits) → tuile */
  var td=(c.four||[]).filter(function(x){return x[2]==='à prévoir'}).length;if(td&&c.st!=='done')h+='<button type="button" class="fo-tu" data-fotu="prix"><span class="fo-ti">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span><b>Prix</b><small>'+td+' à demander</small></button>';
  return h?'<div class="fo-tus">'+h+'</div>':''}
+/* les dossiers de la page Documents : la liste du dossier en fenêtre (cartes), le plus récent en haut */
+function dosVrais(){var v=document.getElementById('ch-vdos');return v?[].slice.call(v.querySelectorAll('.rfl-c')):[]}
+function dosMajCli(){var c=CH[cur];if(!c||!c._dosG)return;var g=c._dosG[0],V=dosVrais(),n=g[4].length+V.length,e=document.getElementById('ch-dcn'),sm=document.getElementById('ch-dcs');
+ if(e)e.textContent=n||'';if(sm){var t=g[4][0]?g[4][0].t:V[0]?(V[0].querySelector('b')||{}).textContent:'';sm.textContent=t||(n?'devis, factures':'vide')}var bt=e&&e.closest('.ch-dos-t');if(bt)bt.classList.toggle('vide',!n)}
+function dosOuvrir(c,k){var g=(c._dosG||[]).filter(function(x){return x[0]===k})[0];if(!g)return;var V=k==='cli'?dosVrais():[],n=g[4].length+V.length;
+ X.xopen(g[1],(n?n+' document'+(n>1?'s':''):'Aucun document')+' · '+c.n,(g[4].length?rfCartes(g[4]):'')+(V.length?'<div class="rfl">'+V.map(function(x){return x.outerHTML}).join('')+'</div>':'')+(n?'':'<p class="hint" style="margin:4px 6px">Rien dans ce dossier pour l\'instant. Touchez « Scanner » pour en ajouter.</p>'),
+  '<button class="btn" data-xclose>Fermer</button>'+(k==='cli'?'<button class="btn go" id="ch-dcreer">Créer</button>':'<button class="btn go" id="ch-dscan">Scanner</button>'),function(){
+  $$('#xsheet [data-chsv]').forEach(function(b){b.addEventListener('click',function(){scanVoir(c,b.dataset.chsv)})});
+  $$('#xsheet [data-cdoc]').forEach(function(b){b.addEventListener('click',function(){voirDoc(c,b.dataset.cdoc)})});
+  $$('#xsheet [data-odoc]').forEach(function(b){b.addEventListener('click',function(){var p=b.dataset.odoc.split('|');X.openDoc(p[0],p[1])})});
+  var cr=$('#ch-dcreer');if(cr)cr.addEventListener('click',function(){X.xclose();setTimeout(function(){creerFenetre(c,!!document.getElementById('ch-vdos'))},300)});
+  var sc=$('#ch-dscan');if(sc)sc.addEventListener('click',function(){X.xclose();setTimeout(function(){scanChantier(c,k==='autre'?'autre':k)},300)})})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-chdos]');if(!b||!cur||!CH[cur])return;dosOuvrir(CH[cur],b.dataset.chdos)});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fotu]');if(!b||!cur||!CH[cur])return;var c=CH[cur];
  if(b.dataset.fotu==='prix'){var fp=$('#ch-fdp');if(fp)fp.click();return}
  if(b.dataset.fotu==='ach')X.xopen('Achats réels face au prévu',c.n,achats(c)||'<p class="hint">Pas encore d\'achat.</p>','<button class="btn" data-xclose>Fermer</button>');
@@ -959,12 +972,14 @@ function documents(c){var o=dos(c),L=[],vd=dossierVrai(c);
     documents du chantier / dossier du client), qui défile dedans ; Scanner et Créer dans la barre d'outils du bas (règle des fenêtres). */
  if(rfOn()){var LS=(c.scans||[]).map(function(d){var t=SCTY[d.ty]||SCTY.autre;return {a:'data-chsv="'+d.id+'"',ic:SVG(t[1]),t:d.t+(d.fo?' · '+d.fo:''),s:(d.adbl?'À vérifier · ':'')+d.d+(d.mt?' · '+eur(d.mt)+' TTC':'')}}),
    LD=L.map(function(x){return {a:x.a,ic:x.ic,t:x.t,s:x.s}}),vide=!LS.length&&!LD.length&&!vd;
-  /* 7/12 23h11 Cyril : rangés par TYPE (petits titres), le plus récent en haut ; le fournisseur reste sur chaque ligne */
-  var GR=[['cli','Devis et factures du client',[]],['ff','Factures fournisseurs',[]],['bl','Bons de livraison',[]],['df','Devis fournisseurs',[]],['autre','Autres',[]]],gi=function(k){return GR.filter(function(g){return g[0]===k})[0]||GR[4]};
-  (c.scans||[]).forEach(function(d,i){gi(d.ty)[2].push(LS[i])});LD.forEach(function(x){gi('cli')[2].push(x)});
-  var GH=GR.filter(function(g){return g[2].length}).map(function(g){return '<div class="rfl-hd"><b>'+g[1]+'</b><span>'+g[2].length+'</span></div>'+rfCartes(g[2])}).join('');
-  return '<div class="ch-dl">'+(vd?'<div class="rfl-hd"><b>Devis et factures du client</b></div>':'')+vd+GH+(vide?'<p class="hint" style="margin:8px 4px">Aucun document pour ce chantier. Touchez « Scanner » ou « Créer ».</p>':'')+'</div>'+
-   '<button type="button" hidden data-chscan data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button><button type="button" hidden data-chcreer="'+(vd?'v':'')+'" data-outil="p" data-ol="Créer" data-oi="plus">Créer</button>'}
+  /* 7/12 23h18 Cyril : « la liste déroulante fait un peu brouillon, les classer dans des DOSSIERS à ouvrir » → la page = 5 dossiers
+     en tuiles (nombre + dernier ajouté), pleine page sans défilement ; toucher un dossier = sa liste en fenêtre, le plus récent en haut.
+     Le dossier du client (formulaire, pré-devis, devis VosFactures) se charge dans #ch-vdos (caché) et entre dans « Client ». */
+  var GR=[['cli','Client','devis, factures','<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/>',[]],['ff','Factures fournisseurs','',PW.fact,[]],['bl','Bons de livraison','',PW.truck,[]],['df','Devis fournisseurs','',PW.dev,[]],['autre','Autres','PV, plans…',PW.docs,[]]],gi=function(k){return GR.filter(function(g){return g[0]===k})[0]||GR[4]};
+  (c.scans||[]).forEach(function(d,i){gi(d.ty)[4].push(LS[i])});LD.forEach(function(x){gi('cli')[4].push(x)});c._dosG=GR;
+  var GH=GR.map(function(g){var n=g[4].length,der=g[4][0];return '<button type="button" class="ch-dos-t'+(n?'':' vide')+'" data-chdos="'+g[0]+'"><span class="ch-dos-h"><span class="ch-dos-i">'+SVG(g[3])+'</span><span class="ch-dos-n"'+(g[0]==='cli'?' id="ch-dcn"':'')+'>'+(n||'')+'</span></span><b>'+g[1]+'</b><small'+(g[0]==='cli'?' id="ch-dcs"':'')+'>'+esc(der?der.t.replace(/^(Facture fournisseur|Bon de livraison|Devis fournisseur|Autre document) · /,''):n?g[2]:'vide')+'</small></button>'}).join('');
+  return '<div class="ch-dos">'+GH+'</div>'+(vd?'<div hidden>'+vd+'</div>':'')+
+'<button type="button" hidden data-chscan data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button><button type="button" hidden data-chcreer="'+(vd?'v':'')+'" data-outil="p" data-ol="Créer" data-oi="plus">Créer</button>'}
  if(vd)return scanBtn()+scansHTML(c)+vd+creerVrai(c);
  if(rfOn())return scanBtn()+scansHTML(c)+tuilesRF(c,'Documents du chantier',L.map(function(x){return {a:x.a,ic:x.ic,t:x.t,s:String(x.s).split(' · ').pop(),s2:x.s}}),'docs',[tuileRF('data-chcreer=""',SVG('<path d="M12 5v14M5 12h14"/>'),'Créer','devis, facture…')])+(L.length||(c.scans||[]).length?'':'<p class="hint">Aucun document pour ce chantier.</p>');
  return scanBtn()+scansHTML(c)+vd+creerHTML(c)+
