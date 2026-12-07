@@ -231,19 +231,23 @@ var PW={sc:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0
  fact:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',dev:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h3"/>',
  docs:'<path d="M8 7V3h9l3 3v11h-4"/><path d="M4 7h9l3 3v11H4z"/>',cam:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/>',
  dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
- plus:'<path d="M12 5v14M5 12h14"/>',ed:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
+ plus:'<path d="M12 5v14M5 12h14"/>',ed:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+ cle:'<circle cx="8" cy="15.5" r="4"/><path d="M10.9 12.6L19 4.5M15.5 8l2.5 2.5M13.3 10.2l2 2"/>'};
 var CHWT={S:'Mini',P:'Petit',M:'Large',G:'Grand'};
 function chwLarge(){try{return matchMedia('(min-width:700px)').matches}catch(e){return false}}
-function chwTailles(k){var L=chwLarge();return k==='av'?['G','P','S','M']:k==='fin'||k==='four'?(L?['P','S','M','G']:['P','S','M']):k==='af'?['M','G']:k==='nx'?['G','M']:k==='conv'?['G','M','P','S']:!L?['S']:(k==='r-plan'||k==='r-agenda'||k==='r-equipe'||k==='r-photo'||k==='r-notes')?['S','P','G']:['S','P']}
+function chwTailles(k){var L=chwLarge();return k==='av'?['G','P','S','M']:k==='fin'||k==='four'?(L?['P','S','M','G']:['P','S','M']):k==='af'?['M','G']:k==='nx'?['G','M']:k==='conv'?['G','M','P','S']:k==='cle'?['S']:!L?['S']:(k==='r-plan'||k==='r-agenda'||k==='r-equipe'||k==='r-photo'||k==='r-notes')?['S','P','G']:['S','P']}
 function chwT(C,k){var T=chwTailles(k);return T.indexOf(C.t[k])>=0?C.t[k]:T[0]}
-function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four'].concat(ONG.map(function(o){return 'r-'+o[0]}),['conv','nx','af']);
+function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four'].concat(ONG.map(function(o){return 'r-'+o[0]}),['cle','conv','nx','af']);
  /* 1/12 20h16 Cyril : sans « À faire », Conversation et Prochains jours en grand, côte à côte sous les petites tuiles */
  if(c.v!==2)c={v:2,on:{af:false},t:{conv:'G',nx:'G'}};
- c.ordre=(c.ordre||[]).filter(function(k){return D.indexOf(k)>=0});D.forEach(function(k){if(c.ordre.indexOf(k)<0)c.ordre.push(k)});
+ c.ordre=(c.ordre||[]).filter(function(k){return D.indexOf(k)>=0});
+ /* 7/12 Cyril : code de la boîte à clé. Nouvelle petite tuile rangée juste après la dernière petite tuile (place libre), sans toucher au reste */
+ if(c.ordre.length&&c.ordre.indexOf('cle')<0){var dr=-1;c.ordre.forEach(function(k,i){if(/^r-/.test(k))dr=i});c.ordre.splice(dr+1,0,'cle')}
+ D.forEach(function(k){if(c.ordre.indexOf(k)<0)c.ordre.push(k)});
  c.on=c.on||{};c.t=c.t||{};if(!c.rg5){c.rg5=1;c.on['r-fin']=true;c.t['r-fin']='S'}D.forEach(function(k){if(c.on[k]==null)c.on[k]=!(k==='r-fin'||k==='r-four'||k==='af');if(!c.t[k])c.t[k]=chwTailles(k)[0]});return c}
 function chwGarde(c){X.lsSet('pc-chw1',c);if(cur&&!ong)ouvrir(cur)}
 var CHWE=false,CHWBLOQ=0;
-function chwNom(k){return k==='conv'?'Conversation':k==='av'?'Avancement':k==='fin'?'Finances':k==='four'?'Fournitures':k==='af'?'À faire':k==='nx'?'Prochains jours':(ONG.filter(function(o){return 'r-'+o[0]===k})[0]||[0,k])[1]}
+function chwNom(k){return k==='cle'?'Boîte à clé':k==='conv'?'Conversation':k==='av'?'Avancement':k==='fin'?'Finances':k==='four'?'Fournitures':k==='af'?'À faire':k==='nx'?'Prochains jours':(ONG.filter(function(o){return 'r-'+o[0]===k})[0]||[0,k])[1]}
 function chwProchains(c){var L=[];
  if(eqcOn(c)){var en=(c.ouv||[]).filter(function(x){return x[2]<100})[0],EVC=evsCh(c),hh=function(t){t=String(t||'').split(':');return (+t[0])+' h'+(t[1]&&t[1]!=='00'?t[1]:'')};
   PCEQ.jours(c.id).slice(0,4).forEach(function(k){var q=PCEQ.qui(c.id,k),ev=EVC.filter(function(e){return e.d===k&&e.s&&e.e})[0];L.push({k:k,j:PCEQ.jourCourt(k),t:q.length?q.map(function(p){return p.n}).join(', '):'Personne de l\'équipe',s:(ev?hh(ev.s)+' – '+hh(ev.e):'8 h – 17 h')+(en?' · '+String(en[0]).toLowerCase():'')})})}
@@ -257,6 +261,7 @@ function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
    (der?'<span class="chw-cvl"><b>'+esc(nomDe(der))+'</b> '+esc(der.t||'')+'</span>':'<span class="chw-cvl">Pas encore de message avec les entreprises.</span>')+'</button>';
   return '<button type="button" class="chw chw-'+z+' chw-cv" data-epk="conv" data-chwgo="equipe" data-chwconv><span class="chw-l1"><b>Conversation</b>'+(nl?'<i class="chw-b chw-b2">'+nl+'</i>':'<span class="chw-tv">'+(M.length?'Lire ›':'Écrire ›')+'</span>')+'</span>'+
    (M.length?M.slice(-nbm).map(function(m){var moi=m.de==='moi';return '<span class="chw-msg'+(moi?' moi':'')+'"><small>'+esc(nomDe(m))+(m.h?' · '+esc(String(m.h).split(' · ').pop()):'')+'</small><span>'+esc(m.t||'')+'</span></span>'}).join(''):'<p class="chw-vide">Pas encore de message avec les entreprises.</p>')+'</button>'}
+ if(k==='cle'){var cd=String(c.cle||'').trim();return '<button type="button" class="chw chw-S chw-r chw-cle'+(cd?' on':'')+'" data-epk="cle" data-chwcle aria-label="'+(cd?'Code de la boîte à clé : '+esc(cd)+(c.cleOu?', '+esc(c.cleOu):'')+'. Touchez pour le changer':'Ajouter le code de la boîte à clé')+'"><span class="chw-ri c2">'+SVG(PW.cle)+'</span><span class="chw-rn">'+(cd?esc(cd):'Boîte à clé')+'</span></button>'}
  if(k==='av'&&z==='S')return '<button type="button" class="chw chw-S chw-r chw-avs" data-epk="av" data-chwgo="trav"><span class="chw-ri c3"><b>'+a+'%</b></span><span class="chw-rn">Avancement</span></button>';
  if(k==='av'){var suite=c.st==='done'?'Chantier terminé':a>=100?'Travaux finis':(c.ouv||[]).filter(function(x){return x[2]<100})[0];
   return '<button type="button" class="chw chw-'+z+' chw-av" data-epk="av" data-chwgo="trav"><span class="chw-cap">Avancement</span><span class="ring" style="--p:'+a+'"><span>'+a+'%</span></span><small>'+(typeof suite==='string'?esc(suite):suite?'En ce moment :<br>'+esc(suite[0]).toLowerCase():'')+'</small></button>'}
@@ -350,7 +355,59 @@ function chwLier(c){var id=c.id;
  var ok=$('#chx [data-chwok]');if(ok)ok.addEventListener('click',function(){chwEdition(false)});
  var pl=$('#chx [data-chwplus]');if(pl)pl.addEventListener('click',chwAjouter);
  var sc=$('#chx [data-chscan]');if(sc)sc.addEventListener('click',function(){scanChantier(c)});
+ var ck=$('#chx [data-chwcle]');if(ck)ck.addEventListener('click',function(){if(!CHWE)cleFenetre(c)});
  chwDecore();chwRemplir()}
+/* 7/12 Cyril : « un endroit pour mettre le code de la boîte à clé ». Une fenêtre, un champ, Enregistrer : on revient sur la page du chantier */
+/* 7/12 Cyril : « un dessin style ProClik de la boîte à clé, on pourra mettre directement les numéros dedans ».
+   Boîte à code en trait fin (anse en haut, molettes noires comme le bloc du haut, couvercle en bas) ; les chiffres du code
+   s'écrivent dans les molettes. Le vrai champ est posé (invisible) sur les molettes : on touche les chiffres pour écrire. */
+function cleDessin(cd){cd=String(cd||'');var court=/^[0-9A-Za-z]{0,6}$/.test(cd),n=court?Math.max(4,cd.length):1,W=240,
+  mw=n>4?20:30,gap=n>4?5:8,tot=court?n*mw+(n-1)*gap:144,x0=(W-tot)/2,h='';
+ if(court)for(var i=0;i<n;i++){var ch=cd.charAt(i),x=x0+i*(mw+gap);
+  h+='<rect class="m" x="'+x+'" y="104" width="'+mw+'" height="50" rx="10"/><path class="r" d="M'+(x+6)+' 112h'+(mw-12)+'M'+(x+6)+' 146h'+(mw-12)+'"/>'+
+   '<text x="'+(x+mw/2)+'" y="'+(n>4?135:137)+'" class="'+(ch?'c':'c v')+(n>4?' s':'')+'">'+(ch?esc(ch):'–')+'</text>'}
+ else h='<rect class="m" x="'+x0+'" y="104" width="'+tot+'" height="50" rx="12"/><text x="'+(W/2)+'" y="136" class="c l">'+esc(cd.length>10?cd.slice(0,9)+'…':cd)+'</text>';
+ return '<svg class="ch-cle-svg" viewBox="0 0 240 250" aria-hidden="true">'+
+  '<path class="t" d="M84 62V44a36 36 0 0 1 72 0v18"/><path class="t" d="M96 62V46a24 24 0 0 1 48 0v16"/>'+
+  '<rect class="t b" x="24" y="62" width="192" height="176" rx="34"/>'+
+  '<rect class="t" x="38" y="88" width="164" height="82" rx="20"/>'+h+
+  '<rect class="t" x="70" y="186" width="100" height="34" rx="12"/><path class="t" d="M110 203h20"/>'+
+  '</svg>'}
+function cleFenetre(c){var cd=String(c.cle||''),PL=(c.clePh||[]).slice(),MAXP=5;
+ X.xopen('Boîte à clé',c.n+(c.v?' · '+c.v:''),'<div class="ch-cle"><div class="ch-cle-des"><span class="ch-cle-dz">'+cleDessin(cd)+'<input id="ch-cle-in" aria-label="Code de la boîte à clé" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" value="'+esc(cd)+'"></span><span class="ch-cle-dt"><b>Code de la boîte</b><small>Touchez les chiffres pour l\'écrire</small></span></div>'+
+  '<label class="field">Où est la boîte<input id="ch-cle-ou" autocomplete="off" placeholder="Ex. : à gauche du portail" maxlength="80" value="'+esc(String(c.cleOu||''))+'"></label>'+
+  '<div class="ch-cle-ph" id="ch-cle-ph"></div>'+
+  '<p class="hint">Il s\'affiche sur la page du chantier, pour vous et pour ceux qui ont accès à ce chantier. Laissez le code vide pour l\'enlever.</p></div>',
+  '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="ch-cle-ok">Enregistrer</button>',function(){
+  /* 7/12 Cyril : « une tuile avec la miniature de la photo ; quand on clique dessus elle s'ouvre en grand » (plusieurs d'un coup, règle du 3/12) */
+  function vue(){var z=$('#ch-cle-ph');if(!z)return;
+   z.innerHTML=PL.map(function(u,k){return '<span class="ch-cle-t"><button type="button" class="ch-cle-im" data-clez="'+k+'" aria-label="Voir la photo '+(k+1)+' en grand" style="background-image:url('+u+')"></button><button type="button" class="chs-del" data-cledel="'+k+'" aria-label="Retirer la photo '+(k+1)+'">×</button></span>'}).join('')+
+    (PL.length<MAXP?'<button type="button" class="ch-cle-t ch-cle-add" id="ch-cle-add"><span class="chw-ri">'+IC.photo+'</span><b>'+(PL.length?'Ajouter':'Photo de la boîte')+'</b></button>':'');
+   $$('#ch-cle-ph [data-cledel]').forEach(function(b){b.addEventListener('click',function(){PL.splice(+b.dataset.cledel,1);vue()})});
+   $$('#ch-cle-ph [data-clez]').forEach(function(b){b.addEventListener('click',function(){cleGrand(PL,+b.dataset.clez)})});
+   var ad=$('#ch-cle-add');if(ad)boutonFichier(ad,'cle-ph','image/*',false,true,function(F){var place=MAXP-PL.length;F.slice(0,place).forEach(function(f){cleReduire(f,function(u){if(u&&PL.length<MAXP){PL.push(u);vue()}})});if(F.length>place)X.toast('5 photos au plus','Les premières sont gardées.')})}
+  vue();
+  var ci=$('#ch-cle-in'),dz=$('.ch-cle-dz');if(ci&&dz){var maj=function(){var sv=$('.ch-cle-svg',dz);if(sv)sv.outerHTML=cleDessin(ci.value.trim())};ci.addEventListener('input',maj);ci.addEventListener('change',maj)}
+  var ok=$('#ch-cle-ok');if(ok)ok.addEventListener('click',function(){var v=String(($('#ch-cle-in')||{}).value||'').trim().slice(0,16);
+   var w=String(($('#ch-cle-ou')||{}).value||'').trim().slice(0,80);
+   if(v)c.cle=v;else delete c.cle;if(w)c.cleOu=w;else delete c.cleOu;if(PL.length)c.clePh=PL.slice();else delete c.clePh;saveCH();X.xclose();if(cur===c.id&&!ong)ouvrir(c.id);X.toast(v?'Code enregistré':'Code enlevé',v?'Boîte à clé : '+v+(w?' · '+w:''):c.n)})})}
+/* une photo à la fois (URL.createObjectURL, sans copie de l'original : l'iPhone ne ferme plus la page), réduite à 1280 px */
+var CLEQ=[],CLEQon=0;
+function cleReduire(f,cb){CLEQ.push([f,cb]);cleSuite()}
+function cleSuite(){if(CLEQon||!CLEQ.length)return;CLEQon=1;var x=CLEQ.shift(),f=x[0],cb=x[1],u=URL.createObjectURL(f),im=new Image();
+ var fin=function(d){CLEQon=0;cb(d);setTimeout(cleSuite,30)};
+ im.onload=function(){var m=1280,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas'),d='';cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+  try{cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);d=cv.toDataURL('image/jpeg',.72)}catch(e){d=''}cv.width=cv.height=0;URL.revokeObjectURL(u);im.src='';
+  if(!d||d.length<100){X.toast('Photo illisible','Essayez avec une autre.');d=''}fin(d)};
+ im.onerror=function(){URL.revokeObjectURL(u);X.toast('Photo illisible','Essayez avec une autre.');fin('')};im.src=u}
+/* la photo en grand, par-dessus la fenêtre : « Fermer » ou la croix ramènent à la fenêtre telle qu'on l'a laissée */
+function cleGrand(L,k){var o=document.createElement('div');o.className='ch-cle-big';o.setAttribute('role','dialog');o.setAttribute('aria-label','Photo de la boîte à clé');
+ function rendu(){o.innerHTML='<div class="ch-cle-bh"><b>Boîte à clé</b><small>'+(L.length>1?'Photo '+(k+1)+' sur '+L.length:'Photo')+'</small><button type="button" class="ch-cle-bx" data-bfin aria-label="Fermer">×</button></div>'+
+  '<div class="ch-cle-bi"><img alt="" src="'+L[k]+'">'+(L.length>1?'<button type="button" class="ch-cle-nv p" data-bnv="-1" aria-label="Photo d\'avant">‹</button><button type="button" class="ch-cle-nv n" data-bnv="1" aria-label="Photo suivante">›</button>':'')+'</div>'+
+  '<div class="ch-cle-bf"><button type="button" class="btn go" data-bfin>Fermer</button></div>';
+  $$('[data-bfin]',o).forEach(function(b){b.addEventListener('click',function(){if(o.parentNode)o.parentNode.removeChild(o)})});
+  $$('[data-bnv]',o).forEach(function(b){b.addEventListener('click',function(){k=(k+(+b.dataset.bnv)+L.length)%L.length;rendu()})})}
+ rendu();document.body.appendChild(o)}
 /* les widgets prennent toute la hauteur libre de l'écran (comme la maquette), sans jamais dépasser */
 function chwRemplir(){var g=$('#chx .chw-g');if(!g)return;g.style.height='';g.style.alignContent='';if(chwLarge())return;
  var bar=$('.f2.f2b')||$('nav.fam'),bas=bar&&bar.getBoundingClientRect().height?bar.getBoundingClientRect().top:innerHeight,r=g.getBoundingClientRect(),libre=bas-12-r.bottom;
