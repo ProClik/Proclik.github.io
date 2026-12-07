@@ -286,7 +286,7 @@ function cliCard(c,o,court){if(!o)return '<div class="card"><b>Client</b><p clas
 /* 7/12 20h RÈGLE Cyril : « tous les blocs noirs doivent correspondre à leur page et rien d'autre ».
    Chaque sous-page du chantier donne au bloc noir SON essentiel (lu par rf.js heroFiche via .ch-hero) ;
    data-go = le vrai bouton touché quand on appuie sur le bloc, data-cache = ce qui ferait doublon dans la page. */
-function heroSous(c,o){var at=function(k,v){return v==null||v===''?'':' data-'+k+'="'+esc(String(v))+'"'},pl=function(n,m){return n>1?m+'s':m},H=function(x){return '<div class="ch-hero" hidden'+at('k',x.k)+at('n',x.n)+at('u',x.u)+at('s',x.s)+at('bar',x.bar)+at('go',x.go)+at('cache',x.cache)+(x.mot?' data-mot="1"':'')+'></div>'};
+function heroSous(c,o){var at=function(k,v){return v==null||v===''?'':' data-'+k+'="'+esc(String(v))+'"'},pl=function(n,m){return n>1?m+'s':m},H=function(x){return '<div class="ch-hero" hidden'+at('k',x.k)+at('n',x.n)+at('u',x.u)+at('s',x.s)+at('bar',x.bar)+at('go',x.go)+at('more',x.more)+at('cache',x.cache)+(x.mot?' data-mot="1"':'')+'></div>'};
  if(o==='trav'){var a=avc(c),su=c.ouv.filter(function(x){return x[2]<100})[0];return H({k:'Avancement',n:a,u:' %',s:c.st==='done'?'Chantier terminé':a>=100?'Travaux finis':su?'En ce moment : '+su[0].toLowerCase():'',bar:a,cache:'#ch-trav>.trw-hd,#ch-trav>.prog'})}
  if(o==='four'){var F=c.four||[],ok=F.filter(function(x){return x[2]==='livré'||x[2]==='pris au dépôt'}).length,td=F.filter(function(x){return x[2]==='à prévoir'}).length,en=F.length-ok-td,ls=!!window.flistOn;
   if(!F.length)return H({k:'Fournitures',n:'Aucune',mot:1,s:'Ajoutez les articles de ce chantier'});
@@ -298,7 +298,10 @@ function heroSous(c,o){var at=function(k,v){return v==null||v===''?'':' data-'+k
  if(o==='plan')return H({k:'Plan du chantier',n:'Plan & cotes',mot:1,s:'Pièces, cotes et photos par mur'});
  if(o==='cli'){var k=cliDe(c);if(!k)return H({k:'Client',n:(dos(c)||{}).n||c.n,mot:1,s:c.v||''});var m=(k.msgs||[])[k.msgs.length-1];return H({k:'Conversation avec le client',n:k.n,mot:1,s:m?(m.de==='moi'?'Vous : ':'')+String(m.t).slice(0,50)+(String(m.t).length>50?'…':''):'Pas encore de message'})}
  if(o==='docs'){var S=(c.scans||[]).length,D=c.docs||[],x=VD[c.dos],V=x?(x.docs||[]):[],dv=D.filter(function(d){return d.ty==='devis'||d.ty==='pre'}).length+V.filter(function(y){return y.type==='devis'}).length,fa=D.filter(function(d){return d.ty==='ac'||d.ty==='fact'||d.ty==='solde'}).length+V.filter(function(y){return y.type!=='devis'&&y.type!=='avoir'}).length,O;O=dos(c);if(!x&&O&&X.DOCS)(O.docs||[]).forEach(function(y){if(!X.DOCS[y]||y==='plan')return;if(y==='devis')dv++;else if(y==='acompte'||/fact/.test(y))fa++});var T=S+dv+fa;
-  return H({k:'Documents du chantier',n:T||'Aucun',u:T?' '+pl(T,'document'):'',mot:!T,s:[S?S+' '+pl(S,'scanné'):'',dv?dv+' devis':'Pas encore de devis',fa?fa+' '+pl(fa,'facture'):''].filter(Boolean).join(' · ')})}
+  /* 7/12 21h11 Cyril « on voit que le nombre et rien d'autre » → le dernier document ajouté (appui = l'ouvrir), les comptes en dessous */
+  var dr=(c.scans||[])[0],dd=D[D.length-1],der=dr?{t:[dr.t,dr.fo,String(dr.d||'').replace(/\s*·.*$/,'')].filter(Boolean).join(' · '),go:'[data-chsv="'+dr.id+'"]'}:dd?{t:[TYD[dd.ty],dd.d].filter(Boolean).join(' · '),go:'[data-cdoc="'+dd.id+'"]'}:null;
+  var cpt=[S?S+' '+pl(S,'scanné'):'',dv?dv+' devis':'Pas encore de devis',fa?fa+' '+pl(fa,'facture'):''].filter(Boolean).join(' · ');
+  return H({k:'Documents du chantier',n:T||'Aucun',u:T?' '+pl(T,'document'):'',mot:!T,s:der?'Dernier : '+der.t:cpt,more:der?cpt:'',go:der?der.go:''})}
  if(o==='equipe'){var E=part(c).ent||[],rc=resL(c).filter(function(r){return r.st!=='ok'}).length,nl=nonLus(c);return H({k:'Chantier partagé',n:E.length||'Aucune',u:E.length?' '+pl(E.length,'entreprise'):'',mot:!E.length,s:[rc?rc+' '+pl(rc,'réserve')+' en cours':'',nl?nl+' '+pl(nl,'message')+' non lu'+(nl>1?'s':''):''].filter(Boolean).join(' · ')||'Rien à régler'})}
  return ''}
 function partie(c,o){return (rfOn()?heroSous(c,o):'')+partie0(c,o)}
