@@ -336,6 +336,7 @@ var PW={sc:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0
  docs:'<path d="M8 7V3h9l3 3v11h-4"/><path d="M4 7h9l3 3v11H4z"/>',cam:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/>',
  dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',ed:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+ bulle:'<path d="M5 18.5V6.8A2.3 2.3 0 0 1 7.3 4.5h9.4A2.3 2.3 0 0 1 19 6.8v6.4a2.3 2.3 0 0 1-2.3 2.3H9z"/><path d="M9 9.5h6M9 12h4"/>',
  tool:'<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V5.5h6V8M3 13.5h18"/>',
  cle:'<circle cx="8" cy="15.5" r="4"/><path d="M10.9 12.6L19 4.5M15.5 8l2.5 2.5M13.3 10.2l2 2"/>'};
 var CHWT={S:'Mini',P:'Petit',M:'Large',G:'Grand'};
@@ -366,9 +367,9 @@ function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
  if(k==='conv'){var P0=c.part||(c.st!=='done'?part(c):null)||{},M=P0.msgs||[],nl=nonLus(c),nomDe=function(m){return m.de==='moi'?'Vous':((P0.ent||[]).filter(function(e){return e.id===m.de})[0]||{n:m.de||''}).n};
   if(z==='S')return '<button type="button" class="chw chw-S chw-r" data-epk="conv" data-chwgo="equipe" data-chwconv><span class="chw-ri c5">'+IC.sms+'</span><span class="chw-rn">Conversation</span>'+(nl?'<i class="chw-b">'+nl+'</i>':'')+'</button>';
   var der=M[M.length-1],nbm=z==='G'?(chwLarge()?3:2):1;
-  if(z==='M')return '<button type="button" class="chw chw-M chw-cv chw-cv1" data-epk="conv" data-chwgo="equipe" data-chwconv><span class="chw-l1"><b>Conversation</b>'+(nl?'<i class="chw-b chw-b2">'+nl+'</i>':'<span class="chw-tv">'+(M.length?'Lire ›':'Écrire ›')+'</span>')+'</span>'+
+  if(z==='M')return '<button type="button" class="chw chw-M chw-cv chw-cv1" data-epk="conv" data-chwgo="equipe" data-chwconv><span class="chw-l1"><b><span class="chw-cvi">'+SVG(PW.bulle)+'</span>Conversation</b>'+(nl?'<i class="chw-b chw-b2">'+nl+'</i>':'<span class="chw-tv">'+(M.length?'Lire ›':'Écrire ›')+'</span>')+'</span>'+
    (der?'<span class="chw-cvl"><b>'+esc(nomDe(der))+'</b> '+esc(der.t||'')+'</span>':'<span class="chw-cvl">Pas encore de message avec les entreprises.</span>')+'</button>';
-  return '<button type="button" class="chw chw-'+z+' chw-cv" data-epk="conv" data-chwgo="equipe" data-chwconv><span class="chw-l1"><b>Conversation</b>'+(nl?'<i class="chw-b chw-b2">'+nl+'</i>':'<span class="chw-tv">'+(M.length?'Lire ›':'Écrire ›')+'</span>')+'</span>'+
+  return '<button type="button" class="chw chw-'+z+' chw-cv" data-epk="conv" data-chwgo="equipe" data-chwconv><span class="chw-l1"><b><span class="chw-cvi">'+SVG(PW.bulle)+'</span>Conversation</b>'+(nl?'<i class="chw-b chw-b2">'+nl+'</i>':'<span class="chw-tv">'+(M.length?'Lire ›':'Écrire ›')+'</span>')+'</span>'+
    (M.length?M.slice(-nbm).map(function(m){var moi=m.de==='moi';return '<span class="chw-msg'+(moi?' moi':'')+'"><small>'+esc(nomDe(m))+(m.h?' · '+esc(String(m.h).split(' · ').pop()):'')+'</small><span>'+esc(m.t||'')+'</span></span>'}).join(''):'<p class="chw-vide">Pas encore de message avec les entreprises.</p>')+'</button>'}
  if(k==='cle'){var cd=String(c.cle||'').trim();return '<button type="button" class="chw chw-S chw-r chw-cle'+(cd?' on':'')+'" data-epk="cle" data-chwcle aria-label="'+(cd?'Code de la boîte à clé : '+esc(cd)+(c.cleOu?', '+esc(c.cleOu):'')+'. Touchez pour le changer':'Ajouter le code de la boîte à clé')+'"><span class="chw-ri c2">'+SVG(PW.cle)+'</span><span class="chw-rn">'+(cd?esc(cd):'Boîte à clé')+'</span></button>'}
  if(k==='av'&&z==='S')return '<button type="button" class="chw chw-S chw-r chw-avs" data-epk="av" data-chwgo="trav"><span class="chw-ri c3"><b>'+a+'%</b></span><span class="chw-rn">Avancement</span></button>';

@@ -893,3 +893,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tu.fo-mat .fo-ti svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 /* 7/12 23h tuile Fournitures de la fiche : ligne Matériel à part (le chiffre reste celui des fournitures) */
 #chx .chw .chw-mt{display:flex!important;align-items:center;gap:4px;margin-top:2px}#chx .chw .chw-mt svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;flex:none}
+/* 7/12 23h35 Cyril : petite icône bulle devant « Conversation » (même dessin que la petite tuile du SE) */
+#chx .chw-cv .chw-l1 b .chw-cvi{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;vertical-align:-4px}
+#chx .chw-cv .chw-l1 b .chw-cvi svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media (max-height:620px){#chx .chw.chw-cv .chw-l1 b .chw-cvi{display:none}}
