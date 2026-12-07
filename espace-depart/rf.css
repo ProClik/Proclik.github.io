@@ -1833,3 +1833,29 @@ html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-d>.rfeq-c:not(.rfeq-a) .rfeq-h{wi
 html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-d>.rfeq-c:not(.rfeq-a) .rfeq-ou{flex:0 1 auto;max-width:55%}
 html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-d>.rfeq-c:not(.rfeq-a) .rfeq-ps{flex:1 1 0;min-width:0;margin:3px 0 0 10px;justify-content:flex-end;flex-wrap:nowrap;overflow:hidden}
 html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-d>.rfeq-c:not(.rfeq-a) .rfeq-pt b{font-size:13px}
+/* 7/12 versions à montrer : B = semaine en noir et blanc, C = tuiles par personne, D = sans la semaine */
+html.rf body:not(#z) #rfpl .rfeq-vb .rfeq-j.ch{background:var(--rf-blk);color:#fff}
+html[data-theme=dark] body:not(#z) #rfpl .rfeq-vb .rfeq-j.ch{background:#fff;color:#111}
+html.rf body:not(#z) #rfpl .rfeq-vb .rfeq-pt0,html.rf body:not(#z) #rfpl .rfeq-vb .rfeq-lg i{display:none}
+html.rf body:not(#z) #rfpl .rfeq-vb .rfeq-lg .bu i{display:grid}
+html.rf body:not(#z) #rfpl .rfeq-vb .rfeq-lg>span:not(.bu)::before{content:attr(data-l);display:grid;place-items:center;width:14px;height:14px;border-radius:4px;background:var(--rf-blk);color:#fff;font-size:8.5px;font-weight:700}
+html.rf body:not(#z) #rfpl .rfeq-vb .rfeq-h b{margin-left:0}
+html.rf body:not(#z) #rfpl .rfeq-vb .rfeq-ou{margin-left:0}
+html.rf body:not(#z) #rfpl .rfeq-vd .rfeq-d{flex:1 1 auto}
+html.rf body:not(#z) #rfpl .rfet-g{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px}
+html.rf body:not(#z) #rfpl .rfet-g>.rftl{padding:14px 14px 14px 16px;border:0;min-height:0}
+html.rf body:not(#z) #rfpl .rfet-pl{grid-column:span 2;flex-direction:row!important;align-items:center;gap:12px}
+html.rf body:not(#z) #rfpl .rfet-x{flex:1;min-width:0;display:flex;flex-direction:column}
+html.rf body:not(#z) #rfpl .rfet-x small{font-size:12px;color:var(--rf-red2)}
+html.rf body:not(#z) #rfpl .rfet-x b{font-size:17px;font-weight:600}
+html.rf body:not(#z) #rfpl .rfet .rfav{width:36px;height:36px;margin:0;font-size:12px}
+html.rf body:not(#z) #rfpl .rfet .rf-bot b{font-size:16px;font-weight:600;display:block}
+html.rf body:not(#z) #rfpl .rfet-ou{display:flex;align-items:center;gap:4px;font-size:13.5px;font-weight:500;color:var(--rf-ink);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf body:not(#z) #rfpl .rfet-ou svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}
+html.rf body:not(#z) #rfpl .rfet-ou.rfet-no{color:var(--rf-mute)}
+html.rf body:not(#z) #rfpl .rfet-h{display:block;font-size:11.5px;color:var(--rf-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+html.rf body:not(#z) #rfpl .rfet .rfwm{margin-top:8px}
+html.rf body:not(#z) #rfpl .rfeq.rfet-g.rf-cpt>.rftl{padding:10px 12px}
+html.rf body:not(#z) #rfpl .rfeq.rfet-g.rf-cpt .rfet .rfav{width:28px;height:28px;font-size:10.5px}
+html.rf body:not(#z) #rfpl .rfeq.rfet-g.rf-cpt2 .rfet-h{display:none}
+html.rf body:not(#z) #rfpl .rfet-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
