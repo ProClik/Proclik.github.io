@@ -936,6 +936,8 @@ function suggerer(inp,box,pick,prix){if(!inp||!box)return;var tm;
   box.hidden=false;
   $$('[data-sg]',box).forEach(function(b){b.addEventListener('mousedown',function(e){e.preventDefault()});b.addEventListener('click',function(){var p=R[+b.dataset.sg];box.hidden=true;pick(p)})});}
  inp.addEventListener('input',montrer);inp.addEventListener('focus',montrer);
+ /* fenêtre de saisie du bas (saisie.js) : le produit choisi dans ses propositions fait comme un toucher dans la liste (Cyril 7/12) */
+ inp.addEventListener('pc-sxprod',function(e){clearTimeout(tm);box.hidden=true;var p=e.detail||{};if(inp.id==='pf-a')inp.value='';pick({d:p.d,u:p.u,p:p.p})});
  inp.addEventListener('keydown',function(e){if(e.key==='Escape')box.hidden=true});
  inp.addEventListener('blur',function(){clearTimeout(tm);tm=setTimeout(function(){box.hidden=true},180)});}
 
