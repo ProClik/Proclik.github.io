@@ -848,3 +848,7 @@ html[data-theme=dark] .ch-cle-big{background:#0A0A0B}html[data-theme=dark] .ch-c
 html[data-theme=dark] .ch-cle-des{background:#1A1A1C}html[data-theme=dark] .ch-cle-svg .t{stroke:#F4F4F5}html[data-theme=dark] .ch-cle-svg .m{fill:#3A3A3D}
 @media (min-width:700px){.ch-cle-dz{width:150px}}
 @media (max-height:700px){.ch-cle>.hint{display:none}}
+
+/* 7/12 nombre discret sur les petites tuiles du chantier (photos, notes, documents…) */
+#chx .chw .chw-nb{position:absolute;top:9px;right:10px;min-width:22px;height:22px;border-radius:11px;padding:0 6px;display:grid;place-items:center;background:rgba(120,120,128,.14);color:inherit;font-size:12px;font-weight:700;font-style:normal;font-variant-numeric:tabular-nums;line-height:1}
+#chx .chw-g.ep-edit .chw-nb{display:none}
