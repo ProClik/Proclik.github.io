@@ -167,7 +167,7 @@ function ouvrir(id,o){var c=CH[id];if(!c)return;if(o==='four'&&(ong!=='four'||cu
  var e=etat(c),bad={four:aPrevoir(c),trav:c.st==='run'&&!c.pointSent?1:0,equipe:ong==='equipe'?0:nonLus(c)};
  if(!ong){$('#chx').innerHTML='<div class="cf chw-p">'+chwHTML(c,bad)+'</div>';window.scrollTo(0,0);$('#ch-back').addEventListener('click',function(){CHWE=false;document.documentElement.classList.toggle('chw-edition',false);liste()});chwLier(c);lier(c);return}
  var h='<div class="cf chw-sous"><div class="chw-tete"><button class="chw-rd" id="ch-back" type="button" aria-label="Retour au chantier">'+SVG(PW.back)+'</button><div class="chw-t"><small><i class="chw-dot '+e[1]+'"></i>'+esc(e[0])+' · '+esc(c.v||'')+'</small><b>'+esc(c.n)+'</b></div></div>'+
-  (function(pa){return sousHero(c,ong,pa)+'<div class="ch-pane" id="ch-pane">'+pa})(partie(c,ong))+'</div></div>';
+  '<div class="ch-pane" id="ch-pane">'+partie(c,ong)+'</div></div>';
  $('#chx').innerHTML=h;window.scrollTo(0,0);
  $('#ch-back').addEventListener('click',function(){ouvrir(id)});
  var rb=$('#ch-res');if(rb)rb.addEventListener('click',function(){ouvrir(id)});
@@ -241,20 +241,6 @@ function matAjout(c){var S=matSug(c),deja={},pris={};matL(c).forEach(function(m)
 function lierMat(c){$$('#chx [data-mati]').forEach(function(b){b.addEventListener('click',function(){matFenetre(c,+b.dataset.mati)})});
  var a=$('#chx [data-matall]');if(a)a.addEventListener('click',function(){matTout(c)});
  [$('#ch-madd'),$('#chx [data-matadd]')].forEach(function(b){if(b)b.addEventListener('click',function(){matAjout(c)})})}
-/* 7/12 RÈGLE Cyril : le bloc noir d'une sous-page montre l'essentiel de CETTE page (plus le « Il vous reste » de Finances partout).
-   Même accroche que le Planning (.chag-hero lu par rf.js heroFiche). Finances, Planning et Fournitures gardent le leur. */
-function sousHero(c,o,pa){if(!rfOn())return '';var k,n,s='',pl=function(x,m){return x+' '+m+(x>1?'s':'')},cou=function(t){t=String(t||'');return t.length>58?t.slice(0,56).replace(/\s+\S*$/,'')+'…':t};
- if(o==='trav'){var a=avc(c),L=c.ouv||[],cur=L.filter(function(x){return x[2]>0&&x[2]<100})[0],fa=L.filter(function(x){return x[2]>=100}).length;k='Avancement';n=a+' %';s=cur?'En ce moment : '+cur[0]:fa+' étape'+(fa>1?'s':'')+' terminée'+(fa>1?'s':'')+' sur '+L.length}
- else if(o==='four'){var F=c.four||[],ok=F.filter(function(x){return x[2]==='livré'||x[2]==='pris au dépôt'}).length,ap=aPrevoir(c);k='Fournitures';n=F.length?pl(F.length,'article'):'Rien de prévu';s=F.length?[ap?ap+' à prévoir':'',ok?pl(ok,'prêt'):''].filter(Boolean).join(' · ')||'tout est en cours':'Touchez Ajouter'}
- else if(o==='mat'){var M=matL(c),cnt=function(e){return M.filter(function(m){return m.st===e}).length};k='Matériel';n=M.length?pl(M.length,'outil'):'Rien de prévu';s=M.length?[[cnt('pr'),'à prendre'],[cnt('lo'),'à louer'],[cnt('re'),cnt('re')>1?'loués':'loué'],[cnt('ok'),'sur place']].filter(function(x){return x[0]}).map(function(x){return x[0]+' '+x[1]}).join(' · '):'Machines et outils à emporter sur ce chantier'}
- else if(o==='notes'){var N=c.notes||[],d=N[N.length-1];k='Notes';n=N.length?pl(N.length,'note'):'Aucune note';s=d?'Dernière : '+cou(d[1]):'Touchez Ajouter une note'}
- else if(o==='photo'){var P=c.ph||[],q=P[P.length-1];k='Photos';n=P.length?pl(P.length,'photo'):'Aucune photo';s=q?'Dernière : '+cou(q[0]):'Touchez Ajouter une photo'}
- else if(o==='plan'){var st=[],re=/<div><b>([^<]*)<\/b><span>([^<]*)<\/span><\/div>/g,m,rl=/class="pill[^"]*">([^<]*)</.exec(pa||'');while((m=re.exec(pa||'')))st.push([m[1],m[2]]);if(!st.length)return '';k='Plan & cotes';n=st[0][0]+' '+st[0][1];s=st.slice(1,2).map(function(x){return x[0]+' '+x[1]}).concat(rl?[rl[1]]:[]).join(' · ')}
- else if(o==='cli'){var x=dos(c);if(!x)return '';k='Client';n=String(x.prenom?x.prenom+' '+(x.nom||x.n):x.contact||x.n).split(',')[0];s=x.adr||x.v||''}
- else if(o==='docs'){var od=dos(c),nd=(c.docs||[]).length+((od&&od.docs)||[]).length,S=c.scans||[],sc=S[S.length-1];k='Documents';n=nd+S.length?pl(nd+S.length,'document'):'Aucun document';s=sc?'Dernier scanné : '+cou(sc.t+(sc.fo?' · '+sc.fo:'')):''}
- else if(o==='equipe'){var E=part(c).ent||[],nl=nonLus(c);k='Entreprises';n=E.length?pl(E.length,'entreprise'):'Aucune entreprise';s=nl?pl(nl,'message')+' non lu'+(nl>1?'s':''):'Conversation à jour'}
- else return '';
- return '<div class="chag-hero" hidden data-k="'+esc(k)+'" data-n="'+esc(n)+'" data-s="'+esc(s)+'"></div>'}
 function recharger(o,sel){ouvrir(cur,o===undefined?ong:o);if(sel){var t=$(sel);if(t)t.scrollIntoView({block:'center'})}}
 
 function aFaireL(c){var a=avc(c),f=cfin(c);
