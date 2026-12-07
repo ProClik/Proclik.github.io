@@ -124,14 +124,15 @@ function fenPhoto(n,moiMeme){function corps(){var u=photo(n);return '<div class=
     var x=$('#x-in [data-phx]');if(x)x.onclick=function(){setPhoto(n,'');$('#x-in').innerHTML=corps();lie();X.toast('Photo retirée','Les initiales reviennent.')}}}
 window.PCEQ={EQ:EQ,STI:STI,stIc:stIc,photo:photo,setPhoto:setPhoto,ini:ini,fenPhoto:fenPhoto,iso:iso,get:get,set:set,taches:taches,togTache:togTache,qui:qui,besoin:besoin,setBesoin:setBesoin,jours:jours,nomCase:nomCase,prevenir:prevenir,prevenu:prevenu,
   jourLong:jourLong,jourCourt:jourCourt,relatif:relatif,ecoute:function(f){ecoute.push(f)},
-  pGet:pGet,pTaches:pTaches,pQui:pQui,brouillon:brouillon,ABS:ABS,absences:absences,demanderAbs:demanderAbs,repondreAbs:repondreAbs,joursAbs:joursAbs,OU:OU,ouSuis:ouSuis,setOu:setOu,dte:dte,plus:plus,auj:auj,couleur:couleur};
+  pGet:pGet,pTaches:pTaches,pQui:pQui,brouillon:brouillon,ABS:ABS,absences:absences,demanderAbs:demanderAbs,repondreAbs:repondreAbs,joursAbs:joursAbs,OU:OU,ouSuis:ouSuis,setOu:setOu,dte:dte,plus:plus,auj:auj,couleur:couleur,heures:heures};
 
 if(!$('#v-planning'))return;
 if(O&&O.actif('equipe')===false)return;
 var WK=0;
 function kj(j){return iso(plus(LUN0,7*WK+j))}
 function date(j){return plus(LUN0,7*WK+j).getDate()}
-function titreSem(){var a=plus(LUN0,7*WK),b=plus(a,4);return 'Semaine du '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+MOIS[a.getMonth()]:'')+' au '+b.getDate()+' '+MOIS[b.getMonth()]}
+var semNo=function(x){var y=new Date(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())),n=y.getUTCDay()||7;y.setUTCDate(y.getUTCDate()+4-n);var a=new Date(Date.UTC(y.getUTCFullYear(),0,1));return Math.ceil(((y-a)/864e5+1)/7)};
+function titreSem(){var a=plus(LUN0,7*WK),b=plus(a,4);return 'Semaine '+semNo(a)+' · du '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+MOIS[a.getMonth()]:'')+' au '+b.getDate()+' '+MOIS[b.getMonth()]}
 
 /* ---------- la vue ---------- */
 var seg=$('#v-planning .seg'),pv=d.createElement('div');pv.id='p-equipe';pv.className='pv';pv.hidden=true;pv.style.marginTop='12px';

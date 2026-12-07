@@ -1560,6 +1560,115 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-pl .
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-pl:active .rfj-pd{transform:scale(.97)}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-pl .rfj-pd{transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #f2pj.rfj .rfj-c{margin-left:-16px!important;margin-right:-16px!important;padding-left:16px;padding-right:16px}
+
+/* 7/12 planning du chantier : une page sans défilement (jours en cartes du Planning, petites tuiles en bas) */
+html.rf.rfpg-on body:not(#z):not(#y) #chx .chw-sous:has(.chag){overflow:hidden!important;-webkit-mask-image:none!important;mask-image:none!important;display:flex;flex-direction:column}
+html.rf body:not(#z) #chx .chag{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;padding:4px 2px 0}
+html.rf body:not(#z) #chx .chag-l{display:flex;flex-direction:column;gap:8px}
+html.rf body:not(#z) #chx .chag-r[hidden],html.rf body:not(#z) #chx .chag-plus[hidden]{display:none!important}
+html.rf body:not(#z) #chx .chag-plus{margin-left:56px;text-align:left;width:calc(100% - 56px)}
+html.rf body:not(#z) #chx .chag .rfcd .rf-x small .chag-man{font-style:normal;color:var(--rf-red2,#E5484D);font-weight:600}
+html.rf body:not(#z) #chx .chag .rfcd.rf-dk .rf-x small{color:#AEAEB2}
+html.rf body:not(#z) #chx .chag .chag-rbm{background:rgba(229,72,77,.12)!important;color:var(--rf-red2,#E5484D)!important;font-size:14px}
+html.rf body:not(#z) #chx .chag .rfcd.rf-dk .chag-rbm{background:#fff!important}
+html.rf body:not(#z) #chx .chag-av{display:flex;flex:none}
+html.rf body:not(#z) #chx .chag-av i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11.5px;font-weight:600;background:var(--rf-soft);color:var(--rf-ink);margin-left:-8px;box-shadow:0 0 0 2px var(--rf-card)}
+html.rf body:not(#z) #chx .chag .rfcd.rf-dk .chag-av i{background:#3A3A3D;color:#fff;box-shadow:0 0 0 2px var(--rf-dkt)}
+html.rf body:not(#z) #chx .chag-t{margin-top:auto;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px}
+html.rf body:not(#z) #chx .chag-t .chw{min-width:0}
+html.rf body:not(#z) #chx .chag-t .chag-dk{background:var(--rf-dkt)!important;color:#fff!important}
+html.rf body:not(#z) #chx .chag-t .chag-dk .chw-ri{background:#3A3A3D!important;color:#fff!important}
+html.rf body:not(#z) #chx .chw-sous:has(.chag)>.ch-pane{flex:1;display:flex;flex-direction:column;min-height:0}
+html.rf body:not(#z) #chx .chag-t .chag-dk .chw-ri svg{color:#fff!important;stroke:#fff!important;fill:none!important}
+html.rf body:not(#z) #chx .chag-t .chag-pl{font-size:26px;font-weight:300;line-height:1}
+@media (max-width:340px){html.rf.rfpg-on body:not(#z):not(#y) #chx .chag-t .chw.chw-S .chw-rn{font-size:10.5px!important;letter-spacing:-.3px!important;padding:0!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;line-height:1.1!important;text-align:center!important}html.rf body:not(#z) #chx .chag-t{gap:6px}}
+
+/* 7/12 13h40 planning du chantier, version épurée : la semaine en 5 jours + qui vient */
+html.rf body:not(#z) #chx .chag{gap:14px;padding:6px 4px 0}
+html.rf body:not(#z) #chx .chag-nav{display:flex;align-items:center;gap:10px;padding:0 2px}
+html.rf body:not(#z) #chx .chag-nav b{font-size:17px;font-weight:600}
+html.rf body:not(#z) #chx .chag-nav small{font-size:13px;color:var(--rf-mute);margin-right:auto}
+html.rf body:not(#z) #chx .chag-fl{width:40px;height:40px;border-radius:50%;background:var(--rf-card);color:var(--rf-ink);font-size:22px;line-height:1;display:grid;place-items:center;flex:none}
+html.rf body:not(#z) #chx .chag-w{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+html.rf body:not(#z) #chx .chag-j,html.rf body:not(#z) #x-in .chag-j{height:104px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;border:1.5px dashed rgba(128,128,128,.35);color:var(--rf-ink);position:relative}
+html.rf body:not(#z) .chag-j small{font-size:12.5px;color:var(--rf-mute)}
+html.rf body:not(#z) .chag-j b{font-size:22px;font-weight:600;line-height:1.1}
+html.rf body:not(#z) .chag-j .chag-js{font-size:15px;color:var(--rf-mute);height:18px;display:grid;place-items:center}
+html.rf body:not(#z) .chag-j.on{background:var(--rf-dkt);border:1.5px solid var(--rf-dkt);color:#fff}
+html.rf body:not(#z) .chag-j.on small,html.rf body:not(#z) .chag-j.on .chag-js{color:#AEAEB2}
+html.rf body:not(#z) .chag-j.tod:after{content:"";position:absolute;top:9px;right:12px;width:6px;height:6px;border-radius:50%;background:var(--rf-la)}
+html.rf body:not(#z) .chag-rd{width:8px;height:8px;border-radius:50%;background:var(--rf-red2);display:block}
+html.rf body:not(#z) #chx .chag-aide{margin:-4px 4px 0;font-size:12.5px;color:var(--rf-mute)}
+html.rf body:not(#z) #chx .chag-qh{font-size:17px;font-weight:600;margin:8px 2px 0}
+html.rf body:not(#z) #chx .chag-q{display:flex;flex-wrap:wrap;gap:14px 10px}
+html.rf body:not(#z) .chag-p{display:flex;flex-direction:column;align-items:center;gap:6px;width:62px}
+html.rf body:not(#z) .chag-p small{font-size:12px;color:var(--rf-ink);max-width:62px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf body:not(#z) .chag-pa{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--rf-card);color:var(--rf-ink);font-size:18px;font-weight:600;overflow:hidden;flex:none}
+html.rf body:not(#z) .chag-pa img{width:100%;height:100%;object-fit:cover}
+html.rf body:not(#z) .chag-pa.st{background:var(--rf-soft)}
+html.rf body:not(#z) .chag-pa.plus{background:var(--rf-dkt);color:#fff;font-size:28px;font-weight:300}
+html.rf body:not(#z) #x-in .chag-pp{display:flex;flex-direction:column;gap:8px}
+html.rf body:not(#z) #x-in .chag-pp .chag-pa{width:42px;height:42px;font-size:15px}
+html.rf body:not(#z) #x-in .chag-w{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media (max-height:600px){html.rf body:not(#z) #chx .chag-j{height:84px}html.rf body:not(#z) #chx .chag{gap:10px}}
+
+html.rf body:not(#z) #chx .chag-j.on,html.rf body:not(#z) #x-in .chag-j.on{background:var(--rf-dkt);border:1.5px solid var(--rf-dkt);color:#fff}
+html.rf body:not(#z) #chx .chag-j.on small,html.rf body:not(#z) #chx .chag-j.on .chag-js,html.rf body:not(#z) #x-in .chag-j.on small,html.rf body:not(#z) #x-in .chag-j.on .chag-js{color:#AEAEB2}
+html.rf body:not(#z) #chx .chag-w{flex:1;min-height:96px;max-height:190px}
+html.rf body:not(#z) #chx .chag-j{height:auto}
+html.rf body:not(#z) .chag-j .chag-js{height:auto;flex-direction:column;gap:4px;margin-top:6px}
+html.rf body:not(#z) .chag-ji{display:flex;flex-direction:column;gap:3px}
+html.rf body:not(#z) .chag-ji i{width:24px;height:24px;border-radius:50%;background:#3A3A3D;color:#fff;font-style:normal;font-size:11px;font-weight:600;display:grid;place-items:center;overflow:hidden}
+html.rf body:not(#z) .chag-ji i img{width:100%;height:100%;object-fit:cover}
+html.rf body:not(#z) #chx .chag{display:flex;flex-direction:column}
+@media (max-width:360px){html.rf body:not(#z) #chx .chag-nav small{display:none}}
+
+html.rf body:not(#z) .chag-ok{display:block;width:11px;height:6px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin:2px 0 4px}
+html.rf body:not(#z) #chx .chag-w{max-height:250px}
+@media (max-height:600px){html.rf body:not(#z) #chx .chag-aide{display:none}html.rf body:not(#z) #chx .chag-pa{width:44px;height:44px;font-size:16px}html.rf body:not(#z) #chx .chag-qh{margin-top:0;font-size:15px}html.rf body:not(#z) #chx .chag-q{gap:8px}html.rf body:not(#z) #chx .chag-p{gap:3px}}
+
+html.rf body:not(#z) .chag-ji i.st{background:#fff;color:#111}
+html.rf body:not(#z) .chag-j:not(.on) .chag-ji i.st{background:var(--rf-soft);color:var(--rf-ink)}
+
+/* 7/12 13h52 : sous-traitant = icône du métier + initiales ; présence confirmée / absent */
+html.rf body:not(#z) .chag-ji i{position:relative}
+html.rf body:not(#z) .chag-ji i.st{width:auto;min-width:24px;padding:0 6px 0 4px;border-radius:12px;display:flex;align-items:center;gap:2px;background:#fff;color:#111}
+html.rf body:not(#z) .chag-ji i.st svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html.rf body:not(#z) .chag-ji i.st em{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:-.02em}
+html.rf body:not(#z) .chag-ji i.abs{opacity:.45;text-decoration:line-through}
+html.rf body:not(#z) .chag-bk{position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;border:2px solid var(--rf-dkt);display:block}
+html.rf body:not(#z) .chag-bk.ok{background:#fff}
+html.rf body:not(#z) .chag-bk.ok:after{content:"";position:absolute;left:2px;top:2.2px;width:4px;height:2px;border-left:1.4px solid #111;border-bottom:1.4px solid #111;transform:rotate(-45deg)}
+html.rf body:not(#z) .chag-bk.non{background:var(--rf-red2)}
+html.rf body:not(#z) .chag-pa{position:relative;overflow:visible}
+html.rf body:not(#z) .chag-pa .chag-bk{width:18px;height:18px;right:-2px;top:-2px;border-color:var(--rf-bg)}
+html.rf body:not(#z) .chag-pa .chag-bk.ok:after{left:4px;top:4.5px;width:7px;height:3.5px;border-width:0 0 2px 2px}
+html.rf body:not(#z) .chag-pa.non{box-shadow:inset 0 0 0 2px var(--rf-red2)}
+html.rf body:not(#z) .chag-pa i.st.gd{display:flex;flex-direction:column;align-items:center;gap:1px;font-style:normal}
+html.rf body:not(#z) .chag-pa i.st.gd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.rf body:not(#z) .chag-pa i.st.gd em{font-style:normal;font-size:11px;font-weight:700}
+html.rf body:not(#z) .chag-p .chag-pe{font-size:10.5px;color:var(--rf-mute);margin-top:-4px}
+html.rf body:not(#z) #chx .chag-j.pre{outline:2px solid var(--rf-la);outline-offset:2px}
+html.rf body:not(#z) #x-in .chag-j.ail{border-style:solid;background:var(--rf-soft)}
+html.rf body:not(#z) #x-in .chag-j.conf{outline:2px solid var(--rf-la);outline-offset:2px}
+html.rf body:not(#z) .chag-ail{font-style:normal;font-size:10.5px;color:var(--rf-mute);max-width:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+/* 7/12 petit écran (hauteur ≤ 600) : les jours ne débordent plus sur « Qui vient » ; pastilles plus petites, côte à côte */
+html.rf body:not(#z) #chx .chag-w{grid-template-rows:minmax(0,1fr)}
+@media (max-height:600px){html.rf body:not(#z) #chx .chag-j{height:auto;min-height:0;overflow:hidden;padding:4px 3px}
+html.rf body:not(#z) #chx .chag-ji{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:3px;width:100%}
+html.rf body:not(#z) #chx .chag-ji i{width:19px;height:19px;font-size:9.5px}
+html.rf body:not(#z) #chx .chag-ji i.st{width:auto;min-width:19px;height:19px;padding:0 4px 0 3px}
+html.rf body:not(#z) #chx .chag-ji i.st svg{width:11px;height:11px}}
+@media (max-height:600px){html.rf body:not(#z) #chx .chag-j b{font-size:20px;line-height:1.1}html.rf body:not(#z) #chx .chag-j small{font-size:11px}html.rf body:not(#z) #chx .chag-j{gap:0}html.rf body:not(#z) #chx .chag-js{margin-top:2px}html.rf body:not(#z) #chx .chag-ji{margin-top:0}html.rf body:not(#z) #chx .chag-rd{margin-top:2px;width:7px;height:7px}}
+@media (min-height:780px){html.rf body:not(#z) #chx .chag-w{max-height:330px}}
+@media (min-height:900px){html.rf body:not(#z) #chx .chag-w{max-height:400px}}
+@media (max-height:700px){html.rf body:not(#z) #chx .chag-ji{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px;width:100%}html.rf body:not(#z) #chx .chag-j{padding-left:3px;padding-right:3px}html.rf body:not(#z) #chx .chag-ji i{width:19px;height:19px;font-size:9.5px}html.rf body:not(#z) #chx .chag-ji i.st{width:auto;min-width:19px;height:19px;padding:0 4px 0 3px}html.rf body:not(#z) #chx .chag-ji i.st svg{width:11px;height:11px}}
+html.rf body:not(#z) #x-in .chag-j.nonj{border:1.5px solid var(--rf-red2)}html.rf body:not(#z) #x-in .chag-j.nonj .chag-ail{color:var(--rf-red2);font-weight:600}
+
+/* 7/12 numéro de semaine : sur une ligne */
+html.rf body:not(#z) #chx .chag-nav b,html.rf body:not(#z) #chx .chag-nav small{white-space:nowrap}html.rf body:not(#z) #chx .chag-nav small{overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* 7/12 Planning › Équipe sur petit écran (hauteur ≤ 600) : tout tient sans défiler ni se chevaucher */
+@media (max-height:600px){html.rf body:not(#z) #rfpl .rfge .rftl{padding:10px 12px!important}html.rf body:not(#z) #rfpl .rfge .rfav{width:28px!important;height:28px!important;font-size:11px!important}html.rf body:not(#z) #rfpl .rfge .rf-bot small{display:none!important}html.rf body:not(#z) #rfpl .rfge .rf-bot b{font-size:15px!important}}
 /* 7/12 Cyril : Fournitures = résumé qui tient sans défiler (tuile Liste avec le nombre, ajout, Achats / Livraisons / Commander) ; la liste s'ouvre en touchant la tuile */
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-liste{display:flex!important;align-items:center;gap:14px;width:100%;padding:14px 16px!important;border:0!important;border-radius:26px!important;background:var(--rf-blk,#262628)!important;color:#fff!important;font:inherit;text-align:left;cursor:pointer;box-shadow:none!important;margin:0!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-liste .fo-ln{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1;min-width:44px;font-variant-numeric:tabular-nums}
@@ -1621,9 +1730,142 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu b{font-size:17px;margin-top:auto}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs>.jr-four{flex:none}
 }
+/* 7/12 Cyril « Planning équipe reste vague sur où sont les salariés » : le jour rangé par LIEU + la semaine en couleurs de chantier (rf.js vueEquipe) */
+html.rf body:not(#z) #rfpl .rfeq{margin:16px 8px 0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+html.rf body:not(#z) #rfpl .rfeq>.rftl{flex:none;padding:14px 16px 14px 18px;border:0;width:100%;align-items:stretch}
+html.rf body:not(#z) #rfpl .rfeq-vide{gap:6px;padding:20px}
+html.rf body:not(#z) #rfpl .rfeq-vide small{color:var(--rf-mute);font-size:13px}
+/* petit écran : on serre */
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt{gap:8px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt>.rftl{padding:10px 14px 10px 16px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2>.rftl{padding-top:9px;padding-bottom:9px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2{gap:7px}
+/* les lieux du jour défilent DEDANS (fondu) si l'écran est trop petit ; la semaine reste en bas */
+html.rf body:not(#z) #rfpl .rfeq-d{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:inherit;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain}
+html.rf body:not(#z) #rfpl .rfeq-d::-webkit-scrollbar{display:none}
+html.rf body:not(#z) #rfpl .rfeq-d>.rftl{flex:none;padding:14px 16px 14px 18px;border:0;width:100%;align-items:stretch}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt .rfeq-d>.rftl{padding:10px 14px 10px 16px}
+html.rf body:not(#z) #rfpl .rfeq.rf-dfl .rfeq-d{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent);padding-bottom:26px}
+html.rf body:not(#z) #rfpl .rfeq-d>.rftl>*{flex:none}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-d>.rftl{padding:9px 14px 9px 16px}
+html.rf body:not(#z) .rfeq-ai svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.rf body:not(#z) #rfpl .rfeq-d{flex:0 1 auto}
+/* 7/12 : la 1re lettre du chantier dans chaque case (plus besoin de chercher dans la légende) */
+/* beaucoup de chantiers le même jour : la semaine se fait plus petite pour que toutes les cartes se voient */
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt3 .rfeq-d>.rftl{padding:8px 14px 8px 16px}
+/* 7/12 versions à montrer : B = semaine en noir et blanc, C = tuiles par personne, D = sans la semaine */
+html.rf body:not(#z) #rfpl .rfeq-vd .rfeq-d{flex:1 1 auto}
+/* C1 : tuiles, le chantier en grand */
+/* C2 : comme les cartes du Planning Jour : la personne à gauche, le chantier dans la carte */
+/* E : par chantier, ronds qui se chevauchent */
+html.rf body:not(#z) #rfpl .rfeq-ve .rfeq-d{flex:1 1 auto}
+html.rf body:not(#z) #rfpl .rfeq-ve .rfee{padding:14px 16px 14px 18px;border:0;width:100%;align-items:stretch;gap:0;flex:none}
+html.rf body:not(#z) #rfpl .rfee-h{display:flex;align-items:center;gap:8px;min-width:0}
+html.rf body:not(#z) #rfpl .rfee-h b{flex:1;min-width:0;font-size:18px;font-weight:600;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf body:not(#z) #rfpl .rfee-m{font-style:normal;font-size:12.5px;font-weight:600;color:var(--rf-red);flex:none}
+html.rf body:not(#z) #rfpl .rfee-h .rfpill{height:30px;padding:0 12px;font-size:12px;display:flex;align-items:center;background:#fff;color:#111;flex:none}
+html.rf body:not(#z) #rfpl .rfee-l{font-size:12.5px;color:var(--rf-mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf body:not(#z) #rfpl .rfee-q{display:flex;align-items:center;gap:10px;margin-top:10px;min-width:0}
+html.rf body:not(#z) #rfpl .rfee-q>span:last-child{font-size:14px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf body:not(#z) #rfpl .rfee-av{display:flex;flex:none;padding-left:8px}
+html.rf body:not(#z) #rfpl .rfee-av .rfav{width:30px;height:30px;margin:0 0 0 -8px;font-size:10.5px;box-shadow:0 0 0 2px var(--rf-card)}
+html.rf body:not(#z) #rfpl .rf-dk .rfee-av .rfav{box-shadow:0 0 0 2px var(--rf-dkt)}
+html.rf body:not(#z) #rfpl .rfee-n{background:var(--rf-soft)!important;color:var(--rf-ink)!important}
+html.rf body:not(#z) #rfpl .rfee-pl .rfee-q>span:last-child{color:#D1D1D6}
+html.rf body:not(#z) #rfpl .rfee-ai{gap:0}
+html.rf body:not(#z) #rfpl .rfee-ai .rfee-q:first-child{margin-top:0}
+html.rf body:not(#z) #rfpl .rfee-ai .rfee-q b{font-size:13px;font-weight:600;color:var(--rf-mute);width:64px;flex:none}
+html.rf body:not(#z) #rfpl .rfeq-ve.rf-cpt .rfee{padding:10px 14px 10px 16px}
+html.rf body:not(#z) #rfpl .rfeq-ve.rf-cpt .rfee-q{margin-top:6px}
+html.rf body:not(#z) #rfpl .rfeq-ve.rf-cpt .rfee-av .rfav{width:26px;height:26px}
+html.rf body:not(#z) #rfpl .rfeq-ve.rf-cpt2 .rfee-h b{font-size:16px}
+html.rf body:not(#z) #rfpl .rfee-q>span:last-child{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+/* E (7/12 19h) : brique du Planning Jour (colonne de gauche + carte 26 px) */
+html.rf body:not(#z) #rfpl .rfeq-ve .rfeq-d{gap:10px}
+html.rf body:not(#z) #rfpl .rfeq-ve .rfrw{flex:none}
+html.rf body:not(#z) #rfpl .rfeq-ve .rfcd{border:0;color:var(--rf-ink);font:inherit}
+html.rf body:not(#z) #rfpl .rfeq-ve .rfcd.rf-dk{color:#fff}
+html.rf body:not(#z) #rfpl .rfeq-ve .rf-tc small.rfee-m{color:var(--rf-red);font-weight:600}
+html.rf body:not(#z) #rfpl .rfee-nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;font-weight:500;line-height:1.3;margin-top:6px}
+html.rf body:not(#z) #rfpl .rfeq-ve .rfee-av{padding-left:8px;align-self:center}
+html.rf body:not(#z) #rfpl .rfeq-ve .rfee-av .rfav{width:30px;height:30px;font-size:10.5px}
+html.rf body:not(#z) #rfpl .rfee-go{height:36px;padding:0 16px;display:flex;align-items:center;background:#fff;color:#111;font-size:13px;font-weight:600;flex:none}
+html.rf body:not(#z) #rfpl .rfee-ai{width:100%;border:0;text-align:left;display:flex;flex-direction:column;gap:3px;font:inherit;color:var(--rf-ink)}
+html.rf body:not(#z) #rfpl .rfee-ai span{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf body:not(#z) #rfpl .rfee-ai b{font-weight:600}
+html.rf body:not(#z) #rfpl .rfeq-ve.rf-cpt .rfcd{padding:11px 12px 11px 14px}
+html.rf body:not(#z) #rfpl .rfeq-ve.rf-cpt .rfee-nm{margin-top:4px}
+html.rf body:not(#z) #rfpl .rfeq-ve.rf-cpt2 .rfee-av{display:none}
+html.rf body:not(#z) #rfpl .rfeq-ve .rfrw>.rfcd,html.rf body:not(#z) #rfpl .rfeq-ve .rfrw>.rfdem{flex:1 1 auto;min-width:0;width:auto}
+html.rf body:not(#z) #rfpl .rfeq-ve .rfee-m{color:var(--rf-red);font-weight:600}
+html.rf body:not(#z) #rfpl .rfee-ai span{display:block}
+html.rf body:not(#z) #rfpl .rfee-ai b{display:inline}
+/* aujourd'hui : point doré = sur place (avec l'heure), anneau doré = en route */
+html.rf body:not(#z) #rfpl .rfee-o{white-space:nowrap}
+html.rf body:not(#z) #rfpl .rfee-o i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rf-la);margin:0 5px 1px 0;vertical-align:middle}
+html.rf body:not(#z) #rfpl .rfee-o.rt i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rf-la)}
+html.rf body:not(#z) #rfpl .rfee-o small{font-size:12px;font-weight:500;color:var(--rf-mute)}
+html.rf body:not(#z) #rfpl .rfcd .rf-x .rfee-o small{display:inline;margin:0;font-size:12px;white-space:nowrap}
+html.rf body:not(#z) #rfpl .rfee-nm{-webkit-line-clamp:3}
+/* Équipe tablette / PC : une colonne par chantier (même brique que le Jour en colonnes) */
+html.rf body:not(#z) #rfpl .rfeg{align-items:start}
+html.rf body:not(#z) #rfpl .rfeg>.rfeg-c{gap:10px;max-height:100%;overflow-y:auto;scrollbar-width:none;padding-bottom:12px}
+html.rf body:not(#z) #rfpl .rfeg>.rfeg-c::-webkit-scrollbar{display:none}
+html.rf body:not(#z) #rfpl .rfeg-h{display:flex;align-items:baseline;gap:10px;min-width:0}
+html.rf body:not(#z) #rfpl .rfeg-h span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.rf body:not(#z) #rfpl .rfeg-h em{font-style:normal;font-size:13px;font-weight:500;color:var(--rf-mute);margin-left:auto;flex:none}
+html.rf body:not(#z) #rfpl .rfeg-h em.rfee-m{color:var(--rf-red);font-weight:600}
+html.rf body:not(#z) #rfpl .rfeg-l{font-size:13px;color:var(--rf-mute);margin:-4px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf body:not(#z) #rfpl .rfeg .rfrw{flex:none}
+html.rf body:not(#z) #rfpl .rfeg .rfrw>.rfcd,html.rf body:not(#z) #rfpl .rfeg .rfrw>.rfdem,html.rf body:not(#z) #rfpl .rfeg .rfrw>.rfgap{flex:1 1 auto;min-width:0;width:auto}
+html.rf body:not(#z) #rfpl .rfeg .rfav{width:40px;height:40px;margin:0;font-size:13px;flex:none}
+html.rf body:not(#z) #rfpl .rfeg-a{display:flex;align-items:center;gap:12px}
+html.rf body:not(#z) #rfpl .rfeg-a .rf-x b{display:block;font-size:15px;font-weight:600}
+html.rf body:not(#z) #rfpl .rfeg-a .rf-x small{display:block;font-size:12.5px;color:var(--rf-mute)}
+html.rf body:not(#z) #rfpl .rfeg .rfee-o i{margin-right:7px}
+html.rf body:not(#z) #rfpl .rfeg .rfee-go{height:34px;padding:0 14px;font-size:12.5px}
+html.rf body:not(#z) #rfpl .rfeg-add{height:52px;display:flex;align-items:center;padding:0 16px;font-size:13.5px;color:var(--rf-mute)}
+html.rf body:not(#z) #rfpl .rfeg .rfcd.rfeg-gr{background:var(--rf-soft)}
+html.rf body:not(#z) #rfpl .rfeg{display:grid;gap:22px;margin:18px 4px 0}
+html.rf body:not(#z) #rfpl .rfeg-c{display:flex;flex-direction:column;min-width:0}
+@media (orientation:portrait){html.rf body:not(#z) #rfpl .rfeg{grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow-y:auto;scrollbar-width:none}html.rf body:not(#z) #rfpl .rfeg>.rfeg-c{max-height:none;overflow:visible}}
+/* À placer : le bouton passe sous le prénom pour ne jamais l'écraser */
+html.rf body:not(#z) #rfpl .rfeg .rfcd.rf-dk{flex-wrap:wrap}
+html.rf body:not(#z) #rfpl .rfeg .rfcd.rf-dk .rfee-go{margin-left:52px}
 
 /* 7/12 18h Cyril (capture) : le titre sortait du bloc noir ; 2 tuiles = 2 colonnes ; « Ouvrir » du document scanné aligné */
 @media (min-height:700px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-liste{min-height:150px!important;flex-shrink:0}}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(2):last-child){grid-template-columns:1fr 1fr!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:only-child){grid-template-columns:1fr!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-foot a.btn{display:flex!important;align-items:center;justify-content:center;text-decoration:none!important}
+/* 7/12 Cyril « bloc noir = l'essentiel de sa page » : ce que le bloc noir montre déjà ne se répète pas dans la page (heroSous, data-cache) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #chx .chw-sous .rf-cache.rf-cache{display:none!important}
+/* 7/12 Cyril : page Documents = une liste de tous les documents, qui défile dedans (la page, elle, ne défile pas) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dl{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dl #ch-vdos .rfl{margin-top:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-pane:has(.ch-dl){flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+/* la liste des Documents reprend les cartes des fenêtres (.rfl) */
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-c{display:flex;align-items:center;gap:12px;width:100%;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);border:0;border-radius:26px;padding:12px 16px 12px 12px;text-align:left;font:inherit;font-family:'RFG',system-ui,-apple-system,sans-serif;letter-spacing:-.015em;min-height:62px;-webkit-tap-highlight-color:transparent;transition:transform .2s;box-shadow:none}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl button.rfl-c:active{transform:scale(.98)}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-i{width:38px;height:38px;border-radius:50%;background:var(--rf-soft,#E9E9EB);display:grid;place-items:center;flex:none;box-shadow:none}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.35}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-t{flex:1;min-width:0;display:flex;flex-direction:column}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-t b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-t small{font-size:12px;color:var(--rf-mute,#8E8E93);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-c strong{font-size:14.5px;font-weight:600;white-space:nowrap;flex:none}
+html.rf.rfpg-on body:not(#z):not(#y) #chx .ch-dl .rfl-go{font-style:normal;color:var(--rf-mute,#8E8E93);font-size:18px;margin-left:-4px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .ch-dl .rfl{margin:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .ch-dl .rfl-hd{display:flex;justify-content:space-between;align-items:baseline;margin:10px 6px 0;font-family:'RFG',system-ui,-apple-system,sans-serif}html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .ch-dl .rfl-hd:first-child{margin-top:2px}html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .ch-dl .rfl-hd b{font-size:17px;font-weight:600}html.rf.rfpg-on body:not(#z):not(#y):not(#x) #chx .ch-dl .rfl-hd span{color:var(--rf-mute,#8E8E93);font-size:13px}
+/* 7/12 23h18 Cyril : Documents en DOSSIERS (tuiles qui remplissent la page, Client en large en haut) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-pane:has(.ch-dos){flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;padding-bottom:6px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-width:0;min-height:0;padding:14px;border:0;border-radius:26px;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);text-align:left;font-family:'RFG',system-ui,-apple-system,sans-serif;box-shadow:none}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t:first-child{grid-column:1/3}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t:active{transform:scale(.98)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-h{display:flex;justify-content:space-between;align-items:flex-start}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-i{width:36px;height:36px;border-radius:50%;background:var(--rf-soft,#E9E9EB);display:grid;place-items:center}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-n{font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t b{display:block;font-size:15px;font-weight:600;margin-top:auto;padding-top:8px;line-height:1.2}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t small{display:block;font-size:12px;color:var(--rf-mute,#8E8E93);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t.vide{opacity:.5}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t{position:relative}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-b{position:absolute;top:10px;left:40px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#D9534F;color:#fff;font-size:11px;font-weight:700;font-style:normal;display:grid;place-items:center}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t small.ch-dos-av{color:#D9534F;font-weight:600}

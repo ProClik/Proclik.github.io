@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr" class="rf">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette : planning du client, du salarié et du sous-traitant</title>
+<link rel="stylesheet" href="rf.css">
+<style>
+/* maquette 7/12 (pas en ligne) : la page des invités au style de l'Espace, sans défilement, mêmes 5 jours que le planning du chantier */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--rf-bg);color:var(--rf-ink);font-family:Manrope,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;border:0;background:none;color:inherit;padding:0;cursor:pointer}
+.pg{height:100%;display:flex;flex-direction:column}
+html.rf .rfb{margin:0;border-radius:0 0 24px 24px;padding:calc(max(env(safe-area-inset-top),18px) + 4px) 18px 18px}
+.hd-s{font-size:13px;color:#AEAEB2;padding:0 4px}
+.hd-t{font-size:22px;font-weight:600;letter-spacing:-.02em;padding:2px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hk{margin-top:14px;padding:0 4px;font-size:13px;color:#AEAEB2}
+.hn{padding:0 4px;font-size:36px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.hs{padding:0 4px;font-size:14px;color:#C7C7CC;margin-top:4px}
+.hb{display:flex;gap:8px;margin-top:14px}
+.hb button{flex:1;height:46px;border-radius:999px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.hb .w{background:#fff;color:#111}.hb .d{background:#3A3A3D;color:#fff}
+.hb .ok{background:#3A3A3D;color:#fff}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ring{display:flex;align-items:center;gap:14px;margin-top:14px;padding:0 4px}
+.ring b.p{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:conic-gradient(var(--rf-la) 75%,#3A3A3D 0);position:relative;flex:none}
+.ring b.p:before{content:"";position:absolute;inset:5px;border-radius:50%;background:#262628}
+.ring b.p span{position:relative}
+.bd{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 10px 12px;gap:10px}
+.h2{font-size:17px;font-weight:600;margin:2px 4px 0;display:flex;align-items:baseline;gap:8px}
+.h2 small{font-size:13px;color:var(--rf-mute);font-weight:400}
+.w5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;flex:1;min-height:92px;max-height:210px}
+.j{border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px dashed rgba(128,128,128,.35);position:relative;min-width:0}
+.j small{font-size:12.5px;color:var(--rf-mute)}.j b{font-size:22px;font-weight:600;line-height:1.1}
+.j.on{background:#262628;border:1.5px solid #262628;color:#fff}.j.on small{color:#AEAEB2}
+.j.non{background:transparent;border:1.5px solid var(--rf-red);color:var(--rf-ink)}
+.j .e{font-size:11px;margin-top:6px;color:#AEAEB2;min-height:14px;text-align:center;line-height:1.15}
+.j.non .e{color:var(--rf-red);font-weight:600}
+.ok-i{display:block;width:12px;height:6px;border-left:2px solid var(--rf-la);border-bottom:2px solid var(--rf-la);transform:rotate(-45deg);margin:2px auto 4px}
+.ji{display:flex;flex-direction:column;gap:3px;margin-top:6px;align-items:center}
+.ji i{min-width:24px;height:24px;border-radius:12px;background:#3A3A3D;color:#fff;font-style:normal;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:2px;padding:0 5px}
+.ji i.st{background:#fff;color:#111}.ji i svg{width:12px;height:12px;stroke-width:1.9}
+.ji i.vous{background:var(--rf-la);color:#111}
+.aide{margin:-2px 4px 0;font-size:12.5px;color:var(--rf-mute)}
+.tl{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+html.rf .rftl{min-height:84px;padding:12px 6px 10px;align-items:center;text-align:center;border-radius:26px}
+html.rf .rftl .rf-top{justify-content:center;position:relative}
+html.rf .rftl .rf-top .nb{position:absolute;right:-12px;top:-6px;min-width:20px;height:20px;font-size:11.5px}
+html.rf .rftl .rf-bot{margin-top:8px}
+html.rf .rftl .rf-bot b{font-size:12.5px;-webkit-line-clamp:1!important}
+.nb{border-radius:12px;background:var(--rf-red);color:#fff;font-weight:700;display:grid;place-items:center;padding:0 6px}
+@media (max-height:600px){.hn{font-size:30px}.hk{margin-top:10px}.hb{margin-top:10px}.hb button{height:42px}.aide{display:none}.bd{gap:8px;padding-top:10px}html.rf .rftl{min-height:74px}}
+@media (max-width:340px){.hb button{font-size:14px}.j b{font-size:19px}.j .e{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="pg" id="pg"></div>
+<script>
+/* ?v=st (sous-traitant) | sal (salarié) | cli (client) ; &e=0 rien répondu | 1 confirmé | 2 confirmé + absent un jour */
+var Q=new URLSearchParams(location.search),V=Q.get('v')||'st',E=+(Q.get('e')||0);
+var S={ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',nav:'<svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>',
+ res:'<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',lieu:'<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+ plan:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 12h6M14 12h6.5M12 3.5v5M12 13v7.5"/></svg>',
+ msg:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg>',
+ photo:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ elec:'<svg viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg>'};
+function tu(ic,t,nb,dk){return '<button class="rftl'+(dk?' rf-dk':'')+'"><span class="rf-top"><span class="rfic">'+ic+'</span>'+(nb?'<span class="nb">'+nb+'</span>':'')+'</span><span class="rf-bot"><b>'+t+'</b></span></button>'}
+var JOURS=[['Lun','7'],['Mar','8'],['Mer','9'],['Jeu','10'],['Ven','11']],h;
+function semaine(mes,etat){return '<div class="w5">'+JOURS.map(function(j,i){var on=mes.indexOf(i)>-1,non=on&&etat[i]==='non',ok=on&&etat[i]==='ok';
+ return '<button class="j'+(on?(non?' non':' on'):'')+'"><small>'+j[0]+'</small><b>'+j[1]+'</b><span class="e">'+(non?'Pas là':ok?'<i class="ok-i"></i>':on?'8 h':'')+'</span></button>'}).join('')+'</div>'}
+if(V==='st'||V==='sal'){
+ var st=V==='st',mes=[2,3,4],et={};if(E>=1)mes.forEach(function(i){et[i]='ok'});if(E===2)et[3]='non';
+ var conf=E>=1;
+ h='<div class="rfb"><div class="hd-s">'+(st?'Invité par ProClik Test':'Votre équipe · ProClik Test')+'</div><div class="hd-t">Cabinet Alpes Kiné · Meylan</div>'+
+  '<div class="hk">Votre prochain jour</div><div class="hn">Mer 9 déc</div><div class="hs">8 h – 17 h · '+(st?'Spots de l’accueil':'Bandes et joints')+'</div>'+
+  '<div class="hb">'+(conf?'<button class="ok">'+S.ok+'C’est confirmé</button>':'<button class="w">'+S.ok+'Je serai là</button>')+'<button class="d">'+S.nav+'Itinéraire</button></div></div>'+
+  '<div class="bd"><div class="h2">Vos jours ici <small>cette semaine</small></div>'+semaine(mes,et)+
+  '<p class="aide">'+(E===2?'ProClik Test a vu que vous ne serez pas là jeudi.':conf?'Pas là un jour ? Touchez-le.':'Touchez « Je serai là », ou un jour où vous ne pouvez pas venir.')+'</p>'+
+  '<div class="tl">'+(st?tu(S.res,'Réserve',1,1)+tu(S.lieu,'Accès')+tu(S.plan,'Plan')+tu(S.msg,'Messages'):tu(S.lieu,'Accès')+tu(S.plan,'Plan')+tu(S.res,'Réserve',1)+tu(S.msg,'Messages'))+'</div></div>'}
+else{
+ var conf=E>=1;
+ h='<div class="rfb"><div class="hd-s">Suivi par ProClik Test</div><div class="hd-t">Cabinet Alpes Kiné · Meylan</div>'+
+  '<div class="ring"><b class="p"><span>75 %</span></b><div><div style="font-size:13px;color:#AEAEB2">En ce moment</div><div style="font-size:22px;font-weight:600;letter-spacing:-.02em">Bandes et joints</div><div style="font-size:13.5px;color:#C7C7CC;margin-top:2px">Réception ven 11 · 15 h 30</div></div></div>'+
+  '<div class="hb">'+(conf?'<button class="ok">'+S.ok+'Vous serez là vendredi</button>':'<button class="w">'+S.ok+'Je serai là vendredi</button>')+'</div></div>'+
+  '<div class="bd"><div class="h2">Qui vient <small>cette semaine</small></div>'+
+  '<div class="w5">'+JOURS.map(function(j,i){var on=i>=2,ppl=i===2?['K','M','st']:i===3?['M','st']:i===4?['M','vous']:[];
+   return '<div class="j'+(on?' on':'')+'"><small>'+j[0]+'</small><b>'+j[1]+'</b><span class="ji">'+ppl.map(function(p){return p==='st'?'<i class="st">'+S.elec+'ÉB</i>':p==='vous'?'<i class="vous">Vous</i>':'<i>'+p+'</i>'}).join('')+'</span></div>'}).join('')+'</div>'+
+  '<p class="aide">Kevin, Mathieu (plaquistes) et Élec Belledonne (électricien).</p>'+
+  '<div class="tl">'+tu(S.res,'Réserves',3)+tu(S.msg,'Messages',1)+tu(S.plan,'Plan')+tu(S.photo,'Photos')+'</div></div>'}
+document.getElementById('pg').innerHTML=h;
+</script>
+</body>
+</html>

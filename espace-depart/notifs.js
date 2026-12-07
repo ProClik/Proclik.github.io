@@ -15,6 +15,9 @@ var d=document,root=d.documentElement,KV='pc-pd-vus';
 function lit(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function ecrit(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function vrai(){return root.classList.contains('pcvrai')&&!lit('pc-membre')}
+/* 7/12 : un salarié connecté a aussi ses notifications (quand le patron le met sur un chantier) ; le service les range à part */
+function membre(){return root.classList.contains('pcvrai')&&!!lit('pc-membre')}
+function pushPour(){return vrai()||membre()}
 function valider(x){return /valider/i.test(x.etape||'')}
 /* la « version » d'un pré-devis : sa date (un pré-devis recalculé plus tard redevient nouveau) */
 function cle(x){return String(x.contact||'')+'|'+String(x.pre_devis_le||x.cree_le||'')}
@@ -219,12 +222,12 @@ function activer(){var e=etatPush();
     return enregistrer().then(function(reg){return abonner(reg,false)}).then(function(){toast('Notifications activées','Un essai vient d\'arriver sur cet appareil.');majReglage()})})
   .catch(function(x){toast('Pas pu activer',String(x&&x.message||x))})}
 /* déjà autorisé : on garde l'abonnement à jour une fois par jour (il change parfois tout seul) */
-function garder(){if(!vrai()||!pushOk()||Notification.permission!=='granted')return;var j=new Date().toDateString();if(lit('pc-push-jour')===j)return;
+function garder(){if(!pushPour()||!pushOk()||Notification.permission!=='granted')return;var j=new Date().toDateString();if(lit('pc-push-jour')===j)return;
   enregistrer().then(function(reg){return abonner(reg,true)}).then(function(){ecrit('pc-push-jour',j)},function(){})}
 /* l'invitation, une fois l'ouverture passée (et pas plus d'une fois tous les 14 jours si on dit non) */
-function invite(){var e=etatPush();if(!vrai()||(e!=='off'&&e!=='installer'))return;if(Date.now()-(+lit(KN)||0)<14*864e5)return;
+function invite(){var e=etatPush();if(!pushPour()||(e!=='off'&&e!=='installer'))return;if(Date.now()-(+lit(KN)||0)<14*864e5)return;
   pousse({k:'push-invite',ic:ICT.cloche,sur:'Notifications',titre:'Être prévenu sur ce '+(appareil()==='iPad'?'iPad':'téléphone')+' ?',
-    sous:e==='installer'?'Ajoutez d\'abord l\'Espace à l\'écran d\'accueil : nouvelles demandes, pré-devis, messages arrivent même Espace fermé.':'Nouvelles demandes, pré-devis, messages… même Espace fermé.',
+    sous:membre()?(e==='installer'?'Ajoutez d\'abord l\'Espace à l\'écran d\'accueil : vous serez prévenu quand on vous met sur un chantier.':'Quand on vous met sur un chantier ou qu\'on change vos jours.'):e==='installer'?'Ajoutez d\'abord l\'Espace à l\'écran d\'accueil : nouvelles demandes, pré-devis, messages arrivent même Espace fermé.':'Nouvelles demandes, pré-devis, messages… même Espace fermé.',
     go:e==='installer'?'Comment ?':'Activer',ms:12000,act:activer,non:function(){ecrit(KN,Date.now())}})}
 /* les clics sur une notification du téléphone quand l'Espace est déjà ouvert (sw.js) */
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){
@@ -238,7 +241,7 @@ var MOT={on:['Activées sur cet appareil','sw on'],'a-finir':['Touchez pour fini
   installer:['Ajoutez d\'abord l\'Espace à l\'écran d\'accueil','sw'],impossible:['Pas possible sur ce navigateur','sw']};
 function majReglage(){var b=d.getElementById('pcn-reg');if(!b)return;var m=MOT[etatPush()];b.querySelector('small').textContent=m[0];b.querySelector('.sw').className=m[1]}
 var menu=d.getElementById('menu');
-if(menu)menu.addEventListener('click',function(){setTimeout(function(){if(!vrai())return;var c=d.querySelector('#x-in .card.menu');if(!c||d.getElementById('pcn-reg'))return;
+if(menu)menu.addEventListener('click',function(){setTimeout(function(){if(!pushPour())return;var c=d.querySelector('#x-in .card.menu');if(!c||d.getElementById('pcn-reg'))return;
   var b=d.createElement('button');b.id='pcn-reg';b.innerHTML='<span class="av">'+ICT.cloche+'</span><span class="tx"><b>Notifications</b><small></small></span><span class="sw" role="switch" aria-hidden="true"><i></i></span>';
   var a=d.getElementById('rg-aides');/* 29/11 : les Réglages sont rangés en groupes, « Aides » n'est plus directement dans la carte */if(a&&a.parentNode)a.parentNode.insertBefore(b,a);else c.insertBefore(b,c.firstChild);majReglage();
   b.addEventListener('click',function(){var e=etatPush();if(e==='on'){api('/espace/push/essai',{method:'POST',body:{}}).then(function(){toast('Essai envoyé','Il arrive sur vos appareils dans un instant.')},function(x){toast('Pas pu envoyer',x.message)});return}activer()})},60)});
