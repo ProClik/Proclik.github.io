@@ -1878,3 +1878,5 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 @media (max-height:600px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .btn{gap:7px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .rl-ic{width:40px;height:40px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .rl-ic svg{width:22px;height:22px}}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-lien [hidden]{display:none!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-lien>.btn[data-lcut][hidden]{display:none!important}
+/* 7/12 23h41 Cyril « icônes pas centrées dans leur rond » : la marge et l'alignement des icônes de .btn étaient hérités */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .rl-ic svg{margin:0!important;vertical-align:0!important;display:block!important;position:static!important}
