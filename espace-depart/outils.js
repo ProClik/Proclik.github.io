@@ -33,7 +33,7 @@ function retour(f){var b;
  else b=d.getElementById("ch-fback")||d.getElementById("ch-back");
  if(b){b.click();return true}return false}
 var G=null;
-addEventListener("touchstart",function(e){G=null;if(e.touches.length!==1||d.getElementById("sx"))return;var t=e.touches[0];if(t.clientX>26)return;var f=fenetre();if(!f)return;
+addEventListener("touchstart",function(e){G=null;if(e.touches.length!==1||d.getElementById("sx")||d.getElementById("ch-phv"))return;var t=e.touches[0];if(t.clientX>26)return;var f=fenetre();if(!f)return;
  G={f:f,x:t.clientX,y:t.clientY,dx:0,on:false}},{passive:true,capture:true});
 addEventListener("touchmove",function(e){if(!G)return;var t=e.touches[0],dx=t.clientX-G.x,dy=t.clientY-G.y;
  if(!G.on){if(Math.abs(dy)>14&&Math.abs(dy)>dx){G=null;return}if(dx<10)return;G.on=true;G.f.style.setProperty("transition","none","important");G.f.style.willChange="transform"}
