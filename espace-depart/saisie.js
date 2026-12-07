@@ -11,9 +11,9 @@ function pg(){return true}
 function actif(){if(/[?&]rf=1\b/.test(location.search))return true;return R.classList.contains("rf")&&pg()}
 var NUM=/^(number|tel)$/,TXT=/^(text|email|url|)$/;
 /* Cyril 7/12 : code postal, ville et adresse gardent l'aide du formulaire (communes, codes postaux, adresses), dans la fenêtre du bas */
-var ROLES={cp:/^(cf-cp|cs-cp|jr-vcp)$/,ville:/^(cf-v|cs-v)$/,adr:/^(cf-a|cs-a|jr-vdep|fo-a)$/},AUTO={cp:"postal-code",ville:"address-level2",adr:"street-address"};
+var ROLES={prod:/^(ch-fa|pf-a)$/,cp:/^(cf-cp|cs-cp|jr-vcp)$/,ville:/^(cf-v|cs-v)$/,adr:/^(cf-a|cs-a|jr-vdep|fo-a)$/},AUTO={cp:"postal-code",ville:"address-level2",adr:"street-address"};
 function role(e){if(!e||e.tagName!=="INPUT")return null;var id=e.id||"",k=e.getAttribute("data-idk")||"",ac=(e.getAttribute("autocomplete")||"").toLowerCase();
- for(var r in ROLES){if(ROLES[r].test(id)||ac===AUTO[r]||k===(r==="adr"?"adresse":r))return r}return null}
+ if(e.hasAttribute("data-sxprod"))return "prod";for(var r in ROLES){if(ROLES[r].test(id)||ac===AUTO[r]||k===(r==="adr"?"adresse":r))return r}return null}
 function frere(e,r){var a=e.parentNode;for(var n=0;n<6&&a&&a!==d.body;n++,a=a.parentNode){var L=a.querySelectorAll("input");for(var i=0;i<L.length;i++)if(L[i]!==e&&role(L[i])===r)return L[i]}return null}
 function genre(e){if(!e||e.disabled||e.readOnly||e.closest("[data-nosx],#sx"))return null;
  if(e.tagName==="TEXTAREA")return "t";if(e.tagName==="SELECT")return e.multiple||e.size>1||e.options.length<2?null:"l";if(e.tagName!=="INPUT")return null;var t=(e.getAttribute("type")||"").toLowerCase(),im=(e.getAttribute("inputmode")||"").toLowerCase();
@@ -124,15 +124,24 @@ function ok(){if(!sh)return;var v=kind==="t"?sh.querySelector("textarea").value:
 var props=[],pmin=null,pnum=0;
 function poseDans(el,v){if(!el)return;var st=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;st.call(el,v);el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}))}
 function sxs(L,vide){var b=sh&&sh.querySelector(".sxs");if(!b)return;props=L||[];
- b.innerHTML=props.length?props.map(function(x,i){return '<button type="button" role="option" data-s="'+i+'"><b>'+esc(x.rue||x.ville)+'</b><small>'+esc(x.rue?[x.cp,x.ville].filter(Boolean).join(" "):x.cp)+'</small></button>'}).join(""):'<span class="sxsv">'+esc(vide||"")+'</span>';b.scrollLeft=0}
+ b.innerHTML=props.length?props.map(function(x,i){return '<button type="button" role="option" data-s="'+i+'"><b>'+esc(x.d||x.rue||x.ville)+'</b><small>'+esc(x.d?x.s:x.rue?[x.cp,x.ville].filter(Boolean).join(" "):x.cp)+'</small></button>'}).join(""):'<span class="sxsv">'+esc(vide||"")+'</span>';b.scrollLeft=0}
 function propose(){var r=role(cible),A=window.PCAdr;if(!r||!sh||!sh.querySelector(".sxs"))return;clearTimeout(pmin);var n=++pnum;
  var q=kind==="t"?sh.querySelector("textarea").value.trim():val,fini=function(L){if(n===pnum&&sh)sxs(L,"Aucune proposition : vous pouvez écrire librement")};
+ if(r==="prod")return sxs(produits(q),q?"Rien dans vos produits ni dans la base Cliky : vous pouvez écrire librement":"");
  if(r==="cp"){if(!/^\d{5}$/.test(q))return sxs([],"Les communes apparaissent ici dès le 5e chiffre");if(!A)return;return A.communesCp(q).then(fini)}
  if(r==="ville"){if(A&&A.norm(q).length<2)return sxs([],"Commencez à écrire : les communes apparaissent ici");if(!A)return}
  if(r==="adr"){if(q.length<4||!/[a-zà-ÿ]{2}/i.test(q))return sxs([],"Commencez par le numéro et la rue : les adresses apparaissent ici");if(!A)return;
   var fcp=frere(cible,"cp"),fv=frere(cible,"ville");if(fcp&&/^\d{5}$/.test(fcp.value.trim()))q+=" "+fcp.value.trim();else if(fv&&fv.value.trim())q+=" "+fv.value.trim()}
  pmin=setTimeout(function(){(r==="ville"?A.communesNom(q):A.adresses(q)).then(fini)},250)}
+/* Cyril 7/12 : en tapant un article, les produits de l'Espace (les plus utilisés d'abord) puis ceux de la base Cliky */
+function sansA(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function prixTxt(p,u){if(!(+p>0))return u?"/ "+u:"";return (+p).toFixed(2).replace(".",",")+" €"+(u?" / "+u:"")}
+function produits(q){var P=window.PCPROD,R=[],vu={},W=sansA(q).split(/[^a-z0-9]+/).filter(Boolean),m=function(t){t=sansA(t);return W.every(function(w){return t.indexOf(w)>=0})};if(!P)return R;
+ try{(P.chercher?P.chercher(q)||[]:[]).forEach(function(p){var k=sansA(p.d).trim();if(!p.d||vu[k]||R.length>=4)return;vu[k]=1;R.push({d:p.d,u:p.u,p:p.p,s:"Mes produits"+(p.u?" · "+p.u:"")})})}catch(x){}
+ if(W.length&&sansA(q).trim().length>1&&P.cliky)try{var n=0;(P.cliky()||[]).forEach(function(a){var k=sansA(a.d).trim();if(!a.d||vu[k]||n>=6||!m(a.d+" "+(a.c||"")+" "+(a.f||"")))return;vu[k]=1;n++;var u=P.parCond?P.parCond(a):a.u;R.push({d:a.d,u:u,p:a.pc,s:"Cliky · "+prixTxt(a.pc,u)})})}catch(x){}
+ return R}
 function choisit(x){var e=cible,r=role(e),fcp=frere(e,"cp"),fv=frere(e,"ville");if(!x||!e)return;
+ if(r==="prod"){if(kind==="t")sh.querySelector("textarea").value=x.d;else val=x.d;ok();try{e.dispatchEvent(new CustomEvent("pc-sxprod",{bubbles:true,detail:{d:x.d,u:x.u,p:x.p}}))}catch(z){}return}
  var v=r==="cp"?x.cp:r==="ville"?x.ville:(fv||fcp?x.rue:(x.label||x.rue));
  if(kind==="t")sh.querySelector("textarea").value=v;else val=v;ok();
  if(r!=="cp"&&fcp&&x.cp)poseDans(fcp,x.cp);if(r!=="ville"&&fv&&x.ville)poseDans(fv,x.ville)}
