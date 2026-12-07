@@ -853,3 +853,5 @@ html[data-theme=dark] .ch-cle-des{background:#1A1A1C}html[data-theme=dark] .ch-c
 .ch-cle-ec{margin-top:9px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#F2F2F4;color:#0F0F10;border:0;border-radius:16px;padding:12px 14px;font:600 17px/1.1 inherit;font-family:inherit;letter-spacing:.04em;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.ch-cle-ec span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ch-cle-ec span.v{color:#8E8E93;font-weight:400;font-size:15px;letter-spacing:0}.ch-cle-ec svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 html[data-theme=dark] .ch-cle-ec{background:#2C2C2E;color:#F4F4F5}
 .ch-cle-dt{flex:1}
+@media (max-width:380px){.ch-cle-des{gap:10px;padding:12px}.ch-cle-ec{padding:11px 10px;gap:4px}.ch-cle-ec span.v{font-size:14px}}
+@media (max-width:340px){.ch-cle-ec svg{display:none}.ch-cle-ec span.v{font-size:13.5px}}
