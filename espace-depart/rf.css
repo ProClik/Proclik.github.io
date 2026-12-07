@@ -1449,3 +1449,49 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
    (C'est parti + micro) : la barre principale se cache pendant qu'elle est ouverte, et C'est parti descend tout en bas à sa place. */
 html.rf body:has(#f2pj.rfj:not([hidden])) #rfnav{display:none!important}
 html.rf.rfpg-on body:not(#z):not(#y) #f2pj.rfj .rfj{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),12px) + 10px)!important}
+
+/* 7/12 Cyril (choix C) : « Voici votre journée » = page calme, sans bloc noir, centrée, pour ne plus ressembler à l'Accueil ; plusieurs rendez-vous = tous, la liste défile dans son bloc avec fondu ; iPhone SE : tous les textes gardés */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-b{background:transparent!important;color:var(--rf-ink)!important;text-align:center;max-height:none!important;padding:calc(max(env(safe-area-inset-top),14px) + 26px) 22px 6px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-t{justify-content:center!important;position:relative}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-t .rfw.x{position:absolute;right:0;top:0;background:var(--rf-card)!important;color:var(--rf-ink)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj h2{color:var(--rf-ink)!important;font-size:34px!important;text-align:center}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj h2 span{color:var(--rf-mute)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-r{color:var(--rf-mute)!important;margin-left:auto!important;margin-right:auto!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-r b{color:var(--rf-ink)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-c .rfh2{text-align:center}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-ls{flex:0 1 auto;min-height:74px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:2px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-ls::-webkit-scrollbar{display:none}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-ls.rf-fb{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-ls.rf-ft{-webkit-mask-image:linear-gradient(transparent,#000 24px);mask-image:linear-gradient(transparent,#000 24px)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-ls.rf-ft.rf-fb{-webkit-mask-image:linear-gradient(transparent,#000 24px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(transparent,#000 24px,#000 calc(100% - 34px),transparent)}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-g{flex:none}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-bas{flex:none}
+@media (max-height:760px){
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-b{padding-top:calc(max(env(safe-area-inset-top),12px) + 14px)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj h2{font-size:30px!important;margin-top:4px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-r{font-size:14px!important;margin-top:8px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-c .rfh2{margin:14px 8px 8px!important;font-size:17px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfcd{padding:11px 12px 11px 14px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfrw .rf-tc{padding-top:11px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rftl{min-height:100px!important;padding:13px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rftl .rfic{width:36px!important;height:36px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-bas{margin-top:12px!important}
+}
+@media (max-height:600px){
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-b{padding-top:calc(max(env(safe-area-inset-top),10px) + 8px)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj h2{font-size:26px!important;margin-top:2px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-r{font-size:13.5px!important;margin-top:6px!important;line-height:1.35}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-c .rfh2{margin:10px 8px 7px!important;font-size:16px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfcd{padding:10px 12px 10px 14px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfcd .rf-x b{font-size:15px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfrw .rf-tc{padding-top:10px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rftl{min-height:96px!important;padding:12px!important;border-radius:28px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rftl .rfic{width:34px!important;height:34px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rftl .rf-bot b{font-size:13.5px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rftl .rf-bot small{font-size:11.5px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-bas{margin-top:10px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-go,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-mic{height:50px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-mic{width:50px!important}
+}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rftl .rf-bot b{-webkit-line-clamp:3!important;overflow-wrap:normal}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #f2pj.rfj .rfj-c{justify-content:center}

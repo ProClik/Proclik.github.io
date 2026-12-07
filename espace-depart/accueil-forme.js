@@ -390,7 +390,7 @@ function pjFaire(tf){
 /* le contenu de la fenêtre, tiré de la vraie journée */
 function pjContenu(){var D=A.donnees(),J=jour(),L=J.L,AF=aFaire(D),u=D.urgent,tu=[],tf=[],k=0,RV=[];DET={};
   var p=prenom(),n=A.nowMin();
-  L.slice(0,3).forEach(function(e,i){var key="rv"+i,l=A.lieu(e),c=chDe(e),nom=nomEv(e),sm=[e.k==="pc"?"ProClik":String(nom).replace(/^Cabinet\s+/,""),e.k==="pc"?"20 min":l].filter(Boolean).join(" · ");
+  L.slice(0,12).forEach(function(e,i){var key="rv"+i,l=A.lieu(e),c=chDe(e),nom=nomEv(e),sm=[e.k==="pc"?"ProClik":String(nom).replace(/^Cabinet\s+/,""),e.k==="pc"?"20 min":l].filter(Boolean).join(" · ");
     var now=i===J.on&&!J.soir,dl=[],ac="";
     if(c){var et=c.ouv&&c.ouv.filter(function(o){return o[2]<100})[0];if(et)dl.push(["chantier","Aujourd’hui : <b>"+esc(et[0])+"</b> · "+et[2]+" % fait"]);
       var m=manque(c);if(m)dl.push(["camion","Commandé : <b>"+esc(m.art)+"</b> · "+esc(m.n?m.n+" manquante"+(m.n>1?"s":""):m.txt)]);
@@ -442,9 +442,9 @@ function pjContenu(){var D=A.donnees(),J=jour(),L=J.L,AF=aFaire(D),u=D.urgent,tu
   /* 5/12 nuit (Cyril : « mets-la dans le même style que le reste ») : nouveau style = pleine page, bloc noir + cartes du Planning Jour + tuiles de l'Accueil */
   var RFS=d.documentElement.classList;pj.classList.toggle("rfj",RFS.contains("rf")&&RFS.contains("rfpg-on"));
   if(pj.classList.contains("rfj")){var hj="",nb=n;
-    var rows=L.slice(0,3).map(function(e,i){var r=RV[i],now=r.now,pc=0;if(now){var s0=A.hm(e.s),e0=A.hm(e.e||e.s);pc=e0>s0?Math.max(4,Math.min(100,Math.round((nb-s0)*100/(e0-s0)))):0}
+    var rows=L.slice(0,12).map(function(e,i){var r=RV[i],now=r.now,pc=0;if(now){var s0=A.hm(e.s),e0=A.hm(e.e||e.s);pc=e0>s0?Math.max(4,Math.min(100,Math.round((nb-s0)*100/(e0-s0)))):0}
       return '<div class="rfrw"><div class="rf-tc"><b>'+r.h+"</b>"+(r.he?"<small>"+r.he+"</small>":"")+'</div><div class="rf-bd"><button class="rfcd tu'+(now?" rf-dk":"")+'" type="button" data-d="'+r.k+'"><span class="rf-x"><b>'+esc(r.t)+"</b><small>"+esc(r.s)+"</small>"+(now?'<div class="rfbar"><i style="width:'+pc+'%"></i></div>':"")+'</span><span class="rf-ch">'+ic("d")+"</span></button></div></div>"});
-    if(rows.length)hj+='<div class="rfh2">'+(rows.length>1?"Vos rendez-vous":"Votre rendez-vous")+'</div><div class="rfj-l">'+rows.join("")+"</div>";
+    if(rows.length)hj+='<div class="rfh2">'+(rows.length>1?"Vos "+rows.length+" rendez-vous":"Votre rendez-vous")+'</div><div class="rfj-l'+(rows.length>1?" rfj-ls":"")+'">'+rows.join("")+"</div>";
     else if(DET.prochain){var P=DET.prochain;hj+='<div class="rfh2">Prochain rendez-vous</div><div class="rfj-l"><div class="rfrw"><div class="rf-tc rf-d"><small>'+esc(pr.toLocaleDateString("fr-FR",{weekday:"short"}))+"</small><b>"+pr.getDate()+'</b></div><div class="rf-bd"><button class="rfcd tu" type="button" data-d="prochain"><span class="rf-x"><b>'+esc(KT[pe.k]||"Rendez-vous")+" · "+A.hTxt(pe.s)+"</b><small>"+esc([nomEv(pe),A.lieu(pe)].filter(Boolean).join(" · "))+'</small></span><span class="rf-ch">'+ic("d")+"</span></button></div></div></div>"}
     else hj+='<div class="rfh2">Aujourd’hui</div><div class="rfgap rf-l">Rien de prévu, journée libre.</div>';
     var tt=tf.slice();if(!tt.length&&DET.relance)tt=[["relance","","Relancer","1 devis","en attente","envoi"]];
@@ -455,6 +455,9 @@ function pjContenu(){var D=A.donnees(),J=jour(),L=J.L,AF=aFaire(D),u=D.urgent,tu
     ORDRE=$$(".tu",v1).map(function(b){return b.getAttribute("data-d")});
     /* aucune page ne défile : si ça ne tient pas, on serre (petits iPhone) */
     var cv=$(".rfj",v1),cc=$(".rfj-c",v1),dep=function(){return cc.scrollHeight>cc.clientHeight+1};["rfj-s1","rfj-s2","rfj-s3","rfj-s4","rfj-s5","rfj-s6","rfj-s7","rfj-s8"].forEach(function(k){if(dep())cv.classList.add(k)});
+    /* 7/12 (Cyril : « plusieurs rendez-vous, ça se passe comment ? ») : tous les rendez-vous ; la liste défile dans son bloc avec un fondu et s'ouvre sur celui en cours ou le prochain */
+    var ls=$(".rfj-ls",v1);if(ls){var fd=function(){ls.classList.toggle("rf-fb",ls.scrollTop+ls.clientHeight<ls.scrollHeight-2);ls.classList.toggle("rf-ft",ls.scrollTop>2)};ls.addEventListener("scroll",fd,{passive:true});
+      var ci=-1;L.forEach(function(e,i){if(ci<0&&(RV[i].now||A.hm(e.e||e.s)>nb))ci=i});var rw=$$(".rfrw",ls)[ci];if(rw&&ci>0)ls.scrollTop=rw.offsetTop-ls.offsetTop;fd()}
     return}
   pj.classList.toggle("nv",!!FV);pj.classList.remove("k1","k2","k3");if(FV)pj.classList.add("k"+FV);
   if(FV){v1.innerHTML='<div class="top"><div><span class="nj">'+ic("cal")+esc(cap(jourTxt(J.j)))+'</span><h2 id="f2pj-t">'+esc(salut())+' !<span>Voici votre journée.</span></h2></div><button class="x" type="button" data-ferme aria-label="Fermer">'+ic("x")+"</button></div>"+
