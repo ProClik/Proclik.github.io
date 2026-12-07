@@ -374,7 +374,7 @@ function cleDessin(cd){cd=String(cd||'');var court=/^[0-9A-Za-z]{0,6}$/.test(cd)
   '<rect class="t" x="70" y="186" width="100" height="34" rx="12"/><path class="t" d="M110 203h20"/>'+
   '</svg>'}
 function cleFenetre(c){var cd=String(c.cle||''),PL=(c.clePh||[]).slice(),MAXP=5;
- X.xopen('Boîte à clé',c.n+(c.v?' · '+c.v:''),'<div class="ch-cle"><div class="ch-cle-des"><span class="ch-cle-dz">'+cleDessin(cd)+'<input id="ch-cle-in" aria-label="Code de la boîte à clé" inputmode="tel" autocomplete="off" spellcheck="false" maxlength="16" value="'+esc(cd)+'"></span><span class="ch-cle-dt"><b>Code de la boîte</b><small>Touchez les chiffres pour l\'écrire</small></span></div>'+
+ X.xopen('Boîte à clé',c.n+(c.v?' · '+c.v:''),'<div class="ch-cle"><div class="ch-cle-des"><span class="ch-cle-dz">'+cleDessin(cd)+'<input id="ch-cle-in" aria-label="Code de la boîte à clé" inputmode="tel" data-sxcode autocomplete="off" spellcheck="false" maxlength="16" value="'+esc(cd)+'"></span><span class="ch-cle-dt"><b>Code de la boîte</b><small>Touchez les chiffres pour l\'écrire</small></span></div>'+
   '<label class="field">Où est la boîte<input id="ch-cle-ou" autocomplete="off" placeholder="Ex. : à gauche du portail" maxlength="80" value="'+esc(String(c.cleOu||''))+'"></label>'+
   '<div class="ch-cle-ph" id="ch-cle-ph"></div>'+
   '<p class="hint">Il s\'affiche sur la page du chantier, pour vous et pour ceux qui ont accès à ce chantier. Laissez le code vide pour l\'enlever.</p></div>',
