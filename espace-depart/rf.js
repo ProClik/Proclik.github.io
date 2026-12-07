@@ -417,20 +417,20 @@ function vueEqS(k,V){var E=window.PCEQ,C=X.CH||{},x=dte(k),P=E.EQ.slice(),h="",a
     if(V==="c1")h+='<button type="button" class="rftl rfes'+(rien?" rf-dk":"")+'" data-rfp="orig"><span class="rfes-p">'+av+"<b>"+esc(p.n)+"</b></span>"+(I2.st?'<span class="rfes-st">'+esc(I2.st)+"</span>":"")+'<span class="rfes-t'+(I2.c?"":" rfes-g")+'">'+esc(I2.t)+"</span>"+(I2.l?'<small class="rfes-l">'+esc(I2.l)+"</small>":"")+act+"</button>";
     else h+='<div class="rfer"><span class="rfer-p">'+av+"<b>"+esc(p.n)+'</b></span><button type="button" class="rfer-c'+(rien?" rf-dk":"")+'" data-rfp="orig"><span class="rfes-t'+(I2.c?"":" rfes-g")+'">'+esc(I2.t)+"</span>"+(I2.l||I2.st?'<small class="rfes-l">'+esc([I2.st,I2.l].filter(Boolean).join(" · "))+"</small>":"")+act+"</button></div>"});
   return '<div class="rfeq rfeq-v'+V+(V==="c1"?" rfes-g2":" rfer-g")+'">'+h+"</div>"}
-/* version E : rangé PAR CHANTIER, tient même avec beaucoup de monde (ronds qui se chevauchent + prénoms) */
+/* version E : rangé PAR CHANTIER, avec la brique validée du Planning Jour (colonne de gauche + carte 26 px) ; tient même avec beaucoup de monde */
 function vueEqE(k){var E=window.PCEQ,C=X.CH||{},x=dte(k),P=E.EQ.slice(),h="";
   var av=function(p){return '<span class="rfav'+(p.r==="Apprenti"?"":" rf-b")+'">'+E.ini(p.n)+"</span>"};
   var noms=function(Q){var n=Q.map(function(p){return p.n});return n.length>1?n.slice(0,-1).join(", ")+" et "+n[n.length-1]:n.join("")};
-  var pile=function(Q){return '<span class="rfee-av">'+Q.slice(0,5).map(av).join("")+(Q.length>5?'<span class="rfav rfee-n">+'+(Q.length-5)+"</span>":"")+"</span>"};
+  var pile=function(Q){return '<span class="rfee-av">'+Q.slice(0,3).map(av).join("")+(Q.length>3?'<span class="rfav rfee-n">+'+(Q.length-3)+"</span>":"")+"</span>"};
   var lib=P.filter(function(p){return !E.get(k,p.n)}),cons=null;
   if(lib.length){[k,iso(plus(x,1))].forEach(function(j){if(cons)return;Object.keys(C).forEach(function(id){var c=C[id];if(cons||!c||c.st==="done")return;var b=E.besoin(id,j),q=E.qui(id,j).length;if(b>q)cons={id:id,n:c.n,m:b-q,j:j}})});
-    h+='<div class="rftl rf-dk rfee rfee-pl"><span class="rfee-h"><b>À placer</b>'+(cons?'<button type="button" class="rfpill" data-rfp="pl:'+esc(lib[0].n)+":"+esc(cons.id)+":"+k+'">Placer chez '+esc(eqCourt(cons.n))+"</button>":"")+'</span><span class="rfee-q">'+pile(lib)+"<span>"+esc(noms(lib))+"</span></span></div>"}
+    h+='<div class="rfrw"><div class="rf-tc"><b>'+lib.length+'</b><small>à placer</small></div><div class="rfcd rf-dk"><div class="rf-x"><b>'+esc(noms(lib))+"</b><small>"+(cons?"Il manque "+cons.m+" chez "+esc(eqCourt(cons.n)):"Rien de prévu ce jour")+"</small></div>"+(cons?'<button type="button" class="rfpill rfee-go" data-rfp="pl:'+esc(lib[0].n)+":"+esc(cons.id)+":"+k+'">Placer</button>':"")+"</div></div>"}
   Object.keys(C).map(function(id){return C[id]}).filter(function(c){return c&&(E.qui(c.id,k).length||(c.st!=="done"&&E.besoin(c.id,k)>0))}).sort(function(a,b){return E.qui(b.id,k).length-E.qui(a.id,k).length}).forEach(function(c){
     var Q=E.qui(c.id,k),m=E.besoin(c.id,k)-Q.length;
-    h+='<button type="button" class="rftl rfee" data-rfp="orig"><span class="rfee-h"><b>'+esc(eqCourt(c.n))+"</b>"+(m>0?'<em class="rfee-m">Il manque '+m+"</em>":"")+'</span><small class="rfee-l">'+esc([c.v,E.heures?eqH(E.heures(c.id,k)):""].filter(Boolean).join(" · "))+'</small><span class="rfee-q">'+(Q.length?pile(Q)+"<span>"+esc(noms(Q))+"</span>":"<span>Personne pour l’instant</span>")+"</span></button>"});
+    h+='<div class="rfrw"><div class="rf-tc"><b>'+Q.length+"</b><small>pers.</small>"+'</div><button type="button" class="rfcd" data-rfp="orig"><div class="rf-x"><b>'+esc(eqCourt(c.n))+"</b><small>"+(m>0?'<span class="rfee-m">Il manque '+m+"</span> · ":"")+esc([c.v,E.heures?eqH(E.heures(c.id,k)):""].filter(Boolean).join(" · "))+'</small><span class="rfee-nm">'+(Q.length?esc(noms(Q)):"Personne pour l’instant")+"</span></div>"+(Q.length?pile(Q):"")+"</button></div>"});
   var A=P.filter(function(p){var v=E.get(k,p.n);return v&&!C[v]});
   if(A.length){var G={};A.forEach(function(p){var t=E.nomCase(E.get(k,p.n)).replace("Repos ou congé","Repos");(G[t]=G[t]||[]).push(p)});
-    h+='<button type="button" class="rftl rfee rfee-ai" data-rfp="orig">'+Object.keys(G).map(function(t){return '<span class="rfee-q"><b>'+esc(t)+"</b>"+pile(G[t])+"<span>"+esc(noms(G[t]))+"</span></span>"}).join("")+"</button>"}
+    h+='<div class="rfrw"><div class="rf-tc"></div><button type="button" class="rfdem rfee-ai" data-rfp="orig">'+Object.keys(G).map(function(t){return "<span><b>"+esc(t)+"</b> · "+esc(noms(G[t]))+"</span>"}).join("")+"</button></div>"}
   return '<div class="rfeq rfeq-ve"><div class="rfeq-d">'+h+"</div></div>"}
 function eqCourt(n){return String(n||"").replace(/^(M\.|Mme|Mlle|Mr|Monsieur|Madame)\s+/,"")}
 var EQV=lsG("pc-eq-v","a");
