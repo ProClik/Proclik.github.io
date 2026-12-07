@@ -836,7 +836,7 @@ html[data-theme=dark] .ch-cle-big{background:#0A0A0B}html[data-theme=dark] .ch-c
 /* 7/12 boîte à clé dessinée : les chiffres s'écrivent dans les molettes */
 .ch-cle-des{background:var(--rf-card,#fff);border-radius:26px;padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:16px}
 .ch-cle-dt{display:flex;flex-direction:column;gap:3px;min-width:0}.ch-cle-dt b{font-size:15px;font-weight:600;color:var(--rf-ink,#0F0F10)}html[data-theme=dark] .ch-cle-dt b{color:#F4F4F5}
-.ch-cle-dz{position:relative;display:block;flex:none;width:150px}
+.ch-cle-dz{position:relative;display:block;flex:none;width:132px}
 .ch-cle-svg{display:block;width:100%;height:auto}
 .ch-cle-svg .t{fill:none;stroke:var(--rf-ink,#0F0F10);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ch-cle-svg .m{fill:var(--rf-blk,#262628)}
@@ -848,16 +848,3 @@ html[data-theme=dark] .ch-cle-big{background:#0A0A0B}html[data-theme=dark] .ch-c
 html[data-theme=dark] .ch-cle-des{background:#1A1A1C}html[data-theme=dark] .ch-cle-svg .t{stroke:#F4F4F5}html[data-theme=dark] .ch-cle-svg .m{fill:#3A3A3D}
 @media (min-width:700px){.ch-cle-dz{width:150px}}
 @media (max-height:700px){.ch-cle>.hint{display:none}}
-/* 7/12 10h41 vraies molettes qui roulent */
-.ch-cle-rs{position:absolute;top:35.2%;height:33.6%;display:flex;touch-action:none;-webkit-user-select:none;user-select:none}
-.ch-cle-r{position:relative;flex:1;height:100%;overflow:hidden;border-radius:10px;cursor:ns-resize;touch-action:none;outline:none;color:#fff;background:var(--rf-blk,#262628)}
-.ch-cle-r::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0) 34%,rgba(0,0,0,0) 66%,rgba(0,0,0,.55))}
-.ch-cle-r:focus-visible{box-shadow:0 0 0 2px #C9A46A}
-.ch-cle-rc{position:absolute;left:0;right:0;top:50%;margin-top:calc(var(--l,14px) * -1.5);display:flex;flex-direction:column;align-items:center;transition:transform .12s ease-out}
-.ch-cle-rc>*{display:block;height:var(--l,14px);line-height:var(--l,14px);font-family:Geist,system-ui,-apple-system,sans-serif;font-weight:600;font-style:normal}
-.ch-cle-rc i{color:rgba(255,255,255,.4);font-size:.8em}
-.ch-cle-rc b.v{color:rgba(255,255,255,.35)}
-.ch-cle-lk{display:flex;gap:14px;margin-top:6px}
-html body .ch-cle-lk button{border:0;background:none;box-shadow:none;padding:4px 0;margin:0;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;color:var(--rf-ink,#0F0F10);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(0,0,0,.2);cursor:pointer;min-height:0;width:auto}
-html[data-theme=dark] .ch-cle-lk button{color:#F4F4F5;text-decoration-color:rgba(255,255,255,.25)}
-html[data-theme=dark] .ch-cle-r{background:#3A3A3D}

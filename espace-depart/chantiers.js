@@ -361,47 +361,20 @@ function chwLier(c){var id=c.id;
 /* 7/12 Cyril : « un dessin style ProClik de la boîte à clé, on pourra mettre directement les numéros dedans ».
    Boîte à code en trait fin (anse en haut, molettes noires comme le bloc du haut, couvercle en bas) ; les chiffres du code
    s'écrivent dans les molettes. Le vrai champ est posé (invisible) sur les molettes : on touche les chiffres pour écrire. */
-function cleDessin(cd,nR){cd=String(cd||'');var court=!!nR||/^[0-9A-Za-z]{0,6}$/.test(cd),n=nR||(court?Math.max(4,cd.length):1),W=240,
+function cleDessin(cd){cd=String(cd||'');var court=/^[0-9A-Za-z]{0,6}$/.test(cd),n=court?Math.max(4,cd.length):1,W=240,
   mw=n>4?20:30,gap=n>4?5:8,tot=court?n*mw+(n-1)*gap:144,x0=(W-tot)/2,h='';
  if(court)for(var i=0;i<n;i++){var ch=cd.charAt(i),x=x0+i*(mw+gap);
-  if(nR)continue;
   h+='<rect class="m" x="'+x+'" y="104" width="'+mw+'" height="50" rx="10"/><path class="r" d="M'+(x+6)+' 112h'+(mw-12)+'M'+(x+6)+' 146h'+(mw-12)+'"/>'+
    '<text x="'+(x+mw/2)+'" y="'+(n>4?135:137)+'" class="'+(ch?'c':'c v')+(n>4?' s':'')+'">'+(ch?esc(ch):'–')+'</text>'}
  else h='<rect class="m" x="'+x0+'" y="104" width="'+tot+'" height="50" rx="12"/><text x="'+(W/2)+'" y="136" class="c l">'+esc(cd.length>10?cd.slice(0,9)+'…':cd)+'</text>';
  return '<svg class="ch-cle-svg" viewBox="0 0 240 250" aria-hidden="true">'+
   '<path class="t" d="M84 62V44a36 36 0 0 1 72 0v18"/><path class="t" d="M96 62V46a24 24 0 0 1 48 0v16"/>'+
   '<rect class="t b" x="24" y="62" width="192" height="176" rx="34"/>'+
-  '<rect class="t" x="38" y="80" width="164" height="100" rx="20"/>'+h+
-  '<rect class="t" x="74" y="194" width="92" height="30" rx="11"/><path class="t" d="M110 209h20"/>'+
+  '<rect class="t" x="38" y="88" width="164" height="82" rx="20"/>'+h+
+  '<rect class="t" x="70" y="186" width="100" height="34" rx="12"/><path class="t" d="M110 203h20"/>'+
   '</svg>'}
-/* 7/12 10h41 Cyril : « le même système que les vraies boîtes à clé, avec les molettes pour changer les numéros ».
-   Chaque molette se fait rouler du doigt (glisser vers le haut ou le bas, ou toucher le haut / le bas de la molette) ;
-   le chiffre d'avant et d'après se devinent au-dessus et en dessous, comme sur une vraie boîte. 4, 5 ou 6 molettes.
-   Une molette jamais touchée reste « – » ; un code avec des lettres (déjà noté) garde le champ à écrire. */
-function cleRoues(dz,ci,n,surChange){var V=String(ci.value||'').split('').slice(0,n).map(function(x){return x==='_'?'':x}),W=240,mw=n>5?22:n>4?26:30,gap=n>5?5:n>4?6:8,tot=n*mw+(n-1)*gap,x0=(W-tot)/2;
- while(V.length<n)V.push('');
- var o=$('.ch-cle-rs',dz);if(!o){o=document.createElement('span');o.className='ch-cle-rs';dz.appendChild(o)}
- o.style.cssText='left:'+(x0/W*100)+'%;width:'+(tot/W*100)+'%;column-gap:'+(gap/tot*100)+'%';
- function aff(i,dy){var r=o.children[i];if(!r)return;var v=V[i],c=v===''?null:+v,f=function(d){return c==null?(d?'':'–'):String((c+d+10)%10)};
-  var L=Math.max(10,r.clientHeight*.4)||14;r.style.fontSize=Math.round(L*.92)+'px';r.style.setProperty('--l',L+'px');
-  r.innerHTML='<span class="ch-cle-rc" style="transform:translateY('+(dy||0)+'px)"><i>'+f(-1)+'</i><b class="'+(c==null?'v':'')+'">'+f(0)+'</b><i>'+f(1)+'</i></span>';
-  r.setAttribute('aria-valuenow',c==null?'':c);r.setAttribute('aria-valuetext',c==null?'pas encore choisi':String(c))}
- function pas(i,d){var v=((V[i]===''?0:+V[i])+d+10)%10;V[i]=String(v);aff(i,0);try{if(navigator.vibrate)navigator.vibrate(6)}catch(e){}ecrit()}
- function ecrit(){ci.value=V.every(function(x){return x!==''})?V.join(''):V.some(function(x){return x!==''})?V.map(function(x){return x===''?'_':x}).join(''):'';if(surChange)surChange()}
- o.innerHTML='';o.className='ch-cle-rs n'+n;for(var i=0;i<n;i++){var r=document.createElement('span');r.className='ch-cle-r';r.setAttribute('role','spinbutton');r.setAttribute('tabindex','0');r.setAttribute('aria-label','Molette '+(i+1));r.setAttribute('aria-valuemin','0');r.setAttribute('aria-valuemax','9');o.appendChild(r);aff(i,0);
-  (function(i,r){var y0=null,dj=0,h=0,bouge=false;
-   r.addEventListener('pointerdown',function(e){y0=e.clientY;dj=0;bouge=false;h=r.getBoundingClientRect().height*.4;try{r.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
-   r.addEventListener('pointermove',function(e){if(y0==null)return;var dy=e.clientY-y0;if(Math.abs(dy)>4)bouge=true;
-    /* vers le haut = chiffre suivant (comme on fait rouler une vraie molette avec le pouce) */
-    while(dy-dj<=-h){dj-=h;pas(i,1)}while(dy-dj>=h){dj+=h;pas(i,-1)}
-    var c=r.firstChild;if(c)c.style.transform='translateY('+Math.max(-h,Math.min(h,dy-dj))*.6+'px)'});
-   var fin=function(e){if(y0==null)return;if(!bouge){var b=r.getBoundingClientRect();pas(i,e.clientY<b.top+b.height/2?1:-1)}else aff(i,0);y0=null};
-   r.addEventListener('pointerup',fin);r.addEventListener('pointercancel',function(){y0=null;aff(i,0)});
-   r.addEventListener('keydown',function(e){if(e.key==='ArrowUp'){pas(i,1);e.preventDefault()}else if(e.key==='ArrowDown'){pas(i,-1);e.preventDefault()}else if(/^[0-9]$/.test(e.key)){V[i]=e.key;aff(i,0);ecrit();var nx=o.children[i+1];if(nx)nx.focus()}})})(i,r)}
- requestAnimationFrame(function(){for(var k=0;k<n;k++)aff(k,0)});ecrit();
- return {vider:function(){for(var k=0;k<n;k++){V[k]='';aff(k,0)}ecrit()}}}
-function cleFenetre(c){var cd=String(c.cle||''),PL=(c.clePh||[]).slice(),MAXP=5,RO=/^[0-9]{0,6}$/.test(cd),NR=Math.max(4,cd.length);
- X.xopen('Boîte à clé',c.n+(c.v?' · '+c.v:''),'<div class="ch-cle"><div class="ch-cle-des"><span class="ch-cle-dz'+(RO?' ro':'')+'">'+cleDessin(cd,RO?NR:0)+'<input id="ch-cle-in"'+(RO?' type="hidden"':'')+' aria-label="Code de la boîte à clé" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" value="'+esc(cd)+'"></span><span class="ch-cle-dt"><b>Code de la boîte</b><small>'+(RO?'Faites tourner les molettes':'Touchez les chiffres pour l\'écrire')+'</small>'+(RO?'<span class="ch-cle-lk"><button type="button" id="ch-cle-nb">'+NR+' chiffres</button><button type="button" id="ch-cle-vd">Effacer</button></span>':'')+'</span></div>'+
+function cleFenetre(c){var cd=String(c.cle||''),PL=(c.clePh||[]).slice(),MAXP=5;
+ X.xopen('Boîte à clé',c.n+(c.v?' · '+c.v:''),'<div class="ch-cle"><div class="ch-cle-des"><span class="ch-cle-dz">'+cleDessin(cd)+'<input id="ch-cle-in" aria-label="Code de la boîte à clé" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" value="'+esc(cd)+'"></span><span class="ch-cle-dt"><b>Code de la boîte</b><small>Touchez les chiffres pour l\'écrire</small></span></div>'+
   '<label class="field">Où est la boîte<input id="ch-cle-ou" autocomplete="off" placeholder="Ex. : à gauche du portail" maxlength="80" value="'+esc(String(c.cleOu||''))+'"></label>'+
   '<div class="ch-cle-ph" id="ch-cle-ph"></div>'+
   '<p class="hint">Il s\'affiche sur la page du chantier, pour vous et pour ceux qui ont accès à ce chantier. Laissez le code vide pour l\'enlever.</p></div>',
@@ -414,13 +387,8 @@ function cleFenetre(c){var cd=String(c.cle||''),PL=(c.clePh||[]).slice(),MAXP=5,
    $$('#ch-cle-ph [data-clez]').forEach(function(b){b.addEventListener('click',function(){cleGrand(PL,+b.dataset.clez)})});
    var ad=$('#ch-cle-add');if(ad)boutonFichier(ad,'cle-ph','image/*',false,true,function(F){var place=MAXP-PL.length;F.slice(0,place).forEach(function(f){cleReduire(f,function(u){if(u&&PL.length<MAXP){PL.push(u);vue()}})});if(F.length>place)X.toast('5 photos au plus','Les premières sont gardées.')})}
   vue();
-  var ci=$('#ch-cle-in'),dz=$('.ch-cle-dz');
-  if(ci&&dz&&RO){var RR=null,monte=function(){var sv=$('.ch-cle-svg',dz);if(sv)sv.outerHTML=cleDessin('',NR);RR=cleRoues(dz,ci,NR)};monte();
-   var nb=$('#ch-cle-nb');if(nb)nb.addEventListener('click',function(){NR=NR>=6?4:NR+1;ci.value=ci.value.slice(0,NR);nb.textContent=NR+' chiffres';monte()});
-   var vd=$('#ch-cle-vd');if(vd)vd.addEventListener('click',function(){if(RR)RR.vider()})}
-  else if(ci&&dz){var maj=function(){var sv=$('.ch-cle-svg',dz);if(sv)sv.outerHTML=cleDessin(ci.value.trim())};ci.addEventListener('input',maj);ci.addEventListener('change',maj)}
+  var ci=$('#ch-cle-in'),dz=$('.ch-cle-dz');if(ci&&dz){var maj=function(){var sv=$('.ch-cle-svg',dz);if(sv)sv.outerHTML=cleDessin(ci.value.trim())};ci.addEventListener('input',maj);ci.addEventListener('change',maj)}
   var ok=$('#ch-cle-ok');if(ok)ok.addEventListener('click',function(){var v=String(($('#ch-cle-in')||{}).value||'').trim().slice(0,16);
-   if(v.indexOf('_')>=0){X.toast('Il manque un chiffre','Faites tourner chaque molette, ou touchez « Effacer ».');return}
    var w=String(($('#ch-cle-ou')||{}).value||'').trim().slice(0,80);
    if(v)c.cle=v;else delete c.cle;if(w)c.cleOu=w;else delete c.cleOu;if(PL.length)c.clePh=PL.slice();else delete c.clePh;saveCH();X.xclose();if(cur===c.id&&!ong)ouvrir(c.id);X.toast(v?'Code enregistré':'Code enlevé',v?'Boîte à clé : '+v+(w?' · '+w:''):c.n)})})}
 /* une photo à la fois (URL.createObjectURL, sans copie de l'original : l'iPhone ne ferme plus la page), réduite à 1280 px */
