@@ -794,8 +794,11 @@ function finances(c){if(rfOn())return rentaRF(c);
 function fourTuiles(c){var reel=(c.reel||[]).reduce(function(s,r){return s+num(r[1])},0),L=window.PCPLAN&&PCPLAN.livraisons?PCPLAN.livraisons(c.id).filter(function(x){return !x.passe}):[],h='';
  if(c.prev)h+='<button type="button" class="fo-tu" data-fotu="ach"><span class="fo-ti">'+SVG(PW.eur)+'</span><b>Achats</b><small>'+(reel?eur(reel).replace(/,\d\d/,'')+' sur '+eur(c.prev).replace(/,\d\d/,''):'prévu '+eur(c.prev).replace(/,\d\d/,''))+'</small></button>';
  if(window.PCPLAN&&PCPLAN.livHTML)h+='<button type="button" class="fo-tu" data-fotu="liv"><span class="fo-ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><b>Livraisons</b><small>'+(L.length?esc(String(L[0].quand||'').split(' à ')[0].replace(/^(\S{3})\S*\s+(\d+)\s+(\S{3,4})\S*.*$/,'$1. $2 $3.'))+(L.length>1?' · +'+(L.length-1):''):'aucune prévue')+'</small></button>';
+ /* 7/12 Cyril : « Demander un prix » sort de la barre d'outils (boutons trop petits) → tuile */
+ var td=(c.four||[]).filter(function(x){return x[2]==='à prévoir'}).length;if(td&&c.st!=='done')h+='<button type="button" class="fo-tu" data-fotu="prix"><span class="fo-ti">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span><b>Prix</b><small>'+td+' à demander</small></button>';
  return h?'<div class="fo-tus">'+h+'</div>':''}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fotu]');if(!b||!cur||!CH[cur])return;var c=CH[cur];
+ if(b.dataset.fotu==='prix'){var fp=$('#ch-fdp');if(fp)fp.click();return}
  if(b.dataset.fotu==='ach')X.xopen('Achats réels face au prévu',c.n,achats(c)||'<p class="hint">Pas encore d\'achat.</p>','<button class="btn" data-xclose>Fermer</button>');
  else{X.xopen('Livraisons et délais',c.n+' · aussi dans le planning',PCPLAN.livHTML(c),'<button class="btn" data-xclose>Fermer</button>');if(PCPLAN.lierLiv)PCPLAN.lierLiv(c)}});
 function achats(c){if(!c.prev)return '';var reel=(c.reel||[]).reduce(function(s,r){return s+num(r[1])},0);

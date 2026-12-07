@@ -1594,3 +1594,13 @@ html.rf #rfout .rfo-s span{max-width:78px;white-space:normal;text-align:center;l
 html.rf #rfout:has(.rfo-s:nth-child(3)) .rfo-s{min-width:0;padding:0 6px}
 html.rf #rfout:has(.rfo-s:nth-child(3)) .rfo-s svg{width:20px;height:20px}
 html.rf.rfp.rf-fen0 body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x){height:calc(var(--rf-bas,760px) + 62px)!important;max-height:calc(var(--rf-bas,760px) + 62px)!important}
+
+/* 7/12 Cyril : icônes de la barre d'outils au même trait que la vraie barre ; 4 tuiles = 2 × 2 */
+html.rf #rfout .rfo-s{color:#8E8E93;font-size:11px}
+html.rf #rfout svg,html.rf #rfout .rfo-p svg{stroke-width:1.35}
+html.rf #rfout .rfo-s svg{width:22px;height:22px}
+html.rf #rfout .rfo-p svg{width:24px;height:24px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(4)){grid-template-columns:1fr 1fr!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(4)) .fo-tu{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:0;align-items:center}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(4)) .fo-tu .fo-ti{grid-row:1/3;margin:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(4)) .fo-tu b,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(4)) .fo-tu small{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
