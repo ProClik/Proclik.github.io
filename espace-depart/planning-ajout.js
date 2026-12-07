@@ -143,7 +143,10 @@ function chantier(c,d1,d2){var a=new Date(d1+'T12:00:00'),b=new Date((d2||d1)+'T
  for(var d=new Date(a);d<=b&&L.length<60;d.setDate(d.getDate()+1)){var w=d.getDay();if(w&&w!==6)L.push(iso(d))}
  L.forEach(function(x,i){var e={d:x,s:'08:00',e:'17:00',k:'plan',t:c.n+' · '+c.t,w:c.v+(L.length>1?' · jour '+(i+1)+' sur '+L.length:''),x:{ch:c.id}};EV.push(e);garder(e)});
  redessiner();}
-window.PCPLAN={st:{tous:stTous,de:stDe,jours:stJours,texte:stTexte,sms:stSms},fiche:fiche,livraisons:livraisons,livHTML:livHTML,lierLiv:lierLiv,chantier:chantier};
+/* 7/12 planning du chantier : ajouter / retirer un évènement sans passer par la fiche */
+function ajoute(e){EV.push(e);garder(e);redessiner()}
+function retire(f){var n=0;for(var i=EV.length-1;i>=0;i--){if(f(EV[i])){EV.splice(i,1);n++}}AJ=AJ.filter(function(e){return !f(e)});X.lsSet('pc-ev1',AJ);if(n)redessiner();return n}
+window.PCPLAN={ajoute:ajoute,retire:retire,st:{tous:stTous,de:stDe,jours:stJours,texte:stTexte,sms:stSms},fiche:fiche,livraisons:livraisons,livHTML:livHTML,lierLiv:lierLiv,chantier:chantier};
 redessiner();
 })();
 

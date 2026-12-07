@@ -50,7 +50,7 @@ function compte(el,delai){if(el._rfaN)return;var tn=null;for(var i=0;i<el.childN
     if(k<1){tn.nodeValue=fmt(v*k);requestAnimationFrame(pas)}else{tn.nodeValue=fin;el._rfaN=0}}
   requestAnimationFrame(pas)}
 function chiffres(scope,blocH,delai){var L=scope.querySelectorAll(".rfh-n,b,strong,.big,[class*='-n'],[class*='mt'],span,div");var k=0;
-  for(var i=0;i<L.length&&k<8;i++){var e=L[i];if(!e.offsetParent)continue;var r=e.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight-90)continue;
+  for(var i=0;i<L.length&&k<8;i++){var e=L[i];if(!e.offsetParent||e.closest(".chag-w")||/→/.test(e.textContent))continue; /* 7/12 : les jours du planning du chantier et les dates ne comptent pas */var r=e.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight-90)continue;
     var fs=parseFloat(getComputedStyle(e).fontSize);var dansBloc=blocH&&blocH.contains(e);if(fs<(dansBloc?20:18))continue;
     var tx=0;for(var j=0;j<e.childNodes.length;j++){var n=e.childNodes[j];if(n.nodeType===3&&n.nodeValue.trim())tx++}if(tx!==1)continue;
     var before=e._rfaN;compte(e,delai);if(e._rfaN&&!before)k++}}

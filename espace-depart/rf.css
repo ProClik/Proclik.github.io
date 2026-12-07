@@ -1626,3 +1626,6 @@ html.rf body:not(#z) #chx .chag{display:flex;flex-direction:column}
 html.rf body:not(#z) .chag-ok{display:block;width:11px;height:6px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin:2px 0 4px}
 html.rf body:not(#z) #chx .chag-w{max-height:250px}
 @media (max-height:600px){html.rf body:not(#z) #chx .chag-aide{display:none}html.rf body:not(#z) #chx .chag-pa{width:44px;height:44px;font-size:16px}html.rf body:not(#z) #chx .chag-qh{margin-top:0;font-size:15px}html.rf body:not(#z) #chx .chag-q{gap:8px}html.rf body:not(#z) #chx .chag-p{gap:3px}}
+
+html.rf body:not(#z) .chag-ji i.st{background:#fff;color:#111}
+html.rf body:not(#z) .chag-j:not(.on) .chag-ji i.st{background:var(--rf-soft);color:var(--rf-ink)}
