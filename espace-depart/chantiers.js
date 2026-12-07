@@ -1077,11 +1077,22 @@ function agAjout(c){var E=(window.PCEQ&&equipeOn()&&PCEQ.EQ)||[],S=(window.PCPLA
   $$('#x-in [data-ags]').forEach(function(b){b.onclick=function(){X.xclose();agSalJours(c,b.dataset.ags,1)}});
   $$('#x-in [data-agt]').forEach(function(b){b.onclick=function(){X.xclose();if(b.dataset.agt==='+')PCPLAN.fiche({ty:'st',ch:c.id,st:'+',d:agSemaine(c)});else agStJours(c,b.dataset.agt,1)}})})}
 /* un salarié : ses jours de la semaine sur ce chantier (d'office les jours du chantier quand on vient de l'ajouter) */
+/* 7/12 Cyril « juste une notification ? les deux en même temps ? » : on prévient pour de vrai.
+   Le service envoie une notification s'il l'a activée sur son téléphone, sinon un SMS avec le lien de sa page (jamais les deux).
+   Pas encore de page (aucun lien envoyé) : on propose de lui envoyer son lien. En démo : simple message. */
+function agPrevenir(c,p,nouveau){var A=window.PCACCES,R=window.PCROLE,nom=p.n||'';
+ if(!(A&&A.reel&&A.reel()&&R&&R.api)){X.toast(nom+' est prévenu',(nouveau?'Ajouté · ':'')+'il voit ses jours dans son Espace');return}
+ R.api('/espace/prevenir',{ch:c.id,chn:c.n,personnes:[p]}).then(function(x){var e=x&&x.ok&&x.personnes&&x.personnes[0]?x.personnes[0].etat:'';
+  if(e==='notif')X.toast(nom+' est prévenu','Par une notification sur son téléphone');
+  else if(e==='sms')X.toast(nom+' est prévenu','Par SMS, avec le lien de sa page');
+  else if(e==='sans-acces'){X.toast(nom+' n’a pas encore sa page','Envoyez-lui son lien : il verra ses jours et pourra confirmer');setTimeout(function(){if(p.kind==='sal')A.envoyer(p.n);else A.lienInvite({kind:p.kind,ch:c.id,eid:p.eid||'',n:p.n})},500)}
+  else X.toast('Pas pu le prévenir',e==='sans-tel'?'Il n’a pas de numéro de portable : ajoutez-le dans sa fiche.':'Réessayez dans un instant.')},
+  function(){X.toast('Pas de réseau','Réessayez quand vous aurez du réseau.')})}
 function agSalJours(c,n,nouveau){var Q=PCEQ,w=agSemaine(c),D=[0,1,2,3,4].map(function(i){return agPlus(w,i)});
  if(nouveau){var J=D.filter(function(k){return agJourCh(c,k).some(agEstCh)});J.forEach(function(k){if(!Q.get(k,n))Q.set(k,n,c.id)})}
  var CONF=null;function corps(){var ail=D.filter(function(k){var v=Q.get(k,n);return v&&v!==c.id});return '<p class="hint" style="margin:0 0 10px">Ses jours sur ce chantier, semaine du '+agMoisC(w)+'.</p><div class="chag-w">'+D.map(function(k){var v=Q.get(k,n),on=v===c.id,au=v&&!on,dd=new Date(k+'T12:00:00');return '<button type="button" class="chag-j'+(on?' on':'')+(au?' ail':'')+(CONF===k?' conf':'')+'" data-agk2="'+k+'"><small>'+JS7[dd.getDay()]+'</small><b>'+dd.getDate()+'</b><span class="chag-js">'+(on?AGOK:au?'<em class="chag-ail">'+esc(CONF===k?'Ici ?':Q.nomCase(v))+'</em>':'+')+'</span></button>'}).join('')+'</div>'+(ail.length?'<p class="hint" style="margin:10px 0 0">'+(CONF?'Touchez encore pour le déplacer sur ce chantier.':'En gris : il est déjà ailleurs ce jour-là.')+'</p>':'')}
  function lie(){$$('#x-in [data-agk2]').forEach(function(b){b.onclick=function(){var k=b.dataset.agk2,v=Q.get(k,n);if(v&&v!==c.id&&CONF!==k){CONF=k;$('#x-in').innerHTML=corps();lie();return}CONF=null;Q.set(k,n,v===c.id?'':c.id);if(Q.get(k,n)===c.id&&!agJourCh(c,k).some(agEstCh))PCPLAN.chantier(c,k,k);$('#x-in').innerHTML=corps();lie()}})}
- X.xopen(n,c.n,corps(),'<button class="btn go" id="agsj-ok" style="width:100%">C’est bon</button>',function(){lie();$('#agsj-ok').addEventListener('click',function(){X.xclose();try{PCEQ.prevenir(c.id)}catch(_){}recharger('agenda');X.toast(n+' est prévenu',(nouveau?'Ajouté · ':'')+'il voit ses jours dans son Espace')})})}
+ X.xopen(n,c.n,corps(),'<button class="btn go" id="agsj-ok" style="width:100%">C’est bon</button>',function(){lie();$('#agsj-ok').addEventListener('click',function(){X.xclose();try{PCEQ.prevenir(c.id)}catch(_){}recharger('agenda');agPrevenir(c,{kind:'sal',n:n,jours:D.filter(function(k){return Q.get(k,n)===c.id})},nouveau)})})}
 /* un sous-traitant : ses jours de la semaine sur ce chantier (comme un salarié), et ses jours par SMS */
 function agStJours(c,id,nouveau){var t=PCPLAN.st.de(id);if(!t)return;var w=agSemaine(c),D=[0,1,2,3,4].map(function(i){return agPlus(w,i)});
  function a(k){return X.EV.some(function(e){return e.k==='st'&&e.x&&e.x.st===id&&e.x.ch===c.id&&e.d===k})}
@@ -1092,7 +1103,7 @@ function agStJours(c,id,nouveau){var t=PCPLAN.st.de(id);if(!t)return;var w=agSem
  function lie(){$$('#x-in [data-agk3]').forEach(function(b){b.onclick=function(){var k=b.dataset.agk3;if(a(k))PCPLAN.retire(function(e){return e.k==='st'&&e.x&&e.x.st===id&&e.x.ch===c.id&&e.d===k});else mettre(k);$('#x-in').innerHTML=corps();lie()}})}
  X.xopen(t.n,c.n,corps(),'<button class="btn" id="agst-sms">Lui envoyer par SMS</button><button class="btn go" id="agst-ok">C’est bon</button>',function(){lie();
   $('#agst-sms').addEventListener('click',function(){PCPLAN.st.sms(id,c.id)});
-  $('#agst-ok').addEventListener('click',function(){X.xclose();recharger('agenda');X.toast(t.n+' est prévenu',(nouveau?'Ajouté · ':'')+'il reçoit ses jours par SMS et dans son Espace')})})}
+  $('#agst-ok').addEventListener('click',function(){X.xclose();recharger('agenda');agPrevenir(c,{kind:'ent',eid:id,n:t.n,jours:D.filter(a)},nouveau)})})}
 function agListe(c){X.xopen('Liste du chantier',c.n+' · tout le monde la voit',PCLISTE.html(c.id),'<button class="btn go" data-xclose style="width:100%">C’est bon</button>',function(){var z=document.querySelector('#x-in #ch-liste');if(z)PCLISTE.lier(z,c.id,function(){X.xclose();agListe(c)})})}
 function agBasc(c,k,mettre){var dd=new Date(k+'T12:00:00');
  if(!mettre){agRetirer(c,function(x){return x===k});PCPLAN.retire(function(e){return e.k==='st'&&e.x&&e.x.ch===c.id&&e.d===k});if(window.PCEQ&&PCEQ.EQ)PCEQ.EQ.forEach(function(p){if(PCEQ.get(k,p.n)===c.id)PCEQ.set(k,p.n,'')})}

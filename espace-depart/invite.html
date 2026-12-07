@@ -58,6 +58,15 @@ button.ln{background:var(--n1-bg);box-shadow:var(--n1-pk)}
 .jour span{display:block;font-size:11.5px;color:var(--n1-muted);font-weight:700;margin-top:2px}
 .jour.next{background:var(--n1-calme);box-shadow:inset 0 0 0 2px var(--n1-laiton)}
 .jour.passe{opacity:.45}
+/* 7/12 présence : on touche un jour pour dire « pas là » (et on le retouche pour revenir) */
+button.jour{border:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.jour.ok span.pr{color:var(--n1-laiton)}
+.jour.non{background:transparent;box-shadow:inset 0 0 0 2px #E5484D}
+.jour.non span.pr{color:#E5484D}
+.jour span.pr{margin-top:4px;font-size:11.5px}
+.nt{display:flex;align-items:center;gap:12px}
+.nt .tx{flex:1;min-width:0}.nt .tx b{display:block;font-size:15px}.nt .tx small{display:block;color:var(--n1-muted);font-size:12.5px;margin-top:2px}
+.nt button{flex:none}
 /* plan miniature */
 .planr svg{width:100%;height:auto;max-height:60vh;display:block;border-radius:16px;background:var(--n1-bg);box-shadow:inset 0 0 0 1px var(--n1-line)}
 .phr{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
@@ -377,6 +386,29 @@ function msgs(){var dj='',n=P.ent.length;
   var mien=x.de===moi.id,q=quiM(x.de);
   return sep+'<div class="m'+(mien?' moi':'')+'">'+(mien?'':'<span class="av">'+icM(q.ic)+'</span>')+'<div class="c">'+(mien?'':'<span class="n">'+esc(q.n)+(q.m?' <small>'+esc(q.m)+'</small>':'')+'</span>')+
    '<p class="bu">'+esc(x.t)+'</p><span class="h">'+esc(String(x.h||'').split(' · ')[1]||'')+'</span></div></div>'}).join('')}
+/* ---------- 7/12 PRÉSENCE : « Je serai là », ou toucher un jour pour dire « Pas là » (P.pres[moi.id][jour]) ---------- */
+function mesPres(){P.pres=P.pres&&typeof P.pres==='object'?P.pres:{};var o=P.pres[moi.id];return o&&typeof o==='object'?o:{}}
+function aVenir(){return J.filter(function(j){return j[0]>=AUJ}).map(function(j){return j[0]})}
+function toutConfirme(){var o=mesPres(),L=aVenir();return L.length&&L.every(function(k){return o[k]==='ok'||o[k]==='non'})}
+function poser(k,v,attendre){var o={};var a=mesPres();for(var x in a)if(x!=='_r')o[x]=a[x];if(v)o[k]=v;else delete o[k];P.pres[moi.id]=o;if(!attendre)sauver()}
+function jourCourt(k){var d=dd(k);return JC[d.getDay()].replace('.','')+' '+d.getDate()+' '+MC[d.getMonth()].replace('.','')}
+/* ---------- 7/12 NOTIFICATIONS : être prévenu quand on vous met sur ce chantier ---------- */
+function pushOk(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function ios(){return /iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function horsEcran(){return !((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true)}
+function etatNotif(){if(!REEL||!REEL.api)return 'demo';if(pushOk())return Notification.permission==='granted'&&lit('pc-inv-push-'+CID)?'on':Notification.permission==='denied'?'bloque':'off';return ios()&&horsEcran()?'installer':'impossible'}
+function carteNotif(){var e=etatNotif();if(e==='on'||e==='impossible'||e==='demo'&&REEL)return '';
+ var s=e==='installer'?'Sur iPhone : Partager › « Sur l’écran d’accueil », puis rouvrez la page depuis son icône.':e==='bloque'?'Elles sont refusées : autorisez-les dans les réglages du téléphone.':'Quand '+esc(ARTISAN)+' vous met sur ce chantier ou change vos jours.';
+ return '<section class="card monte nt"><span class="ic">'+I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>')+'</span><span class="tx"><b>Être prévenu sur ce téléphone</b><small>'+s+'</small></span>'+(e==='off'||e==='demo'?'<button class="b2 pk" id="ntf">Activer</button>':'')+'</section>'}
+function b64(s){var t=String(s).replace(/-/g,'+').replace(/_/g,'/');t+='==='.slice((t.length+3)%4);var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function activerNotif(){if(!REEL||!REEL.api){toast('Démonstration : sur votre vraie page, les notifications s’activent ici');return}
+ var p;try{p=Notification.requestPermission()}catch(x){p=null}
+ Promise.resolve(p).then(function(r){if((r||Notification.permission)!=='granted'){toast('Pas de notifications : vous recevrez un SMS');return}
+  return navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(reg){
+   return REEL.api('/espace/push/cle').then(function(k){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k.cle)})})})})
+  .then(function(s){return REEL.api('/espace/push/abonner',{abonnement:s.toJSON(),appareil:ios()?'iPhone':'Téléphone'})})
+  .then(function(x){if(!x||!x.ok)throw new Error((x&&x.erreur)||'service');ecrit('pc-inv-push-'+CID,Date.now());toast('C’est activé : vous serez prévenu ici');chantier()})})
+ .catch(function(){toast('Pas pu activer. Réessayez dans un instant.')})}
 function chantier(){
  if(termine)return fini();
  if(ROLE==='cli')return client();
@@ -384,8 +416,8 @@ function chantier(){
  var h='<header class="top"><div class="topin"><span class="logo">'+LOGO+'</span><div class="marque"><b>'+esc(ch.n)+' · '+esc(ch.v)+'</b><small>'+(ROLE==='sal'?'Votre équipe · '+esc(ARTISAN):'Invité par '+esc(ARTISAN))+'</small></div><button class="rb pk" id="theme" aria-label="Jour ou nuit"></button></div></header>'+
  '<main><div class="hi monte"><h1>Bonjour '+esc(moi.n)+'</h1><p>'+esc(moi.m)+' · '+esc(ch.t)+' '+(REEL?'':'<span class="demo">Démonstration</span>')+'</p></div><div class="grille"><div class="col">'+mesRes()+
  (nx?'<section class="now monte"><span class="k">Votre prochain passage</span><b class="t">'+esc(dt(nx[0]))+' · '+esc(nx[1])+'</b><p>'+esc(nx[2])+'. '+esc(ARTISAN)+' compte sur vous ce jour-là.</p>'+
-  '<div class="row"><button class="w" id="jy">'+IC.check+'J\'y serai</button><button class="h" id="iti">'+IC.route+'Itinéraire</button></div></section>':'')+
- '<section class="card monte"><h2><span class="ic">'+IC.cal+'</span>Vos jours sur ce chantier</h2>'+(J.length?'':'<p class="muted" style="margin:0">Pas encore de jour prévu. '+esc(ARTISAN)+' vous prévient dès que c\'est calé.</p>')+'<div class="jours">'+J.map(function(j){var d=dd(j[0]);return '<div class="jour'+(j===nx?' next':j[0]<AUJ?' passe':'')+'"><small>'+JC[d.getDay()]+'</small><b>'+d.getDate()+'</b><span>'+MC[d.getMonth()]+' · '+esc(j[1])+'</span></div>'}).join('')+'</div></section>'+
+  '<div class="row"><button class="w'+(toutConfirme()?' ok':'')+'" id="jy">'+IC.check+(!toutConfirme()?'Je serai là':aVenir().every(function(k){return mesPres()[k]==='ok'})?'C\'est confirmé':'Réponse envoyée')+'</button><button class="h" id="iti">'+IC.route+'Itinéraire</button></div></section>':'')+
+ carteNotif()+'<section class="card monte"><h2><span class="ic">'+IC.cal+'</span>Vos jours sur ce chantier</h2>'+(J.length?'':'<p class="muted" style="margin:0">Pas encore de jour prévu. '+esc(ARTISAN)+' vous prévient dès que c\'est calé.</p>')+'<div class="jours">'+J.map(function(j){var d=dd(j[0]),av=j[0]>=AUJ,pr=mesPres()[j[0]],t=av?'button type="button" data-pj="'+j[0]+'"':'div';return '<'+t+' class="jour'+(pr==='non'&&av?' non':pr==='ok'&&av?' ok':j===nx?' next':!av?' passe':'')+'"><small>'+JC[d.getDay()]+'</small><b>'+d.getDate()+'</b><span>'+MC[d.getMonth()]+' · '+esc(j[1])+'</span>'+(av&&pr?'<span class="pr">'+(pr==='non'?'Pas là':'Confirmé')+'</span>':'')+'</'+(av?'button':'div')+'>'}).join('')+'</div>'+(J.some(function(j){return j[0]>=AUJ})?'<p class="muted" style="margin:10px 2px 0;font-size:12.5px">Pas là un jour ? Touchez-le.</p>':'')+'</section>'+
  '<section class="card monte"><h2><span class="ic">'+IC.map+'</span>Le chantier</h2>'+
   '<div class="ln"><span class="r">'+IC.map+'</span><span class="tx">'+(REEL?'<b>'+esc(ch.adr||ch.v||'Adresse à demander')+'</b><small>'+(ch.adr?'Touchez « Itinéraire » pour y aller':'L\'adresse exacte : demandez-la à '+esc(ARTISAN))+'</small>':'<b>[adresse], Meylan</b><small>Rez-de-chaussée · se garer sur le parking du cabinet</small>')+'</span></div>'+
   (REEL?'':'<div class="ln"><span class="r">'+IC.key+'</span><span class="tx"><b>Clés à l\'accueil du cabinet</b><small>Demander Mme Garnier</small></span></div>'+
@@ -408,7 +440,9 @@ function chantier(){
  var th=$('#theme'),r=document.documentElement,icT=function(){th.innerHTML=r.getAttribute('data-theme')==='dark'?IC.soleil:IC.lune};icT();
  th.addEventListener('click',function(){var d=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',d);try{localStorage.setItem('pc-theme',d)}catch(e){}icT()});
  lierRes();
- var jy=$('#jy');if(jy)jy.addEventListener('click',function(){jy.classList.add('ok');jy.innerHTML=IC.check+'C\'est noté';toast(ARTISAN+' voit que vous serez là')});
+ var jy=$('#jy');if(jy)jy.addEventListener('click',function(){var o=mesPres(),L=aVenir().filter(function(k){return o[k]!=='non'});L.forEach(function(k){poser(k,'ok',1)});sauver();garderHaut(chantier);toast(ARTISAN+' voit que vous serez là')});
+ [].forEach.call(document.querySelectorAll('[data-pj]'),function(b){b.addEventListener('click',function(){var k=b.dataset.pj,v=mesPres()[k]==='non'?'ok':'non';poser(k,v);garderHaut(chantier);toast(v==='non'?ARTISAN+' voit que vous ne serez pas là '+jourCourt(k):'Noté : vous serez là '+jourCourt(k))})});
+ var ntf=$('#ntf');if(ntf)ntf.addEventListener('click',activerNotif);
  var it=$('#iti');if(it)it.addEventListener('click',function(){if(REEL){var q=ch.adr||ch.v;if(q){location.href='https://maps.apple.com/?daddr='+encodeURIComponent(q);return}toast('Adresse à demander à '+ARTISAN);return}toast('Ouverture du GPS (démo)')});
  $('#appel').addEventListener('click',function(){var t=REEL&&REEL.artisan&&REEL.artisan.tel;if(t){location.href='tel:'+String(t).replace(/[^\d+]/g,'');return}toast(REEL?'Le numéro de '+ARTISAN+' n\'est pas encore renseigné':'Appel de '+ARTISAN+' (démo)')});
  [].forEach.call(document.querySelectorAll('[data-doc]'),function(b){b.addEventListener('click',function(){toast(b.dataset.doc+' (démo)')})});lierPartage();
@@ -419,6 +453,7 @@ function chantier(){
   sauver();
   $('#fil').innerHTML=msgs();t.value='';t.style.height='auto';toast('Envoyé à tout le chantier')});
 }
+function garderHaut(f){var y=scrollY;f();scrollTo(0,y)}
 if(REEL){if(termine)fini();else chantier()}else if(termine)fini();else if(lit(cle))chantier();else porte();
 }
 
@@ -497,7 +532,7 @@ function unePose(N,id,j){get('/espace/negoce/pose?avec='+encodeURIComponent(N.id
  if($('pz-fait'))$('pz-fait').addEventListener('click',function(){this.disabled=true;act({op:'faite',photos:F,reserves:$('pz-r').value})});
  if($('pz-fac'))$('pz-fac').addEventListener('click',function(){var v=$('pz-ht').value;if(!(parseFloat(String(v).replace(',','.'))>0)){alerte('Le montant HT de la pose ?');return}act({op:'facture',ht:v,num:$('pz-num').value})})},function(){message('Pas de réseau','Rouvrez la page quand vous aurez du réseau.')})}
 function ouvrir(ch){if(ch==='pose'){ouvrirPose();return}var j=JT[ch];get('/espace/invite',j).then(function(x){
-   if(x.ok){x.envoyer=function(P){post('/espace/invite',{part:P},j).then(function(y){if(y&&!y.ok&&y.erreur)console.warn(y.erreur)})};lancerPage(x);return}
+   if(x.ok){x.envoyer=function(P){post('/espace/invite',{part:P},j).then(function(y){if(y&&!y.ok&&y.erreur)console.warn(y.erreur)})};x.api=function(c,b){return b?post(c,b,j):get(c,j)};lancerPage(x);return}
    if(x._s===401&&x.confirmer){var env=function(){return post('/espace/acces/renvoyer',{},j)};env().then(function(y){porte({tel:y.tel||x.tel,envoye:!!y.envoye,confirmer:1,envoyer:env,valider:function(v){return post('/espace/acces/confirmer',{otp:v},j).then(function(z){if(z.ok)ouvrir(ch);return z})}})});return}
    if(x.coupe||x._s===401){delete JT[ch];ecrit('pc-inv-j',JT);message('Accès terminé',(x.erreur||'Votre accès à ce chantier est terminé.')+' Si besoin, demandez un nouveau lien à l\'entreprise.');return}
    message('Chantier indisponible',x.erreur||'Réessayez dans un instant.')},
@@ -507,6 +542,8 @@ if(SERVICE&&ACC){var envL=function(){return post('/espace/acces',{code:ACC[1]})}
     porte({n:x.n,ent:x.entreprise,pose:x.kind==='pose',tel:x.tel,envoye:x.envoye,envoyer:envL,valider:function(v){return post('/espace/acces',{code:ACC[1],otp:v}).then(function(y){
       if(y.ok&&y.invite){JT[y.invite.ch]=y.jeton;ecrit('pc-inv-j',JT);try{history.replaceState(null,'','invite.html?ch='+encodeURIComponent(y.invite.ch))}catch(e){}ouvrir(y.invite.ch)}
       else if(y.ok){location.href='./'}return y})}})},function(){message('Pas de réseau','Rouvrez le lien quand vous aurez du réseau.')});return}
+/* une notification touchée pendant que la page est ouverte (sw.js) : on va sur la bonne page */
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){var u=e.data&&e.data.pcUrl;if(u&&String(u).indexOf('invite.html')>-1){if(u!==location.href)location.href=u;else location.reload()}});
 if(SERVICE&&CH&&JT[CH]){ouvrir(CH);return}
 lancerPage(null)})();
 </script>
