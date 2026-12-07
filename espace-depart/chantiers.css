@@ -765,9 +765,9 @@ html[data-theme=dark] body:not(#z):not(#y) #chx .trw-rg::-webkit-slider-thumb{bo
 #xsheet #x-in>.chs-ap:empty{display:none}
 #xsheet #x-in>.chs-ap>img{max-height:100%;min-height:0;object-fit:contain;width:auto;max-width:100%;margin:0 auto;border-radius:14px}
 #xsheet #x-in>.chs-ap .chs-l{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;align-content:start}
-#xsheet .chs-l.chs-fb{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+#xsheet .chs-l.chs-fb{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
 #xsheet .chs-l.chs-ft{-webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px)}
-#xsheet .chs-l.chs-fb.chs-ft{-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 26px),transparent)}
+#xsheet .chs-l.chs-fb.chs-ft{-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 34px),transparent)}
 #xsheet #x-in>.chs-b{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #xsheet #x-in>.chs-b .btn{min-height:50px;padding:0 10px!important;font-size:14px;line-height:1.15;white-space:normal;text-align:center}
 #xsheet #x-in>.chs-b .chs-pl{display:none}
@@ -922,3 +922,12 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo
 
 /* 7/12 23h59 Cyril : Conversation en pleine largeur sur téléphone */
 @media (max-width:699px){html.rf #chx .chw-p .chw-G.chw-cv.rf-cvl{grid-column:1/-1!important}}
+
+/* 8/12 0h06 Cyril : Conversation qui defile dans sa tuile, fondu en haut/bas s'il y a d'autres messages */
+#chx .chw-p .chw-G.chw-cvd{cursor:pointer;-webkit-user-select:none;user-select:none;text-align:left}
+#chx .chw-p .chw-cvd .chw-cvs{display:flex;flex-direction:column;flex:1 1 0;min-height:126px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+#chx .chw-p .chw-cvd .chw-cvs::-webkit-scrollbar{display:none}
+#chx .chw-p .chw-cvd .chw-cvs>.chw-msg{flex:none}
+#chx .chw-p .chw-cvd .chw-cvs.ht{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34px);mask-image:linear-gradient(to bottom,transparent 0,#000 34px)}
+#chx .chw-p .chw-cvd .chw-cvs.hb{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 34px);mask-image:linear-gradient(to top,transparent 0,#000 34px)}
+#chx .chw-p .chw-cvd .chw-cvs.ht.hb{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%)}
