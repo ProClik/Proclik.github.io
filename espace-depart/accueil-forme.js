@@ -42,6 +42,7 @@ var SP='<svg width="0" height="0" style="position:absolute" aria-hidden="true" i
 '<symbol id="f2i-alerte" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.3v.2"/></symbol>'+
 '<symbol id="f2i-tel" viewBox="0 0 24 24"><path d="M6.5 4h3l1.5 4-2 1.3a10 10 0 0 0 5.7 5.7L16 13l4 1.5v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.5 6.2 2 2 0 0 1 6.5 4z"/></symbol>'+
 '<symbol id="f2i-euro" viewBox="0 0 24 24"><path d="M17.5 6.5a7 7 0 1 0 0 11M4.5 10.5h9M4.5 13.5h9"/></symbol>'+
+'<symbol id="f2i-dossier" viewBox="0 0 24 24"><path d="M3.5 7.2a2 2 0 0 1 2-2h3.9l2.1 2.3h7a2 2 0 0 1 2 2v8.3a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol><symbol id="f2i-coche" viewBox="0 0 24 24"><path d="M6.3 12.6l3.6 3.6 7.8-8.4"/></symbol>'+
 '<symbol id="f2i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.2l2.6 2.6 4.8-5.2"/></symbol>'+
 '<symbol id="f2i-envoi" viewBox="0 0 24 24"><path d="M4 12 20 4.5 14.5 20l-3-6.5z"/><path d="M11.5 13.5 20 4.5"/></symbol>'+
 '<symbol id="f2i-tendance" viewBox="0 0 24 24"><path d="M4 17l5-5 3.5 3.5L20 8"/><path d="M15 8h5v5"/></symbol>'+
@@ -419,10 +420,10 @@ function pjContenu(){var D=A.donnees(),J=jour(),L=J.L,AF=aFaire(D),u=D.urgent,tu
   if(mq&&mq.n){DET.livraison={i:"camion",lab:'<span style="color:#B7791F">'+ic("alerte")+"Livraison incomplète</span>",t:mq.art,s:"Chantier "+mc.n+(mc.v?" · "+mc.v:""),
       c:'<div class="chif"><span class="big">'+mq.n+"<small>"+(mq.n>1?"manquantes":"manquante")+"</small></span></div>",l:[["chantier","Pour le chantier de "+esc(mc.v||mc.n)],["camion","Commandées chez le fournisseur"]],a:bt("Voir le chantier","camion",1,'data-chouv="'+esc(mc.id)+'"')};
     tf.push(["livraison","att","Attention",mq.n+" "+String(mq.art).toLowerCase(),mq.n>1?"manquantes":"manquante","camion"])}
-  AF.forEach(function(x){if(tf.length>=3||/predevis|facture|attente/.test(x[1]))return;
+  AF.forEach(function(x){if(tf.length>=8||/predevis|facture|attente/.test(x[1]))return;
     DET[x[1]]={i:AIC[x[1]]||"doc",lab:esc(cap(x[3])),t:x[0]+" "+String(x[2]).toLowerCase(),s:x[6]||"",l:[],a:bt("Voir","",0,'data-accv="'+x[5]+'"')};
     tf.push([x[1],x[1]==="fournisseur"?"att":"",x[1]==="depense"?"Ranger":"Vérifier",x[0]+" "+String(x[2]).toLowerCase(),x[3],AIC[x[1]]||"doc"])});
-  tf=tf.slice(0,3);
+  var tfAll=tf.slice();tf=tf.slice(0,3);
   var tfH=tf.map(function(x){return '<button class="tu'+(x[1]?" "+x[1]:"")+'" type="button" data-d="'+x[0]+'" style="transition-delay:'+(k++*.05)+'s"><span class="tic">'+ic(x[5])+'</span><span><span class="hh">'+x[2]+"</span><b>"+esc(x[3])+"</b><small>"+esc(x[4])+"</small></span></button>"}).join("");
   /* la phrase : le premier rendez-vous, ou la journée légère / libre */
   var res,f0=L[0];
@@ -447,9 +448,12 @@ function pjContenu(){var D=A.donnees(),J=jour(),L=J.L,AF=aFaire(D),u=D.urgent,tu
     if(rows.length)hj+='<div class="rfh2">'+(rows.length>1?"Vos "+rows.length+" rendez-vous":"Votre rendez-vous")+'</div><div class="rfj-l'+(rows.length>1?" rfj-ls":"")+'">'+rows.join("")+"</div>";
     else if(DET.prochain){var P=DET.prochain;hj+='<div class="rfh2">Prochain rendez-vous</div><div class="rfj-l"><div class="rfrw"><div class="rf-tc rf-d"><small>'+esc(pr.toLocaleDateString("fr-FR",{weekday:"short"}))+"</small><b>"+pr.getDate()+'</b></div><div class="rf-bd"><button class="rfcd tu" type="button" data-d="prochain"><span class="rf-x"><b>'+esc(KT[pe.k]||"Rendez-vous")+" · "+A.hTxt(pe.s)+"</b><small>"+esc([nomEv(pe),A.lieu(pe)].filter(Boolean).join(" · "))+'</small></span><span class="rf-ch">'+ic("d")+"</span></button></div></div></div>"}
     else hj+='<div class="rfh2">Aujourd’hui</div><div class="rfgap rf-l">Rien de prévu, journée libre.</div>';
-    var tt=tf.slice();if(!tt.length&&DET.relance)tt=[["relance","","Relancer","1 devis","en attente","envoi"]];
-    if(tt.length)hj+='<div class="rfh2">À faire aujourd’hui</div><div class="rfg rfj-g" style="grid-template-columns:repeat('+tt.length+',minmax(0,1fr))">'+tt.map(function(x){
-      return '<button class="rftl tu'+(x[1]==="urg"?" rf-dk":"")+'" type="button" data-d="'+x[0]+'"><span class="rf-top"><span class="rfic">'+ic(x[5])+"</span>"+(x[1]==="att"?'<i class="rfj-pt"></i>':"")+'</span><span class="rf-bot"><b>'+esc(x[2])+" "+esc(x[3])+"</b><small>"+esc(x[4])+"</small></span></button>"}).join("")+"</div>";
+    /* 7/12 Cyril : les choses à faire rangées dans un DOSSIER ; un appui l'ouvre (liste qui se coche quand c'est fait) ; la page reste pour le message et la journée */
+    var jk="pc-pj-faire-"+A.iso(J.j),S=lsG(jk,null)||{l:[],m:{}},CUR={};
+    tfAll.forEach(function(x){CUR[x[0]]=x;var o=S.l.filter(function(y){return y.k===x[0]})[0];if(!o)S.l.push(o={k:x[0]});o.t=x[2]+" "+x[3];o.s=x[4];o.i=x[5];o.u=x[1]});
+    if(!S.l.length&&DET.relance)S.l.push({k:"relance",t:"Relancer 1 devis",s:"en attente",i:"envoi",u:""}),CUR.relance=1;
+    lsS(jk,S);PJD={jk:jk,S:S,CUR:CUR};
+    if(S.l.length)hj+=dosCarte();
     /* 7/12 Cyril (idée 3 « le mot du matin ») : un conseil tiré des vraies données de la journée, calculé ici (pas besoin de Cliky) ; signé « Cliky » seulement si le client a Cliky */
     var cs="",fo=AF.filter(function(x){return x[1]==="fournisseur"})[0],at=AF.filter(function(x){return x[1]==="attente"})[0],dp=AF.filter(function(x){return x[1]==="depense"})[0];
     if(mq&&mq.n&&mc)cs="Avant de partir : il manque encore <b>"+mq.n+" "+esc(String(mq.art).toLowerCase())+"</b> pour le chantier "+esc(/^(M\.|Mme|Mmes|MM\.)\s/.test(mc.n)?"de "+mc.n:mc.n)+".";
@@ -459,7 +463,7 @@ function pjContenu(){var D=A.donnees(),J=jour(),L=J.L,AF=aFaire(D),u=D.urgent,tu
     else if(fa)cs="<b>"+fa[0]+" "+pl(fa[0],"facture prête","factures prêtes")+"</b> : envoyée ce matin, elle sera payée plus vite.";
     else if(at)cs="<b>"+at[0]+" "+pl(at[0],"devis","devis")+" sans réponse</b> : un petit message suffit souvent.";
     else if(!L.length)cs="Journée libre : un bon moment pour "+(dp?"ranger vos dépenses":"préparer la semaine")+".";
-    if(cs)res='<span class="rfj-ck"><i></i>'+(clikyOn()?"Cliky":"Le conseil du jour")+"</span>"+cs;
+    if(cs)res=cs;
     v1.innerHTML='<div class="rfx rfj"><div class="rfb rfj-b"><div class="rfj-t"><span class="rfj-d">'+esc(cap(jourTxt(J.j)))+'</span><button class="rfw x" type="button" data-ferme aria-label="Fermer">'+ic("x")+'</button></div><h2 id="f2pj-t">'+esc(salut())+' !<span>Voici votre journée.</span></h2><p class="rfj-r'+(cs?" rfj-cs":"")+'">'+res+'</p></div>'+
       '<div class="rfj-c">'+hj+'</div><div class="rfj-bas"><button class="rfj-go" type="button" data-ferme>C’est parti</button><button class="rfj-mic" type="button" data-f2pjmic aria-label="Parler à ProClik">'+ic("mic")+"</button></div></div>";
     ORDRE=$$(".tu",v1).map(function(b){return b.getAttribute("data-d")});
@@ -477,6 +481,19 @@ function pjContenu(){var D=A.donnees(),J=jour(),L=J.L,AF=aFaire(D),u=D.urgent,tu
     '<span class="heure">'+ic("cal")+esc(jourTxt(J.j))+"</span>"+'<p class="resume">'+res+'</p><div class="vide"></div>'+g+
     '<div class="bas"><button class="pill l go" type="button" data-ferme>C\'est parti</button><div class="ask"><button type="button" data-f2pjmic aria-label="Parler à ProClik">'+ic("mic")+"</button></div></div>";
   ORDRE=$$(".tu",v1).map(function(b){return b.getAttribute("data-d")})}
+var PJD=null;
+function dosFait(o){return !PJD.CUR[o.k]||!!PJD.S.m[o.k]}
+function dosCarte(){var L=PJD.S.l,f=L.filter(dosFait).length,r=L.length-f;
+  return '<button class="rfj-dos'+(r?"":" fini")+'" type="button" data-pjdos><span class="rfic">'+ic(r?"dossier":"coche")+'</span><span class="rf-x"><b>À faire aujourd’hui</b><small>'+(r?(f?f+" sur "+L.length+" "+(f>1?"faites":"faite"):L.length+" "+pl(L.length,"chose","choses")):"Tout est fait, bravo")+'</small></span>'+(r?'<span class="rfj-dn">'+r+"</span>":"")+'<span class="rf-ch">'+ic("d")+"</span></button>"}
+function dosFen(){var L=PJD.S.l,f=L.filter(dosFait).length;
+  return '<div class="rfj-dw-t"><span><b>À faire aujourd’hui</b><small>'+f+" sur "+L.length+" "+(f>1?"faites":"faite")+'</small></span><button class="rfw x" type="button" data-pjdosx aria-label="Fermer">'+ic("x")+'</button></div><div class="rfj-dw-l">'+
+    L.map(function(o){var ok=dosFait(o);return '<div class="rfj-dw-r'+(ok?" ok":"")+'"><button class="rfj-co" type="button" data-pjcoche="'+o.k+'" aria-label="'+(ok?"Pas encore fait":"Marquer comme fait")+'">'+ic("coche")+'</button><button class="rfj-dw-c" type="button"'+(!ok&&DET[o.k]?' data-pjdd="'+o.k+'"':"")+'><span class="rf-x"><b>'+esc(o.t)+"</b><small>"+esc(ok?"fait":o.s||"")+"</small></span>"+(!ok&&DET[o.k]?'<span class="rf-ch">'+ic("d")+"</span>":"")+"</button></div>"}).join("")+
+    '</div><button class="rfj-go rfj-dw-ok" type="button" data-pjdosx>Fermer</button>'}
+function dosOuvre(){var w=$(".rfj-dw",pj);if(!w){w=d.createElement("div");w.className="rfj-dw";$(".rfx.rfj",v1).appendChild(w)}w.innerHTML='<div class="rfj-dw-f">'+dosFen()+"</div>";w.hidden=false;w.offsetWidth;w.classList.add("on");
+  if(!reduit){var fe=$(".rfj-dw-f",w);fe.animate([{transform:"translateY(100%)"},{transform:"none"}],{duration:480,easing:"cubic-bezier(.32,.72,0,1)"});w.animate([{opacity:0},{opacity:1}],{duration:300})}}
+function dosFerme(vite){var w=$(".rfj-dw",pj);if(!w||w.hidden)return;var fin=function(){w.hidden=true;w.classList.remove("on")};if(vite||reduit)return fin();
+  $(".rfj-dw-f",w).animate([{transform:"none"},{transform:"translateY(100%)"}],{duration:320,easing:"cubic-bezier(.4,0,.8,.4)"});w.animate([{opacity:1},{opacity:0}],{duration:320}).onfinish=fin}
+function dosMaj(){var w=$(".rfj-dw",pj);if(w&&!w.hidden)$(".rfj-dw-f",w).innerHTML=dosFen();var c=$("[data-pjdos]",v1);if(c)c.outerHTML=dosCarte()}
 function pjMaj(){if(!pj.classList.contains("vis"))return;if(!v2.classList.contains("on"))pjContenu()}
 function carte(k){var D=DET[k];
   return '<div class="top" style="padding:0"><button class="retour" type="button" data-retour id="f2pj-r">'+ic("d")+'Ma journée</button><button class="x" type="button" data-retour aria-label="Revenir à ma journée">'+ic("x")+"</button></div>"+
@@ -521,6 +538,10 @@ pj.addEventListener("pointerup",lache);pj.addEventListener("pointercancel",lache
 pj.addEventListener("click",function(e){
   if(Date.now()-vientDeGlisser<400){e.preventDefault();e.stopPropagation();return}
   if(e.target===pj)return ferme();
+  if(e.target.closest("[data-pjdos]"))return dosOuvre();
+  var co=e.target.closest("[data-pjcoche]");if(co&&PJD){var k=co.getAttribute("data-pjcoche");if(PJD.S.m[k])delete PJD.S.m[k];else if(PJD.CUR[k])PJD.S.m[k]=1;lsS(PJD.jk,PJD.S);dosMaj();return}
+  var dd=e.target.closest("[data-pjdd]");if(dd){var kk=dd.getAttribute("data-pjdd");dosFerme(true);voir(kk,$("[data-pjdos]",v1));return}
+  if(e.target.closest("[data-pjdosx]")||e.target.classList.contains("rfj-dw"))return dosFerme();
   if(v2.classList.contains("on")&&!e.target.closest("#f2pj-2"))return retour();
   if(e.target.closest("[data-f2pjmic]")){ferme();setTimeout(function(){var s=$("#speak");if(s)s.click()},300);return}
   if(e.target.closest("[data-ferme]"))return ferme();
@@ -553,7 +574,7 @@ f.addEventListener("pointerup",function(){if(y0===null)return;y0=null;if(appEl)a
   if((dy>110||v>.6)&&v2.classList.contains("on")){var d0=f.style.transform;f.style.transform="";f.animate([{transform:d0},{transform:"none"}],{duration:380,easing:EZ});retour()}
   else if(dy>110||v>.6)ferme();else{var dp=f.style.transform;f.style.transform="";f.animate([{transform:dp},{transform:"none"}],{duration:380,easing:EZ})}});
 f.addEventListener("pointercancel",function(){y0=null;f.style.transform="";if(appEl)appEl.style.transform=""});
-d.addEventListener("keydown",function(e){if(e.key==="Escape"&&pj.classList.contains("vis")){if(v2.classList.contains("on"))retour();else ferme()}});
+d.addEventListener("keydown",function(e){if(e.key==="Escape"&&pj.classList.contains("vis")){var w=$(".rfj-dw",pj);if(w&&!w.hidden)dosFerme();else if(v2.classList.contains("on"))retour();else ferme()}});
 /* nouveau style : la barre du bas reste visible ; un appui dessus ferme la journée et va où on a appuyé */
 d.addEventListener("click",function(e){if(pj.classList.contains("vis")&&e.target.closest("#rfnav"))ferme()},true);
 window.PCPJ={ouvrir:function(){pjOuvre(null)},fermer:ferme};
