@@ -96,8 +96,12 @@ function guetter(){if(!actif()||document.visibilityState!=='visible'||enCours||v
   b.addEventListener('click',function(){b.remove();vuNeuf=0;try{sessionStorage.removeItem('pc-sync-rl')}catch(e){}tirer()});
   document.body.appendChild(b)},function(){})}
 setInterval(guetter,60000);
-window.addEventListener('online',function(){tirer()});
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')envoyer(true);else tirer()});
+window.addEventListener('online',function(){if(relu){envoyer();guetter()}else tirer()});
+/* 6/12 (Cyril : « après avoir rentré des fichiers avec le Scan, l'appli me ramène à l'Accueil sans rien garder ») :
+   choisir une photo ou un fichier fait passer la page en arrière-plan ; au retour, tirer() rechargeait toute la page dès que
+   le compte avait changé ailleurs → fenêtre fermée, fichiers perdus. Au retour on ne recharge plus jamais : seulement la
+   pastille « Du nouveau » (comme toutes les minutes), et l'artisan choisit quand afficher. */
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')envoyer(true);else if(relu)guetter();else tirer()});
 window.addEventListener('pagehide',function(){envoyer(true)});
 if(jeton())tirer();
 })();

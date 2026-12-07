@@ -757,3 +757,52 @@ html[data-theme=dark] body:not(#z):not(#y) #chx .trw-rg::-webkit-slider-thumb{bo
 .ph-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:30vh;overflow:auto}.ph-g span{position:relative;display:block;aspect-ratio:1}
 .ph-g img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}.ph-g .chs-del{position:absolute;top:3px;right:3px;width:24px;height:24px;font-size:15px;background:var(--card)}
 #mq-mail{text-decoration:none!important;display:flex;align-items:center;justify-content:center}
+/* 6/12 Scanner du chantier sans défilement (règle de Cyril) : les types en haut, la liste des documents prend la place qui reste
+   et défile DEDANS avec un fondu, les deux boutons côte à côte toujours visibles, au-dessus de « Ranger ». */
+#xsheet #x-in:has(>.chs-4){overflow:hidden!important}
+#xsheet #x-in:has(>.chs-4)>*{flex:none}
+#xsheet #x-in>.chs-ap{flex:1 1 auto!important;min-height:0;display:flex;flex-direction:column;margin-top:10px}
+#xsheet #x-in>.chs-ap:empty{display:none}
+#xsheet #x-in>.chs-ap>img{max-height:100%;min-height:0;object-fit:contain;width:auto;max-width:100%;margin:0 auto;border-radius:14px}
+#xsheet #x-in>.chs-ap .chs-l{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;align-content:start}
+#xsheet .chs-l.chs-fb{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+#xsheet .chs-l.chs-ft{-webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px)}
+#xsheet .chs-l.chs-fb.chs-ft{-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 26px),transparent)}
+#xsheet #x-in>.chs-b{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#xsheet #x-in>.chs-b .btn{min-height:50px;padding:0 10px!important;font-size:14px;line-height:1.15;white-space:normal;text-align:center}
+#xsheet #x-in>.chs-b .chs-pl{display:none}
+/* des documents sont là : les 4 types se serrent sur une ligne */
+#xsheet #x-in:has(>.chs-ap:not(:empty))>.chs-4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#xsheet #x-in:has(>.chs-ap:not(:empty)) .chs-t{min-height:0!important;padding:9px 6px!important;justify-items:center!important;text-align:center;border-radius:18px!important;gap:4px!important}
+#xsheet #x-in:has(>.chs-ap:not(:empty)) .chs-t small{display:none!important}
+#xsheet #x-in:has(>.chs-ap:not(:empty)) .chs-t b{font-size:11px!important;line-height:1.15}
+#xsheet #x-in:has(>.chs-ap:not(:empty))>.chs-n{display:none}
+/* petits écrans : types plus bas, notes cachées */
+@media (max-height:720px){#xsheet #x-in>.chs-n{display:none}#xsheet .chs-t{min-height:0!important;padding:10px 12px!important}#xsheet .chs-t small{font-size:10.5px!important}}
+#xsheet .chs-t .chs-c{display:none;font-style:normal}
+#xsheet #x-in:has(>.chs-ap:not(:empty)) .chs-t b{display:none!important}
+#xsheet #x-in:has(>.chs-ap:not(:empty)) .chs-t .chs-c{display:block;font-size:12px;font-weight:800;line-height:1.15}
+/* plusieurs documents : un montant par ligne, le montant général disparaît vraiment (le style des fenêtres l'affichait quand même) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #xsheet #x-in #chs-ff.chs-ff label[hidden]{display:none!important}
+@media (max-height:720px){
+ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #xsheet #x-in #chs-ff.chs-ff label{padding-top:7px!important;padding-bottom:7px!important;font-size:11px!important}
+ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #xsheet #x-in #chs-ff.chs-ff input{height:30px!important;min-height:0!important;font-size:15px!important}
+ #xsheet #x-in>.chs-ff{margin-top:8px!important}
+}
+/* iPhone SE : les 4 types toujours sur une ligne, boutons un peu plus bas */
+@media (max-height:600px){
+ #xsheet #x-in>.chs-4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ #xsheet #x-in .chs-t{min-height:0!important;padding:8px 4px!important;justify-items:center!important;text-align:center;border-radius:18px!important;gap:3px!important}
+ #xsheet #x-in .chs-t small,#xsheet #x-in .chs-t b{display:none!important}
+ #xsheet #x-in .chs-t .chs-c{display:block;font-size:11.5px;font-weight:800}
+ #xsheet #x-in>.chs-b .btn{min-height:44px}
+ #xsheet #x-in>.chs-ap{margin-top:8px}#xsheet #x-in>.chs-b{margin-top:8px}
+}
+/* iPhone SE + facture fournisseur + plusieurs documents : de la place pour la liste (le nombre est déjà sur « Ranger les N ») */
+@media (max-height:600px){
+ #xsheet #x-in:has(>#chs-ff:not([hidden])) .chs-n2{display:none}
+ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #xsheet #x-in #chs-ff.chs-ff label{font-size:0!important;padding:5px 12px!important;gap:0!important}
+ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #xsheet #x-in #chs-ff.chs-ff input{font-size:15px!important}
+ #xsheet #x-in>#chs-ff{margin-top:8px!important}
+}
+@media (max-height:600px){#xsheet #x-in:has(>.chs-4){gap:8px!important}#xsheet #x-in:has(>.chs-4)>*{margin-top:0!important}}

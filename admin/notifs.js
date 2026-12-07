@@ -21,8 +21,10 @@ var IC={cloche:P+'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d=
  produit:P+'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/></svg>',
  signalement:P+'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
  alerte:P+'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>',
- info:P+'<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></svg>'};
-var COUL={message:'c-v',produit:'c-l',signalement:'c-o',alerte:'c-o',essai:'c-b',info:'c-b'};
+ info:P+'<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></svg>',
+ bug:P+'<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 12v8M9 5.5l1.5 2.5M15 5.5 13.5 8M4 12h3M17 12h3"/></svg>',
+ matin:P+'<circle cx="12" cy="14" r="4"/><path d="M12 5v2M5.5 8.5l1.4 1.4M18.5 8.5l-1.4 1.4M3 18h18"/></svg>'};
+var COUL={bug:'c-o',matin:'c-l',message:'c-v',produit:'c-l',signalement:'c-o',alerte:'c-o',essai:'c-b',info:'c-b'};
 
 /* ---------- l'heure, dite simplement ---------- */
 function quand(t){var dt=new Date(t),now=new Date(),h=dt.getHours()+' h '+String(dt.getMinutes()).padStart(2,'0');

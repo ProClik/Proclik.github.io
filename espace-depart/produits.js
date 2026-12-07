@@ -189,7 +189,17 @@ function fichierB64(f){return new Promise(function(ok,ko){
  if(f.type==='application/pdf'){if(f.size>3.5*1048576)return ko(new Error('PDF trop lourd (3,5 Mo au plus) : envoyez une photo de chaque page.'));var r=new FileReader();r.onload=function(){ok(String(r.result))};r.onerror=function(){ko(new Error('Fichier illisible'))};return r.readAsDataURL(f)}
  var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.85))};
  im.onerror=function(){ko(new Error('Photo illisible : JPEG, PNG ou PDF'))};im.src=u})}
-function deposer(four,contact){LF=four||'';LC=contact||'';var inp=document.createElement('input');inp.type='file';inp.accept='image/*,application/pdf';inp.onchange=function(){lireDoc(inp.files&&inp.files[0])};inp.click()}
+/* 6/12 (Cyril : « tout contrôler », règle « plusieurs fichiers d'un coup ») : on peut choisir plusieurs documents ; Cliky les lit
+   l'un après l'autre (le suivant s'ouvre quand on ferme le précédent). Le champ est dans la page (l'iPhone perd parfois le choix
+   d'un champ détaché), et les options d'un ancien Scanner de chantier (LO) ne traînent plus sur un nouveau dépôt. */
+var FQ=[],FQn=0,FQobs=null;
+function deposer(four,contact){LF=four||'';LC=contact||'';LO=null;var inp=document.getElementById('bc-depot');
+ if(!inp){inp=document.createElement('input');inp.type='file';inp.id='bc-depot';inp.accept='image/*,application/pdf';inp.multiple=true;inp.setAttribute('aria-hidden','true');inp.tabIndex=-1;inp.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0';document.body.appendChild(inp)}
+ inp.onchange=function(){var L=[].slice.call(inp.files||[]);inp.value='';if(!L.length)return;FQ=L.slice(1);FQn=L.length;lireDoc(L[0]);if(FQn>1){var s0=document.getElementById('x-s');if(s0)s0.textContent='Document 1 sur '+FQn}suiteFQ()};
+ try{inp.value=''}catch(_){}inp.click()}
+function suiteFQ(){var xs=document.getElementById('xsheet');if(!xs||FQobs)return;
+ FQobs=new MutationObserver(function(){if(xs.classList.contains('on')||!FQ.length)return;var f=FQ.shift(),k=FQn-FQ.length;setTimeout(function(){lireDoc(f);var s=document.getElementById('x-s');if(s)s.textContent='Document '+k+' sur '+FQn}, 350)});
+ FQobs.observe(xs,{attributes:true,attributeFilter:['class']})}
 function lireDoc(f){if(!f||!X)return;LU=null;var fo=fourDe(LF);
  X.xopen('Cliky lit votre document',fo?fo.nom:'Tarif, devis, facture ou bon de livraison','<div class="bc-lu"><div class="bc-ck" aria-hidden="true"><svg viewBox="10 4 44 46"><g class="bc-ckt"><path class="bc-cka" d="M32 17v-6"/><circle class="bc-ckp" cx="32" cy="9" r="2.6"/><rect x="14" y="17" width="36" height="30" rx="10"/><g class="bc-cky"><circle cx="25" cy="31" r="2.4"/><circle cx="39" cy="31" r="2.4"/></g><path d="M27 39h10"/></g><rect class="bc-ckl" x="10" y="20" width="44" height="2" rx="1"/></svg></div><p class="bc-att"><span class="bc-sp"></span>Cliky lit chaque ligne et la retrouve dans votre base. Comptez une demi-minute.</p></div>','<button class="btn" data-xclose>Annuler</button>');
  fichierB64(f).then(function(d){return PCV.api('/espace/lire-document',{method:'POST',body:{fichier:d,nom:f.name,fournisseur:LF}})}).then(function(x){LU=x;afficherLu()},
