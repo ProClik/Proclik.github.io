@@ -79,7 +79,8 @@ function contenuHaut(E){var D=data(),C=(D.clients||[]).filter(function(c){return
   return {t:c.entreprise||c.id,s:[c.actif?'Actif':'Accès coupé',c.activite].filter(Boolean).join(' · '),back:1,
    e:x?ligne(IC.alerte,x[1],st.join(' · '),x[0]):ligne(IC.ok,'Tout va bien',st.join(' · '),'ok')}}
  if(E.tab==='clients'){var S=C.map(function(c){return [c,souci(c)]}).filter(function(x){return x[1]}),al=S.filter(function(x){return x[1][0]==='al'});
-  var e=al.length?ligne(IC.alerte,pl(al.length,'client')+' à régler',resume(al),'al'):
+  var AL=alerteHaut();
+  var e=AL&&AL[0]==='al'?AL[1]:al.length?ligne(IC.alerte,pl(al.length,'client')+' à régler',resume(al),'al'):AL?AL[1]:
    S.length?ligne(IC.cle,pl(S.length,'petite chose')+' à faire',resume(S),'w'):
    ligne(IC.ok,'Tout va bien',C.length?pl(C.length,'client')+', rien à régler':'Aucun client pour l\'instant','ok');
   return {t:salut(),s:'',e:e,acc:1}}
@@ -135,6 +136,46 @@ function prochaine(){var L=$$('#fiche>.card.adw-on .mes');if(!L.length)return nu
  return n||{fini:1}}
 var NEUF=false;
 
+/* ---------- alertes : pannes des services payants, réglées toutes seules quand ça remarche (Cyril 7/12) ---------- */
+var SV={claude:'Claude',google:'Google',sauvegarde:'Sauvegarde',cliky_cout:'Coût de Cliky'};
+var CA={credit:'crédit épuisé',cle:'clé refusée',facturation:'facturation coupée',sauvegarde:'pas faite',depense80:'80 % de la limite',depense:'limite dépassée'};
+var PAR={auto:{claude:'Claude répond de nouveau (une lecture est passée)',google:'Un trajet a été calculé',sauvegarde:'La sauvegarde suivante est passée'},main:'Vous l\'avez marqué « réglé »',mois:'Nouveau mois : le compteur repart à zéro',limite:'Limite relevée au-dessus du total'};
+function nomA(g){return (SV[g.service]||g.titre)+(CA[g.cause]&&g.service!=='sauvegarde'?' : '+CA[g.cause]:g.service==='sauvegarde'?' pas faite':'')}
+function quand(iso){var t=new Date(iso);if(isNaN(t))return '';var j=t.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}),h=t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ var a=new Date(),hier=new Date(a.getTime()-864e5);return (t.toDateString()===a.toDateString()?'aujourd\'hui':t.toDateString()===hier.toDateString()?'hier':'le '+j)+' à '+h}
+function groupes(){var j=A.alertes;return (j&&j.groupes)||[]}
+/* L'essentiel du bloc noir : une panne en cours d'abord ; une panne réglée pas encore vue ensuite (en vert). */
+function alerteHaut(){var G=groupes(),o=G.filter(function(g){return !g.resolu}),r=G.filter(function(g){return g.resolu&&g.nouveau});
+ if(o.length){var g=o[0];return ['al',ligneA(IC.alerte,o.length>1?pl(o.length,'problème')+' en cours':nomA(g),o.length>1?o.map(nomA).join(' · '):(g.fois>1?g.fois+' fois, ':'')+'depuis '+quand(g.premiere),'al')]}
+ if(r.length){var h=r[0],c=CA[h.cause]||'panne';return ['ok',ligneA(IC.ok,(SV[h.service]||h.titre)+(h.service==='sauvegarde'?' : réglé':' remarche'),c.charAt(0).toUpperCase()+c.slice(1)+' : réglé '+quand(h.resolu),'ok')]}
+ return null}
+function ligneA(ic,b,s,cls){return '<button type="button" class="adrf-ev adrf-evb '+cls+'" data-adrf-al="1"><span class="adrf-evi">'+ic+'</span><span class="adrf-evt"><b>'+esc(b)+'</b><small>'+esc(s)+'</small></span><span class="adrf-chev" aria-hidden="true">'+IC.retour+'</span></button>'}
+var WIN=null;
+function fenetre(){if(!WIN){WIN=d.createElement('div');WIN.id='adrf-al';WIN.hidden=true;WIN.setAttribute('role','dialog');WIN.setAttribute('aria-label','Alertes');
+  WIN.innerHTML='<div class="adrf-wtop">'+LOGO+'<header><button type="button" class="adrf-rd adrf-alx" aria-label="Fermer">'+IC.retour+'</button><div><h1>Alertes</h1><small></small></div></header><div class="adrf-ess"></div></div><div class="adrf-alp"></div><div class="adrf-alb"><button type="button" class="btn go adrf-alf">Fermer</button></div>';
+  d.body.appendChild(WIN);
+  WIN.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+   if(b.classList.contains('adrf-alx')||b.classList.contains('adrf-alf')){fermer();return}
+   if(b.dataset.regle){b.disabled=true;A.api('/admin/alertes',{method:'POST',body:{regle:true}}).then(function(){A.toast('Marqué comme réglé');A.alertesMaj&&A.alertesMaj()},function(er){b.disabled=false;A.toast(er.message)})}})}
+ return WIN}
+function carte(g){var ok=!!g.resolu,par=ok?(g.par==='auto'?(PAR.auto[g.service]||'Le service remarche'):PAR[g.par]||''):'';
+ return '<div class="card adrf-alc'+(ok?' ok':' al')+'"><em class="adrf-etat '+(ok?'ok':'al')+'">'+(ok?'Réglé '+esc(quand(g.resolu)):'En cours')+'</em>'+
+  '<b>'+esc(nomA(g))+'</b><p>'+esc(g.msg)+'.</p>'+
+  '<p class="mu">'+(g.fois>1?esc(g.fois+' fois, du '+quand(g.premiere).replace(/^le /,'')+' au '+quand(g.derniere).replace(/^le /,'')):esc(quand(g.premiere).replace(/^./,function(c){return c.toUpperCase()})))+(par?' · '+esc(par):'')+'</p>'+
+  (ok?'':'<p class="mu adrf-alou">Où regarder : '+esc(g.ou)+'</p><button type="button" class="btn sm" data-regle="1">C\'est réglé</button>')+'</div>'}
+function remplir(){if(!WIN||WIN.hidden)return;var G=groupes(),o=G.filter(function(g){return !g.resolu}).length,j=A.alertes||{};
+ $('small',WIN).textContent=o?pl(o,'problème')+' en cours':'Tout est réglé';
+ $('.adrf-ess',WIN).innerHTML=o?ligne(IC.alerte,'À régler',G.filter(function(g){return !g.resolu}).map(nomA).join(' · '),'al'):ligne(IC.ok,'Tout remarche',G.length?'Dernière panne réglée '+quand(G.filter(function(g){return g.resolu}).map(function(g){return g.resolu}).sort().pop()):'Aucune panne','ok');
+ var h=G.map(carte).join('')+(j.mail&&j.mail!=='branché'?'<p class="mu adrf-alm">E-mail d\'alerte pas encore branché (secret ALERTE_EMAIL) : les alertes arrivent ici et en notification.</p>':'');
+ var P=$('.adrf-alp',WIN);if(P._h!==h){P._h=h;P.innerHTML=h||'<div class="card mu">Aucune alerte.</div>'}
+ setTimeout(function(){fondu(P)},30)}
+function ouvrir(){fenetre();WIN.hidden=false;R.classList.add('adrf-win');remplir();
+ /* ouvrir = vu : une panne réglée ne revient plus dans le bloc noir de l'Accueil */
+ A.api('/admin/alertes',{method:'POST',body:{}}).then(function(){A.alertesMaj&&A.alertesMaj()},function(){})}
+function fermer(){if(!WIN)return;WIN.hidden=true;R.classList.remove('adrf-win');DERN='';rendre()}
+ESS.addEventListener('click',function(e){if(e.target.closest('[data-adrf-al]'))ouvrir()});
+addEventListener('pc-alertes',function(){DERN='';rendre();remplir()});
+
 /* ---------- on pose tout ---------- */
 var DERN='';
 function rendre(){var E=ecran(),H=contenuHaut(E),cle=JSON.stringify([E,H]);
@@ -158,7 +199,7 @@ function fondus(){$$('.adw-pan').forEach(fondu)}
 /* Chaque liste s'arrête au-dessus de la barre, même sur un petit écran (adw.js renonçait sous 150 px). */
 function caler(){var pil=$('#adrf-nav .adrf-pil'),bas=R.classList.contains('adrf-login')||!pil?innerHeight-14:pil.getBoundingClientRect().top-10;
  $$('.adw-pan').forEach(function(p){if(!p.offsetParent)return;var t=p.getBoundingClientRect().top,h=Math.floor(bas-t);p.style.maxHeight=Math.max(h,56)+'px';if(p.id==='p-clients')p.style.height=p.style.maxHeight});fondus()}
-d.addEventListener('scroll',function(e){var p=e.target;if(p&&p.classList&&p.classList.contains('adw-pan'))fondu(p)},true);
+d.addEventListener('scroll',function(e){var p=e.target;if(p&&p.classList&&(p.classList.contains('adw-pan')||p.classList.contains('adrf-alp')))fondu(p)},true);
 addEventListener('resize',function(){clearTimeout(caler.t);caler.t=setTimeout(caler,140)});
 new MutationObserver(function(M){if(M.every(function(m){return TOP.contains(m.target)||NAV.contains(m.target)}))return;clearTimeout(rendre.t);rendre.t=setTimeout(rendre,30)}).observe(d.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','aria-selected']});
 rendre();
