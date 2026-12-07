@@ -1730,3 +1730,88 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu b{font-size:17px;margin-top:auto}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs>.jr-four{flex:none}
 }
+/* 7/12 Cyril « Planning équipe reste vague sur où sont les salariés » : le jour rangé par LIEU + la semaine en couleurs de chantier (rf.js vueEquipe) */
+html.rf body:not(#z) #rfpl .rfeq{margin:16px 8px 0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+html.rf body:not(#z) #rfpl .rfeq>.rftl{flex:none;padding:14px 16px 14px 18px;border:0;width:100%;align-items:stretch}
+html.rf body:not(#z) #rfpl .rfeq-h{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
+html.rf body:not(#z) #rfpl .rfeq-pt0{width:10px;height:10px;border-radius:50%;background:var(--cc);flex:none}
+html.rf body:not(#z) #rfpl .rfeq-h b{font-size:16.5px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.01em}
+html.rf body:not(#z) #rfpl .rfeq-h em{font-style:normal;font-size:12px;color:var(--rf-mute);flex:none;white-space:nowrap}
+html.rf body:not(#z) #rfpl .rfeq-h em.rfeq-m{color:var(--rf-red);font-weight:600}
+html.rf body:not(#z) #rfpl .rfeq-h .rfpill{height:32px;padding:0 14px;font-size:12.5px;flex:0 1 auto;min-width:0;display:flex;align-items:center}
+html.rf body:not(#z) #rfpl .rfeq-ou{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--rf-mute);margin:3px 0 0 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.rf body:not(#z) #rfpl .rfeq-ou svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}
+html.rf body:not(#z) #rfpl .rfeq-ps{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:10px;width:100%}
+html.rf body:not(#z) #rfpl .rfeq-p{display:flex;align-items:center;gap:8px;min-width:0}
+html.rf body:not(#z) #rfpl .rfeq-p .rfav{width:30px;height:30px;margin:0;font-size:11px}
+html.rf body:not(#z) #rfpl .rfeq-pt{display:flex;flex-direction:column;min-width:0}
+html.rf body:not(#z) #rfpl .rfeq-pt b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf body:not(#z) #rfpl .rfeq-pt small{font-size:11px;color:var(--rf-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf body:not(#z) #rfpl .rfeq-pt small.rf-on{color:#30A46C}
+html.rf body:not(#z) #rfpl .rfeq-pv{grid-column:span 2;font-size:12.5px;color:var(--rf-mute)}
+html.rf body:not(#z) #rfpl .rf-dk .rfeq-pt small{color:#AEAEB2}
+html.rf body:not(#z) #rfpl .rfeq-a .rfeq-h{min-height:32px}
+html.rf body:not(#z) #rfpl .rfeq>.rfeq-s{flex:1 1 auto;min-height:0;justify-content:space-between;gap:4px;padding:12px 14px 12px 18px}
+html.rf body:not(#z) #rfpl .rfeq-sh,html.rf body:not(#z) #rfpl .rfeq-r{display:grid;grid-template-columns:minmax(0,1fr) repeat(5,30px);gap:5px;align-items:center;width:100%}
+html.rf body:not(#z) #rfpl .rfeq-sh b{font-size:13px;font-weight:600;white-space:nowrap}
+html.rf body:not(#z) #rfpl .rfeq-sh span{text-align:center;font-size:11px;color:var(--rf-mute)}
+html.rf body:not(#z) #rfpl .rfeq-sh span.rf-t{color:var(--rf-ink);font-weight:700}
+html.rf body:not(#z) #rfpl .rfeq-r{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;min-height:24px;text-align:left}
+html.rf body:not(#z) #rfpl .rfeq-rn{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf body:not(#z) #rfpl .rfeq-j{height:22px;border-radius:7px;display:grid;place-items:center;font-size:10.5px;font-weight:600;color:var(--rf-mute);box-sizing:border-box}
+html.rf body:not(#z) #rfpl .rfeq-j.ch{background:var(--cc)}
+html.rf body:not(#z) #rfpl .rfeq-j.bu{background:var(--rf-soft);color:var(--rf-ink)}
+html.rf body:not(#z) #rfpl .rfeq-j.ab{border:1.5px dashed var(--rf-mute);opacity:.6}
+html.rf body:not(#z) #rfpl .rfeq-j.vi{background:var(--rf-soft);opacity:.5}
+html.rf body:not(#z) #rfpl .rfeq-j.rf-t{box-shadow:0 0 0 2px var(--rf-card),0 0 0 3.5px var(--rf-la)}
+html.rf body:not(#z) #rfpl .rfeq-lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--rf-mute);margin-top:4px}
+html.rf body:not(#z) #rfpl .rfeq-lg>span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+html.rf body:not(#z) #rfpl .rfeq-lg i{width:9px;height:9px;border-radius:3px;background:var(--cc);font-style:normal}
+html.rf body:not(#z) #rfpl .rfeq-lg .bu i{width:14px;height:14px;border-radius:4px;background:var(--rf-soft);color:var(--rf-ink);font-size:8.5px;font-weight:700;display:grid;place-items:center}
+html.rf body:not(#z) #rfpl .rfeq-vide{gap:6px;padding:20px}
+html.rf body:not(#z) #rfpl .rfeq-vide small{color:var(--rf-mute);font-size:13px}
+/* petit écran : on serre */
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt{gap:8px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt>.rftl{padding:10px 14px 10px 16px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt .rfeq-ps{margin-top:7px;gap:6px 8px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt .rfeq-p .rfav{width:26px;height:26px;font-size:10px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt .rfeq-pt b{font-size:13.5px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt .rfeq-r{min-height:20px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt .rfeq-j{height:18px;border-radius:6px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-pt small{display:none}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-ps{gap:4px 8px;margin-top:6px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-p .rfav{width:22px;height:22px;font-size:9px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-ou{margin-top:1px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2>.rfeq-s{padding:9px 14px 9px 16px;gap:2px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-r{min-height:17px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-j{height:15px;border-radius:5px;font-size:9px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-rn{font-size:12.5px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-lg{font-size:10.5px;margin-top:2px}
+html.rf body:not(#z) #rfpl .rfeq-s>*,html.rf body:not(#z) #rfpl .rfeq>.rftl>*{flex:none}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2>.rftl{padding-top:9px;padding-bottom:9px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2{gap:7px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-r{min-height:16px}html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-lg{margin-top:0}html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-sh b{font-size:12.5px}
+/* les lieux du jour défilent DEDANS (fondu) si l'écran est trop petit ; la semaine reste en bas */
+html.rf body:not(#z) #rfpl .rfeq-d{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:inherit;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain}
+html.rf body:not(#z) #rfpl .rfeq-d::-webkit-scrollbar{display:none}
+html.rf body:not(#z) #rfpl .rfeq-d>.rftl{flex:none;padding:14px 16px 14px 18px;border:0;width:100%;align-items:stretch}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt .rfeq-d>.rftl{padding:10px 14px 10px 16px}
+html.rf body:not(#z) #rfpl .rfeq.rf-dfl .rfeq-d{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent);padding-bottom:26px}
+html.rf body:not(#z) #rfpl .rfeq>.rfeq-s{flex:none}
+html.rf body:not(#z) #rfpl .rfeq-d>.rftl>*{flex:none}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-ps{display:flex;flex-wrap:wrap;gap:0 5px;margin-top:4px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-p .rfav{display:none}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-p:not(:last-child) .rfeq-pt b::after{content:","}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-pt b{font-size:14px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-d>.rftl{padding:9px 14px 9px 16px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-a .rfeq-h{min-height:28px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-h .rfpill{height:28px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-a{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-a .rfeq-h{display:contents}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-a .rfeq-h b{grid-column:1;flex:none}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-a .rfeq-ps{grid-column:2;grid-row:1;margin:0;overflow:hidden;flex-wrap:nowrap;color:#AEAEB2}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-a .rfeq-ps b{font-weight:500;color:#D1D1D6}
+html.rf body:not(#z) #rfpl .rfeq.rf-cpt2 .rfeq-a .rfpill{grid-column:3;grid-row:1}
+html.rf body:not(#z) .rfeq-ai svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.rf body:not(#z) #rfpl .rfeq-d{flex:0 1 auto}
+html.rf body:not(#z) #rfpl .rfeq>.rfeq-s{flex:1 0 auto;justify-content:space-between}

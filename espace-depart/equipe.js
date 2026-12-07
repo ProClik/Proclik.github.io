@@ -124,7 +124,7 @@ function fenPhoto(n,moiMeme){function corps(){var u=photo(n);return '<div class=
     var x=$('#x-in [data-phx]');if(x)x.onclick=function(){setPhoto(n,'');$('#x-in').innerHTML=corps();lie();X.toast('Photo retirée','Les initiales reviennent.')}}}
 window.PCEQ={EQ:EQ,STI:STI,stIc:stIc,photo:photo,setPhoto:setPhoto,ini:ini,fenPhoto:fenPhoto,iso:iso,get:get,set:set,taches:taches,togTache:togTache,qui:qui,besoin:besoin,setBesoin:setBesoin,jours:jours,nomCase:nomCase,prevenir:prevenir,prevenu:prevenu,
   jourLong:jourLong,jourCourt:jourCourt,relatif:relatif,ecoute:function(f){ecoute.push(f)},
-  pGet:pGet,pTaches:pTaches,pQui:pQui,brouillon:brouillon,ABS:ABS,absences:absences,demanderAbs:demanderAbs,repondreAbs:repondreAbs,joursAbs:joursAbs,OU:OU,ouSuis:ouSuis,setOu:setOu,dte:dte,plus:plus,auj:auj,couleur:couleur};
+  pGet:pGet,pTaches:pTaches,pQui:pQui,brouillon:brouillon,ABS:ABS,absences:absences,demanderAbs:demanderAbs,repondreAbs:repondreAbs,joursAbs:joursAbs,OU:OU,ouSuis:ouSuis,setOu:setOu,dte:dte,plus:plus,auj:auj,couleur:couleur,heures:heures};
 
 if(!$('#v-planning'))return;
 if(O&&O.actif('equipe')===false)return;
