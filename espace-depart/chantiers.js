@@ -682,22 +682,46 @@ function scanSuite(){if(SCQon||!SCQ.length)return;if(!SCN){SCQ=[];return}SCQon=1
     déclenchait son onerror → faux « Image illisible » ET une 2e fin() qui relançait la file pendant qu'une autre photo était
     en lecture → plusieurs photos ouvertes en même temps → l'iPhone fermait la page. Une seule fin par document. */
  var fini=0,fin=function(x){if(fini)return;fini=1;SCQon=0;if(x&&SCN){L.push(x);scanListe();scanGarde()}setTimeout(scanSuite,30)};
- if(/^image\//.test(f.type)||(!f.type&&/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name||''))){var u=URL.createObjectURL(f),im=new Image();
+ /* 8/12 (Cyril : « faire comme les applis qui scannent vraiment le document ») : chaque photo devient un scan (bords trouvés, feuille
+    redressée, papier blanc, texte net : scan-doc.js, sur l'appareil, sans internet). La photo d'origine est gardée avec le scan.
+    Cyril : « si le scanner ne fonctionne pas, la photo est quand même prise normalement » : feuille pas trouvée ou souci = photo gardée
+    telle quelle (comme avant), avec un petit mot ; rien à refaire. */
+ if(/^image\//.test(f.type)||(!f.type&&/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name||''))){
+  var nom=f.name||'photo',ko=function(d){return Math.round(d.length*.75/1024)};
+  if(window.PCSCAN){var sc=scanMarque(1);PCSCAN.nettoyer(f,{max:1600,q:.72,orig:{max:1400,q:.7}}).then(function(r){scanMarque(0,sc);
+    if(r.ok)return fin({f:f,nom:nom,mime:'image/jpeg',data:r.data,sd:r.data,orig:r.orig,vue:'scan',ko:ko(r.data),mt:''});
+    if(r.orig){X.toast('Gardée en photo normale','La feuille n\'a pas été trouvée : la photo est rangée telle quelle, rien à refaire.');return fin({f:f,nom:nom,mime:'image/jpeg',data:r.orig,ko:ko(r.orig),mt:''})}
+    X.toast('Image illisible','« '+nom+' » : essayez avec une autre.');fin(null)},function(){scanMarque(0,sc);X.toast('Image illisible','« '+nom+' » : essayez avec une autre.');fin(null)});return}
+  var u=URL.createObjectURL(f),im=new Image();
   im.onload=function(){var m=1400,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas'),dt='';cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
    try{cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);dt=cv.toDataURL('image/jpeg',.7)}catch(e){dt=''}
    cv.width=cv.height=0;URL.revokeObjectURL(u);im.onload=im.onerror=null;im.removeAttribute('src');
-   if(!dt||dt.length<100){X.toast('Image illisible','« '+(f.name||'photo')+' » : essayez avec une autre.');return fin(null)}
-   fin({f:f,nom:f.name||'photo',mime:'image/jpeg',data:dt,ko:Math.round(dt.length*.75/1024),mt:''})};
-  im.onerror=function(){URL.revokeObjectURL(u);X.toast('Image illisible','« '+(f.name||'photo')+' » : essayez avec une autre.');fin(null)};im.src=u;return}
+   if(!dt||dt.length<100){X.toast('Image illisible','« '+nom+' » : essayez avec une autre.');return fin(null)}
+   fin({f:f,nom:nom,mime:'image/jpeg',data:dt,ko:ko(dt),mt:''})};
+  im.onerror=function(){URL.revokeObjectURL(u);X.toast('Image illisible','« '+nom+' » : essayez avec une autre.');fin(null)};im.src=u;return}
  if(f.size>2.5e6){X.toast('PDF trop lourd','« '+(f.name||'document')+' » dépasse 2,5 Mo : prenez-le plutôt en photo.');return fin(null)}
  var r2=new FileReader();r2.onload=function(){fin({f:f,nom:f.name||'document',mime:f.type||'application/pdf',data:String(r2.result),ko:Math.round(f.size/1024),mt:''})};
  r2.onerror=function(){X.toast('Fichier illisible','« '+(f.name||'document')+' » : essayez avec un autre.');fin(null)};r2.readAsDataURL(f)}
+/* pendant le scan d'une photo (moins d'une seconde) : « Scan en cours… » sous les documents déjà là */
+var SCMK=0;function scanMarque(on,id){var ap=$('#chs-ap');if(on){SCMK++;if(ap&&!$('.chs-enc',ap))ap.insertAdjacentHTML('beforeend','<p class="chs-enc">Scan du document en cours…</p>');return SCMK}
+ var e=ap&&$('.chs-enc',ap);if(e&&id===SCMK&&e.parentNode)e.parentNode.removeChild(e)}
+/* « Tourner » (feuille prise de côté) et « Photo d'origine » / « Scan » : le scan ET la photo d'origine tournent ensemble, rien n'est perdu */
+function scanTourne(x,cb){if(!window.PCSCAN||!x)return cb();
+ if(!x.sd||!x.orig){PCSCAN.tourner(x.data,90).then(function(d){x.data=d;x.ko=Math.round(d.length*.75/1024);cb()},cb);return}
+ Promise.all([PCSCAN.tourner(x.sd,90),PCSCAN.tourner(x.orig,90,.7)]).then(function(R){x.sd=R[0];x.orig=R[1];x.data=x.vue==='orig'?x.orig:x.sd;x.ko=Math.round(x.data.length*.75/1024);cb()},cb)}
+function scanVue(x){if(!x||!x.sd||!x.orig)return;x.vue=x.vue==='orig'?'scan':'orig';x.data=x.vue==='orig'?x.orig:x.sd;x.ko=Math.round(x.data.length*.75/1024)}
+var SCIC={rot:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',ori:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><circle cx="12" cy="12.5" r="3.4"/><path d="M8.5 6l1.4-2h4.2l1.4 2"/>',scn:'<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>'};
+function scanOutils(x,k){if(!/^image\//.test(x.mime))return '';
+ return '<span class="chs-ot"><button type="button" class="chs-o2" data-chsrot="'+k+'">'+SVG(SCIC.rot,16)+'<span>Tourner</span></button>'+
+  (x.sd&&x.orig?'<button type="button" class="chs-o2" data-chsvue="'+k+'">'+SVG(x.vue==='orig'?SCIC.scn:SCIC.ori,16)+'<span>'+(x.vue==='orig'?'Scan':'Original')+'</span></button>':'')+'</span>'}
+/* ce que Cliky lit : la photo d'origine entière quand le document a été scanné (rien de coupé), sinon le document */
+function docLu(d){var o=String(d&&d.orig||'');return /^data:image/.test(o)?o:String(d&&d.data||'')}
 /* documents pas encore rangés, gardés sur l'appareil */
 var SCDB=null;
 function scanDB(){if(SCDB)return SCDB;SCDB=new Promise(function(ok,ko){try{var q=indexedDB.open('pc-scan',1);q.onupgradeneeded=function(){q.result.createObjectStore('s')};q.onsuccess=function(){ok(q.result)};q.onerror=function(){ko(q.error)}}catch(e){ko(e)}});SCDB.catch(function(){SCDB=null});return SCDB}
 function scanIDB(mode,fn){return scanDB().then(function(db){return new Promise(function(ok,ko){var t=db.transaction('s',mode),st=t.objectStore('s'),r=fn(st);t.oncomplete=function(){ok(r&&r.result)};t.onerror=function(){ko(t.error)}})})}
 function scanGarde(){if(!SCN||!SCN.cid)return;scanMt();var fo=(($('#chs-fo')||{}).value||''),mt=(($('#chs-mt')||{}).value||'');
- var o={cid:SCN.cid,ty:SCN.ty,fo:fo,mt:mt,le:Date.now(),L:(SCN.L||[]).map(function(x){return {nom:x.nom,mime:x.mime,data:x.data,ko:x.ko,mt:x.mt||''}})};
+ var o={cid:SCN.cid,ty:SCN.ty,fo:fo,mt:mt,le:Date.now(),L:(SCN.L||[]).map(function(x){return {nom:x.nom,mime:x.mime,data:x.data,sd:x.sd||'',orig:x.orig||'',vue:x.vue||'',ko:x.ko,mt:x.mt||''}})};
  scanIDB('readwrite',function(st){return o.L.length?st.put(o,'en-cours'):st.delete('en-cours')}).catch(function(){})}
 function scanOublie(){scanIDB('readwrite',function(st){return st.delete('en-cours')}).catch(function(){})}
 function dataFichier(x){try{var p=String(x.data).split(','),b=atob(p[1]),n=b.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=b.charCodeAt(i);var bl=new Blob([u],{type:x.mime});try{return new File([bl],x.nom,{type:x.mime})}catch(e){bl.name=x.nom;return bl}}catch(e){return null}}
@@ -712,17 +736,21 @@ function scanMt(){var L=SCN.L||[];$$('#chs-ap [data-chsmt]').forEach(function(i)
 function scanListe(){var L=SCN.L||[],ap=$('#chs-ap'),ok=$('#chs-ok'),plus=L.length>1,ff=SCN.ty==='ff';if(!ap)return;scanMt();
  var mtg=$('#chs-mt'),lm=mtg&&mtg.closest('label');if(lm)lm.hidden=plus;var ffb=$('#chs-ff');if(ffb)ffb.classList.toggle('un',plus);
  if(!L.length)ap.innerHTML='';
- else if(!plus)ap.innerHTML=/^image\//.test(L[0].mime)?'<img alt="Aperçu du document" src="'+L[0].data+'">':'<div class="chs-pdf">'+SVG(PW.docs,22)+'<b>'+esc(L[0].nom)+'</b><small>'+L[0].ko+' Ko</small></div>';
+ else if(!plus)ap.innerHTML=/^image\//.test(L[0].mime)?'<img alt="Aperçu du document" src="'+L[0].data+'">'+scanOutils(L[0],0):'<div class="chs-pdf">'+SVG(PW.docs,22)+'<b>'+esc(L[0].nom)+'</b><small>'+L[0].ko+' Ko</small></div>';
  else ap.innerHTML='<div class="chs-n2">'+L.length+' documents</div><div class="chs-l">'+L.map(function(x,k){return '<div class="chs-r">'+(/^image\//.test(x.mime)?'<img alt="" src="'+x.data+'">':'<span class="chs-ic">'+SVG(PW.docs,18)+'</span>')+
-   '<span class="chs-x"><b>'+esc(x.nom)+'</b><small>'+x.ko+' Ko</small></span>'+(ff?'<input data-chsmt="'+k+'" inputmode="decimal" placeholder="€ TTC" aria-label="Montant TTC de '+esc(x.nom)+'" value="'+esc(x.mt||'')+'">':'')+
+   '<span class="chs-x"><b>'+esc(x.nom)+'</b><small>'+(x.sd?(x.vue==='orig'?'Photo d\'origine':'Scanné'):x.ko+' Ko')+'</small>'+scanOutils(x,k)+'</span>'+(ff?'<input data-chsmt="'+k+'" inputmode="decimal" placeholder="€ TTC" aria-label="Montant TTC de '+esc(x.nom)+'" value="'+esc(x.mt||'')+'">':'')+
    '<button type="button" class="chs-del" data-chsdel="'+k+'" aria-label="Retirer '+esc(x.nom)+'">×</button></div>'}).join('')+'</div>';
  $$('#chs-ap [data-chsdel]').forEach(function(b){b.addEventListener('click',function(){scanMt();L.splice(+b.dataset.chsdel,1);scanListe();scanGarde()})});
+ $$('#chs-ap [data-chsrot]').forEach(function(b){b.addEventListener('click',function(){if(b.disabled)return;b.disabled=true;scanMt();scanTourne(L[+b.dataset.chsrot],function(){scanListe();scanGarde()})})});
+ $$('#chs-ap [data-chsvue]').forEach(function(b){b.addEventListener('click',function(){scanMt();scanVue(L[+b.dataset.chsvue]);scanListe();scanGarde()})});
  if(ok){ok.disabled=!L.length;var oks=ok.querySelector('span'),okt=plus?(oks?'Ranger les '+L.length:'Ranger les '+L.length+' documents'):(oks?'Ranger':'Ranger dans le chantier');if(oks)oks.textContent=okt;else ok.textContent=okt;
   if(oks){ok.hidden=!L.length;$$('[data-chs1]').forEach(function(b){b.hidden=!!L.length});$$('[data-chs2]').forEach(function(b){b.hidden=!L.length})}}
  var cl=$('#chs-ap .chs-l');if(cl){var fd=function(){var h=cl.scrollHeight-cl.clientHeight;cl.classList.toggle('chs-fb',h>4&&cl.scrollTop<h-4);cl.classList.toggle('chs-ft',h>4&&cl.scrollTop>4)};cl.addEventListener('scroll',fd,{passive:true});setTimeout(fd,30);if(plus&&cl.lastElementChild)setTimeout(function(){cl.scrollTop=cl.scrollHeight;fd()},40)}}
 function scanRanger(c){var L=(SCN&&SCN.L)||[];if(!L.length)return;scanMt();
  var t=SCTY[SCN.ty],ty=SCN.ty,fo=(($('#chs-fo')||{}).value||'').trim(),mt1=nb2(($('#chs-mt')||{}).value),n0=Date.now(),D=L.map(function(x,k){
-  return {id:'sc'+(n0+k).toString(36),ty:ty,t:t[0],n:x.nom,fo:fo,mt:(L.length>1?nb2(x.mt):mt1)||0,d:maint(),j:auj(),mime:x.mime,data:x.data}});
+  var o={id:'sc'+(n0+k).toString(36),ty:ty,t:t[0],n:x.nom,fo:fo,mt:(L.length>1?nb2(x.mt):mt1)||0,d:maint(),j:auj(),mime:x.mime,data:x.data};
+  /* le document rangé = ce que l'artisan voit ; l'autre version est gardée avec (orig = photo d'origine, sc = scan) */
+  if(x.sd&&x.orig){if(x.data===x.orig)o.sc=x.sd;else o.orig=x.orig}return o});
  /* 3/12 : le même fichier exactement déjà rangé (ici ou dans un autre chantier).
     8/12 (Cyril : « Cliky doit demander quand il y a un double, valider ou non, au lieu de le faire seul ! ») : plus de refus tout seul,
     l'artisan voit le document déjà rangé et choisit. */
@@ -754,7 +782,8 @@ function rangerSuite(c,L,D,t,ty,fo){
 function lireCliky(c,ty,fo,L,D,apres){var t=SCTY[ty];
  /* 8/12 (Cyril : « document illisible » au scan d'un bon de livraison) : Cliky lit la copie déjà rangée dans le chantier (d.data),
     plus le fichier d'origine de l'appareil photo, que l'iPhone peut rendre illisible après être passé en arrière-plan. */
- L=L.map(function(x,i){var d=D[i];if(!d||!/^data:/.test(String(d.data||''))||(x.f&&x.f.__at))return x;var g=dataFichier({data:d.data,mime:d.mime||'image/jpeg',nom:d.n||'document'});return g?{f:g,nom:x.nom,mt:x.mt}:x});var k=0,MQ=[],DQ=[],coupe=0;(function suivant(){
+ /* 8/12 (Cyril : « l'important c'est qu'il ne manque aucune information ») : Cliky lit la photo d'origine ENTIÈRE, jamais le scan recadré */
+ L=L.map(function(x,i){var d=D[i];if(!d||!/^data:/.test(String(docLu(d)))||(x.f&&x.f.__at))return x;var g=dataFichier({data:docLu(d),mime:d.mime||'image/jpeg',nom:d.n||'document'});return g?{f:g,nom:x.nom,mt:x.mt}:x});var k=0,MQ=[],DQ=[],coupe=0;(function suivant(){
  /* sans réseau : ce document et les suivants restent rangés, marqués « à lire » ; Cliky les lira au retour de la connexion */
  if(k<L.length&&(coupe||navigator.onLine===false)){var r=D.slice(k);r.forEach(function(d){d.alire=1});try{saveCH()}catch(_){}k=L.length;
   if(!coupe)X.toast('Pas de réseau pour l\'instant','Rien n\'est perdu : '+(r.length>1?'les '+r.length+' documents sont rangés':'le document est rangé')+' dans le chantier. Cliky '+(r.length>1?'les':'le')+' lira dès que la connexion revient.')}
@@ -775,9 +804,9 @@ function lireCliky(c,ty,fo,L,D,apres){var t=SCTY[ty];
     scanApplique(c,d,ty,lu,ht,MQ)}})})()}
 /* documents rangés sans réseau (d.alire) : au retour de la connexion, une bulle propose de les faire lire par Cliky,
    chantier par chantier, avec la même fenêtre « Valider » qu'au moment du scan. Rien n'est lu ni changé sans l'artisan. */
-function aLire(){var G=[];Object.keys(CH).forEach(function(k){var c=CH[k];if(!c||!c.scans)return;var P={};c.scans.forEach(function(d){if(!d.alire||d.adbl||!d.data)return;var g=P[d.ty];if(!g){g=P[d.ty]={c:c,ty:d.ty,fo:d.fo||'',L:[],D:[]};G.push(g)}var f=dataFichier({data:d.data,mime:d.mime,nom:d.n||'document'});if(f){f.__at={id:'ch:'+d.id};if(LUS&&LUS['ch:'+d.id])f.__lu=LUS['ch:'+d.id];g.L.push({f:f});g.D.push(d)}})});return G.filter(function(g){return g.L.length})}
+function aLire(){var G=[];Object.keys(CH).forEach(function(k){var c=CH[k];if(!c||!c.scans)return;var P={};c.scans.forEach(function(d){if(!d.alire||d.adbl||!d.data)return;var g=P[d.ty];if(!g){g=P[d.ty]={c:c,ty:d.ty,fo:d.fo||'',L:[],D:[]};G.push(g)}var f=dataFichier({data:docLu(d),mime:d.mime,nom:d.n||'document'});if(f){f.__at={id:'ch:'+d.id};if(LUS&&LUS['ch:'+d.id])f.__lu=LUS['ch:'+d.id];g.L.push({f:f});g.D.push(d)}})});return G.filter(function(g){return g.L.length})}
 var LUS=null;/* lectures faites par Cliky en arrière-plan au retour du réseau (produits.js) : id → lecture */
-function docsALire(){var R=[];Object.keys(CH).forEach(function(k){(CH[k].scans||[]).forEach(function(d){if(d.alire&&!d.adbl&&/^data:/.test(String(d.data||'')))R.push({id:'ch:'+d.id,data:d.data,nom:d.n||'document',fo:d.fo||''})})});return R}
+function docsALire(){var R=[];Object.keys(CH).forEach(function(k){(CH[k].scans||[]).forEach(function(d){if(d.alire&&!d.adbl&&/^data:/.test(String(docLu(d))))R.push({id:'ch:'+d.id,data:docLu(d),nom:d.n||'document',fo:d.fo||''})})});return R}
 function relireAttente(lus){if(!cliky()||!window.PCPROD||!PCPROD.lire)return;LUS=lus||null;var G=aLire();LUS=null;var i=0;(function suite(){if(i>=G.length||navigator.onLine===false)return;var g=G[i++];lireCliky(g.c,g.ty,g.fo,g.L,g.D,suite)})()}
 /* la bulle « N documents attendent Cliky » est commune aux deux scanners (produits.js) : PCCH.aLire / PCCH.relire */
 function scanApplique(c,d,ty,lu,ht,MQ){var dd=lu&&lu.document||{},m=montantsLu(dd,ht);
@@ -868,7 +897,8 @@ function scanVoir(c,id){var d=(c.scans||[]).filter(function(x){return x.id===id}
  var img=scImg(d),url=null,ICX={sup:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5M14 11v5"/>',par:'<path d="M12 15V4M8 8l4-4 4 4M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/>',ouv:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'};
  o.innerHTML='<div class="phv-h"><span class="phv-t"><b class="phv-dt"></b><small class="phv-sb" data-phvnum role="button" tabindex="0"></small><button type="button" class="phv-no" data-phvnum aria-label="Ajouter le numéro du document">+ Ajouter le n°</button></span><button type="button" class="phv-r" data-phvx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button></div>'+
   '<div class="phv-im phv-dim">'+(img?'<img alt="" draggable="false">':'<div class="phv-pdf"><iframe title="Document"></iframe><div class="phv-pdf0">'+SVG(PW.docs,28)+'<b></b><small>Touchez « Ouvrir » pour le voir en entier</small></div></div>')+'</div>'+
-  '<div class="phv-act"><button type="button" class="phv-a" data-phvsup><span class="phv-r">'+SVG(ICX.sup)+'</span><small>Supprimer</small></button><button type="button" class="phv-a" data-phvpar><span class="phv-r">'+SVG(ICX.par)+'</span><small>Partager</small></button><button type="button" class="phv-a" data-phvouv><span class="phv-r">'+SVG(ICX.ouv)+'</span><small>Ouvrir</small></button></div>';
+  '<div class="phv-act">'+(img&&window.PCSCAN?'<button type="button" class="phv-a" data-phvrot><span class="phv-r">'+SVG(SCIC.rot)+'</span><small>Tourner</small></button>'+
+   (d.orig||d.sc?'<button type="button" class="phv-a" data-phvvue><span class="phv-r">'+SVG(d.orig?SCIC.ori:SCIC.scn)+'</span><small>'+(d.orig?'Original':'Scan')+'</small></button>':''):'')+'<button type="button" class="phv-a" data-phvsup><span class="phv-r">'+SVG(ICX.sup)+'</span><small>Supprimer</small></button><button type="button" class="phv-a" data-phvpar><span class="phv-r">'+SVG(ICX.par)+'</span><small>Partager</small></button><button type="button" class="phv-a" data-phvouv><span class="phv-r">'+SVG(ICX.ouv)+'</span><small>Ouvrir</small></button></div>';
  document.body.appendChild(o);
  function entete(){o.querySelector('.phv-dt').textContent=(d.t||'Document')+(d.fo?' · '+d.fo:'');
   /* 8/12 10h08 Cyril : titre = type + fournisseur ; le numéro dessous, en gris, avec la date et l'heure (toucher = le corriger) ;
@@ -899,6 +929,17 @@ function scanVoir(c,id){var d=(c.scans||[]).filter(function(x){return x.id===id}
    /* on revient à la liste d'où on l'a ouvert, sans ce document (vide = la liste se ferme) */
    var li=document.querySelector('#xsheet [data-chsv="'+id+'"]');if(li){var l=li.parentNode;li.remove();if(l&&!l.querySelector('[data-chsv],[data-cdoc],.rfl-c'))X.xclose()}
    recharger('docs');X.toast(scTitre(d)+' supprimé','');return}
+  /* 8/12 scan propre : « Tourner » (la feuille et sa photo d'origine) et passer du scan à la photo d'origine (les deux restent gardés) */
+  if(e.target.closest('[data-phvrot]')){var br=e.target.closest('[data-phvrot]');if(br.disabled)return;br.disabled=true;
+   var enData=function(x){return x?scBlob({data:x}).then(function(b){return new Promise(function(ok,ko){var r=new FileReader();r.onload=function(){ok(String(r.result))};r.onerror=ko;r.readAsDataURL(b)})}).then(function(u){return PCSCAN.tourner(u,90,.7)}):Promise.resolve(x)};
+   Promise.all([enData(d.data),enData(d.orig),enData(d.sc)]).then(function(R){if(!/^data:image/.test(R[0]))throw new Error('photo');d.data=R[0];if(d.orig)d.orig=R[1];if(d.sc)d.sc=R[2];d.mime='image/jpeg';
+    try{saveCH()}catch(_){}var I=o.querySelector('.phv-im img');if(I)I.src=d.data;br.disabled=false;try{recharger('docs')}catch(_){}})
+   .catch(function(){br.disabled=false;X.toast('Pas tourné','Le document n\'a pas pu être lu. Vérifiez la connexion.')});return}
+  if(e.target.closest('[data-phvvue]')){var bv=e.target.closest('[data-phvvue]');
+   if(d.orig){d.sc=d.data;d.data=d.orig;delete d.orig}else if(d.sc){d.orig=d.data;d.data=d.sc;delete d.sc}else return;
+   try{saveCH()}catch(_){}var I2=o.querySelector('.phv-im img');if(I2)I2.src=d.data;
+   bv.querySelector('.phv-r').innerHTML=SVG(d.orig?SCIC.ori:SCIC.scn);bv.querySelector('small').textContent=d.orig?'Original':'Scan';
+   try{recharger('docs')}catch(_){}X.toast(d.orig?'Le scan est affiché':'La photo d\'origine est affichée','L\'autre version reste gardée.');return}
   if(e.target.closest('[data-phvpar]')){scBlob(d).then(function(b){var f=null;try{f=new File([b],scNomFichier(d,b),{type:b.type})}catch(_){}
     if(f&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:scTitre(d)}).catch(function(){});
     var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=scNomFichier(d,b);document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)})

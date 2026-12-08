@@ -860,7 +860,9 @@ page();if(window.PCF2Rendre)PCF2Rendre();
   var v,bas;if(o.tu)v=K*m;else{if(m<MIN||o.pc)return;var r=Math.max(o.tl,o.br);if(r<6||r>=m/2-1)return;if(o.tl>0&&o.br>0)v=K*m;else if(!o.tl&&o.br>0){v=KB*m;bas=1}else return}
   v=Math.round(v)+"px";var val=bas?"0 0 "+v+" "+v:v;if(t._rfa!==val){t._rfa=val;t.style.setProperty("border-radius",val,"important")}}
  var RO=new ResizeObserver(function(E){E.forEach(function(e){pose(e.target)})});
- function prend(t){if(t._rfo)return;var o=lit(t);if(!o.tu&&(o.pc||Math.max(o.tl,o.br)<6)){INF.delete(t);return}t._rfo=1;pose(t);RO.observe(t)}
+ /* 8/12 scan propre : l'image d'un document (aperçu du Scanner, document en grand, doubles côte à côte) garde ses coins :
+    un grand arrondi cachait des chiffres dans les coins de la feuille (Cyril : « il ne manque aucune information ») */
+ function prend(t){if(t._rfo)return;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return;var o=lit(t);if(!o.tu&&(o.pc||Math.max(o.tl,o.br)<6)){INF.delete(t);return}t._rfo=1;pose(t);RO.observe(t)}
  function scan(r){if(!r||r.nodeType!==1)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;prend(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))prend(n)}
  /* les tuiles sont redessinées souvent : on les prend tout de suite (avant l'affichage), pas après coup */
  new MutationObserver(function(M){M.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)scan(n)});if(m.type==="attributes"&&m.target.nodeType===1){INF.delete(m.target);m.target._rfo=0;m.target.style.removeProperty("border-radius");m.target._rfa="";prend(m.target)}})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});

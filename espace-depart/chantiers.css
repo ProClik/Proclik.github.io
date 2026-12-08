@@ -1198,3 +1198,15 @@ html.rf.rfpg-on[data-theme=dark] #xsheet .chs-t:not([aria-pressed="true"]) svg{b
  #xsheet .iv-d em{font-style:normal;font-size:clamp(12px,min(5cqh,6cqw),16px);font-weight:700;color:var(--n1-alert,#C2416B)}#xsheet .iv-d em.ok{color:var(--n1-ok,#3C8D5C)}
  #xsheet .iv-d q{quotes:none;font-size:clamp(12px,min(5cqh,6cqw),16px);line-height:1.35;color:var(--rf-mute,#8E8E93);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
 #xsheet .rs-ph>small{left:clamp(12px,7%,26px);bottom:clamp(10px,5%,22px)}
+/* 8/12 scan propre (scan-doc.js) : « Tourner » et « Original / Scan » sous l'aperçu et sur chaque ligne ; « Scan en cours… » */
+#xsheet .chs-ot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;flex:none;margin-top:8px}
+#xsheet .chs-x .chs-ot{justify-content:flex-start;margin-top:4px;gap:5px}
+#xsheet .chs-o2{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap}
+#xsheet .chs-x .chs-o2{height:28px;padding:0 9px;font-size:11.5px}
+#xsheet .chs-o2 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#xsheet .chs-o2:disabled{opacity:.5}
+#xsheet .chs-enc{flex:none;margin:8px 0 0;text-align:center;font-size:12.5px;font-weight:600;color:var(--muted)}
+/* 5 actions sous un document scanné (Tourner, Original, Supprimer, Partager, Ouvrir) : textes plus petits, jamais collés */
+#ch-phv .phv-act:has(>.phv-a:nth-child(5)){gap:4px}
+#ch-phv .phv-act:has(>.phv-a:nth-child(5)) .phv-a small{font-size:11px;letter-spacing:-.1px}
+@media (max-width:360px){#ch-phv .phv-act:has(>.phv-a:nth-child(5)) .phv-a small{font-size:10px}}
