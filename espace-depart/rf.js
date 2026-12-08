@@ -846,3 +846,16 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  var tm=0;function go(){if(tm)return;tm=setTimeout(function(){tm=0;rg()},60)}
  function brancher(){var xi=$("#x-in");if(!xi){setTimeout(brancher,500);return}new MutationObserver(function(M){if(M.every(function(m){return m.target.closest&&m.target.closest(".rg-home")}))return;go()}).observe(xi,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]})}
  brancher()})();
+
+/* 8/12 14h20 Cyril « l'angle doit être proportionnel à la taille du bloc, toujours le même aspect » :
+   l'arrondi de chaque tuile = la même proportion que les tuiles de l'Accueil validées (34 px pour 174 px de côté
+   le plus court sur iPhone 14, soit 19,5 % du petit côté). Recalculé dès qu'une tuile change de taille. */
+(function(){var K=34/174,SEL='.rftl:not(.rf-ctgo),#f2m .rfmo>.rf-bg,#f2m .rfmo>.rf-sm,#ep-creer>button,#xsheet .rg-home .ch-st,.mo-pan .mq-t';
+ if(!window.ResizeObserver)return;
+ function pose(t){var m=Math.min(t.offsetWidth,t.offsetHeight);if(m<8)return;var v=Math.round(K*m)+"px";if(t._rfa!==v||t.style.getPropertyValue("border-radius")!==v){t._rfa=v;t.style.setProperty("border-radius",v,"important")}}
+ var RO=new ResizeObserver(function(E){E.forEach(function(e){pose(e.target)})});
+ function prend(t){pose(t);if(!t._rfo){t._rfo=1;RO.observe(t)}}
+ function scan(r){r=r||document;if(r.nodeType!==1&&r!==document)return;if(r.matches&&r.matches(SEL))prend(r);[].forEach.call(r.querySelectorAll(SEL),prend)}
+ /* les tuiles sont redessinées souvent : on les prend tout de suite (avant l'affichage), pas après coup */
+ new MutationObserver(function(M){M.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)scan(n)});if(m.type==="attributes"&&m.target.nodeType===1&&m.target.matches(SEL))prend(m.target)})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+ scan()})();
