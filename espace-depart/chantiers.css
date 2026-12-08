@@ -772,7 +772,7 @@ html[data-theme=dark] body:not(#z):not(#y) #chx .trw-rg::-webkit-slider-thumb{bo
 #xsheet #x-in>.chs-b .btn{min-height:50px;padding:0 10px!important;font-size:14px;line-height:1.15;white-space:normal;text-align:center}
 #xsheet #x-in>.chs-b .chs-pl{display:none}
 /* des documents sont là : les 4 types se serrent sur une ligne */
-#xsheet #x-in:has(>.chs-ap:not(:empty))>.chs-4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#xsheet #x-in:has(>.chs-ap:not(:empty))>.chs-4{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}
 #xsheet #x-in:has(>.chs-ap:not(:empty)) .chs-t{min-height:0!important;padding:9px 6px!important;justify-items:center!important;text-align:center;border-radius:18px!important;gap:4px!important}
 #xsheet #x-in:has(>.chs-ap:not(:empty)) .chs-t small{display:none!important}
 #xsheet #x-in:has(>.chs-ap:not(:empty)) .chs-t b{font-size:11px!important;line-height:1.15}
@@ -791,7 +791,7 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #xsheet #x-
 }
 /* iPhone SE : les 4 types toujours sur une ligne, boutons un peu plus bas */
 @media (max-height:600px){
- #xsheet #x-in>.chs-4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ #xsheet #x-in>.chs-4{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}
  #xsheet #x-in .chs-t{min-height:0!important;padding:8px 4px!important;justify-items:center!important;text-align:center;border-radius:18px!important;gap:3px!important}
  #xsheet #x-in .chs-t small,#xsheet #x-in .chs-t b{display:none!important}
  #xsheet #x-in .chs-t .chs-c{display:block;font-size:11.5px;font-weight:800}
@@ -1173,3 +1173,8 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-
 @media (max-height:600px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .fo-tus:has(.fo-lst) .fo-tu.fo-lst:not(#zz) .fo-ti{width:22px!important;height:22px!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .fo-tus:has(.fo-lst) .fo-tu.fo-lst:not(#zz) b{font-size:14px!important;margin-top:2px!important}}
 /* 8/12 18h38 Cyril : « enlève Plaque de plâtre pour réduire le bloc Fournitures, ça ne sert pas à grand-chose » → bloc sans les articles, sur 1 rangée */
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .fo-tus:has(.fo-lst) .fo-tu.fo-lst:not(#zz){grid-row:span 1!important;justify-content:space-between!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .fo-tus:has(.fo-lst) .fo-tu.fo-lst:not(#zz) .fo-det{display:none!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .fo-tus:has(.fo-lst) .fo-tu.fo-lst:not(#zz) b{margin-top:auto!important}
+
+/* 8/12 23h44 : 5 sortes de documents (Commande en plus) : en 2 colonnes, le dernier (Autre) prend toute la largeur */
+#xsheet .chs-4>.chs-t:last-child:nth-child(odd){grid-column:1/-1}
+#xsheet #x-in:has(>.chs-ap:not(:empty))>.chs-4>.chs-t:last-child{grid-column:auto}
+@media (max-height:600px){#xsheet #x-in>.chs-4>.chs-t:last-child{grid-column:auto}}
