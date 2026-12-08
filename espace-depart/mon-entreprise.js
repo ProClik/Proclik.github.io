@@ -10,7 +10,7 @@ var d=document,$=function(s,r){return (r||d).querySelector(s)};
 /* 29/11 (signalement 148, Cyril « Réglages très brouillon ») : les lignes sont rangées en 5 groupes avec un titre.
    Les lignes de démo sont cachées, les doublons retirés, les deux couleurs réunies dans « Mes couleurs ». */
 var GROUPES=[['rg-moi','Mon entreprise',['m-id','rg-ftva','rg-coul']],
- ['rg-trav','Mon travail',['m-achats','rg-ent','hb-ligne','mo-opt']],
+ ['rg-trav','Mon travail',['m-achats','rg-ent','hb-ligne','mm-ligne','mo-opt']],
  ['rg-equ','Mon équipe',['rl-qv']],
  ['rg-aff','Mon affichage',['m-simple','rg-aides','rg-barre','m-inst','m-welcome']],
  ['rg-aide','Aide',['rg-help']]];
@@ -34,7 +34,7 @@ function ranger(){
   if(occupe||!reglages())return;var c=$('#x-in .card.menu');if(!c)return;occupe=true;
   try{
     if(window.PCMesOptions&&PCMesOptions.poser)PCMesOptions.poser();
-    if(window.PCHabitudes&&PCHabitudes.poser)PCHabitudes.poser();
+    if(window.PCHabitudes&&PCHabitudes.poser)PCHabitudes.poser();if(window.PCMonMat&&PCMonMat.poser)PCMonMat.poser();
     var cl=ligneCouleurs();if(cl&&!cl.parentNode)c.appendChild(cl);
     var avant=c;
     GROUPES.forEach(function(g,i){
