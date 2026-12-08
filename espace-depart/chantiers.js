@@ -1834,7 +1834,38 @@ function resListe(c,k){var R=resL(c),T={corr:'À valider',ouv:'À corriger',val:
   (vx?'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="rl-rel">Relancer ('+vx+')</button>':'<button class="btn go" data-xclose>Fermer</button>'),function(){
   $$('#xsheet [data-cprs]').forEach(function(b){b.addEventListener('click',function(){ficheRes(c,+b.dataset.cprs)})});
   var rl=$('#rl-rel');if(rl)rl.addEventListener('click',function(){relancer(c)})})}
-function invites(c){var P=part(c),nl=P.nl;ENTSEUL=1;var h;try{h=equipe(c)}finally{ENTSEUL=0;P.nl=nl}
+/* 8/12 14h45 Cyril : la fenêtre Invités en tuiles, comme la fiche réserve (toutes les consignes : rien ne défile, bloc noir, boutons branchés) */
+function ivDet(nr,m){return '<span class="iv-d">'+(nr>0?'<em>'+nr+' réserve'+(nr>1?'s':'')+' à lever</em>':nr===0?'<em class="ok">Aucune réserve</em>':'')+(m&&m.t?'<q>« '+esc(m.t)+' »</q>':'')+'</span>'}
+function invites2(c){var P=part(c),E=P.ent,k=cliDe(c),fin=accesFin(c),jf=joursAvant(fin),fini=P.termine||c.st==='done',pl=planDe(c.dos),nph=(c.ph||[]).length;
+ var T=E.map(function(e,i){var off=offE(c,e);return '<button type="button" class="rs-t rs-b'+(off?' vide':'')+'" data-cpe="'+i+'"><span class="rs-i">'+icEnt(e)+'</span><b>'+esc(e.n)+'</b><small>'+esc(e.m)+' · '+esc(off?'accès terminé':(e.vu||'invitée'))+'</small>'+ivDet(resOuv(c,e.id),P.msgs.filter(function(m){return m.de===e.id}).pop())+'</button>'});
+ if(k)T.push('<button type="button" class="rs-t rs-b" id="cp-cli"><span class="rs-i">'+IC_CLI+'</span><b>'+esc(k.n)+'</b><small>Client · '+esc(k.vu||'invité')+'</small>'+ivDet(-1,(k.msgs||[]).filter(function(m){return m.de!=='moi'}).pop())+'</button>');
+ else if(!fini)T.push('<button type="button" class="rs-t rs-b vide" id="cp-clinv"><span class="rs-i">'+IC_CLI+'</span><b>Inviter le client</b><small>Il suit son chantier</small></button>');
+ var tout=T.slice();if(T.length>5)T=T.slice(0,4).concat('<button type="button" class="rs-t rs-b" id="iv-tous"><span class="rs-i">'+IC.equipe+'</span><b>Tout le monde</b><small>'+tout.length+' personnes</small></button>');
+ if(!fini)T.push('<button type="button" class="rs-t rs-b on" id="cp-inv"><span class="rs-i">'+IC.plus+'</span><b>Inviter</b><small>une entreprise</small></button>');
+ var par=E.length&&!fini?'<div class="rs-g iv-s">'+
+   '<button type="button" class="rs-t rs-b'+(P.pPlan!==0&&pl?' on':'')+(pl?'':' vide')+'" id="cp-ppl" role="switch" aria-checked="'+(P.pPlan!==0)+'"><span class="rs-i">'+IC.plan+'</span><b>Le plan</b><small>'+(pl?(P.pPlan!==0?'Partagé':'Pas partagé'):'Pas encore de plan')+'</small></button>'+
+   '<button type="button" class="rs-t rs-b'+(P.pPh!==0?' on':'')+'" id="cp-pph" role="switch" aria-checked="'+(P.pPh!==0)+'"><span class="rs-i">'+IC.photo+'</span><b>Les photos</b><small>'+(P.pPh!==0?'Partagées':'Pas partagées')+(nph?' · '+nph:'')+'</small></button>'+
+   '<button type="button" class="rs-t rs-b" id="cp-voir"><span class="rs-i">'+IC.oeil+'</span><b>Aperçu</b><small>Ce qu\'elles voient</small></button></div>':'';
+ var n=E.length+(k?1:0),sous=c.n+(n?' · '+n+(n>1?' personnes':' personne'):'')+(E.length&&!fini?' · accès jusqu\'au '+dt(fin):fini?' · chantier terminé':'');
+ var f=E.length&&!fini?(jf<=3?'<button class="btn" id="cp-pro">Prolonger d\'une semaine</button>':'<button class="btn" data-xclose>Fermer</button>')+'<button class="btn go" id="cp-fin1">Chantier terminé</button>':'<button class="btn go" data-xclose>Fermer</button>';
+ X.xopen('Invités',sous,'<div class="iv-f'+(par?'':' iv-seul')+'"><div class="iv-p n'+Math.min(T.length,6)+'">'+T.join('')+'</div>'+par+'</div>',f,function(){
+  var re=function(){recharger(ong==='conv'?'conv':'equipe');invites2(c)};
+  $$('#xsheet [data-cpe]').forEach(function(b){b.addEventListener('click',function(){ficheEnt(c,+b.dataset.cpe)})});
+  var b=$('#xsheet #cp-inv');if(b)b.addEventListener('click',function(){inviter(c)});
+  var v=$('#xsheet #cp-voir');if(v)v.addEventListener('click',function(){apercu(c)});
+  var ts=$('#xsheet #iv-tous');if(ts)ts.addEventListener('click',function(){X.xopen('Tout le monde',c.n,'<div class="rs-q">'+tout.join('')+'</div>','<button class="btn go" data-xclose>Retour</button>',function(){
+   $$('#xsheet [data-cpe]').forEach(function(x){x.addEventListener('click',function(){ficheEnt(c,+x.dataset.cpe)})});var kk=$('#xsheet #cp-cli');if(kk)kk.addEventListener('click',function(){ficheCli(c)})},true)});
+  [['#cp-ppl','pPlan','Le plan'],['#cp-pph','pPh','Les photos']].forEach(function(x){var g=$('#xsheet '+x[0]);if(g)g.addEventListener('click',function(){if(x[1]==='pPlan'&&!pl){X.toast('Pas encore de plan','Dessinez le plan du chantier pour pouvoir le partager.');return}
+   var Q=part(c);Q[x[1]]=Q[x[1]]===0?1:0;saveCH();var on=Q[x[1]]!==0;g.setAttribute('aria-checked',String(on));g.classList.toggle('on',on);
+   var sm=g.querySelector('small');if(sm)sm.textContent=x[1]==='pPlan'?(on?'Partagé':'Pas partagé'):(on?'Partagées':'Pas partagées')+(nph?' · '+nph:'');
+   X.toast(x[2]+(on?' : partagé':' : plus partagé'),on?'Vos invités le voient à leur prochaine ouverture.':'Vos invités ne le voient plus.')})});
+  var pr=$('#xsheet #cp-pro');if(pr)pr.addEventListener('click',function(){var Q=part(c);Q.fin=addJ(accesFin(c)<auj()?auj():accesFin(c),7);saveCH();re();X.toast('Accès prolongé','Jusqu\'au '+dt(Q.fin)+'.')});
+  var fb=$('#xsheet #cp-fin1');if(fb){var arm=0;fb.addEventListener('click',function(){if(!arm){arm=1;fb.textContent='Encore pour couper les accès';setTimeout(function(){if(fb.isConnected){arm=0;fb.textContent='Chantier terminé'}},3500);return}
+   part(c).termine=1;saveCH();re();X.toast('Chantier terminé',resOuv(c)?'Accès coupés, sauf pour qui a encore une réserve à lever.':'Accès coupés.')})}
+  var kc=$('#xsheet #cp-cli');if(kc)kc.addEventListener('click',function(){ficheCli(c)});
+  var ki=$('#xsheet #cp-clinv');if(ki)ki.addEventListener('click',function(){var o=dos({dos:c.dos});part(c).cli={n:(o&&o.n)||c.n,code:codeNeuf(),vu:'',commun:0,nl:0,msgs:[],tel:(o&&o.tel)||''};saveCH();re();
+   if(window.PCACCES&&PCACCES.reel()){var q=part(c).cli;setTimeout(function(){PCACCES.lienInvite({kind:'cli',ch:c.id,chn:c.n,n:q.n,tel:q.tel,mail:q.mail})},300);return}X.toast('Client invité',part(c).cli.n+' est ajouté. Son lien s\'envoie depuis sa fiche.')})})}
+function invites(c){if(rfOn())return invites2(c);var P=part(c),nl=P.nl;ENTSEUL=1;var h;try{h=equipe(c)}finally{ENTSEUL=0;P.nl=nl}
  X.xopen('Invités',c.n,'<div class="cp-inw">'+h+'</div>','<button class="btn go" data-xclose>Fermer</button>',function(){
   $$('#xsheet [data-cpe]').forEach(function(b){b.addEventListener('click',function(){ficheEnt(c,+b.dataset.cpe)})});
   var b=$('#xsheet #cp-inv');if(b)b.addEventListener('click',function(){inviter(c)});
