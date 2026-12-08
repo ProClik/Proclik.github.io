@@ -1272,3 +1272,23 @@ html.rf.rfpg-on #x-in>.ch-cle>.hint{margin:0;font-size:12px}
 #xsheet .ag-d2 label.rs-b{position:relative;cursor:pointer}
 #xsheet .ag-d2 label.rs-b input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;margin:0;padding:0;cursor:pointer;-webkit-appearance:none;appearance:none}
 #xsheet .ag-d2 label.rs-b{color:var(--rf-ink,#0F0F10);font-weight:inherit}#xsheet .ag-d2 label.rs-b b{color:var(--rf-ink,#0F0F10)}html[data-theme=dark] #xsheet .ag-d2 label.rs-b,html[data-theme=dark] #xsheet .ag-d2 label.rs-b b{color:#F4F4F5}
+#xsheet .agg2 .rs-b.agg-rg .rs-i{color:var(--n1-alert,#C2416B)}
+/* 8/12 Cyril « blocs allongés » (proposition) : quand une tuile est haute, la vraie info remplit le milieu au lieu d'un trou */
+#xsheet .iv-mid{display:none}
+@container (min-height:140px){
+ #xsheet .iv-p .rs-b .iv-mid{display:flex;flex:1 1 auto;min-height:0;width:100%;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;margin:6px 0}
+ #xsheet .iv-p .rs-b .iv-mid i{font-style:normal;color:inherit;font-weight:600;font-size:clamp(34px,min(32cqh,48cqw),170px);line-height:.95;letter-spacing:-.04em}
+ #xsheet .iv-p .rs-b .iv-mid em{font-style:normal;font-size:clamp(14px,min(7cqh,9cqw),30px);color:var(--rf-mute,#8E8E93);font-weight:500}
+ #xsheet .iv-p .rs-b .iv-sem{flex-direction:row;flex-wrap:wrap;align-content:center;gap:clamp(6px,2cqw,12px)}
+ #xsheet .iv-p .rs-b .iv-sem>span{display:grid;place-items:center;width:clamp(38px,min(15cqw,24cqh),96px);aspect-ratio:1;border-radius:30%;background:rgba(255,255,255,.12);font-weight:600;font-size:clamp(14px,min(5.5cqw,9cqh),30px);line-height:1}
+ #xsheet .iv-p .rs-b .iv-sem>span small{font-size:.6em;opacity:.6;font-weight:500}
+ #xsheet .iv-p .rs-b:not(.on) .iv-sem>span{background:var(--rf-soft,#E9E9EB)}
+}
+/* Invités : le dernier message devient une bulle au milieu de la tuile haute */
+@container (min-height:170px) and (orientation:portrait){
+ #xsheet .iv-p .rs-b>.iv-d{display:contents!important}
+ #xsheet .iv-p .rs-b>.iv-d>q{order:1;flex:1 1 auto;min-height:0;align-self:stretch;display:flex!important;align-items:center;margin:10px 0;padding:clamp(10px,5cqw,20px);border-radius:clamp(14px,8cqw,26px) clamp(14px,8cqw,26px) clamp(14px,8cqw,26px) 6px;background:var(--rf-soft,#F0F0F2);color:var(--rf-ink,#0F0F10);font-size:clamp(13px,min(5.4cqh,7.5cqw),22px);line-height:1.3;overflow:hidden}
+ #xsheet .iv-p .rs-b>.iv-d>em{order:4;margin-top:4px}
+ #xsheet .iv-p .rs-b>b{order:2}#xsheet .iv-p .rs-b>small{order:3}#xsheet .iv-p .rs-b>.rs-i{order:0}
+}
+#xsheet .ag-d2 label.rs-b .iv-mid i{color:var(--rf-ink,#0F0F10)}html[data-theme=dark] #xsheet .ag-d2 label.rs-b .iv-mid i{color:#F4F4F5}

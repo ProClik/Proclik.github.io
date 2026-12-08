@@ -1549,11 +1549,16 @@ function agOuv(a,b){var n=0;for(var d=a;d<=b&&n<400;d=agPlus(d,1)){var w=new Dat
 function agDates2(c,keep,d1,d2){var JL=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'],F={a:d1,b:d2};
  var lib=function(k){var d=new Date(k+'T12:00:00');return JL[d.getDay()]+' '+agMoisC(k)};
  X.xopen('Dates du chantier',c.n,'<div class="rs-q iv-p ag-d2">'+
-  '<label class="rs-t rs-b"><span class="rs-i">'+IC.agenda+'</span><b id="agd1b"></b><small>Début</small><input type="date" id="agd1" value="'+d1+'" aria-label="Début"></label>'+
-  '<label class="rs-t rs-b"><span class="rs-i">'+IC.agenda+'</span><b id="agd2b"></b><small>Fin</small><input type="date" id="agd2" value="'+d2+'" aria-label="Fin"></label>'+
-  '<div class="rs-t rs-b iv-nb on"><span class="rs-i">'+IC.chantier+'</span><b id="agdn"></b><small>du lundi au vendredi</small><span class="iv-d"><q>Ensuite, un appui sur la semaine ajoute ou retire un jour.</q></span></div></div>',
+  '<label class="rs-t rs-b"><span class="rs-i">'+IC.agenda+'</span><span class="iv-mid" id="agd1m"></span><b id="agd1b"></b><small>Début</small><input type="date" id="agd1" value="'+d1+'" aria-label="Début"></label>'+
+  '<label class="rs-t rs-b"><span class="rs-i">'+IC.agenda+'</span><span class="iv-mid" id="agd2m"></span><b id="agd2b"></b><small>Fin</small><input type="date" id="agd2" value="'+d2+'" aria-label="Fin"></label>'+
+  '<div class="rs-t rs-b iv-nb on"><span class="rs-i">'+IC.chantier+'</span><span class="iv-mid iv-sem" id="agdm"></span><b id="agdn"></b><small>du lundi au vendredi</small><span class="iv-d"><q>Ensuite, un appui sur la semaine ajoute ou retire un jour.</q></span></div></div>',
   '<button class="btn" '+(keep?'id="agd-rv"':'data-xclose')+'>Annuler</button><button class="btn go" id="agd-ok">Enregistrer</button>',function(){var rv=$('#agd-rv');if(rv)rv.onclick=function(){X.xretour()};
-  var i1=$('#agd1'),i2=$('#agd2');function vue(){F.a=i1.value||F.a;F.b=i2.value||F.b;if(F.b<F.a){F.b=F.a;i2.value=F.a}$('#agd1b').textContent=lib(F.a);$('#agd2b').textContent=lib(F.b);var n=agOuv(F.a,F.b);$('#agdn').textContent=n+' jour'+(n>1?'s':'')+' de travail'}
+  var i1=$('#agd1'),i2=$('#agd2');function vue(){F.a=i1.value||F.a;F.b=i2.value||F.b;if(F.b<F.a){F.b=F.a;i2.value=F.a}var JLL=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],ML=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+   /* 8/12 Cyril « blocs allongés » : la vraie info au milieu de la tuile (page de calendrier, jours travaillés), montrée quand la tuile est haute */
+   [[F.a,'#agd1'],[F.b,'#agd2']].forEach(function(x){var d=new Date(x[0]+'T12:00:00');$(x[1]+'m').innerHTML='<i>'+d.getDate()+'</i><em>'+ML[d.getMonth()]+'</em>';$(x[1]+'b').textContent=JLL[d.getDay()]});
+   var J=[],dd;for(dd=F.a;dd<=F.b&&J.length<40;dd=agPlus(dd,1)){var w=new Date(dd+'T12:00:00').getDay();if(w&&w!==6)J.push(dd)}
+   $('#agdm').innerHTML=J.slice(0,15).map(function(k){var d=new Date(k+'T12:00:00');return '<span><small>'+JL[d.getDay()].charAt(0).toUpperCase()+'</small>'+d.getDate()+'</span>'}).join('')+(J.length>15?'<span class="pl">+'+(J.length-15)+'</span>':'');
+   var n=J.length;$('#agdn').textContent=n+' jour'+(n>1?'s':'')+' de travail'}
   i1.addEventListener('change',vue);i2.addEventListener('change',vue);i1.addEventListener('input',vue);i2.addEventListener('input',vue);vue();
   $('#agd-ok').addEventListener('click',function(){var a=F.a,b=F.b;if(!a)return;if(!b||b<a)b=a;
    var deja=agBornes(c),have=deja?deja[2]:[],n=0,dd;for(dd=a;dd<=b&&n<80;dd=agPlus(dd,1)){var wd=new Date(dd+'T12:00:00').getDay();if(wd&&wd!==6&&have.indexOf(dd)<0){PCPLAN.chantier(c,dd,dd);n++}}
@@ -1598,12 +1603,14 @@ function agOubliePres(c,K){var P=(c.part||{}).pres||{};Object.keys(P).forEach(fu
 function agGerer(c,o){o=o||{};var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=U.filter(function(k){return k>=T}),P=U.length-F.length;
  var sous=U.length?agPer(U[0],U[U.length-1])+' · '+U.length+' jour'+(U.length>1?'s':''):'Pas encore de jours au planning';
  var carte=function(a,ic,t,s,x){return '<button type="button" class="rfcd agg-c'+(x||'')+'" data-agg="'+a+'"><span class="chag-pa plus agg-i">'+ic+'</span><span class="rf-x"><b>'+t+'</b><small>'+s+'</small></span><span class="rf-rb">'+GIC.go+'</span></button>'};
- var h='<div class="chag-pp agg">'+
+ /* 8/12 Cyril « toutes les fenêtres en tuiles » : mêmes choix, en tuiles ; pas encore de jours → « Mettre au planning » (avant : fenêtre vide) */
+ if(rfOn()){carte=function(a,ic,t,s,x){return '<button type="button" class="rs-t rs-b'+(x===' agg-rg'?' agg-rg':'')+'" data-agg="'+a+'"><span class="rs-i">'+ic+'</span><b>'+t+'</b><small>'+s+'</small></button>'};if(!U.length)o.dates=1}
+ var h='<div class="'+(rfOn()?'rs-q iv-p agg2':'chag-pp agg')+'">'+
   (o.k&&F.indexOf(o.k)>-1?carte('sui',GSV('<path d="M5 12h9M10 7l5 5-5 5M19 6v12"/>'),'Décaler la suite','La suite avance d’un jour'):'')+
   (F.length?carte('dep',GIC.dep,'Déplacer le chantier','Décaler ses jours, d’un jour ou plus'):'')+
   (F.length?carte('jr',GIC.jr,'Choisir les jours à retirer','Touchez les jours, puis Retirer'):'')+
   (U.length?carte('tout',GIC.tout,'Retirer tout le chantier','Du planning · '+(F.length||U.length)+' jour'+((F.length||U.length)>1?'s':''),' agg-rg'):'')+
-  (o.dates?carte('dat',GIC.vue,'Changer le début et la fin','Rentrer de nouvelles dates'):'')+
+  (o.dates?carte('dat',GIC.vue,U.length?'Changer le début et la fin':'Mettre au planning',U.length?'Rentrer de nouvelles dates':'Choisir le début et la fin'):'')+
   (o.equipe?carte('eq',GSV('<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.6a6 6 0 0 1 3 5.4"/>'),'L’équipe de ce jour','Placer quelqu’un, voir qui vient'):'')+
   (o.jour?carte('vue',GIC.vue,'Voir la journée',esc(o.jourLab||'')):'')+'</div>';
  X.xopen(c.n,sous,h,'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
