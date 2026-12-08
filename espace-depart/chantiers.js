@@ -373,8 +373,8 @@ function partie0(c,o){
  if(o==='fin')return finances(c);
  /* 8/12 Cyril (capture d'un chantier sans fourniture) : « pas à jour avec le nouveau style » → sans fourniture, même page résumé
     (tuiles Livraisons, Matériel, Commander…) ; le bloc noir dit « Aucune » et le bouton Ajouter du bas ajoute le premier article */
- if(o==='four'&&rfOn()&&X.fourHTML&&!(c.four||[]).length)return fourVide(c)+fourDet(c,fourTuiles(c))+(cliky()&&c.st!=='done'?'<button type="button" id="ch-fscan" hidden data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button>':'')+'</div>';
- if(o==='four'&&rfOn()&&X.fourHTML&&(c.four||[]).length)return X.fourHTML(c)+(window.flistOn?'':fourDet(c,fourTuiles(c)))+(cliky()&&c.st!=='done'?'<button type="button" id="ch-fscan" hidden data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button>':'')+'</div>';
+ if(o==='four'&&rfOn()&&X.fourHTML&&!(c.four||[]).length)return fourVide(c)+fourDet(c,fourTuiles(c))+(c.st!=='done'?'<button type="button" id="ch-fscan" hidden data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button>':'')+'</div>';
+ if(o==='four'&&rfOn()&&X.fourHTML&&(c.four||[]).length)return X.fourHTML(c)+(window.flistOn?'':fourDet(c,fourTuiles(c)))+(c.st!=='done'?'<button type="button" id="ch-fscan" hidden data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button>':'')+'</div>';
  if(o==='four')return (X.fourHTML?X.fourHTML(c)+achats(c)+'</div>':'')+(rfOn()?'<div class="ch-stg" style="margin-top:10px">'+matTuile(c).replace('fo-tu fo-mat','ch-st fo-mat').replace('fo-ti','ch-sti')+'</div>':'')+(window.PCPLAN&&PCPLAN.livHTML?PCPLAN.livHTML(c):'');
  if((o==='plan'||o==='cli'||o==='docs')&&enVrai()&&monCh(c)&&!(dos(c)&&dos(c).vrai))return relierHTML(c);
  if(o==='plan'&&dos(c)&&dos(c).vrai&&enVrai())return '<div id="ch-vplan" data-c="'+esc(c.dos)+'">'+planVraiHTML(c.dos)+'</div>';
@@ -1179,6 +1179,7 @@ function phVoir(c,i){var P=c.ph||[];if(!P.length)return;var o=document.getElemen
  im.addEventListener('pointerup',lache);im.addEventListener('pointercancel',lache);
  vue()}
 document.addEventListener('click',function(e){var f=e.target.closest&&e.target.closest('[data-phv]');if(!f||!cur||!CH[cur])return;phVoir(CH[cur],+f.dataset.phv)});
+document.addEventListener('click',function(e){var f=e.target.closest&&e.target.closest('[data-chdfo]');if(f&&cur&&CH[cur]){ouvrir(cur,'four');return}});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-chdos]');if(!b||!cur||!CH[cur])return;dosOuvrir(CH[cur],b.dataset.chdos)});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fotu]');if(!b||!cur||!CH[cur])return;var c=CH[cur];
  if(b.dataset.fotu==='mat'){MATF=1;ouvrir(cur,'mat');return}
@@ -1311,7 +1312,10 @@ function documents(c){var o=dos(c),L=[],vd=dossierVrai(c);
   var GH=GR.map(function(g){var n=g[4].length,der=g[4][0],av=AV[g[0]]||0,st=g[0]==='cli'?cliEtat(c):'';return '<button type="button" class="ch-dos-t'+(n?'':' vide')+'" data-chdos="'+g[0]+'">'+(av?'<i class="ch-dos-b" aria-label="'+av+' à vérifier">'+av+'</i>':'')+'<span class="ch-dos-h"><span class="ch-dos-i">'+SVG(g[3])+'</span><span class="ch-dos-n"'+(g[0]==='cli'?' id="ch-dcn"':'')+'>'+(n||'')+'</span></span><b>'+g[1]+'</b><small'+(g[0]==='cli'?' id="ch-dcs"':'')+(av?' class="ch-dos-av"':'')+'>'+esc(av?av+' à vérifier':st?st:der?der.t.replace(/^(Facture fournisseur|Bon de livraison|Devis fournisseur|Autre document)( · | (?=n° ))/,''):n?g[2]:'vide')+'</small></button>'}).join('');
   /* 7/12 23h31 Cyril : le rond « › » du bloc noir doit se voir → bouton caché du dernier document (le bloc noir le touche) */
   var d0=(c.scans||[])[0],c0=(c.docs||[])[(c.docs||[]).length-1],dern=d0?'<button type="button" hidden data-chsv="'+d0.id+'"></button>':c0?'<button type="button" hidden data-cdoc="'+c0.id+'"></button>':'';
-  return '<div class="ch-dos">'+GH+'</div>'+dern+(vd?'<div hidden>'+vd+'</div>':'')+
+  /* 8/12 16h17 Cyril : « il manque un bloc Fournitures » → 6e tuile (2 × 3) qui ouvre la page Fournitures du chantier */
+  var nF=(c.four||[]).length,aP=aPrevoir(c),GF='<button type="button" class="ch-dos-t ch-dos-f'+(nF?'':' vide')+'" data-chdfo><span class="ch-dos-h"><span class="ch-dos-i">'+SVG(PW.box)+'</span><span class="ch-dos-n">'+(aP||nF||'')+'</span></span><b>Fournitures</b><small>'+(aP?'à prévoir':nF?'tout est prêt':'rien à prévoir')+'</small></button>';
+  GH=GH.replace(/(<\/button>)/,'$1'+GF);
+  return '<div class="ch-dos ch-dos6">'+GH+'</div>'+dern+(vd?'<div hidden>'+vd+'</div>':'')+
 '<button type="button" hidden data-chscan data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button><button type="button" hidden data-chcreer="'+(vd?'v':'')+'" data-outil="p" data-ol="Créer" data-oi="plus">Créer</button>'}
  if(vd)return scanBtn()+scansHTML(c)+vd+creerVrai(c);
  if(rfOn())return scanBtn()+scansHTML(c)+tuilesRF(c,'Documents du chantier',L.map(function(x){return {a:x.a,ic:x.ic,t:x.t,s:String(x.s).split(' · ').pop(),s2:x.s}}),'docs',[tuileRF('data-chcreer=""',SVG('<path d="M12 5v14M5 12h14"/>'),'Créer','devis, facture…')])+(L.length||(c.scans||[]).length?'':'<p class="hint">Aucun document pour ce chantier.</p>');
