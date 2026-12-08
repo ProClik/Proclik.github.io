@@ -1053,11 +1053,11 @@ function rentaRF(c){var R=rentaData(c),f=R.f,m=R.m,cout=m?r2(m.ach+m.frais+m.sal
  var V=[{a:'data-rfr="devis"',ic:IC.devis,t:'Devis',s:c.fin.ht?e0(c.fin.ht)+' HT':'pas encore'},
   {a:'data-rfr="fact"',ic:IC.fact,t:'Factures',s:fsub}];
  var Dp=[{a:'data-rfr="cout"',ic:SVG(PW.eur),t:'Coût du chantier',s:e0(cout)+' HT'},
-  {a:'data-rfr="ff"',ic:SVG(PW.fact),t:'Fournisseurs',s:R.FF.length?R.FF.length+' facture'+(R.FF.length>1?'s':'')+' · '+e0(m?m.ach:0)+' HT':'aucune facture'},
+  {a:'data-rfr="ff"',ic:SVG(PW.fact),t:'Fournisseurs',s:R.FF.length?R.FF.length+' facture'+(R.FF.length>1?'s':'')+' · '+e0(m?m.ach-(m.bl||0):0)+' HT':'aucune facture'},
   {a:'data-rfr="cmd"',ic:SVG(PW.truck),t:'Commandes',s:(R.CMD.length||R.BL.length)?R.CMD.length+' · '+R.BL.length+' livraison'+(R.BL.length>1?'s':''):'aucune'}];
  /* 8/12 Cyril « quand il y a de la place, mets plus d'info dans le bloc » : une ligne en plus, montrée seulement si la tuile est assez haute */
  V[0].d=c.fin.ht?'TVA '+fr(c.fin.tva)+' % · '+e0(f.ttc)+' TTC':'Le devis signé arrive ici';V[1].d=c.fin.ht?(f.rest?'Reste à encaisser '+e0(f.rest):'Tout est encaissé'):'';
- Dp[0].d=m?'Achats '+e0(m.ach)+' · frais '+e0(m.frais)+' · salariés '+e0(m.sal):'';Dp[1].d=R.FF.slice(0,2).map(function(x){return x.t}).join(', ');Dp[2].d=R.CMD.slice(0,2).map(function(x){return x[0]}).join(', ');
+ Dp[0].d=m?(m.nbl?'Dont '+e0(m.bl)+' de BL en attente de facture':'Achats '+e0(m.ach)+' · frais '+e0(m.frais)+' · salariés '+e0(m.sal)):'';Dp[1].d=R.FF.slice(0,2).map(function(x){return x.t}).join(', ');Dp[2].d=R.CMD.slice(0,2).map(function(x){return x[0]}).join(', ');
  var tu=function(x){return '<button class="ch-st ch-st-m" type="button" '+x.a+'><span class="ch-sti">'+x.ic+'</span><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small>'+(x.d?'<span class="ch-std">'+esc(x.d)+'</span>':'')+'</button>'};
  var fini=!c.fin.ht||!f.rest;
  return '<div class="rf-rg" hidden>'+rentaBarre(c)+'</div><div class="ch-row"><div class="sec-h"><h2>Vendu</h2>'+(c.fin.ht?'<span>'+e0(f.ttc)+' TTC</span>':'')+'</div><div class="ch-stg">'+V.map(tu).join('')+
@@ -1079,7 +1079,7 @@ function rentaOuvre(c,k){var R=rentaData(c),f=R.f,m=R.m,h='',t='',st=function(x)
   if(!m){h='<p class="hint">Pas encore de devis : rien à calculer.</p>'}else{
   var cout=r2(m.ach+m.frais+m.sal);
   h=rfTete('Coût du chantier',eur(cout),'HT','sur '+eur(m.ht)+' vendus · il vous reste '+eur(m.reste)+' ('+m.pct+' %)')+
-   rfCartes([{a:'data-rfr2="ff"',ic:SVG(PW.fact),t:'Achats',s:'matériaux, fournisseurs',m:'− '+eur(m.ach)},
+   rfCartes([{a:'data-rfr2="ff"',ic:SVG(PW.fact),t:'Achats',s:m.nbl?'dont '+eur(m.bl)+' de BL en attente de facture':'matériaux, fournisseurs',m:'− '+eur(m.ach)},
     {ic:SVG(PW.eur),t:'Frais',s:'carburant, repas, trajets',m:'− '+eur(m.frais)},{ic:IC.equipe||SVG(PW.docs),t:'Salariés',s:m.sal?'heures comptées':'aucun compté',m:'− '+eur(m.sal)}]
     .concat(c.fact&&X.coutHTML?[{a:'data-rfr2="cmp"',ic:IC.devis,t:'Comparé au devis',s:'prévu et réel, ligne par ligne'}]:[]))+
    ''}}
