@@ -81,3 +81,17 @@ addEventListener("resize",plus);plus();
  var t=0;function plus(){clearTimeout(t);t=setTimeout(cale,250)}
  d.addEventListener("visibilitychange",function(){if(!d.hidden)plus()});addEventListener("focus",plus);addEventListener("pageshow",plus);
  addEventListener("focusout",plus);if(window.visualViewport)visualViewport.addEventListener("resize",plus)})();
+/* 8/12 (RÈGLE Cyril : « avant de supprimer ou d'écraser quelque chose, demander à l'artisan de vérifier » ; « pourquoi les consignes
+   ne sont pas prises en compte ? ») : tour de tout l'Espace. Les boutons qui retiraient ou effaçaient en UN appui demandent
+   maintenant un 2e appui : le 1er change le texte en « Encore une fois pour … », 4 s pour confirmer, sinon le bouton revient.
+   Dépense (Supprimer), fournisseur et article de Cliky (Retirer), photo d'un équipier, jour du planning d'un chantier,
+   retouches du pré-devis (Revenir au calcul de Cliky), cadence (Revenir au calcul normal). */
+(function(){
+var SEL='[data-depsup],[data-fosup],[data-bcsup],[data-phx],#agj-del,[data-vlg="raz"],[data-vcad="raz"]';
+var TXT={'data-depsup':'Encore une fois pour supprimer','data-fosup':'Encore une fois pour retirer','data-bcsup':'Encore une fois pour retirer','data-phx':'Encore une fois pour retirer la photo','agj-del':'Encore une fois pour retirer ce jour','raz':'Encore une fois : vos retouches seront effacées'};
+function texte(b){if(b.id==='agj-del')return TXT['agj-del'];if(b.getAttribute('data-vlg')==='raz'||b.getAttribute('data-vcad')==='raz')return TXT.raz;for(var k in TXT)if(b.hasAttribute(k))return TXT[k];return 'Encore une fois pour confirmer'}
+window.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest(SEL);if(!b)return;
+ if(b.__pcArme&&Date.now()-b.__pcArme<4000){b.__pcArme=0;return}/* 2e appui : l'action se fait */
+ e.preventDefault();e.stopImmediatePropagation();b.__pcArme=Date.now();if(b.__pcTxt==null)b.__pcTxt=b.innerHTML;
+ b.textContent=texte(b);b.classList.add('pc-arme');clearTimeout(b.__pcT);b.__pcT=setTimeout(function(){b.__pcArme=0;b.classList.remove('pc-arme');if(b.__pcTxt!=null){b.innerHTML=b.__pcTxt;b.__pcTxt=null}},4000)},true);
+})();

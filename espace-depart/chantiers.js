@@ -723,10 +723,22 @@ function scanListe(){var L=SCN.L||[],ap=$('#chs-ap'),ok=$('#chs-ok'),plus=L.leng
 function scanRanger(c){var L=(SCN&&SCN.L)||[];if(!L.length)return;scanMt();
  var t=SCTY[SCN.ty],ty=SCN.ty,fo=(($('#chs-fo')||{}).value||'').trim(),mt1=nb2(($('#chs-mt')||{}).value),n0=Date.now(),D=L.map(function(x,k){
   return {id:'sc'+(n0+k).toString(36),ty:ty,t:t[0],n:x.nom,fo:fo,mt:(L.length>1?nb2(x.mt):mt1)||0,d:maint(),j:auj(),mime:x.mime,data:x.data}});
- /* 3/12 : le même fichier exactement déjà rangé (ici ou dans un autre chantier) → pas rangé deux fois */
- var dej=[];D=D.filter(function(d){var z=null;Object.keys(CH).some(function(k){return (CH[k].scans||[]).some(function(y){if(y.data===d.data){z={c:CH[k],s:y};return true}return false})});if(z){dej.push(z);return false}return true});
- if(dej.length&&!D.length){X.toast('Déjà rangé','Ce document est déjà dans '+dej[0].c.n+' depuis le '+dej[0].s.d+'.');return}
- if(dej.length)X.toast(dej.length+' document'+(dej.length>1?'s':'')+' déjà rangé'+(dej.length>1?'s':''),'Pas rangé'+(dej.length>1?'s':'')+' une 2e fois.');
+ /* 3/12 : le même fichier exactement déjà rangé (ici ou dans un autre chantier).
+    8/12 (Cyril : « Cliky doit demander quand il y a un double, valider ou non, au lieu de le faire seul ! ») : plus de refus tout seul,
+    l'artisan voit le document déjà rangé et choisit. */
+ var dej=[];D.forEach(function(d){var z=null;Object.keys(CH).some(function(k){return (CH[k].scans||[]).some(function(y){if(y.data===d.data){z={d:d,c:CH[k],s:y};return true}return false})});if(z)dej.push(z)});
+ if(dej.length){var S=SCN;SCN=null;/* la fenêtre du Scanner est remplacée : les documents restent gardés sur l'appareil jusqu'au choix */
+  dejaDemander(dej,D.length,function(garder){SCN=S;if(garder)dej.forEach(function(z){z.d.pasDouble=z.s.id});if(!garder)D=D.filter(function(d){return !dej.some(function(z){return z.d===d})});
+   if(!D.length){SCN=null;scanOublie();X.xclose();X.toast(dej.length>1?'Pas rangés':'Pas rangé','Le document déjà rangé est gardé.');return}
+   rangerSuite(c,L,D,t,ty,fo)});return}
+ rangerSuite(c,L,D,t,ty,fo)}
+function dejaDemander(dej,n,fin){var z=dej[0],fait=false,im=scImg(z.s)?'<img alt="" src="'+z.s.data+'" style="display:block;width:100%;max-height:34vh;object-fit:contain;border-radius:12px;background:var(--bg)">':'<div class="chs-pdf">'+SVG(PW.docs,22)+'<b>'+esc(z.s.n||z.s.t)+'</b></div>';
+ X.xopen(dej.length>1?dej.length+' documents déjà rangés':'Document déjà rangé',dej.length>1?'Les mêmes fichiers sont déjà dans vos chantiers':'Le même fichier est déjà dans '+z.c.n+' depuis le '+z.s.d,
+  im+'<p class="hint" style="margin:10px 2px 0">'+esc(dej.map(function(x){return (x.s.t||'Document')+' · '+x.c.n+' · '+x.s.d}).join(' — '))+'</p><p class="hint" style="margin:6px 2px 0">Rien n\'est rangé ni retiré sans vous.</p>',
+  '<button class="btn" id="chs-dnon">Ne pas '+(dej.length>1?'les':'le')+' ranger</button><button class="btn go" id="chs-doui">Ranger quand même</button>',function(){
+  $('#chs-doui').addEventListener('click',function(){if(fait)return;fait=true;fin(true)});
+  $('#chs-dnon').addEventListener('click',function(){if(fait)return;fait=true;fin(false)})})}
+function rangerSuite(c,L,D,t,ty,fo){
  L=L.filter(function(x){return D.some(function(d){return d.data===x.data})});
  c.scans=c.scans||[];var avant=c.scans.slice();c.scans=D.slice().reverse().concat(c.scans);
  try{saveCH()}catch(e){c.scans=avant;X.toast('Plus de place sur cet appareil',(D.length>1?'Les documents n\'ont pas pu être gardés':'Le document n\'a pas pu être gardé')+'. Supprimez d\'anciennes photos ou prenez des photos plus légères.');return}
@@ -739,7 +751,10 @@ function scanRanger(c){var L=(SCN&&SCN.L)||[];if(!L.length)return;scanMt();
  if(cliky()&&ty!=='autre'&&window.PCPROD&&PCPROD.lire)lireCliky(c,ty,fo,L,D)}
 /* 8/12 (Cyril : « l'Espace doit fonctionner avec ou sans réseau, les documents mis en attente le temps que la connexion revienne ») :
    la lecture par Cliky est sortie dans sa propre fonction, pour la relancer plus tard sur les documents déjà rangés (d.alire) */
-function lireCliky(c,ty,fo,L,D,apres){var t=SCTY[ty];var k=0,MQ=[],DQ=[],coupe=0;(function suivant(){
+function lireCliky(c,ty,fo,L,D,apres){var t=SCTY[ty];
+ /* 8/12 (Cyril : « document illisible » au scan d'un bon de livraison) : Cliky lit la copie déjà rangée dans le chantier (d.data),
+    plus le fichier d'origine de l'appareil photo, que l'iPhone peut rendre illisible après être passé en arrière-plan. */
+ L=L.map(function(x,i){var d=D[i];if(!d||!/^data:/.test(String(d.data||''))||(x.f&&x.f.__at))return x;var g=dataFichier({data:d.data,mime:d.mime||'image/jpeg',nom:d.n||'document'});return g?{f:g,nom:x.nom,mt:x.mt}:x});var k=0,MQ=[],DQ=[],coupe=0;(function suivant(){
  /* sans réseau : ce document et les suivants restent rangés, marqués « à lire » ; Cliky les lira au retour de la connexion */
  if(k<L.length&&(coupe||navigator.onLine===false)){var r=D.slice(k);r.forEach(function(d){d.alire=1});try{saveCH()}catch(_){}k=L.length;
   if(!coupe)X.toast('Pas de réseau pour l\'instant','Rien n\'est perdu : '+(r.length>1?'les '+r.length+' documents sont rangés':'le document est rangé')+' dans le chantier. Cliky '+(r.length>1?'les':'le')+' lira dès que la connexion revient.')}
@@ -762,7 +777,7 @@ function lireCliky(c,ty,fo,L,D,apres){var t=SCTY[ty];var k=0,MQ=[],DQ=[],coupe=0
    chantier par chantier, avec la même fenêtre « Valider » qu'au moment du scan. Rien n'est lu ni changé sans l'artisan. */
 function aLire(){var G=[];Object.keys(CH).forEach(function(k){var c=CH[k];if(!c||!c.scans)return;var P={};c.scans.forEach(function(d){if(!d.alire||d.adbl||!d.data)return;var g=P[d.ty];if(!g){g=P[d.ty]={c:c,ty:d.ty,fo:d.fo||'',L:[],D:[]};G.push(g)}var f=dataFichier({data:d.data,mime:d.mime,nom:d.n||'document'});if(f){f.__at={id:'ch:'+d.id};if(LUS&&LUS['ch:'+d.id])f.__lu=LUS['ch:'+d.id];g.L.push({f:f});g.D.push(d)}})});return G.filter(function(g){return g.L.length})}
 var LUS=null;/* lectures faites par Cliky en arrière-plan au retour du réseau (produits.js) : id → lecture */
-function docsALire(){var R=[];Object.keys(CH).forEach(function(k){(CH[k].scans||[]).forEach(function(d){if(d.alire&&!d.adbl&&d.data)R.push({id:'ch:'+d.id,data:d.data,nom:d.n||'document',fo:d.fo||''})})});return R}
+function docsALire(){var R=[];Object.keys(CH).forEach(function(k){(CH[k].scans||[]).forEach(function(d){if(d.alire&&!d.adbl&&/^data:/.test(String(d.data||'')))R.push({id:'ch:'+d.id,data:d.data,nom:d.n||'document',fo:d.fo||''})})});return R}
 function relireAttente(lus){if(!cliky()||!window.PCPROD||!PCPROD.lire)return;LUS=lus||null;var G=aLire();LUS=null;var i=0;(function suite(){if(i>=G.length||navigator.onLine===false)return;var g=G[i++];lireCliky(g.c,g.ty,g.fo,g.L,g.D,suite)})()}
 /* la bulle « N documents attendent Cliky » est commune aux deux scanners (produits.js) : PCCH.aLire / PCCH.relire */
 function scanApplique(c,d,ty,lu,ht,MQ){var dd=lu&&lu.document||{},m=montantsLu(dd,ht);
@@ -792,7 +807,7 @@ function montantsLu(dd,ht){ht=+ht||+dd.total_ht||0;var ttc=+dd.total_ttc||0,tva=
  return {ht:ht,ttc:ttc,tva:tva,lu:lu}}
 /* Doublon : même fournisseur et même numéro de facture déjà rangés (dans n'importe quel chantier) */
 function doublon(c,d,dd){if(!dd||!dd.numero)return null;var n=normF2(dd.numero),f=normF2(dd.fournisseur||d.fo);if(!n)return null;var r=null;
- Object.keys(CH).some(function(k){var cc=CH[k];return (cc.scans||[]).some(function(z){if(z.id===d.id||!z.num)return false;
+ Object.keys(CH).some(function(k){var cc=CH[k];return (cc.scans||[]).some(function(z){if(z.id===d.id||!z.num||z.id===d.pasDouble)return false;
   if(normF2(z.num)===n&&(!f||!normF2(z.fol||z.fo)||normF2(z.fol||z.fo).indexOf(f.split(' ')[0])===0||f.indexOf(normF2(z.fol||z.fo).split(' ')[0])===0)){r={c:cc,s:z};return true}return false})});return r}
 function normF2(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
 /* Hausse : lignes retrouvées dans la base dont le prix lu est plus cher → combien en plus sur ce document (HT) */
