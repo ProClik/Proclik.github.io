@@ -1257,3 +1257,18 @@ html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st .ch-sti svg{width:46%!importan
 html.rf.rfpg-on #chx .ch-st .ch-std{display:none}
 @container (min-height:200px){html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st .ch-std{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:8px;font-size:clamp(12px,min(5cqh,6.5cqw),17px);line-height:1.35;color:var(--rf-mute,#8E8E93);font-weight:500}}
 #xsheet .rs-q.iv-p>.iv-voir:last-child{grid-column:auto}
+/* 8/12 Boîte à clé : prend toute la hauteur (grand vide sur iPad), le cadenas grandit avec son bloc, « Écrire le code » jamais coupé */
+html.rf.rfpg-on #x-in>.ch-cle{flex:1 1 auto;min-height:0}
+html.rf.rfpg-on #x-in>.ch-cle>.ch-cle-des{flex:1 1 auto;min-height:150px;container-type:size;flex-direction:column;justify-content:center;gap:clamp(8px,3cqh,20px);padding:clamp(12px,5%,24px)}
+html.rf.rfpg-on #x-in>.ch-cle .ch-cle-dz{width:min(62cqw,calc(100cqh - 120px));max-width:340px;min-width:70px}
+html.rf.rfpg-on #x-in>.ch-cle .ch-cle-dt{align-items:center;text-align:center;width:100%}
+html.rf.rfpg-on #x-in>.ch-cle .ch-cle-dt b{font-size:clamp(15px,min(6cqh,6cqw),24px)}
+html.rf.rfpg-on #x-in>.ch-cle .ch-cle-ec{max-width:100%}
+html.rf.rfpg-on #x-in>.ch-cle .ch-cle-ph{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.rf.rfpg-on #x-in>.ch-cle .ch-cle-t{aspect-ratio:auto;height:clamp(84px,14vh,150px)}
+html.rf.rfpg-on #x-in>.ch-cle>.hint{margin:0;font-size:12px}
+
+/* 8/12 Dates du chantier : la date se touche partout sur la tuile (calendrier du téléphone) */
+#xsheet .ag-d2 label.rs-b{position:relative;cursor:pointer}
+#xsheet .ag-d2 label.rs-b input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;margin:0;padding:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+#xsheet .ag-d2 label.rs-b{color:var(--rf-ink,#0F0F10);font-weight:inherit}#xsheet .ag-d2 label.rs-b b{color:var(--rf-ink,#0F0F10)}html[data-theme=dark] #xsheet .ag-d2 label.rs-b,html[data-theme=dark] #xsheet .ag-d2 label.rs-b b{color:#F4F4F5}

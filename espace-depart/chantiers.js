@@ -1015,7 +1015,7 @@ function sitTxt(c){var R=sitReg(),lab=SITR.filter(function(x){return x[0]===R.ry
 function sitLigne(c){var R=sitReg(),ok=sitPour(c),lab=SITR.filter(function(x){return x[0]===R.ry})[0][1];
  var sub=c.sitOff?'Désactivé pour ce chantier':R.ry==='non'?'Aucun rappel':!ok?'Pas pour ce chantier ('+SITS.filter(function(x){return x[0]===R.se})[0][1].toLowerCase()+')':sitDu(c)?'À préparer maintenant : '+sitDu(c):(sitProchain(c)?'Prochain rappel '+sitProchain(c):'Plus de rappel : chantier presque fini');
  return '<button type="button" class="cp-l" id="sit-reg" style="width:100%;text-align:left" title="'+esc(sub)+'"><span class="r">'+IC.agenda+'</span><span class="tx"><b>Rappel : '+esc(lab.toLowerCase())+'</b></span><span class="sit-m">Modifier ›</span></button>'}
-function sitReglages(c){var R=sitReg();
+function sitReglages(c){if(rfOn())return sitReglages2(c);var R=sitReg();
  var h='<p class="hint" style="margin:0 0 6px">Quand vous rappeler de préparer une facture de situation ?</p><div class="cp-chs">'+SITR.map(function(x){return '<button type="button" class="cp-chp" data-sry="'+x[0]+'" aria-pressed="'+(R.ry===x[0])+'">'+esc(x[1])+'</button>'}).join('')+'</div>'+
   '<p class="hint" style="margin:14px 0 6px">Pour quels chantiers ?</p><div class="cp-chs">'+SITS.map(function(x){return '<button type="button" class="cp-chp" data-sse="'+x[0]+'" aria-pressed="'+(R.se===x[0])+'">'+esc(x[1])+'</button>'}).join('')+'</div>'+
   '<p class="hint" style="margin:14px 0 6px">Ce chantier</p><div class="cp-chs"><button type="button" class="cp-chp" id="sit-off" aria-pressed="'+!!c.sitOff+'">Pas de rappel pour ce chantier</button></div>'+
@@ -1536,6 +1536,7 @@ function agendaV(c){var eq=!agSolo()&&eqcOn(c),T=agIso(X.TODAY||new Date()),fini
 function agCaler(){}
 /* les dates du chantier : début et fin, les jours de semaine entre les deux vont dans le planning */
 function agDates(c,keep){var B=agBornes(c),T=agIso(X.TODAY||new Date()),d1=B?B[0]:T,d2=B?B[1]:agPlus(T,4);
+ if(rfOn())return agDates2(c,keep,d1,d2);
  X.xopen('Dates du chantier',c.n,'<p class="hint" style="margin:0 0 12px">Du lundi au vendredi entre ces deux dates. Vous pourrez ensuite ajouter ou retirer un jour d’un appui sur la semaine.</p>'+
   '<label class="chag-fd"><span>Début</span><input type="date" id="agd1" value="'+d1+'"></label><label class="chag-fd"><span>Fin</span><input type="date" id="agd2" value="'+d2+'"></label>',
   '<button class="btn" '+(keep?'id="agd-rv"':'data-xclose')+'>Annuler</button><button class="btn go" id="agd-ok">Enregistrer</button>',function(){var rv=$('#agd-rv');if(rv)rv.onclick=function(){X.xretour()};
@@ -1543,6 +1544,37 @@ function agDates(c,keep){var B=agBornes(c),T=agIso(X.TODAY||new Date()),d1=B?B[0
    var deja=agBornes(c),have=deja?deja[2]:[],n=0,dd;for(dd=a;dd<=b&&n<80;dd=agPlus(dd,1)){var wd=new Date(dd+'T12:00:00').getDay();if(wd&&wd!==6&&have.indexOf(dd)<0){PCPLAN.chantier(c,dd,dd);n++}}
    var ret=agRetirer(c,function(k){return k<a||k>b});X.xclose();AGW[c.id]=agLun(a);recharger('agenda');
    X.toast('Dates enregistrées',agMoisC(a)+' → '+agMoisC(b)+(n?' · '+n+' jour'+(n>1?'s':'')+' ajouté'+(n>1?'s':''):'')+(ret?' · '+ret+' retiré'+(ret>1?'s':''):''))})},keep)}
+/* 8/12 Cyril « toutes les fenêtres en tuiles » : Dates du chantier = 2 grandes tuiles (toucher = le calendrier du téléphone) + le nombre de jours */
+function agOuv(a,b){var n=0;for(var d=a;d<=b&&n<400;d=agPlus(d,1)){var w=new Date(d+'T12:00:00').getDay();if(w&&w!==6)n++}return n}
+function agDates2(c,keep,d1,d2){var JL=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'],F={a:d1,b:d2};
+ var lib=function(k){var d=new Date(k+'T12:00:00');return JL[d.getDay()]+' '+agMoisC(k)};
+ X.xopen('Dates du chantier',c.n,'<div class="rs-q iv-p ag-d2">'+
+  '<label class="rs-t rs-b"><span class="rs-i">'+IC.agenda+'</span><b id="agd1b"></b><small>Début</small><input type="date" id="agd1" value="'+d1+'" aria-label="Début"></label>'+
+  '<label class="rs-t rs-b"><span class="rs-i">'+IC.agenda+'</span><b id="agd2b"></b><small>Fin</small><input type="date" id="agd2" value="'+d2+'" aria-label="Fin"></label>'+
+  '<div class="rs-t rs-b iv-nb on"><span class="rs-i">'+IC.chantier+'</span><b id="agdn"></b><small>du lundi au vendredi</small><span class="iv-d"><q>Ensuite, un appui sur la semaine ajoute ou retire un jour.</q></span></div></div>',
+  '<button class="btn" '+(keep?'id="agd-rv"':'data-xclose')+'>Annuler</button><button class="btn go" id="agd-ok">Enregistrer</button>',function(){var rv=$('#agd-rv');if(rv)rv.onclick=function(){X.xretour()};
+  var i1=$('#agd1'),i2=$('#agd2');function vue(){F.a=i1.value||F.a;F.b=i2.value||F.b;if(F.b<F.a){F.b=F.a;i2.value=F.a}$('#agd1b').textContent=lib(F.a);$('#agd2b').textContent=lib(F.b);var n=agOuv(F.a,F.b);$('#agdn').textContent=n+' jour'+(n>1?'s':'')+' de travail'}
+  i1.addEventListener('change',vue);i2.addEventListener('change',vue);i1.addEventListener('input',vue);i2.addEventListener('input',vue);vue();
+  $('#agd-ok').addEventListener('click',function(){var a=F.a,b=F.b;if(!a)return;if(!b||b<a)b=a;
+   var deja=agBornes(c),have=deja?deja[2]:[],n=0,dd;for(dd=a;dd<=b&&n<80;dd=agPlus(dd,1)){var wd=new Date(dd+'T12:00:00').getDay();if(wd&&wd!==6&&have.indexOf(dd)<0){PCPLAN.chantier(c,dd,dd);n++}}
+   var ret=agRetirer(c,function(k){return k<a||k>b});X.xclose();AGW[c.id]=agLun(a);recharger('agenda');
+   X.toast('Dates enregistrées',agMoisC(a)+' → '+agMoisC(b)+(n?' · '+n+' jour'+(n>1?'s':'')+' ajouté'+(n>1?'s':''):'')+(ret?' · '+ret+' retiré'+(ret>1?'s':''):''))})},keep)}
+/* 8/12 Rappel de situation en tuiles : Quand / Pour quels chantiers / Ce chantier ; chaque choix dans sa fenêtre, puis retour ici */
+function sitReglages2(c){var R=sitReg(),q=SITR.filter(function(x){return x[0]===R.ry})[0]||SITR[0],w=SITS.filter(function(x){return x[0]===R.se})[0]||SITS[0];
+ X.xopen('Rappel de situation',c.n,'<div class="rs-q iv-p">'+
+  '<button type="button" class="rs-t rs-b" id="sit-q"><span class="rs-i">'+IC.agenda+'</span><b>'+esc(q[1])+'</b><small>Quand vous le rappeler</small><span class="iv-d"><q>Le rappel arrive dans « À faire » du chantier.</q></span></button>'+
+  '<button type="button" class="rs-t rs-b" id="sit-w"><span class="rs-i">'+IC.chantier+'</span><b>'+esc(w[1])+'</b><small>Pour quels chantiers</small><span class="iv-d"><q>Vaut pour tous vos chantiers.</q></span></button>'+
+  '<button type="button" class="rs-t rs-b'+(c.sitOff?' on':'')+'" id="sit-off"><span class="rs-i">'+(c.sitOff?IC.coche||IC.fact:IC.fact)+'</span><b>'+(c.sitOff?'Pas de rappel ici':'Rappel ici')+'</b><small>'+(c.sitOff?'touchez pour le remettre':'touchez pour l\'arrêter sur ce chantier')+'</small><span class="iv-d"><q>La pré-facture reprend l\'avancement ; vous vérifiez avant tout envoi.</q></span></button></div>',
+  '<button class="btn go" data-xclose>C\'est bon</button>',function(){
+  var maj=function(k,v){var r=sitReg();r[k]=v;X.lsSet('pc-sit-reg',r);recharger(ong)};
+  function choix(t,L,k,cur){X.xopen(t,c.n,'<div class="rs-q iv-p">'+L.map(function(x){return '<button type="button" class="rs-t rs-b'+(x[0]===cur?' on':'')+'" data-sc="'+x[0]+'"><span class="rs-i">'+(k==='ry'?IC.agenda:IC.chantier)+'</span><b>'+esc(x[1])+'</b><small>'+(x[0]===cur?'choisi':'')+'</small></button>'}).join('')+'</div>',
+   '<button class="btn" data-xclose>Retour</button>',function(){$$('#xsheet [data-sc]').forEach(function(b){b.addEventListener('click',function(){maj(k,b.dataset.sc);X.xretour();setTimeout(vue,60)})})},true)}
+  $('#sit-q').addEventListener('click',function(){choix('Quand vous le rappeler',SITR,'ry',R.ry)});
+  $('#sit-w').addEventListener('click',function(){choix('Pour quels chantiers',SITS,'se',R.se)});
+  function vue(){var r=sitReg(),q1=SITR.filter(function(x){return x[0]===r.ry})[0]||SITR[0],w1=SITS.filter(function(x){return x[0]===r.se})[0]||SITS[0];R=r;
+   var a=$('#sit-q b'),b=$('#sit-w b'),o=$('#sit-off');if(a)a.textContent=q1[1];if(b)b.textContent=w1[1];
+   if(o){o.classList.toggle('on',!!c.sitOff);o.querySelector('b').textContent=c.sitOff?'Pas de rappel ici':'Rappel ici';o.querySelector('small').textContent=c.sitOff?'touchez pour le remettre':'touchez pour l\'arrêter sur ce chantier'}}
+  $('#sit-off').addEventListener('click',function(){c.sitOff=!c.sitOff;saveCH();recharger(ong);vue()})},!!document.querySelector('#xsheet.on'))}
 /* retirer des jours de chantier (ceux ajoutés depuis l'Espace) */
 function agRetirer(c,f){return PCPLAN.retire(function(e){return agEstCh(e)&&e.x&&e.x.ch===c.id&&f(e.d)})}
 /* 8/12 Cyril : « dans le planning il faudrait pouvoir supprimer en deux clics un chantier complet, ou le déplacer, ou choisir les jours qu'on supprime. Extrêmement facilement. »
