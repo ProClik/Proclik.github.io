@@ -244,9 +244,9 @@ function listePoses(t,L,vide,retour){X.xopen(t,L.length?L.length+' pose'+(L.leng
 function ecranNegoce2(P,L){var G={rep:L.filter(function(p){return p.st==='proposee'||p.st==='autre'||p.st==='refusee'}),cal:L.filter(function(p){return p.st==='acceptee'}),fac:L.filter(function(p){return p.st==='faite'})},A=P.filter(function(x){return x.etat==='actif'}),nv=L.filter(function(p){return p.nouveau}).length,
   apay=G.fac.filter(function(p){return p.facture&&p.facture.st!=='payee'}).length,T=[];
  /* 8/12 20h46 Cyril « rien ne ressort » : les tuiles = vos poses et vos poseurs seulement ; les actions (Envoyer une pose, Relier un poseur) en boutons en bas */
- T.push(ntu('data-ng2="rep"',IC.msg,'Réponses des poseurs',G.rep.length?G.rep.length+' en attente'+(nv?' · '+nv+' nouvelle'+(nv>1?'s':''):''):'Aucune en attente',nv?'al':''));
+ T.push(ntu('data-ng2="rep"'+(nv?' data-pt="'+nv+'"':''),IC.msg,'Réponses des poseurs',G.rep.length?G.rep.length+' en attente'+(nv?' · '+nv+' nouvelle'+(nv>1?'s':''):''):'Aucune en attente',nv?'al':''));
  T.push(ntu('data-ng2="cal"',IC.cal,'Poses calées',G.cal.length?G.cal.length+' pose'+(G.cal.length>1?'s':''):'Aucune'));
- T.push(ntu('data-ng2="fac"',IC.eur,'Poses faites',apay?apay+' à payer':G.fac.length?'Tout est payé':'Aucune',apay?'al':''));
+ T.push(ntu('data-ng2="fac"'+(apay?' data-pt="'+apay+'"':''),IC.eur,'Poses faites',apay?apay+' à payer':G.fac.length?'Tout est payé':'Aucune',apay?'al':''));
  T.push(ntu('data-ng2="pos"',IC.gens||IC.maison,'Vos poseurs',P.length?A.length+' relié'+(A.length>1?'s':''):'Aucun pour l\'instant'));
  if(actifsN().length)T.push(ntu('data-ng2="moi"',IC.maison,'Mes négoces','Les poses qu\'on me confie'));
  X.xopen('Mes poseurs',P.length+' poseur'+(P.length>1?'s':'')+' relié'+(P.length>1?'s':''),nhd(nv?'À voir':'Vos poses',nv?nv+' réponse'+(nv>1?'s':''):G.cal.length+' calée'+(G.cal.length>1?'s':''),'',G.rep.length+' en attente · '+G.fac.length+' faite'+(G.fac.length>1?'s':''))+ngr(T),'<button type="button" class="btn" data-ng2="rel">Relier un poseur</button>'+(A.length?'<button type="button" class="btn go" data-ng2="env">Envoyer une pose</button>':''),function(){NG2={G:G}},false)}

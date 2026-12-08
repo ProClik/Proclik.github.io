@@ -392,21 +392,19 @@ var ctype='part',rappelClient=null;
 function champ(id,lab,ph,attr,opt){return '<label><span>'+lab+(opt?' <small>facultatif</small>':'')+'</span><input id="'+id+'" autocomplete="off" placeholder="'+ph+'"'+(attr||'')+'></label>'}
 /* 8/12 Cyril : toutes les fenêtres en tuiles, rien ne défile (SE compris) : mêmes champs, mêmes id, mêmes branchements */
 function ch2(id,lab,ph,attr,opt){return '<label class="rs-t iv-in"><small>'+lab+(opt?' (facultatif)':'')+'</small><input id="'+id+'" autocomplete="off" placeholder="'+ph+'"'+(attr||'')+'></label>'}
-/* 8/12 20h46 Cyril « rien ne ressort, blocs trop petits » : un champ par rangée (sauf Prénom|Nom, CP|Ville courts), 3 rangées par page */
+/* 8/12 21h15 Cyril « Nouveau client : non, je veux tout sur une seule page » : le type et la civilité en boutons compacts,
+   les champs par deux (Prénom|Nom, Téléphone|E-mail, CP|Ville), l'adresse seule ; tout tient sur une page, SE compris */
 function formHTML2(pro){
- var civ=function(){return ['M.','Mme'].map(function(c){return '<button type="button" class="rs-t rs-b" role="radio" data-cciv="'+c+'" aria-checked="false"><span class="rs-i">'+(ICP.perso||ICP.ok)+'</span><b>'+(c==='M.'?'Monsieur':'Madame')+'</b><small>'+c+'</small></button>'}).join('')};
- return '<div class="iv-fm cl-form cl-fm2"><div class="iv-2 iv-22 rs-q" data-pg="1" role="radiogroup" aria-label="Type de client">'+[['part','Particulier','Une personne, une famille',ICP.perso||ICP.ok],['pro','Professionnel','Entreprise, commerce, syndic',ICP.pro||ICP.kbis]].map(function(x){
-   return '<button type="button" class="rs-t rs-b" role="radio" data-ctype="'+x[0]+'" aria-checked="'+(ctype===x[0])+'"><span class="rs-i">'+x[3]+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small></button>'}).join('')+'</div>'+
-  (pro?'<div class="iv-1" data-pg="1">'+ch2('cf-e','Entreprise','Ex. : Boulangerie Rey')+'</div>'+
-    '<div class="iv-2 cl-3b2" data-pg="1">'+ch2('cf-siret','SIRET','14 chiffres',' inputmode="numeric"',1)+
-    '<label class="rs-t rs-b cl-kb2"><input id="cf-kbis" type="file" accept="image/*,application/pdf" hidden><span class="rs-i">'+ICP.kbis+'</span><b id="cf-kbis-n">Kbis</b><small>facultatif</small></label></div>'+
-    '<div class="iv-2 iv-22" data-pg="2">'+ch2('cf-p','Prénom du contact','Ex. : Julie','',1)+ch2('cf-n','Nom du contact','Ex. : Roux','',1)+'</div>':
-   '<div class="iv-2 iv-22 rs-q" data-pg="1" role="radiogroup" aria-label="Civilité">'+civ()+'</div>'+
-   '<div class="iv-2 iv-22" data-pg="1">'+ch2('cf-p','Prénom','Ex. : Julie')+ch2('cf-n','Nom','Ex. : Roux')+'</div>')+
-  '<div class="iv-1" data-pg="2">'+ch2('cf-t','Téléphone','06 12 34 56 78',' type="tel" inputmode="tel"')+'</div>'+
-  '<div class="iv-1" data-pg="2">'+ch2('cf-m','E-mail','pour les devis et factures',' type="email" inputmode="email" autocapitalize="off"',1)+'</div>'+
-  '<div class="iv-1" data-pg="3">'+ch2('cf-a',pro?'Adresse du siège':'Adresse','N° et rue','')+'</div>'+
-  '<div class="iv-2 cl-cp2" data-pg="3">'+ch2('cf-cp','Code postal','38000',' inputmode="numeric"')+ch2('cf-v','Ville','Ex. : Meylan')+'</div>'+
+ var seg=function(at,on,b,sm){return '<button type="button" class="rs-t" role="radio" '+at+' aria-checked="'+on+'"><b>'+b+'</b>'+(sm?'<small>'+sm+'</small>':'')+'</button>'};
+ return '<div class="iv-fm cl-form cl-fm2 cl-1p"><div class="iv-4 rs-q cl-seg" role="radiogroup" aria-label="Type de client">'+seg('data-ctype="part"',ctype==='part','Particulier','')+seg('data-ctype="pro"',ctype==='pro','Professionnel','')+'</div>'+
+  (pro?'<div class="iv-2 cl-3b">'+ch2('cf-e','Entreprise','Ex. : Boulangerie Rey')+ch2('cf-siret','SIRET','facultatif',' inputmode="numeric"')+
+    '<label class="rs-t rs-b cl-kb2"><input id="cf-kbis" type="file" accept="image/*,application/pdf" hidden><span class="rs-i">'+ICP.kbis+'</span><b id="cf-kbis-n">Kbis</b></label></div>'+
+    '<div class="iv-2 iv-22">'+ch2('cf-p','Prénom contact','Ex. : Julie')+ch2('cf-n','Nom contact','Ex. : Roux')+'</div>':
+   '<div class="iv-4 rs-q cl-seg" role="radiogroup" aria-label="Civilité">'+seg('data-cciv="M."',false,'Monsieur','')+seg('data-cciv="Mme"',false,'Madame','')+'</div>'+
+   '<div class="iv-2 iv-22">'+ch2('cf-p','Prénom','Ex. : Julie')+ch2('cf-n','Nom','Ex. : Roux')+'</div>')+
+  '<div class="iv-2 iv-22">'+ch2('cf-t','Téléphone','06…',' type="tel" inputmode="tel"')+ch2('cf-m','E-mail','devis, factures',' type="email" inputmode="email" autocapitalize="off"',1)+'</div>'+
+  '<div class="iv-1">'+ch2('cf-a',pro?'Adresse du siège':'Adresse','N° et rue','')+'</div>'+
+  '<div class="iv-2 cl-cp2">'+ch2('cf-cp','Code postal','38000',' inputmode="numeric"')+ch2('cf-v','Ville','Ex. : Meylan')+'</div>'+
   '<p class="cl-err" id="cf-err" hidden></p></div>'}
 function formHTML(){var pro=ctype==='pro';
  if(rfT())return formHTML2(pro);
