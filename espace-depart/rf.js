@@ -189,18 +189,18 @@ function choses(){var D=A.donnees(),L=[];
     x:[(f.ty==="fin"?"Facture finale":f.ty==="ac"?"Facture d’acompte":"Facture")+(f.dv?" · devis "+f.dv:""),f.env?"Envoyée "+f.env:"",f.rel?"Dernière relance "+f.rel:""]})});
   /* 7/12 Cyril : rappel « Pas prévenu » (planning des chantiers, cette semaine et la suivante) */
   try{(window.PCCH&&PCCH.pasPrevenus?PCCH.pasPrevenus():[]).forEach(function(x){var n=x.qui.length;var J=[];try{J=PCCH.jours(x.id)||[]}catch(e){}var j0=J.filter(function(d){return d>=iso(auj())})[0];
-    L.push({ic:"env",t:"Prévenir · "+x.n,s:(n>2?x.qui.slice(0,2).join(", ")+" +"+(n-2):x.qui.join(" et "))+" · pas prévenu"+(n>1?"s":""),at:'data-rfprev="'+esc(x.id)+'"',
+    L.push({ic:"env",nb:n,t:"Prévenir · "+x.n,s:(n>2?x.qui.slice(0,2).join(", ")+" +"+(n-2):x.qui.join(" et "))+" · pas prévenu"+(n>1?"s":""),at:'data-rfprev="'+esc(x.id)+'"',
      x:[j0?"Sur le chantier "+jourC(j0):"",n>2?x.qui.join(", "):""]})})}catch(e){}
   (F.aFaire(D)||[]).filter(function(x){return x[4]!=="suivre"}).forEach(function(x){var T=TI[x[1]],n=x[0]||1;
-    L.push({ic:T?T[0]:"arr",t:T?T[1](n):(x[2]+" "+x[3]),s:x[6]||"",at:'data-accv="'+esc(x[5]||"devis")+'"',v:x[5]||"devis"})});
+    L.push({ic:T?T[0]:"arr",nb:n>1?n:0,t:T?T[1](n):(x[2]+" "+x[3]),s:x[6]||"",at:'data-accv="'+esc(x[5]||"devis")+'"',v:x[5]||"devis"})});
   return L}
 /* 8/12 idée 3 (règle Cyril 15h16 « quand il y a de la place, mets plus d'info dans le bloc ») : lignes en plus, montrées seulement si la tuile est assez haute */
 function jourC(d){try{return new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"numeric"})}catch(e){return d}}
 function plusL(x){x=(x||[]).filter(Boolean);return x.length?'<span class="rf-mx">'+x.map(function(l){return "<i>"+esc(l)+"</i>"}).join("")+"</span>":""}
-function tuile(a,big){return '<button type="button" class="rftl'+(a.dk?" rf-dk":"")+(big?" rf-big":"")+'" '+a.at+'><span class="rf-top"><span class="rfic">'+I[a.ic]+"</span>"+(a.dk?'<span class="rf-late">● En retard</span>':"")+'</span><span class="rf-bot">'+plusL(a.x)+'<b>'+esc(a.t)+"</b><small>"+esc(a.s)+"</small></span></button>"}
+function tuile(a,big){return '<button type="button" class="rftl'+(a.dk?" rf-dk":"")+(big?" rf-big":"")+'" '+a.at+'><span class="rf-top"><span class="rfic">'+I[a.ic]+"</span>"+(a.dk?'<span class="rf-late">● En retard</span>':a.nb?'<em class="rf-nb">'+a.nb+"</em>":"")+'</span><span class="rf-bot">'+plusL(a.x)+'<b>'+esc(a.t)+"</b><small>"+esc(a.s)+"</small></span></button>"}
 function pile(r){var n=r.length,f=r[0],m=Math.min(n,4)-1,st=2,b="";
   for(var k=m;k>=1;k--)b+='<div class="rf-pb" style="--k:'+k+";left:"+(k*st)+"px;top:"+(k*st)+"px;width:calc(100% - "+(m*st)+"px);height:calc(100% - "+(m*st)+"px);transform:rotate("+k+'deg)"></div>';
-  return '<div class="rfpile'+(PILE?" rf-fan":"")+'" data-rf="pile">'+b+'<div class="rf-pt" style="right:'+(m*st)+"px;bottom:"+(m*st)+'px"><span class="rfic">'+I[f.ic]+'</span><div style="margin-top:auto"><b>'+esc(f.t)+"</b><small>puis "+(n-1)+" autre"+(n>2?"s":"")+"</small>"+plusL(r.slice(1,4).map(function(a){return "· "+a.t}).concat(n>4?["· et "+(n-4)+" de plus"]:[])).replace("rf-mx","rf-mx rf-mxb")+"</div></div></div>"}
+  return '<div class="rfpile'+(PILE?" rf-fan":"")+'" data-rf="pile">'+b+'<div class="rf-pt" style="right:'+(m*st)+"px;bottom:"+(m*st)+'px"><span class="rfic">'+I[f.ic]+'</span><em class="rf-nb rf-nbp" aria-label="'+n+' choses à faire">'+n+'</em><div style="margin-top:auto"><b>'+esc(f.t)+"</b><small>puis "+(n-1)+" autre"+(n>2?"s":"")+"</small>"+plusL(r.slice(1,4).map(function(a){return "· "+a.t}).concat(n>4?["· et "+(n-4)+" de plus"]:[])).replace("rf-mx","rf-mx rf-mxb")+"</div></div></div>"}
 function afaire(){var L=choses(),n=L.length,g;
   if(!n){var dm=evs(iso(plus(auj(),1)))[0];
     g='<div class="rftl" style="padding:22px;height:100%"><span class="rfic" style="width:48px;height:48px;background:var(--rf-blk);color:#fff">'+I.ok+'</span><div class="rf-bot"><b style="font-size:26px;letter-spacing:-.02em">Tout est à jour</b><small style="font-size:14px;margin-top:6px">Rien à faire de plus aujourd’hui.</small>'+
@@ -330,7 +330,7 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
   var nuit=root.getAttribute("data-theme")==="dark",sc=!!$('[data-f2m="cliky"]',pan),items=B.map(function(b){var r=$(".r",b),em=$("em",b);return {v:b.dataset.f2m,nom:(b.textContent||"").replace(em?em.textContent:"","").trim(),ico:r?r.innerHTML:"",n:em?+em.textContent||0:0}});
   var gros=["predevis","factures","chantiers","depenses"].filter(function(v){return items.some(function(x){return x.v===v})||$("#nb-"+v)}),
     big=gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},s=GROS[v][1]();
-      return '<button type="button" class="rf-bg'+(s[1]?" rf-dk":"")+'" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'"><span class="rfic"><span class="rf-ri">'+(it?it.ico:i.ico||"")+'</span></span><span style="min-width:0"><b>'+GROS[v][0]+'</b><small class="'+(s[2]?"rf-red":"")+'">'+esc(s[0])+"</small></span></button>"}).join(""),
+      return '<button type="button" class="rf-bg'+(s[1]?" rf-dk":"")+'" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'">'+(function(){var m=/(\d+) (\S+ (?:valider|retard|faire|classer))/.exec(s[0]);return m?'<em class="rf-nb" aria-label="'+m[1]+' '+m[2]+'">'+m[1]+"</em>":""})()+'<span class="rfic"><span class="rf-ri">'+(it?it.ico:i.ico||"")+'</span></span><span style="min-width:0"><b>'+GROS[v][0]+'</b><small class="'+(s[2]?"rf-red":"")+'">'+esc(s[0])+"</small></span></button>"}).join(""),
     sm=items.filter(function(x){return gros.indexOf(x.v)<0}).map(function(x){return '<button type="button" class="rf-sm" data-f2m="'+esc(x.v)+'" data-nom="'+esc(x.nom.toLowerCase())+'">'+(x.n?"<em>"+x.n+"</em>":"")+'<span class="rf-ri">'+x.ico+"</span><span>"+esc(x.nom)+"</span></button>"}).join("");
   pan.classList.add("rfm","rfx");
   var demo=!!(A.donnees()||{}).demo;
@@ -925,3 +925,14 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  var RO=window.ResizeObserver?new ResizeObserver(function(E){E.forEach(function(e){var g=e.target,s=g.clientWidth+"x"+g.clientHeight;if(g._rffS!==s){g._rffS=s;cal(g)}})}):null;
  var t=0;function tous(){if(t)return;t=requestAnimationFrame(function(){t=0;document.querySelectorAll(SEL).forEach(function(g){if(!g._rff){g._rff=1;if(RO)RO.observe(g)}cal(g)})})}
  new MutationObserver(tous).observe(document.body,{childList:true,subtree:true});addEventListener("resize",tous);tous()})();
+/* 8/12 RÈGLE Cyril « je n'aime pas du tout les blocs allongés… même s'il y a de la place tant pis » : sur tablette/PC (html.rfgr),
+   les rangées de Tout l'Espace ne dépassent pas la forme des tuiles de l'Accueil (hauteur ≤ 222/174 × largeur) ; le vide reste en bas. */
+(function(){var R=222/174,f=0;
+ function cal(){f=0;var m=document.querySelector("html.rfgr #f2m .rfmo");if(!m||!m.offsetParent)return;
+  m.style.removeProperty("grid-template-rows");m.style.removeProperty("align-content");
+  var cs=getComputedStyle(m),C=cs.gridTemplateColumns.split(" ").map(parseFloat),L=cs.gridTemplateRows.split(" ").map(parseFloat);
+  if(!C.length||!(C[0]>0)||L.some(isNaN))return;var mx=Math.floor(C[0]*R);if(!L.some(function(h){return h>mx+1}))return;
+  m.style.setProperty("grid-template-rows",L.map(function(h){return Math.min(h,mx)+"px"}).join(" "),"important");m.style.setProperty("align-content","start","important")}
+ function go(){if(!f){f=1;requestAnimationFrame(cal)}}
+ addEventListener("resize",go);document.addEventListener("DOMContentLoaded",go);
+ try{new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});var p=document.getElementById("f2m");if(p)new MutationObserver(go).observe(p,{childList:true})}catch(e){}go()})();

@@ -290,7 +290,7 @@ W.creer=function(z){var CR=F.clikyOn()?[["predevis","plan","Pré-devis"],["devis
   CR=CR.concat([["facture","fa","Facture"],["depense","photo","Dépense"],["client","user","Client"],["rdv","cal","RDV"]]);if(z==="P")CR=CR.slice(0,4);
   /* 8/12 idée 4 : une ligne utile sous le nom, montrée seulement si la tuile est assez haute (rf.css .rf-mx) */
   var AIDE={predevis:"Cliky le prépare avec vos prix",devis:"Pour un client, pièce par pièce",facture:"Acompte ou facture finale",depense:"Photo du ticket ou de la facture",client:"Particulier ou professionnel",rdv:"Ajouté à votre planning"};
-  return cap("CRÉER")+'<span class="ep-ics '+z+'">'+CR.map(function(x){return '<button type="button" data-f2cree="'+x[0]+'"><span>'+I(x[1])+"</span>"+(z==="G"&&AIDE[x[0]]?'<small class="rf-mx rf-mxc"><i>'+AIDE[x[0]]+"</i></small>":"")+x[2]+"</button>"}).join("")+"</span>"};
+  return cap("CRÉER")+'<span class="ep-ics '+z+'">'+CR.map(function(x){return '<button type="button" data-f2cree="'+x[0]+'"><span>'+I(x[1])+"</span>"+(z==="G"&&AIDE[x[0]]?'<small class="rf-mx rf-mxc"><i>'+AIDE[x[0]]+"</i></small>":"")+(z==="G"?'<b class="ep-lb">'+x[2]+"</b>":x[2])+"</button>"}).join("")+"</span>"};
 
 /* ---------- taille Mini (Cyril 30/11 : « 4 dans 1 petite », seulement pour ceux qui ont peu à montrer) :
    l'icône, un chiffre, un mot ; un toucher ouvre la page ---------- */

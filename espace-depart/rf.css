@@ -2182,3 +2182,33 @@ html.rf #xsheet .pl-t .pl-ti{width:clamp(44px,min(26cqw,22cqh),84px);height:clam
 html.rf #xsheet .pl-t .pl-ti svg{width:46%;height:46%}
 html.rf #xsheet .pl-t b{font-size:clamp(16px,9cqw,22px);font-weight:600;margin-top:auto;line-height:1.2}
 html.rf #xsheet .pl-t small{font-size:13px;color:var(--rf-mute,#8a8a8e);margin-top:6px;line-height:1.35}
+/* 8/12 21h09 RÈGLE Cyril : quand un bloc a de la place et que l'info est importante, on GROSSIT les textes, partout.
+   Le texte suit la taille de la tuile (container query, cq = intérieur de la tuile) ; jamais plus petit que sur iPhone 14. */
+@container (min-width:130px) and (min-height:130px){
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rfga>.rftl b:not(.rf-mx b){font-size:clamp(17px,12.3cqmin,30px)!important;line-height:1.2!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rfga>.rftl small:not(.rf-mx){font-size:clamp(12.5px,9cqmin,20px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rfga .rf-pt b{font-size:clamp(15.5px,11.4cqmin,28px)!important;line-height:1.2!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rfga .rf-pt small:not(.rf-mx){font-size:clamp(12px,8.8cqmin,20px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rfga .rf-mx i{font-size:clamp(13px,9.4cqmin,19px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) #ep-creer>button>b.ep-lb{font-size:clamp(15px,12.3cqmin,30px)!important;font-weight:inherit!important;line-height:1.2}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) #ep-creer>button .rf-mxc i{font-size:clamp(12.5px,9cqmin,20px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rg-home .ch-st b{font-size:clamp(13.5px,12cqmin,28px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rg-home .ch-st small{font-size:clamp(11.5px,8.8cqmin,20px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rg-home .ch-st .rf-mx i{font-size:clamp(13px,8.8cqmin,19px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) #xsheet .pl-t b{font-size:clamp(16px,10.5cqmin,30px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) #xsheet .pl-t small{font-size:clamp(13px,7.5cqmin,20px)!important}
+}
+@container (min-width:140px) and (min-height:120px){
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) #f2m .rfmo>.rf-bg b{font-size:clamp(17px,min(11.3cqw,12.8cqh),30px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) #f2m .rfmo>.rf-bg small{font-size:clamp(12.5px,min(8.3cqw,9.4cqh),20px)!important}
+}
+@container (min-width:86px) and (min-height:120px){
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) #f2m .rfmo>.rf-sm>span:last-child{font-size:clamp(12px,min(15cqw,10.7cqh),20px)!important}
+}
+/* 8/12 21h17 RÈGLE Cyril : tout bloc avec une info importante (à faire, à valider, en retard, à classer, pas prévenus…)
+   porte un ROND ROUGE en haut du bloc avec le NOMBRE dedans. Même rouge que les pastilles de la barre du bas ; grandit avec la tuile. */
+html.rf em.rf-nb{font-style:normal;font-weight:700;font-size:clamp(12px,8.5cqmin,17px);line-height:1;color:#fff;background:var(--rf-red,#E5484D);min-width:1.8em;height:1.8em;padding:0 .5em;border-radius:1em;display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 auto;font-variant-numeric:tabular-nums;pointer-events:none}
+html.rf .rftl .rf-top>em.rf-nb{margin-left:auto}
+html.rf .rf-pt>em.rf-nbp{position:absolute;top:16px;right:16px}
+html.rf body:not(#z):not(#y):not(#x):not(#w) #f2m .rfmo>.rf-bg{position:relative}
+html.rf body:not(#z):not(#y):not(#x):not(#w) #f2m .rfmo>.rf-bg>em.rf-nb{position:absolute;top:clamp(12px,9cqmin,20px);right:clamp(12px,9cqmin,20px)}
