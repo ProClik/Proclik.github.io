@@ -605,9 +605,13 @@ window.PCF2={A:A,X:X,app:app,esc:esc,jour:jour,aFaire:aFaire,nbAFaire:nbAFaire,l
 /* à la 1re ouverture du jour : on attend que le logo, la présentation et la connexion soient partis */
 function auDebut(){var t=new Date(),j=t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate();
   if(/[?&]point=non/.test(location.search)||(lsG("pc-f2-pj","")===j&&!/[?&]point=oui/.test(location.search)))return;
-  var essais=0;(function guette(){essais++;if(essais>80)return;
-    var w=$("#welcome"),occupe=$("#pc-ouv")||$("#pc-ouk")||(w&&!w.hidden)||$(".x-scrim.on,#x.on,.sheet.on")||!visible();
-    if(occupe)return setTimeout(guette,400);lsS("pc-f2-pj",j);pjOuvre(null)})()}
+  /* 8/12 (Cyril : « l'écran saute à l'ouverture ») : la page du matin s'ouvre au moment où le logo commence à s'effacer,
+     en dessous de lui, au lieu de l'Accueil qui apparaissait puis sautait sur la page du matin */
+  var essais=0;(function guette(){essais++;if(essais>400){d.documentElement.classList.remove("pj-attend");return}
+    var cv=$("#pc-ouv:not(.pcfin):not(.pcpret)")||$("#pc-ouk:not(.pcfin):not(.pcpret)");
+    var w=$("#welcome"),occupe=(w&&!w.hidden)||$(".x-scrim.on,#x.on,.sheet.on")||!visible();
+    if(occupe)d.documentElement.classList.remove("pj-attend");
+    if(cv||occupe)return setTimeout(guette,cv?60:400);lsS("pc-f2-pj",j);pjOuvre(null);d.documentElement.classList.remove("pj-attend")})()}
 
 /* l'entrée « Scanner » (mode Cliky) du menu (barre du bas, panneau du galet, menu de côté), seulement avec l'option */
 function entreeMenu(){var nav=$("nav.nav");if(!nav)return;var b=$("#nb-cliky"),ch=false;
@@ -622,5 +626,7 @@ addEventListener("load",function(){CACHE.h=null;rendre()});
 ["#badge","#badge-f","#badge-d"].forEach(function(id){var b=$(id);if(b)new MutationObserver(function(){CACHE.h=null;rendre()}).observe(b,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["hidden"]})});
 d.addEventListener("pc-notifs",function(){CACHE.h=null;rendre()}); /* un pré-devis ouvert ou arrivé (notifs.js) */
 var hl=$("#hello");if(hl)new MutationObserver(function(){CACHE.h=null;rendre()}).observe(hl,{childList:true,characterData:true,subtree:true});
-setTimeout(auDebut,600);
+/* 8/12 : la page du matin va s'ouvrir → le voile/logo d'ouverture l'attend (ouverture.js), pour ne jamais montrer l'Accueil une fraction de seconde avant */
+(function(){var t=new Date(),j=t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate();if(!/[?&]point=non/.test(location.search)&&(lsG("pc-f2-pj","")!==j||/[?&]point=oui/.test(location.search)))d.documentElement.classList.add("pj-attend")})();
+setTimeout(auDebut,0);
 })();
