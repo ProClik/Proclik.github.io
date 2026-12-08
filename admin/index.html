@@ -86,6 +86,10 @@ textarea.t{min-height:0;font:inherit;font-size:16px}
  <div id="aotpw" hidden><label class="f" for="aotp">Code à 6 chiffres de votre appli d'authentification</label><input class="t" id="aotp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456"></div>
  <div class="err" id="aerr"></div>
  <button class="btn go" id="ago" type="button" style="width:100%;margin-top:6px">Entrer</button>
+ <div id="afid" hidden>
+  <button class="btn go" id="afgo" type="button" style="width:100%;margin-top:14px">Ouvrir avec Face ID</button>
+  <button class="btn" id="afcode" type="button" style="width:100%;margin-top:8px">Entrer avec le code</button>
+ </div>
 </section>
 
 <!-- liste -->
@@ -128,20 +132,52 @@ var NOMS={cliky:'Cliky',reservation:'Réservation',sms:'SMS',assistant:'Assistan
 var MENUS={clients:'Clients',devis:'Devis',factures:'Factures',depenses:'Dépenses',planning:'Planning',chantiers:'Chantiers',prix:'Achats',produits:'Produits',cotes:'Cotes',reseaux:'Réseaux',ouetes:'« Où êtes-vous ? »'};
 var DATA={clients:[],options:Object.keys(NOMS),menus:Object.keys(MENUS)},COUR=null;
 function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},2400)}
-function api(ch,o){o=o||{};var h={};if(lj())h.Authorization='Bearer '+lj();if(o.body)h['Content-Type']='application/json';
+/* 8/12 Face ID : déverrouillage de 15 min (pc-admin-dv), donné par Face ID ou par le code + 6 chiffres, prolongé à l'usage. */
+var KD='pc-admin-dv';
+function ldv(){try{var o=JSON.parse(localStorage.getItem(KD)||'null');return o&&o.v?o:null}catch(e){return null}}
+function sdv(v){try{v?localStorage.setItem(KD,JSON.stringify({v:v,t:Date.now()})):localStorage.removeItem(KD)}catch(e){}}
+function api(ch,o){o=o||{};var h={},d=ldv();if(lj())h.Authorization='Bearer '+lj()+(d?'~'+d.v:'');if(o.body)h['Content-Type']='application/json';
  return fetch(S+ch,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().catch(function(){return{ok:false,erreur:'Réponse illisible du service'}}).then(function(j){
-  if(j&&j.reconnexion){sj('');vue('login');throw new Error('Connexion expirée, retapez votre code.')}
+  if(j&&j.reconnexion){sj('');sdv('');vue('login');throw new Error('Connexion expirée, retapez votre code.')}
+  if(j&&j.faceid){sdv('');vue('login');modeFid(true);var ef=new Error('Ouvrez l\'Admin avec Face ID.');ef.fid=1;throw ef}
+  if(r.ok&&d&&Date.now()-d.t>3e5&&ch!=='/admin/faceid/prolonger'){d.t=Date.now();try{localStorage.setItem(KD,JSON.stringify(d))}catch(e){}api('/admin/faceid/prolonger',{method:'POST'}).then(function(x){if(x.dv)sdv(x.dv)},function(){})}
   if(!r.ok||!j.ok){var er=new Error(j.erreur||('Erreur '+r.status));er.j=j;throw er}return j})},function(){throw new Error('Pas de réseau, ou service injoignable.')})}
 window.PCADM={api:api,esc:esc,toast:toast,donnees:function(){return DATA},courant:function(){return COUR},recharger:function(){return charger()}};
 function vue(v){['login','liste','fiche'].forEach(function(k){$('#v-'+k).hidden=k!==v});$('#sortir').hidden=v==='login';window.scrollTo(0,0)}
 
 /* ---------- connexion ---------- */
 function entrer(){var c=$('#acode').value.trim(),o=$('#aotp').value.replace(/\D/g,''),b=$('#ago');if(!c){$('#aerr').textContent='Le code est vide.';return}
- b.disabled=true;$('#aerr').textContent='';api('/admin/connexion',{method:'POST',body:o?{code:c,otp:o}:{code:c}}).then(function(j){sj(j.jeton);$('#acode').value='';$('#aotp').value='';$('#aotpw').hidden=true;charger()},
+ b.disabled=true;$('#aerr').textContent='';api('/admin/connexion',{method:'POST',body:o?{code:c,otp:o}:{code:c}}).then(function(j){sj(j.jeton);sdv(j.dv||'');modeFid(false);$('#acode').value='';$('#aotp').value='';$('#aotpw').hidden=true;charger()},
   function(e){if(e.j&&e.j.otp){$('#aotpw').hidden=false;setTimeout(function(){$('#aotp').focus()},50);if(!o){$('#aerr').textContent='';return}}$('#aerr').textContent=e.message}).then(function(){b.disabled=false})}
 $('#aotp').addEventListener('keydown',function(e){if(e.key==='Enter')entrer()});
 $('#ago').addEventListener('click',entrer);$('#acode').addEventListener('keydown',function(e){if(e.key==='Enter')entrer()});
-$('#sortir').addEventListener('click',function(){var fin=function(){sj('');vue('login')};api('/admin/sortir',{method:'POST'}).then(fin,fin)});
+$('#sortir').addEventListener('click',function(){var fin=function(){sj('');sdv('');modeFid(false);vue('login')};api('/admin/sortir',{method:'POST'}).then(fin,fin)});
+
+/* ---------- Face ID (WebAuthn) ---------- */
+var b64u=function(b){var s='',a=new Uint8Array(b);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+var deb=function(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)})};
+var fidOk=!!(window.PublicKeyCredential&&navigator.credentials);
+function modeFid(on){$('#afid').hidden=!on;['#acode','#ago'].forEach(function(k){$(k).hidden=!!on});$('#aotpw').hidden=true;
+ $('#v-login h2').textContent=on?'Admin verrouillé':'Accès Admin';
+ $('#v-login p.mu').textContent=on?'Vous êtes toujours connecté. Ouvrez l\'Admin avec Face ID (ou le code de votre appareil).':'Réservé à Cyril. Tapez votre code Admin (celui posé dans Cloudflare). Après 5 erreurs, l\'accès se bloque 15 minutes.'}
+function ouvrirFid(){var b=$('#afgo');if(!fidOk){$('#aerr').textContent='Face ID n\'est pas disponible ici : entrez avec le code.';return}
+ b.disabled=true;$('#aerr').textContent='';
+ api('/admin/faceid/defi',{method:'POST'}).then(function(j){
+  return navigator.credentials.get({publicKey:{challenge:deb(j.challenge),rpId:j.rpId,timeout:60000,userVerification:'required',allowCredentials:j.cles.map(function(id){return{type:'public-key',id:deb(id)}})}})})
+ .then(function(c){var r=c.response;return api('/admin/faceid/ouvrir',{method:'POST',body:{id:b64u(c.rawId),clientDataJSON:b64u(r.clientDataJSON),authenticatorData:b64u(r.authenticatorData),signature:b64u(r.signature)}})})
+ .then(function(j){sdv(j.dv);modeFid(false);return charger()},function(e){$('#aerr').textContent=e&&e.name==='NotAllowedError'?'Face ID annulé. Réessayez, ou entrez avec le code.':(e&&e.message)||'Face ID n\'a pas marché.'})
+ .then(function(){b.disabled=false})}
+function activerFid(){if(!fidOk){toast('Face ID n\'est pas disponible sur cet appareil.');return Promise.resolve()}
+ var nom=/iPad/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent))?'iPad':/iPhone/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Téléphone':'Ordinateur';
+ return api('/admin/faceid/defi',{method:'POST'}).then(function(j){
+  return navigator.credentials.create({publicKey:{challenge:deb(j.challenge),rp:{id:j.rpId,name:'ProClik Admin'},user:{id:deb(j.user.id),name:j.user.name,displayName:j.user.name},
+   pubKeyCredParams:[{type:'public-key',alg:-7}],timeout:60000,excludeCredentials:j.cles.map(function(id){return{type:'public-key',id:deb(id)}}),
+   authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'}}})})
+ .then(function(c){var r=c.response;if(!r.getPublicKey)throw new Error('Appareil trop ancien pour Face ID.');
+  return api('/admin/faceid/enregistrer',{method:'POST',body:{id:b64u(c.rawId),clientDataJSON:b64u(r.clientDataJSON),publicKey:b64u(r.getPublicKey()),alg:r.getPublicKeyAlgorithm(),nom:nom}})})
+ .then(function(){toast('Face ID activé sur cet '+(nom==='Ordinateur'?'ordinateur':'appareil'))},function(e){toast(e&&e.name==='NotAllowedError'?'Face ID annulé.':e&&e.name==='InvalidStateError'?'Face ID est déjà activé sur cet appareil.':(e&&e.message)||'Face ID n\'a pas marché.')})}
+$('#afgo').addEventListener('click',ouvrirFid);
+$('#afcode').addEventListener('click',function(){modeFid(false);$('#aerr').textContent='';setTimeout(function(){$('#acode').focus()},50)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)renouveler()});
 
 /* ---------- liste ---------- */
@@ -168,7 +204,7 @@ function rendreListe(){var tous=DATA.clients.filter(function(c){return !!c.archi
    Affichées par adrf.js : dans le bloc noir de l'Accueil, et en grand dans la fenêtre « Alertes ». */
 function alertes(){api('/admin/alertes').then(function(j){window.PCADM.alertes=j;$('#alertes-bandeau').innerHTML='';try{dispatchEvent(new Event('pc-alertes'))}catch(e){}},function(){})}
 window.PCADM.alertesMaj=alertes;
-function charger(){return api('/admin/clients').then(function(j){DATA=j;bandeau2fa();alertes();if(window.PCPROP)PCPROP.compter();vue(COUR?'fiche':'liste');rendreListe();if(COUR){var c=DATA.clients.filter(function(x){return x.id===COUR})[0];if(c)fiche(c)}},function(e){if(lj())toast(e.message)})}
+function charger(){return api('/admin/clients').then(function(j){DATA=j;bandeau2fa();alertes();if(window.PCPROP)PCPROP.compter();vue(COUR?'fiche':'liste');rendreListe();if(COUR){var c=DATA.clients.filter(function(x){return x.id===COUR})[0];if(c)fiche(c)}},function(e){if(lj()&&!e.fid)toast(e.message)})}
 $('#liste').addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(!b)return;var c=DATA.clients.filter(function(x){return x.id===b.dataset.id})[0];if(c){COUR=c.id;fiche(c);vue('fiche')}});
 $('#voirarch').addEventListener('click',function(){ARCH=!ARCH;rendreListe()});
 $('#retour').addEventListener('click',function(){COUR=null;vue('liste');rendreListe()});
@@ -304,13 +340,14 @@ function smsRegl(){var E=$('#smse');if(!E)return;
 function reglages(){var R=$('#reglages');
  R.innerHTML='<div class="card"><h2>Double sécurité</h2>'+(DATA.deuxfa?'<p class="mu" style="margin:0"><span class="pill ok">Activée</span> Chaque connexion demande votre code + le code à 6 chiffres de votre téléphone. Téléphone perdu : posez ADMIN_2FA_OFF = 1 dans Cloudflare, reconnectez-vous, remettez-la en place, puis retirez ADMIN_2FA_OFF.</p>':
   '<p class="mu" style="margin:0 0 10px">1. Installez une appli d\'authentification (sur iPhone : l\'appli « Mots de passe » le fait déjà, ou Google Authenticator). 2. Scannez le carré ou touchez le lien. 3. Tapez le code à 6 chiffres.</p><button class="btn sm go" type="button" id="d2go">Commencer</button><div id="d2z"></div>')+'</div>'+
+  '<div class="card" id="fidc"><h2>Face ID</h2><p class="mu" style="margin:0 0 10px" id="fide">Chargement…</p><div id="fidl"></div><button class="btn sm go" type="button" id="fida">Activer sur cet appareil</button></div>'+
   '<div class="card"><h2>Poser les clés depuis l\'Admin</h2><p class="mu" style="margin:0">'+(DATA.posecles?'<span class="pill ok">Branché</span> Les clés GHL et VosFactures se posent depuis la fiche du client.':'Pas encore branché. Une seule fois : créez dans Cloudflare un « jeton d\'API » avec le droit « Workers Scripts : Modifier », puis posez deux secrets sur proclik-calcul : CF_API_TOKEN (le jeton) et CF_ACCOUNT_ID (l\'identifiant du compte, visible à droite de la page Workers).')+'</p></div>'+
   '<div class="card"><h2>E-mail d\'invitation automatique</h2><p class="mu" style="margin:0">'+(DATA.envoiMail?'<span class="pill ok">Branché</span> Le bouton « Envoyer l\'e-mail » part de votre GHL ProClik.':'Pas encore branché : il faut la clé GHL de votre sous-compte ProClik (GHL_PIT_PROCLIK, avec le droit « conversations ») et PROCLIK_LOCATION_ID dans Cloudflare. En attendant : « Envoyer… » ou « Copier ».')+'</p></div>'+
   '<div class="card" id="smsc"><h2>SMS de l\'Espace</h2><p class="mu" style="margin:0 0 10px" id="smse">Chargement…</p><label class="f" for="smst">Numéro de portable pour le SMS d\'essai</label><input class="t" id="smst" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78"><div class="err" id="smsx"></div><button class="btn sm go" type="button" id="smsg">Envoyer l\'essai</button></div>'+
   sauvRegl()+
   '<div class="card"><h2>Sauvegarde</h2><p class="mu" style="margin:0 0 10px">Le registre est gardé par Cloudflare. Pour une copie chez vous : toutes les fiches et le journal, sans aucun mot de passe.</p><button class="btn sm" type="button" id="exp">Télécharger la sauvegarde</button></div>';
  var ckb=document.createElement('div');ckb.className='card';R.appendChild(ckb);if(window.PCCliky)PCCliky.base(ckb);
- smsRegl();
+ smsRegl();fidRegl();
  if($('#exp'))$('#exp').onclick=function(){var b=this;b.disabled=true;api('/admin/export').then(function(j){var u=URL.createObjectURL(new Blob([JSON.stringify(j,null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='proclik-admin-'+j.le.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)},function(e){toast(e.message)}).then(function(){b.disabled=false})};
  if($('#d2go'))$('#d2go').onclick=function(){var b=this;b.disabled=true;api('/admin/2fa/debut',{method:'POST'}).then(function(j){
   $('#d2z').innerHTML='<div class="res" style="text-align:center"><div id="d2qr" style="display:inline-block;background:#fff;padding:10px;border-radius:12px"></div><p style="margin:10px 0 4px"><a href="'+esc(j.uri)+'" class="btn sm">Ouvrir dans l\'appli</a></p><div class="mu">Ou tapez cette clé : <span class="sec">'+esc(j.secret.replace(/(.{4})/g,'$1 ').trim())+'</span></div></div>'+
@@ -319,6 +356,13 @@ function reglages(){var R=$('#reglages');
   $('#d2v').onclick=function(){var v=this;v.disabled=true;api('/admin/2fa/valider',{method:'POST',body:{otp:$('#d2c').value.replace(/\D/g,'')}}).then(function(){toast('Double sécurité activée : reconnectez-vous');sj('');setTimeout(function(){vue('login')},1200)},function(e){$('#d2e').textContent=e.message}).then(function(){v.disabled=false})}
  },function(e){toast(e.message)}).then(function(){b.disabled=false})};
 }
+function fidRegl(){api('/admin/faceid').then(function(j){
+  $('#fide').textContent=j.cles.length?'Activé : chaque ouverture de l\'Admin demande Face ID (ou le code de l\'appareil), puis de nouveau après 15 minutes sans y toucher. Le code Admin + les 6 chiffres marchent toujours en secours.':'Pas activé. Une fois activé, vous restez connecté 7 jours, mais chaque ouverture de l\'Admin demande Face ID : personne d\'autre ne peut l\'ouvrir avec votre téléphone.';
+  $('#fidl').innerHTML=j.cles.map(function(k){return '<div class="res" style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="flex:1"><b>'+esc(k.nom)+'</b><br><span class="mu" style="font-size:12.5px">activé le '+new Date(k.cree).toLocaleDateString('fr-FR')+(k.vu?' · dernière ouverture le '+new Date(k.vu).toLocaleDateString('fr-FR'):'')+'</span></span><button class="btn sm" type="button" data-fidx="'+esc(k.id)+'">Retirer</button></div>'}).join('');
+  $('#fida').hidden=!fidOk;
+  [].forEach.call(document.querySelectorAll('[data-fidx]'),function(b){b.onclick=function(){b.disabled=true;api('/admin/faceid/retirer',{method:'POST',body:{id:b.getAttribute('data-fidx')}}).then(function(){toast('Face ID retiré de cet appareil');fidRegl()},function(e){toast(e.message);b.disabled=false})}})
+ },function(e){$('#fide').textContent=e.message});
+ $('#fida').onclick=function(){var b=this;b.disabled=true;activerFid().then(function(){b.disabled=false;fidRegl()})}}
 /* ---------- Cliky apprend (22/11) : les corrections des artisans, à valider avant qu'il les apprenne ---------- */
 function mini(P){if(!P||!P.length)return '<div class="mu">Rien</div>';var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(function(p){p.points.forEach(function(q){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])})});
  var m=.5,s='';P.forEach(function(p){s+='<polygon points="'+p.points.map(function(q){return q.join(',')}).join(' ')+'" fill="rgba(184,146,79,.12)" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>';(p.cloisons||[]).forEach(function(c){s+='<polyline points="'+c.points.map(function(q){return q.join(',')}).join(' ')+'" fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke"/>'})});
