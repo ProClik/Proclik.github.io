@@ -179,7 +179,8 @@ function carteChantier(c){if(c.st==='done'||!onJ())return '';var d=jourIso(0);se
 /* ---------- « Liste donnée au fournisseur » en bas des fournitures ---------- */
 function fourDonne(ch,f){var j=journee(jourIso(0),ch,true);j.four=maintenant();j.fo=f?{id:f.id,nom:f.nom,adr:f.adresse}:null;j.ok=false;save();if(f)route2(depart(),f.adresse);
  X.toast('Liste donnée'+(f?' chez '+f.nom:'')+' ✓','Arrivée recalculée vers '+hmLong(arrivee(j,CH[ch]).m)+'.');majPartout()}
-function choixFo(ch,FA){X.xopen('Chez quel fournisseur ?','Cliky calcule le trajet jusqu\'au chantier depuis là','<div class="jr-c" style="display:grid;gap:8px">'+
+function choixFo(ch,FA){if(rfT()){X.xopen('Chez quel fournisseur ?','Cliky calcule le trajet jusqu\'au chantier depuis là',grille(FA.map(function(f){return tu('data-jrfo="'+esc(ch+'|'+f.id)+'"',IC.route,f.nom,f.adresse)}).concat([tu('data-jrfo="'+esc(ch+'|')+'"',IC.plus,'Un autre fournisseur','Détour réglé dans Mes véhicules')])),'<button type="button" class="btn go" data-xclose>Retour</button>');return}
+ X.xopen('Chez quel fournisseur ?','Cliky calcule le trajet jusqu\'au chantier depuis là','<div class="jr-c" style="display:grid;gap:8px">'+
  FA.map(function(f){return '<button type="button" class="btn" data-jrfo="'+esc(ch+'|'+f.id)+'" style="justify-content:flex-start;text-align:left"><span><b>'+esc(f.nom)+'</b><br><small style="color:var(--muted)">'+esc(f.adresse)+'</small></span></button>'}).join('')+
  '<button type="button" class="btn" data-jrfo="'+esc(ch+'|')+'">Un autre fournisseur</button></div>','')}
 function blocFournisseur(c){if(c.st==='done'||!onJ())return '';var j=journee(jourIso(0),c.id,false);
@@ -307,18 +308,35 @@ function marquer(d){var f=lget('pc-hs-q',{});f[d]=1;lset('pc-hs-q',f)}
 var HQ=null;
 function feuilleHS(d){HQ={d:d,L:{}};EQ.forEach(function(s){var ex=HS.filter(function(x){return x.d===d&&x.s===s.id})[0];HQ.L[s.id]={h:ex?ex.h:0,ch:ex?ex.ch:(aujourdhui()[0]||{}).ch||'',m:ex?ex.m:''}});hsRendre()}
 function chOptions(v){return '<option value="">Sans chantier</option>'+Object.keys(CH).filter(function(k){return CH[k].st!=='done'||k===v}).map(function(k){return '<option value="'+esc(k)+'"'+(k===v?' selected':'')+'>'+esc(CH[k].n)+'</option>'}).join('')}
-function hsRendre(){var h='<p class="jr-sub">Ajoutez des heures à qui vous voulez. Personne d\'autre ne les saisit.</p><div class="jr-hs">'+EQ.map(function(s){var x=HQ.L[s.id];
+function hsRendre(){if(rfT())return hsRendre2();var h='<p class="jr-sub">Ajoutez des heures à qui vous voulez. Personne d\'autre ne les saisit.</p><div class="jr-hs">'+EQ.map(function(s){var x=HQ.L[s.id];
   return '<div class="jr-s"><div class="jr-sh"><b>'+esc(s.p)+'</b><small style="color:var(--muted)">'+s.h+' h par semaine</small></div>'+
    '<div class="jr-step"><button type="button" class="btn" data-hsm="'+s.id+'" aria-label="Moins 30 minutes">−</button><b>'+(x.h?'+ '+hmLong(x.h*60):'Rien')+'</b><button type="button" class="btn" data-hsp="'+s.id+'" aria-label="Plus 30 minutes">+</button></div>'+
    (x.h?'<select data-hsc="'+s.id+'" aria-label="Chantier">'+chOptions(x.ch)+'</select><input data-hst="'+s.id+'" value="'+esc(x.m)+'" placeholder="Motif (facultatif)" aria-label="Motif">':'')+'</div>'}).join('')+'</div>'+
   '<div class="jr-ok"><button type="button" class="btn" data-hseq>Mon équipe</button><button type="button" class="btn go" data-hsok>Enregistrer</button></div>';
  X.xopen('Heures en plus · '+(HQ.d===jourIso(0)?'aujourd\'hui':'hier'),jourTxt(HQ.d),'<div id="jr-hsf">'+h+'</div>','',hsLier)}
+/* 8/12 Cyril : Heures en plus en tuiles : le total dans le bloc noir, une tuile par salarié (toucher = ses heures, le chantier, le motif) */
+function hsTot(){return EQ.reduce(function(a,x){return a+(HQ.L[x.id].h||0)},0)}
+function hsRendre2(){var n=hsTot();
+ var T=EQ.map(function(x){var l=HQ.L[x.id];return tu('data-hsi="'+x.id+'"',IC.perso,x.p,l.h?'+ '+hmLong(l.h*60):'Rien',l.h&&(l.ch||l.m)?'<em class="ok">'+esc([l.ch&&CH[l.ch]?CH[l.ch].n:'',l.m].filter(Boolean).join(' · '))+'</em>':null,l.h?'on':'')});
+ X.xopen('Heures en plus · '+(HQ.d===jourIso(0)?'aujourd\'hui':'hier'),jourTxt(HQ.d),hd('En plus '+(HQ.d===jourIso(0)?'aujourd\'hui':'hier'),n?'+ '+hmLong(n*60):'Rien','','Touchez un salarié pour ajouter ses heures')+grille(T).replace('class="iv-f iv-seul"','class="iv-f iv-seul" id="jr-hsf"'),
+  '<button type="button" class="btn" data-hseq>Mon équipe</button><button type="button" class="btn go" data-hsok>Enregistrer</button>',hsLier)}
+function hsSal2(id){var x=EQ.filter(function(z){return z.id===id})[0],l=HQ.L[id];if(!x)return;
+ var re=function(){X.xclose();hsRendre2();hsSal2(id)};
+ X.xopen(x.p,'Heures en plus · '+jourTxt(HQ.d),hd('En plus',l.h?'+ '+hmLong(l.h*60):'Rien','',x.h+' h par semaine d\'habitude')+
+  '<div class="iv-fm"><div class="iv-2 iv-22">'+tu('data-hsm2',IC.moins,'30 min de moins',l.h?(l.h>.5?'+ '+hmLong((l.h-.5)*60):'Rien'):'Déjà à zéro')+tu('data-hsp2',IC.plus,'30 min de plus','+ '+hmLong((l.h+.5)*60))+'</div>'+
+  '<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Chantier</small><select id="hs-c">'+chOptions(l.ch)+'</select></label><label class="rs-t iv-in"><small>Motif (facultatif)</small><input id="hs-m" value="'+esc(l.m)+'" placeholder="Pourquoi" autocomplete="off"></label></div></div>',
+  '<button type="button" class="btn go" data-hsret>Retour</button>',function(){
+  var xi=$('#x-in'),garde=function(){l.ch=$('#hs-c').value;l.m=$('#hs-m').value.trim()};
+  xi.addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t||!xi.contains(t))return;if(t.dataset.hsp2!=null||t.dataset.hsm2!=null){garde();l.h=Math.max(0,Math.min(8,l.h+(t.dataset.hsp2!=null?.5:-.5)));re()}});
+  $('#xsheet [data-hsret]').addEventListener('click',function(){garde();X.xclose();hsRendre2()})},true)}
 function hsLier(){var b=$('#jr-hsf');if(!b)return;
- b.addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;var s=t.dataset;
+ var f=function(ev){var t=ev.target.closest('button');if(!t)return;var s=t.dataset;
+  if(s.hsi)return hsSal2(s.hsi);
   if(s.hsp||s.hsm){var x=HQ.L[s.hsp||s.hsm];x.h=Math.max(0,Math.min(8,x.h+(s.hsp?.5:-.5)));return hsRendre()}
   if(s.hseq!=null)return equipe();
   if(s.hsok!=null){HS=HS.filter(function(x){return x.d!==HQ.d});EQ.forEach(function(sa){var x=HQ.L[sa.id];if(x.h>0)HS.push({d:HQ.d,s:sa.id,h:x.h,ch:x.ch,m:x.m})});
-   marquer(HQ.d);save();X.xclose();var n=HS.filter(function(x){return x.d===HQ.d}).reduce(function(a,x){return a+x.h},0);X.toast(n?'Heures en plus enregistrées':'Rien pour ce jour',n?hmLong(n*60)+' au total, dans le récap du mois.':'');majPartout()}});
+   marquer(HQ.d);save();X.xclose();var n=HS.filter(function(x){return x.d===HQ.d}).reduce(function(a,x){return a+x.h},0);X.toast(n?'Heures en plus enregistrées':'Rien pour ce jour',n?hmLong(n*60)+' au total, dans le récap du mois.':'');majPartout()}};
+ b.addEventListener('click',f);var ft=$('#x-foot');if(ft){ft._hs=f;if(!ft._hsOn){ft._hsOn=1;ft.addEventListener('click',function(ev){if(ft._hs&&$('#jr-hsf'))ft._hs(ev)})}}
  $$('#jr-hsf [data-hsc]').forEach(function(x){x.addEventListener('change',function(){HQ.L[x.dataset.hsc].ch=x.value})});
  $$('#jr-hsf [data-hst]').forEach(function(x){x.addEventListener('input',function(){HQ.L[x.dataset.hst].m=x.value})})}
 function equipe(){if(rfT())return equipe2();var h='<p class="jr-sub">Les personnes payées au mois. Leur horaire sert de repère, rien n\'est calculé tout seul.</p><div class="jr-hs">'+EQ.map(function(s,i){
@@ -365,15 +383,25 @@ function texteMois(m){var R=moisHS(m),t='Heures supplémentaires · '+moisNom(m+
  Object.keys(R.P).forEach(function(s){var L=R.P[s].sort(function(a,b){return a.d<b.d?-1:1});t+='\n'+nomSal(s)+' : '+hmLong(L.reduce(function(a,x){return a+x.h},0)*60)+'\n'+L.map(function(x){
   return '- '+new Date(x.d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'numeric'})+' : '+hmLong(x.h*60)+(x.ch&&CH[x.ch]?' · '+CH[x.ch].n:'')+(x.m?' · '+x.m:'')}).join('\n')+'\n'});return t}
 function feuilleMois(){var m=jourIso(0).slice(0,7),R=moisHS(m);
+ /* 8/12 Cyril : en tuiles : le total du mois dans le bloc noir, une tuile par salarié (toucher = ses jours) */
+ if(rfT()){var K=Object.keys(R.P),jr=function(x){return new Date(x.d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'numeric'})};
+  var T=K.length?K.map(function(k){var L=R.P[k],t=L.reduce(function(a,x){return a+x.h},0);return tu('data-moi="'+esc(k)+'"',IC.perso,nomSal(k),'+ '+hmLong(t*60)+' · '+L.length+' jour'+(L.length>1?'s':''))}):[tu('',IC.coche,'Aucune heure en plus','Ce mois-ci')];
+  X.xopen('Heures sup de '+moisNom(m+'-01'),'Total : '+hmLong(R.total*60),hd('Heures en plus · '+moisNom(m+'-01'),hmLong(R.total*60),'','Majorations : votre comptable les applique sur la paie')+grille(T).replace('class="iv-f iv-seul"','class="iv-f iv-seul" id="jr-mo"'),
+   '<button type="button" class="btn" data-mimp>Imprimer</button><button type="button" class="btn go" data-menv>Envoyer au comptable</button>',function(){
+   $('#jr-mo').addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;var k=t.dataset.moi;if(k==null)return;var L=R.P[k].slice().sort(function(a,b){return a.d<b.d?-1:1});
+    X.xopen(nomSal(k),'Heures en plus · '+moisNom(m+'-01'),grille(L.map(function(x){return tu('',IC.horloge,'+ '+hmLong(x.h*60),jr(x),(x.ch&&CH[x.ch]||x.m)?'<em class="ok">'+esc([x.ch&&CH[x.ch]?CH[x.ch].n:'',x.m].filter(Boolean).join(' · '))+'</em>':null)})),'<button type="button" class="btn go" data-xclose>Retour</button>',null,true)});
+   moisBtn(m)});return}
  var h='<div class="jr-m">'+(Object.keys(R.P).length?Object.keys(R.P).map(function(s){var L=R.P[s].sort(function(a,b){return a.d<b.d?-1:1}),t=L.reduce(function(a,x){return a+x.h},0);
   return '<div class="jr-s"><div class="jr-sh"><b>'+esc(nomSal(s))+'</b><b>'+hmLong(t*60)+'</b></div>'+L.map(function(x){return '<span><em>'+esc(new Date(x.d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'numeric'}))+(x.ch&&CH[x.ch]?' · '+esc(CH[x.ch].n):'')+(x.m?' · '+esc(x.m):'')+'</em><b>+ '+hmLong(x.h*60)+'</b></span>'}).join('')+'</div>'}).join(''):'<p class="hint">Aucune heure en plus ce mois-ci.</p>')+
   '<p class="hint">Les heures notées par vous. Les majorations dépendent de la convention collective : votre comptable les applique sur la paie.</p></div>'+
   '<div class="jr-ok"><button type="button" class="btn" data-mimp>Imprimer</button><button type="button" class="btn go" data-menv>Envoyer au comptable</button></div>';
- X.xopen('Heures sup de '+moisNom(m+'-01'),'Total : '+hmLong(R.total*60),'<div id="jr-mo">'+h+'</div>','',function(){var b=$('#jr-mo');
+ X.xopen('Heures sup de '+moisNom(m+'-01'),'Total : '+hmLong(R.total*60),'<div id="jr-mo">'+h+'</div>','',function(){moisBtn(m,$('#jr-mo'))})}
+function moisBtn(m0,b){if(!b){b=$('#x-foot');b._mo=m0;if(b._moOn)return;b._moOn=1}
+ var m=m0;b.addEventListener('click',function(){if(b._mo)m=b._mo},true);
   b.addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;
    if(t.dataset.menv!=null)location.href='mailto:?subject='+encodeURIComponent('Heures supplémentaires · '+moisNom(m+'-01'))+'&body='+encodeURIComponent(texteMois(m));
    if(t.dataset.mimp!=null){var p=document.getElementById('jr-print')||document.createElement('pre');p.id='jr-print';p.style.cssText='white-space:pre-wrap;font:14px/1.5 system-ui;padding:20px';p.textContent=texteMois(m);document.body.appendChild(p);
-    setTimeout(function(){window.print();setTimeout(function(){p.remove()},500)},50)}})})}
+    setTimeout(function(){window.print();setTimeout(function(){p.remove()},500)},50)}})}
 
 /* ---------- étape B : véhicules et carburant (Cyril 17/11) ----------
    « Mes véhicules » : un ou plusieurs véhicules, chacun attribué à des personnes de l'équipe (ou à vous),
@@ -599,6 +627,11 @@ function filCadences(){return propositions().slice(0,1).map(function(c){
  return '<div class="card jr-c"><div class="jr-h"><span class="jr-ic">'+IC.rythme+'</span><span><b>'+nomType(c.type)+' : votre vraie cadence</b><small>Sur vos '+c.H.length+' derniers chantiers, vous avez mis '+phraseC(c.r)+'. Je retiens votre rythme ?</small></span></div>'+
   '<div class="jr-row"><button type="button" class="btn" data-cadnon="'+c.type+'">Non merci</button><button type="button" class="btn go" data-cadvoir="'+c.type+'">Voir et décider</button></div></div>'}).join('')}
 function ficheCadence(type){var c=cadenceDe(type),ret=CAD.ret[type],ex=c.H.some(function(h){return h.ex});
+ /* 8/12 Cyril : en tuiles : la cadence en grand dans le bloc noir, un chantier par tuile */
+ if(rfT()){var T=c.H.map(function(x){var e=x.reel/x.prev;return tu('',IC.rythme,x.n,fr2(x.prev,1).replace(',0','')+' h prévues · '+fr2(x.reel,1).replace(',0','')+' h passées','<em'+(e>=1?'':' class="ok"')+'>'+pctC(e)+(x.ex?' · exemple':'')+'</em>')});
+  T.push(tu('',IC.coche,'Rien ne change tout seul','Chaque pré-devis montre les 2 calculs, vous choisissez',ret?'<em class="ok">Retenue aujourd\'hui : '+pctC(ret.r)+'</em>':null));
+  X.xopen(nomType(type)+' : votre cadence','Calculée avec vos récaps du soir',hd(nomType(type),pctC(c.r),'',(c.r>=1?'de temps en plus':'de temps en moins')+' que prévu, sur '+c.H.length+' chantiers'+(ex?' (exemples)':''))+grille(T),
+   '<button type="button" class="btn" data-cadnon="'+type+'">Non merci</button><button type="button" class="btn go" data-cadok="'+type+'">Je retiens ma cadence</button>');return}
  var h='<div id="cad-f" class="vh"><div class="vh-f"><p class="cad-big">'+pctC(c.r)+'<small>'+(c.r>=1?'de temps en plus':'de temps en moins')+' que prévu, sur '+c.H.length+' chantiers</small></p>'+
   '<div class="cad-t">'+c.H.map(function(x){var e=x.reel/x.prev;return '<div><span><b>'+esc(x.n)+'</b><small>'+esc(x.t)+(x.ex?' · exemple':'')+'</small></span><span>'+fr2(x.prev,1).replace(',0','')+' h prévues<small>'+fr2(x.reel,1).replace(',0','')+' h passées</small></span><em class="'+(e>=1?'cad-p':'cad-m')+'">'+pctC(e)+'</em></div>'}).join('')+'</div>'+
   (ex?'<p class="cad-n">Chiffres d\'exemple : vos vrais chantiers prendront leur place.</p>':'')+'</div>'+
