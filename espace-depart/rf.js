@@ -928,7 +928,15 @@ page();if(window.PCF2Rendre)PCF2Rendre();
 /* 8/12 RÈGLE Cyril « je n'aime pas du tout les blocs allongés… même s'il y a de la place tant pis » : sur tablette/PC (html.rfgr),
    les rangées de Tout l'Espace (et les dossiers Documents du chantier, tous écrans) ne dépassent pas la forme des tuiles de l'Accueil (hauteur ≤ 222/174 × largeur) ; le vide reste en bas. */
 (function(){var R=222/174,f=0;
- function cal(){f=0;[].forEach.call(document.querySelectorAll("html.rfgr #f2m .rfmo,#chx .chw-sous .ch-dos"),un)}
+ function cal(){f=0;[].forEach.call(document.querySelectorAll("html.rfgr #f2m .rfmo,#chx .chw-sous .ch-dos"),un);[].forEach.call(document.querySelectorAll(TM),marge)}
+ /* 8/12 23h26 Cyril « les textes touchent presque les bords » : la marge intérieure grandit avec la tuile,
+    même proportion que la tuile de l'Accueil (18 px pour 174 px = 10,3 % du petit côté), jamais moins qu'avant. */
+ var TM="#ep-creer>button,.rg-home:not([data-o])>.ch-stg>.ch-st,#xsheet .pl-t,#f2m .rfmo>.rf-bg,.rfga>.rftl,.rfga .rf-pt,#chx .chw-sous .ch-dos-t",RB=window.ResizeObserver?new ResizeObserver(go):null;
+ function marge(t){if(!t.offsetParent)return;if(RB&&!t._rfMo){t._rfMo=1;try{RB.observe(t,{box:"border-box"})}catch(e){RB.observe(t)}}
+  var w=t.offsetWidth,h=t.offsetHeight,p=Math.round(Math.min(w,h)*.103);
+  if(t._rfP0==null){var cs=getComputedStyle(t);t._rfP0=Math.max(parseFloat(cs.paddingLeft)||0,parseFloat(cs.paddingTop)||0)}
+  if(p>t._rfP0+1){if(t._rfP!==p){t._rfP=p;t.style.setProperty("padding",p+"px","important");t.style.setProperty("--rfp",p+"px")}}
+  else if(t._rfP){t._rfP=0;t.style.removeProperty("padding");t.style.removeProperty("--rfp")}}
  var RO=window.ResizeObserver?new ResizeObserver(go):null;
  function un(m){if(!m.offsetParent)return;if(RO&&!m._rfRo){m._rfRo=1;RO.observe(m)}
   m.style.removeProperty("grid-template-rows");m.style.removeProperty("align-content");

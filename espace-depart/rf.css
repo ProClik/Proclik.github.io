@@ -2209,6 +2209,6 @@ html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not
    porte un ROND ROUGE en haut du bloc avec le NOMBRE dedans. Même rouge que les pastilles de la barre du bas ; grandit avec la tuile. */
 html.rf em.rf-nb{font-style:normal;font-weight:700;font-size:clamp(12px,8.5cqmin,17px);line-height:1;color:#fff;background:var(--rf-red,#E5484D);min-width:1.8em;height:1.8em;padding:0 .5em;border-radius:1em;display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 auto;font-variant-numeric:tabular-nums;pointer-events:none}
 html.rf .rftl .rf-top>em.rf-nb{margin-left:auto}
-html.rf .rf-pt>em.rf-nbp{position:absolute;top:16px;right:16px}
+html.rf .rf-pt>em.rf-nbp{position:absolute;top:var(--rfp,16px);right:var(--rfp,16px)}
 html.rf body:not(#z):not(#y):not(#x):not(#w) #f2m .rfmo>.rf-bg{position:relative}
-html.rf body:not(#z):not(#y):not(#x):not(#w) #f2m .rfmo>.rf-bg>em.rf-nb{position:absolute;top:clamp(12px,9cqmin,20px);right:clamp(12px,9cqmin,20px)}
+html.rf body:not(#z):not(#y):not(#x):not(#w) #f2m .rfmo>.rf-bg>em.rf-nb{position:absolute;top:var(--rfp,clamp(12px,9cqmin,20px));right:var(--rfp,clamp(12px,9cqmin,20px))}
