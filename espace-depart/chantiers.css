@@ -1014,7 +1014,7 @@ html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="corr"],html.rf.rfpg-on #chx .cp-tg.po
 #xsheet .rs-ph{position:relative;overflow:hidden;display:flex;min-height:0;cursor:pointer}
 #xsheet .rs-ph>.rsvf,#xsheet .rs-ph>.cp-ph{flex:1;min-height:0!important;height:auto;margin:0;border-radius:24px}
 #xsheet .rs-ph.rs-vide{background:transparent}
-#xsheet .rs-im{position:absolute;inset:0;background:center/cover no-repeat}
+#xsheet .rs-im{position:absolute;inset:0;border-radius:inherit;background:center/cover no-repeat}#xsheet .rs-ph:has(>.rs-im){background:#262628;transform:none}
 #xsheet .rs-ph>small{position:absolute;left:12px;bottom:10px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 #xsheet .rs-tx{display:flex;align-items:center;gap:10px;padding:12px 14px}
 #xsheet .rs-tx .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
