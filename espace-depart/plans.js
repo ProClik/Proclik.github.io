@@ -49,9 +49,15 @@ function liste(){var L=lire(),pd=function(p){return !!(p.nd||p.demande||p.ghl)};
    '<div class="card cf-rien"><b>Pas encore de plan</b><span>Pendant une visite : « Dessiner un plan ». Vous avez un plan sur papier ? « Photo d\'un plan » : Cliky le dessine.</span></div>');
  X.xopen('Mes plans','Tous vos plans, rangés par genre',h,'',null);}
 
+function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
 /* « Pour quel client ? » juste après « Nouveau plan » (ou pour compléter un plan « plus tard ») */
 function choisir(id){var C=clients(),filtre='';
  var corps=function(){var F=C.filter(function(c){return !filtre||(c.n+' '+c.v).toLowerCase().indexOf(filtre)>=0});
+  /* 8/12 Cyril : en tuiles (rien ne défile) : la recherche, puis Nouveau client et les clients en tuiles ; trop nombreux = « Voir les N autres » */
+  if(rfT()){var ini=function(n){var w=String(n||'').replace(/^(M\.|Mme|Mlle|SCI|SARL|SAS)\s+/i,'').split(/\s+/).filter(Boolean);return ((w[0]||'?')[0]+(w[1]?w[1][0]:'')).toUpperCase()};
+   return '<label class="rs-t iv-in ent-q2"><small>Chercher</small><input id="pl-q" autocomplete="off" placeholder="Nom ou commune" value="'+esc(filtre)+'"></label>'+
+    '<div class="iv-f iv-seul"><div class="iv-p rs-q n6"><button type="button" class="rs-t rs-b" data-plnc="'+esc(id||'')+'"><span class="rs-i">'+ICPLUS+'</span><b>Nouveau client</b><small>Il rejoint vos clients</small></button>'+
+    F.slice(0,40).map(function(c){return '<button type="button" class="rs-t rs-b" data-plcli="'+esc(c.k)+'" data-plid="'+esc(id||'')+'"><span class="rs-i"><em class="ent-ini">'+esc(ini(c.n))+'</em></span><b>'+esc(c.n)+'</b><small>'+esc(c.v||c.adr||'adresse à compléter')+'</small></button>'}).join('')+'</div></div>'}
   return '<div class="cf-form"><label class="pl-q"><span>Chercher</span><input id="pl-q" autocomplete="off" placeholder="Nom ou commune" value="'+esc(filtre)+'"></label></div>'+
    '<button type="button" class="btn pl-nc" data-plnc="'+esc(id||'')+'">'+ICPLUS+'<span>Nouveau client</span></button>'+
    (F.length?'<div class="card lst cf-l pl-cl">'+F.slice(0,40).map(function(c){return '<button class="cf-li" type="button" data-plcli="'+esc(c.k)+'" data-plid="'+esc(id||'')+'"><span class="tx"><b>'+esc(c.n)+'</b><small>'+esc(c.adr||'adresse à compléter')+'</small></span><span class="go">›</span></button>'}).join('')+'</div>':'<p class="hint">'+(filtre?'Personne à ce nom pour l\'instant.':'Pas encore de client dans l\'Espace.')+'</p>')};

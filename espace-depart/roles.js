@@ -57,7 +57,27 @@ function voitCh(n){var p=pers(n);if(p.g==='dir'||droit(n,'tous_ch'))return null;
 function peut(k){return droit(R.qui,k)}
 /* l'essentiel d'abord (Cyril 24/11 : « facilité ») ; le reste derrière « Voir tous les réglages » */
 var ESS=['tous_ch','prix','fact','clients','equipe','plan_lire','plan'],TOUT=false;
-function quiVoit(){
+/* 8/12 Cyril : Qui voit quoi en tuiles (rien ne défile) : une tuile par groupe, puis ses accès en tuiles qui s'allument ou s'éteignent */
+function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
+var QIC={g:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></svg>',ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',non:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>',cle:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></svg>',raz:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'};
+function qtu(at,ic,b,sm,cl){return '<button type="button" class="rs-t rs-b'+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</button>'}
+function qgr(T){return '<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(T.length,6)+'">'+T.join('')+'</div></div>'}
+var QVARM=false;
+function quiVoit2(){var h=function(){return '<p>C\'est vous qui décidez : l\'Espace de la personne change tout de suite.</p>'+qgr(COLS.map(function(c){var n=DROITS.filter(function(x){return droitC(c[0],x[0])}).length,P=PERS.filter(function(p){return p.g!=='dir'&&col(p)===c[0]}).map(function(p){return p.n});
+   return qtu('data-qvg="'+c[0]+'"',QIC.g,c[1]+(P.length?' · '+P.join(', '):''),n+' accès sur '+DROITS.length)}).concat([qtu('data-qvacc',QIC.cle,'Accès personnels','Un lien pour le téléphone de chacun'),qtu('data-qvd2',QIC.raz,QVARM?'Touchez encore':'Réglages de départ',QVARM?'pour tout remettre comme au départ':'Tout remettre comme au départ',QVARM?'on':'')]))};
+ X.xopen('Qui voit quoi','Réservé à la Direction',h(),'',function(){$('#x-in').innerHTML=h()})}
+function qvGrp(c,autres){var C=COLS.filter(function(x){return x[0]===c})[0],P=PERS.filter(function(p){return p.g!=='dir'&&col(p)===c}).map(function(p){return p.n});
+ var h=function(){var L=DROITS.filter(function(x){return autres?ESS.indexOf(x[0])<0:ESS.indexOf(x[0])>=0}),T=L.map(function(x){var on=droitC(c,x[0]);return qtu('data-dc2="'+c+'|'+x[0]+'"',on?QIC.ok:QIC.non,x[1],on?'Oui':'Non',on?'on':'')});
+  if(!autres)T.push(qtu('data-qvo="'+c+'"',QIC.plus,'Autres réglages',(DROITS.length-ESS.length)+' de plus'));return qgr(T)};
+ X.xopen(C[1]+(autres?' · autres réglages':''),P.length?P.join(', '):'Personne pour l\'instant',h(),'<button type="button" class="btn go" data-xclose>Retour</button>',function(){$('#x-in').innerHTML=h()},true)}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#xsheet [data-dc2],#xsheet [data-qvg],#xsheet [data-qvo],#xsheet [data-qvacc],#xsheet [data-qvd2],#xsheet .rs-b[data-qacc]');if(!b)return;var d=b.dataset;
+ if(d.qvg)return qvGrp(d.qvg);if(d.qvo)return qvGrp(d.qvo,true);
+ if(d.qacc)return accesPerso(d.qacc);
+ if(d.qvacc!=null)return X.xopen('Accès personnels','Touchez une personne pour envoyer ou couper son accès',qgr(PERS.filter(function(p){return p.g!=='dir'}).map(function(p){return qtu('data-qacc="'+esc(p.n)+'"',QIC.cle,p.n,p.r)})),'<button type="button" class="btn go" data-xclose>Retour</button>',null,true);
+ if(d.qvd2!=null){if(!QVARM){QVARM=true;$('#x-in').innerHTML=$('#x-in').innerHTML;X.xclose();quiVoit2();return}QVARM=false;DR={};lss('pc-droits',DR);applique();X.xclose();quiVoit2();X.toast('Réglages de départ remis','');return}
+ if(d.dc2){var q=d.dc2.split('|'),c=q[0],k=q[1],v=!droitC(c,k);(DR[c]=DR[c]||{})[k]=v?1:0;lss('pc-droits',DR);applique();b.classList.toggle('on',v);b.querySelector('.rs-i').innerHTML=v?QIC.ok:QIC.non;b.querySelector('small').textContent=v?'Oui':'Non';
+  X.toast(DROITS.filter(function(x){return x[0]===k})[0][1],(v?'Accès donné':'Accès retiré')+' : '+COLS.filter(function(x){return x[0]===c})[0][1])}});
+function quiVoit(){if(rfT()){QVARM=false;return quiVoit2()}
   function corps(){return '<p class="hint" style="margin:0 0 10px">C\'est vous qui décidez. Touchez une case pour donner ou retirer l\'accès : l\'Espace de la personne change tout de suite.</p>'+
     '<div class="rl-acc"><table><thead><tr><th></th><th class="dir">Direction</th>'+COLS.map(function(c){return '<th>'+c[1]+'<small>'+PERS.filter(function(p){return p.g!=='dir'&&col(p)===c[0]}).map(function(p){return p.n}).join(', ')+'</small></th>'}).join('')+'</tr></thead><tbody>'+
     DROITS.filter(function(x){return TOUT||ESS.indexOf(x[0])>=0}).map(function(x){return '<tr><th>'+x[1]+'</th><td class="dir"><span>✓</span></td>'+COLS.map(function(c){var on=droitC(c[0],x[0]);return '<td><button type="button" data-dc="'+c[0]+'" data-dk="'+x[0]+'" aria-pressed="'+on+'" aria-label="'+x[1]+' pour '+c[1]+' : '+(on?'oui':'non')+'">'+(on?'✓':'—')+'</button></td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
