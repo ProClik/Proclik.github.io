@@ -1128,14 +1128,20 @@ function fourDet(c,h){var t=document.createElement('div');t.innerHTML=h;var li=f
  put('[data-fotu="liv"]',LV.map(function(x){return li(x.t||x.fo||'Livraison prévue',String(x.quand||''))}).concat(BL.map(function(d){return li(d.t+(d.fo?' · '+d.fo:''),String(d.d||'').split(' · ')[0])})),'Aucune livraison prévue');
  put('[data-fotu="prix"]',(c.four||[]).filter(function(x){return x[2]==='à prévoir'}).map(function(x){return li(x[0],x[1])}),'Aucun prix à demander');
  put('[data-fotu="ach"]',(c.reel||[]).map(function(r){return li(String(r[0]).split(' · ')[0],r[1]+' €')}),'Aucun achat pour l\'instant');
+ put('[data-fotu="liste"]',(c.four||[]).map(function(x){return li(x[0],(x[1]?x[1]+' · ':'')+(x[2]||''))}),'Rien de noté pour l\'instant');
  put('[data-fotu="mat"]',matL(c).map(function(m){return li(m.n,matSt(m))}),'Aucun outil prévu pour ce chantier');
  return t.innerHTML}
+/* 8/12 16h58 Cyril : « dans Fournitures je veux un bloc Fournitures, c'est le plus important pour que l'artisan note ce dont il a besoin »
+   → 1re tuile, pleine largeur : la liste des articles (toucher = la liste ; vide = Ajouter un article) */
+function fourLi(c){var F=c.four||[],td=F.filter(function(x){return x[2]==='à prévoir'}).length;
+ return '<button type="button" class="fo-tu fo-li" data-fotu="liste"><span class="fo-ti">'+SVG(PW.box)+'</span><b>Fournitures</b><small>'+(F.length?F.length+' article'+(F.length>1?'s':'')+(td?' · '+td+' à prévoir':''):'Notez ce dont vous avez besoin')+'</small></button>'}
 function fourTuiles(c){var BLs=(c.scans||[]).filter(function(d){return d.ty==='bl'}),reel=(c.reel||[]).reduce(function(s,r){return s+num(r[1])},0),L=window.PCPLAN&&PCPLAN.livraisons?PCPLAN.livraisons(c.id).filter(function(x){return !x.passe}):[],h='';
  if(c.prev)h+='<button type="button" class="fo-tu" data-fotu="ach"><span class="fo-ti">'+SVG(PW.eur)+'</span><b>Achats</b><small>'+(reel?eur(reel).replace(/,\d\d/,'')+' sur '+eur(c.prev).replace(/,\d\d/,''):'prévu '+eur(c.prev).replace(/,\d\d/,''))+'</small></button>';
  if((window.PCPLAN&&PCPLAN.livHTML)||BLs.length)h+='<button type="button" class="fo-tu" data-fotu="liv"><span class="fo-ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><b>Livraisons</b><small>'+(!L.length&&BLs.length?BLs.length+' bon'+(BLs.length>1?'s':'')+' scanné'+(BLs.length>1?'s':''):L.length?esc(String(L[0].quand||'').split(' à ')[0].replace(/^(\S{3})\S*\s+(\d+)\s+(\S{3,4})\S*.*$/,'$1. $2 $3.'))+(L.length>1?' · +'+(L.length-1):''):'aucune prévue')+'</small></button>';
  /* 7/12 Cyril : « Demander un prix » sort de la barre d'outils (boutons trop petits) → tuile */
  var td=(c.four||[]).filter(function(x){return x[2]==='à prévoir'}).length;if(td&&c.st!=='done')h+='<button type="button" class="fo-tu" data-fotu="prix"><span class="fo-ti">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span><b>Prix</b><small>'+td+' à demander</small></button>';
  h+=matTuile(c);
+ h=(c.st!=='done'||(c.four||[]).length?fourLi(c):'')+h;
  return h?'<div class="fo-tus">'+h+'</div>':''}
 /* les dossiers de la page Documents : la liste du dossier en fenêtre (cartes), le plus récent en haut */
 /* 8/12 0h23 Cyril : le dossier « Devis et factures » ne compte que les vrais devis et factures (pas la demande du formulaire ni ses pré-devis, data-vc) */
@@ -1179,10 +1185,10 @@ function phVoir(c,i){var P=c.ph||[];if(!P.length)return;var o=document.getElemen
  im.addEventListener('pointerup',lache);im.addEventListener('pointercancel',lache);
  vue()}
 document.addEventListener('click',function(e){var f=e.target.closest&&e.target.closest('[data-phv]');if(!f||!cur||!CH[cur])return;phVoir(CH[cur],+f.dataset.phv)});
-document.addEventListener('click',function(e){var f=e.target.closest&&e.target.closest('[data-chdfo]');if(f&&cur&&CH[cur]){ouvrir(cur,'four');return}});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-chdos]');if(!b||!cur||!CH[cur])return;dosOuvrir(CH[cur],b.dataset.chdos)});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fotu]');if(!b||!cur||!CH[cur])return;var c=CH[cur];
  if(b.dataset.fotu==='mat'){MATF=1;ouvrir(cur,'mat');return}
+ if(b.dataset.fotu==='liste'){if((c.four||[]).length){window.flistOn=true;recharger('four')}else{var fa=$('#ch-fadd');if(fa)fa.click()}return}
  if(b.dataset.fotu==='prix'){var fp=$('#ch-fdp');if(fp)fp.click();return}
  if(b.dataset.fotu==='ach')X.xopen('Achats réels face au prévu',c.n,achats(c)||'<p class="hint">Pas encore d\'achat.</p>','<button class="btn" data-xclose>Fermer</button>');
  else{/* 7/12 Cyril : les bons de livraison scannés se retrouvent dans les Fournitures (Livraisons) */
@@ -1312,10 +1318,7 @@ function documents(c){var o=dos(c),L=[],vd=dossierVrai(c);
   var GH=GR.map(function(g){var n=g[4].length,der=g[4][0],av=AV[g[0]]||0,st=g[0]==='cli'?cliEtat(c):'';return '<button type="button" class="ch-dos-t'+(n?'':' vide')+'" data-chdos="'+g[0]+'">'+(av?'<i class="ch-dos-b" aria-label="'+av+' à vérifier">'+av+'</i>':'')+'<span class="ch-dos-h"><span class="ch-dos-i">'+SVG(g[3])+'</span><span class="ch-dos-n"'+(g[0]==='cli'?' id="ch-dcn"':'')+'>'+(n||'')+'</span></span><b>'+g[1]+'</b><small'+(g[0]==='cli'?' id="ch-dcs"':'')+(av?' class="ch-dos-av"':'')+'>'+esc(av?av+' à vérifier':st?st:der?der.t.replace(/^(Facture fournisseur|Bon de livraison|Devis fournisseur|Autre document)( · | (?=n° ))/,''):n?g[2]:'vide')+'</small></button>'}).join('');
   /* 7/12 23h31 Cyril : le rond « › » du bloc noir doit se voir → bouton caché du dernier document (le bloc noir le touche) */
   var d0=(c.scans||[])[0],c0=(c.docs||[])[(c.docs||[]).length-1],dern=d0?'<button type="button" hidden data-chsv="'+d0.id+'"></button>':c0?'<button type="button" hidden data-cdoc="'+c0.id+'"></button>':'';
-  /* 8/12 16h17 Cyril : « il manque un bloc Fournitures » → 6e tuile (2 × 3) qui ouvre la page Fournitures du chantier */
-  var nF=(c.four||[]).length,aP=aPrevoir(c),GF='<button type="button" class="ch-dos-t ch-dos-f'+(nF?'':' vide')+'" data-chdfo><span class="ch-dos-h"><span class="ch-dos-i">'+SVG(PW.box)+'</span><span class="ch-dos-n">'+(aP||nF||'')+'</span></span><b>Fournitures</b><small>'+(aP?'à prévoir':nF?'tout est prêt':'rien à prévoir')+'</small></button>';
-  GH=GH.replace(/(<\/button>)/,'$1'+GF);
-  return '<div class="ch-dos ch-dos6">'+GH+'</div>'+dern+(vd?'<div hidden>'+vd+'</div>':'')+
+  return '<div class="ch-dos">'+GH+'</div>'+dern+(vd?'<div hidden>'+vd+'</div>':'')+
 '<button type="button" hidden data-chscan data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button><button type="button" hidden data-chcreer="'+(vd?'v':'')+'" data-outil="p" data-ol="Créer" data-oi="plus">Créer</button>'}
  if(vd)return scanBtn()+scansHTML(c)+vd+creerVrai(c);
  if(rfOn())return scanBtn()+scansHTML(c)+tuilesRF(c,'Documents du chantier',L.map(function(x){return {a:x.a,ic:x.ic,t:x.t,s:String(x.s).split(' · ').pop(),s2:x.s}}),'docs',[tuileRF('data-chcreer=""',SVG('<path d="M12 5v14M5 12h14"/>'),'Créer','devis, facture…')])+(L.length||(c.scans||[]).length?'':'<p class="hint">Aucun document pour ce chantier.</p>');
