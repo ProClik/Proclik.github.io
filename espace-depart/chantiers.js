@@ -371,8 +371,8 @@ function partie0(c,o){
  if(o==='fin')return finances(c);
  /* 8/12 Cyril (capture d'un chantier sans fourniture) : « pas à jour avec le nouveau style » → sans fourniture, même page résumé
     (tuiles Livraisons, Matériel, Commander…) ; le bloc noir dit « Aucune » et le bouton Ajouter du bas ajoute le premier article */
- if(o==='four'&&rfOn()&&X.fourHTML&&!(c.four||[]).length)return fourVide(c)+fourTuiles(c)+(cliky()&&c.st!=='done'?'<button type="button" id="ch-fscan" hidden data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button>':'')+'</div>';
- if(o==='four'&&rfOn()&&X.fourHTML&&(c.four||[]).length)return X.fourHTML(c)+(window.flistOn?'':fourTuiles(c))+(cliky()&&c.st!=='done'?'<button type="button" id="ch-fscan" hidden data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button>':'')+'</div>';
+ if(o==='four'&&rfOn()&&X.fourHTML&&!(c.four||[]).length)return fourVide(c)+fourDet(c,fourTuiles(c))+(cliky()&&c.st!=='done'?'<button type="button" id="ch-fscan" hidden data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button>':'')+'</div>';
+ if(o==='four'&&rfOn()&&X.fourHTML&&(c.four||[]).length)return X.fourHTML(c)+(window.flistOn?'':fourDet(c,fourTuiles(c)))+(cliky()&&c.st!=='done'?'<button type="button" id="ch-fscan" hidden data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button>':'')+'</div>';
  if(o==='four')return (X.fourHTML?X.fourHTML(c)+achats(c)+'</div>':'')+(rfOn()?'<div class="ch-stg" style="margin-top:10px">'+matTuile(c).replace('fo-tu fo-mat','ch-st fo-mat').replace('fo-ti','ch-sti')+'</div>':'')+(window.PCPLAN&&PCPLAN.livHTML?PCPLAN.livHTML(c):'');
  if((o==='plan'||o==='cli'||o==='docs')&&enVrai()&&monCh(c)&&!(dos(c)&&dos(c).vrai))return relierHTML(c);
  if(o==='plan'&&dos(c)&&dos(c).vrai&&enVrai())return '<div id="ch-vplan" data-c="'+esc(c.dos)+'">'+planVraiHTML(c.dos)+'</div>';
@@ -1052,6 +1052,15 @@ function finances(c){if(rfOn())return rentaRF(c);
 /* page Fournitures sans article : la même que le résumé, sans le titre ni la liste vide ; les outils (Ajouter, Dicter) restent dans la barre du bas */
 function fourVide(c){var t=document.createElement('div');t.innerHTML=X.fourHTML(c)+'</div>';var f=t.querySelector('#ch-four');if(!f)return '<div class="card fo-rs" id="ch-four">';
  f.classList.add('fo-rs','fo-vide');[].forEach.call(f.querySelectorAll(':scope>.row,:scope>.lst,:scope>.hint'),function(x){x.remove()});var h=f.outerHTML;return h.slice(0,h.lastIndexOf('</div>'))}
+/* 8/12 11h22 Cyril : sur tablette et PC les grandes tuiles font vide → chaque tuile montre aussi son contenu (derniers bons de livraison,
+   livraisons prévues, matériel), visible seulement quand la tuile est assez grande (CSS .fo-det, écrans larges) */
+function fourDet(c,h){var t=document.createElement('div');t.innerHTML=h;var li=function(a,b){return '<span class="fo-dl"><b>'+esc(a)+'</b>'+(b?'<i>'+esc(b)+'</i>':'')+'</span>'},put=function(sel,L,vide){var e=t.querySelector(sel);if(!e)return;var ti=e.querySelector('.fo-ti');var d=document.createElement('span');d.className='fo-det';d.innerHTML=L.length?L.slice(0,4).join('')+(L.length>4?'<span class="fo-dm">+ '+(L.length-4)+' autres</span>':''):'<span class="fo-dm">'+vide+'</span>';if(ti)ti.after(d);else e.prepend(d)};
+ var BL=(c.scans||[]).filter(function(d){return d.ty==='bl'}),LV=window.PCPLAN&&PCPLAN.livraisons?PCPLAN.livraisons(c.id).filter(function(x){return !x.passe}):[];
+ put('[data-fotu="liv"]',LV.map(function(x){return li(x.t||x.fo||'Livraison prévue',String(x.quand||''))}).concat(BL.map(function(d){return li(d.t+(d.fo?' · '+d.fo:''),String(d.d||'').split(' · ')[0])})),'Aucune livraison prévue');
+ put('[data-fotu="prix"]',(c.four||[]).filter(function(x){return x[2]==='à prévoir'}).map(function(x){return li(x[0],x[1])}),'Aucun prix à demander');
+ put('[data-fotu="ach"]',(c.reel||[]).map(function(r){return li(String(r[0]).split(' · ')[0],r[1]+' €')}),'Aucun achat pour l\'instant');
+ put('[data-fotu="mat"]',matL(c).map(function(m){return li(m.n,matSt(m))}),'Aucun outil prévu pour ce chantier');
+ return t.innerHTML}
 function fourTuiles(c){var BLs=(c.scans||[]).filter(function(d){return d.ty==='bl'}),reel=(c.reel||[]).reduce(function(s,r){return s+num(r[1])},0),L=window.PCPLAN&&PCPLAN.livraisons?PCPLAN.livraisons(c.id).filter(function(x){return !x.passe}):[],h='';
  if(c.prev)h+='<button type="button" class="fo-tu" data-fotu="ach"><span class="fo-ti">'+SVG(PW.eur)+'</span><b>Achats</b><small>'+(reel?eur(reel).replace(/,\d\d/,'')+' sur '+eur(c.prev).replace(/,\d\d/,''):'prévu '+eur(c.prev).replace(/,\d\d/,''))+'</small></button>';
  if((window.PCPLAN&&PCPLAN.livHTML)||BLs.length)h+='<button type="button" class="fo-tu" data-fotu="liv"><span class="fo-ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><b>Livraisons</b><small>'+(!L.length&&BLs.length?BLs.length+' bon'+(BLs.length>1?'s':'')+' scanné'+(BLs.length>1?'s':''):L.length?esc(String(L[0].quand||'').split(' à ')[0].replace(/^(\S{3})\S*\s+(\d+)\s+(\S{3,4})\S*.*$/,'$1. $2 $3.'))+(L.length>1?' · +'+(L.length-1):''):'aucune prévue')+'</small></button>';

@@ -1004,3 +1004,25 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous:has(#ch-four
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-pane:has(#ch-four.fo-vide){flex:1 1 auto!important;display:flex!important;flex-direction:column;min-height:0}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide{flex:1 1 auto!important;display:flex!important;flex-direction:column;min-height:0;margin-bottom:0!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus .fo-tu{justify-content:flex-start!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus .fo-tu b{margin-top:auto!important}
+
+/* tablette / PC : la tuile montre son contenu au lieu d'un grand vide */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-det{display:none}
+@media (min-width:700px) and (min-height:700px){
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-det{display:grid;align-content:start;gap:0;width:100%;margin-top:18px;min-height:0;overflow:hidden}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-dl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-top:1px solid rgba(0,0,0,.07);font-size:15px;min-width:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-dl b{font-weight:500!important;font-size:15px!important;margin:0!important;padding:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-dl i{font-style:normal;color:var(--rf-mute,#8E8E93);font-size:13.5px;white-space:nowrap;flex:none}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-dm{padding:11px 0;border-top:1px solid rgba(0,0,0,.07);color:var(--rf-mute,#8E8E93);font-size:14px;text-align:left}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu.cm-ch::after{content:"Préparez la liste des articles et envoyez-la à votre fournisseur, sans ressaisir.";order:1;color:var(--rf-mute,#8E8E93);font-size:15px;line-height:1.35;max-width:420px;margin-top:14px;text-align:left}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu.cm-ch b{order:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu.cm-ch small{order:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu.cm-ch .fo-ti{order:-1}
+}
+@media (min-width:700px) and (min-height:700px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus{grid-auto-rows:auto!important;grid-template-rows:minmax(0,.65fr) minmax(0,1.35fr)}}
+html.rf.rfpg-on[data-theme="dark"] body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-dl,html.rf.rfpg-on[data-theme="dark"] body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-dm{border-top-color:rgba(255,255,255,.1)}
+/* 8/12 11h25 Cyril : avec des fournitures aussi, les 4 tuiles prennent toute la place jusqu'à la barre, sur toutes les tailles */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous:has(#ch-four.fo-rs){display:flex!important;flex-direction:column}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-pane:has(#ch-four.fo-rs){flex:1 1 auto!important;display:flex!important;flex-direction:column;min-height:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs{flex:1 1 auto!important;display:flex!important;flex-direction:column;min-height:0;margin-bottom:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus{flex:1 1 auto!important;max-height:none!important;grid-auto-rows:minmax(0,1fr)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu{justify-content:flex-start!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu b{margin-top:auto!important}
