@@ -1835,17 +1835,19 @@ function resListe(c,k){var R=resL(c),T={corr:'À valider',ouv:'À corriger',val:
   $$('#xsheet [data-cprs]').forEach(function(b){b.addEventListener('click',function(){ficheRes(c,+b.dataset.cprs)})});
   var rl=$('#rl-rel');if(rl)rl.addEventListener('click',function(){relancer(c)})})}
 /* 8/12 14h59 Cyril : même aspect sur petit téléphone que sur grand écran. Une liste de tuiles qui ne tient pas = des pages (‹ ›), jamais des tuiles rétrécies sans icône. */
-function ivGrille(titre,sous,T,lier){var hd=innerHeight<=600?84:innerHeight<=700?92:104,rows=Math.max(2,Math.floor((innerHeight-(innerHeight<=600?250:300))/(hd+10))),cols=2,per=rows*cols,pg=0,np=Math.ceil(T.length/per);
+function ivGrille(titre,sous,T,lier,o){o=o||{};var hd=innerHeight<=600?84:innerHeight<=700?92:104,rows=Math.max(2,Math.floor((innerHeight-(innerHeight<=600?250:300))/(hd+10))),cols=2,per=rows*cols,pg=0,np=Math.ceil(T.length/per);
  var corps=function(){return '<div class="iv-f iv-seul"><div class="iv-p iv-tous" style="grid-template-columns:repeat('+cols+',minmax(0,1fr));grid-template-rows:repeat('+Math.min(rows,Math.ceil(T.length/cols))+',minmax(0,1fr))">'+T.slice(pg*per,pg*per+per).join('')+'</div></div>'};
- var pied=np>1?'<button class="btn" id="iv-pp" aria-label="Page précédente">‹</button><button class="btn go" data-xclose>Retour</button><button class="btn" id="iv-ps" aria-label="Page suivante">›</button>':'<button class="btn go" data-xclose>Retour</button>';
+ var corps0=corps;corps=function(){var h=corps0(),k=Math.min(per,T.length-pg*per);return k%cols?h.replace('minmax(0,1fr))"','minmax(0,1fr));--iv-der:span '+cols+'"'):h};
+ var mil=o.pied||'<button class="btn go" data-xclose>Retour</button>',pied=np>1?'<button class="btn" id="iv-pp" aria-label="Page précédente">‹</button>'+mil+'<button class="btn" id="iv-ps" aria-label="Page suivante">›</button>':mil;
  X.xopen(titre,sous+(np>1?' · page 1 sur '+np:''),corps(),pied,function(){
   var maj=function(){var x=$('#x-in');x.innerHTML=corps();var sb=$('#xsheet .xhead small,#xsheet .xhead p');if(sb&&np>1)sb.textContent=sous+' · page '+(pg+1)+' sur '+np;var a=$('#xsheet #iv-pp'),b=$('#xsheet #iv-ps');if(a)a.disabled=pg===0;if(b)b.disabled=pg>=np-1;lier()};
   var a=$('#xsheet #iv-pp'),b=$('#xsheet #iv-ps');if(a)a.addEventListener('click',function(){if(pg>0){pg--;maj()}});if(b)b.addEventListener('click',function(){if(pg<np-1){pg++;maj()}});
-  if(a)a.disabled=true;lier()},true)}
+  if(a)a.disabled=true;lier()},o.keep===undefined?true:o.keep)}
 /* 8/12 14h45 Cyril : la fenêtre Invités en tuiles, comme la fiche réserve (toutes les consignes : rien ne défile, bloc noir, boutons branchés) */
+function ivDet(nr,m){return '<span class="iv-d">'+(nr>0?'<em>'+nr+' réserve'+(nr>1?'s':'')+' à lever</em>':nr===0?'<em class="ok">Aucune réserve</em>':'')+(m&&m.t?'<q>« '+esc(m.t)+' »</q>':'')+'</span>'}
 function invites2(c){var P=part(c),E=P.ent,k=cliDe(c),fin=accesFin(c),jf=joursAvant(fin),fini=P.termine||c.st==='done',pl=planDe(c.dos),nph=(c.ph||[]).length;
- var T=E.map(function(e,i){var off=offE(c,e);return '<button type="button" class="rs-t rs-b'+(off?' vide':'')+'" data-cpe="'+i+'"><span class="rs-i">'+icEnt(e)+'</span><b>'+esc(e.n)+'</b><small>'+esc(e.m)+' · '+esc(off?'accès terminé':(e.vu||'invitée'))+'</small></button>'});
- if(k)T.push('<button type="button" class="rs-t rs-b" id="cp-cli"><span class="rs-i">'+IC_CLI+'</span><b>'+esc(k.n)+'</b><small>Client · '+esc(k.vu||'invité')+'</small></button>');
+ var T=E.map(function(e,i){var off=offE(c,e);return '<button type="button" class="rs-t rs-b'+(off?' vide':'')+'" data-cpe="'+i+'"><span class="rs-i">'+icEnt(e)+'</span><b>'+esc(e.n)+'</b><small>'+esc(e.m)+' · '+esc(off?'accès terminé':(e.vu||'invitée'))+'</small>'+ivDet(resOuv(c,e.id),P.msgs.filter(function(m){return m.de===e.id}).pop())+'</button>'});
+ if(k)T.push('<button type="button" class="rs-t rs-b" id="cp-cli"><span class="rs-i">'+IC_CLI+'</span><b>'+esc(k.n)+'</b><small>Client · '+esc(k.vu||'invité')+'</small>'+ivDet(-1,(k.msgs||[]).filter(function(m){return m.de!=='moi'}).pop())+'</button>');
  else if(!fini)T.push('<button type="button" class="rs-t rs-b vide" id="cp-clinv"><span class="rs-i">'+IC_CLI+'</span><b>Inviter le client</b><small>Il suit son chantier</small></button>');
  var tout=T.slice();if(T.length>5)T=T.slice(0,4).concat('<button type="button" class="rs-t rs-b" id="iv-tous"><span class="rs-i">'+IC.equipe+'</span><b>Tout le monde</b><small>'+tout.length+' personnes</small></button>');
  if(!fini)T.push('<button type="button" class="rs-t rs-b on" id="cp-inv"><span class="rs-i">'+IC.plus+'</span><b>Inviter</b><small>une entreprise</small></button>');
@@ -2295,7 +2297,21 @@ function qui(){var hq='<div class="rs-q">'+quiChoix(c).map(function(q){return '<
   $$('[data-rsph]').forEach(function(b){b.addEventListener('click',function(){voir(+b.dataset.rsph)})});
   $$('[data-rsadd]').forEach(function(b){b.addEventListener('click',function(){ajoute(+b.dataset.rsadd)})})})}
 /* Réception : le tour du chantier avec le client, pièce par pièce, puis sa signature */
-function reception(c){var P=part(c),cli=cliDe(c)||{n:'Le client'};P.rcok=P.rcok||{};
+/* 8/12 Cyril « pour toutes les fenêtres » : la réception en tuiles. Une tuile par pièce : toucher = tout va bien (noir), « + » = une réserve */
+function reception2(c,dessus){var P=part(c),cli=cliDe(c)||{n:'Le client'};P.rcok=P.rcok||{};var L=pieces(c);
+ var tu=function(p){var n=resL(c).filter(function(r){return r.pc===p[0]&&r.st!=='val'}).length,ok=!n&&P.rcok[p[0]];
+  return '<div class="rs-t rs-b iv-rc'+(ok?' on':'')+(n?' al':'')+'" role="button" tabindex="0" data-rcok="'+esc(p[0])+'"><span class="rs-i">'+(ok?I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'):n?IC.croix:IC.oeil)+'</span>'+
+   '<button type="button" class="iv-plus" data-rcadd="'+esc(p[0])+'" aria-label="Une réserve dans '+esc(p[0])+'">'+IC.plus+'</button><b>'+esc(p[0])+'</b><small>'+(n?n+' réserve'+(n>1?'s':''):ok?'Tout va bien':'Touchez si tout va bien')+'</small></div>'};
+ var nok=L.filter(function(p){return P.rcok[p[0]]||resL(c).some(function(r){return r.pc===p[0]&&r.st!=='val'})}).length;
+ ivGrille('Réception avec '+cli.n,nok+' pièce'+(nok>1?'s':'')+' vue'+(nok>1?'s':'')+' sur '+L.length,L.map(tu),function(){
+  $$('#xsheet [data-rcok]').forEach(function(b){b.addEventListener('click',function(ev){if(ev.target.closest('[data-rcadd]'))return;var k=b.dataset.rcok;if(b.classList.contains('al'))return signaler(c,k,function(){reception2(c)});
+   P.rcok[k]=!P.rcok[k];saveCH();var x=document.createElement('div');x.innerHTML=tu([k]);var nb=x.firstChild;b.replaceWith(nb);lierUne(nb)})});
+  $$('#xsheet [data-rcadd]').forEach(function(b){b.addEventListener('click',function(){signaler(c,b.dataset.rcadd,function(){reception2(c)})})});
+  var sg=$('#xsheet #rc-sig');if(sg)sg.addEventListener('click',function(){signer(c)})
+  function lierUne(nb){nb.addEventListener('click',function(ev){if(ev.target.closest('[data-rcadd]'))return;var k=nb.dataset.rcok;P.rcok[k]=!P.rcok[k];saveCH();var x=document.createElement('div');x.innerHTML=tu([k]);var n2=x.firstChild;nb.replaceWith(n2);lierUne(n2)});
+   var pl=nb.querySelector('[data-rcadd]');if(pl)pl.addEventListener('click',function(){signaler(c,pl.dataset.rcadd,function(){reception2(c)})})}
+ },{pied:'<button class="btn go" id="rc-sig">Faire signer '+esc(cli.n)+'</button>',keep:dessus===undefined?!!document.querySelector('#xsheet.on'):dessus})}
+function reception(c){if(rfOn())return reception2(c);var P=part(c),cli=cliDe(c)||{n:'Le client'};P.rcok=P.rcok||{};
  var h='<p class="hint" style="margin:0 0 10px">Faites le tour avec '+esc(cli.n)+'. Pour chaque pièce : tout va bien, ou une réserve.</p>'+pieces(c).map(function(p){var n=resL(c).filter(function(r){return r.pc===p[0]&&r.st!=='val'}).length,ok=!n&&P.rcok[p[0]];
   return '<div class="cp-rc"><span class="tx"><b>'+esc(p[0])+'</b><small>'+(n?n+' réserve'+(n>1?'s':''):ok?'Tout va bien':'À regarder')+'</small></span>'+
    (n?'':'<button type="button" class="cp-chp" data-rcok="'+esc(p[0])+'" aria-pressed="'+!!ok+'">'+I('<path d="M5 12.5l4.5 4.5L19 7.5"/>')+'Tout va bien</button>')+
@@ -2305,10 +2321,14 @@ function reception(c){var P=part(c),cli=cliDe(c)||{n:'Le client'};P.rcok=P.rcok|
   $$('[data-rcadd]').forEach(function(b){b.addEventListener('click',function(){signaler(c,b.dataset.rcadd,function(){reception(c)})})});
   $('#rc-sig').addEventListener('click',function(){signer(c)})})}
 function signer(c){var P=part(c),cli=cliDe(c)||{n:'Le client'},R=resL(c).filter(function(r){return r.st!=='val'});
- var h='<p style="margin:0 0 8px"><b>'+esc(cli.n)+'</b> accepte les travaux de <b>'+esc(c.t)+'</b>, '+(R.length?'avec '+R.length+' réserve'+(R.length>1?'s':'')+' :':'sans réserve.')+'</p>'+
+ var h=rfOn()?'<div class="iv-f iv-sig"><div class="rs-g iv-s" style="grid-template-columns:2fr 1fr"><button type="button" class="rs-t rs-b'+(R.length?'':' iv-nb')+'" id="rc-voir"><span class="rs-i">'+(R.length?IC.croix:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'))+'</span><b>'+esc(cli.n)+' accepte les travaux</b><small>'+(R.length?'avec '+R.length+' réserve'+(R.length>1?'s':'')+' · toucher pour les voir':'sans réserve')+'</small></button>'+
+  '<button type="button" class="rs-t rs-b" id="rc-eff"><span class="rs-i">'+IC.refaire+'</span><b>Effacer</b><small>la signature</small></button></div>'+
+  '<div class="cp-sigz rs-t"><canvas id="rc-can" aria-label="Zone de signature"></canvas><span id="rc-hint">Signez ici avec le doigt</span></div></div>':
+  '<p style="margin:0 0 8px"><b>'+esc(cli.n)+'</b> accepte les travaux de <b>'+esc(c.t)+'</b>, '+(R.length?'avec '+R.length+' réserve'+(R.length>1?'s':'')+' :':'sans réserve.')+'</p>'+
   (R.length?'<ul class="cp-rl">'+R.map(function(r){return '<li>'+esc(r.t)+' <small>('+esc(r.pc)+' · '+esc(entDe(c,r.ent).n)+')</small></li>'}).join('')+'</ul>':'')+
   '<div class="cp-sigz"><canvas id="rc-can" aria-label="Zone de signature"></canvas><span id="rc-hint">Signez ici avec le doigt</span></div><button type="button" class="lnk" id="rc-eff">Effacer</button>';
- X.xopen('Signature de '+cli.n,'Réception du chantier',h,'<button class="btn" data-xclose>Annuler</button><button class="btn go" id="rc-ok">Valider la réception</button>',function(){
+ X.xopen('Signature de '+cli.n,'Réception du chantier '+c.n,h,'<button class="btn" data-xclose>Annuler</button><button class="btn go" id="rc-ok">Valider la réception</button>',function(){
+  var rv=$('#xsheet #rc-voir');if(rv&&R.length)rv.addEventListener('click',function(){ivGrille('Les réserves',R.length+' à lever après la réception',R.map(function(r){var e=entDe(c,r.ent);return '<div class="rs-t rs-b iv-nb"><span class="rs-i">'+icQ(e)+'</span><b>'+esc(r.t)+'</b><small>'+esc(r.pc)+' · '+esc(e.n)+'</small></div>'}),function(){})});
   var cv=$('#rc-can'),z=cv.parentNode,dr=0,a=0,ctx;function taille(){var r=z.getBoundingClientRect(),k=window.devicePixelRatio||1;cv.width=r.width*k;cv.height=r.height*k;ctx=cv.getContext('2d');ctx.scale(k,k);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=getComputedStyle(z).color}taille();
   function pt(e){var r=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return [t.clientX-r.left,t.clientY-r.top]}
   function go(e){dr=1;a=1;$('#rc-hint').hidden=true;var p=pt(e);ctx.beginPath();ctx.moveTo(p[0],p[1]);e.preventDefault()}
@@ -2317,15 +2337,24 @@ function signer(c){var P=part(c),cli=cliDe(c)||{n:'Le client'},R=resL(c).filter(
   cv.addEventListener('pointerdown',go);cv.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
   $('#rc-eff').addEventListener('click',function(){ctx.clearRect(0,0,cv.width,cv.height);a=0;$('#rc-hint').hidden=false});
   $('#rc-ok').addEventListener('click',function(){if(!a){X.toast('La signature manque',cli.n+' signe avec le doigt dans le cadre.');return}
-   P.recep={d:auj(),qui:cli.n,n:R.length,sig:cv.toDataURL('image/png'),L:R.map(function(r){return [r.t,r.pc,entDe(c,r.ent).n]})};saveCH();pv(c);recharger(ong==='conv'?'conv':'equipe','#cp-res')})})}
-function pv(c){var P=part(c),R=P.recep;if(!R)return;
+   P.recep={d:auj(),qui:cli.n,n:R.length,sig:cv.toDataURL('image/png'),L:R.map(function(r){return [r.t,r.pc,entDe(c,r.ent).n]})};saveCH();if(rfOn())X.xclose();pv(c);recharger(ong==='conv'?'conv':'equipe','#cp-res')})},rfOn()?!!document.querySelector('#xsheet.on'):undefined)}
+/* 8/12 Cyril « pour toutes les fenêtres » : le procès-verbal en tuiles ; la feuille complète s'ouvre depuis la tuile « Le document » */
+function pv2(c){var P=part(c),R=P.recep;if(!R)return;
+ var h='<div class="iv-f iv-pv"><div class="rs-t iv-pvs"><img alt="Signature de '+esc(R.qui)+'" src="'+R.sig+'"><small>'+esc(R.qui)+' · signé le '+esc(dt(R.d))+'</small></div>'+
+  '<div class="rs-g iv-s" style="grid-template-columns:1fr 1fr"><button type="button" class="rs-t rs-b'+(R.n?'':' iv-nb')+'" id="pv-res"><span class="rs-i">'+(R.n?IC.croix:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'))+'</span><b>'+(R.n?R.n+' réserve'+(R.n>1?'s':''):'Sans réserve')+'</b><small>'+(R.n?'à lever · toucher pour voir':'réception prononcée')+'</small></button>'+
+  '<button type="button" class="rs-t rs-b" id="pv-doc"><span class="rs-i">'+IC.docs+'</span><b>Le document</b><small>Procès-verbal complet</small></button></div></div>';
+ X.xopen('Procès-verbal de réception',c.n+' · '+(R.n?'avec '+R.n+' réserve'+(R.n>1?'s':''):'sans réserve'),h,'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="pv-env">Envoyer à tous</button>',function(){
+  var r=$('#xsheet #pv-res');if(r&&R.n)r.addEventListener('click',function(){ivGrille('Les réserves',R.n+' à lever',R.L.map(function(l){return '<div class="rs-t rs-b iv-nb"><span class="rs-i">'+IC.croix+'</span><b>'+esc(l[0])+'</b><small>'+esc(l[1])+' · '+esc(l[2])+'</small></div>'}),function(){})});
+  $('#xsheet #pv-doc').addEventListener('click',function(){pv(c,true)});
+  $('#xsheet #pv-env').addEventListener('click',function(){X.xclose();X.toast('Procès-verbal envoyé','Au client et aux entreprises concernées, par e-mail (démo).')})},!!document.querySelector('#xsheet.on'))}
+function pv(c,feuille){var P=part(c),R=P.recep;if(!R)return;if(rfOn()&&!feuille)return pv2(c);
  var h='<div class="pdf" role="document"><div class="pdf-h"><div><b>Dupont Rénovation</b><span>[Adresse] · SIRET [numéro]</span></div><div class="r"><span class="pdf-t">PROCÈS-VERBAL</span><span>de réception des travaux</span><span>'+esc(dt(R.d))+'</span></div></div>'+
   '<div class="pdf-c"><span class="pdf-k">Chantier</span><b>'+esc(c.n)+' · '+esc(c.v||'')+'</b><span>'+esc(c.t)+'</span><span class="pdf-k" style="margin-top:6px">Décision</span><span>Réception prononcée '+(R.n?'avec '+R.n+' réserve'+(R.n>1?'s':''):'sans réserve')+'.</span></div>'+
   (R.n?'<table><thead><tr><th>Réserve</th><th>Pièce</th><th>À corriger par</th></tr></thead><tbody>'+R.L.map(function(l){return '<tr><td>'+esc(l[0])+'</td><td>'+esc(l[1])+'</td><td>'+esc(l[2])+'</td></tr>'}).join('')+'</tbody></table>':'')+
   '<div class="pdf-s"><p>Les réserves sont levées dans un délai convenu entre les parties. [Mentions légales de la réception]</p></div>'+
   '<div class="cp-pvsig"><span>Le client, '+esc(R.qui)+'</span><img alt="Signature" src="'+R.sig+'"></div></div>';
- X.xopen('Procès-verbal de réception',c.n,h,'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="pv-env">Envoyer à tous</button>',function(){
-  $('#pv-env').addEventListener('click',function(){X.xclose();X.toast('Procès-verbal envoyé','Au client et aux entreprises concernées, par e-mail (démo).')})})}
+ X.xopen('Procès-verbal de réception',c.n,h,feuille?'<button class="btn go" data-xclose>Retour</button>':'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="pv-env">Envoyer à tous</button>',function(){
+  var e=$('#pv-env');if(e)e.addEventListener('click',function(){X.xclose();X.toast('Procès-verbal envoyé','Au client et aux entreprises concernées, par e-mail (démo).')})},!!feuille)}
 /* le client : son lien, ce qu'il voit, et sa conversation avec vous */
 function cliRow(c){var k=cliDe(c),P=part(c);if(c.st==='done'&&!k)return '';
  if(!k)return P.termine?'':'<button type="button" class="cp-e" id="cp-clinv"><span class="cp-mi">'+IC_CLI+'</span><span class="tx"><b>Inviter le client</b><small>Il suit son chantier, signale un souci, parle avec vous</small></span><span class="cp-go">›</span></button>';

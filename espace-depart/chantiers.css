@@ -1177,3 +1177,24 @@ html.rf.rfpg-on[data-theme=dark] #xsheet .chs-t:not([aria-pressed="true"]) svg{b
 #xsheet .rs-b .rs-i svg{width:52%!important;height:52%!important}
 #x-in>.iv-fm{flex:1 1 auto;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr)}
 #xsheet .iv-fm .iv-in{justify-content:center}#xsheet .iv-fm .iv-2>*{min-height:0}
+/* réception (reception2) et signature en tuiles */
+#xsheet .iv-rc{position:relative;cursor:pointer}
+#xsheet .iv-rc.al .rs-i{background:rgba(194,65,107,.12);color:var(--n1-alert,#C2416B)}#xsheet .iv-rc.al small{color:var(--n1-alert,#C2416B)}
+#xsheet .iv-plus{position:absolute;top:10px;right:10px;width:clamp(30px,min(17cqh,17cqw),56px);height:clamp(30px,min(17cqh,17cqw),56px);border-radius:50%;border:0;background:var(--rf-soft,#EBEBE7);color:inherit;display:grid;place-items:center;padding:0}
+#xsheet .iv-plus svg{width:50%;height:50%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#xsheet .iv-rc.on .iv-plus{background:rgba(255,255,255,.14);color:#fff}
+#x-in>.iv-f.iv-sig{grid-template-rows:auto minmax(0,1fr)}
+#xsheet .iv-sig .cp-sigz{height:auto!important;min-height:0;margin:0;border-radius:24px;position:relative}
+#xsheet .iv-sig .cp-sigz canvas{position:absolute;inset:0;width:100%;height:100%}
+#x-in>.iv-f.iv-pv{grid-template-rows:minmax(0,1fr) auto}
+#xsheet .iv-pvs{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;min-height:0}
+#xsheet .iv-pvs img{flex:1;min-height:0;max-width:100%;object-fit:contain}
+#xsheet .iv-pvs small{font-size:13px;color:var(--rf-mute,#8E8E93);font-weight:600}
+/* 8/12 15h17 Cyril : rien ne dépasse des blocs, textes bien placés (marges qui suivent la taille de la tuile), plus d'infos quand il y a la place */
+#xsheet .iv-p .rs-b,#xsheet .iv-s .rs-b,#xsheet .rs-g .rs-b{padding:clamp(12px,7%,26px)!important;overflow:hidden}
+#xsheet .iv-p .rs-b small,#xsheet .iv-s .rs-b small,#xsheet .rs-g .rs-b small,#xsheet .iv-s .rs-b b,#xsheet .rs-g .rs-b b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip;line-height:1.2;overflow-wrap:anywhere}
+#xsheet .iv-d{display:none}
+@container (min-height:200px){#xsheet .iv-d{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-width:100%;min-height:0}
+ #xsheet .iv-d em{font-style:normal;font-size:clamp(12px,min(5cqh,6cqw),16px);font-weight:700;color:var(--n1-alert,#C2416B)}#xsheet .iv-d em.ok{color:var(--n1-ok,#3C8D5C)}
+ #xsheet .iv-d q{quotes:none;font-size:clamp(12px,min(5cqh,6cqw),16px);line-height:1.35;color:var(--rf-mute,#8E8E93);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
+#xsheet .rs-ph>small{left:clamp(12px,7%,26px);bottom:clamp(10px,5%,22px)}
