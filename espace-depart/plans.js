@@ -46,7 +46,11 @@ function liste(){var L=lire(),pd=function(p){return !!(p.nd||p.demande||p.ghl)};
   (L.length||DC.length?G.map(grp).join('')+
    (DC.length?'<div class="pl-gt"><b>Dessinés par vos clients</b><span>'+DC.length+' · avec leur demande</span></div><div class="card lst cf-l">'+DC.map(function(x){
     return '<button class="cf-li" type="button" data-plcl="'+esc(x.contact)+'"><span class="cf-av cf-doc">'+ICO+'</span><span class="tx"><b>'+esc(x.client||'Client')+'</b><small>'+esc([x.ville,x.resume||x.titre].filter(Boolean).join(' · '))+'</small><span class="pl-cli-t">Dessiné par le client</span></span><span class="go">›</span></button>'}).join('')+'</div>':''):
-   '<div class="card cf-rien"><b>Pas encore de plan</b><span>Pendant une visite : « Dessiner un plan ». Vous avez un plan sur papier ? « Photo d\'un plan » : Cliky le dessine.</span></div>');
+   (document.documentElement.classList.contains('rfpg-on')?
+   /* 8/12 idée 8 : pas encore de plan = les deux façons de commencer en grandes tuiles, dans la place libre */
+   '<div class="pl-tu"><button type="button" class="pl-t" data-plnew><span class="pl-ti">'+ICPLUS+'</span><b>Dessiner un plan</b><small>Pendant une visite, pièce par pièce</small></button>'+
+   '<button type="button" class="pl-t" data-plphoto><span class="pl-ti">'+ICPH+'</span><b>Photo d\'un plan</b><small>Un plan sur papier ? Cliky le dessine</small></button></div>':
+   '<div class="card cf-rien"><b>Pas encore de plan</b><span>Pendant une visite : « Dessiner un plan ». Vous avez un plan sur papier ? « Photo d\'un plan » : Cliky le dessine.</span></div>'));
  X.xopen('Mes plans','Tous vos plans, rangés par genre',h,'',null);}
 
 /* « Pour quel client ? » juste après « Nouveau plan » (ou pour compléter un plan « plus tard ») */

@@ -7,7 +7,7 @@
    - les fichiers avec ?v= : la copie directement (une nouvelle version change le ?v=, donc une nouvelle adresse) ;
    - les autres fichiers du site : la copie tout de suite, mise à jour en arrière-plan.
    Les données (service proclik-calcul, GHL, cartes…) ne passent JAMAIS par la copie : seulement les fichiers de ce site. */
-var COPIE = 'pc-espace-96'; /* 26/11 : + pastille de l'icône (push) ; 5/12 : nouvelle copie, les téléphones gardaient une ancienne version (plantage du scan) */
+var COPIE = 'pc-espace-107'; /* 26/11 : + pastille de l'icône (push) ; 5/12 : nouvelle copie, les téléphones gardaient une ancienne version (plantage du scan) */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   var maj = false;
@@ -91,6 +91,17 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var u = new URL(req.url);
+  /* 8/12 soir (Cyril : chaque photo part tout de suite au service) : les photos et documents du service (/espace/ph/…) sont
+     gardés dans le cache « pc-ph » (stock-img.js y met aussi la photo au moment de l'envoi) → ils s'affichent sans réseau. */
+  if (/\/espace\/ph\//.test(u.pathname)) {
+    e.respondWith(caches.open('pc-ph').then(function (c) {
+      return c.match(req.url).then(function (x) {
+        if (x) return x;
+        return fetch(req).then(function (r) { if (r && (r.ok || r.type === 'opaque')) c.put(req.url, r.clone()).catch(function () {}); return r; });
+      });
+    }).catch(function () { return fetch(req); }));
+    return;
+  }
   if (u.origin !== self.location.origin) return;            /* service, GHL, cartes, polices Google… : jamais en copie */
   if (/\.(json|webmanifest)$/.test(u.pathname) && !/[?&]v=/.test(u.search)) return;
   if (e.clientId && PLUSTARD[e.clientId]) {
