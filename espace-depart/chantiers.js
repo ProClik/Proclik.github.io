@@ -1128,7 +1128,6 @@ function fourDet(c,h){var t=document.createElement('div');t.innerHTML=h;var li=f
  put('[data-fotu="liv"]',LV.map(function(x){return li(x.t||x.fo||'Livraison prévue',String(x.quand||''))}).concat(BL.map(function(d){return li(d.t+(d.fo?' · '+d.fo:''),String(d.d||'').split(' · ')[0])})),'Aucune livraison prévue');
  put('[data-fotu="prix"]',(c.four||[]).filter(function(x){return x[2]==='à prévoir'}).map(function(x){return li(x[0],x[1])}),'Aucun prix à demander');
  put('[data-fotu="ach"]',(c.reel||[]).map(function(r){return li(String(r[0]).split(' · ')[0],r[1]+' €')}),'Aucun achat pour l\'instant');
- put('[data-fotu="liste"]',(c.four||[]).map(function(x){return li(x[0],(x[1]?x[1]+' · ':'')+(x[2]||''))}),'Touchez pour noter le premier article',1);
  put('[data-fotu="mat"]',matL(c).map(function(m){return li(m.n,matSt(m))}),'Aucun outil prévu pour ce chantier');
  return t.innerHTML}
 /* 8/12 16h58 Cyril : « dans Fournitures je veux un bloc Fournitures, c'est le plus important pour que l'artisan note ce dont il a besoin »
