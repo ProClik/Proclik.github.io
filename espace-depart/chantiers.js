@@ -270,7 +270,9 @@ function matFenetre(c,i){var L=matL(c),m=L[i];if(!m)return;var st=m.st,q=m.q||''
   $('#mat-del').addEventListener('click',function(){L.splice(i,1);saveCH();X.xclose();recharger('mat');X.toast('Enlevé',m.n)})})}
 function matTout(c){var L=matL(c);
  X.xopen('Tout le matériel',c.n,'<div class="mt-w"><div class="mt-g mt-sc">'+L.map(function(m,i){return '<button class="mt-t'+(m.st!=='ok'?' on':'')+'" type="button" data-matx="'+i+'"><span class="mt-i">'+matIc(m.k)+'</span><b>'+esc(m.n)+'</b><small>'+esc(matSt(m))+'</small></button>'}).join('')+'</div></div>',
-  '<button class="btn go" data-xclose>Fermer</button>',function(){$$('#xsheet [data-matx]').forEach(function(b){b.addEventListener('click',function(){matFenetre(c,+b.dataset.matx)})})})}
+  '<button class="btn" data-xclose>Fermer</button>'+(c.st!=='done'?'<button class="btn go" id="mt-tadd">Ajouter</button>':''),function(){$$('#xsheet [data-matx]').forEach(function(b){b.addEventListener('click',function(){matFenetre(c,+b.dataset.matx)})});
+  /* 8/12 RÈGLE Cyril : en bas, le geste principal de la fenêtre (ajouter du matériel), comme la barre de la page Matériel */
+  var ad=$('#mt-tadd');if(ad)ad.addEventListener('click',function(){X.xclose();setTimeout(function(){matAjout(c)},300)})})}
 /* Ajouter : plusieurs outils d'un coup ; d'abord ceux qui vont avec les travaux (marqués « conseillé ») */
 function matAjout(c){var S=matSug(c),deja={},pris={};matL(c).forEach(function(m){deja[m.k]=1});
  var R0=MATC.filter(function(x){return x[0]!=='autre'&&!deja[x[0]]}),rg=function(x){var sg=S.indexOf(x[0])>=0,mi=mmQ(x[0])>0;return sg&&mi?0:sg?1:mi?2:3};
@@ -1198,10 +1200,13 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  if(b.dataset.fotu==='mat'){MATF=1;ouvrir(cur,'mat');return}
  if(b.dataset.fotu==='liste'){if((c.four||[]).length){window.flistOn=true;recharger('four')}else{var fa=$('#ch-fadd');if(fa)fa.click()}return}
  if(b.dataset.fotu==='prix'){var fp=$('#ch-fdp');if(fp)fp.click();return}
- if(b.dataset.fotu==='ach')X.xopen('Achats réels face au prévu',c.n,achats(c)||'<p class="hint">Pas encore d\'achat.</p>','<button class="btn" data-xclose>Fermer</button>');
+ if(b.dataset.fotu==='ach')X.xopen('Achats réels face au prévu',c.n,achats(c)||'<p class="hint">Pas encore d\'achat.</p>','<button class="btn" data-xclose>Fermer</button>'+(c.st!=='done'?'<button class="btn go" id="ch-achsc">Scanner une facture</button>':''),function(){/* 8/12 RÈGLE Cyril : le bas de la fenêtre = son geste principal (ranger une facture fournisseur) */
+  var sc=$('#ch-achsc');if(sc)sc.addEventListener('click',function(){X.xclose();setTimeout(function(){scanChantier(c,'ff')},300)})});
  else{/* 7/12 Cyril : les bons de livraison scannés se retrouvent dans les Fournitures (Livraisons) */
   var BL=(c.scans||[]).filter(function(d){return d.ty==='bl'}),bh=BL.length?'<div class="sec-h"><h2>Bons de livraison scannés</h2><span>'+BL.length+'</span></div>'+(rfOn()?rfCartes(BL.map(function(d){return {a:'data-chsv="'+d.id+'"',ic:SVG(PW.truck),t:d.t+(d.fo?' · '+d.fo:''),s:(d.num?'n° '+d.num+' · ':'')+d.d}})):'<div class="card lst">'+BL.map(function(d){return '<button class="cf-li" type="button" data-chsv="'+d.id+'"><span class="tx"><b>'+esc(d.fo||d.t)+'</b><small>'+esc(d.d)+'</small></span></button>'}).join('')+'</div>'):'';
-  X.xopen('Livraisons et délais',c.n+' · aussi dans le planning',bh+(window.PCPLAN&&PCPLAN.livHTML?PCPLAN.livHTML(c):''),'<button class="btn" data-xclose>Fermer</button>',function(){$$('#xsheet [data-chsv]').forEach(function(x){x.addEventListener('click',function(){scanVoir(c,x.dataset.chsv)})})});if(window.PCPLAN&&PCPLAN.lierLiv)PCPLAN.lierLiv(c)}});
+  X.xopen('Livraisons et délais',c.n+' · aussi dans le planning',bh+(window.PCPLAN&&PCPLAN.livHTML?PCPLAN.livHTML(c):''),'<button class="btn" data-xclose>Fermer</button>'+(c.st!=='done'?'<button class="btn go" id="ch-livsc">Scanner un BL</button>':''),function(){$$('#xsheet [data-chsv]').forEach(function(x){x.addEventListener('click',function(){scanVoir(c,x.dataset.chsv)})});
+  /* 8/12 RÈGLE Cyril : en bas, le geste principal de la fenêtre = ranger le bon de livraison reçu */
+  var sc=$('#ch-livsc');if(sc)sc.addEventListener('click',function(){X.xclose();setTimeout(function(){scanChantier(c,'bl')},300)})});if(window.PCPLAN&&PCPLAN.lierLiv)PCPLAN.lierLiv(c)}});
 function achats(c){if(!c.prev)return '';var reel=(c.reel||[]).reduce(function(s,r){return s+num(r[1])},0);
  return '<div style="margin-top:14px"><b style="font-size:14px">Achats réels face au prévu</b><div class="cmp" style="margin-top:6px">'+(c.reel||[]).map(function(r){return '<span>'+esc(r[0])+'</span><b>'+esc(r[1])+' €</b><span></span>'}).join('')+'<span><b style="color:var(--fg)">Total réel</b></span><b>'+eur(reel)+'</b><span class="delta '+(reel<=c.prev?'ok':'')+'">'+(reel<=c.prev?'−':'+')+eur(Math.abs(reel-c.prev))+'</span><span>Prévu au devis</span><b>'+eur(c.prev)+'</b><span></span></div></div>';}
 
@@ -1326,8 +1331,10 @@ function documents(c){var o=dos(c),L=[],vd=dossierVrai(c);
   var GH=GR.map(function(g){var n=g[4].length,der=g[4][0],av=AV[g[0]]||0,st=g[0]==='cli'?cliEtat(c):'';return '<button type="button" class="ch-dos-t'+(n?'':' vide')+'" data-chdos="'+g[0]+'">'+(av?'<i class="ch-dos-b" aria-label="'+av+' à vérifier">'+av+'</i>':'')+'<span class="ch-dos-h"><span class="ch-dos-i">'+SVG(g[3])+'</span><span class="ch-dos-n"'+(g[0]==='cli'?' id="ch-dcn"':'')+'>'+(n||'')+'</span></span><b>'+g[1]+'</b><small'+(g[0]==='cli'?' id="ch-dcs"':'')+(av?' class="ch-dos-av"':'')+'>'+esc(av?av+' à vérifier':st?st:der?der.t.replace(/^(Facture fournisseur|Bon de livraison|Devis fournisseur|Autre document)( · | (?=n° ))/,''):n?g[2]:'vide')+'</small></button>'}).join('');
   /* 7/12 23h31 Cyril : le rond « › » du bloc noir doit se voir → bouton caché du dernier document (le bloc noir le touche) */
   var d0=(c.scans||[])[0],c0=(c.docs||[])[(c.docs||[]).length-1],dern=d0?'<button type="button" hidden data-chsv="'+d0.id+'"></button>':c0?'<button type="button" hidden data-cdoc="'+c0.id+'"></button>':'';
+  /* 8/12 23h16 RÈGLE Cyril : la barre du bas s'adapte VRAIMENT à la page. Ici on vient surtout ranger BL, factures et devis
+     fournisseurs → Scanner = grand bouton blanc ; Créer (devis, pré-devis, facture) devient le petit bouton « Devis » à gauche. */
   return '<div class="ch-dos">'+GH+'</div>'+dern+(vd?'<div hidden>'+vd+'</div>':'')+
-'<button type="button" hidden data-chscan data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button><button type="button" hidden data-chcreer="'+(vd?'v':'')+'" data-outil="p" data-ol="Créer" data-oi="plus">Créer</button>'}
+'<button type="button" hidden data-chscan data-outil="p" data-ol="Scanner" data-oi="scan">Scanner</button><button type="button" hidden data-chcreer="'+(vd?'v':'')+'" data-outil data-oo="1" data-ol="Devis" data-oi="doc">Devis</button>'}
  if(vd)return scanBtn()+scansHTML(c)+vd+creerVrai(c);
  if(rfOn())return scanBtn()+scansHTML(c)+tuilesRF(c,'Documents du chantier',L.map(function(x){return {a:x.a,ic:x.ic,t:x.t,s:String(x.s).split(' · ').pop(),s2:x.s}}),'docs',[tuileRF('data-chcreer=""',SVG('<path d="M12 5v14M5 12h14"/>'),'Créer','devis, facture…')])+(L.length||(c.scans||[]).length?'':'<p class="hint">Aucun document pour ce chantier.</p>');
  return scanBtn()+scansHTML(c)+vd+creerHTML(c)+
