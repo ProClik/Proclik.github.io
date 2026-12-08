@@ -909,3 +909,19 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  function suivre(c){if(c._rfpg)return;c._rfpg=1;if(RO)RO.observe(c);new MutationObserver(function(M){if(M.every(function(m){return [].every.call(m.addedNodes,function(n){return n.classList&&n.classList.contains("rf-pgr")})&&!m.removedNodes.length}))return;if(c._rft)return;c._rft=requestAnimationFrame(function(){c._rft=0;cal(c)})}).observe(c,{childList:true,subtree:true})}
  var tq=0;function tous(){if(tq)return;tq=requestAnimationFrame(function(){tq=0;document.querySelectorAll(SEL).forEach(function(c){suivre(c);if(!c._rfpgV&&c.offsetParent){c._rfpgV=1;cal(c)}else if(!c.offsetParent)c._rfpgV=0})})}
  new MutationObserver(tous).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});addEventListener("resize",tous);tous()})();
+
+/* 8/12 18h48 Cyril « je n'aime pas du tout les blocs allongés » : une grille de tuiles qui remplit la place choisit
+   son nombre de colonnes pour que chaque tuile garde la forme de celles de l'Accueil (174 × 222, un peu plus haute que large),
+   sur toutes les tailles d'écran. */
+(function(){var SEL="#ep-creer,#xsheet .rg-home:not([data-o])>.ch-stg,#xsheet .pl-tu",R=222/174;
+ function cal(g){if(!g.isConnected||!g.offsetParent)return;var n=[].filter.call(g.children,function(k){return !k.hidden}).length;
+  var cs=getComputedStyle(g),gap=parseFloat(cs.columnGap)||10,rg=parseFloat(cs.rowGap)||gap;
+  g.style.removeProperty("grid-template-columns");g.style.removeProperty("grid-auto-rows");g.style.removeProperty("grid-template-rows");g.style.removeProperty("align-content");
+  var W=g.clientWidth,H=g.clientHeight;if(!W||!H||!n)return;
+  var best=0,bc=1,bh=0;for(var c=1;c<=Math.min(4,n);c++){var w=(W-gap*(c-1))/c,r=Math.ceil(n/c),h=(H-rg*(r-1))/r,s=-Math.abs(Math.log(h/w/R));if(c===1||s>best){best=s;bc=c;bh=Math.min(h,w*R)}}
+  /* jamais plus haute que la forme de l'Accueil : s'il reste de la place, elle reste vide (Cyril : « tant pis ») */
+  g.style.setProperty("grid-template-columns","repeat("+bc+",minmax(0,1fr))","important");g.style.setProperty("grid-template-rows","none","important");
+  g.style.setProperty("grid-auto-rows",Math.floor(bh)+"px","important");g.style.setProperty("align-content","start","important");g.dataset.rfcol=bc}
+ var RO=window.ResizeObserver?new ResizeObserver(function(E){E.forEach(function(e){var g=e.target,s=g.clientWidth+"x"+g.clientHeight;if(g._rffS!==s){g._rffS=s;cal(g)}})}):null;
+ var t=0;function tous(){if(t)return;t=requestAnimationFrame(function(){t=0;document.querySelectorAll(SEL).forEach(function(g){if(!g._rff){g._rff=1;if(RO)RO.observe(g)}cal(g)})})}
+ new MutationObserver(tous).observe(document.body,{childList:true,subtree:true});addEventListener("resize",tous);tous()})();
