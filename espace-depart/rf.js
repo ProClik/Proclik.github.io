@@ -106,7 +106,7 @@ function dte(s){return new Date(s+"T12:00:00")}
 function plus(x,n){var y=new Date(x);y.setDate(y.getDate()+n);return y}
 function auj(){var j=A.AUJ();return new Date(j.getFullYear(),j.getMonth(),j.getDate(),12)}
 function TOD(){return iso(auj())}
-var FILT=null;function evs(k){try{return (A.evs(k)||[]).filter(function(e){return !FILT||FILT(e)}).slice().sort(function(a,b){return A.hm(a.s)-A.hm(b.s)})}catch(e){return []}}
+var FILT=null,CUST=null;function evs(k){try{return (A.evs(k)||[]).filter(function(e){return !FILT||FILT(e)}).slice().sort(function(a,b){return A.hm(a.s)-A.hm(b.s)})}catch(e){return []}}
 function estCh(e){return /^(run|plan|done|st)$/.test(e.k)}
 function hh(s){return String(s||"").replace(/^0(\d)/,"$1")}
 function lab(k){var x=dte(k);if(k===TOD())return "Aujourd’hui";return JL[x.getDay()]+" "+(x.getDate()===1?"1er":x.getDate())+" "+MO[x.getMonth()]}
@@ -395,17 +395,17 @@ function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),
   h+=["L","M","M","J","V","S","D"].map(function(j){return '<div class="rf-wd">'+j+"</div>"}).join("");
   /* 8/12 Cyril (« la meilleure façon ? ») : sur iPad / PC, chaque chantier = une BARRE continue sous les jours, comme les grandes applis ;
      on attrape la barre pour la déplacer, on tire son bout pour l'allonger ou la raccourcir */
-  var BAR=window.PCCH&&PCCH.jours,LN={},JR={},FIN=[],FD={},NF=0;
-  if(BAR){var ids0=[];for(var i0=0;i0<nbs*7;i0++)chIds(iso(plus(deb,i0))).forEach(function(id){if(ids0.indexOf(id)<0)ids0.push(id)});
-    ids0.forEach(function(id){JR[id]=PCCH.jours(id)});ids0.sort(function(a,b){return (JR[a][0]||"")<(JR[b][0]||"")?-1:1}).forEach(function(id){FD[id]=fondCh(id);var J=JR[id],n=0;while(FIN[n]&&FIN[n]>=(J[0]||""))n++;LN[id]=n;FIN[n]=J[J.length-1]||""})}
+  var BAR=CUST||(window.PCCH&&PCCH.jours),IDS=CUST?CUST.ids:chIds,JRS=CUST?CUST.jours:function(id){return PCCH.jours(id)},FND=CUST?CUST.fond:fondCh,INF=CUST?CUST.info:function(id){return (X.CH||{})[id]||{}},LN={},JR={},FIN=[],FD={},NF=0;
+  if(BAR){var ids0=[];for(var i0=0;i0<nbs*7;i0++)IDS(iso(plus(deb,i0))).forEach(function(id){if(ids0.indexOf(id)<0)ids0.push(id)});
+    ids0.forEach(function(id){JR[id]=JRS(id)});ids0.sort(function(a,b){return (JR[a][0]||"")<(JR[b][0]||"")?-1:1}).forEach(function(id){FD[id]=FND(id);var J=JR[id],n=0;while(FIN[n]&&FIN[n]>=(J[0]||""))n++;LN[id]=n;FIN[n]=J[J.length-1]||""})}
   for(var i=0;i<nbs*7;i++){var y=plus(deb,i),kk=iso(y),L=evs(kk),ot=y.getMonth()!==x.getMonth(),we=i%7>=5,on=kk===k,pt="",ch=L.some(estCh);
-    if(BAR){var cids=chIds(kk),Lo=L.filter(function(e){return !(estCh(e)&&e.x&&cids.indexOf(e.x.ch)>-1)});
+    if(BAR){var cids=IDS(kk),Lo=L.filter(function(e){return !(estCh(e)&&e.x&&cids.indexOf(e.x.ch)>-1)});
       for(var c=0;c<Math.min(3,Lo.length);c++)pt+="<i></i>";
       var br="";cids.filter(function(id){return LN[id]<2}).forEach(function(id){var J=JR[id],ix=J.indexOf(kk),pv=ix>0&&J[ix-1]===iso(plus(y,-1)),nx=ix<J.length-1&&J[ix+1]===iso(plus(y,1)),deb1=!pv||i%7===0,fin1=!nx||i%7===6,der=ix===J.length-1,fut=kk>=TOD();
-        br+='<span class="rf-br f'+(FD[id]||0)+' l'+LN[id]+(deb1?" d":"")+(fin1?" f":"")+(fut?"":" pa")+'" style="--col:'+(i%7)+'" data-ch="'+esc(id)+'">'+(deb1?'<em style="--run:'+(function(){var n=1,x=y;while(n<7-i%7){var z=iso(plus(x,1));if(J.indexOf(z)<0)break;n++;x=plus(x,1)}return n})()+'">'+(function(){var c0=(X.CH||{})[id]||{},nm=eqCourt(c0.n||""),ini=nm.split(/\s+/).filter(Boolean).map(function(w){return w[0]}).join("").slice(0,2).toUpperCase();
-  return '<i class="rf-av">'+esc(ini)+'</i><span class="rf-nm"><b>'+esc(nm)+"</b><small>"+esc([c0.v,J.length+" jour"+(J.length>1?"s":"")].filter(Boolean).join(" · "))+"</small></span>"})()+"</em>":"")+(der&&fut&&J.filter(function(z){return z>=TOD()}).length>1?'<i class="rf-br-h" title="Tirez pour allonger ou raccourcir"></i>':"")+"</span>"});
+        br+='<span class="rf-br f'+(FD[id]||0)+' l'+LN[id]+(deb1?" d":"")+(fin1?" f":"")+(fut?"":" pa")+'" style="--col:'+(i%7)+'" data-ch="'+esc(id)+'">'+(deb1?'<em style="--run:'+(function(){var n=1,x=y;while(n<7-i%7){var z=iso(plus(x,1));if(J.indexOf(z)<0)break;n++;x=plus(x,1)}return n})()+'">'+(function(){var c0=INF(id),nm=c0.court||eqCourt(c0.n||""),ini=nm.split(/\s+/).filter(Boolean).map(function(w){return w[0]}).join("").slice(0,2).toUpperCase();
+  if(c0.ini)ini=c0.ini;return '<i class="rf-av">'+esc(ini)+'</i><span class="rf-nm"><b>'+esc(nm)+"</b><small>"+esc([c0.v,J.length+" jour"+(J.length>1?"s":"")].filter(Boolean).join(" · "))+"</small></span>"})()+"</em>":"")+(!CUST&&der&&fut&&J.filter(function(z){return z>=TOD()}).length>1?'<i class="rf-br-h" title="Tirez pour allonger ou raccourcir"></i>':"")+"</span>"});
       if(cids.filter(function(id){return LN[id]>=2}).length)pt+='<i class="rf-c"></i>';
-      h+='<button type="button" class="rf-mb '+(kk===TOD()?"rf-on ":"")+(ot?"rf-ot ":"")+(we?"rf-we":"")+'" data-rfp="mo:'+kk+'"><span>'+y.getDate()+'</span><span class="rf-pts">'+pt+'</span><span class="rf-brs">'+br+"</span></button>";continue}
+      h+='<button type="button" class="rf-mb '+(CUST&&CUST.cls?CUST.cls(kk)+" ":"")+(kk===TOD()?"rf-on ":"")+(ot?"rf-ot ":"")+(we?"rf-we":"")+'" data-rfp="mo:'+kk+'"><span>'+y.getDate()+'</span><span class="rf-pts">'+pt+'</span><span class="rf-brs">'+br+"</span></button>";continue}
     for(var c=0;c<Math.min(3,L.length);c++)pt+='<i class="'+(ch&&c===0?"rf-c":"")+'"></i>';
     /* 8/12 iPad / PC : le dernier jour d'un chantier porte une petite poignée (on le tire pour allonger ou raccourcir) */
     var bt=ge()&&kk>=TOD()&&window.PCCH&&PCCH.jours&&chIds(kk).some(function(id){var J=PCCH.jours(id),Jf=J.filter(function(x){return x>=TOD()});return Jf.length>1&&J[J.length-1]===kk});
@@ -416,7 +416,10 @@ function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),
 /* 8/12 Cyril « un seul calendrier partout, celui validé cet après-midi » : le Mois du Planning, tel quel, pour les autres pages (Planning du chantier…).
    f = ne garder que certains rendez-vous ; cale = même taille de case que le Planning (chiffre, rond, nom suivent --ch) */
 window.PCMOIS={html:function(k,f){FILT=f||null;try{return vueMois(k)}finally{FILT=null}},
- cale:function(m,H){if(!m)return;var nbs=+m.dataset.n||5,wd=$(".rf-wd",m),hw=wd?wd.offsetHeight:0,cell=Math.max(34,Math.min(200,Math.floor((H-hw-4*nbs)/nbs)));
+ /* calendrier « à soi » (fenêtres : jours d'une personne, jours à retirer…) : mêmes cases, mêmes contours ; R = [{id,n,court,ini,v,jours,fond}], cls(k) = classe en plus sur la case */
+ perso:function(k,R,f,cls){var M={};R.forEach(function(r){M[r.id]=r});FILT=f||function(){return false};CUST={ids:function(kk){return R.filter(function(r){return r.jours.indexOf(kk)>-1}).map(function(r){return r.id})},jours:function(id){return M[id].jours.slice().sort()},fond:function(id){return M[id].fond||0},info:function(id){return M[id]},cls:cls};
+  try{return vueMois(k)}finally{FILT=null;CUST=null}},
+ cale:function(m,H,mn){if(!m)return;var nbs=+m.dataset.n||5,wd=$(".rf-wd",m),hw=wd?wd.offsetHeight:0,cell=Math.max(mn||34,Math.min(200,Math.floor((H-hw-4*nbs)/nbs)));
   $$("button",m).forEach(function(b){b.style.height=cell+"px"});m.style.setProperty("--ch",cell+"px");var b0=$("button",m);if(b0)m.style.setProperty("--cw",b0.getBoundingClientRect().width+"px");m.classList.toggle("rf-big",cell>=88)}};
 /* la fenêtre d'un jour du Mois : les rendez-vous en cartes du Planning Jour ; un chantier ouvre Déplacer / Choisir les jours / Retirer */
 function voirJour(k){if(X.xclose)X.xclose();PSEL=k;PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan()}
