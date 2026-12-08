@@ -1123,18 +1123,27 @@ function fourVide(c){var t=document.createElement('div');t.innerHTML=X.fourHTML(
  f.classList.add('fo-rs','fo-vide');[].forEach.call(f.querySelectorAll(':scope>.row,:scope>.lst,:scope>.hint'),function(x){x.remove()});var h=f.outerHTML;return h.slice(0,h.lastIndexOf('</div>'))}
 /* 8/12 11h22 Cyril : sur tablette et PC les grandes tuiles font vide → chaque tuile montre aussi son contenu (derniers bons de livraison,
    livraisons prévues, matériel), visible seulement quand la tuile est assez grande (CSS .fo-det, écrans larges) */
-function fourDet(c,h){var t=document.createElement('div');t.innerHTML=h;var li=function(a,b){return '<span class="fo-dl"><b>'+esc(a)+'</b>'+(b?'<i>'+esc(b)+'</i>':'')+'</span>'},put=function(sel,L,vide){var e=t.querySelector(sel);if(!e)return;var ti=e.querySelector('.fo-ti');var d=document.createElement('span');d.className='fo-det';d.innerHTML=L.length?L.slice(0,4).join('')+(L.length>4?'<span class="fo-dm">+ '+(L.length-4)+' autres</span>':''):'<span class="fo-dm">'+vide+'</span>';if(ti)ti.after(d);else e.prepend(d)};
+function fourDet(c,h){var t=document.createElement('div');t.innerHTML=h;var li=function(a,b){return '<span class="fo-dl"><b>'+esc(a)+'</b>'+(b?'<i>'+esc(b)+'</i>':'')+'</span>'},put=function(sel,L,vide,tout){var e=t.querySelector(sel);if(!e)return;var ti=e.querySelector('.fo-ti');var d=document.createElement('span');d.className='fo-det';d.innerHTML=L.length&&tout?L.join(''):L.length?L.slice(0,4).join('')+(L.length>4?'<span class="fo-dm">+ '+(L.length-4)+' autres</span>':''):'<span class="fo-dm">'+vide+'</span>';if(ti)ti.after(d);else e.prepend(d)};
  var BL=(c.scans||[]).filter(function(d){return d.ty==='bl'}),LV=window.PCPLAN&&PCPLAN.livraisons?PCPLAN.livraisons(c.id).filter(function(x){return !x.passe}):[];
  put('[data-fotu="liv"]',LV.map(function(x){return li(x.t||x.fo||'Livraison prévue',String(x.quand||''))}).concat(BL.map(function(d){return li(d.t+(d.fo?' · '+d.fo:''),String(d.d||'').split(' · ')[0])})),'Aucune livraison prévue');
  put('[data-fotu="prix"]',(c.four||[]).filter(function(x){return x[2]==='à prévoir'}).map(function(x){return li(x[0],x[1])}),'Aucun prix à demander');
  put('[data-fotu="ach"]',(c.reel||[]).map(function(r){return li(String(r[0]).split(' · ')[0],r[1]+' €')}),'Aucun achat pour l\'instant');
- put('[data-fotu="liste"]',(c.four||[]).map(function(x){return li(x[0],(x[1]?x[1]+' · ':'')+(x[2]||''))}),'Rien de noté pour l\'instant');
+ put('[data-fotu="liste"]',(c.four||[]).map(function(x){return li(x[0],(x[1]?x[1]+' · ':'')+(x[2]||''))}),'Touchez pour noter le premier article',1);
  put('[data-fotu="mat"]',matL(c).map(function(m){return li(m.n,matSt(m))}),'Aucun outil prévu pour ce chantier');
  return t.innerHTML}
 /* 8/12 16h58 Cyril : « dans Fournitures je veux un bloc Fournitures, c'est le plus important pour que l'artisan note ce dont il a besoin »
    → 1re tuile, pleine largeur : la liste des articles (toucher = la liste ; vide = Ajouter un article) */
 function fourLi(c){var F=c.four||[],td=F.filter(function(x){return x[2]==='à prévoir'}).length;
- return '<button type="button" class="fo-tu fo-li" data-fotu="liste"><span class="fo-ti">'+SVG(PW.box)+'</span><b>Fournitures</b><small>'+(F.length?F.length+' article'+(F.length>1?'s':'')+(td?' · '+td+' à prévoir':''):'Notez ce dont vous avez besoin')+'</small></button>'}
+ return '<button type="button" class="fo-tu fo-lst" data-fotu="liste"><span class="fo-ti">'+SVG(PW.box)+'</span><b>Fournitures</b><small>'+(F.length?F.length+' article'+(F.length>1?'s':'')+(td?' · '+td+' à prévoir':''):'Notez ce dont vous avez besoin')+'</small></button>'}
+/* le bloc Fournitures montre autant d'articles entiers que la place permet (jamais une ligne coupée), puis « + N autres » */
+function fourLstFit(){var t=document.querySelector('#ch-four .fo-tu.fo-lst');if(!t)return;var d=t.querySelector('.fo-det');if(!d)return;var L=[].slice.call(d.querySelectorAll('.fo-dl')),m=d.querySelector('.fo-dm'),n=L.length;if(!n)return;
+ if(!m&&n){m=document.createElement('span');m.className='fo-dm';d.appendChild(m)}L.forEach(function(x){x.hidden=false});if(m)m.hidden=true;
+ var bas=t.getBoundingClientRect().bottom-10,k=n;if(!d.offsetHeight)return;
+ for(var i=0;i<n;i++){if(L[i].getBoundingClientRect().bottom>bas){k=i;break}}
+ if(k<n){for(var j=k;j<n;j++)L[j].hidden=true;if(m){m.textContent='+ '+(n-k)+' autre'+(n-k>1?'s':'');m.hidden=false}
+  if(m&&k>0&&m.getBoundingClientRect().bottom>bas+2)m.hidden=true;
+  while(k>1&&m&&!m.hidden&&m.getBoundingClientRect().bottom>bas+2){k--;L[k].hidden=true;m.textContent='+ '+(n-k)+' autres'}}}
+addEventListener('resize',function(){requestAnimationFrame(fourLstFit)});
 function fourTuiles(c){var BLs=(c.scans||[]).filter(function(d){return d.ty==='bl'}),reel=(c.reel||[]).reduce(function(s,r){return s+num(r[1])},0),L=window.PCPLAN&&PCPLAN.livraisons?PCPLAN.livraisons(c.id).filter(function(x){return !x.passe}):[],h='';
  if(c.prev)h+='<button type="button" class="fo-tu" data-fotu="ach"><span class="fo-ti">'+SVG(PW.eur)+'</span><b>Achats</b><small>'+(reel?eur(reel).replace(/,\d\d/,'')+' sur '+eur(c.prev).replace(/,\d\d/,''):'prévu '+eur(c.prev).replace(/,\d\d/,''))+'</small></button>';
  if((window.PCPLAN&&PCPLAN.livHTML)||BLs.length)h+='<button type="button" class="fo-tu" data-fotu="liv"><span class="fo-ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><b>Livraisons</b><small>'+(!L.length&&BLs.length?BLs.length+' bon'+(BLs.length>1?'s':'')+' scanné'+(BLs.length>1?'s':''):L.length?esc(String(L[0].quand||'').split(' à ')[0].replace(/^(\S{3})\S*\s+(\d+)\s+(\S{3,4})\S*.*$/,'$1. $2 $3.'))+(L.length>1?' · +'+(L.length-1):''):'aucune prévue')+'</small></button>';
@@ -1757,6 +1766,7 @@ function lier(c){var id=c.id;
    fq.addEventListener('pc-sxferme',function(e){if(!fAj)return;fAj=false;if(!e.detail.garde){fa.value='';fq.placeholder='Qté';return}setTimeout(function(){ff.requestSubmit?ff.requestSubmit():ff.dispatchEvent(new Event('submit',{cancelable:true}))},30)})}
   suggerer($('#ch-fa'),$('#ch-fsug'),function(p){$('#ch-fa').value=p.d;var q=$('#ch-fq');if(q){if(p.u&&!q.value)q.placeholder='Qté ('+p.u+')';q.focus()}});}
  var fc=$('#ch-fcalc');if(fc)fc.addEventListener('click',function(){window.fcalcOn=!window.fcalcOn;recharger('four','#ch-four')});
+ requestAnimationFrame(fourLstFit);setTimeout(fourLstFit,350);
  [['#ch-flist',true],['#ch-fback',false]].forEach(function(z){var e=$(z[0]);if(e)e.addEventListener('click',function(){window.flistOn=z[1];recharger('four')})});
  var fsc=$('#ch-fscan');if(fsc)fsc.addEventListener('click',function(){scanChantier(c,'bl')});/* 7/12 Cyril : avec Cliky, scanner le bon de livraison depuis les Fournitures */
  var fv=$('#ch-fv');if(fv&&X.dicter)fv.addEventListener('click',function(){X.dicter(3)});

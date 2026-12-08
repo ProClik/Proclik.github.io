@@ -8,7 +8,7 @@ var X=window.PCX;if(!X||!X.SUP)return;
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 var esc=X.esc,CH=X.CH,SUP=X.SUP;
 var I=function(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'};
-var IC={cmd:I('<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>'),
+var IC={cart:I('<path d="M3 4h2.2l2.3 11h10.8l2-8H6.3"/><circle cx="9.5" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>'),cmd:I('<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>'),
  env:I('<path d="M3 11l18-8-8 18-2-8z"/><path d="M11 13l10-10"/>'),plus:I('<path d="M12 5v14M5 12h14"/>')};
 var CMD0=[{id:'C-0012',sup:'pd',ch:'alpes',d:'jeu. 15/10',st:'livree',liv:'Sur le chantier',L:[['Plaques BA13 · 1,20 × 2,50 m','12 u'],['Fourrures F530 · 3,00 m','26 u']]},
  {id:'C-0013',sup:'nim',ch:'lopez',d:'mer. 28/10',st:'conf',liv:'Au dépôt',quand:'jeu. 5/11',L:[['Plaques BA13 hydro','8 u'],['Rail R48','4 u']]}];
@@ -60,7 +60,7 @@ function fiche(id){var c=CMD.filter(function(x){return x.id===id})[0];if(!c)retu
 /* Fiche du chantier : « Commander » sous les fournitures */
 var chx=$('#chx');if(chx)new MutationObserver(function(){var f=$('#ch-four'),k=X.curCh&&X.curCh();if(!f||!k||f.querySelector('[data-cmnew2]')||!CH[k]||CH[k].st==='done')return;
  var tu=f.querySelector('.fo-tus');/* 7/12 : en tuile à côté d'Achats et Livraisons (résumé des fournitures) */
- if(tu)tu.insertAdjacentHTML('beforeend','<button type="button" class="fo-tu cm-ch" data-cmnew2="'+k+'"><span class="fo-ti">'+IC.cmd+'</span><b>Commander</b><small>les fournitures</small></button>');
+ if(tu)tu.insertAdjacentHTML('beforeend','<button type="button" class="fo-tu cm-ch" data-cmnew2="'+k+'"><span class="fo-ti">'+IC.cart+'</span><b>Commander</b><small>les fournitures</small></button>');
  else f.insertAdjacentHTML('beforeend','<button type="button" class="btn sm cm-ch" data-cmnew2="'+k+'">'+IC.cmd+'Commander les fournitures</button>')}).observe(chx,{childList:true,subtree:true});
 
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cmdnew],[data-cmnew2],[data-cmd],[data-cmadd],[data-cmliv],[data-cmarm],[data-cmgo],[data-cmliv2]');if(!b)return;var a=function(n){return b.getAttribute(n)};
