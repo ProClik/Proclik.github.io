@@ -32,7 +32,10 @@ var IC={photo:I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="
  plus:I('<path d="M12 5v14M5 12h14"/>'),
  liste:I('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'),
  compta:I('<path d="M6 3h12v18H6z"/><path d="M9 7h6M9 11h6M9 15h3"/><path d="M14 17l1.5 1.5L18 16"/>'),
- chantier:I('<path d="M3 20h18M6 20V10l6-4 6 4v10"/><path d="M10 20v-5h4v5"/>')};
+ chantier:I('<path d="M3 20h18M6 20V10l6-4 6 4v10"/><path d="M10 20v-5h4v5"/>'),
+ eur:I('<path d="M17.5 7A6.5 6.5 0 1 0 17.5 17"/><path d="M5 10.5h8M5 13.5h8"/>'),
+ coche:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+ mail:I('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>')};
 /* Ce que c'est : cinq choix, pas un de plus */
 /* 2/12 Cyril : icônes redessinées au trait fin et arrondi d'aujourd'hui (briques, pompe, couverts, clé, étiquette) */
 var CAT={mat:['Matériaux',I('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9.3h18M3 14.7h18M9 4v5.3M15 4v5.3M12 9.3v5.4M9 14.7V20M15 14.7V20"/>'),20],
@@ -127,6 +130,12 @@ if(window.ResizeObserver)setTimeout(function(){var v=$('#v-depenses');if(v)new R
 var CPT=X.lsGet('pc-compta1',null)||{on:false,mail:'',env:{}};
 function saveC(){X.lsSet('pc-compta1',CPT)}
 function comptable(){var auj=moisDe(isoJ(new Date()));
+ /* 8/12 Cyril : en tuiles ; l'explication tient en une phrase dans le bloc noir */
+ if(!CPT.on&&rfT()){X.xopen('Pour votre comptable','Une option, à cocher si vous en avez un',
+  '<div class="iv-fm dp-cfm"><p>Le dernier jour du mois, le dossier de vos dépenses (photos des tickets, factures) se prépare tout seul, rangé par chantier.</p>'+
+  '<label class="rs-t rs-b dp-tg"><input type="checkbox" id="cp-on"><span class="rs-i">'+IC.compta+'</span><b>Préparer le dossier chaque mois</b><small>Sans comptable ? Laissez décoché</small></label>'+
+  '<label class="rs-t iv-in"><small>E-mail de votre comptable</small><input id="cp-m" type="email" inputmode="email" autocomplete="off" placeholder="comptable@exemple.fr" value="'+esc(CPT.mail)+'"></label></div>',
+  '<button class="btn" data-xclose>Plus tard</button><button class="btn go" data-cpok>Enregistrer</button>',null,$('#xsheet').classList.contains('on'));return}
  if(!CPT.on){X.xopen('Pour votre comptable','Une option, à cocher si vous en avez un',
   '<div class="card dp-cpt"><p>Le dernier jour du mois, ProClik prépare tout seul le <b>dossier de vos dépenses</b> : toutes les dépenses du mois, avec les photos des tickets et les factures en PDF, <b>rangées par chantier</b> (même si le chantier n\'est pas fini).</p><p>Vous vérifiez, vous ajoutez un oubli si besoin, puis vous l\'envoyez d\'un appui.</p></div>'+
   '<div class="cf-form"><label class="dp-chk"><input type="checkbox" id="cp-on"> <span>Préparer le dossier du comptable chaque mois</span></label>'+
@@ -134,6 +143,9 @@ function comptable(){var auj=moisDe(isoJ(new Date()));
   '<p class="hint">Auto-entrepreneur sans comptable ? Laissez décoché : vos dépenses restent rangées ici, mois par mois.</p>',
   '<button class="btn" data-xclose>Plus tard</button><button class="btn go" data-cpok>Enregistrer</button>',null,$('#xsheet').classList.contains('on'));return}
  var T=tout(),M=[];for(var i=0;i<6;i++){var m=decaler(auj,-i);if(i===0||duMois(T,m).length)M.push(m)}
+ if(rfT()){var TM=M.map(function(m){var L=duMois(T,m),f=finMois(m),en=m===auj;return '<button type="button" class="rs-t rs-b" data-cpm="'+m+'"><span class="rs-i">'+(CPT.env[m]?IC.coche:IC.compta)+'</span><b>'+nomMois(m)+'</b><small>'+L.length+' dépense'+(L.length>1?'s':'')+' · '+eur(somme(L))+' HT</small><span class="iv-d"><em'+(CPT.env[m]?' class="ok"':'')+'>'+(CPT.env[m]?'Envoyé':en?'Clôture le '+f.getDate()+'/'+p2(f.getMonth()+1):'Prêt à envoyer')+'</em></span></button>'});
+  TM.push('<button type="button" class="rs-t rs-b" data-cpreg><span class="rs-i">'+IC.mail+'</span><b>Réglages</b><small>'+esc(CPT.mail||'Adresse du comptable')+'</small></button>');
+  X.xopen('Pour votre comptable','Envoyé à '+(CPT.mail||'votre comptable'),'<p>Le dossier du mois se clôture tout seul le dernier jour au soir, puis attend votre appui pour partir.</p><div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(TM.length,6)+'">'+TM.join('')+'</div></div>','<button class="btn go" data-xclose>Fermer</button>',null,$('#xsheet').classList.contains('on'));return}
  X.xopen('Pour votre comptable','Envoyé à '+(CPT.mail||'votre comptable'),
   '<div class="card lst cf-l">'+M.map(function(m){var L=duMois(T,m),f=finMois(m),en=m===auj;
    return '<button class="cf-li" type="button" data-cpm="'+m+'"><span class="cf-av cf-doc">'+IC.compta+'</span><span class="tx"><b>'+nomMois(m)+'</b><small>'+L.length+' dépense'+(L.length>1?'s':'')+' · '+eur(somme(L))+' HT</small></span><span class="cf-m"><span class="pill '+(CPT.env[m]?'ok':en?'grey':'todo')+'">'+(CPT.env[m]?'Envoyé':en?'Clôture le '+f.getDate()+'/'+p2(f.getMonth()+1):'Prêt à envoyer')+'</span></span></button>'}).join('')+'</div>'+
@@ -148,15 +160,31 @@ function dossier(m){var L=duMois(tout(),m),auj=moisDe(isoJ(new Date())),en=m===a
   '<button type="button" class="btn dv-add" data-depadd="mois:'+m+'">'+IC.plus+'Ajouter un oubli dans '+JM[+m.split('-')[1]-1]+'</button>'+
   (CPT.env[m]?'<p class="hint">Envoyé le '+esc(CPT.env[m])+' à '+esc(CPT.mail)+'. Un oubli ajouté depuis partira dans le prochain envoi.</p>':en?'<p class="hint">Ce dossier se clôture tout seul le '+f.getDate()+'/'+p2(f.getMonth()+1)+' au soir. Ensuite, un appui suffit pour l\'envoyer.</p>':'');
  var arm=ARMEC===m;
+ /* 8/12 Cyril : en tuiles : le total dans le bloc noir, une tuile par chantier (et frais généraux), une pour ajouter un oubli */
+ if(rfT()){var TG=K.map(function(k){var c=k&&CH[k],G2=G[k],sp=G2.filter(function(x){return !(x.x&&x.x.ph)&&x.src!=='chantier'}).length;return '<button type="button" class="rs-t rs-b" data-cpg="'+m+'|'+esc(k)+'"><span class="rs-i">'+(c?IC.chantier:ICS.fg)+'</span><b>'+esc(c?c.n:'Frais généraux')+'</b><small>'+G2.length+' dépense'+(G2.length>1?'s':'')+' · '+eur(somme(G2))+' HT</small>'+(sp?'<span class="iv-d"><em>'+sp+' sans photo</em></span>':'')+'</button>'});
+  TG.push('<button type="button" class="rs-t rs-b" data-depadd="mois:'+m+'"><span class="rs-i">'+IC.plus+'</span><b>Ajouter un oubli</b><small>Dans '+JM[+m.split('-')[1]-1]+'</small></button>');
+  h='<div class="rf-xhd" hidden data-k="'+esc(nomMois(m))+'" data-n="'+esc(eur(somme(L)))+'" data-u="HT" data-s="'+esc(eur(r2(ttc))+' TTC · '+(CPT.env[m]?'envoyé le '+CPT.env[m]:en?'se clôture le '+f.getDate()+'/'+p2(f.getMonth()+1)+' au soir':'prêt à envoyer'))+'"></div>'+
+   '<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(TG.length,6)+'">'+TG.join('')+'</div></div>'}
  X.xopen('Dossier de '+nomMois(m).toLowerCase(),L.length+' dépense'+(L.length>1?'s':'')+' · rangées par chantier',h,
   en||CPT.env[m]?'<button class="btn go" data-xback2>Retour</button>':'<button class="btn" '+(arm?'data-cpann>Annuler':'data-xback2>Retour')+'</button><button class="btn go'+(arm?' dv-arm':'')+'" data-cpsend="'+m+'">'+(arm?'Oui, envoyer à '+esc(CPT.mail||'mon comptable'):'Envoyer au comptable')+'</button>',null,true);}
 
+function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
+function tu(at,ic,b,sm){var t=at?'button':'div';return '<'+t+(at?' type="button" ':' ')+'class="rs-t rs-b'+(at?'':' iv-nb')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</'+t+'>'}
 /* Une liste dans le panneau : un chantier, une catégorie, ou tout */
 function liste(titre,sous,L,foot,ici){L=L.slice();
  X.xopen(titre,sous,(L.length?'<div class="card cf-ou"><small>Total HT</small><b>'+eur(somme(L))+'</b></div><div class="card lst cf-l">'+L.map(function(x){return ligne(x,ici)}).join('')+'</div>':'<p class="hint">Rien pour l\'instant.</p>'),foot||'<button class="btn" data-xclose>Fermer</button><button class="btn go" data-depadd>Ajouter</button>',null,$('#xsheet').classList.contains('on'));}
 
 /* Fiche d'une dépense */
 function fiche(id){var x=tout().filter(function(z){return z.id===id})[0];if(!x)return;var d=x.x,c=x.ch&&CH[x.ch];
+ /* 8/12 Cyril : toutes les fenêtres en tuiles (bloc noir = le montant ; tuiles à peu près carrées, seulement l'essentiel) */
+ if(rfT()){var SRC={chantier:'depuis la fiche du chantier',photo:'en photo',cliky:'en photo, lue par Cliky',voix:'à la voix',main:'à la main'},tv=d?String(d.tva).replace('.',','):'';
+  var T=[];
+  if(d)T.push(tu('',IC.eur,eur(d.ttc)+' TTC','dont TVA '+tv+' % : '+eur(r2(d.ttc-x.ht))));
+  T.push(tu('',CAT[x.cat||'autre'][1],CAT[x.cat||'autre'][0],'Ce que c\'est'));
+  T.push(c?tu('data-depvoirch="'+x.ch+'"',IC.chantier,c.n,d?'Voir le chantier':'Coût réel · se modifie là-bas'):tu('',ICS.fg,'Frais généraux','Hors chantier'));
+  if(d)T.push(d.img?'<div class="rs-t rs-b dp-tk"><span class="rs-i"><img alt="Photo du ticket" src="'+d.img+'"></span><b>Ticket en photo</b><small>Ajoutée '+SRC[x.src]+'</small></div>':tu('data-depadd="'+d.id+'"',IC.photo,d.ph?'Ticket en photo':'Pas de photo',d.ph?'Ajoutée '+SRC[x.src]:'Ajoutée '+SRC[x.src]+' · ajouter la photo'));
+  X.xopen(x.ou,eur(x.ht)+' HT'+(x.d?' · '+x.d:''),'<div class="rf-xhd" hidden data-k="'+esc(CAT[x.cat||'autre'][0])+'" data-n="'+esc(eur(x.ht))+'" data-u="HT" data-s="'+esc([x.d,c?c.n:'Frais généraux'].filter(Boolean).join(' · '))+'"></div><div class="iv-f iv-seul"><div class="iv-p rs-q n'+T.length+'">'+T.join('')+'</div></div>',
+   (d?'<button class="btn" data-depsup="'+d.id+'">Supprimer</button><button class="btn go" data-depadd="'+d.id+'">Modifier</button>':'<button class="btn go" data-xclose>Fermer</button>'),null,$('#xsheet').classList.contains('on'));return}
  var h=(d&&d.ph?'<div class="dp-ph'+(d.img?'':' vide')+'">'+(d.img?'<img alt="Photo du ticket" src="'+d.img+'">':IC.photo+'<span>Photo du ticket</span>')+'</div>':'')+
   '<div class="card"><div class="kv"><span>Hors taxes</span><b>'+eur(x.ht)+'</b>'+(d?'<span>TVA '+String(d.tva).replace('.',',')+' %</span><b>'+eur(r2(d.ttc-x.ht))+'</b><span>Payé TTC</span><b>'+eur(d.ttc)+'</b>':'')+
   '<span>C\'est</span><b>'+CAT[x.cat||'autre'][0]+'</b><span>Pour</span><b>'+esc(c?c.n:'Frais généraux')+'</b>'+(x.d?'<span>Date</span><b>'+esc(x.d)+'</b>':'')+
@@ -169,6 +197,15 @@ var F={};
 function form(id){var pre=/^ch:/.test(id||'')?id.slice(3):null,mo=/^mois:/.test(id||'')?id.slice(5):null;if(pre||mo)id=null;var x=id&&dep(id);
  var jd=x&&x.j?x.j:mo?(mo===moisDe(isoJ(new Date()))?isoJ(new Date()):isoJ(finMois(mo))):isoJ(new Date());F={id:id||null,cat:x&&x.cat||null,tva:x?x.tva:20,img:x&&x.img||null,ph:x&&x.ph||0,src:x?x.src:'main'};
  var K=Object.keys(CH).filter(function(k){return CH[k].st!=='done'}).concat(Object.keys(CH).filter(function(k){return CH[k].st==='done'}));
+ /* 8/12 Cyril : toutes les fenêtres en tuiles, rien ne défile (SE compris) : la photo et le montant côte à côte, les 5 « C'est… », puis Chantier / Date / Où / TVA en tuiles (mêmes id, mêmes branchements) */
+ var h2=rfT()?'<div class="iv-fm dp-fm">'+
+  '<div class="iv-2 iv-22"><label class="rs-t rs-b dp-ph2" id="dp-photo"><input type="file" accept="image/*" capture="environment" id="dp-file" hidden><span class="rs-i">'+(F.img?'<img alt="" src="'+F.img+'">':IC.photo)+'</span><b>'+(F.img||F.ph?'Ticket en photo':'Photo du ticket')+'</b><small>'+esc(x&&x.ranger&&x.lu?'Lu par Cliky':F.img||F.ph?'touchez pour la refaire':'ticket, facture, reçu')+'</small></label>'+
+  '<label class="rs-t iv-in dp-mt2"><small>Montant hors taxes</small><span class="dp-mm2"><input id="dp-m" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Montant hors taxes" value="'+(x&&x.ttc?fr(ht(x)):'')+'"><i>€ HT</i></span><small id="dp-ttc"></small></label></div>'+
+  '<div class="dp-cats dp-cats2" role="group" aria-label="C\'est…">'+ORD.map(function(k){return '<button type="button" class="rs-t" data-dpcat="'+k+'" aria-pressed="'+(F.cat===k)+'">'+CAT[k][1]+'<span>'+CAT[k][0]+'</span></button>'}).join('')+'</div>'+
+  '<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Chantier</small><select id="dp-ch"><option value="">Aucun (frais généraux)</option>'+K.map(function(k){return '<option value="'+k+'"'+((x?x.ch:pre)===k?' selected':'')+'>'+esc(CH[k].n)+(CH[k].st==='done'?' (terminé)':'')+'</option>'}).join('')+'</select></label>'+
+  '<label class="rs-t iv-in"><small>Date</small><input id="dp-j" type="date" value="'+jd+'" max="'+isoJ(new Date())+'"></label></div>'+
+  '<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Où</small><input id="dp-ou" autocomplete="off" placeholder="facultatif" value="'+esc(x&&x.ou||'')+'"></label>'+
+  '<label class="rs-t iv-in"><small>TVA</small><select id="dp-tvs">'+[0,5.5,10,20].map(function(t){return '<option value="'+t+'"'+(t===F.tva?' selected':'')+'>'+String(t).replace('.',',')+' %</option>'}).join('')+'</select></label></div></div>':null;
  /* 2/12 Cyril : le formulaire au style des widgets : la photo, le montant en grand, 5 tuiles « C'est… », puis un bloc Chantier / Date / Où / TVA */
  var h='<div class="cf-form dp-form dpw-form">'+
   '<label class="dp-photo'+(F.img||F.ph?' on':'')+'" id="dp-photo"><input type="file" accept="image/*" capture="environment" id="dp-file" hidden>'+
@@ -183,20 +220,24 @@ function form(id){var pre=/^ch:/.test(id||'')?id.slice(3):null,mo=/^mois:/.test(
   '<details class="dp-tva dpw-r"><summary><span>TVA</span><b id="dp-tv">'+String(F.tva).replace('.',',')+' %</b></summary><div class="seg" role="tablist">'+[0,5.5,10,20].map(function(t){return '<button type="button" role="tab" data-dptva="'+t+'" aria-selected="'+(t===F.tva)+'">'+String(t).replace('.',',')+' %</button>'}).join('')+'</div></details>'+
   '</div>'+
   '<div class="dp-opt">'+(window.PCTAG?PCTAG('cliky'):'<b>Option Cliky</b> ')+'Le ticket photographié est lu tout seul, montant et magasin remplis. Sans l\'option, vous tapez ou dictez le montant.</div></div>';
+ if(h2)h=h2;
  X.xopen(x?(x.ranger?'Ranger le ticket':'Modifier la dépense'):'Ajouter une dépense',x&&x.ranger?'Il ne manque que le chantier':'Trois choses, et c\'est rangé',h,'<button class="btn" data-xclose>Annuler</button><button class="btn go" data-depok>Enregistrer</button>',function(){
   var f=$('#dp-file');if(f)f.addEventListener('change',function(){if(f.files&&f.files[0])photo(f.files[0])});
   var mm=$('#dp-m');if(mm)mm.addEventListener('input',majTtc);majTtc();
+  var tvs=$('#dp-tvs');if(tvs)tvs.addEventListener('change',function(){F.tva=+tvs.value;F.tvaMain=1;majTva()});
   if(!x){var m=$('#dp-m');if(m&&!matchMedia('(pointer:coarse)').matches)setTimeout(function(){m.focus()},250)}});}
-function majTtc(){var z=$('#dp-ttc'),m=num(($('#dp-m')||{}).value);if(z)z.textContent=m>0?'Soit '+eur(r2(m*(1+F.tva/100)))+' TTC avec la TVA à '+String(F.tva).replace('.',',')+' %.':'Le montant HT est écrit sur le ticket, juste avant la TVA.'}
+function majTtc(){var z=$('#dp-ttc'),m=num(($('#dp-m')||{}).value);if(z&&z.tagName==='SMALL'){z.textContent=m>0?'Soit '+eur(r2(m*(1+F.tva/100)))+' TTC':'Écrit avant la TVA';return}if(z)z.textContent=m>0?'Soit '+eur(r2(m*(1+F.tva/100)))+' TTC avec la TVA à '+String(F.tva).replace('.',',')+' %.':'Le montant HT est écrit sur le ticket, juste avant la TVA.'}
 /* La photo est réduite (elle reste lisible) pour tenir sur l'appareil ; avec Cliky, le ticket est lu */
 function photo(file){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,720/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
   try{F.img=cv.toDataURL('image/jpeg',.62)}catch(e){F.img=null}F.ph=1;
-  var l=$('#dp-photo');if(l){l.classList.add('on');var pi=l.querySelector('.dp-pi,img');if(pi)pi.outerHTML='<img alt="" src="'+(F.img||'')+'">';l.querySelector('.dp-pt b').textContent='Ticket en photo';l.querySelector('.dp-pt small').textContent='touchez pour la refaire'}
-  if($('#dp-m')&&!$('#dp-m').value){var w=document.createElement('div');w.className='airead dp-lu';w.innerHTML='<span class="spin"></span>Cliky lit le ticket…';l.insertAdjacentElement('afterend',w);
+  var l=$('#dp-photo');if(l&&l.classList.contains('rs-t')){l.querySelector('.rs-i').innerHTML='<img alt="" src="'+(F.img||'')+'">';l.querySelector('b').textContent='Ticket en photo';l.querySelector('small').textContent='touchez pour la refaire';l=null}
+  if(l){l.classList.add('on');var pi=l.querySelector('.dp-pi,img');if(pi)pi.outerHTML='<img alt="" src="'+(F.img||'')+'">';l.querySelector('.dp-pt b').textContent='Ticket en photo';l.querySelector('.dp-pt small').textContent='touchez pour la refaire'}
+  var lt=$('#dp-photo.rs-t small');if(lt&&$('#dp-m')&&!$('#dp-m').value){lt.textContent='Cliky lit le ticket…';setTimeout(function(){if(!$('#dp-m'))return;$('#dp-m').value='19,83';majTtc();if(!$('#dp-ou').value)$('#dp-ou').value='Gedimat';choisir('mat');F.src='cliky';lt.textContent='Lu par Cliky. Démo : vérifiez le montant'},1300)}
+  else if($('#dp-m')&&!$('#dp-m').value){var w=document.createElement('div');w.className='airead dp-lu';w.innerHTML='<span class="spin"></span>Cliky lit le ticket…';l.insertAdjacentElement('afterend',w);
    setTimeout(function(){if(!$('#dp-m'))return;$('#dp-m').value='19,83';majTtc();if(!$('#dp-ou').value)$('#dp-ou').value='Gedimat';choisir('mat');F.src='cliky';w.innerHTML='✓ Lu par Cliky. Démo : montant d\'exemple, vérifiez-le.'},1300)}};im.src=r.result};r.readAsDataURL(file);}
 function choisir(k){F.cat=k;$$('[data-dpcat]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.dpcat===k))});
  if(!F.tvaMain){F.tva=CAT[k][2];majTva()}}
-function majTva(){majTtc();var t=$('#dp-tv');if(t)t.textContent=String(F.tva).replace('.',',')+' %';$$('[data-dptva]').forEach(function(b){b.setAttribute('aria-selected',String(+b.dataset.dptva===F.tva))})}
+function majTva(){majTtc();var tv2=$('#dp-tvs');if(tv2)tv2.value=String(F.tva);var t=$('#dp-tv');if(t)t.textContent=String(F.tva).replace('.',',')+' %';$$('[data-dptva]').forEach(function(b){b.setAttribute('aria-selected',String(+b.dataset.dptva===F.tva))})}
 function ok(){var m=num($('#dp-m').value);
  if(!(m>0)){$('#dp-m').focus();X.toast('Il manque le montant','Le montant hors taxes, écrit sur le ticket.');return}
  if(!F.cat){X.toast('C\'est quoi ?','Touchez Matériaux, Carburant, Repas, Outillage ou Autre.');return}
@@ -209,7 +250,7 @@ function ok(){var m=num($('#dp-m').value);
  X.toast(neuf?'Dépense ajoutée : '+eur(m)+' HT':'Dépense rangée',x.ch?'Rangée dans le chantier '+CH[x.ch].n+', son coût réel est à jour.':'Rangée dans les frais généraux.');}
 
 /* ---------- clics ---------- */
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-dep],[data-depadd],[data-depok],[data-dpcat],[data-dptva],[data-depch],[data-depcat],[data-deptout],[data-depcompta],[data-depsup],[data-depvoirch],[data-depmois],[data-depseg],[data-cpok],[data-cpm],[data-cpsend],[data-cpann],[data-cpreg],[data-xback2]');if(!b)return;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-dep],[data-depadd],[data-depok],[data-dpcat],[data-dptva],[data-depch],[data-depcat],[data-deptout],[data-depcompta],[data-depsup],[data-depvoirch],[data-depmois],[data-depseg],[data-cpok],[data-cpm],[data-cpg],[data-cpsend],[data-cpann],[data-cpreg],[data-xback2]');if(!b)return;
  var a=function(n){return b.getAttribute(n)};
  if(b.hasAttribute('data-dep'))fiche(a('data-dep'));
  else if(b.hasAttribute('data-depadd'))form(a('data-depadd'));
@@ -224,6 +265,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  else if(b.hasAttribute('data-depmois')){var n2=decaler(MOIS,+a('data-depmois'));if(n2<=moisDe(isoJ(new Date()))){MOIS=n2;vue();}}
  else if(b.hasAttribute('data-cpok')){var on=$('#cp-on').checked,ml=$('#cp-m').value.trim();if(on&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ml)){$('#cp-m').focus();X.toast('Il manque l\'adresse','Celle de votre comptable, pour lui envoyer le dossier.');return}CPT.on=on;CPT.mail=ml;saveC();X.xclose();vue();if(on){comptable();X.toast('C\'est réglé','Le dossier se préparera tout seul à la fin de chaque mois.')}else X.toast('Option non cochée','Vos dépenses restent rangées ici, mois par mois.');}
  else if(b.hasAttribute('data-cpreg')){var wason=CPT.on;CPT.on=false;comptable();CPT.on=wason;setTimeout(function(){var c=$('#cp-on');if(c)c.checked=wason},0);}
+ else if(b.hasAttribute('data-cpg')){var q=a('data-cpg').split('|'),Lg=duMois(tout(),q[0]).filter(function(x){return (x.ch||'')===q[1]}),cg=q[1]&&CH[q[1]],Tg=Lg.map(function(x){return '<button type="button" class="rs-t rs-b" data-dep="'+esc(x.id)+'"><span class="rs-i">'+CAT[x.cat||'autre'][1]+'</span><b>'+esc(x.ou)+'</b><small>'+eur(x.ht)+' HT'+(x.d?' · '+esc(x.d):'')+'</small><span class="iv-d"><em>'+(x.x&&x.x.ph?'Photo du ticket':x.src==='chantier'?'Facture du chantier':'Sans photo')+'</em></span></button>'});
+  X.xopen(cg?cg.n:'Frais généraux',nomMois(q[0])+' · '+eur(somme(Lg))+' HT','<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(Tg.length,6)+'">'+Tg.join('')+'</div></div>','<button class="btn go" data-xclose>Retour</button>',null,true);}
  else if(b.hasAttribute('data-cpm')){ARMEC='';dossier(a('data-cpm'));}
  else if(b.hasAttribute('data-cpann')){var m3=ARMEC;ARMEC='';X.xclose();comptable();dossier(m3);}
  else if(b.hasAttribute('data-cpsend')){var m4=a('data-cpsend');if(ARMEC!==m4){ARMEC=m4;X.xclose();comptable();dossier(m4);return}ARMEC='';CPT.env[m4]=new Date().toLocaleDateString('fr-FR');saveC();vue();X.xclose();comptable();X.toast('Dossier de '+nomMois(m4).toLowerCase()+' envoyé','Démo : rien n\'est parti. En vrai, votre comptable reçoit le PDF et les photos.');}
