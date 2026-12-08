@@ -2627,7 +2627,13 @@ function lierRes(c){lierResCard(c);
 var NC=null;
 function nouveau(){var CC=clientsChoix(),K=CC.map(function(x){return x.k}),CI={};CC.forEach(function(x){CI[x.k]=x});NC=NC||{cli:K[0]||''};if(K.indexOf(NC.cli)<0)NC.cli=K[0]||'';
  var d0=new Date(),d1=new Date(d0.getTime()+86400000);var iso=function(d){return d.toISOString().slice(0,10)};
- X.xopen('Créer un chantier','Choisissez le client, puis les travaux','<div class="ch-f">'+
+ /* 8/12 Cyril : toutes les fenêtres en tuiles. Le formulaire = des champs en tuiles (mêmes id, mêmes branchements) */
+ var fm=rfOn()?'<div class="iv-fm"><div class="iv-2"><label class="rs-t iv-in"><small>Pour quel client</small><select id="nc-c">'+K.map(function(k){return '<option value="'+esc(k)+'"'+(NC.cli===k?' selected':'')+'>'+esc(CI[k].n)+(CI[k].v?' · '+esc(CI[k].v):'')+'</option>'}).join('')+'</select></label>'+
+  '<button type="button" class="rs-t rs-b iv-nc" id="nc-nc"><span class="rs-i">'+IC.plus+'</span><b>Nouveau client</b></button></div>'+
+  '<label class="rs-t iv-in"><small>Les travaux</small><input id="nc-t" placeholder="Par ex. cloison du séjour avec une porte" value="'+esc(NC.t||'')+'" autocomplete="off"></label>'+
+  '<label class="rs-t iv-in"><small>Ville du chantier</small><input id="nc-v" placeholder="Ville" value="'+esc(NC.v||(CI[NC.cli]&&CI[NC.cli].v)||'')+'" autocomplete="off"></label>'+
+  '<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Début</small><input type="date" id="nc-d1" value="'+(NC.d1||iso(d0))+'"></label><label class="rs-t iv-in"><small>Fin</small><input type="date" id="nc-d2" value="'+(NC.d2||iso(d1))+'"></label></div></div>':null;
+ X.xopen('Créer un chantier',fm?'Ensuite : pré-devis, devis et factures dans le chantier':'Choisissez le client, puis les travaux',fm||'<div class="ch-f">'+
   '<label>Pour quel client<select id="nc-c">'+K.map(function(k){return '<option value="'+esc(k)+'"'+(NC.cli===k?' selected':'')+'>'+esc(CI[k].n)+(CI[k].v?' · '+esc(CI[k].v):'')+'</option>'}).join('')+'</select></label>'+
   '<button type="button" class="lnk" id="nc-nc">+ Nouveau client</button>'+
   '<label>Les travaux<input id="nc-t" placeholder="Par ex. cloison du séjour avec une porte" value="'+esc(NC.t||'')+'"></label>'+
@@ -2694,18 +2700,20 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
   var b=bar.querySelectorAll('button'),sp=bar.querySelector('span');
   var va=function(){T.forEach(function(t,i){t.hidden=i<pg*per||i>=pg*per+per});sp.textContent=(pg+1)+' sur '+np;b[0].disabled=pg===0;b[1].disabled=pg>=np-1};
   b[0].addEventListener('click',function(){if(pg>0){pg--;va()}});b[1].addEventListener('click',function(){if(pg<np-1){pg++;va()}});va()}
- /* 8/12 17h24 Cyril « ça rend très mal les blocs allongés » : on choisit le nombre de colonnes (1, 2, ou 3 sur grand écran)
-    qui donne les tuiles les plus carrées. Avec 2 tuiles sur téléphone, elles passent l'une sous l'autre, larges. */
- function carre(g){if((g.classList.contains('iv-tous')&&document.querySelector('#xsheet #iv-ps'))||g.classList.contains('iv-ic')||!g.offsetParent)return;if(g.classList.contains('iv-tous'))g.style.removeProperty('grid-template-rows');
-  var T=[].slice.call(g.children).filter(function(t){return !t.hidden});T.forEach(function(t){t.style.removeProperty('grid-column')});g.style.removeProperty('grid-template-columns');
+ /* 8/12 Cyril « je n'aime pas du tout les blocs allongés… même s'il y a de la place, tant pis » : les tuiles restent à peu près
+    carrées (hauteur ≤ largeur, jamais plus de 1,25 fois plus large que haute). S'il reste de la place, elle reste en bas.
+    Téléphone : 2 colonnes ; grand écran (≥ 600 px) : jusqu'à 3. Le même calcul sur SE et grand iPhone donne les mêmes tuiles. */
+ function carre(g){if(g.classList.contains('iv-ic')||!g.offsetParent)return;
+  ['grid-template-columns','grid-auto-rows','grid-template-rows','align-content'].forEach(function(k){g.style.removeProperty(k)});
+  var T=[].slice.call(g.children).filter(function(t){return !t.hidden});T.forEach(function(t){t.style.removeProperty('grid-column')});
   var n=T.length;if(!n)return;var r=g.getBoundingClientRect(),gap=parseFloat(getComputedStyle(g).rowGap)||10,W=r.width,H=r.height;if(W<50||H<50)return;
-  /* même disposition sur tous les téléphones (SE comme grand iPhone) : décidée par le nombre de tuiles, pas par la hauteur de l'écran.
-     1 à 4 tuiles : l'une sous l'autre, larges ; 4 et plus : 2 colonnes ; grand écran (iPad, PC) à partir de 7 : 3 colonnes */
-  var best=n<=4?1:(W>=600&&n>=7?3:2);
-  if(!best||best===2)return;g.style.setProperty('grid-template-columns','repeat('+best+',minmax(0,1fr))','important');
-  T.forEach(function(t){t.style.setProperty('grid-column','auto','important')});
-  if(best===3&&n%3){var l=T[n-1];l.style.setProperty('grid-column','span '+(4-n%3),'important')}}
- function ajuste(){[].forEach.call(xi.querySelectorAll('.mt-sc'),pages);[].forEach.call(xi.querySelectorAll('.iv-p'),carre);[].forEach.call(xi.querySelectorAll('.iv-p'),tient);var L=[].slice.call(xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em')).concat([].slice.call(document.querySelectorAll('#chx .ch-st b,#chx .ch-st small,#chx .chw-rn,#chx .chw-l1 b')));var mi=99,red=0;for(var i=0;i<L.length;i++){var e=L[i];e.style.removeProperty('font-size');e.style.removeProperty('letter-spacing');if(!e.offsetParent)continue;
+  var cmax=W>=600?3:2,best=0,bh=0,ba=0;
+  for(var c=1;c<=cmax;c++){var rows=Math.ceil(n/c),w=(W-(c-1)*gap)/c,h=Math.min(w,(H-(rows-1)*gap)/rows);if(h<84||w>1.25*h)continue;if(h*w>ba){ba=h*w;best=c;bh=h}}
+  if(!best){best=Math.min(cmax,Math.max(1,n));var rw=Math.ceil(n/best);bh=Math.max(84,(H-(rw-1)*gap)/rw)}
+  g.style.setProperty('grid-template-columns','repeat('+best+',minmax(0,1fr))','important');g.style.setProperty('grid-template-rows','none','important');
+  g.style.setProperty('grid-auto-rows',Math.floor(bh)+'px','important');g.style.setProperty('align-content','start','important');
+  T.forEach(function(t){t.style.setProperty('grid-column','auto','important')})}
+ function ajuste(){[].forEach.call(xi.querySelectorAll('.mt-sc'),pages);[].forEach.call(xi.querySelectorAll('.iv-p'),tient);[].forEach.call(xi.querySelectorAll('.iv-p'),carre);var L=[].slice.call(xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em')).concat([].slice.call(document.querySelectorAll('#chx .ch-st b,#chx .ch-st small,#chx .chw-rn,#chx .chw-l1 b')));var mi=99,red=0;for(var i=0;i<L.length;i++){var e=L[i];e.style.removeProperty('font-size');e.style.removeProperty('letter-spacing');if(!e.offsetParent)continue;
    /* 8/12 nom de tuile de la fiche chantier coupé sur SE (« Fournitur… », « Conversatio ») : il rapetisse un peu, jusqu'à 9 px */
    var f=parseFloat(getComputedStyle(e).fontSize),n=0,mn=/chw-/.test(e.className+e.parentElement.className)?8.5:10;var cp=mn===8.5?function(x){var r=document.createRange();r.selectNodeContents(x);return r.getBoundingClientRect().width>x.clientWidth-.5||x.scrollHeight>x.clientHeight+1}:coupe;if(mn===8.5&&cp(e))e.style.setProperty('letter-spacing','-.02em','important');while(cp(e)&&f>mn&&n<12){f-=.5;e.style.setProperty('font-size',f+'px','important');n++}if(mn===8.5){mi=Math.min(mi,f);if(n)red=1}}
   /* même taille pour tous les noms de tuiles de la fiche (le plus petit) */

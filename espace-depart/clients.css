@@ -368,3 +368,8 @@ html body:not(#z):not(#y):not(#w):not(#v) #xsheet .cl-f .clw-dt[aria-selected=tr
 html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-dt{padding:10px 8px!important}
 html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-dt b{font-size:12px!important;letter-spacing:-.01em}
 }
+
+/* 8/12 Nouveau client : rien ne défile, le formulaire se range en pages ‹ › s'il ne tient pas (clients.js formPages) */
+html.rf #x-in>.cl-form{flex:1 1 auto;min-height:0;overflow:hidden}
+html.rf #x-in>.cl-form .cf-pgx{display:none!important}
+html.rf #x-in>.cl-form.cf-pgon>.iv-pg{margin-top:auto}

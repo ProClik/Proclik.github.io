@@ -1212,7 +1212,7 @@ html.rf.rfpg-on[data-theme=dark] #xsheet .chs-t:not([aria-pressed="true"]) svg{b
 @media (max-width:360px){#ch-phv .phv-act:has(>.phv-a:nth-child(5)) .phv-a small{font-size:10px}}
 #xsheet .iv-p .rs-b .rs-i{width:clamp(28px,min(17cqh,17cqw),72px);height:clamp(28px,min(17cqh,17cqw),72px)}
 #xsheet .iv-p>[hidden]{display:none!important}
-#xsheet .iv-p .rs-b,#xsheet .iv-s .rs-b,#xsheet .rs-g .rs-b{padding:clamp(12px,5%,24px)!important}#xsheet .iv-p .rs-b b{margin-top:4px}
+#xsheet .iv-p .rs-b,#xsheet .iv-s .rs-b,#xsheet .rs-g .rs-b{padding:clamp(12px,7%,32px)!important}#xsheet .iv-p .rs-b b{margin-top:4px}
 /* fenêtres de choix (Qui doit corriger, Où, Relancer qui…) : mêmes tuiles qui remplissent la fenêtre */
 #x-in>.rs-q.iv-p{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr)}
 #xsheet .rs-q.iv-p>:last-child:nth-child(odd){grid-column:1/-1}
@@ -1297,3 +1297,8 @@ html.rf.rfpg-on #chx .chag2 .ch-st small.chag-np{color:var(--rf-red)}
 html.rf.rfpg-on body:not(#z) #chx .chag2{align-content:stretch;align-items:stretch;grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
 html.rf.rfpg-on body:not(#z) #chx .chag2>.ch-st{align-self:stretch;height:auto;min-height:0;max-height:none;margin:0}
 html.rf.rfpg-on body:not(#z) #chx .chag2 .ch-st .chag-pa{width:clamp(34px,min(30cqh,24cqw),96px);height:clamp(34px,min(30cqh,24cqw),96px);font-size:clamp(13px,min(11cqh,9cqw),36px)}
+
+/* 8/12 Créer un chantier en tuiles : la liste des clients écrite comme les autres champs ; « Nouveau client » en tuile à côté ; Début et Fin côte à côte */
+html body #xsheet .iv-in select{border:0!important;background:none!important;box-shadow:none!important;padding:2px 0!important;margin:0!important;font:inherit;font-size:16px!important;font-weight:600;color:inherit;outline:0;min-height:0!important;width:100%!important;max-width:100%!important;-webkit-appearance:none;appearance:none;text-overflow:ellipsis}
+#x-in>.iv-fm>.iv-2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:10px;min-height:0}
+#x-in>.iv-fm>.iv-2.iv-22{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
