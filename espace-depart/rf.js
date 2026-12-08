@@ -388,7 +388,7 @@ function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),
   h+=["L","M","M","J","V","S","D"].map(function(j){return '<div class="rf-wd">'+j+"</div>"}).join("");
   /* 8/12 Cyril (« la meilleure façon ? ») : sur iPad / PC, chaque chantier = une BARRE continue sous les jours, comme les grandes applis ;
      on attrape la barre pour la déplacer, on tire son bout pour l'allonger ou la raccourcir */
-  var BAR=ge()&&window.PCCH&&PCCH.jours,LN={},JR={},FIN=[];
+  var BAR=window.PCCH&&PCCH.jours,LN={},JR={},FIN=[];
   if(BAR){var ids0=[];for(var i0=0;i0<nbs*7;i0++)chIds(iso(plus(deb,i0))).forEach(function(id){if(ids0.indexOf(id)<0)ids0.push(id)});
     ids0.forEach(function(id){JR[id]=PCCH.jours(id)});ids0.sort(function(a,b){return (JR[a][0]||"")<(JR[b][0]||"")?-1:1}).forEach(function(id){var J=JR[id],n=0;while(FIN[n]&&FIN[n]>=(J[0]||""))n++;LN[id]=n;FIN[n]=J[J.length-1]||""})}
   for(var i=0;i<nbs*7;i++){var y=plus(deb,i),kk=iso(y),L=evs(kk),ot=y.getMonth()!==x.getMonth(),we=i%7>=5,on=kk===k,pt="",ch=L.some(estCh);
@@ -486,7 +486,7 @@ function ajusteP(){var sm=$(".rfps",pl);if(sm){sm.classList.remove("rf-cpt");if(
     var dd=$(".rfeq-d",q)||q,deb=function(){return dd.scrollHeight>dd.clientHeight+1||$$(".rftl",q).some(function(t){return t.scrollHeight>t.clientHeight+1})};q.classList.remove("rf-dfl");if(deb())q.classList.add("rf-cpt");if(deb())q.classList.add("rf-cpt2");if(deb())q.classList.add("rf-cpt3");if(deb())q.classList.add("rf-dfl")}
   var eg=$(".rfeg",pl);if(eg){eg.style.height="";eg.style.height=Math.max(260,Math.floor(bas()-eg.getBoundingClientRect().top))+"px"}
   var m=$(".rfpm .rfmg",pl);if(m){var top=m.getBoundingClientRect().top,cards=$(".rfpm>div:last-child",pl),ch=cards?cards.offsetHeight+10:0,nbs=+m.dataset.n||5;
-    var cell=Math.max(40,Math.min($(".rf-mb",m)?104:58,Math.floor((bas()-top-ch-24-4*nbs)/nbs)));$$("button",m).forEach(function(b){b.style.height=cell+"px"});
+    var cell=Math.max(40,Math.min($(".rf-mb",m)&&ge()?104:58,Math.floor((bas()-top-ch-24-4*nbs)/nbs)));$$("button",m).forEach(function(b){b.style.height=cell+"px"});
     /* 8/12 : la page ne défile jamais (iPhone SE : 4 px de trop) */var dpm=document.scrollingElement.scrollHeight-innerHeight;if(dpm>0){cell=Math.max(34,cell-Math.ceil(dpm/nbs));$$("button",m).forEach(function(b){b.style.height=cell+"px"})}}}
 pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(!a)return;var v=a.dataset.rfp;
   if(v.indexOf("t:")===0){PT=v.slice(2);lsS("pc-rf-pl",PT);var s=$('[data-seg="'+PT+'"]');if(PT==="carte"&&s)s.click();pl._h="";plan();return}
@@ -509,31 +509,34 @@ pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(
    Un simple appui reste un appui (choisir le jour). Sur téléphone : la fenêtre du chantier (le glisser s'y déclencherait par erreur). */
 (function(){var G=null;
  function cell(x,y){var el=d.elementFromPoint(x,y);return el&&el.closest&&el.closest("#rfpl .rfmg [data-rfp^='mo:']")}
+ /* la bulle reste dans l'écran (téléphone) */function pos(t,e){t.style.left="0px";var w=t.offsetWidth,x=Math.max(8-14,Math.min(e.clientX,innerWidth-w-14-8));t.style.left=x+"px";t.style.top=e.clientY+"px"}
  function nettoie(){$$("#rfpl .rfmg .rf-gl,#rfpl .rfmg .rf-gs,#rfpl .rfmg .rf-gx").forEach(function(b){b.classList.remove("rf-gl","rf-gs","rf-gx")});var t=$("#rf-glt");if(t)t.remove()}
  function ouvDiff(a,b){if(!window.PCCH||!PCCH.ouvPlus)return 0;var n=0,x=a;if(b>a){while(x<b&&n<400){x=PCCH.ouvPlus(x,1);n++}if(x>b)n--}else{while(x>b&&n>-400){x=PCCH.ouvPlus(x,-1);n--}}return n}
- pl.addEventListener("pointerdown",function(e){if(!ge()||PT!=="mois"||!window.PCCH||!PCCH.glisse)return;var b=e.target.closest&&e.target.closest(".rfmg [data-rfp^='mo:']");if(!b)return;
+ pl.addEventListener("pointerdown",function(e){if(PT!=="mois"||!window.PCCH||!PCCH.glisse)return;if(G&&G.t)clearTimeout(G.t);G=null;var b=e.target.closest&&e.target.closest(".rfmg [data-rfp^='mo:']");if(!b)return;
    var k=b.dataset.rfp.slice(3),br=e.target.closest(".rf-br"),ids=br?[br.dataset.ch]:chIds(k);if(!ids.length)return;
    var J=PCCH.jours?PCCH.jours(ids[0]):[],Jf=J.filter(function(x){return x>=TOD()}),bout;
    if(br){/* la barre : son bout = allonger / raccourcir ; ailleurs = tout le chantier (à venir) bouge */
      bout=!!e.target.closest(".rf-br-h");if(!Jf.length)return;if(!bout)k=Jf[0];else k=J[J.length-1]}
    else{if(k<TOD())return;bout=Jf.length>1&&k===J[J.length-1]}
-   G={id:ids[0],k:k,k0:b.dataset.rfp.slice(3),x:e.clientX,y:e.clientY,on:false,n:0,pid:e.pointerId,b:b,bout:bout,Jf:Jf,k2:k}});
- pl.addEventListener("pointermove",function(e){if(!G)return;if(!G.on){if(Math.abs(e.clientX-G.x)+Math.abs(e.clientY-G.y)<10)return;G.on=true;try{pl.setPointerCapture(G.pid)}catch(_){}
+   G={id:ids[0],k:k,k0:b.dataset.rfp.slice(3),x:e.clientX,y:e.clientY,on:false,n:0,pid:e.pointerId,b:b,bout:bout,Jf:Jf,k2:k};
+   /* 8/12 Cyril : aussi sur téléphone, avec un APPUI LONG (½ s, petite vibration) pour ne rien déplacer par erreur ; un appui court reste un appui */
+   if(!ge()||e.pointerType==="touch"){var g0=G;g0.lp=1;g0.t=setTimeout(function(){if(G!==g0)return;g0.lp=0;g0.arme=1;b.classList.add("rf-pris");if(navigator.vibrate)navigator.vibrate(12)},450)}});
+ pl.addEventListener("pointermove",function(e){if(!G)return;if(G.lp){if(Math.abs(e.clientX-G.x)+Math.abs(e.clientY-G.y)>=10){clearTimeout(G.t);G=null}return}if(!G.on){if(!G.arme&&Math.abs(e.clientX-G.x)+Math.abs(e.clientY-G.y)<10)return;G.on=true;try{pl.setPointerCapture(G.pid)}catch(_){}
     var t=d.createElement("div");t.id="rf-glt";t.className="rf-glt";d.body.appendChild(t);if(navigator.vibrate)navigator.vibrate(8)}
    e.preventDefault();var c=cell(e.clientX,e.clientY),t=$("#rf-glt"),k2=c?c.dataset.rfp.slice(3):G.k0,n=ouvDiff(G.bout?G.k:G.k0,k2);G.n=n;
    if(G.bout){$$("#rfpl .rfmg .rf-gl,#rfpl .rfmg .rf-gs,#rfpl .rfmg .rf-gx").forEach(function(x){x.classList.remove("rf-gl","rf-gs","rf-gx")});
      var f0=G.Jf[0],fin=k2<f0?f0:k2;G.k2=fin;var plus2=0,moins=0;
      if(fin>G.k){var x=PCCH.ouvPlus(G.k,1);while(x<=fin){var y=$('#rfpl .rfmg [data-rfp="mo:'+x+'"]');if(y)y.classList.add("rf-gl");plus2++;x=PCCH.ouvPlus(x,1)}}
      else G.Jf.forEach(function(x){if(x>fin){moins++;var y=$('#rfpl .rfmg [data-rfp="mo:'+x+'"]');if(y)y.classList.add("rf-gx")}});
-     if(t){t.style.left=e.clientX+"px";t.style.top=e.clientY+"px";var c1=(X.CH||{})[G.id]||{};t.innerHTML="<b>"+esc(c1.n||"")+"</b><small>"+(plus2?"Fin "+esc(lab(fin))+" · +"+plus2+" jour"+(plus2>1?"s":""):moins?"Fin "+esc(lab(fin))+" · "+moins+" jour"+(moins>1?"s":"")+" en moins":"Tirez pour allonger ou raccourcir")+"</small>"}
+     if(t){var c1=(X.CH||{})[G.id]||{};t.innerHTML="<b>"+esc(c1.n||"")+"</b><small>"+(plus2?"Fin "+esc(lab(fin))+" · +"+plus2+" jour"+(plus2>1?"s":""):moins?"Fin "+esc(lab(fin))+" · "+moins+" jour"+(moins>1?"s":"")+" en moins":"Tirez pour allonger ou raccourcir")+"</small>";pos(t,e)}
      return}
    $$("#rfpl .rfmg .rf-gl,#rfpl .rfmg .rf-gs").forEach(function(x){x.classList.remove("rf-gl","rf-gs")});
    var P=n?PCCH.apercu(G.id,G.k,n):[],ok=P.length&&P[0]>=TOD();
    if(n&&ok)P.forEach(function(k){var x=$('#rfpl .rfmg [data-rfp="mo:'+k+'"]');if(x)x.classList.add("rf-gl")});
    var s=$('#rfpl .rfmg [data-rfp="mo:'+G.k+'"]');if(s)s.classList.add("rf-gs");
-   if(t){t.style.left=e.clientX+"px";t.style.top=e.clientY+"px";var c0=(X.CH||{})[G.id]||{};
-     t.innerHTML="<b>"+esc(c0.n||"")+"</b><small>"+(!n?"Lâchez sur un autre jour":!ok?"Pas avant aujourd’hui":(n>0?"+":"−")+Math.abs(n)+" jour"+(Math.abs(n)>1?"s":"")+" · "+esc(lab(P[0]))+(P.length>1?" → "+esc(lab(P[P.length-1])):""))+"</small>"}},{passive:false});
- function fin(e,annule){if(!G)return;var g=G;G=null;nettoie();if(!g.on)return;
+   if(t){var c0=(X.CH||{})[G.id]||{};
+     t.innerHTML="<b>"+esc(c0.n||"")+"</b><small>"+(!n?"Lâchez sur un autre jour":!ok?"Pas avant aujourd’hui":(n>0?"+":"−")+Math.abs(n)+" jour"+(Math.abs(n)>1?"s":"")+" · "+esc(lab(P[0]))+(P.length>1?" → "+esc(lab(P[P.length-1])):""))+"</small>";pos(t,e)}},{passive:false});
+ function fin(e,annule){if(!G)return;var g=G;G=null;clearTimeout(g.t);if(g.b)g.b.classList.remove("rf-pris");nettoie();if(!g.on){if(g.arme)pl.addEventListener("click",function st(ev){ev.stopPropagation();ev.preventDefault();pl.removeEventListener("click",st,true)},true);return}
    /* le clic qui suit le glisser ne doit pas choisir le jour */
    pl.addEventListener("click",function stop(ev){ev.stopPropagation();ev.preventDefault();pl.removeEventListener("click",stop,true)},true);setTimeout(function(){pl._h="";plan()},400);
    if(annule)return;if(g.bout){if(g.k2!==g.k)PCCH.bout(g.id,g.k2,{apres:function(){pl._h="";plan()}});return}
