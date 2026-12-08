@@ -1965,7 +1965,7 @@ html.rf #rfpl .rfmg button.rf-gs{opacity:.45}
 @media (min-width:900px){html.rf body .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}}
 html.rf #rfpl .rfmg button.rf-gx{background:transparent;border:1.5px dashed var(--rf-red);color:var(--rf-red)}
 html.rf #rfpl .rfmg button.rf-bt{position:relative}html.rf #rfpl .rfmg button.rf-bt::after{content:"";position:absolute;right:6px;top:50%;width:3px;height:40%;transform:translateY(-50%);border-radius:2px;background:var(--rf-la);cursor:ew-resize}
-/* 8/12 Mois iPad / PC : chantiers liés d'un jour à l'autre, 3 styles à choisir (rf.js vueMois BAR, .rfmg.rf-va|vb|vc) */
+/* 8/12 Mois iPad / PC : chantiers liés d'un jour à l'autre, contour fin choisi par Cyril (C, rf.js vueMois BAR, .rfmg.rf-vc) */
 html.rf #rfpl .rfmg button.rf-mb{position:relative;justify-content:flex-start;padding-top:10px;overflow:visible;isolation:isolate}
 html.rf #rfpl .rfmg button.rf-mb>span:first-child,html.rf #rfpl .rfmg button.rf-mb>.rf-pts{position:relative;z-index:2}
 html.rf #rfpl .rfmg .rf-brs{position:absolute;inset:0;pointer-events:none;z-index:1}
@@ -1974,21 +1974,8 @@ html.rf #rfpl .rfmg .rf-br:not(.d){left:-3px}html.rf #rfpl .rfmg .rf-br:not(.f){
 html.rf #rfpl .rfmg .rf-br em{position:absolute;left:10px;bottom:7px;font-style:normal;font-size:10.5px;font-weight:600;line-height:13px;white-space:nowrap;color:var(--rf-mute);pointer-events:none;z-index:3}
 html.rf #rfpl .rfmg .rf-br-h{position:absolute;right:0;top:0;bottom:0;width:16px;cursor:ew-resize}
 html.rf #rfpl .rfmg .rf-br-h::after{content:"";position:absolute;right:6px;top:50%;height:22px;max-height:50%;transform:translateY(-50%);width:3px;border-radius:2px;background:var(--rf-la)}
-/* A : les tuiles du chantier se rejoignent en un seul bloc gris doux */
-html.rf #rfpl .rfmg.rf-va .rf-br.l0{top:0;bottom:0;background:#E9E9EC}
-html.rf #rfpl .rfmg.rf-va .rf-br.l0.d{border-radius:16px 0 0 16px}html.rf #rfpl .rfmg.rf-va .rf-br.l0.f{border-top-right-radius:16px;border-bottom-right-radius:16px}
-html.rf #rfpl .rfmg.rf-va .rf-br.l0.pa{background:#F2F2F4}html.rf #rfpl .rfmg.rf-va .rf-br.pa em{opacity:.6}
-html.rf #rfpl .rfmg.rf-va button.rf-on .rf-br.l0{background:var(--rf-blk)}html.rf #rfpl .rfmg.rf-va button.rf-on .rf-br em{color:#fff}
-html[data-theme=dark] #rfpl .rfmg.rf-va .rf-br.l0{background:#2C2C2E}html[data-theme=dark] #rfpl .rfmg.rf-va .rf-br.l0.pa{background:#232325}
-/* B : un trait fin noir sous les jours, le nom au-dessus */
-html.rf #rfpl .rfmg.rf-vb .rf-br.l0,html.rf #rfpl .rfmg .rf-br.l1{bottom:8px;height:3px;background:var(--rf-blk)}
-html.rf #rfpl .rfmg.rf-vb .rf-br.l0.d,html.rf #rfpl .rfmg .rf-br.l1.d{left:10px;border-radius:2px 0 0 2px}html.rf #rfpl .rfmg.rf-vb .rf-br.l0.f,html.rf #rfpl .rfmg .rf-br.l1.f{right:10px;border-top-right-radius:2px;border-bottom-right-radius:2px}
-html.rf #rfpl .rfmg.rf-vb .rf-br.l0 em,html.rf #rfpl .rfmg .rf-br.l1 em{left:0;bottom:6px}
-html.rf #rfpl .rfmg.rf-vb .rf-br.l0.pa,html.rf #rfpl .rfmg .rf-br.l1.pa{background:#C7C7CC}
-html.rf #rfpl .rfmg .rf-br.l1{bottom:auto;top:calc(100% - 30px);background:#8E8E93}html.rf #rfpl .rfmg.rf-vb .rf-br.l1{top:auto;bottom:30px}
-html.rf #rfpl .rfmg.rf-vb .rf-br-h{width:14px;top:-10px;bottom:-10px;right:-6px}html.rf #rfpl .rfmg.rf-vb .rf-br-h::after{right:5px;height:14px;max-height:none}
-html.rf #rfpl .rfmg.rf-vb button.rf-on .rf-br{background:#fff}html.rf #rfpl .rfmg.rf-vb button.rf-on .rf-br em{color:#fff;opacity:.75}
-html[data-theme=dark] #rfpl .rfmg.rf-vb .rf-br.l0{background:#fff}
+html.rf #rfpl .rfmg .rf-br.l1{bottom:8px;height:3px;background:var(--rf-blk)}html.rf #rfpl .rfmg .rf-br.l1.d{left:10px;border-radius:2px 0 0 2px}html.rf #rfpl .rfmg .rf-br.l1.f{right:10px;border-top-right-radius:2px;border-bottom-right-radius:2px}html.rf #rfpl .rfmg .rf-br.l1 em{left:0;bottom:6px}html.rf #rfpl .rfmg .rf-br.l1.pa{background:#C7C7CC}
+html.rf #rfpl .rfmg .rf-br.l1{bottom:auto;top:calc(100% - 30px);background:#8E8E93}
 /* C : un contour fin qui entoure tous les jours du chantier */
 html.rf #rfpl .rfmg.rf-vc .rf-br.l0{top:0;bottom:0;border-top:1.5px solid var(--rf-blk);border-bottom:1.5px solid var(--rf-blk)}
 html.rf #rfpl .rfmg.rf-vc .rf-br.l0.d{border-left:1.5px solid var(--rf-blk);border-radius:16px 0 0 16px}html.rf #rfpl .rfmg.rf-vc .rf-br.l0.f{border-right:1.5px solid var(--rf-blk);border-top-right-radius:16px;border-bottom-right-radius:16px}
@@ -1996,17 +1983,14 @@ html.rf #rfpl .rfmg.rf-vc .rf-br.l0.pa{border-color:#C7C7CC}html.rf #rfpl .rfmg.
 html.rf #rfpl .rfmg.rf-vc .rf-br.l0 em{color:var(--rf-ink)}
 html.rf #rfpl .rfmg.rf-vc button.rf-on .rf-br.l0{border-color:var(--rf-blk);background:var(--rf-blk)}html.rf #rfpl .rfmg.rf-vc button.rf-on .rf-br em{color:#fff}
 html[data-theme=dark] #rfpl .rfmg.rf-vc .rf-br.l0{border-color:#fff}
-/* le gap entre deux tuiles du même chantier est comblé : les tuiles blanches sous A/C gardent leur coin rond seulement aux bouts */
-html.rf #rfpl .rfmg.rf-va button.rf-mb:has(.rf-br.l0:not(.d)),html.rf #rfpl .rfmg.rf-vc button.rf-mb:has(.rf-br.l0:not(.d)){border-top-left-radius:0;border-bottom-left-radius:0}
-html.rf #rfpl .rfmg.rf-va button.rf-mb:has(.rf-br.l0:not(.f)),html.rf #rfpl .rfmg.rf-vc button.rf-mb:has(.rf-br.l0:not(.f)){border-top-right-radius:0;border-bottom-right-radius:0}
+/* le gap entre deux tuiles du même chantier est comblé : les tuiles gardent leur coin rond seulement aux bouts */
+html.rf #rfpl .rfmg.rf-vc button.rf-mb:has(.rf-br.l0:not(.d)){border-top-left-radius:0;border-bottom-left-radius:0}html.rf #rfpl .rfmg.rf-vc button.rf-mb:has(.rf-br.l0:not(.f)){border-top-right-radius:0;border-bottom-right-radius:0}
 html.rf #rfpl .rfmg.rf-vc button.rf-mb:has(.rf-br.l0){background:transparent}
 html.rf #rfpl .rfmg.rf-vc .rf-br.l0{background:var(--rf-card)}html.rf #rfpl .rfmg.rf-vc .rf-br.l0:not(.d){left:-4px}html.rf #rfpl .rfmg.rf-vc .rf-br.l0:not(.f){right:-4px}
-html.rf #rfpl .rfmg.rf-va .rf-br.l0:not(.d){left:-4px}html.rf #rfpl .rfmg.rf-va .rf-br.l0:not(.f){right:-4px}
 /* pendant le glisser, l'aperçu reste noir même sur les jours déjà liés */
-html.rf #rfpl .rfmg.rf-va button.rf-gl .rf-br.l0,html.rf #rfpl .rfmg.rf-vc button.rf-gl .rf-br.l0{background:var(--rf-blk);border-color:var(--rf-blk)}
+html.rf #rfpl .rfmg.rf-vc button.rf-gl .rf-br.l0{background:var(--rf-blk);border-color:var(--rf-blk)}
 html.rf #rfpl .rfmg.rf-vc button.rf-mb.rf-gl{background:var(--rf-blk)}
-html.rf #rfpl .rfmg button.rf-gl .rf-br em{color:#fff}html.rf #rfpl .rfmg.rf-vb button.rf-gl .rf-br{background:#fff}
-
+html.rf #rfpl .rfmg button.rf-gl .rf-br em{color:#fff}
 /* 8/12 Cyril (captures Bons de livraison / Cliky lit votre document) : bande noire sous les boutons du bas d'une fenêtre.
    Au retour d'un écran de l'iPhone (photo, fichier, aperçu d'un document), l'appli peut garder un écran un peu plus court :
    le dessous laissait voir le noir du fond. Fenêtre ouverte = le fond du dessous prend la couleur claire de la fenêtre

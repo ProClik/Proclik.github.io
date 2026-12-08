@@ -405,7 +405,7 @@ function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),
   var L=evs(k),r=L.length?resume(L,k):["Journée libre","rien de prévu"],nx=null;for(var j=1;j<40&&!nx;j++){var kk2=iso(plus(dte(k),j));if(evs(kk2).length)nx=kk2}
   var c1=carteP(lab(k)+" · "+r[0],r[1],k===TOD()||L.length>0,"",L.length?String(L.length):"",jrAt(k));
   var c2=nx?carteP(lab(nx)+" · "+resume(evs(nx),nx)[0],resume(evs(nx),nx)[1],0,"",String(evs(nx).length),jrAt(nx)):"";
-  return '<div class="rfpm" style="margin:14px 8px 0"><div class="rfmg'+(BAR?" rf-v"+String(lsG("pc-mois-v","a")).replace(/[^abc]/g,""):"")+'" data-n="'+nbs+'">'+h+'</div><div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">'+c1+c2+"</div></div>"}
+  return '<div class="rfpm" style="margin:14px 8px 0"><div class="rfmg'+(BAR?" rf-vc":"")+'" data-n="'+nbs+'">'+h+'</div><div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">'+c1+c2+"</div></div>"}
 /* Équipe : une tuile par personne ; en haut, en noir, la personne à placer + le conseil */
 /* 7/12 Cyril « Planning équipe reste vague sur où sont les salariés » : comme les grandes applis (tableau de répartition) = le jour rangé PAR LIEU (chantier, ville, heures, qui y est), puis la semaine de chacun en couleurs de chantier. Plus de bouton pointillé : on ajoute par le « + » du haut. */
 var EQPIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
