@@ -2835,7 +2835,7 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
   var K=[].slice.call(z.children),P=[];K.forEach(function(e){if(e.classList.contains('iv-gt'))P.push({t:e,g:null});else if(P.length)P[P.length-1].g=e});P=P.filter(function(x){return x.g});if(!P.length)return;
   var W=z.getBoundingClientRect().width,H=z.getBoundingClientRect().height,gap=10,c=W>=600?3:2,w=(W-(c-1)*gap)/c,th=P[0].t.getBoundingClientRect().height+6,
    R=0;P.forEach(function(x){x.r=Math.ceil(x.g.children.length/c);R+=x.r});
-  var hb=36,hall=(H-hb-P.length*(th+6)-(R-P.length)*gap)/R,h=Math.floor(Math.min(w,Math.max(hall,innerHeight<=700?120:130)));
+  var hb=58,hall=(H-hb-P.length*(th+6)-(R-P.length)*gap)/R,h=Math.floor(Math.min(w,Math.max(hall,innerHeight<=700?100:130)));
   var pagesL=[],cur=[],used=0,cap=H;
   P.forEach(function(x){var need=th+x.r*h+(x.r-1)*gap+6;if(cur.length&&used+need>cap-hb){pagesL.push(cur);cur=[];used=0}
    var room=cap-hb-used-th-6,rmax=Math.max(1,Math.floor((room+gap)/(h+gap)));if(!cur.length&&x.r>rmax&&pagesL.length===0&&P.length===1)rmax=Math.max(1,Math.floor((cap-th-6+gap)/(h+gap)));x.rr=Math.min(x.r,rmax);

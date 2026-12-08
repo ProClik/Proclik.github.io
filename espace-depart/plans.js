@@ -141,6 +141,18 @@ function montrer(p,pd){var c=client(p.cli),nom=c?c.n:(p.nom||'Nouveau plan'),T=p
   (p.ghl?'<div class="card pd-ok"><b>Demande créée</b><span>Elle est dans vos demandes, comme celles de vos clients : devis, acompte et factures se font à partir d\'elle.</span></div>':
    '<div class="card pd-cr"><b>Créer la demande ?</b><span>Elle rejoint vos demandes, comme si le client l\'avait envoyée. Ensuite : devis, acompte, factures, comme d\'habitude. Le client ne reçoit rien.</span></div>');
  PDC={id:p.id,pd:pd};
+ /* 8/12 nouveau style : le total dans le bloc noir, une tuile par travail (ses m²/ml et son montant), le détail des totaux et
+    « À vérifier » en tuiles ; toucher un travail = ses lignes en tuiles (toucher = compter ou non ; « Changer un produit » en bas) */
+ if(rfT()){var corps2=function(){var q=un(p.id)||p,TT=totRet(q,pd),T2=[];
+   ord.forEach(function(g){var L=G[g],R=L.filter(function(l){return retenu(q,l)}),st=R.reduce(function(a,l){return a+(+l.total||0)},0),mz=mesure(R),av=L.some(function(l){return l.a_verifier});
+    T2.push('<button type="button" class="rs-t rs-b'+(R.length?'':' vide')+(av?' al':'')+'" data-pdg="'+esc(g)+'"><span class="rs-i">'+ICO+'</span><b>'+esc(g)+'</b><small>'+(R.length?(mz?mz+' · ':'')+eurH(st):'Pas compté')+(R.length&&R.length<L.length?' · '+R.length+' sur '+L.length:'')+'</small></button>')});
+   var T3=[];T3.push('<button type="button" class="rs-t rs-b" data-pdt><span class="rs-i">'+ICO+'</span><b>Détail du total</b><small>Matériaux '+eurH(TT.materiaux)+' · pose '+eurH(TT.main_oeuvre)+'</small></button>');
+   if((pd.a_verifier||[]).length)T3.push('<button type="button" class="rs-t rs-b al" data-pdv><span class="rs-i">'+ICO+'</span><b>À vérifier</b><small>'+pd.a_verifier.length+' point'+(pd.a_verifier.length>1?'s':'')+'</small></button>');
+   var nl=0,nt=0;ord.forEach(function(g){G[g].forEach(function(l){nt++;if(retenu(q,l))nl++})});
+   return '<div class="rf-xhd" hidden data-k="Pré-devis, total HT" data-n="'+esc(eurH(TT.total_ht))+'" data-u="" data-s="'+esc((q.ghl?'Demande créée · ':'')+nl+' ligne'+(nl>1?'s':'')+' comptée'+(nl>1?'s':'')+' sur '+nt+' · touchez un travail')+'"></div>'+X.ivGroupes([['Les travaux',ord.length+' · touchez pour voir les lignes',T2],['Le total','',T3]])};
+  PDC.corps2=corps2;PDC.G=G;PDC.p=p;
+  X.xopen('Pré-devis · '+nom,'Calculé avec vos prix',corps2(),'<button class="btn" type="button" data-plo="'+esc(p.id)+'">Voir le plan</button>'+
+   (p.ghl?'<button class="btn go" type="button" data-plodem="'+esc(p.ghl.contact)+'">Ouvrir la demande</button>':'<button class="btn go" type="button" data-plcree="'+esc(p.id)+'">Créer la demande</button>'),function(){var xi=$('#x-in');if(xi&&PDC&&PDC.corps2)xi.innerHTML=PDC.corps2()});return}
  X.xopen('Pré-devis · '+nom,'Calculé avec vos prix',h,'<button class="btn" type="button" data-plo="'+esc(p.id)+'">Voir le plan</button>'+
   (p.ghl?'<button class="btn go" type="button" data-plodem="'+esc(p.ghl.contact)+'">Ouvrir la demande</button>':'<button class="btn go" type="button" data-plcree="'+esc(p.id)+'">Créer la demande</button>'),null)}
 var PDC=null;
@@ -253,5 +265,23 @@ function depuisCotes(rel,chantier){var n=nrmN(String(chantier||'').split(' · ')
 function photo(f){var np={id:'pl'+Date.now().toString(36),cree:Date.now(),cli:null,ph:1,plan:null};garder(np);if(f)window.PC_PLAN_PHOTO=f;ouvrirPlan(np.id,f?0:1);
  if(f)setTimeout(function(){var fr=d.getElementById('pl-frame');try{if(fr&&fr.contentWindow)fr.contentWindow.postMessage({pcPlanPhoto:1},'*')}catch(e){}},700)}
 function depuisDemande(nd,nom,lab,dem){var np={id:'pl'+Date.now().toString(36),cree:Date.now(),cli:null,nom:nom||'Nouveau plan',nd:nd||{},trav:lab||[],demande:dem||null,plan:null};garder(np);ouvrirPlan(np.id)}
-window.PCPLANS={liste:liste,depuisDemande:depuisDemande,nouveau:function(){choisir('')},photo:photo,ouvrirPour:ouvrirPour,depuisCotes:depuisCotes};
+/* 8/12 pré-devis en tuiles : un travail = ses lignes ; toucher = compter ou non (ou changer le produit en mode « Changer ») */
+(function(){var CHG=false,CG='';
+ function caseH(on){return '<span class="ch-case'+(on?' on':'')+'">'+(on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':'')+'</span>'}
+ function corpsG(g){var p=un(PDC.id),L=PDC.G[g]||[],R=L.filter(function(l){return retenu(p,l)}),st=R.reduce(function(a,l){return a+(+l.total||0)},0),fx=!!p.ghl;
+  return '<div class="rf-xhd" hidden data-k="'+esc(g)+'" data-n="'+esc(eurH(st))+'" data-u="" data-s="'+esc(CHG||fx?'Touchez une ligne pour changer le produit ou la pose':'Touchez une ligne pour la compter ou non')+'"></div><div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(L.length,6)+'">'+L.map(function(l){var ok=retenu(p,l);
+   return '<button type="button" class="rs-t rs-b'+(ok?'':' vide')+(l.a_verifier?' al':'')+'" data-pdl="'+esc(l.libelle)+'"><span class="rs-i">'+(CHG||fx?ICO:caseH(ok))+'</span><b>'+esc(l.libelle)+'</b><small>'+esc(String(l.quantite).replace('.',','))+' '+esc(l.unite||'')+' · '+(ok?eurH(l.total):'pas compté')+(l.a_verifier?' · à vérifier':'')+'</small></button>'}).join('')+'</div></div>'}
+ function pied(g){var p=un(PDC.id);return p&&p.ghl?'<button type="button" class="btn go" data-xclose>C\'est bon</button>':'<button type="button" class="btn" data-pdchg="'+esc(g)+'">'+(CHG?'Compter / ne pas compter':'Changer un produit')+'</button><button type="button" class="btn go" data-xclose>C\'est bon</button>'}
+ function ouvreG(g){CG=g;X.xopen(g,'Les lignes de ce travail',corpsG(g),pied(g),null,true)}
+ d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#xsheet [data-pdg],#xsheet [data-pdl],#xsheet [data-pdchg],#xsheet [data-pdt],#xsheet [data-pdv]');if(!b||!PDC||!PDC.G)return;var p=un(PDC.id);if(!p)return;
+  if(b.hasAttribute('data-pdg')){CHG=false;return ouvreG(b.getAttribute('data-pdg'))}
+  if(b.hasAttribute('data-pdchg')){CHG=!CHG;var g=b.getAttribute('data-pdchg');X.xretour();return ouvreG(g)}
+  if(b.hasAttribute('data-pdt')){var T=totRet(p,PDC.pd),L=[['Matériaux',T.materiaux],[T.marge_libelle||'Marge',T.marge],['Main-d\'œuvre',T.main_oeuvre],[T.frais_generaux_libelle||'Frais généraux',T.frais_generaux],['Déplacement',T.deplacement]].filter(function(x){return +x[1]});
+   return X.xopen('Détail du total','Pré-devis',' <div class="rf-xhd" hidden data-k="Total HT" data-n="'+esc(eurH(T.total_ht))+'" data-u="" data-s="Calculé avec vos prix"></div><div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(L.length,6)+'">'+L.map(function(x){return '<div class="rs-t rs-b iv-nb"><span class="rs-i">'+ICO+'</span><b>'+esc(eurH(x[1]))+'</b><small>'+esc(x[0])+'</small></div>'}).join('')+'</div></div>','<button type="button" class="btn go" data-xclose>Retour</button>',null,true)}
+  if(b.hasAttribute('data-pdv')){var V=PDC.pd.a_verifier||[];return X.xopen('À vérifier','Pré-devis',' <div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(V.length,6)+'">'+V.map(function(t){return '<div class="rs-t rs-b iv-nb al"><span class="rs-i">'+ICO+'</span><b>'+esc(t)+'</b></div>'}).join('')+'</div></div>','<button type="button" class="btn go" data-xclose>Retour</button>',null,true)}
+  if(b.hasAttribute('data-pdl')){var lb=b.getAttribute('data-pdl');
+   if(CHG||p.ghl)return modifierL(lb);
+   var r=(p.ret||[]).filter(function(x){return x!==lb});if(r.length===(p.ret||[]).length)r.push(lb);p.ret=r;garder(p);
+   var xi=$('#x-in');if(xi){xi.innerHTML=corpsG(CG)}}})})();
+window.PCPLANS={predevis:function(id,pd){var p=un(id);if(p)montrer(p,pd)},liste:liste,depuisDemande:depuisDemande,nouveau:function(){choisir('')},photo:photo,ouvrirPour:ouvrirPour,depuisCotes:depuisCotes};
 })();
