@@ -384,13 +384,15 @@ function vueSemaine(k){var x=dte(k),lun=plus(x,-((x.getDay()+6)%7)),h="";
     var r=resume(L,kk),cur=t&&L.some(function(e){return encours(e,kk)}),ec=L.filter(function(e){return encours(e,kk)})[0];
     h+=rangeeS(JS[y.getDay()],String(y.getDate()),carteP((t?"Aujourd’hui · ":"")+r[0],r[1],t,cur&&ec?barreP(ec):"",String(L.length),jrAt(kk)))}
   return '<div class="rfps" style="margin:16px 10px 0;display:flex;flex-direction:column;gap:8px">'+h+"</div>"}
+/* 8/12 : le fond d'un chantier ne change pas d'un mois à l'autre : rang du chantier parmi tous (par date de début), donc deux chantiers qui se suivent n'ont jamais le même */
+function fondCh(id){var C=X.CH||{},L=Object.keys(C).filter(function(i){return C[i]&&C[i].d1}).sort(function(a,b){var x=C[a].d1+a,y=C[b].d1+b;return x<y?-1:x>y?1:0}),n=L.indexOf(id);return n<0?0:n%4}
 function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),deb=plus(p1,-((p1.getDay()+6)%7)),h="",nbs=Math.ceil((((p1.getDay()+6)%7)+new Date(x.getFullYear(),x.getMonth()+1,0).getDate())/7);
   h+=["L","M","M","J","V","S","D"].map(function(j){return '<div class="rf-wd">'+j+"</div>"}).join("");
   /* 8/12 Cyril (« la meilleure façon ? ») : sur iPad / PC, chaque chantier = une BARRE continue sous les jours, comme les grandes applis ;
      on attrape la barre pour la déplacer, on tire son bout pour l'allonger ou la raccourcir */
   var BAR=window.PCCH&&PCCH.jours,LN={},JR={},FIN=[],FD={},NF=0;
   if(BAR){var ids0=[];for(var i0=0;i0<nbs*7;i0++)chIds(iso(plus(deb,i0))).forEach(function(id){if(ids0.indexOf(id)<0)ids0.push(id)});
-    ids0.forEach(function(id){JR[id]=PCCH.jours(id)});ids0.sort(function(a,b){return (JR[a][0]||"")<(JR[b][0]||"")?-1:1}).forEach(function(id){FD[id]=NF++%4;var J=JR[id],n=0;while(FIN[n]&&FIN[n]>=(J[0]||""))n++;LN[id]=n;FIN[n]=J[J.length-1]||""})}
+    ids0.forEach(function(id){JR[id]=PCCH.jours(id)});ids0.sort(function(a,b){return (JR[a][0]||"")<(JR[b][0]||"")?-1:1}).forEach(function(id){FD[id]=fondCh(id);var J=JR[id],n=0;while(FIN[n]&&FIN[n]>=(J[0]||""))n++;LN[id]=n;FIN[n]=J[J.length-1]||""})}
   for(var i=0;i<nbs*7;i++){var y=plus(deb,i),kk=iso(y),L=evs(kk),ot=y.getMonth()!==x.getMonth(),we=i%7>=5,on=kk===k,pt="",ch=L.some(estCh);
     if(BAR){var cids=chIds(kk),Lo=L.filter(function(e){return !(estCh(e)&&e.x&&cids.indexOf(e.x.ch)>-1)});
       for(var c=0;c<Math.min(3,Lo.length);c++)pt+="<i></i>";

@@ -2077,3 +2077,8 @@ html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f3{background:var(--rf-ca
 html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em{max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - var(--pb) * 2 - 8px)}
 html.rf #rfpl .rfmg.rf-vc .rf-br.f1 em .rf-av{background:#fff}
 html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f1 em .rf-av,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em .rf-av,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em .rf-av{background:#fff;box-shadow:0 0 0 1px #E5E5EA}
+/* hachures et points s'effacent doucement sous le nom (plus de cadre blanc collé) ; points un peu plus visibles */
+html.rf #rfpl .rfmg.rf-vc .rf-br.f2 em .rf-nm,html.rf #rfpl .rfmg.rf-vc .rf-br.f3 em .rf-nm{background:none;padding:0;margin:0}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f2{background:linear-gradient(to top,var(--rf-card) 0,var(--rf-card) calc(var(--av,24px) + var(--pb,6px) * 2 - 4px),rgba(255,255,255,0) calc(var(--av,24px) + var(--pb,6px) * 2 + 14px)),repeating-linear-gradient(135deg,rgba(0,0,0,.08) 0 1.5px,transparent 1.5px 7px),var(--rf-card)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f3,html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f3{background:linear-gradient(to top,var(--rf-card) 0,var(--rf-card) calc(var(--av,24px) + var(--pb,6px) * 2 - 4px),rgba(255,255,255,0) calc(var(--av,24px) + var(--pb,6px) * 2 + 14px)),radial-gradient(circle,rgba(0,0,0,.2) 1.3px,transparent 1.6px) 0 0/8px 8px,var(--rf-card)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.pa.f2{opacity:.7}html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.pa.f3{opacity:.7}
