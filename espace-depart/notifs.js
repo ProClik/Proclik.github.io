@@ -73,6 +73,7 @@ var I=function(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg
 var ICT={predevis:IC,demande:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),signe:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   message:I('<path d="M4 5h16v11H9l-5 4z"/>'),reserve:I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.3v.2"/>'),note:I('<path d="M5 19l1-4 10-10 3 3-10 10z"/><path d="M14 7l3 3"/>'),
   cloche:I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>')};
+var LOGO='<svg viewBox="29.5 18 53 53" aria-hidden="true" style="fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z"/><circle cx="56" cy="42.82" r="4.71" fill="#D2AE72"/></svg>';
 var SUR={demande:'Nouvelle demande',signe:'Devis signé',message:'Nouveau message',reserve:'Réserve',note:'Note de chantier',chantier:'Chantier'};
 var Q=[],ban=null,tmB=null,enCours=null,montres={};
 function occupe(){var w=d.getElementById('welcome');return !!(d.getElementById('pc-ouv')||d.getElementById('pc-ouk')||(w&&!w.hidden)||d.getElementById('pc-ini'))}
@@ -96,10 +97,12 @@ function bulle(it){
   var S=source(),W=innerWidth,w=Math.min(W-24,366),h=76,x1=(W-w)/2,y1=S.top+4,R=24;
   var b=d.createElement('div');b.className='pc-bulle';b.setAttribute('role','status');b.setAttribute('aria-live','polite');
   b.style.cssText='left:'+x1+'px;top:'+y1+'px;width:'+w+'px;height:'+h+'px';
-  b.innerHTML='<div class="bc" style="width:'+w+'px;height:'+h+'px"><span class="ri">'+(it.ic||ICT.cloche)+'<i></i></span>'+
-    '<span class="tx"><small>'+esc(it.sur)+(it.quand?' · '+esc(it.quand):'')+'</small><b>'+esc(it.titre)+'</b>'+(it.sous?'<span>'+esc(it.sous)+'</span>':'')+'</span>'+
-    '<span class="go">'+esc(it.go||'Voir')+'</span></div>';
+  b.innerHTML='<div class="bc" style="width:'+w+'px;height:'+h+'px"><span class="ri">'+(it.ic||ICT.cloche)+(it.msg?'':'<i></i>')+'</span>'+
+    '<span class="tx">'+(it.sur||it.quand?'<small>'+esc(it.sur)+(it.sur&&it.quand?' · ':'')+esc(it.quand||'')+'</small>':'')+'<b>'+esc(it.titre)+'</b>'+(it.sous?'<span>'+esc(it.sous)+'</span>':'')+'</span>'+
+    (it.go===false?'':'<span class="go">'+esc(it.go||'Voir')+'</span>')+'</div>';
   d.body.appendChild(b);var bc=b.firstChild;
+  /* petit message un peu long : il passe sur deux lignes et la bulle grandit, rien n'est coupé */
+  if(it.msg){b.classList.add('pcn-m');var th=b.querySelector('.tx').offsetHeight;if(th+24>h){h=Math.min(120,th+24);b.style.height=bc.style.height=h+'px'}}
   var fr=function(x,y,ww,hh,r,o){return {left:x+'px',top:y+'px',width:ww+'px',height:hh+'px',borderRadius:r+'px',opacity:o}};
   var cx=S.cx,cy=S.cy,L=S.L,lg=S.lg,parti=false;
   if(!b.animate||calme()){b.style.borderRadius=R+'px';b.style.opacity='0';b.style.transition='opacity .25s';requestAnimationFrame(function(){b.style.opacity='1'})}
@@ -261,13 +264,19 @@ var st=d.createElement('style');st.textContent=
  '.pc-bulle .tx small{display:block;font-size:11.5px;color:#8E8E93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
  '.pc-bulle .tx b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
  '.pc-bulle .tx span{display:block;font-size:12.5px;color:#8E8E93;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+ '.pc-bulle.pcn-m .tx span{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-height:1.3}'+
+ '.pc-bulle.pcn-m .tx b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}'+
  '.pc-bulle .go{flex:none;height:48px;padding:0 18px;border-radius:15px;background:#262628;color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;white-space:nowrap}'+
  '@media (max-width:350px){.pc-bulle .bc{gap:9px;padding:0 8px 0 10px}.pc-bulle .ri{width:40px;height:40px}.pc-bulle .tx small{font-size:11px}.pc-bulle .tx b{font-size:16px}.pc-bulle .go{height:44px;padding:0 11px;font-size:13px}}'+
  'html .rfav .pcn-pt{position:absolute;right:-1px;top:-1px;width:9px;height:9px;border-radius:50%;background:#D2AE72;box-shadow:0 0 0 2px var(--rf-blk,#262628);pointer-events:none}'+
  '.vcard .pc-nv{margin-left:8px;vertical-align:1px}';
 d.head.appendChild(st);
 
-window.PCNotif={icones:ICT,nouveaux:nouveaux,estNouveau:estNouveau,vu:marquerVu,activer:activer,etat:etatPush,montre:pousse,nb:function(){return nouveaux().length},
+/* les petits messages de l'Espace (« Enregistré », « Notifications activées »…) : même bulle, en haut, depuis le logo
+   (Cyril 8/12 : l'ancien message du bas restait). Ils passent avant les nouvelles en attente. */
+function message(t,s2,act){var it={k:'msg:'+Date.now()+':'+Math.random(),ic:LOGO,titre:String(t||''),sous:String(s2||''),go:act?'Voir':false,act:act||null,ms:act?6000:3400};
+  it.msg=1;Q.unshift(it);if(enCours){if(!enCours.msg)Q.splice(1,0,enCours);cache(false);return}suivant()}
+window.PCNotif={icones:ICT,message:message,nouveaux:nouveaux,estNouveau:estNouveau,vu:marquerVu,activer:activer,etat:etatPush,montre:pousse,nb:function(){return nouveaux().length},
   pastille:function(){return '<span class="pc-nv">Nouveau</span>'}};
 sig=signature();setTimeout(function(){annonce();sig=signature();icone();fil();lienHash();garder();setTimeout(invite,2500)},1200);
 })();

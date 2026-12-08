@@ -72,3 +72,12 @@ addEventListener("touchend",fin,{capture:true});addEventListener("touchcancel",f
 new MutationObserver(plus).observe(d.body||H,{subtree:true,childList:true,attributes:true,attributeFilter:["class","hidden"]});
 addEventListener("resize",plus);plus();
 })();
+/* 8/12 (bande noire sous les fenêtres) : au retour d'un écran de l'iPhone (photo, fichier, aperçu), l'appli de l'écran d'accueil
+   peut rester sur un écran plus court que l'iPhone. On la recale (sans clavier ouvert) dès qu'elle revient devant. */
+(function(){var d=document;function cale(){if(!(navigator.standalone||matchMedia("(display-mode: standalone)").matches))return;
+ var a=d.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+ if(Math.abs(innerHeight-screen.height)<2||innerWidth>innerHeight)return;
+ try{window.scrollTo(0,0);d.documentElement.style.minHeight=screen.height+"px";requestAnimationFrame(function(){d.documentElement.style.minHeight=""})}catch(e){}}
+ var t=0;function plus(){clearTimeout(t);t=setTimeout(cale,250)}
+ d.addEventListener("visibilitychange",function(){if(!d.hidden)plus()});addEventListener("focus",plus);addEventListener("pageshow",plus);
+ addEventListener("focusout",plus);if(window.visualViewport)visualViewport.addEventListener("resize",plus)})();

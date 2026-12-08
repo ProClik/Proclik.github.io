@@ -2006,3 +2006,15 @@ html.rf #rfpl .rfmg.rf-va .rf-br.l0:not(.d){left:-4px}html.rf #rfpl .rfmg.rf-va 
 html.rf #rfpl .rfmg.rf-va button.rf-gl .rf-br.l0,html.rf #rfpl .rfmg.rf-vc button.rf-gl .rf-br.l0{background:var(--rf-blk);border-color:var(--rf-blk)}
 html.rf #rfpl .rfmg.rf-vc button.rf-mb.rf-gl{background:var(--rf-blk)}
 html.rf #rfpl .rfmg button.rf-gl .rf-br em{color:#fff}html.rf #rfpl .rfmg.rf-vb button.rf-gl .rf-br{background:#fff}
+
+/* 8/12 Cyril (captures Bons de livraison / Cliky lit votre document) : bande noire sous les boutons du bas d'une fenêtre.
+   Au retour d'un écran de l'iPhone (photo, fichier, aperçu d'un document), l'appli peut garder un écran un peu plus court :
+   le dessous laissait voir le noir du fond. Fenêtre ouverte = le fond du dessous prend la couleur claire de la fenêtre
+   (la bande de l'heure reste noire : elle prend la couleur de la fenêtre ouverte). */
+html.rf.rfpg-on.rf-fen{background-color:var(--rf-bg)!important}
+/* 8/12 (Cyril : « le Hors connexion prend beaucoup trop de place et fait décaler le bloc noir, je préfère qu'il soit à l'intérieur ») :
+   le bandeau #netbar n'est plus affiché ; une petite étiquette est posée DANS le bloc noir de la page, en bas au centre,
+   dans la marge du bloc (rien ne bouge). html.pc-hl = hors connexion, html.pc-hl-ok = connexion retrouvée (3,5 s). */
+html.rf #netbar{display:none!important}
+html.rf.pc-hl .rfb::after,html.rf.pc-hl-ok .rfb::after{content:'Hors connexion';position:absolute;left:50%;bottom:2px;transform:translateX(-50%);height:15px;line-height:15px;padding:0 9px 0 19px;border-radius:8px;font-size:10.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap;color:#F3C98B;background:rgba(255,255,255,.09) radial-gradient(circle at 10px 50%,#F0A54A 3px,transparent 3.5px) no-repeat;pointer-events:none;z-index:2}
+html.rf.pc-hl-ok .rfb::after{content:'Connexion retrouvée';color:#A8E0B5;background:rgba(255,255,255,.09) radial-gradient(circle at 10px 50%,#4CC46B 3px,transparent 3.5px) no-repeat}

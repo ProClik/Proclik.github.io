@@ -10,10 +10,34 @@
 var COPIE = 'pc-espace-65'; /* 26/11 : + pastille de l'icône (push) ; 5/12 : nouvelle copie, les téléphones gardaient une ancienne version (plantage du scan) */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
+  var maj = false;
   e.waitUntil(caches.keys().then(function (L) {
-    return Promise.all(L.filter(function (k) { return k.indexOf('pc-espace-') === 0 && k !== COPIE; }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+    var vieilles = L.filter(function (k) { return k.indexOf('pc-espace-') === 0 && k !== COPIE; });
+    maj = vieilles.length > 0;
+    return Promise.all(vieilles.map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }).then(function () { if (maj) vieillesPages(); }));
 });
+
+/* 8/12 (Cyril : « l'ancienne version s'ouvre encore ») : un iPhone qui n'avait pas ouvert l'appli depuis longtemps gardait une
+   ancienne copie (avant le nouveau style), servie par l'ancienne version de ce fichier quand internet tardait. La nouvelle version
+   de ce fichier s'installe pendant ce temps : elle demande à chaque page ouverte « qui es-tu ? ». Une page à jour répond tout de suite
+   (index.html, tout en haut) ; une vieille page ne sait pas répondre : elle est rechargée par internet, donc à la dernière version. */
+function vieillesPages() {
+  return self.clients.matchAll({ type: 'window' }).then(function (L) {
+    return Promise.all(L.map(function (c) {
+      if (!c.url || c.url.indexOf(self.registration.scope) !== 0) return;
+      return new Promise(function (fin) {
+        var ch = new MessageChannel(), repondu = false;
+        ch.port1.onmessage = function () { repondu = true; fin(); };
+        try { c.postMessage({ pcQui: 1 }, [ch.port2]); } catch (x) {}
+        setTimeout(function () {
+          if (repondu) return;
+          try { if (c.navigate) c.navigate(c.url).then(fin, fin); else { c.postMessage({ pcNouvelleVersion: 1 }); fin(); } } catch (x) { fin(); }
+        }, 2500);
+      });
+    }));
+  }).catch(function () {});
+}
 
 function garder(req, rep) {
   if (!rep || !rep.ok || rep.type !== 'basic') return;
@@ -26,6 +50,20 @@ function garder(req, rep) {
   }).catch(function () {});
 }
 function reseau(req) { return fetch(req).then(function (rep) { garder(req, rep); return rep; }); }
+/* 8/12 : quand la page arrive par internet, tous ses fichiers (ceux avec ?v=) sont mis de côté tout de suite, en arrière-plan.
+   Ainsi, si internet faiblit à l'ouverture suivante, aucun fichier ne manque (avant : page à moitié construite, ancien style). */
+function completer(rep) {
+  if (!rep || !rep.ok || rep.type !== 'basic') return;
+  return rep.clone().text().then(function (h) {
+    var L = [], re = /(?:src|href)="([^"#:]+\?v=[^"]+)"/g, m;
+    while ((m = re.exec(h))) L.push(new URL(m[1], rep.url || self.registration.scope).href);
+    return caches.open(COPIE).then(function (c) {
+      return L.reduce(function (p, u) {
+        return p.then(function () { return c.match(u).then(function (x) { if (!x) return fetch(u).then(function (r) { garder(new Request(u), r); }).catch(function () {}); }); });
+      }, Promise.resolve());
+    });
+  }).catch(function () {});
+}
 
 self.addEventListener('fetch', function (e) {
   var req = e.request;
@@ -38,6 +76,8 @@ self.addEventListener('fetch', function (e) {
     /* la page : internet d'abord ; si internet tarde (1,5 s) ou manque, la copie */
     e.respondWith(new Promise(function (ok, ko) {
       var fini = false, net = reseau(req);
+      /* les fichiers de la page d'abord (chargés par la page elle-même), puis ce qui manque encore, 4 s après */
+      e.waitUntil(net.then(function (r) { return new Promise(function (z) { setTimeout(z, 4000); }).then(function () { return completer(r); }); }, function () {}));
       /* 7/12 (cliky#181) : un iPhone a rouvert une copie du 28/11 (internet lent), avec un bug déjà corrigé.
          - une copie de plus de 2 jours ne sert plus quand internet est juste lent (seulement sans internet du tout) ;
          - si la copie servie n'est pas la dernière version, la page se recharge dès que la nouvelle est arrivée. */
