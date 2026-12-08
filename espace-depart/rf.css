@@ -1953,3 +1953,4 @@ html.rf body:not(#z) #x-in .agg-mg button.agg-r{background:transparent;border:1.
 html.rf body:not(#z) #x-in .agg-mg button.agg-r span:first-child{text-decoration:line-through}
 @media (max-height:700px){html.rf body:not(#z) #x-in .agg-mg button{height:38px;border-radius:13px}html.rf body:not(#z) #x-in .agg-p{height:50px}html.rf body:not(#z) #x-in .agg .rfcd{padding:11px 12px 11px 14px}}
 @media (min-height:900px){html.rf body:not(#z) #x-in .agg-mg button{height:64px;border-radius:18px}}
+html.rf body:not(#z) #rfpl .rfeg-h[data-rfp]{cursor:pointer}html.rf body:not(#z) #rfpl .rfeg-h[data-rfp]::after{content:"›";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--rf-card);font-size:17px;flex:none;align-self:center}

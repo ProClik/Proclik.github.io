@@ -1320,14 +1320,14 @@ function agendaV(c){var eq=!agSolo()&&eqcOn(c),T=agIso(X.TODAY||new Date()),fini
 /* petit écran : les rangées se serrent */
 function agCaler(){}
 /* les dates du chantier : début et fin, les jours de semaine entre les deux vont dans le planning */
-function agDates(c){var B=agBornes(c),T=agIso(X.TODAY||new Date()),d1=B?B[0]:T,d2=B?B[1]:agPlus(T,4);
+function agDates(c,keep){var B=agBornes(c),T=agIso(X.TODAY||new Date()),d1=B?B[0]:T,d2=B?B[1]:agPlus(T,4);
  X.xopen('Dates du chantier',c.n,'<p class="hint" style="margin:0 0 12px">Du lundi au vendredi entre ces deux dates. Vous pourrez ensuite ajouter ou retirer un jour d’un appui sur la semaine.</p>'+
   '<label class="chag-fd"><span>Début</span><input type="date" id="agd1" value="'+d1+'"></label><label class="chag-fd"><span>Fin</span><input type="date" id="agd2" value="'+d2+'"></label>',
-  '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="agd-ok">Enregistrer</button>',function(){
+  '<button class="btn" '+(keep?'id="agd-rv"':'data-xclose')+'>Annuler</button><button class="btn go" id="agd-ok">Enregistrer</button>',function(){var rv=$('#agd-rv');if(rv)rv.onclick=function(){X.xretour()};
   $('#agd-ok').addEventListener('click',function(){var a=$('#agd1').value,b=$('#agd2').value;if(!a)return;if(!b||b<a)b=a;
    var deja=agBornes(c),have=deja?deja[2]:[],n=0,dd;for(dd=a;dd<=b&&n<80;dd=agPlus(dd,1)){var wd=new Date(dd+'T12:00:00').getDay();if(wd&&wd!==6&&have.indexOf(dd)<0){PCPLAN.chantier(c,dd,dd);n++}}
    var ret=agRetirer(c,function(k){return k<a||k>b});X.xclose();AGW[c.id]=agLun(a);recharger('agenda');
-   X.toast('Dates enregistrées',agMoisC(a)+' → '+agMoisC(b)+(n?' · '+n+' jour'+(n>1?'s':'')+' ajouté'+(n>1?'s':''):'')+(ret?' · '+ret+' retiré'+(ret>1?'s':''):''))})})}
+   X.toast('Dates enregistrées',agMoisC(a)+' → '+agMoisC(b)+(n?' · '+n+' jour'+(n>1?'s':'')+' ajouté'+(n>1?'s':''):'')+(ret?' · '+ret+' retiré'+(ret>1?'s':''):''))})},keep)}
 /* retirer des jours de chantier (ceux ajoutés depuis l'Espace) */
 function agRetirer(c,f){return PCPLAN.retire(function(e){return agEstCh(e)&&e.x&&e.x.ch===c.id&&f(e.d)})}
 /* 8/12 Cyril : « dans le planning il faudrait pouvoir supprimer en deux clics un chantier complet, ou le déplacer, ou choisir les jours qu'on supprime. Extrêmement facilement. »
@@ -1354,13 +1354,23 @@ function agGerer(c,o){o=o||{};var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=
  var h='<div class="chag-pp agg">'+
   (F.length?carte('dep',GIC.dep,'Déplacer le chantier','Décaler ses jours, d’un jour ou plus'):'')+
   (F.length?carte('jr',GIC.jr,'Choisir les jours à retirer','Touchez les jours, puis Retirer'):'')+
-  (U.length?carte('tout',GIC.tout,'Retirer tout le chantier','Du planning · '+(F.length||U.length)+' jour'+((F.length||U.length)>1?'s':'')+' · la fiche reste',' agg-rg'):'')+
+  (U.length?carte('tout',GIC.tout,'Retirer tout le chantier','Du planning · '+(F.length||U.length)+' jour'+((F.length||U.length)>1?'s':''),' agg-rg'):'')+
+  (o.dates?carte('dat',GIC.vue,'Changer le début et la fin','Rentrer de nouvelles dates'):'')+
+  (o.equipe?carte('eq',GSV('<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.6a6 6 0 0 1 3 5.4"/>'),'L’équipe de ce jour','Placer quelqu’un, voir qui vient'):'')+
   (o.jour?carte('vue',GIC.vue,'Voir la journée',esc(o.jourLab||'')):'')+'</div>';
  X.xopen(c.n,sous,h,'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
   $$('#x-in [data-agg]').forEach(function(b){b.onclick=function(){var a=b.dataset.agg;
    if(a==='vue'){X.xclose();o.jour();return}
+   if(a==='eq'){X.xclose();o.equipe();return}
+   if(a==='dat'){agDates(c,true);return}
    if(a==='dep')agDeplacer(c,o);else if(a==='jr')agChoisirJours(c,o);else agToutRetirer(c,o)}})},o.keep)}
-function agFin(c,o,titre,s){X.xclose();agRemet(c);if(o&&o.apres)o.apres();X.toast(titre,s)}
+/* photo avant le changement (planning, équipe de ces jours, dates et présences du chantier) → « Annuler » dans le message */
+function agPhoto(c,K){var E=[];if(window.PCEQ&&PCEQ.EQ)PCEQ.EQ.forEach(function(p){K.forEach(function(k){E.push([k,p.n,PCEQ.get(k,p.n)||''])})});
+ return {pl:PCPLAN.photo?PCPLAN.photo():null,eq:E,c:JSON.stringify({d1:c.d1,d2:c.d2,dates:c.dates,pres:(c.part||{}).pres||null,prv:c.prv||null})}}
+function agDefait(c,P,o){if(P.pl&&PCPLAN.remet)PCPLAN.remet(P.pl);if(window.PCEQ)P.eq.forEach(function(x){if((PCEQ.get(x[0],x[1])||'')!==x[2])PCEQ.set(x[0],x[1],x[2])});
+ var z=JSON.parse(P.c);c.d1=z.d1;c.d2=z.d2;c.dates=z.dates;if(z.pres){c.part=c.part||{};c.part.pres=z.pres}if(z.prv)c.prv=z.prv;
+ saveCH();if(cur===c.id&&ong==='agenda')try{recharger('agenda')}catch(_){}if(o&&o.apres)o.apres();X.toast('C’est annulé','Le planning est revenu comme avant · '+c.n)}
+function agFin(c,o,titre,s,P){X.xclose();agRemet(c);if(o&&o.apres)o.apres();X.toast(titre,s+(P?' · Touchez ici pour annuler':''),P?function(){agDefait(c,P,o)}:null)}
 /* ---- 1. Déplacer : les jours à venir glissent ensemble (les jours passés ne bougent pas) ---- */
 function agDeplacer(c,o){var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=U.filter(function(k){return k>=T}),n=0,d0=F[0];
  var CH4=[[1,'1 jour plus tard'],[5,'1 semaine plus tard'],[-1,'1 jour plus tôt'],[-5,'1 semaine plus tôt']];
@@ -1376,14 +1386,14 @@ function agDeplacer(c,o){var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=U.fil
  function maj(){var z=$('#x-in');if(!z)return;z.innerHTML=corps();lie();var g=$('#agg-ok');if(g)g.disabled=!n}
  X.xopen('Déplacer',c.n,corps(),'<button class="btn" id="agg-rv">Revenir</button><button class="btn go" id="agg-ok" disabled>Déplacer</button>',function(){lie();var g=$('#agg-ok');if(g)g.disabled=!n;
   $('#agg-rv').onclick=function(){X.xretour()};
-  $('#agg-ok').onclick=function(){if(!n)return;var M={};F.forEach(function(k){M[k]=agOuvPlus(k,n)});
+  $('#agg-ok').onclick=function(){if(!n)return;var M={};F.forEach(function(k){M[k]=agOuvPlus(k,n)});var PH=agPhoto(c,F.concat(F.map(function(k){return M[k]})));
    (X.EV||[]).forEach(function(e){if(e.x&&e.x.ch===c.id&&M[e.d]&&(agEstCh(e)||e.k==='st'))e.d=M[e.d]});
    /* l'équipe suit le chantier, sans jamais écraser un jour où la personne est déjà ailleurs */
    var pris=[];if(window.PCEQ&&PCEQ.EQ)PCEQ.EQ.forEach(function(p){var J=F.filter(function(k){return PCEQ.get(k,p.n)===c.id});J.forEach(function(k){PCEQ.set(k,p.n,'')});
     J.forEach(function(k){var v=PCEQ.get(M[k],p.n);if(!v||v===c.id)PCEQ.set(M[k],p.n,c.id);else if(pris.indexOf(p.n)<0)pris.push(p.n)})});
    agOubliePres(c,F.concat(F.map(function(k){return M[k]})));
    var a=M[F[0]],b=M[F[F.length-1]];
-   agFin(c,o,'Chantier déplacé',agPer(a,b)+(pris.length?' · '+pris.join(', ')+' déjà pris ailleurs, à replacer':''))}},true)}
+   agFin(c,o,'Chantier déplacé',agPer(a,b)+(pris.length?' · '+pris.join(', ')+' déjà pris ailleurs, à replacer':''),PH)}},true)}
 /* ---- 2. Choisir les jours à retirer : un mois à la fois, toucher = retirer (en pointillés), puis vérifier ---- */
 function agChoisirJours(c,o){var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=U.filter(function(k){return k>=T}),S=[],m0=F[0].slice(0,7),vu=false;
  var MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -1400,7 +1410,7 @@ function agChoisirJours(c,o){var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=U
  X.xopen('Choisir les jours',c.n,mois(),'<button class="btn" id="agg-rv">Revenir</button><button class="btn go" id="agg-ok" disabled>Retirer</button>',function(){lie();maj();
   $('#agg-rv').onclick=function(){if(vu){vu=false;maj()}else X.xretour()};
   $('#agg-ok').onclick=function(){if(!S.length)return;if(!vu){vu=true;maj();return}
-   S.forEach(function(k){agBasc(c,k,false)});agOubliePres(c,S);var n=S.length;agFin(c,o,n>1?n+' jours retirés':'Jour retiré',agJolis(S.slice().sort())+' · '+c.n)}},true)}
+   var PH=agPhoto(c,S);S.forEach(function(k){agBasc(c,k,false)});agOubliePres(c,S);var n=S.length;agFin(c,o,n>1?n+' jours retirés':'Jour retiré',agJolis(S.slice().sort())+' · '+c.n,PH)}},true)}
 /* ---- 3. Retirer tout le chantier du planning (les jours passés seulement si on le demande) ---- */
 function agToutRetirer(c,o){var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=U.filter(function(k){return k>=T}),P=U.filter(function(k){return k<T}),aussi=!F.length;
  function L(){return aussi?U:F}
@@ -1410,8 +1420,8 @@ function agToutRetirer(c,o){var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=U.
  function lie(){var s=$('#agg-ps');if(s)s.onclick=function(){aussi=!aussi;$('#x-in').innerHTML=corps();lie()}}
  X.xopen('Retirer du planning',c.n,corps(),'<button class="btn" id="agg-rv">Non, revenir</button><button class="btn go" id="agg-ok">Oui, retirer</button>',function(){lie();
   $('#agg-rv').onclick=function(){X.xretour()};
-  $('#agg-ok').onclick=function(){var l=L().slice();l.forEach(function(k){agBasc(c,k,false)});agOubliePres(c,l);
-   agFin(c,o,'Retiré du planning',l.length+' jour'+(l.length>1?'s':'')+' · '+c.n+' · la fiche reste')}},true)}
+  $('#agg-ok').onclick=function(){var l=L().slice(),PH=agPhoto(c,l);l.forEach(function(k){agBasc(c,k,false)});agOubliePres(c,l);
+   agFin(c,o,'Retiré du planning',l.length+' jour'+(l.length>1?'s':'')+' · la fiche reste',PH)}},true)}
 /* un jour de la semaine : qui vient (équipe), ou retirer ce jour (seul) */
 function agJour(c,k){var eq=!agSolo()&&eqcOn(c);if(eq&&agJourCh(c,k).some(agEstCh)){eqcJour(c,k);return}
  var L=agJourCh(c,k),d=new Date(k+'T12:00:00');
@@ -1485,7 +1495,7 @@ function agGlisser(c){var W=$('#chx .chag-w');if(!W||c.st==='done')return;var mo
 function agLier(c){var id=c.id;
  agGlisser(c);
  $$('#chx [data-agw]').forEach(function(b){b.addEventListener('click',function(){AGW[id]=agPlus(agSemaine(c),+b.dataset.agw);recharger('agenda')})});
- var dt=$('#ch-agdates');if(dt)dt.addEventListener('click',function(){agDates(c)});
+ var dt=$('#ch-agdates');if(dt)dt.addEventListener('click',function(){/* 8/12 : la même fenêtre que dans le Planning (Déplacer / Choisir les jours / Retirer tout + Début et fin) */if(c.st!=='done'&&agJoursCh(c).some(function(k){return k>=agIso(X.TODAY||new Date())}))agGerer(c,{dates:1});else agDates(c)});
  var p=$('#ch-agplus');if(p)p.addEventListener('click',function(){agAjout(c)});
  var Q=agQui(c,agSemaine(c)),mb=moiMembre();$$('#chx [data-agq]').forEach(function(b){b.addEventListener('click',function(){var x=Q[+b.dataset.agq];
   /* un salarié connecté : son rond = « Mes jours ici » (il dit s'il sera là) ; il ne change pas les jours des autres */

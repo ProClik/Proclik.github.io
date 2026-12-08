@@ -148,7 +148,10 @@ function ajoute(e){EV.push(e);garder(e);redessiner()}
 function retire(f){var n=0;for(var i=EV.length-1;i>=0;i--){if(f(EV[i])){EV.splice(i,1);n++}}AJ=AJ.filter(function(e){return !f(e)});X.lsSet('pc-ev1',AJ);if(n)redessiner();return n}
 /* 8/12 : après un déplacement (jours changés sur place), on enregistre */
 function garde(){X.lsSet('pc-ev1',AJ);redessiner()}
-window.PCPLAN={ajoute:ajoute,retire:retire,garde:garde,st:{tous:stTous,de:stDe,jours:stJours,texte:stTexte,sms:stSms},fiche:fiche,livraisons:livraisons,livHTML:livHTML,lierLiv:lierLiv,chantier:chantier};
+/* 8/12 « Annuler » juste après : une photo du planning (quels évènements, à quelles dates) qu'on remet telle quelle */
+function photo(){return {ev:EV.slice(),aj:AJ.slice(),v:EV.concat(AJ).map(function(e){return [e,e.d,e.w]})}}
+function remet(P){EV.length=0;P.ev.forEach(function(e){EV.push(e)});AJ=P.aj.slice();P.v.forEach(function(x){x[0].d=x[1];x[0].w=x[2]});garde()}
+window.PCPLAN={ajoute:ajoute,retire:retire,garde:garde,photo:photo,remet:remet,st:{tous:stTous,de:stDe,jours:stJours,texte:stTexte,sms:stSms},fiche:fiche,livraisons:livraisons,livHTML:livHTML,lierLiv:lierLiv,chantier:chantier};
 redessiner();
 })();
 
