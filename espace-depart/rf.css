@@ -1954,3 +1954,12 @@ html.rf body:not(#z) #x-in .agg-mg button.agg-r span:first-child{text-decoration
 @media (max-height:700px){html.rf body:not(#z) #x-in .agg-mg button{height:38px;border-radius:13px}html.rf body:not(#z) #x-in .agg-p{height:50px}html.rf body:not(#z) #x-in .agg .rfcd{padding:11px 12px 11px 14px}}
 @media (min-height:900px){html.rf body:not(#z) #x-in .agg-mg button{height:64px;border-radius:18px}}
 html.rf body:not(#z) #rfpl .rfeg-h[data-rfp]{cursor:pointer}html.rf body:not(#z) #rfpl .rfeg-h[data-rfp]::after{content:"›";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--rf-card);font-size:17px;flex:none;align-self:center}
+/* 8/12 iPad / PC : glisser un jour du chantier dans le Mois (rf.js) */
+@media (min-width:701px){html.rf #rfpl .rfmg button{touch-action:none;cursor:grab}}
+html.rf #rfpl .rfmg button.rf-gl{background:var(--rf-blk);color:#fff;box-shadow:0 0 0 2px var(--rf-la)}
+html[data-theme=dark] #rfpl .rfmg button.rf-gl{background:#fff;color:#111}
+html.rf #rfpl .rfmg button.rf-gs{opacity:.45}
+.rf-glt{position:fixed;z-index:80;pointer-events:none;transform:translate(14px,-120%);background:var(--rf-blk,#262628);color:#fff;border-radius:18px;padding:9px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:280px}
+.rf-glt b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rf-glt small{font-size:12.5px;opacity:.75}
+/* 8/12 iPad couché / PC : le message (avec « Annuler ») passait sous la barre du bas → au-dessus */
+@media (min-width:900px){html.rf body .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}}

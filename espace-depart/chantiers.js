@@ -1352,6 +1352,7 @@ function agGerer(c,o){o=o||{};var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=
  var sous=U.length?agPer(U[0],U[U.length-1])+' · '+U.length+' jour'+(U.length>1?'s':''):'Pas encore de jours au planning';
  var carte=function(a,ic,t,s,x){return '<button type="button" class="rfcd agg-c'+(x||'')+'" data-agg="'+a+'"><span class="chag-pa plus agg-i">'+ic+'</span><span class="rf-x"><b>'+t+'</b><small>'+s+'</small></span><span class="rf-rb">'+GIC.go+'</span></button>'};
  var h='<div class="chag-pp agg">'+
+  (o.k&&F.indexOf(o.k)>-1?carte('sui',GSV('<path d="M5 12h9M10 7l5 5-5 5M19 6v12"/>'),'Décaler la suite','La suite avance d’un jour'):'')+
   (F.length?carte('dep',GIC.dep,'Déplacer le chantier','Décaler ses jours, d’un jour ou plus'):'')+
   (F.length?carte('jr',GIC.jr,'Choisir les jours à retirer','Touchez les jours, puis Retirer'):'')+
   (U.length?carte('tout',GIC.tout,'Retirer tout le chantier','Du planning · '+(F.length||U.length)+' jour'+((F.length||U.length)>1?'s':''),' agg-rg'):'')+
@@ -1362,6 +1363,7 @@ function agGerer(c,o){o=o||{};var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=
   $$('#x-in [data-agg]').forEach(function(b){b.onclick=function(){var a=b.dataset.agg;
    if(a==='vue'){X.xclose();o.jour();return}
    if(a==='eq'){X.xclose();o.equipe();return}
+   if(a==='sui'){agSuite(c,o.k,o);return}
    if(a==='dat'){agDates(c,true);return}
    if(a==='dep')agDeplacer(c,o);else if(a==='jr')agChoisirJours(c,o);else agToutRetirer(c,o)}})},o.keep)}
 /* photo avant le changement (planning, équipe de ces jours, dates et présences du chantier) → « Annuler » dans le message */
@@ -1386,14 +1388,22 @@ function agDeplacer(c,o){var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=U.fil
  function maj(){var z=$('#x-in');if(!z)return;z.innerHTML=corps();lie();var g=$('#agg-ok');if(g)g.disabled=!n}
  X.xopen('Déplacer',c.n,corps(),'<button class="btn" id="agg-rv">Revenir</button><button class="btn go" id="agg-ok" disabled>Déplacer</button>',function(){lie();var g=$('#agg-ok');if(g)g.disabled=!n;
   $('#agg-rv').onclick=function(){X.xretour()};
-  $('#agg-ok').onclick=function(){if(!n)return;var M={};F.forEach(function(k){M[k]=agOuvPlus(k,n)});var PH=agPhoto(c,F.concat(F.map(function(k){return M[k]})));
-   (X.EV||[]).forEach(function(e){if(e.x&&e.x.ch===c.id&&M[e.d]&&(agEstCh(e)||e.k==='st'))e.d=M[e.d]});
-   /* l'équipe suit le chantier, sans jamais écraser un jour où la personne est déjà ailleurs */
-   var pris=[];if(window.PCEQ&&PCEQ.EQ)PCEQ.EQ.forEach(function(p){var J=F.filter(function(k){return PCEQ.get(k,p.n)===c.id});J.forEach(function(k){PCEQ.set(k,p.n,'')});
-    J.forEach(function(k){var v=PCEQ.get(M[k],p.n);if(!v||v===c.id)PCEQ.set(M[k],p.n,c.id);else if(pris.indexOf(p.n)<0)pris.push(p.n)})});
-   agOubliePres(c,F.concat(F.map(function(k){return M[k]})));
-   var a=M[F[0]],b=M[F[F.length-1]];
-   agFin(c,o,'Chantier déplacé',agPer(a,b)+(pris.length?' · '+pris.join(', ')+' déjà pris ailleurs, à replacer':''),PH)}},true)}
+  $('#agg-ok').onclick=function(){if(n)agDecale(c,F,n,o,'Chantier déplacé')}},true)}
+/* décaler des jours (F) de n jours de semaine : planning, sous-traitants et équipe suivent ; message avec « Annuler » */
+function agDecale(c,F,n,o,titre){if(!F.length||!n)return;var M={};F.forEach(function(k){M[k]=agOuvPlus(k,n)});var PH=agPhoto(c,F.concat(F.map(function(k){return M[k]})));
+ (X.EV||[]).forEach(function(e){if(e.x&&e.x.ch===c.id&&M[e.d]&&(agEstCh(e)||e.k==='st'))e.d=M[e.d]});
+ /* l'équipe suit le chantier, sans jamais écraser un jour où la personne est déjà ailleurs */
+ var pris=[];if(window.PCEQ&&PCEQ.EQ)PCEQ.EQ.forEach(function(p){var J=F.filter(function(k){return PCEQ.get(k,p.n)===c.id});J.forEach(function(k){PCEQ.set(k,p.n,'')});
+  J.forEach(function(k){var v=PCEQ.get(M[k],p.n);if(!v||v===c.id)PCEQ.set(M[k],p.n,c.id);else if(pris.indexOf(p.n)<0)pris.push(p.n)})});
+ agOubliePres(c,F.concat(F.map(function(k){return M[k]})));
+ var a=M[F[0]],b=M[F[F.length-1]];
+ agFin(c,o,titre,agPer(a,b)+(pris.length?' · '+pris.join(', ')+' déjà pris ailleurs, à replacer':''),PH)}
+/* 8/12 Cyril « d'accord » : un jour saute (pluie, livraison en retard…) → ce jour et tous les suivants avancent d'un jour de semaine */
+function agSuite(c,k,o){var T=agIso(X.TODAY||new Date()),F=agJoursCh(c).filter(function(x){return x>=k&&x>=T});agDecale(c,F,1,o,'Suite décalée d’un jour')}
+/* glisser (iPad, PC) : les jours à partir de k0 bougent de n jours de semaine ; aperçu = où ils arrivent */
+function agApercu(c,k0,n){var T=agIso(X.TODAY||new Date());return agJoursCh(c).filter(function(x){return x>=k0&&x>=T}).map(function(x){return agOuvPlus(x,n)})}
+function agGlisse(c,k0,n,o){var T=agIso(X.TODAY||new Date()),F=agJoursCh(c).filter(function(x){return x>=k0&&x>=T});if(!F.length||!n||agOuvPlus(F[0],n)<T)return false;
+ agDecale(c,F,n,o,F[0]===agJoursCh(c).filter(function(x){return x>=T})[0]?'Chantier déplacé':'Suite déplacée');return true}
 /* ---- 2. Choisir les jours à retirer : un mois à la fois, toucher = retirer (en pointillés), puis vérifier ---- */
 function agChoisirJours(c,o){var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=U.filter(function(k){return k>=T}),S=[],m0=F[0].slice(0,7),vu=false;
  var MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -2042,7 +2052,7 @@ function clientSecours(cb){var ty='part';
 /* « Ouvrir le plan » / « Créer le plan » : la carte se redessine quand le plan arrive, d'où l'écoute sur la page */
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('[data-chrel]');if(r){e.preventDefault();var c=CH[r.getAttribute('data-chrel')],s=document.getElementById('ch-rel');if(c&&s&&s.value){c.dos=s.value;var o=dos(c);if(o){c.n=o.n;if(!c.v&&o.v)c.v=o.v}saveCH();X.toast('Chantier relié',(o?o.n:'')+' · son dossier s\'affiche.');ouvrir(c.id,ong)}return}
  var b=e.target.closest&&e.target.closest('[data-chplan]');if(!b)return;e.preventDefault();var k=b.getAttribute('data-chplan'),p=planDe(k);if(window.PCPLANS&&PCPLANS.ouvrirPour)PCPLANS.ouvrirPour(k,p&&p.plan)});
-window.PCCH={gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer};
+window.PCCH={gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer};
 if(X.setCurCh)liste();
 setTimeout(scanReprendre,1200);
 })();

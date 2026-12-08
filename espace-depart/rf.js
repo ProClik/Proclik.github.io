@@ -480,7 +480,7 @@ pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(
   if(v.indexOf("pd:")===0){var t=auj(),i=+v.slice(3);PSEL=iso(plus(t,i-XT));pl._h="";plan();return}
   if(v.indexOf("jr:")===0){PSEL=v.slice(3);PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan();return}
   if(v.indexOf("chp:")===0){var q2=v.split(":"),kj=q2[1],ids=q2[2]?[q2[2]]:chIds(kj),deJ=PT!=="jour";
-    var opt=function(keep){return {keep:keep,equipe:PT==="equipe"?function(){orig(true)}:null,jourLab:deJ&&PT!=="equipe"?lab(kj):"",jour:deJ&&PT!=="equipe"?function(){PSEL=kj;PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan()}:null,apres:function(){pl._h="";plan()}}};
+    var opt=function(keep){return {keep:keep,k:kj,equipe:PT==="equipe"?function(){orig(true)}:null,jourLab:deJ&&PT!=="equipe"?lab(kj):"",jour:deJ&&PT!=="equipe"?function(){PSEL=kj;PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan()}:null,apres:function(){pl._h="";plan()}}};
     if(ids.length===1){PCCH.gerer(ids[0],opt(false));return}
     X.xopen(lab(kj),"Quel chantier ?",'<div class="chag-pp agg">'+ids.map(function(id){var c=X.CH[id];return '<button type="button" class="rfcd" data-rfch="'+esc(id)+'"><span class="rf-x"><b>'+esc(c.n)+"</b><small>"+esc([c.v,c.t].filter(Boolean).join(" · "))+'</small></span><span class="rf-rb">'+I.chd+"</span></button>"}).join("")+"</div>",'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
       $$("#x-in [data-rfch]").forEach(function(b){b.onclick=function(){PCCH.gerer(b.dataset.rfch,opt(true))}})});return}
@@ -491,6 +491,30 @@ pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(
   if(v==="add"){var b=$("#ev-add");if(b)b.click();return}
   if(v.indexOf("pl:")===0){var q=v.split(":");if(window.PCEQ){PCEQ.set(q[3],q[1],q[2]);if(X.toast)X.toast(q[1]+" placé",((X.CH||{})[q[2]]||{}).n||"");pl._h="";plan()}return}
   if(v==="orig"){orig(true);return}});
+/* 8/12 Cyril « d'accord » : sur iPad et PC, on GLISSE un jour du chantier dans le Mois pour le déplacer (comme les grandes applis).
+   Prendre le 1er jour = tout le chantier bouge ; prendre un jour du milieu = ce jour et la suite bougent. Aperçu avant de lâcher, « Annuler » après.
+   Un simple appui reste un appui (choisir le jour). Sur téléphone : la fenêtre du chantier (le glisser s'y déclencherait par erreur). */
+(function(){var G=null;
+ function cell(x,y){var el=d.elementFromPoint(x,y);return el&&el.closest&&el.closest("#rfpl .rfmg [data-rfp^='mo:']")}
+ function nettoie(){$$("#rfpl .rfmg .rf-gl,#rfpl .rfmg .rf-gs").forEach(function(b){b.classList.remove("rf-gl","rf-gs")});var t=$("#rf-glt");if(t)t.remove()}
+ function ouvDiff(a,b){if(!window.PCCH||!PCCH.ouvPlus)return 0;var n=0,x=a;if(b>a){while(x<b&&n<400){x=PCCH.ouvPlus(x,1);n++}if(x>b)n--}else{while(x>b&&n>-400){x=PCCH.ouvPlus(x,-1);n--}}return n}
+ pl.addEventListener("pointerdown",function(e){if(!ge()||PT!=="mois"||!window.PCCH||!PCCH.glisse)return;var b=e.target.closest&&e.target.closest(".rfmg [data-rfp^='mo:']");if(!b)return;
+   var k=b.dataset.rfp.slice(3),ids=chIds(k);if(!ids.length||k<TOD())return;G={id:ids[0],k:k,x:e.clientX,y:e.clientY,on:false,n:0,pid:e.pointerId,b:b}});
+ pl.addEventListener("pointermove",function(e){if(!G)return;if(!G.on){if(Math.abs(e.clientX-G.x)+Math.abs(e.clientY-G.y)<10)return;G.on=true;try{pl.setPointerCapture(G.pid)}catch(_){}
+    var t=d.createElement("div");t.id="rf-glt";t.className="rf-glt";d.body.appendChild(t);if(navigator.vibrate)navigator.vibrate(8)}
+   e.preventDefault();var c=cell(e.clientX,e.clientY),t=$("#rf-glt"),k2=c?c.dataset.rfp.slice(3):G.k,n=ouvDiff(G.k,k2);G.n=n;
+   $$("#rfpl .rfmg .rf-gl,#rfpl .rfmg .rf-gs").forEach(function(x){x.classList.remove("rf-gl","rf-gs")});
+   var P=n?PCCH.apercu(G.id,G.k,n):[],ok=P.length&&P[0]>=TOD();
+   if(n&&ok)P.forEach(function(k){var x=$('#rfpl .rfmg [data-rfp="mo:'+k+'"]');if(x)x.classList.add("rf-gl")});
+   var s=$('#rfpl .rfmg [data-rfp="mo:'+G.k+'"]');if(s)s.classList.add("rf-gs");
+   if(t){t.style.left=e.clientX+"px";t.style.top=e.clientY+"px";var c0=(X.CH||{})[G.id]||{};
+     t.innerHTML="<b>"+esc(c0.n||"")+"</b><small>"+(!n?"Lâchez sur un autre jour":!ok?"Pas avant aujourd’hui":(n>0?"+":"−")+Math.abs(n)+" jour"+(Math.abs(n)>1?"s":"")+" · "+esc(lab(P[0]))+(P.length>1?" → "+esc(lab(P[P.length-1])):""))+"</small>"}},{passive:false});
+ function fin(e,annule){if(!G)return;var g=G;G=null;nettoie();if(!g.on)return;
+   /* le clic qui suit le glisser ne doit pas choisir le jour */
+   pl.addEventListener("click",function stop(ev){ev.stopPropagation();ev.preventDefault();pl.removeEventListener("click",stop,true)},true);setTimeout(function(){pl._h="";plan()},400);
+   if(annule||!g.n)return;PCCH.glisse(g.id,g.k,g.n,{apres:function(){pl._h="";plan()}})}
+ pl.addEventListener("pointerup",function(e){fin(e,false)});pl.addEventListener("pointercancel",function(e){fin(e,true)});
+ addEventListener("keydown",function(e){if(e.key==="Escape"&&G){G.n=0;fin(e,true)}})})();
 /* la vue complète de l'Équipe (placer, publier, absences…) reste celle de l'Espace : on y va, « Retour » revient */
 function orig(o){PLORIG=!!o;var s=$('[data-seg="equipe"]');if(o&&s)s.click();var r=$("#rfplr");
   if(o&&!r){r=d.createElement("button");r.id="rfplr";r.type="button";r.className="rfx";r.textContent="‹ Retour";r.style.cssText="position:fixed;left:12px;top:calc(max(env(safe-area-inset-top),12px) + 4px);z-index:59;background:var(--rf-blk);color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600";
