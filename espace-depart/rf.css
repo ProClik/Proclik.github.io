@@ -2173,3 +2173,7 @@ html.rf .rg-home .ch-st .rf-mxr+b{margin-top:0!important}
 html.rf .chrow .ch-px{display:block;font-style:normal;font-size:12.5px;color:var(--rf-mute,#8a8a8e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 html.rf .chrow .ch-px em{font-style:normal;color:var(--rf-ink,#1c1c1e);font-weight:600}
 @media (max-height:740px){html.rf .chrow .ch-px{display:none}}
+/* idée 7 : petit titre dans la liste des Devis (même style que Factures / Dépenses) */
+html.rf #v-devis .dvw-l .fvw-gt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:14px 4px 4px;font-size:13px}
+html.rf #v-devis .dvw-l .fvw-gt b{font-weight:800}html.rf #v-devis .dvw-l .fvw-gt span{color:var(--muted);font-size:12px}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i) .rf-pgr,html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i) .rf-pgr:hover,html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i) .rf-pgr:active{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important;transform:none!important}
