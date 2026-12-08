@@ -2142,3 +2142,24 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j) #xsheet #x-in.rg-rf>.rg-home:not([data-o])>.ch-stg>.ch-st .ch-sti{width:clamp(34px,min(30cqh,50cqw),96px)!important;height:clamp(34px,min(30cqh,50cqw),96px)!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j) #xsheet #x-in.rg-rf>.rg-home:not([data-o])>.ch-stg>.ch-st .ch-sti svg{width:50%!important;height:50%!important}
 html.rf .btn.pc-arme,.btn.pc-arme{background:#E5484D!important;color:#fff!important;border-color:#E5484D!important}a.pc-arme{color:#E5484D!important;font-weight:700}
+
+/* 8/12 15h45 listes coupées en pages ‹ 1 / 3 › au lieu de défiler (rf.js, fin) */
+.rf-pg-on{overflow:hidden!important}
+.dvw-lw.rf-pg-on::before,.dvw-lw.rf-pg-on::after,.dvw-lw.rf-pg-on .dvw-fl{display:none!important}
+.rf-pgr{position:absolute;left:0;right:0;bottom:6px;display:flex;align-items:center;justify-content:center;gap:14px;z-index:4;pointer-events:none}
+.rf-pgr[hidden]{display:none!important}
+.rf-pg-on{position:relative}
+.rf-pgr>*{pointer-events:auto}
+.rf-pgr button{width:40px;height:40px;border-radius:50%!important;border:0;background:var(--fg,#1c1c1e);color:var(--bg,#fff);font-size:22px;line-height:1;display:grid;place-items:center;padding:0 0 2px;font-family:inherit;cursor:pointer}
+.rf-pgr button:disabled{opacity:.25;cursor:default}
+.rf-pgr span{min-width:54px;text-align:center;font-size:14px;font-weight:600;color:var(--fg,#1c1c1e);background:var(--dvw-card,#fff);border-radius:999px;padding:8px 12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.rf-pgr,.rf-pgr>*{opacity:1!important;transform:none!important;animation:none!important}
+.rf-pgr{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important}
+
+/* 8/12 idée 3 : plus d'infos dans les tuiles de l'Accueil quand elles sont assez hautes (rf.js plusL) */
+html.rf .rfga>.rftl,html.rf .rfga .rf-pt{container-type:size}
+html.rf .rf-mx{display:none}
+html.rf .rf-mx i{display:block;font-style:normal;font-size:13px;line-height:1.35;color:var(--rf-mute,#8a8a8e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf .rftl.rf-dk .rf-mx i{color:rgba(255,255,255,.62)}
+@container (min-height:170px){html.rf .rf-mx{display:block!important;margin:0 0 10px!important}html.rf .rf-mxb{margin:8px 0 0!important}html.rf .rf-mx i:nth-child(n+2){display:none}}
+@container (min-height:215px){html.rf .rf-mx i:nth-child(n+2){display:block}}
