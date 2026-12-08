@@ -847,15 +847,25 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  function brancher(){var xi=$("#x-in");if(!xi){setTimeout(brancher,500);return}new MutationObserver(function(M){if(M.every(function(m){return m.target.closest&&m.target.closest(".rg-home")}))return;go()}).observe(xi,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]})}
  brancher()})();
 
-/* 8/12 14h20 Cyril « l'angle doit être proportionnel à la taille du bloc, toujours le même aspect » :
-   l'arrondi de chaque tuile = la même proportion que les tuiles de l'Accueil validées (34 px pour 174 px de côté
-   le plus court sur iPhone 14, soit 19,5 % du petit côté). Recalculé dès qu'une tuile change de taille. */
-(function(){var K=34/174,SEL='.rftl:not(.rf-ctgo),#f2m .rfmo>.rf-bg,#f2m .rfmo>.rf-sm,#ep-creer>button,#xsheet .rg-home .ch-st,.mo-pan .mq-t';
- if(!window.ResizeObserver)return;
- function pose(t){var m=Math.min(t.offsetWidth,t.offsetHeight);if(m<8)return;var v=Math.round(K*m)+"px";if(t._rfa!==v||t.style.getPropertyValue("border-radius")!==v){t._rfa=v;t.style.setProperty("border-radius",v,"important")}}
+/* 8/12 14h20 Cyril « l'angle doit être proportionnel à la taille du bloc, toujours le même aspect » (consigne : boutons ET blocs, partout).
+   Chaque bloc arrondi de l'Espace (tuiles, cartes, encadrés, boutons rectangulaires) prend la proportion des tuiles validées
+   de l'Accueil : 34 px pour 174 px de petit côté (iPhone 14), soit 19,5 % du petit côté. Les blocs noirs du haut (arrondis
+   en bas seulement) gardent leur proportion validée : 24 px pour le bloc de l'Accueil (231 px de haut). Les ronds et les
+   pilules sont déjà proportionnels : on n'y touche pas. Recalculé dès qu'un bloc change de taille ou est redessiné. */
+(function(){var K=34/174,KB=24/231,MIN=56,TUI='.rftl:not(.rf-ctgo),#f2m .rfmo>.rf-bg,#f2m .rfmo>.rf-sm,#ep-creer>button,#xsheet .rg-home .ch-st,.mo-pan .mq-t';
+ if(!window.ResizeObserver||!window.WeakMap)return;var INF=new WeakMap();
+ function lit(t){var o=INF.get(t);if(o)return o;var cs=getComputedStyle(t),a=cs.borderTopLeftRadius,z=cs.borderBottomRightRadius;
+  o={pc:/%/.test(a+z),tl:parseFloat(a)||0,br:parseFloat(z)||0,tu:t.matches(TUI)};INF.set(t,o);return o}
+ function pose(t){var o=lit(t),w=t.offsetWidth,h=t.offsetHeight,m=Math.min(w,h);if(m<8)return;
+  var v,bas;if(o.tu)v=K*m;else{if(m<MIN||o.pc)return;var r=Math.max(o.tl,o.br);if(r<6||r>=m/2-1)return;if(o.tl>0&&o.br>0)v=K*m;else if(!o.tl&&o.br>0){v=KB*m;bas=1}else return}
+  v=Math.round(v)+"px";var val=bas?"0 0 "+v+" "+v:v;if(t._rfa!==val){t._rfa=val;t.style.setProperty("border-radius",val,"important")}}
  var RO=new ResizeObserver(function(E){E.forEach(function(e){pose(e.target)})});
- function prend(t){pose(t);if(!t._rfo){t._rfo=1;RO.observe(t)}}
- function scan(r){r=r||document;if(r.nodeType!==1&&r!==document)return;if(r.matches&&r.matches(SEL))prend(r);[].forEach.call(r.querySelectorAll(SEL),prend)}
+ function prend(t){if(t._rfo)return;var o=lit(t);if(!o.tu&&(o.pc||Math.max(o.tl,o.br)<6)){INF.delete(t);return}t._rfo=1;pose(t);RO.observe(t)}
+ function scan(r){if(!r||r.nodeType!==1)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;prend(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))prend(n)}
  /* les tuiles sont redessinées souvent : on les prend tout de suite (avant l'affichage), pas après coup */
- new MutationObserver(function(M){M.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)scan(n)});if(m.type==="attributes"&&m.target.nodeType===1&&m.target.matches(SEL))prend(m.target)})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
- scan()})();
+ new MutationObserver(function(M){M.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)scan(n)});if(m.type==="attributes"&&m.target.nodeType===1){INF.delete(m.target);m.target._rfo=0;m.target.style.removeProperty("border-radius");m.target._rfa="";prend(m.target)}})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+ /* un écran qui s'affiche (ou le style qui change) : on repasse sur tout, une fois, juste après */
+ var tp=0;function tout(){if(tp)return;tp=setTimeout(function(){tp=0;scan(document.body)},120)}
+ new MutationObserver(tout).observe(document.documentElement,{attributes:true,attributeFilter:["class","data-theme"]});
+ new MutationObserver(tout).observe(document.body,{attributes:true,subtree:true,attributeFilter:["hidden"]});
+ scan(document.body);addEventListener("load",tout)})();
