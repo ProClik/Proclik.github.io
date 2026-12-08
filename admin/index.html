@@ -118,8 +118,12 @@ textarea.t{min-height:0;font:inherit;font-size:16px}
 (function(){'use strict';
 var S=String(window.PC_SERVICE||'').replace(/\/+$/,''),KJ='pc-admin-jeton';
 var $=function(s){return document.querySelector(s)},esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-function lj(){try{return sessionStorage.getItem(KJ)||''}catch(e){return ''}}
-function sj(v){try{v?sessionStorage.setItem(KJ,v):sessionStorage.removeItem(KJ)}catch(e){}}
+/* 8/12 : la connexion est gardée sur l'appareil (localStorage, l'iPhone vidait sessionStorage en fermant l'appli)
+   et renouvelée toute seule à l'usage (7 jours sans ouvrir l'Admin ou 30 jours après le code = on retape le code). */
+function lj(){try{var v=localStorage.getItem(KJ);if(!v){v=sessionStorage.getItem(KJ);if(v){localStorage.setItem(KJ,v);sessionStorage.removeItem(KJ)}}return v||''}catch(e){return ''}}
+function sj(v){try{v?localStorage.setItem(KJ,v):localStorage.removeItem(KJ);sessionStorage.removeItem(KJ);localStorage.setItem(KJ+'-t',String(Date.now()))}catch(e){}}
+function renouveler(){var t=0;try{t=+localStorage.getItem(KJ+'-t')||0}catch(e){}if(!lj()||Date.now()-t<36e5)return;
+ api('/admin/renouveler',{method:'POST'}).then(function(j){if(j.jeton)sj(j.jeton)},function(){})}
 var NOMS={cliky:'Cliky',reservation:'Réservation',sms:'SMS',assistant:'Assistant du site',avis:'Avis Google',reseaux:'Réseaux sociaux',image:'Votre image',equipe:'Équipe',negoce:'Réseau négoce'};
 var MENUS={clients:'Clients',devis:'Devis',factures:'Factures',depenses:'Dépenses',planning:'Planning',chantiers:'Chantiers',prix:'Achats',produits:'Produits',cotes:'Cotes',reseaux:'Réseaux',ouetes:'« Où êtes-vous ? »'};
 var DATA={clients:[],options:Object.keys(NOMS),menus:Object.keys(MENUS)},COUR=null;
@@ -137,7 +141,8 @@ function entrer(){var c=$('#acode').value.trim(),o=$('#aotp').value.replace(/\D/
   function(e){if(e.j&&e.j.otp){$('#aotpw').hidden=false;setTimeout(function(){$('#aotp').focus()},50);if(!o){$('#aerr').textContent='';return}}$('#aerr').textContent=e.message}).then(function(){b.disabled=false})}
 $('#aotp').addEventListener('keydown',function(e){if(e.key==='Enter')entrer()});
 $('#ago').addEventListener('click',entrer);$('#acode').addEventListener('keydown',function(e){if(e.key==='Enter')entrer()});
-$('#sortir').addEventListener('click',function(){sj('');vue('login')});
+$('#sortir').addEventListener('click',function(){var fin=function(){sj('');vue('login')};api('/admin/sortir',{method:'POST'}).then(fin,fin)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)renouveler()});
 
 /* ---------- liste ---------- */
 function etat(c){var p=[];
@@ -388,7 +393,7 @@ function journal(){var J=$('#journal');J.innerHTML='<span class="mu">Chargement�
   function(e){J.innerHTML='<div class="err">'+esc(e.message)+'</div>'})}
 
 if(!S){vue('login');$('#aerr').textContent='Adresse du service ProClik absente.';}
-else if(lj())charger().then(function(){if(!lj())vue('login')});else vue('login');
+else if(lj())charger().then(function(){if(!lj())vue('login');else renouveler()});else vue('login');
 })();
 </script>
 <script src="cliky.js?v=3"></script><script src="propositions.js?v=3"></script><script src="banc.js?v=1"></script><script src="conso.js?v=2"></script><script src="donnees.js?v=8"></script><script src="notifs.js?v=2"></script><script src="bugs.js?v=1"></script><script src="adw.js?v=7"></script><script src="adrf.js?v=4"></script>
