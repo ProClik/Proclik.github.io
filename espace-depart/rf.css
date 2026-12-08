@@ -287,6 +287,12 @@ html.rf .rfps.rf-cpt .rfcd{padding:10px 12px 10px 14px;border-radius:22px}
 html.rf .rfps.rf-cpt .rfcd .rf-rb{width:34px;height:34px}
 html.rf .rfps.rf-cpt .rfrw .rf-tc{padding-top:9px}
 html.rf .rfps.rf-cpt .rfgap.rf-l{padding:9px 14px}
+/* 8/12 iPhone SE : la Semaine dépassait encore de 23 px (sous la barre du bas) → un cran plus serré, seulement si besoin */
+html.rf .rfps.rf-cpt2{gap:4px!important}
+html.rf .rfps.rf-cpt2 .rfcd{padding:7px 10px 7px 14px;border-radius:20px}
+html.rf .rfps.rf-cpt2 .rfcd .rf-rb{width:30px;height:30px}
+html.rf .rfps.rf-cpt2 .rfrw .rf-tc{padding-top:5px}
+html.rf .rfps.rf-cpt2 .rfgap.rf-l{padding:7px 14px}
 /* ===== autres pages (préparé le 4/12) : bloc noir du Planning + listes en cartes blanches ===== */
 html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .rf-cache{display:none!important}
 html.rf.rfp .view.rfpg{padding-top:0!important}
@@ -838,9 +844,11 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 }
 /* 4/12 21h24 Cyril « réduis un peu quand il y a trop de vide dans le bloc » : Tout garde un bloc à la taille de son contenu ; les tuiles se partagent la place jusqu'à la barre (rien ne passe dessous, même sur iPhone SE) */
 @media all{
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #f2m.rfm .rfmo{grid-template-rows:1.3fr 1.3fr 1fr 1fr!important;height:min(364px,calc(100dvh - 152px - var(--rf-nav,96px) - 28px))!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #f2m.rfm .rfmo{grid-template-rows:var(--rfmo-r,1.3fr 1.3fr 1fr 1fr)!important;height:var(--rfmo-h,calc(100dvh - 152px - var(--rf-nav,96px) - 28px))!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #f2m.rfm .rfmo>*{min-height:0!important;height:auto!important}
 }
+/* 8/12 Cyril « prendre toute la place disponible, tout le temps, sur tous les écrans » : plus de plafond à 364 px ;
+   rf.js (calMo) donne la hauteur jusqu'à 14 px au-dessus de la barre (--rfmo-h) et autant de rangées que de tuiles (--rfmo-r) */
 /* Mes options en pleine page : les tuiles tiennent entre le bloc et la barre (rien ne passe dessous) */
 @media all{
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-tuiles{gap:6px!important}
@@ -1916,7 +1924,75 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .rl-ic svg{margin:0!important;vertical-align:0!important;display:block!important;position:static!important}
 /* 8/12 0h40 : petits téléphones (≤ 660 px de haut) : tuiles Documents resserrées, le sous-titre reste lisible */
 @media (max-height:660px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t{padding:8px 12px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-i{width:26px;height:26px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-i svg{width:15px;height:15px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-n{font-size:24px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t b{font-size:14px;line-height:1.12;margin-top:1px;white-space:normal!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos{gap:6px}}
-
+/* 8/12 Planning : toucher un chantier = Déplacer / Choisir les jours / Retirer tout (chantiers.js agGerer) */
+html.rf body:not(#z) #x-in .agg-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.rf body:not(#z) #x-in .agg .rf-rb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.rf body:not(#z) #x-in .agg .rf-x{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+html.rf body:not(#z) #x-in .agg .rf-x b{font-size:16px;font-weight:600}
+html.rf body:not(#z) #x-in .agg .rf-x small{font-size:13px;color:var(--rf-mute)}
+html.rf body:not(#z) #x-in .agg-rg .rf-x b{color:var(--rf-red)}
+html.rf body:not(#z) #x-in .agg-rg .agg-i{background:var(--rf-red)}
+html.rf body:not(#z) #x-in .agg-dp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.rf body:not(#z) #x-in .agg-p{height:58px;border-radius:22px;background:var(--rf-card);color:var(--rf-ink);font-size:15px;font-weight:600;padding:0 10px}
+html.rf body:not(#z) #x-in .agg-p.on{background:var(--rf-blk);color:#fff}
+html[data-theme=dark] body:not(#z) #x-in .agg-p.on{background:#fff;color:#111}
+html.rf body:not(#z) #x-in .agg-p:disabled{opacity:.35}
+html.rf body:not(#z) #x-in .agg-fd{display:flex!important;flex-direction:row!important;text-align:left;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:10px 12px 10px 16px;border-radius:22px;background:var(--rf-card);font-size:14px;font-weight:500}
+html.rf body:not(#z) #x-in .agg-fd input{width:auto!important;flex:0 1 190px!important;min-width:0;max-width:190px!important;font-size:16px;border:0;background:var(--rf-soft);border-radius:14px;padding:8px 10px;color:var(--rf-ink)}
+html.rf body:not(#z) #x-in .agg-ap{margin:0 0 4px}
+html.rf body:not(#z) #x-in .agg-ap .rf-x{display:flex;flex-direction:column;gap:3px;min-width:0}
+html.rf body:not(#z) #x-in .agg-ap .rf-x b{font-size:20px;font-weight:600}
+html.rf body:not(#z) #x-in .agg-ap .rf-x small{font-size:13px;opacity:.7;line-height:1.35}
+html.rf body:not(#z) #x-in .agg-aide{margin:10px 2px 0;font-size:13px;line-height:1.4;color:var(--rf-mute)}
+html.rf body:not(#z) #x-in .agg-sw{margin:12px 0 0;padding:12px 14px 12px 16px;border-radius:22px;background:var(--rf-card);font-weight:500}
+html.rf body:not(#z) #x-in .agg-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+html.rf body:not(#z) #x-in .agg-nav b{font-size:17px;font-weight:600}
+html.rf body:not(#z) #x-in .agg-nav .chag-fl{width:40px;height:40px;border-radius:50%;background:var(--rf-card);color:var(--rf-ink);font-size:22px;line-height:1;display:grid;place-items:center;flex:none}
+html.rf body:not(#z) #x-in .agg-nav .chag-fl:disabled{opacity:.3}
+html.rf body:not(#z) #x-in .agg-mg button{height:46px}
+html.rf body:not(#z) #x-in .agg-mg button:disabled{opacity:.3}
+html.rf body:not(#z) #x-in .agg-mg button.agg-r{background:transparent;border:1.5px dashed var(--rf-red);color:var(--rf-red)}
+html.rf body:not(#z) #x-in .agg-mg button.agg-r span:first-child{text-decoration:line-through}
+@media (max-height:700px){html.rf body:not(#z) #x-in .agg-mg button{height:38px;border-radius:13px}html.rf body:not(#z) #x-in .agg-p{height:50px}html.rf body:not(#z) #x-in .agg .rfcd{padding:11px 12px 11px 14px}}
+@media (min-height:900px){html.rf body:not(#z) #x-in .agg-mg button{height:64px;border-radius:18px}}
+html.rf body:not(#z) #rfpl .rfeg-h[data-rfp]{cursor:pointer}html.rf body:not(#z) #rfpl .rfeg-h[data-rfp]::after{content:"›";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--rf-card);font-size:17px;flex:none;align-self:center}
+/* 8/12 iPad / PC : glisser un jour du chantier dans le Mois (rf.js) */
+@media (min-width:701px){html.rf #rfpl .rfmg button{touch-action:none;cursor:grab}}
+html.rf #rfpl .rfmg button.rf-gl{background:var(--rf-blk);color:#fff;box-shadow:0 0 0 2px var(--rf-la)}
+html[data-theme=dark] #rfpl .rfmg button.rf-gl{background:#fff;color:#111}
+html.rf #rfpl .rfmg button.rf-gs{opacity:.45}
+.rf-glt{position:fixed;z-index:80;pointer-events:none;transform:translate(14px,-120%);background:var(--rf-blk,#262628);color:#fff;border-radius:18px;padding:9px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:280px}
+.rf-glt b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rf-glt small{font-size:12.5px;opacity:.75}
+/* 8/12 iPad couché / PC : le message (avec « Annuler ») passait sous la barre du bas → au-dessus */
+@media (min-width:900px){html.rf body .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}}
+html.rf #rfpl .rfmg button.rf-gx{background:transparent;border:1.5px dashed var(--rf-red);color:var(--rf-red)}
+html.rf #rfpl .rfmg button.rf-bt{position:relative}html.rf #rfpl .rfmg button.rf-bt::after{content:"";position:absolute;right:6px;top:50%;width:3px;height:40%;transform:translateY(-50%);border-radius:2px;background:var(--rf-la);cursor:ew-resize}
+/* 8/12 Mois iPad / PC : chantiers liés d'un jour à l'autre, contour fin choisi par Cyril (C, rf.js vueMois BAR, .rfmg.rf-vc) */
+html.rf #rfpl .rfmg button.rf-mb{position:relative;justify-content:flex-start;padding-top:10px;overflow:visible}
+html.rf #rfpl .rfmg button.rf-mb>span:first-child,html.rf #rfpl .rfmg button.rf-mb>.rf-pts{position:relative;z-index:2}
+html.rf #rfpl .rfmg .rf-brs{position:absolute;inset:0;pointer-events:none;z-index:1}
+html.rf #rfpl .rfmg .rf-br{position:absolute;left:0;right:0;pointer-events:auto;cursor:grab;touch-action:none}
+html.rf #rfpl .rfmg .rf-br:not(.d){left:-3px}html.rf #rfpl .rfmg .rf-br:not(.f){right:-3px}
+html.rf #rfpl .rfmg .rf-br em{position:absolute;left:10px;bottom:7px;font-style:normal;font-size:10.5px;font-weight:600;line-height:13px;white-space:nowrap;color:var(--rf-mute);pointer-events:none;z-index:3}
+html.rf #rfpl .rfmg .rf-br-h{position:absolute;right:0;top:0;bottom:0;width:16px;cursor:ew-resize}
+html.rf #rfpl .rfmg .rf-br-h::after{content:"";position:absolute;right:6px;top:50%;height:22px;max-height:50%;transform:translateY(-50%);width:3px;border-radius:2px;background:var(--rf-la)}
+html.rf #rfpl .rfmg .rf-br.l1{bottom:8px;height:3px;background:var(--rf-blk)}html.rf #rfpl .rfmg .rf-br.l1.d{left:10px;border-radius:2px 0 0 2px}html.rf #rfpl .rfmg .rf-br.l1.f{right:10px;border-top-right-radius:2px;border-bottom-right-radius:2px}html.rf #rfpl .rfmg .rf-br.l1 em{left:0;bottom:6px}html.rf #rfpl .rfmg .rf-br.l1.pa{background:#C7C7CC}
+html.rf #rfpl .rfmg .rf-br.l1{bottom:auto;top:calc(100% - 30px);background:#8E8E93}
+/* C : un contour fin qui entoure tous les jours du chantier */
+html.rf #rfpl .rfmg.rf-vc .rf-br.l0{top:0;bottom:0;border-top:1.5px solid var(--rf-blk);border-bottom:1.5px solid var(--rf-blk)}
+html.rf #rfpl .rfmg.rf-vc .rf-br.l0.d{border-left:1.5px solid var(--rf-blk);border-radius:16px 0 0 16px}html.rf #rfpl .rfmg.rf-vc .rf-br.l0.f{border-right:1.5px solid var(--rf-blk);border-top-right-radius:16px;border-bottom-right-radius:16px}
+html.rf #rfpl .rfmg.rf-vc .rf-br.l0.pa{border-color:#C7C7CC}html.rf #rfpl .rfmg.rf-vc .rf-br.pa em{opacity:.6}
+html.rf #rfpl .rfmg.rf-vc .rf-br.l0 em{color:var(--rf-ink)}
+html.rf #rfpl .rfmg.rf-vc button.rf-on .rf-br.l0{border-color:var(--rf-blk);background:var(--rf-blk)}html.rf #rfpl .rfmg.rf-vc button.rf-on .rf-br em{color:#fff}
+html[data-theme=dark] #rfpl .rfmg.rf-vc .rf-br.l0{border-color:#fff}
+/* le gap entre deux tuiles du même chantier est comblé : les tuiles gardent leur coin rond seulement aux bouts */
+html.rf #rfpl .rfmg.rf-vc button.rf-mb:has(.rf-br.l0:not(.d)){border-top-left-radius:0;border-bottom-left-radius:0}html.rf #rfpl .rfmg.rf-vc button.rf-mb:has(.rf-br.l0:not(.f)){border-top-right-radius:0;border-bottom-right-radius:0}
+html.rf #rfpl .rfmg.rf-vc button.rf-mb:has(.rf-br.l0){background:transparent}
+html.rf #rfpl .rfmg.rf-vc .rf-br.l0{background:var(--rf-card)}html.rf #rfpl .rfmg.rf-vc .rf-br.l0:not(.d){left:-4px}html.rf #rfpl .rfmg.rf-vc .rf-br.l0:not(.f){right:-4px}
+/* pendant le glisser, l'aperçu reste noir même sur les jours déjà liés */
+html.rf #rfpl .rfmg.rf-vc button.rf-gl .rf-br.l0{background:var(--rf-blk);border-color:var(--rf-blk)}
+html.rf #rfpl .rfmg.rf-vc button.rf-mb.rf-gl{background:var(--rf-blk)}
+html.rf #rfpl .rfmg button.rf-gl .rf-br em{color:#fff}
 /* 8/12 Cyril (captures Bons de livraison / Cliky lit votre document) : bande noire sous les boutons du bas d'une fenêtre.
    Au retour d'un écran de l'iPhone (photo, fichier, aperçu d'un document), l'appli peut garder un écran un peu plus court :
    le dessous laissait voir le noir du fond. Fenêtre ouverte = le fond du dessous prend la couleur claire de la fenêtre
@@ -1928,6 +2004,124 @@ html.rf.rfpg-on.rf-fen{background-color:var(--rf-bg)!important}
 html.rf #netbar{display:none!important}
 html.rf.pc-hl .rfb::after,html.rf.pc-hl-ok .rfb::after{content:'Hors connexion';position:absolute;left:50%;bottom:2px;transform:translateX(-50%);height:15px;line-height:15px;padding:0 9px 0 19px;border-radius:8px;font-size:10.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap;color:#F3C98B;background:rgba(255,255,255,.09) radial-gradient(circle at 10px 50%,#F0A54A 3px,transparent 3.5px) no-repeat;pointer-events:none;z-index:2}
 html.rf.pc-hl-ok .rfb::after{content:'Connexion retrouvée';color:#A8E0B5;background:rgba(255,255,255,.09) radial-gradient(circle at 10px 50%,#4CC46B 3px,transparent 3.5px) no-repeat}
+/* 8/12 Cyril : contour fin aussi sur téléphone (sans le nom, trop petit) + glisser après un appui long */
+html.rf #rfpl .rfmg button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media (max-width:700px){html.rf #rfpl .rfmg button.rf-mb{touch-action:none;padding-top:7px;gap:4px}html.rf #rfpl .rfmg.rf-vc .rf-br em{display:none}
+ html.rf #rfpl .rfmg .rf-br-h{width:10px}html.rf #rfpl .rfmg .rf-br-h::after{right:4px;height:14px}
+ html.rf #rfpl .rfmg .rf-br.l1{top:auto;bottom:5px;height:2px}html.rf #rfpl .rfmg .rf-br.l1.d{left:6px}html.rf #rfpl .rfmg .rf-br.l1.f{right:6px}}
+html.rf #rfpl .rfmg button.rf-pris{transform:scale(.94);transition:transform .2s cubic-bezier(.32,.72,0,1)}
+/* 8/12 Cyril : le Mois prend toute la place (plus de cartes dessous) → le nom du chantier tient aussi sur téléphone, sur 2 lignes */
+@media (max-width:700px){html.rf #rfpl .rfmg.rf-vc .rf-br em{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;word-break:break-word;left:5px;right:3px;bottom:5px;font-size:9px;line-height:10.5px;font-weight:600}}
+@media (max-width:700px) and (max-height:700px){html.rf #rfpl .rfmg.rf-vc .rf-br em{-webkit-line-clamp:1;white-space:nowrap;display:block;text-overflow:ellipsis}}
+/* le nom court sur tous les jours liés de la semaine (il ne s'arrête plus au 1er jour) */
+html.rf #rfpl .rfmg.rf-vc .rf-br em{right:auto;width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 16px);overflow:hidden;text-overflow:ellipsis}
+@media (max-width:700px){html.rf #rfpl .rfmg.rf-vc .rf-br em{right:auto;width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 10px)}}
+html.rf #rfpl .rfmg .rf-brs{z-index:auto}
+html.rf #rfpl .rfmg .rf-br em .rf-av,html.rf #rfpl .rfmg .rf-br em small{display:none}html.rf #rfpl .rfmg .rf-br em .rf-nm,html.rf #rfpl .rfmg .rf-br em b{font:inherit;color:inherit}
+/* 8/12 Cyril « le 3 est le meilleur, on peut faire beaucoup mieux » : 4 = comme un agenda (chiffre en haut à gauche, jour choisi = pastille noire
+   autour du chiffre, nom du chantier en grand + ville et nombre de jours dessous) ; 5 = pareil + rond aux initiales du client (photo client des images de référence) */
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb{align-items:flex-start;padding:8px 8px 0 8px}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb>span:first-child{min-width:28px;height:28px;padding:0 6px;border-radius:10px;display:grid;place-items:center;font-size:14px;font-weight:600}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb>.rf-pts{position:absolute;top:20px;right:10px}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on{background:var(--rf-card);color:var(--rf-ink)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on:has(.rf-br.l0){background:transparent}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0{background:var(--rf-card);border-color:var(--rf-blk)}html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.pa{border-color:#C7C7CC}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on>span:first-child{background:var(--rf-blk);color:#fff}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on .rf-pts i{background:#AEAEB2}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em{display:flex;align-items:center;gap:8px;left:10px;bottom:10px;top:auto;right:auto;width:auto;max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 20px);padding:0;background:none;color:var(--rf-ink);white-space:nowrap;overflow:hidden;-webkit-line-clamp:unset}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em .rf-nm{display:flex;flex-direction:column;gap:1px;min-width:0}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em b{font-size:13px;line-height:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em small{display:block;font-size:11px;line-height:14px;font-weight:500;color:var(--rf-mute);overflow:hidden;text-overflow:ellipsis}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.pa em{opacity:1;color:var(--rf-mute)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em .rf-av{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:#EDEDF0;color:var(--rf-ink);font-size:11px;font-weight:600;font-style:normal}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.pa em .rf-av{opacity:.6}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-gl .rf-br em{color:#fff}
+@media (max-width:700px){
+ html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb{padding:5px 4px 0 4px}
+ html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb>span:first-child{min-width:24px;height:24px;padding:0 4px;border-radius:8px;font-size:13px}
+ html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb>.rf-pts{top:30px;left:10px;right:auto}
+ html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em{left:6px;bottom:6px;gap:5px;max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 10px)}
+ html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em b{font-size:10.5px;line-height:13px}
+ html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em small{display:none}
+ html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em .rf-av{width:20px;height:20px;font-size:8.5px}}
+@media (min-width:701px) and (max-height:860px){html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em small{display:none}}
+html[data-theme=dark] #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em .rf-av{background:#2C2C2E}
+/* 4 / 5 : aujourd'hui = la tuile noire du 3 (posée dans le contour, en haut), chiffre en blanc à gauche ; le nom reste dessous */
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on>span:first-child{background:none;color:#fff;position:relative;z-index:2}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on::before{content:"";position:absolute;left:5px;right:5px;top:5px;bottom:52px;border-radius:12px;background:var(--rf-blk);z-index:1;pointer-events:none}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on .rf-pts i{background:#fff}
+@media (min-width:701px) and (max-height:860px){html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on::before{bottom:36px}}
+@media (max-width:700px){html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on::before{left:3px;right:3px;top:3px;bottom:24px;border-radius:10px}}
+/* 8/12 Cyril choisit le 5 : chiffre CENTRÉ, et tout grandit avec la place de la case (--ch posé par rf.js ajusteP), pareil sur téléphone, iPad et PC */
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5{--av:clamp(18px,calc(var(--ch,60px) * .27),44px);--pb:clamp(4px,calc(var(--ch,60px) * .07),12px);--nb:clamp(13px,calc(var(--ch,60px) * .15),22px)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb{align-items:center;padding:calc(var(--pb) + 2px) 4px 0}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb>span:first-child{min-width:0;height:calc(var(--nb) * 1.7);padding:0;display:grid;place-items:center;font-size:var(--nb);font-weight:600;background:none}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb>.rf-pts{position:static}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb.rf-on::before{left:4px;right:4px;top:4px;bottom:calc(var(--av) + var(--pb) * 2 + 2px);border-radius:clamp(9px,calc(var(--ch,60px) * .12),16px)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em{left:var(--pb);bottom:var(--pb);gap:calc(var(--av) * .28);max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - var(--pb) * 2)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em .rf-av{width:var(--av);height:var(--av);font-size:calc(var(--av) * .38)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em b{font-size:clamp(10px,calc(var(--ch,60px) * .12),16px);line-height:1.2}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em small{display:none;font-size:clamp(10px,calc(var(--ch,60px) * .095),13px);line-height:1.25}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5.rf-big .rf-br em small{display:block}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em b{display:block;white-space:nowrap}
+/* 8/12 Cyril « griser ou hachurer avec style les chantiers pour les différencier » : chaque chantier du mois a son fond (sans couleur en plus) :
+   f0 blanc, f1 gris doux, f2 fines hachures, f3 petits points ; le jour d'aujourd'hui garde sa tuile noire par-dessus */
+html.rf #rfpl .rfmg.rf-vc .rf-br.l0.f1{background:#EEEEF1}
+html.rf #rfpl .rfmg.rf-vc .rf-br.l0.f2{background:var(--rf-card) repeating-linear-gradient(135deg,rgba(0,0,0,.075) 0 1.5px,transparent 1.5px 7px)}
+html.rf #rfpl .rfmg.rf-vc .rf-br.l0.f3{background:var(--rf-card) radial-gradient(circle,rgba(0,0,0,.14) 1.1px,transparent 1.4px) 0 0/8px 8px}
+html.rf #rfpl .rfmg.rf-vc .rf-br.l0.pa.f1{background:#F4F4F6}html.rf #rfpl .rfmg.rf-vc .rf-br.l0.pa.f2{background:var(--rf-card) repeating-linear-gradient(135deg,rgba(0,0,0,.04) 0 1.5px,transparent 1.5px 7px)}html.rf #rfpl .rfmg.rf-vc .rf-br.l0.pa.f3{background:var(--rf-card) radial-gradient(circle,rgba(0,0,0,.08) 1.1px,transparent 1.4px) 0 0/8px 8px}
+html.rf #rfpl .rfmg.rf-vc .rf-br.f2 em .rf-av,html.rf #rfpl .rfmg.rf-vc .rf-br.f3 em .rf-av{background:#fff;box-shadow:0 0 0 1px #E5E5EA}
+html.rf #rfpl .rfmg.rf-vc .rf-br.f2 em .rf-nm,html.rf #rfpl .rfmg.rf-vc .rf-br.f3 em .rf-nm{background:var(--rf-card);border-radius:6px;padding:1px 5px 1px 3px;margin-left:-3px}
+html[data-theme=dark] #rfpl .rfmg.rf-vc .rf-br.l0.f1{background:#2C2C2E}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f1{background:#EEEEF1}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f2{background:var(--rf-card) repeating-linear-gradient(135deg,rgba(0,0,0,.075) 0 1.5px,transparent 1.5px 7px)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f3{background:var(--rf-card) radial-gradient(circle,rgba(0,0,0,.14) 1.1px,transparent 1.4px) 0 0/8px 8px}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em{max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - var(--pb) * 2 - 8px)}
+html.rf #rfpl .rfmg.rf-vc .rf-br.f1 em .rf-av{background:#fff}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f1 em .rf-av,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em .rf-av,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em .rf-av{background:#fff;box-shadow:0 0 0 1px #E5E5EA}
+/* hachures et points s'effacent doucement sous le nom (plus de cadre blanc collé) ; points un peu plus visibles */
+html.rf #rfpl .rfmg.rf-vc .rf-br.f2 em .rf-nm,html.rf #rfpl .rfmg.rf-vc .rf-br.f3 em .rf-nm{background:none;padding:0;margin:0}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f2{background:linear-gradient(to top,var(--rf-card) 0,var(--rf-card) calc(var(--av,24px) + var(--pb,6px) * 2 - 4px),rgba(255,255,255,0) calc(var(--av,24px) + var(--pb,6px) * 2 + 14px)),repeating-linear-gradient(135deg,rgba(0,0,0,.08) 0 1.5px,transparent 1.5px 7px),var(--rf-card)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f3,html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f3{background:linear-gradient(to top,var(--rf-card) 0,var(--rf-card) calc(var(--av,24px) + var(--pb,6px) * 2 - 4px),rgba(255,255,255,0) calc(var(--av,24px) + var(--pb,6px) * 2 + 14px)),radial-gradient(circle,rgba(0,0,0,.2) 1.3px,transparent 1.6px) 0 0/8px 8px,var(--rf-card)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.pa.f2{opacity:.7}html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.pa.f3{opacity:.7}
+/* 8/12 Cyril : les hachures (et les points) s'arrêtent NET autour du nom (pas de fondu) ; mêmes espacements sur tous les écrans */
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5{--pb:8px}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb{padding:8px 4px 0}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em{gap:8px}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb.rf-on::before{left:4px;right:4px;top:4px;bottom:calc(var(--av) + 20px);border-radius:12px}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f2{background:repeating-linear-gradient(135deg,rgba(0,0,0,.08) 0 1.5px,transparent 1.5px 7px),var(--rf-card)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f3,html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f3{background:radial-gradient(circle,rgba(0,0,0,.2) 1.3px,transparent 1.6px) 0 0/8px 8px,var(--rf-card)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em{left:4px;bottom:4px;padding:4px 10px 4px 4px;background:var(--rf-card);border-radius:calc(var(--av) / 2 + 4px);max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 16px)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em .rf-av,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em .rf-av{box-shadow:none;background:#EDEDF0}
+/* 8/12 Cyril « les faire passer derrière le nom » : plus d'étiquette, les hachures / points passent derrière ; un fin halo blanc autour des lettres garde le nom lisible */
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em{left:var(--pb);bottom:var(--pb);padding:0;background:none;border-radius:0;max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 24px)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em .rf-nm,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em .rf-nm{text-shadow:0 0 1px var(--rf-card),0 0 2px var(--rf-card),0 0 3px var(--rf-card),1px 0 2px var(--rf-card),-1px 0 2px var(--rf-card),0 1px 2px var(--rf-card),0 -1px 2px var(--rf-card)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em .rf-av,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em .rf-av{background:#fff;box-shadow:0 0 0 1px #E5E5EA}
+/* les hachures / points se suivent d'une case à l'autre sans raccord visible (motif calé sur la grille) */
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f3{background-position:calc((var(--cw,50px) + 4px) * var(--col,0) * -1) 0}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f2:not(.d),html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f3:not(.d){background-position:calc((var(--cw,50px) + 4px) * var(--col,0) * -1 + 4px) 0}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f3{background-position:calc((var(--cw,50px) + 4px) * var(--col,0) * -1) 0}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f2:not(.d),html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f3:not(.d){background-position:calc((var(--cw,50px) + 4px) * var(--col,0) * -1 + 4px) 0}
+/* 8/12 Cyril : hachures et points proportionnels à la taille de la case (--hp suit --ch) */
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5{--hp:clamp(5px,calc(var(--ch,60px) * .085),14px)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-on .rf-br.l0.f2{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.08) 0 calc(var(--hp) * .22),transparent calc(var(--hp) * .22) var(--hp))}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f3,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-on .rf-br.l0.f3{background-image:radial-gradient(circle,rgba(0,0,0,.2) calc(var(--hp) * .16),transparent calc(var(--hp) * .16 + .4px));background-size:calc(var(--hp) * 1.15) calc(var(--hp) * 1.15)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f2.pa{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.05) 0 calc(var(--hp) * .22),transparent calc(var(--hp) * .22) var(--hp))}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f3.pa{background-image:radial-gradient(circle,rgba(0,0,0,.12) calc(var(--hp) * .16),transparent calc(var(--hp) * .16 + .4px))}
+/* motif en petits carreaux (taille fixe = --hp) : il se raccorde parfaitement d'une case à l'autre */
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-on .rf-br.l0.f2{background-image:linear-gradient(135deg,rgba(0,0,0,.08) 0 11%,transparent 11% 50%,rgba(0,0,0,.08) 50% 61%,transparent 61% 100%);background-size:calc(var(--hp) * 1.414) calc(var(--hp) * 1.414)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f2.pa{background-image:linear-gradient(135deg,rgba(0,0,0,.05) 0 11%,transparent 11% 50%,rgba(0,0,0,.05) 50% 61%,transparent 61% 100%)}
+/* 8/12 Cyril « prendre toute la place disponible, tout le temps, sur tous les écrans » : sur téléphone aussi,
+   l'accueil des Réglages remplit jusqu'en bas (mêmes règles que le grand écran ; seules les hauteurs changent) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in.rg-rf:has(>.rg-home:not([data-o])){display:flex!important;flex-direction:column!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in.rg-rf>.rg-home:not([data-o]){flex:1 1 auto!important;display:flex!important;min-height:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in.rg-rf>.rg-home:not([data-o])>.ch-stg{flex:1 1 auto!important;grid-auto-rows:minmax(0,1fr)!important;align-content:stretch!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in.rg-rf>.rg-home:not([data-o])>.ch-stg>*{height:auto!important;min-height:0!important;justify-content:space-between!important}
+/* 8/12 même règle pour la fenêtre « Créer » : ses tuiles se partagent toute la hauteur jusqu'en bas (téléphone, tablette, PC) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in:has(>.f2ep>#ep-creer){display:flex!important;flex-direction:column!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in>.f2ep:has(>#ep-creer){flex:1 1 auto!important;display:flex!important;flex-direction:column!important;min-height:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in>.f2ep>#ep-creer{flex:1 1 auto!important;grid-auto-rows:minmax(0,1fr)!important;align-content:stretch!important;align-items:stretch!important;min-height:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in>.f2ep>#ep-creer>button{height:auto!important;min-height:0!important}
 /* 8/12 Cyril : sur iPhone SE les boutons du bas des fenêtres étaient trop gros (50 px comme sur grand écran) → taille suivant la hauteur de l'écran */
 @media (max-height:700px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .sheet-foot:not([hidden]){padding:8px 12px 10px!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-foot .btn{min-height:44px!important;height:44px!important;font-size:14.5px!important;padding-top:0!important;padding-bottom:0!important}}
 @media (max-height:600px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-foot .btn{min-height:40px!important;height:40px!important;font-size:14px!important}}
