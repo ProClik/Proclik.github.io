@@ -1286,9 +1286,9 @@ html.rf.rfpg-on #x-in>.ch-cle>.hint{margin:0;font-size:12px}
 }
 /* Invités : le dernier message devient une bulle au milieu de la tuile haute */
 @container (min-height:170px) and (orientation:portrait){
- #xsheet .iv-p .rs-b>.iv-d{display:contents!important}
- #xsheet .iv-p .rs-b>.iv-d>q{order:1;flex:1 1 auto;min-height:0;align-self:stretch;display:flex!important;align-items:center;margin:10px 0;padding:clamp(10px,5cqw,20px);border-radius:clamp(14px,8cqw,26px) clamp(14px,8cqw,26px) clamp(14px,8cqw,26px) 6px;background:var(--rf-soft,#F0F0F2);color:var(--rf-ink,#0F0F10);font-size:clamp(13px,min(5.4cqh,7.5cqw),22px);line-height:1.3;overflow:hidden}
- #xsheet .iv-p .rs-b>.iv-d>em{order:4;margin-top:4px}
- #xsheet .iv-p .rs-b>b{order:2}#xsheet .iv-p .rs-b>small{order:3}#xsheet .iv-p .rs-b>.rs-i{order:0}
+ #xsheet .iv-p .rs-b:is([data-cpe],#cp-cli)>.iv-d{display:contents!important}
+ #xsheet .iv-p .rs-b:is([data-cpe],#cp-cli)>.iv-d>q{order:1;flex:1 1 auto;min-height:0;align-self:stretch;display:flex!important;align-items:center;margin:10px 0;padding:clamp(10px,5cqw,20px);border-radius:clamp(14px,8cqw,26px) clamp(14px,8cqw,26px) clamp(14px,8cqw,26px) 6px;background:var(--rf-soft,#F0F0F2);color:var(--rf-ink,#0F0F10);font-size:clamp(13px,min(5.4cqh,7.5cqw),22px);line-height:1.3;overflow:hidden}
+ #xsheet .iv-p .rs-b:is([data-cpe],#cp-cli)>.iv-d>em{order:4;margin-top:4px}
+ #xsheet .iv-p .rs-b:is([data-cpe],#cp-cli)>b{order:2}#xsheet .iv-p .rs-b:is([data-cpe],#cp-cli)>small{order:3}#xsheet .iv-p .rs-b:is([data-cpe],#cp-cli)>.rs-i{order:0}
 }
 #xsheet .ag-d2 label.rs-b .iv-mid i{color:var(--rf-ink,#0F0F10)}html[data-theme=dark] #xsheet .ag-d2 label.rs-b .iv-mid i{color:#F4F4F5}
