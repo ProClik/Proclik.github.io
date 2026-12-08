@@ -1180,3 +1180,7 @@ html.rf.rfpg-on #chx .chw-sous #ch-four .it.fo .tx{min-width:0;flex:1 1 auto;ove
 html.rf.rfpg-on #chx .chw-sous #ch-four .it.fo .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.rf.rfpg-on #chx .chw-sous #ch-four .it.fo .tx b .fo-qn{display:inline-block;text-decoration:none}
 html.rf.rfpg-on #chx .chw-sous #ch-four .it.fo.done .tx b .fo-qn{color:#8e8e93}
+/* 8/12 19h59 Cyril « on ne voit pas assez la différence entre la fourniture prise ou non » → prise = ligne pâle (fond gris, tout en gris clair) ; à prendre = carte blanche, texte noir */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .it.fo.done:not(#zz){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .it.fo.done:not(#zz) .tx b,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .it.fo.done:not(#zz) .tx b .fo-qn{color:#aeaeb2!important;font-weight:500}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .it.fo.done:not(#zz) .fchk,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .it.fo.done:not(#zz) .pill,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .it.fo.done:not(#zz) select,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .it.fo.done:not(#zz) button{opacity:.45}
