@@ -926,13 +926,15 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  var t=0;function tous(){if(t)return;t=requestAnimationFrame(function(){t=0;document.querySelectorAll(SEL).forEach(function(g){if(!g._rff){g._rff=1;if(RO)RO.observe(g)}cal(g)})})}
  new MutationObserver(tous).observe(document.body,{childList:true,subtree:true});addEventListener("resize",tous);tous()})();
 /* 8/12 RÈGLE Cyril « je n'aime pas du tout les blocs allongés… même s'il y a de la place tant pis » : sur tablette/PC (html.rfgr),
-   les rangées de Tout l'Espace ne dépassent pas la forme des tuiles de l'Accueil (hauteur ≤ 222/174 × largeur) ; le vide reste en bas. */
+   les rangées de Tout l'Espace (et les dossiers Documents du chantier, tous écrans) ne dépassent pas la forme des tuiles de l'Accueil (hauteur ≤ 222/174 × largeur) ; le vide reste en bas. */
 (function(){var R=222/174,f=0;
- function cal(){f=0;var m=document.querySelector("html.rfgr #f2m .rfmo");if(!m||!m.offsetParent)return;
+ function cal(){f=0;[].forEach.call(document.querySelectorAll("html.rfgr #f2m .rfmo,#chx .chw-sous .ch-dos"),un)}
+ var RO=window.ResizeObserver?new ResizeObserver(go):null;
+ function un(m){if(!m.offsetParent)return;if(RO&&!m._rfRo){m._rfRo=1;RO.observe(m)}
   m.style.removeProperty("grid-template-rows");m.style.removeProperty("align-content");
   var cs=getComputedStyle(m),C=cs.gridTemplateColumns.split(" ").map(parseFloat),L=cs.gridTemplateRows.split(" ").map(parseFloat);
   if(!C.length||!(C[0]>0)||L.some(isNaN))return;var mx=Math.floor(C[0]*R);if(!L.some(function(h){return h>mx+1}))return;
   m.style.setProperty("grid-template-rows",L.map(function(h){return Math.min(h,mx)+"px"}).join(" "),"important");m.style.setProperty("align-content","start","important")}
  function go(){if(!f){f=1;requestAnimationFrame(cal)}}
  addEventListener("resize",go);document.addEventListener("DOMContentLoaded",go);
- try{new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});var p=document.getElementById("f2m");if(p)new MutationObserver(go).observe(p,{childList:true})}catch(e){}go()})();
+ try{new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});new MutationObserver(go).observe(document.body||document.documentElement,{childList:true,subtree:true})}catch(e){}go()})();
