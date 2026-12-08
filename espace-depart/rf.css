@@ -2167,3 +2167,9 @@ html.rf .rfwk.rf-agw .rfd{width:44px;max-width:none;flex:none}
 html.rf .rf-agw .rfd.rf-tod,html.rf .rf-agw .rfd.rf-tod b{color:#111!important}
 html.rf .rfwk.rf-agw .rfd{width:min(44px,calc((100% - 12px)/7))}
 html.rf .rfwk.rf-agw{gap:max(2px,calc((100% - 308px)/6))}
+/* 8/12 Mois : sur petite case, aujourd'hui gardait un pavé noir écrasé (chiffre caché) → le pavé garde au moins la hauteur du chiffre */
+html.rf .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb.rf-on::before{bottom:min(calc(var(--av) + 20px),calc(100% - 30px))!important}
+html.rf .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb.rf-on:not(:has(.rf-br))::before{bottom:4px!important}
+/* Planning du chantier : le mois dans le bloc noir avec ‹ › */
+html.rf .rfh-k.rf-hmo{display:flex!important;align-items:center;gap:10px}
+html.rf .rf-mof{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;font-size:15px;line-height:1;cursor:pointer;flex:none}
