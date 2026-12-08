@@ -381,6 +381,9 @@ function vueJour(k){var L=evs(k),h="",prev=null;
   if(L.length&&prev&&A.hm(prev.e||prev.s)<=19*60)h+='<div class="rfgap rfopt" style="margin:0 0 0 56px">Soirée libre</div>';
   var k2=iso(plus(dte(k),1)),L2=evs(k2);
   h+='<div class="rfdem rfopt" style="margin:6px 0 0 56px"><b>'+(k===TOD()?"Demain · ":"")+esc(lab(k2).toLowerCase().replace(/^./,function(c){return c.toUpperCase()}))+"</b><div>"+(L2.length?L2.slice(0,3).map(function(e){return esc(hh(e.s)+" "+e.t)}).join("<br>"):"Rien de prévu")+"</div></div>";
+  /* 8/12 idée 6 : la place qui reste montre les jours suivants qui ont quelque chose (retirés d'abord s'il n'y a pas la place) */
+  for(var i=2,nx=0;i<=7&&nx<3;i++){var ki=iso(plus(dte(k),i)),Li=evs(ki);if(!Li.length)continue;nx++;
+    h+='<div class="rfdem rfopt rf-xj" style="margin:0 0 0 56px"><b>'+esc(lab(ki).toLowerCase().replace(/^./,function(c){return c.toUpperCase()}))+"</b><div>"+Li.slice(0,3).map(function(e){return esc(hh(e.s)+" "+e.t)}).join("<br>")+(Li.length>3?"<br>+"+(Li.length-3):"")+"</div></div>"}
   return '<div class="rfpj" style="margin:16px 10px 0;display:flex;flex-direction:column;gap:8px">'+h+"</div>"}
 /* 6/12 piste F (tablette couchée, PC) : le Jour montre le jour choisi et les deux suivants côte à côte */
 function vueJourGE(k){return '<div class="rfgr-pj">'+[0,1,2].map(function(i){var ki=iso(plus(dte(k),i)),t=lab(ki);
@@ -504,7 +507,7 @@ function carteH(){var m=$("#p-carte.rfon #pcmap")||$("#p-carte.rfon .pcm");if(!m
 function ajusteP(){var sm=$(".rfps",pl);if(sm){sm.classList.remove("rf-cpt");if(sm.getBoundingClientRect().bottom>bas())sm.classList.add("rf-cpt");
     if(sm.getBoundingClientRect().bottom>bas()){var R=$$(".rfrw",sm),a1=R[5],a2=R[6];if(a1&&a2&&$(".rfgap",a1)&&$(".rfgap",a2)){var t=$(".rf-tc",a1);t.innerHTML='<small>Sam–Dim</small><b style="font-size:15px">'+$("b",t).textContent+"–"+$("b",$(".rf-tc",a2)).textContent+"</b>";a2.parentNode.removeChild(a2)}}
     sm.classList.remove("rf-cpt2");if(sm.getBoundingClientRect().bottom>bas())sm.classList.add("rf-cpt2")}
-  var j=$(".rfpj",pl);if(j){var o=$$(".rfopt",j);while(j.getBoundingClientRect().bottom>bas()&&o.length){var x=o.shift();x.parentNode.removeChild(x)}}
+  var j=$(".rfpj",pl);if(j){var o=$$(".rfopt.rf-xj",j).reverse().concat($$(".rfopt:not(.rf-xj)",j));while(j.getBoundingClientRect().bottom>bas()&&o.length){var x=o.shift();x.parentNode.removeChild(x)}}
   var g=$(".rfge",pl);if(g){g.style.height="";var h=Math.floor(bas()-g.getBoundingClientRect().top);var n=Math.ceil(($$(".rftl",g).length+($(".rftl.rf-dk",g)?1:0))/2);
     g.style.gridTemplateRows=($(".rftl.rf-dk",g)?"minmax(96px,.75fr) ":"")+"repeat("+Math.max(1,n-($(".rftl.rf-dk",g)?1:0))+",1fr) 48px";g.style.height=Math.max(300,h)+"px";/* 7/12 : la page ne défile jamais (iPhone SE, petit écran) */var dp=document.scrollingElement.scrollHeight-innerHeight;if(dp>0)g.style.height=Math.max(220,Math.max(300,h)-dp)+"px"}
   var q=$(".rfeq",pl);if(q){q.classList.remove("rf-cpt","rf-cpt2","rf-cpt3");q.style.height="";var hb=Math.floor(bas()-q.getBoundingClientRect().top);q.style.height=Math.max(200,hb)+"px";
