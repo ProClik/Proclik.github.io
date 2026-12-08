@@ -173,7 +173,7 @@ function liste(){cur=null;ong=null;if(X.setCurCh)X.setCurCh(null);
 
 /* ---------- un chantier ---------- */
 function ouvrir(id,o){var c=CH[id];if(!c)return;if(o==='four'&&(ong!=='four'||cur!==id))window.flistOn=false;if(cur!==id){edit=null;prevenir=null;}cur=id;ong=o||null;if(X.setCurCh)X.setCurCh(id);
- var e=etat(c),bad={four:aPrevoir(c),trav:c.st==='run'&&!c.pointSent?1:0,equipe:ong==='equipe'||ong==='conv'?0:nonLus(c)};
+ var e=etat(c),bad={four:aPrevoir(c),trav:c.st==='run'&&!c.pointSent?1:0,equipe:ong==='equipe'||ong==='conv'?0:rfOn()?resL(c).filter(function(r){return r.st==='corr'}).length:nonLus(c)};/* nouveau style : la pastille des messages est sur la tuile Conversation, celle d'Entreprises = réserves corrigées à valider */
  if(!ong){$('#chx').innerHTML='<div class="cf chw-p">'+chwHTML(c,bad)+'</div>';window.scrollTo(0,0);$('#ch-back').addEventListener('click',function(){CHWE=false;document.documentElement.classList.toggle('chw-edition',false);liste()});chwLier(c);lier(c);return}
  var h='<div class="cf chw-sous"><div class="chw-tete"><button class="chw-rd" id="ch-back" type="button" aria-label="Retour au chantier">'+SVG(PW.back)+'</button><div class="chw-t"><small><i class="chw-dot '+e[1]+'"></i>'+esc(e[0])+' · '+esc(c.v||'')+'</small><b>'+esc(c.n)+'</b></div></div>'+
   '<div class="ch-pane" id="ch-pane">'+partie(c,ong)+'</div></div>';
@@ -363,7 +363,7 @@ function heroSous(c,o){var at=function(k,v){return v==null||v===''?'':' data-'+k
   return H({k:'Documents du chantier',n:T||'Aucun',u:T?' '+pl(T,'document'):'',mot:!T,s:der?'Dernier : '+der.t:cpt,more:der?cpt:'',go:der?der.go:T?'[data-chdos="cli"]':''})}
  if(o==='conv'){var P1=part(c),M1=P1.msgs||[],d1=M1[M1.length-1],nl1=nonLus(c),nm1=d1?(d1.de==='moi'?'Vous':((P1.ent||[]).filter(function(e){return e.id===d1.de})[0]||{n:d1.de||''}).n):'';
   return H({k:'Conversation du chantier',n:M1.length||'Aucun',u:M1.length?' '+pl(M1.length,'message'):'',mot:!M1.length,s:nl1?nl1+(nl1>1?' nouveaux messages':' nouveau message'):d1?'Dernier : '+nm1+(d1.h?' · '+String(d1.h).split(' · ').pop():''):'Avec les entreprises du chantier'})}
- if(o==='equipe'){var E=part(c).ent||[],rc=resL(c).filter(function(r){return r.st!=='ok'}).length,nl=nonLus(c);return H({k:'Chantier partagé',n:E.length||'Aucune',u:E.length?' '+pl(E.length,'entreprise'):'',mot:!E.length,s:[rc?rc+' '+pl(rc,'réserve')+' en cours':'',nl?nl+' '+pl(nl,'message')+' non lu'+(nl>1?'s':''):''].filter(Boolean).join(' · ')||'Rien à régler',go:rc||nl?'[data-eqa],[data-eqt="conv"]':''})}
+ if(o==='equipe'){var E=part(c).ent||[],rc=resL(c).filter(function(r){return r.st!=='ok'}).length,nl=nonLus(c);return H({k:'Chantier partagé',n:E.length||'Aucune',u:E.length?' '+pl(E.length,'entreprise'):'',mot:!E.length,s:rc?rc+' '+pl(rc,'réserve')+' en cours':'Rien à régler',go:rc?'[data-eqa]':''})}
  return ''}
 function partie(c,o){return (rfOn()?heroSous(c,o):'')+partie0(c,o)}
 function partie0(c,o){
@@ -477,7 +477,7 @@ function chwInfo(c,o){var L,x;
  if(o==='photo'){L=c.ph||[];return [L.length,L.length?(L.length>1?'photos du chantier':'photo du chantier'):'aucune photo']}
  if(o==='cli'){x=dos(c);return ['',x?(x.prenom?x.prenom+' '+(x.nom||''):x.contact||x.n||c.n)+(c.v?' · '+c.v:''):c.n]}
  if(o==='docs'){L=(c.docs||[]).length+(c.scans||[]).length;return [L,L?(L>1?'documents':'document'):'aucun document']}
- if(o==='equipe'){L=((c.part||(c.st!=='done'?part(c):null)||{}).ent||[]).length;x=nonLus(c);return [L||'—',x?(x>1?x+' nouveaux messages':'1 nouveau message'):(L>1?'entreprises sur le chantier':'entreprise sur le chantier')]}
+ if(o==='equipe'){L=((c.part||(c.st!=='done'?part(c):null)||{}).ent||[]).length;if(rfOn()){x=resL(c).filter(function(r){return r.st==='corr'}).length;var xo=resOuv(c);return [L||'—',x?(x>1?x+' réserves à valider':'1 réserve à valider'):xo?(xo>1?xo+' réserves en cours':'1 réserve en cours'):(L>1?'entreprises sur le chantier':'entreprise sur le chantier')]}x=nonLus(c);return [L||'—',x?(x>1?x+' nouveaux messages':'1 nouveau message'):(L>1?'entreprises sur le chantier':'entreprise sur le chantier')]}
  return ['','']}
 function chwGrand(c,k,o,nm,b){var h='',tete='<span class="chw-l1"><b>'+esc(o==='equipe'?'Conversation':nm)+'</b>'+(b?'<i class="chw-b chw-b2">'+b+'</i>':'<span class="chw-ri2">'+(IC[o]||'')+'</span>')+'</span>';
  if(o==='agenda'){var P=chwProchains(c);h=P.length?P.slice(0,4).map(function(p){var jj=String(p.j||'').split(' ');return '<span class="chw-pj"><span class="d">'+(p.liv?SVG(PW.truck,18):'<b>'+esc(jj[0]||'')+'</b>'+esc(jj[1]||''))+'</span><span class="tx"><b>'+esc(p.t)+'</b><small>'+esc(p.s)+'</small></span></span>'}).join(''):'<p class="chw-vide">Rien de prévu pour l\'instant.</p>'}
@@ -1446,7 +1446,7 @@ function lier(c){var id=c.id;
  $$('#chx [data-chcreer]').forEach(function(b){b.addEventListener('click',function(){creerFenetre(c,b.getAttribute('data-chcreer')==='v')})});
  $$('#chx [data-rfr]').forEach(function(b){b.addEventListener('click',function(){rentaOuvre(c,b.dataset.rfr)})});
  if(rfOn()){requestAnimationFrame(chSerre);setTimeout(chSerre,600);var vdo=$('#ch-vdos');if(vdo&&window.MutationObserver)new MutationObserver(function(){requestAnimationFrame(chSerre)}).observe(vdo,{childList:true})}
- $$('#chx [data-eqt]').forEach(function(b){b.addEventListener('click',function(){EQT=b.dataset.eqt;var v=$('#chx .cp-vues');if(v)v.setAttribute('data-t',EQT);$$('#chx .cp-tabs [data-eqt]').forEach(function(x){x.setAttribute('aria-selected',String(x.dataset.eqt===EQT))});
+ $$('#chx [data-eqt]').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.eqt==='conv'&&rfOn()){EQT='conv';ouvrir(cur,'conv');return}EQT=b.dataset.eqt;var v=$('#chx .cp-vues');if(v)v.setAttribute('data-t',EQT);$$('#chx .cp-tabs [data-eqt]').forEach(function(x){x.setAttribute('aria-selected',String(x.dataset.eqt===EQT))});
    if(!b.closest('.cp-tabs')){var tg=$('#chx .cp-v-'+EQT);if(tg)tg.scrollIntoView({behavior:'smooth',block:'start'})}})});
  var mm=$('#chx .ch-mini [aria-selected="true"]');if(mm){var pm=mm.parentNode;pm.scrollLeft=mm.offsetLeft-pm.offsetLeft-pm.clientWidth/2+mm.offsetWidth/2}
  $$('#chx [data-eqa]').forEach(function(b){b.addEventListener('click',function(){var a=b.dataset.eqa;if(a==='rel')relancer(c);else ficheRes(c,+a.split(':')[1])})});
@@ -1594,9 +1594,11 @@ function eqVue(c,nl,hCh,hRes,hEnt,finB,hCli,ncli){var P=part(c),nr=resOuv(c),t=E
  var hConv=hCli&&k?'<div class="seg cp-sw" role="tablist" aria-label="Quelle conversation">'+[['ch','Tout le chantier',nl],['cli',k.n,ncli]].map(function(x){return '<button role="tab" data-eqs="'+x[0]+'" aria-selected="'+(EQSW===x[0])+'">'+esc(x[1])+(x[2]?'<i class="cp-pt" aria-label="nouveau"></i>':'')+'</button>'}).join('')+'</div>'+
    '<div class="cp-sws" data-s="'+EQSW+'"><div class="cp-sw-ch">'+hCh+'</div><div class="cp-sw-cli">'+hCli+'</div></div>':hCh;
  if(CVSEUL)return '<div class="cp-seul">'+hConv+'</div>';
- var tabs=[['conv','Conversation',nl],['res','Réserves',nr],['ent','Entreprises',P.ent.length]];
+ var seule=rfOn();/* 8/12 7h46 Cyril : la conversation est à part (tuile de la fiche → en grand) ; Entreprises = Réserves + Entreprises */
+ if(seule&&t==='conv')t=nr?'res':'ent';
+ var tabs=(seule?[]:[['conv','Conversation',nl]]).concat([['res','Réserves',nr],['ent','Entreprises',P.ent.length]]);
  return eqAFaire(c,nl)+'<div class="seg cp-tabs" role="tablist" aria-label="Chantier partagé">'+tabs.map(function(x){return '<button role="tab" data-eqt="'+x[0]+'" aria-selected="'+(t===x[0])+'">'+x[1]+(x[2]?' <i>'+x[2]+'</i>':'')+'</button>'}).join('')+'</div>'+
-  '<div class="cp-vues" data-t="'+t+'"><div class="cp-v cp-v-conv">'+hConv+'</div><div class="cp-v2"><div class="cp-v cp-v-res">'+hRes+'</div><div class="cp-v cp-v-ent">'+hEnt+'</div></div></div>'+finB}
+  '<div class="cp-vues" data-t="'+t+'">'+(seule?'':'<div class="cp-v cp-v-conv">'+hConv+'</div>')+'<div class="cp-v2"><div class="cp-v cp-v-res">'+hRes+'</div><div class="cp-v cp-v-ent">'+hEnt+'</div></div></div>'+finB}
 function icPicker(sel){return '<div class="cp-ics" role="radiogroup" aria-label="Icône du métier">'+MET.map(function(x){return '<button type="button" class="cp-ic" data-cpic="'+x[0]+'" aria-pressed="'+(x[0]===sel)+'" title="'+esc(x[1])+'">'+I(x[3])+'<small>'+esc(x[1].split(',')[0])+'</small></button>'}).join('')+'</div>'}
 function lierPicker(cb){$$('[data-cpic]').forEach(function(b){b.addEventListener('click',function(){$$('[data-cpic]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});cb(b.dataset.cpic)})})}
 function inviter(c){var P=part(c),deja=P.ent.map(function(e){return e.id}),S=(window.PCPLAN&&PCPLAN.st?PCPLAN.st.tous():[]).filter(function(t){return deja.indexOf(t.id)<0}),sel=S[0]?S[0].id:'autre',ic='autre',par='sms',ic0=0,fin=accesFin(c);
