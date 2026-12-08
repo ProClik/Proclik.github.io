@@ -405,9 +405,21 @@ function formHTML(){var pro=ctype==='pro';
   '<p class="hint">Vous pouvez aussi dicter : touchez le micro.</p><p class="cl-err" id="cf-err" hidden></p></div>'}
 function garder(){var g={};['cf-e','cf-siret','cf-p','cf-n','cf-t','cf-m','cf-a','cf-cp','cf-v'].forEach(function(i){var x=$('#'+i);if(x)g[i]=x.value});return g}
 function remettre(g){Object.keys(g).forEach(function(i){var x=$('#'+i);if(x)x.value=g[i]})}
+/* 8/12 Cyril : aucune fenêtre ne défile (SE compris). Le formulaire qui ne tient pas sur l'écran se range en pages ‹ 1 sur 2 › :
+   tous les champs restent dans la fenêtre (rien ne se perd en changeant de page), seuls ceux de la page en cours se voient */
+function formPages(){var f=$('#x-in>.cl-form');if(!f)return;var o=f.querySelector(':scope>.iv-pg');if(o)o.remove();
+ var K=[].slice.call(f.children).filter(function(e){return e.id!=='cf-err'});K.forEach(function(e){e.classList.remove('cf-pgx')});f.classList.remove('cf-pgon');
+ if(!rfT()||f.scrollHeight<=f.clientHeight+1)return;var cs=getComputedStyle(f),gap=parseFloat(cs.rowGap)||10,H=f.clientHeight-54,P=[],cur=[],h=0;
+ K.forEach(function(e){var eh=e.offsetHeight+gap;if(h+eh>H&&cur.length){P.push(cur);cur=[];h=0}cur.push(e);h+=eh});if(cur.length)P.push(cur);if(P.length<2)return;
+ var pg=0,bar=document.createElement('div');bar.className='iv-pg';bar.innerHTML='<button type="button" aria-label="Page précédente">‹</button><span></span><button type="button" aria-label="Page suivante">›</button>';f.appendChild(bar);f.classList.add('cf-pgon');
+ var B=bar.querySelectorAll('button'),va=function(){P.forEach(function(L,i){L.forEach(function(e){e.classList.toggle('cf-pgx',i!==pg)})});bar.querySelector('span').textContent=(pg+1)+' sur '+P.length;B[0].disabled=pg===0;B[1].disabled=pg>=P.length-1};
+ B[0].addEventListener('click',function(){if(pg>0){pg--;va()}});B[1].addEventListener('click',function(){if(pg<P.length-1){pg++;va()}});
+ /* un champ touché sur une autre page (tabulation, erreur) : on va à sa page */
+ f.addEventListener('focusin',function(ev){for(var i=0;i<P.length;i++){if(P[i].some(function(e){return e.contains(ev.target)})&&i!==pg){pg=i;va()}}});va()}
+var fpT;addEventListener('resize',function(){clearTimeout(fpT);fpT=setTimeout(function(){if($('#x-in>.cl-form'))formPages()},120)});
 function formClient(rappel){rappelClient=typeof rappel==='function'?rappel:null;ctype='part';
  X.xopen('Nouveau client','Particulier ou professionnel',formHTML(),
- '<button class="btn" data-xclose>Annuler</button><button class="btn go" data-caddok>Enregistrer</button>',function(){var n=$('#cf-p');if(n)setTimeout(function(){n.focus()},250)});}
+ '<button class="btn" data-xclose>Annuler</button><button class="btn go" data-caddok>Enregistrer</button>',function(){setTimeout(formPages,60);var n=$('#cf-p');if(n)setTimeout(function(){n.focus()},250)});}
 function val(i){var x=$('#'+i);return x?x.value.trim():''}
 function erreur(t){var e=$('#cf-err');if(e){e.textContent=t;e.hidden=!t;if(t)e.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function addClient(){var pro=ctype==='pro',cv=$('[data-cciv][aria-checked="true"]'),civ=!pro&&cv?cv.getAttribute('data-cciv'):'';
@@ -471,7 +483,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  var a=function(n){return b.getAttribute(n)};
  if(b.hasAttribute('data-clseg')){cseg=a('data-clseg');vueClients();}
  else if(b.hasAttribute('data-cfseg')){fseg=a('data-cfseg');if(VF.c&&document.querySelector('#xsheet .cl-f[data-c]'))rendreVraie(1);else if(FK)ficheClient(FK);}
- else if(b.hasAttribute('data-ctype')){if(ctype!==a('data-ctype')){var g=garder();ctype=a('data-ctype');$('#x-in').innerHTML=formHTML();remettre(g);}}
+ else if(b.hasAttribute('data-ctype')){if(ctype!==a('data-ctype')){var g=garder();ctype=a('data-ctype');$('#x-in').innerHTML=formHTML();remettre(g);setTimeout(formPages,30);}}
  else if(b.hasAttribute('data-cciv')){var on=a('data-cciv');$$('[data-cciv]').forEach(function(x){x.setAttribute('aria-checked',String(x===b&&x.getAttribute('aria-checked')!=='true'))});}
  else if(b.hasAttribute('data-cvf')){fseg=null;ficheVraie(a('data-cvf'));}
  else if(b.hasAttribute('data-cpdf')){if(window.PCV&&window.PCV.pdf)window.PCV.pdf(a('data-cpdf'));}
