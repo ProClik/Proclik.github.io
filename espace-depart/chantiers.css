@@ -1153,6 +1153,16 @@ html.rf.rfpg-on[data-theme=dark] #xsheet .chs-t:not([aria-pressed="true"]) svg{b
 #xsheet .iv-p .rs-b .rs-i{width:clamp(34px,16cqh,64px);height:clamp(34px,16cqh,64px)}#xsheet .iv-p .rs-b .rs-i svg{width:52%;height:52%}
 #xsheet .iv-p .rs-b b{font-size:clamp(14px,6.5cqh,22px)}#xsheet .iv-p .rs-b small{font-size:clamp(12px,4.5cqh,15px)}
 #xsheet .iv-d{display:none}
-@container (min-height:220px){#xsheet .iv-d{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-width:100%}
+@container (min-height:170px){#xsheet .iv-d{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-width:100%}
  #xsheet .iv-d em{font-style:normal;font-size:13px;font-weight:700;color:var(--n1-alert,#C2416B)}#xsheet .iv-d em.ok{color:var(--n1-ok,#3C8D5C)}
  #xsheet .iv-d q{quotes:none;font-size:13.5px;line-height:1.35;color:var(--rf-mute,#8E8E93);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
+#xsheet .iv-p.iv-ic{grid-template-columns:repeat(3,1fr)}#xsheet .iv-p.iv-ic .rs-b b{font-size:13px}
+#xsheet .iv-p.n6{grid-template-columns:1fr 1fr}
+#xsheet .rs-b.iv-nb{cursor:default}
+#xsheet .rs-b:disabled{opacity:1;cursor:default}
+#xsheet .iv-p .rs-b b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}
+#xsheet .iv-tous .rs-b{padding:10px}#xsheet .iv-tous .rs-b b{font-size:13px;margin-top:4px}
+@container (max-height:110px){#xsheet .iv-tous .rs-b .rs-i{display:none}#xsheet .iv-tous .rs-b{justify-content:center}}
+@container (max-height:80px){#xsheet .iv-tous .rs-b small{display:none}}
+#xsheet .iv-tous .rs-b{justify-content:center}
+#xsheet .iv-tous>.rs-b:last-child{grid-column:var(--iv-der,auto)}

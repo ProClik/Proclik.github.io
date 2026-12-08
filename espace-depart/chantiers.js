@@ -1853,7 +1853,7 @@ function invites2(c){var P=part(c),E=P.ent,k=cliDe(c),fin=accesFin(c),jf=joursAv
   $$('#xsheet [data-cpe]').forEach(function(b){b.addEventListener('click',function(){ficheEnt(c,+b.dataset.cpe)})});
   var b=$('#xsheet #cp-inv');if(b)b.addEventListener('click',function(){inviter(c)});
   var v=$('#xsheet #cp-voir');if(v)v.addEventListener('click',function(){apercu(c)});
-  var ts=$('#xsheet #iv-tous');if(ts)ts.addEventListener('click',function(){X.xopen('Tout le monde',c.n,'<div class="rs-q">'+tout.join('')+'</div>','<button class="btn go" data-xclose>Retour</button>',function(){
+  var ts=$('#xsheet #iv-tous');if(ts)ts.addEventListener('click',function(){X.xopen('Tout le monde',c.n+' · '+tout.length+' personnes',(function(){var k=tout.length<=6?2:tout.length<=12?3:4,r=tout.length%k;return '<div class="iv-f iv-seul"><div class="iv-p iv-tous" style="grid-template-columns:repeat('+k+',minmax(0,1fr))'+(r?';--iv-der:span '+(k-r+1):'')+'">'+tout.join('')+'</div></div>'})(),'<button class="btn go" data-xclose>Retour</button>',function(){
    $$('#xsheet [data-cpe]').forEach(function(x){x.addEventListener('click',function(){ficheEnt(c,+x.dataset.cpe)})});var kk=$('#xsheet #cp-cli');if(kk)kk.addEventListener('click',function(){ficheCli(c)})},true)});
   [['#cp-ppl','pPlan','Le plan'],['#cp-pph','pPh','Les photos']].forEach(function(x){var g=$('#xsheet '+x[0]);if(g)g.addEventListener('click',function(){if(x[1]==='pPlan'&&!pl){X.toast('Pas encore de plan','Dessinez le plan du chantier pour pouvoir le partager.');return}
    var Q=part(c);Q[x[1]]=Q[x[1]]===0?1:0;saveCH();var on=Q[x[1]]!==0;g.setAttribute('aria-checked',String(on));g.classList.toggle('on',on);
@@ -1952,7 +1952,29 @@ function moyNote(e){var N=e.note||{},v=CRIT.map(function(k){return N[k[0]]||0}).
 function noteHTML(e){var N=e.note||{};return '<div class="cp-nt"><p class="hint" style="margin:0 0 4px">Votre note, visible par vous seul. Elle vous aide à choisir pour le prochain chantier.</p>'+
  CRIT.map(function(k){return '<div class="cp-nl"><span>'+k[1]+'</span><span class="cp-st">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-cpn="'+k[0]+'" data-v="'+i+'" aria-label="'+k[1]+' : '+i+' sur 5" aria-pressed="'+(i<=(N[k[0]]||0))+'">'+ETO+'</button>'}).join('')+'</span></div>'}).join('')+'</div>'}
 /* La fiche d'une entreprise du chantier : son icône, renvoyer le lien, couper son accès */
-function ficheEnt(c,i){var P=part(c),e=P.ent[i];if(!e)return;var arm=0,off=offE(c,e);
+/* 8/12 Cyril « pour toutes les fenêtres » : fiche d'une entreprise en tuiles */
+function icChoix(titre,sel,cb){X.xopen(titre,'Touchez l\'icône qui lui va','<div class="iv-f iv-seul"><div class="iv-p iv-ic">'+MET.map(function(x){return '<button type="button" class="rs-t rs-b'+(x[0]===sel?' on':'')+'" data-ivic="'+x[0]+'"><span class="rs-i">'+I(x[3])+'</span><b>'+esc(x[1].split(',')[0])+'</b></button>'}).join('')+'</div></div>','<button class="btn go" data-xclose>Retour</button>',function(){
+  $$('#xsheet [data-ivic]').forEach(function(b){b.addEventListener('click',function(){$$('#xsheet [data-ivic]').forEach(function(x){x.classList.toggle('on',x===b)});cb(b.dataset.ivic);setTimeout(function(){X.xretour()},180)})})},true)}
+function ficheEnt2(c,i){var P=part(c),e=P.ent[i];if(!e)return;var dessus=!!document.querySelector('#xsheet.on'),arm=0,off=offE(c,e),nr=resOuv(c,e.id),T=[];
+ T.push('<button type="button" class="rs-t rs-b" id="iv-ic"><span class="rs-i">'+icEnt(e)+'</span><b>Son icône</b><small>'+esc(e.m)+' · toucher pour changer</small></button>');
+ T.push('<div class="rs-t rs-b iv-nb"><span class="rs-i">'+IC.cadenas+'</span><b>'+(off?'Accès terminé':'Accès jusqu\'au '+esc(dt(accesFin(c))))+'</b><small>Code '+esc(e.code||'—')+' · par '+(e.par==='mail'?'e-mail':'SMS')+'</small></div>');
+ T.push('<div class="rs-t rs-b iv-nb'+(nr?'':' vide')+'"><span class="rs-i">'+IC.coche+'</span><b>'+(nr?nr+' réserve'+(nr>1?'s':'')+' à lever':'Aucune réserve')+'</b><small>'+(nr?'sur ce chantier':'tout est en ordre')+'</small></div>');
+ if(P.termine)T.push('<button type="button" class="rs-t rs-b" id="iv-note"><span class="rs-i">'+ETO+'</span><b>Votre note</b><small>'+(moyNote(e)?'★ '+String(moyNote(e)).replace('.',',')+' sur 5':'à donner, vous seul la voyez')+'</small></button>');
+ if(!off){T.push('<button type="button" class="rs-t rs-b on" id="cp-ren"><span class="rs-i">'+IC.sms+'</span><b>Renvoyer son lien</b><small>par '+(e.par==='mail'?'e-mail':'SMS')+'</small></button>');
+  T.push('<button type="button" class="rs-t rs-b" id="cp-cut"><span class="rs-i">'+IC.croix+'</span><b>Couper son accès</b><small>Il ne pourra plus ouvrir le chantier</small></button>')}
+ X.xopen(e.n,e.m+' · '+c.n,'<div class="iv-f iv-seul"><div class="iv-p n'+Math.min(T.length,6)+'">'+T.join('')+'</div></div>','<button class="btn go" data-xclose>Fermer</button>',function(){
+  var re=function(){recharger(ong==='conv'?'conv':'equipe')};
+  $('#iv-ic').addEventListener('click',function(){icChoix('Icône de '+e.n,e.ic||metDe(e.m),function(k){e.ic=k;saveCH();re();var t=$('#xsheet #iv-ic .rs-i');if(t)t.innerHTML=metSvg(k)})});
+  var nt=$('#iv-note');if(nt)nt.addEventListener('click',function(){var N0=JSON.parse(JSON.stringify(e.note||{})),N=JSON.parse(JSON.stringify(e.note||{}));
+   X.xopen('Votre note',e.n+' · visible par vous seul',noteHTML(e),'<button class="btn" data-xclose>Annuler</button><button class="btn go" id="iv-nok">Enregistrer</button>',function(){
+    $$('#xsheet [data-cpn]').forEach(function(b){b.addEventListener('click',function(){N[b.dataset.cpn]=+b.dataset.v;$$('#xsheet [data-cpn="'+b.dataset.cpn+'"]').forEach(function(x){x.setAttribute('aria-pressed',String(+x.dataset.v<=+b.dataset.v))})})});
+    $('#iv-nok').addEventListener('click',function(){e.note=N;saveCH();re();X.xretour();var sm=$('#xsheet #iv-note small');if(sm)sm.textContent=moyNote(e)?'★ '+String(moyNote(e)).replace('.',',')+' sur 5':'à donner, vous seul la voyez';X.toast('Note enregistrée','')})},true)});
+  var r=$('#cp-ren');if(r)r.addEventListener('click',function(){if(window.PCACCES&&PCACCES.reel()){X.xclose();setTimeout(function(){PCACCES.lienInvite({kind:'ent',ch:c.id,chn:c.n,eid:e.id,n:e.n,tel:e.tel,mail:e.mail})},250);return}
+   if(window.PCACCES&&PCACCES.boutonsEnvoi)X.xopen('Renvoyer son lien',e.n,'<div class="rs-tx rs-t" style="margin-bottom:10px"><span class="tx"><b>Son lien personnel</b><small>Il ouvre le chantier sans rien taper</small></span></div>'+PCACCES.boutonsEnvoi(e.tel||'',e.mail||'','Votre accès au chantier '+c.n,'Bonjour, voici votre lien pour le chantier '+c.n+' : '+location.origin+'/espace-depart/invite.html?e='+encodeURIComponent(e.id)+'&ch='+encodeURIComponent(c.id)),'<button class="btn go" data-xclose>Retour</button>',null,true)});
+  if(window.PCACCES)PCACCES.codeInvite({kind:'ent',ch:c.id,eid:e.id,n:e.n},$('#x-in'));
+  var k=$('#cp-cut');if(k)k.addEventListener('click',function(){var b=k.querySelector('b');if(!arm){arm=1;b.textContent='Encore pour couper';k.classList.add('on');setTimeout(function(){if(k.isConnected){arm=0;b.textContent='Couper son accès';k.classList.remove('on')}},3500);return}
+   e.coupe=1;saveCH();if(window.PCACCES)PCACCES.couperInvite({kind:'ent',ch:c.id,eid:e.id});X.xretour();re();if($('#xsheet .iv-f')&&$('#xsheet #cp-inv'))invites2(c);X.toast('Accès coupé',e.n+' ne peut plus ouvrir ce chantier.')})},dessus)}
+function ficheEnt(c,i){if(rfOn())return ficheEnt2(c,i);var P=part(c),e=P.ent[i];if(!e)return;var arm=0,off=offE(c,e);
  var h='<div class="cp-tete"><span class="cp-mi gros">'+icEnt(e)+'</span><div><b>'+esc(e.n)+'</b><small>'+esc(e.m)+'</small></div></div>'+
   '<p class="hint" style="margin:14px 0 6px">Icône du métier</p>'+icPicker(e.ic||metDe(e.m))+
   '<div class="cp-l" style="margin-top:14px"><span class="r">'+IC.cadenas+'</span><span class="tx"><b>'+(off?'Accès terminé':'Accès jusqu\'au '+esc(dt(accesFin(c))))+'</b><small>Code personnel '+esc(e.code||'—')+' · lien envoyé par '+(e.par==='mail'?'e-mail':'SMS')+'</small></span></div>'+
@@ -1966,7 +1988,13 @@ function ficheEnt(c,i){var P=part(c),e=P.ent[i];if(!e)return;var arm=0,off=offE(
   if(window.PCACCES)PCACCES.codeInvite({kind:'ent',ch:c.id,eid:e.id,n:e.n},$('#x-in'));
   var k=$('#cp-cut');if(k)k.addEventListener('click',function(){if(!arm){arm=1;k.textContent='Touchez encore pour couper';setTimeout(function(){if(k.isConnected){arm=0;k.textContent='Couper son accès'}},3500);return}
    e.coupe=1;saveCH();if(window.PCACCES)PCACCES.couperInvite({kind:'ent',ch:c.id,eid:e.id});X.xclose();recharger(ong==='conv'?'conv':'equipe');X.toast('Accès coupé',e.n+' ne peut plus ouvrir ce chantier.')})})}
-function apercu(c){var P=part(c),e=P.ent[0];if(!e)return;var J=window.PCPLAN&&PCPLAN.st&&PCPLAN.st.jours?PCPLAN.st.jours(e.id,c.id):[];
+function apercu2(c){var P=part(c),e=P.ent[0];if(!e)return;var J=window.PCPLAN&&PCPLAN.st&&PCPLAN.st.jours?PCPLAN.st.jours(e.id,c.id):[],der=P.msgs[P.msgs.length-1];
+ var j=J.length?J.map(function(x){var d=new Date(x.d+'T12:00:00');return JC[d.getDay()]+' '+d.getDate()}).join(', '):'à caler avec vous';
+ var t=function(ic,b,s,cl){return '<div class="rs-t rs-b iv-nb'+(cl||'')+'"><span class="rs-i">'+ic+'</span><b>'+b+'</b><small>'+esc(s)+'</small></div>'};
+ var h='<div class="iv-f iv-seul"><div class="iv-p n5">'+t(IC.agenda,'Ses jours',j)+t(IC.plan,'Le plan',P.pPlan!==0?'La dernière version':'Pas partagé')+t(IC.docs,'Documents et photos',P.pPh!==0?'Ceux que vous partagez':'Photos pas partagées')+t(IC.sms,'La conversation',der?der.t:'Rien pour l\'instant')+
+  t(IC.cadenas,'Ne voit jamais','Vos prix, devis, factures, autres chantiers',' on')+'</div></div>';
+ X.xopen('Ce que voit '+e.n,'Son lien personnel, reçu par SMS ou e-mail',h,'<button class="btn" data-xclose>Fermer</button><a class="btn go" style="text-decoration:none;display:flex;align-items:center;justify-content:center" href="invite.html?e='+encodeURIComponent(e.id)+'&ch='+encodeURIComponent(c.id)+'" target="_blank" rel="noopener">Ouvrir sa page</a>',null,!!document.querySelector('#xsheet.on'))}
+function apercu(c){if(rfOn())return apercu2(c);var P=part(c),e=P.ent[0];if(!e)return;var J=window.PCPLAN&&PCPLAN.st&&PCPLAN.st.jours?PCPLAN.st.jours(e.id,c.id):[];
  var j=J.length?J.map(function(x){var d=new Date(x.d+'T12:00:00');return JC[d.getDay()]+' '+d.getDate()+' '+MC[d.getMonth()]}).join(', '):'à caler avec vous';
  var der=P.msgs[P.msgs.length-1];
  var h='<div class="cp-ap"><div class="cp-l"><span class="r">'+IC.agenda+'</span><span class="tx"><b>Ses jours sur ce chantier</b><small>'+esc(j)+'</small></span></div>'+
@@ -2255,7 +2283,23 @@ function pv(c){var P=part(c),R=P.recep;if(!R)return;
 function cliRow(c){var k=cliDe(c),P=part(c);if(c.st==='done'&&!k)return '';
  if(!k)return P.termine?'':'<button type="button" class="cp-e" id="cp-clinv"><span class="cp-mi">'+IC_CLI+'</span><span class="tx"><b>Inviter le client</b><small>Il suit son chantier, signale un souci, parle avec vous</small></span><span class="cp-go">›</span></button>';
  return '<button type="button" class="cp-e" id="cp-cli"><span class="cp-mi">'+IC_CLI+'</span><span class="tx"><b>'+esc(k.n)+'</b><small>Client · '+esc(k.vu||'invitation envoyée')+' · '+'parle avec '+esc(avecDe(k))+'</small></span><span class="cp-go">›</span></button>'}
-function ficheCli(c){var k=cliDe(c);if(!k)return;
+function ficheCli2(c){var k=cliDe(c);if(!k)return;var V=[['vAvc','L\'avancement',IC.chantier],['vPlan','Le plan',IC.plan],['vPh','Les photos',IC.photo]];
+ var T=['<div class="rs-t rs-b iv-nb"><span class="rs-i">'+IC.cadenas+'</span><b>Code '+esc(k.code)+'</b><small>Lien par SMS · code à la 1re ouverture</small></div>',
+  '<button type="button" class="rs-t rs-b" id="iv-avec"><span class="rs-i">'+IC.equipe+'</span><b>Qui lui répond</b><small>'+esc(avecDe(k))+'</small></button>'].concat(
+  V.map(function(x){var on=k[x[0]]===1;return '<button type="button" class="rs-t rs-b'+(on?' on':'')+'" data-cpv="'+x[0]+'" role="switch" aria-checked="'+on+'"><span class="rs-i">'+x[2]+'</span><b>'+x[1]+'</b><small>'+(on?'Il le voit':'Il ne le voit pas')+'</small></button>'}),
+  ['<button type="button" class="rs-t rs-b" id="cp-cren"><span class="rs-i">'+IC.sms+'</span><b>Renvoyer son lien</b><small>par SMS</small></button>']);
+ X.xopen(k.n,'Client · '+c.n+' · jamais vos prix ni vos notes','<div class="iv-f iv-seul"><div class="iv-p n6">'+T.join('')+'</div></div>','<button class="btn" data-xclose>Fermer</button><a class="btn go" style="text-decoration:none;display:flex;align-items:center;justify-content:center" href="invite.html?c=1&ch='+encodeURIComponent(c.id)+'" target="_blank" rel="noopener">Voir sa page</a>',function(){
+  var re=function(){recharger(ong==='conv'?'conv':'equipe')};
+  $$('#xsheet [data-cpv]').forEach(function(t){t.addEventListener('click',function(){var f=t.dataset.cpv,on;k[f]=k[f]===1?0:1;on=k[f]===1;saveCH();t.setAttribute('aria-checked',String(on));t.classList.toggle('on',on);t.querySelector('small').textContent=on?'Il le voit':'Il ne le voit pas';X.toast(t.querySelector('b').textContent+(on?' : '+k.n+' le voit':' : '+k.n+' ne le voit plus'),on?'À sa prochaine ouverture.':'')})});
+  $('#iv-avec').addEventListener('click',function(){var L0=avecL(k).slice(),L=L0.slice();
+   X.xopen('Qui lui répond','Seules ces personnes lisent ses messages','<div class="iv-f iv-seul"><div class="iv-p n'+Math.min(gensAvec().length,6)+'">'+gensAvec().map(function(p){var d=p.g==='dir',on=d||L.indexOf(p.n)>=0;return '<button type="button" class="rs-t rs-b'+(on?' on':'')+'" data-cpavec="'+esc(p.n)+'"'+(d?' disabled':'')+'><span class="rs-i">'+IC_CLI+'</span><b>'+esc(p.n)+'</b><small>'+(d?'Direction · toujours':esc(p.r||''))+'</small></button>'}).join('')+'</div></div>',
+    '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="iv-aok">Enregistrer</button>',function(){
+    $$('#xsheet [data-cpavec]').forEach(function(b){b.addEventListener('click',function(){var n=b.dataset.cpavec,i=L.indexOf(n);if(i>=0)L.splice(i,1);else L.push(n);b.classList.toggle('on',i<0)})});
+    $('#iv-aok').addEventListener('click',function(){k.avec=L;k.commun=0;saveCH();re();X.xretour();var sm=$('#xsheet #iv-avec small');if(sm)sm.textContent=avecDe(k);X.toast('Enregistré',avecDe(k)+' lisent ses messages.')})},true)});
+  $('#cp-cren').addEventListener('click',function(){if(window.PCACCES&&PCACCES.reel()){X.xclose();setTimeout(function(){PCACCES.lienInvite({kind:'cli',ch:c.id,chn:c.n,n:k.n,tel:k.tel,mail:k.mail})},250);return}
+   if(window.PCACCES&&PCACCES.boutonsEnvoi)X.xopen('Renvoyer son lien',k.n,PCACCES.boutonsEnvoi(k.tel||'',k.mail||'','Votre chantier '+c.n,'Bonjour, voici votre lien pour suivre votre chantier : '+location.origin+'/espace-depart/invite.html?c=1&ch='+encodeURIComponent(c.id)),'<button class="btn go" data-xclose>Retour</button>',null,true)});
+  if(window.PCACCES)PCACCES.codeInvite({kind:'cli',ch:c.id,n:k.n},$('#x-in'))},!!document.querySelector('#xsheet.on'))}
+function ficheCli(c){if(rfOn())return ficheCli2(c);var k=cliDe(c);if(!k)return;
  var h='<div class="cp-tete"><span class="cp-mi gros">'+IC_CLI+'</span><div><b>'+esc(k.n)+'</b><small>Client du chantier</small></div></div>'+
   '<div class="cp-l" style="margin-top:14px"><span class="r">'+IC.cadenas+'</span><span class="tx"><b>Code personnel '+esc(k.code)+'</b><small>Lien envoyé par SMS · code SMS à la 1re ouverture</small></span></div>'+
   /* LE CLIENT NE PARLE QU'À LA PERSONNE CONCERNÉE (Cyril 24/11, ex. RT2O) : une seule personne de l'entreprise, jamais au reste du chantier */
