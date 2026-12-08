@@ -57,7 +57,32 @@ function voitCh(n){var p=pers(n);if(p.g==='dir'||droit(n,'tous_ch'))return null;
 function peut(k){return droit(R.qui,k)}
 /* l'essentiel d'abord (Cyril 24/11 : « facilité ») ; le reste derrière « Voir tous les réglages » */
 var ESS=['tous_ch','prix','fact','clients','equipe','plan_lire','plan'],TOUT=false;
-function quiVoit(){
+/* 8/12 Cyril : Qui voit quoi en tuiles (rien ne défile) : une tuile par groupe, puis ses accès en tuiles qui s'allument ou s'éteignent */
+function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
+var QIC={g:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></svg>',ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',non:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>',cle:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></svg>',raz:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'};
+function qtu(at,ic,b,sm,cl){return '<button type="button" class="rs-t rs-b'+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</button>'}
+function qgr(T){return '<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(T.length,6)+'">'+T.join('')+'</div></div>'}
+var QVARM=false;
+/* 8/12 20h41 Cyril « Qui voit quoi : on ne différencie pas assez les personnes des actions » : tuiles = les personnes seulement
+   (prénoms en grand, initiales dans le rond) ; « Accès personnels » et « Réglages de départ » deviennent des boutons en bas. */
+function quiVoit2(){var G=COLS.map(function(c){return [c,PERS.filter(function(p){return p.g!=='dir'&&col(p)===c[0]}).map(function(p){return p.n})]}).filter(function(x){return x[1].length}),nb=0;G.forEach(function(x){nb+=x[1].length});
+ var h=function(){return '<div class="rf-xhd" hidden data-k="Ce que chacun voit dans son Espace" data-n="'+nb+'" data-u="personne'+(nb>1?'s':'')+'" data-s="Touchez une personne pour régler ce qu\'elle voit"></div>'+qgr(G.map(function(x){var c=x[0],P=x[1],n=DROITS.filter(function(d){return droitC(c[0],d[0])}).length;
+   return qtu('data-qvg="'+c[0]+'"','<span class="qv-ini">'+P.slice(0,2).map(function(m){return esc(Q.ini(m))}).join('')+'</span>',P.join(', '),c[1]+(P.length>1?'s':'')+' · voi'+(P.length>1?'ent':'t')+' '+n+' choses sur '+DROITS.length,'qv-pers')}))};
+ var pied=function(){return '<button type="button" class="btn" data-qvacc>Accès personnels</button><button type="button" class="btn'+(QVARM?' go':'')+'" data-qvd2>'+(QVARM?'Touchez encore pour tout remettre':'Réglages de départ')+'</button>'};
+ X.xopen('Qui voit quoi','Réservé à la Direction',h(),pied(),function(){$('#x-in').innerHTML=h()})}
+function qvGrp(c,autres){var C=COLS.filter(function(x){return x[0]===c})[0],P=PERS.filter(function(p){return p.g!=='dir'&&col(p)===c}).map(function(p){return p.n});
+ var h=function(){var L=DROITS.filter(function(x){return autres?ESS.indexOf(x[0])<0:ESS.indexOf(x[0])>=0}),T=L.map(function(x){var on=droitC(c,x[0]);return qtu('data-dc2="'+c+'|'+x[0]+'"',on?QIC.ok:QIC.non,x[1],on?'Oui':'Non',on?'on':'')});
+  if(!autres)T.push(qtu('data-qvo="'+c+'"',QIC.plus,'Autres réglages',(DROITS.length-ESS.length)+' de plus'));return qgr(T)};
+ X.xopen(C[1]+(autres?' · autres réglages':''),P.length?P.join(', '):'Personne pour l\'instant',h(),'<button type="button" class="btn go" data-xclose>Retour</button>',function(){$('#x-in').innerHTML=h()},true)}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#xsheet [data-qvvoir],#xsheet [data-dc2],#xsheet [data-qvg],#xsheet [data-qvo],#xsheet [data-qvacc],#xsheet [data-qvd2],#xsheet .rs-b[data-qacc]');if(!b)return;var d=b.dataset;
+ if(d.qvvoir){R={qui:d.qvvoir};garde();X.xclose();applique();X.toast('Espace de '+d.qvvoir,'Il voit ce que la Direction a choisi (Qui voit quoi).');return}
+ if(d.qvg)return qvGrp(d.qvg);if(d.qvo)return qvGrp(d.qvo,true);
+ if(d.qacc)return accesPerso(d.qacc);
+ if(d.qvacc!=null)return X.xopen('Accès personnels','Touchez une personne pour envoyer ou couper son accès',qgr(PERS.filter(function(p){return p.g!=='dir'}).map(function(p){return qtu('data-qacc="'+esc(p.n)+'"',QIC.cle,p.n,p.r)})),'<button type="button" class="btn go" data-xclose>Retour</button>',null,true);
+ if(d.qvd2!=null){if(!QVARM){QVARM=true;$('#x-in').innerHTML=$('#x-in').innerHTML;X.xclose();quiVoit2();return}QVARM=false;DR={};lss('pc-droits',DR);applique();X.xclose();quiVoit2();X.toast('Réglages de départ remis','');return}
+ if(d.dc2){var q=d.dc2.split('|'),c=q[0],k=q[1],v=!droitC(c,k);(DR[c]=DR[c]||{})[k]=v?1:0;lss('pc-droits',DR);applique();b.classList.toggle('on',v);b.querySelector('.rs-i').innerHTML=v?QIC.ok:QIC.non;b.querySelector('small').textContent=v?'Oui':'Non';
+  X.toast(DROITS.filter(function(x){return x[0]===k})[0][1],(v?'Accès donné':'Accès retiré')+' : '+COLS.filter(function(x){return x[0]===c})[0][1])}});
+function quiVoit(){if(rfT()){QVARM=false;return quiVoit2()}
   function corps(){return '<p class="hint" style="margin:0 0 10px">C\'est vous qui décidez. Touchez une case pour donner ou retirer l\'accès : l\'Espace de la personne change tout de suite.</p>'+
     '<div class="rl-acc"><table><thead><tr><th></th><th class="dir">Direction</th>'+COLS.map(function(c){return '<th>'+c[1]+'<small>'+PERS.filter(function(p){return p.g!=='dir'&&col(p)===c[0]}).map(function(p){return p.n}).join(', ')+'</small></th>'}).join('')+'</tr></thead><tbody>'+
     DROITS.filter(function(x){return TOUT||ESS.indexOf(x[0])>=0}).map(function(x){return '<tr><th>'+x[1]+'</th><td class="dir"><span>✓</span></td>'+COLS.map(function(c){var on=droitC(c[0],x[0]);return '<td><button type="button" data-dc="'+c[0]+'" data-dk="'+x[0]+'" aria-pressed="'+on+'" aria-label="'+x[1]+' pour '+c[1]+' : '+(on?'oui':'non')+'">'+(on?'✓':'—')+'</button></td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
@@ -84,6 +109,7 @@ function choisir(){if(MB)return;
   var h='<p class="hint" style="margin:0 0 12px">Chaque personne de l\'entreprise a son Espace. En démo, touchez une personne pour voir ce qu\'elle voit.</p>';
   ['dir','bur','ter'].forEach(function(g){h+='<div class="rl-g"><h4>'+GN[g]+'</h4><div class="rl-p">'+PERS.filter(function(p){return p.g===g}).map(function(p){return '<button type="button" data-rq="'+p.n+'" aria-pressed="'+(R.qui===p.n)+'">'+p.n+'<small>'+p.r+'</small></button>'}).join('')+'</div></div>'});
   h+='<p class="hint" style="margin:12px 2px 0">Au vrai lancement, chacun reçoit son lien et son code sur son téléphone, comme les entreprises invitées.</p>';
+  if(rfT()){var me=moi();h='<div class="rf-xhd" hidden data-k="Vous voyez l\'Espace de" data-n="'+esc(me.n)+'" data-u="" data-s="'+esc(GN[me.g]+' · touchez une personne')+'"></div>'+X.ivGroupes(['dir','bur','ter'].map(function(g){var L=PERS.filter(function(p){return p.g===g});return [GN[g],L.length+' personne'+(L.length>1?'s':''),L.map(function(p){var on=R.qui===p.n||(!R.qui&&p.g==='dir');return '<button type="button" class="rs-t rs-b qv-pers'+(on?' on':'')+'" role="radio" data-rq="'+esc(p.n)+'" aria-checked="'+on+'"><span class="rs-i"><span class="qv-ini">'+esc(Q.ini?Q.ini(p.n):p.n.charAt(0))+'</span></span><b>'+esc(p.n)+'</b><small>'+esc(p.r)+'</small></button>'})]}))}
   X.xopen('Voir l\'Espace comme…','Démo',h,'',function(){$$('#x-in [data-rq]').forEach(function(b){b.onclick=function(){R={qui:b.dataset.rq};garde();X.xclose();applique();var p=moi();
     X.toast('Espace de '+p.n,p.g==='dir'?'Vous voyez tout.':'Il voit ce que la Direction a choisi (Qui voit quoi).')}})})}
 
@@ -118,6 +144,7 @@ function vehDe(n){var E=lsg('pc-eq',[]),e=E.filter(function(x){return x.p===n})[
   var id=pers(n).g==='dir'?'moi':e&&e.id;return V.filter(function(v){return (v.ass||[]).indexOf(id)>-1})[0]||null}
 function fiche(n){var p=pers(n),o=Q.ouSuis(n),T=Q.iso(Q.auj()),v=Q.pGet(T,n),c=(X.CH||{})[v],vh=vehDe(n);
   var phOk=Q.fenPhoto&&((!MB&&moi().g==='dir')||n===moi().n);
+  if(rfT())return fiche2(n,p,o,v,c,vh,phOk);
   X.xopen(n,GN[p.g]+' · '+p.r,(Q.ini?'<div class="rl-ph"><span class="eqa xl" style="background:'+(Q.photo(n)?'none':'var(--n1-nuit,#262628)')+'">'+Q.ini(n)+'</span>'+(phOk?'<button type="button" class="btn sm" data-fph>'+(Q.photo(n)?'Changer la photo':'Ajouter une photo')+'</button>':'')+'</div>':'')+'<div class="rl-fi"><div class="rl-l"><span>Où il est</span><b>'+(o?Q.OU[o.v]+' <small>depuis '+o.h+'</small>':'Pas encore dit aujourd\'hui')+'</b></div>'+
     (p.g==='ter'?'<div class="rl-l"><span>Aujourd\'hui</span><b>'+esc(c?c.n+' · '+(c.v||''):Q.nomCase(v))+'</b></div>':'')+
     '<div class="rl-l"><span>Véhicule</span><b>'+(vh?esc(vh.nom||'Véhicule'):'Aucun attitré')+'</b></div></div>'+
@@ -129,6 +156,55 @@ function fiche(n){var p=pers(n),o=Q.ouSuis(n),T=Q.iso(Q.auj()),v=Q.pGet(T,n),c=(
     lierCh(n);
     var fph=$('#x-in [data-fph]');if(fph)fph.onclick=function(){Q.fenPhoto(n,n===moi().n)};
     $$('#x-in [data-fa]').forEach(function(b){b.onclick=function(){X.toast(b.dataset.fa+' à '+n,'(démo : numéro d\'exemple)')}})})}
+/* 8/12 fiche d'une personne en tuiles : où il est dans le bloc noir, rien qui défile ; Appeler/SMS seulement si on a son vrai numéro (pas de faux bouton) */
+var FIC={ou:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>',
+ ch:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l8-5 8 5v10"/><path d="M10 20v-5h4v5"/></svg>',
+ vh:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16V9a2 2 0 0 1 2-2h9l4 4h1a2 2 0 0 1 2 2v3"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></svg>',
+ ph:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+ tel:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 6a2 2 0 0 1 2-2z"/></svg>',
+ sms:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16a1 1 0 0 1-1-1z"/></svg>',
+ oeil:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ code:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'};
+function ftu(at,ic,b,sm,cl){var t=/^href=/.test(at)?'a':at?'button':'div';return '<'+t+(t==='button'?' type="button" ':' ')+'class="rs-t rs-b'+(at?'':' iv-nb')+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</'+t+'>'}
+function modeCh(n){var m=chDe(n);return m==null?(droitC(col(pers(n)),'tous_ch')?'tous':'siens'):Array.isArray(m)?'choix':m}
+function fiche2(n,p,o,v,c,vh,phOk,keep){var dir=!MB&&moi().g==='dir'&&p.g!=='dir',TEL=fiche2.tel&&fiche2.tel[n];
+  /* 8/12 20h38 Cyril « la fiche salarié, on ne comprend pas grand-chose » : ce qu'on SAIT de lui (où il est, son chantier, son véhicule)
+     va dans le bloc noir ; les tuiles sont seulement des choses à FAIRE, chacune avec un verbe. */
+  function corps(){var T=[],md=dir?modeCh(n):'';
+   if(TEL){T.push(ftu('href="tel:'+esc(TEL.replace(/[^\d+]/g,''))+'"',FIC.tel,'Appeler '+n,TEL));T.push(ftu('href="sms:'+esc(TEL.replace(/[^\d+]/g,''))+'"',FIC.sms,'Lui écrire un SMS',TEL))}
+   if(dir){var L=voitCh(n);T.push(ftu('data-fch',FIC.oeil,'Choisir ses chantiers','Il voit : '+(md==='tous'?'tous les chantiers':md==='siens'?'ceux où vous le placez':(L?L.length:0)+' chantier'+(L&&L.length>1?'s':'')+' choisi'+(L&&L.length>1?'s':'')),L&&!L.length?'al':''))}
+   if(dir)T.push(ftu('data-facc',QIC.cle,'Envoyer son accès','Un lien + un code par SMS'));
+   if(phOk)T.push(ftu('data-fph',Q.photo(n)?'<span class="ent-ini" style="background:none">'+Q.ini(n)+'</span>':FIC.ph,Q.photo(n)?'Changer sa photo':'Ajouter sa photo','Elle s\'affiche dans l\'Espace'));
+   if(fiche2.code&&fiche2.code[n])T.push(ftu('',FIC.code,fiche2.code[n],'Code à lui donner · 10 min'));
+   var sub=(p.g==='ter'?(c?'Chantier : '+c.n+(c.v?', '+c.v:''):'Pas de chantier aujourd\'hui')+' · ':'')+(vh?'Véhicule : '+(vh.nom||'attitré'):'Sans véhicule');
+   return '<div class="rf-xhd" hidden data-k="'+esc(n)+(o?' est':' aujourd\'hui')+'" data-n="'+esc(o?Q.OU[o.v]:'Pas encore pointé')+'" data-u="'+esc(o?'depuis '+o.h:'')+'" data-s="'+esc(sub)+'"></div>'+qgr(T)}
+  FI2={n:n,corps:corps};lieF2();
+  X.xopen(n,GN[p.g]+' · '+p.r,corps(),'',function(){FI2={n:n,corps:corps};var xi=$('#x-in');if(xi)xi.innerHTML=corps()},keep);
+  /* son vrai numéro et son code viennent du service (Espace connecté) */
+  if(dir&&SERVICE&&jeton())api('/espace/equipe-acces').then(function(x){var m=(x.membres||[]).filter(function(m){return !m.kind&&m.n===n})[0];if(!m)return;var ch=0;
+   if(m.tel){fiche2.tel=fiche2.tel||{};if(fiche2.tel[n]!==m.tel){fiche2.tel[n]=m.tel;ch=1}}
+   if(m.code){fiche2.code=fiche2.code||{};var cd=m.code.slice(0,3)+' '+m.code.slice(3);if(fiche2.code[n]!==cd){fiche2.code[n]=cd;ch=1}}
+   var xi=$('#x-in');if(ch&&xi&&$('[data-facc]',xi))xi.innerHTML=corps()},function(){})}
+/* « Chantiers qu'il voit » : Tous / Ceux du planning / Je choisis, puis les chantiers à cocher */
+function chFen(n,retour){var C=X.CH||{},ids=Object.keys(C).filter(function(i){return C[i]&&C[i].st!=='done'});
+  /* 8/12 20h44 Cyril « rien ne ressort » : d'abord le choix (3 tuiles, la bonne en noir) ; avec « Je choisis », les chantiers
+     à cocher dessous avec une vraie case (cochée = noire) pour qu'on voie tout de suite lesquels il voit */
+  function corps(){var md=modeCh(n),m=chDe(n),L=voitCh(n),T=[['tous','Tous','Tous les chantiers'],['siens','Ceux du planning','Où vous le placez'],['choix','Je choisis','Le planning + ceux cochés']].map(function(x){return ftu('data-chm="'+x[0]+'" role="radio" aria-checked="'+(md===x[0])+'"',md===x[0]?QIC.ok:FIC.oeil,x[1],x[2],md===x[0]?'on':'')});
+   var C2=[];if(md==='choix')ids.forEach(function(i){var on=Array.isArray(m)&&m.indexOf(i)>=0;C2.push(ftu('data-chc="'+esc(i)+'" role="checkbox" aria-checked="'+on+'"','<span class="ch-case'+(on?' on':'')+'">'+(on?QIC.ok:'')+'</span>',C[i].n||i,on?'Il le voit':'Touchez pour lui montrer',on?'ch-ok':''))});
+   return '<div class="rf-xhd" hidden data-k="'+esc(n)+' voit" data-n="'+esc(L?L.length+' chantier'+(L.length>1?'s':''):'Tous les chantiers')+'" data-u="" data-s="'+esc(L&&!L.length?'Placez-le au planning ou cochez un chantier':md==='choix'?'Cochez les chantiers en plus du planning':'Vous décidez, personne par personne')+'"></div>'+
+    (md==='choix'?'<div class="iv-fm ch-modes"><div class="iv-4 rs-q n3">'+T.map(function(t){return t.replace(/<span class="rs-i">[\s\S]*?<\/svg><\/span>/,'')}).join('')+'</div></div>'+qgr(C2):qgr(T))}
+  function maj(){DR.pers=DR.pers||{};lss('pc-droits',DR);applique();var xi=$('#x-in');if(xi)xi.innerHTML=corps()}
+  CF2={n:n,maj:maj};lieF2();
+  X.xopen('Chantiers qu\'il voit',n,corps(),'<button type="button" class="btn go" data-xclose>C\'est bon</button>',null,true)}
+var FI2=null,CF2=null;
+/* un seul écouteur pour ces fenêtres (sinon un écouteur par ouverture = deux actions par appui) */
+function lieF2(){if(lieF2.ok)return;lieF2.ok=1;document.addEventListener('click',function(e){var xi=$('#x-in'),z=e.target.closest&&e.target.closest('#x-in [data-fch],#x-in [data-fph],#x-in [data-facc],#x-in [data-chm],#x-in [data-chc]');if(!z||!xi||!rfT())return;
+  if(z.dataset.chm&&CF2){var n=CF2.n,v=z.dataset.chm;DR.pers=DR.pers||{};DR.pers[n]={ch:v==='choix'?(Array.isArray(chDe(n))?chDe(n):[]):v};return CF2.maj()}
+  if(z.dataset.chc&&CF2){var n2=CF2.n,L=(chDe(n2)||[]).slice(),i=L.indexOf(z.dataset.chc);if(i>=0)L.splice(i,1);else L.push(z.dataset.chc);DR.pers[n2]={ch:L};return CF2.maj()}
+  if(!FI2||!z.closest('#x-in'))return;
+  if(z.hasAttribute('data-fch'))return chFen(FI2.n);
+  if(z.hasAttribute('data-fph'))return Q.fenPhoto(FI2.n,FI2.n===moi().n);
+  if(z.hasAttribute('data-facc'))return accesPerso(FI2.n)})}
 /* ---------- chantiers qu'une personne voit (le patron décide, personne par personne) ---------- */
 function blocCh(n){var m=chDe(n),mode=m==null?(droitC(col(pers(n)),'tous_ch')?'tous':'siens'):Array.isArray(m)?'choix':m,L=voitCh(n),C=X.CH||{},ids=Object.keys(C).filter(function(i){return C[i]&&C[i].st!=='done'});
   return '<h4 class="rl-qa-t">Chantiers qu\'il voit</h4><div class="rl-chs" role="radiogroup">'+[['tous','Tous'],['siens','Les siens'],['choix','Je choisis']].map(function(x){return '<button type="button" class="btn" data-chm="'+x[0]+'" aria-pressed="'+(mode===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+
@@ -154,7 +230,9 @@ function icE(k){return '<span class="rl-ic"><svg viewBox="0 0 24 24" aria-hidden
 function boutonsEnvoi(tel,mail,sujet,txt,plus){return '<div class="rl-fb rl-env">'+(tel?'<a class="btn go" href="'+lienSms(tel,txt)+'">'+icE('sms')+'<b>Par SMS</b></a>':'')+'<a class="btn'+(tel?'':' go')+'" href="'+lienMail(mail,sujet,txt)+'">'+icE('mail')+'<b>Par e-mail</b></a>'+String(plus||'').replace(/>Copier<\/button>/,'>'+icE('cop')+'<b>Copier</b></button>')+'</div>'}
 /* Envoyer un lien personnel (salarié, entreprise invitée, client du chantier) : numéro, lien, SMS/e-mail/Copier, couper. */
 function envoyerLien(o){/* o = {titre, sous, qui, expl, corps, tel, couper} */
-  X.xopen(o.titre,o.sous,o.expl+'<form class="rl-tel" id="rl-tel"><label for="rl-teli">Son portable</label><input id="rl-teli" type="tel" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78"><label for="rl-maili">Son e-mail</label><input id="rl-maili" type="email" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="prenom@exemple.fr" style="letter-spacing:0;font-size:16px"><button type="submit" class="btn go">Créer son lien</button></form><div class="rl-lien" id="rl-lien" hidden></div>','<button class="btn" data-xclose>Fermer</button>',function(){
+  if(rfT())return X.xopen(o.titre,o.sous,'<div class="rf-xhd" hidden data-k="Son lien personnel" data-n="7 jours" data-u="" data-s="Une seule fois · vous êtes prévenu quand '+esc(o.qui)+' l\'ouvre"></div><form class="iv-fm rl-tel" id="rl-tel"><div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Son portable</small><input id="rl-teli" type="tel" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78"></label><label class="rs-t iv-in"><small>Son e-mail</small><input id="rl-maili" type="email" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="prenom@exemple.fr"></label></div><div class="rs-t rs-b iv-nb"><b>L\'un ou l\'autre suffit</b><small>Il ne voit que ce que vous lui permettez.</small></div></form><div class="rl-lien" id="rl-lien" hidden></div>','<button class="btn" data-xclose>Fermer</button><button type="submit" form="rl-tel" class="btn go" id="rl-cree">Créer son lien</button>',lienApres(o));
+  X.xopen(o.titre,o.sous,o.expl+'<form class="rl-tel" id="rl-tel"><label for="rl-teli">Son portable</label><input id="rl-teli" type="tel" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78"><label for="rl-maili">Son e-mail</label><input id="rl-maili" type="email" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="prenom@exemple.fr" style="letter-spacing:0;font-size:16px"><button type="submit" class="btn go">Créer son lien</button></form><div class="rl-lien" id="rl-lien" hidden></div>','<button class="btn" data-xclose>Fermer</button>',lienApres(o))}
+function lienApres(o){return function(){
     var f=$('#rl-tel'),i=$('#rl-teli'),im=$('#rl-maili'),beau=function(t){return String(t||'').replace(/^\+33/,'0').replace(/\D/g,'').replace(/(\d{2})(?=\d)/g,'$1 ')};
     if(o.tel)i.value=beau(o.tel);
     api('/espace/equipe-acces').then(function(x){var m=(x.membres||[]).filter(o.trouve)[0];if(m&&m.tel&&!i.value)i.value=beau(m.tel);if(m&&m.mail&&!im.value)im.value=m.mail},function(){});
@@ -163,7 +241,7 @@ function envoyerLien(o){/* o = {titre, sous, qui, expl, corps, tel, couper} */
       var b=$('#rl-lien');b.hidden=false;b.innerHTML='<span>Préparation du lien…</span>';
       api('/espace/equipe-acces',Object.assign({op:'lien'},t?{tel:t}:{},ml?{mail:ml}:{},o.corps)).then(function(x){
       if(!x.ok){b.innerHTML='<span>'+esc(x.erreur||'Le service ne répond pas. Réessayez dans un instant.')+'</span>';return}
-      f.hidden=true;/* 7/12 : l'explication part une fois le lien créé (le message la redit), pour que tout tienne sans défiler sur iPhone SE */var ex=f.previousElementSibling;while(ex){if(ex.matches('p.hint'))ex.hidden=true;ex=ex.previousElementSibling}var qui=esc(o.qui);
+      f.hidden=true;var rc=$('#rl-cree');if(rc)rc.hidden=true;if(rfT()){var xi=$('#x-in');if(xi)xi.classList.add('rl-fait')}/* 7/12 : l'explication part une fois le lien créé (le message la redit), pour que tout tienne sans défiler sur iPhone SE */var ex=f.previousElementSibling;while(ex){if(ex.matches('p.hint'))ex.hidden=true;ex=ex.previousElementSibling}var qui=esc(o.qui);
       var txt='Bonjour, voici votre accès '+(o.corps.kind?'au chantier « '+(o.chn||'')+' » ':'à l\'Espace ')+'de '+(ENT()||'l\'entreprise')+' : '+x.lien+(x.sms?' (un code vous sera envoyé par SMS à l\'ouverture)':'');
       b.innerHTML='<span>Lien personnel de '+qui+' · valable 7 jours, une seule fois</span><b>'+esc(x.lien)+'</b>'+
         '<small class="rl-sms">'+(x.parMail||x.parSms?'<b style="font-size:inherit;word-break:normal">Déjà envoyé '+(x.parMail&&x.parSms?'par e-mail et par SMS':x.parMail?'par e-mail':'par SMS')+'.</b> ':'')+(x.sms?'Le code partira par SMS au '+esc(x.tel||'')+' quand '+qui+' ouvrira le lien.':'Ce lien ne sert qu\'une fois. Vous serez prévenu dès que '+qui+' l\'aura ouvert.')+(x.parMail&&!x.parSms&&t?' Vous pouvez aussi lui envoyer par SMS :':!x.parMail&&!x.parSms?' Envoyez-le-lui, le message est déjà écrit :':'')+'</small>'+
@@ -171,9 +249,11 @@ function envoyerLien(o){/* o = {titre, sous, qui, expl, corps, tel, couper} */
         (o.couper?'<button type="button" class="btn" data-lcut style="width:100%;margin-top:8px"><svg class="rl-cut" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>Couper son accès</button><div class="rl-cutq" hidden><b>Couper l\'accès de '+qui+' ?</b><small>'+qui+' sera déconnecté de tous ses appareils. Vous pourrez lui renvoyer un lien plus tard.</small><div class="rl-cutb"><button type="button" class="btn" data-lcno>Annuler</button><button type="button" class="btn rl-rouge" data-lcok>Couper</button></div></div>':'');
       $('[data-lcp]',b).onclick=function(){try{navigator.clipboard.writeText(txt).then(function(){X.toast('Lien copié','Collez-le dans un SMS ou un e-mail.')})}catch(e){X.toast('Copie impossible','Appuyez longuement sur le lien.')}};
       /* 7/12 Cyril : double validation avant de couper (la question s'ouvre sur place, Annuler la referme) */
-      var cu=$('[data-lcut]',b),cq=$('.rl-cutq',b);if(cu){var cache=function(v){[$('.rl-fb',b),$('.rl-sms',b)].forEach(function(e){if(e)e.hidden=v})};cu.onclick=function(){cu.hidden=true;cache(true);cq.hidden=false};$('[data-lcno]',b).onclick=function(){cq.hidden=true;cache(false);cu.hidden=false};$('[data-lcok]',b).onclick=o.couper}})}})}
+      var cu=$('[data-lcut]',b),cq=$('.rl-cutq',b);if(cu){var cache=function(v){[$('.rl-fb',b),$('.rl-sms',b)].forEach(function(e){if(e)e.hidden=v})};cu.onclick=function(){cu.hidden=true;cache(true);cq.hidden=false};$('[data-lcno]',b).onclick=function(){cq.hidden=true;cache(false);cu.hidden=false};$('[data-lcok]',b).onclick=o.couper}})}}}
 function accesPerso(n){var p=pers(n),c=p.g==='dir'?'dir':col(p),qui=esc(n);
   var expl='<p class="hint" style="margin:0 0 10px">'+qui+' reçoit un lien que vous lui envoyez par SMS ou par e-mail. Le lien ne sert qu\'une fois et vous êtes prévenu quand il l\'ouvre. Ensuite son Espace reste ouvert, sans mot de passe. Il ne voit que ce que vous lui permettez dans « Qui voit quoi ».</p>';
+  /* 8/12 20h53 Cyril « des informations qui ne servent pas, qui disent les mêmes choses » : l'essentiel en haut, et 2 vraies actions */
+  if(!reel()&&rfT())return X.xopen('Accès de '+n,'Démo','<div class="rf-xhd" hidden data-k="En démo" data-n="Rien n\'est envoyé" data-u="" data-s="Au lancement : un lien + un code par SMS, une seule fois"></div>'+qgr([qtu('data-qvvoir="'+esc(n)+'"',FIC.oeil,'Voir son Espace','Comme '+n+' le voit'),qtu('data-qvg="'+col(pers(n))+'"',QIC.g,'Régler ce qu\'il voit','Avec les '+(COLS.filter(function(c){return c[0]===col(pers(n))})[0]||[0,'personnes'])[1].toLowerCase()+'s')]),'<button class="btn" data-xclose>Fermer</button>');
   if(!reel()){X.xopen('Accès de '+n,'Démo',expl+'<div class="rl-lien"><span>Exemple de lien</span><b>proclik.github.io/espace-depart/?acces=…</b></div><p class="hint" style="margin:10px 2px 0">En démo, rien n\'est envoyé. Quand votre Espace est connecté, ce bouton crée le vrai lien.</p>','<button class="btn" data-xclose>Fermer</button>');return}
   envoyerLien({titre:'Accès de '+n,sous:GN[p.g]+' · '+p.r,qui:n,expl:expl,corps:{n:n,col:c},trouve:function(m){return !m.kind&&m.n===n},couper:function(){couper(n)}})}
 /* entreprise invitée ou client d'un chantier (chantiers.js) : o = {kind:'ent'|'cli', ch, chn, eid, n, tel} */
@@ -329,18 +409,23 @@ function rendTer(){var P=moi(),n=P.n,T=Q.iso(Q.auj()),v=Q.pGet(T,n),c=(X.CH||{})
   h+='<p class="tr-pied">Ce que '+n+' voit, c\'est la Direction qui le décide (menu ☰ › Qui voit quoi).</p></div>';
   tr.innerHTML=h;PCLISTE.lier($('#ch-liste',tr),v,rendTer)}
 function demande(){var T=Q.iso(Q.auj()),ty='malade';
+  if(rfT())return X.xopen('Demander une absence',moi().n,'<div class="iv-fm"><div class="iv-4 rs-q" id="tr-ty" role="radiogroup" aria-label="C\'est pour">'+Object.keys(Q.ABS).map(function(k){return '<button type="button" class="rs-t" role="radio" data-ty="'+k+'" aria-checked="'+(k===ty)+'"><small>C\'est</small><b>'+esc(Q.ABS[k])+'</b></button>'}).join('')+'</div>'+
+    '<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Du</small><input type="date" id="tr-du" value="'+T+'"></label><label class="rs-t iv-in"><small>Au</small><input type="date" id="tr-au" value="'+T+'"></label></div>'+
+    '<label class="rs-t iv-in"><small>Un mot pour le patron (facultatif)</small><input type="text" id="tr-mo" placeholder="Ex. : rendez-vous à 10 h"></label></div>',
+    '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="tr-env">Envoyer la demande</button>',absLie);
   X.xopen('Demander une absence',moi().n,'<div class="tr-f"><p class="tr-q">C\'est pour…</p><div class="tr-chips" id="tr-ty">'+Object.keys(Q.ABS).map(function(k){return '<button type="button" data-ty="'+k+'" aria-pressed="'+(k===ty)+'">'+Q.ABS[k]+'</button>'}).join('')+'</div>'+
     '<div class="tr-dd"><label>Du<input type="date" id="tr-du" value="'+T+'"></label><label>Au<input type="date" id="tr-au" value="'+T+'"></label></div>'+
     '<label class="tr-mo">Un mot pour le patron <small>(facultatif)</small><input type="text" id="tr-mo" placeholder="Ex. : rendez-vous médical à 10 h"></label></div>',
-    '<button class="btn go" id="tr-env" style="width:100%">Envoyer la demande</button>',function(){
-      $$('#tr-ty [data-ty]').forEach(function(b){b.onclick=function(){ty=b.dataset.ty;$$('#tr-ty [data-ty]').forEach(function(y){y.setAttribute('aria-pressed',String(y===b))})}});
+    '<button class="btn go" id="tr-env" style="width:100%">Envoyer la demande</button>',absLie);
+  function absLie(){
+      $$('#tr-ty [data-ty]').forEach(function(b){b.onclick=function(){ty=b.dataset.ty;$$('#tr-ty [data-ty]').forEach(function(y){y.setAttribute(y.getAttribute('role')==='radio'?'aria-checked':'aria-pressed',String(y===b))})}});
       $('#tr-env').onclick=function(){var du=$('#tr-du').value,au=$('#tr-au').value;if(!du)return;if(!au||au<du)au=du;
-        Q.demanderAbs({qui:moi().n,ty:ty,du:du,au:au,mo:$('#tr-mo').value.trim()});X.xclose();X.toast('Demande envoyée','Votre patron la voit dans son planning. Réponse ici.')}})}
+        Q.demanderAbs({qui:moi().n,ty:ty,du:du,au:au,mo:$('#tr-mo').value.trim()});X.xclose();X.toast('Demande envoyée','Votre patron la voit dans son planning. Réponse ici.')}}}
 tr.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.closest('#ch-liste'))return;
   if(b.dataset.rlx!=null)return choisir();
   if(b.dataset.maph!=null&&Q.fenPhoto)return Q.fenPhoto(moi().n,true);
   if(b.dataset.ou){Q.setOu(moi().n,b.dataset.ou);return}
-  if(b.dataset.tri!=null)return X.toast('Itinéraire','Ouvre Waze ou Plans vers '+(b.dataset.tri||'le chantier')+' (démo).');
+  if(b.dataset.tri!=null){if(b.dataset.tri&&window.PCGPS)return PCGPS.ouvrir(b.dataset.tri);return X.toast('Itinéraire','L\'adresse du chantier n\'est pas encore notée.')}
   if(b.dataset.trp!=null)return X.xopen('Plan du chantier',cadOuvert(Q.pGet(Q.iso(Q.auj()),moi().n))?'Cadenas ouvert':'Lecture seule','<div class="tr-plan grand pcplan">'+(window.PC_PLAN_MINI||'')+'</div>','');
   if(b.dataset.cad){var ch=b.dataset.cad;if(cadOuvert(ch))delete CAD[ch];else CAD[ch]={by:moi().n,d:Q.iso(Q.auj())};lss('pc-cad',CAD);rendTer();X.toast(cadOuvert(ch)?'Cadenas ouvert':'Cadenas refermé',cadOuvert(ch)?'Le plan peut être modifié. Les autres le voient.':'Le plan est de nouveau en lecture seule.');return}
   if(b.dataset.trph!=null)return X.toast('Photo','La photo part dans le chantier, le patron la voit (démo).');

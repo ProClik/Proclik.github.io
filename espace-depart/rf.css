@@ -571,6 +571,8 @@ html.rf .rfhero:active{opacity:.85}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein.rf-xhon .xhead{flex-wrap:wrap!important;row-gap:0!important}
 /* 6/12 iPhone SE : un titre long (« Pré-devis · Mme Durand ») poussait la croix seule sur une 2e ligne : le titre se partage la ligne avec elle */
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein.rf-xhon .xhead>div:first-child{flex:1 1 0;min-width:0}
+/* 8/12 : avec la base 0 du titre, le bloc noir (100 %) se mettait sur la même ligne et écrasait le titre (fiche client, pré-devis) : le titre prend sa ligne, le bloc noir passe dessous */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein.rf-xhon .xhead>div:first-child{flex-basis:calc(100% - 64px)}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh{flex:0 0 100%;width:100%;margin:2px -8px 0;color:#fff}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rfhero{margin-top:10px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh small.rfh-k{color:#8E8E93!important;font-size:12.5px!important}
@@ -794,6 +796,8 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre2 .rfhero .rf-s{display:no
 html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre3 .rfh-n{font-size:28px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre3 .rfseg{margin-top:10px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre4 .rfh-k{display:none!important}
+/* 8/12 fiche client : titre + où on en est + Appeler/SMS/Mail/Itinéraire dans la hauteur du bloc de l'Accueil : les ronds se resserrent un peu, les noms restent visibles */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre5 .rf-xh .rfhero{margin-top:4px!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre5 .rf-xh .rf-xact{margin-top:6px!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre5 .rf-xh button.rf-xa{gap:3px!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre5 .rf-xh button.rf-xa>span{width:40px!important;height:40px!important}
 /* Factures du compte connecté : seulement les vraies factures (l'exemple de démonstration ne s'affiche plus dessous) */
 html.rf.rfpg-on body:not(#z):not(#y):not(#x) #v-factures:has(#vfa)>:not(.rfpgh):not(#vfa){display:none!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #v-factures #vfa .vst.rf-cache{display:none!important}
@@ -2142,6 +2146,33 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j) #xsheet #x-in.rg-rf>.rg-home:not([data-o])>.ch-stg>.ch-st .ch-sti{width:clamp(34px,min(30cqh,50cqw),96px)!important;height:clamp(34px,min(30cqh,50cqw),96px)!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j) #xsheet #x-in.rg-rf>.rg-home:not([data-o])>.ch-stg>.ch-st .ch-sti svg{width:50%!important;height:50%!important}
 html.rf .btn.pc-arme,.btn.pc-arme{background:#E5484D!important;color:#fff!important;border-color:#E5484D!important}a.pc-arme{color:#E5484D!important;font-weight:700}
+/* 8/12 18h Planning du chantier : la semaine dans le bloc noir, même bande que l'Accueil */
+html.rf .rf-agb{margin:2px 0 14px}
+html.rf .rf-agn{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--rf-mute)}
+html.rf .rf-agn b{color:#fff;font-weight:600;margin-right:4px}
+html.rf .rf-agn>span[role=button]{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;font-size:18px;line-height:1;cursor:pointer;flex:none}
+html.rf .rfwk.rf-agw{overflow:visible;-webkit-mask-image:none;mask-image:none;justify-content:space-between;gap:0;margin:8px 0 0;padding:0}
+html.rf .rfwk.rf-agw .rfd{width:calc((100% - 32px)/5);max-width:64px}
+html.rf .rfd .rf-pts i.rf-rd{background:var(--rf-red2)}
+html.rf .rf-agh{margin:8px 0 0;font-size:11px;color:var(--rf-mute);text-align:center}
+html.rf .rf-agb{margin:0 -6px 6px}
+html.rf .rf-agn{gap:4px}
+html.rf .rf-agn .rf-agf{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;font-size:17px;line-height:1;cursor:pointer;flex:none}
+html.rf .rf-agn .rfwk.rf-agw{flex:1 1 auto;min-width:0;margin:0}
+html.rf .rf-agw .rfd.rf-tod,html.rf .rf-agw .rfd.rf-tod b{color:#111!important}html.rf .rf-agw .rfd.rf-on:not(.rf-tod) b{color:#fff}
+/* 8/12 18h Cyril « même forme que l'Accueil » : la bande du chantier = celle de l'Accueil (7 jours, même écart, mêmes pastilles) */
+html.rf .rf-agb{margin:0 0 4px}
+html.rf .rfwk.rf-agw{display:flex;overflow:visible;-webkit-mask-image:none;mask-image:none;justify-content:flex-start;gap:max(2px,calc((100% - 308px)/6));margin:14px -4px 0;padding:0 4px;touch-action:pan-y}
+html.rf .rfwk.rf-agw .rfd{width:44px;max-width:none;flex:none}
+html.rf .rf-agw .rfd.rf-tod,html.rf .rf-agw .rfd.rf-tod b{color:#111!important}
+html.rf .rfwk.rf-agw .rfd{width:min(44px,calc((100% - 12px)/7))}
+html.rf .rfwk.rf-agw{gap:max(2px,calc((100% - 308px)/6))}
+/* 8/12 Mois : sur petite case, aujourd'hui gardait un pavé noir écrasé (chiffre caché) → le pavé garde au moins la hauteur du chiffre */
+html.rf .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb.rf-on::before{bottom:min(calc(var(--av) + 20px),calc(100% - 30px))!important}
+html.rf .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb.rf-on:not(:has(.rf-br))::before{bottom:4px!important}
+/* Planning du chantier : le mois dans le bloc noir avec ‹ › */
+html.rf .rfh-k.rf-hmo{display:flex!important;align-items:center;gap:10px}
+html.rf .rf-mof{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;font-size:15px;line-height:1;cursor:pointer;flex:none}
 
 /* 8/12 15h45 listes coupées en pages ‹ 1 / 3 › au lieu de défiler (rf.js, fin) */
 .rf-pg-on{overflow:hidden!important}
@@ -2212,3 +2243,5 @@ html.rf .rftl .rf-top>em.rf-nb{margin-left:auto}
 html.rf .rf-pt>em.rf-nbp{position:absolute;top:var(--rfp,16px);right:var(--rfp,16px)}
 html.rf body:not(#z):not(#y):not(#x):not(#w) #f2m .rfmo>.rf-bg{position:relative}
 html.rf body:not(#z):not(#y):not(#x):not(#w) #f2m .rfmo>.rf-bg>em.rf-nb{position:absolute;top:var(--rfp,clamp(12px,9cqmin,20px));right:var(--rfp,clamp(12px,9cqmin,20px))}
+/* 8/12 23h54 Cyril « enlève les ronds rouges, mets juste les numéros en rouge » : plus de rond, le nombre seul, en rouge et plus grand */
+html.rf body:not(#z):not(#y) em.rf-nb{background:none!important;box-shadow:none!important;min-width:0!important;height:auto!important;padding:0!important;border-radius:0!important;color:var(--rf-red,#E5484D)!important;font-size:clamp(17px,14cqmin,30px)!important;font-weight:800!important;letter-spacing:-.02em}

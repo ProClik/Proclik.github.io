@@ -133,8 +133,15 @@ function corpsFO(f){f=f||{};var m=f.relance_mois==null?6:f.relance_mois;
   '<p class="bc-lab">Lui redemander son tarif</p><div class="pr-u" role="group" aria-label="Relance">'+[[3,'tous les 3 mois'],[6,'tous les 6 mois'],[12,'tous les ans'],[0,'jamais']].map(function(x){return '<button type="button" data-forel="'+x[0]+'" aria-pressed="'+(m===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+
   '<div class="dp-opt">'+(window.PCTAG?PCTAG('cliky'):'')+'La relance partira de l\'adresse de Cliky dès qu\'elle sera ouverte : vous la validerez la première fois.</div></div>'}
 var FOF={};
+/* 8/12 Cyril : toutes les fenêtres en tuiles, rien ne défile (SE compris) : mêmes champs et mêmes boutons, en tuiles */
+function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
+function corpsFO2(f){f=f||{};var m=FOF.rel!=null?FOF.rel:6;
+ return '<div class="iv-fm bc-foform"><div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Nom du fournisseur</small><input id="fo-n" autocomplete="off" placeholder="Ex. : Point P" value="'+esc(f.nom||'')+'"></label>'+
+  '<label class="rs-t iv-in"><small>Son e-mail (tarif à jour)</small><input id="fo-e" type="email" autocomplete="off" autocapitalize="off" placeholder="agence@…" value="'+esc(f.email||'')+'"></label></div>'+
+  '<label class="rs-t iv-in"><small>Adresse du comptoir (pour le vrai détour)</small><input id="fo-a" autocomplete="off" placeholder="N°, rue, code postal, commune" value="'+esc(f.adresse||'')+'"></label>'+
+  '<div class="iv-4 rs-q fo-rel" role="group" aria-label="Lui redemander ses prix à jour"><p class="fo-relt"><b>Lui redemander ses prix à jour</b><small>Cliky lui écrit par e-mail, vous validez le 1er envoi</small></p>'+[[3,'Tous les','3 mois'],[6,'Tous les','6 mois'],[12,'Une fois','par an'],[0,'Ne pas','relancer']].map(function(x){return '<button type="button" class="rs-t" role="radio" data-forel="'+x[0]+'" aria-checked="'+(m===x[0])+'"><small>'+x[1]+'</small><b>'+x[2]+'</b></button>'}).join('')+'</div></div>'}
 function ouvrirFO(id){var f=id?fourDe(id):null;FOF={id:id||'',rel:f?f.relance_mois:6};
- X.xopen(f?f.nom:'Ajouter un fournisseur',f?(f.n+' article'+(f.n>1?'s':'')+(f.habituel?' · fournisseur habituel':'')):'Vous y glisserez ensuite ses tarifs et factures',corpsFO(f),
+ X.xopen(f?f.nom:'Ajouter un fournisseur',f?(f.n+' article'+(f.n>1?'s':'')+(f.habituel?' · fournisseur habituel':'')):'Vous y glisserez ensuite ses tarifs et factures',rfT()?corpsFO2(f):corpsFO(f),
   (f&&!f.habituel?'<button class="btn" data-fohab="'+esc(f.id)+'">Mon habituel</button>':f&&f.id!=='base'&&!f.n?'<button class="btn" data-fosup="'+esc(f.id)+'">Retirer</button>':'<button class="btn" data-xclose>Annuler</button>')+'<button class="btn go" data-fook>Enregistrer</button>')}
 function envoyerFO(corps,msg){$$('[data-fook],[data-fohab],[data-fosup]').forEach(function(x){x.disabled=true});
  PCV.api('/espace/fournisseurs',{method:'POST',body:corps}).then(function(x){FO=x.fournisseurs||[];lsS('pc-cliky-four',FO);X.xclose();vue();X.toast(msg[0],msg[1])},
@@ -142,7 +149,7 @@ function envoyerFO(corps,msg){$$('[data-fook],[data-fohab],[data-fosup]').forEac
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bcfo],[data-bcfonew],[data-forel],[data-fook],[data-fohab],[data-fosup]');if(!b||!X)return;var a=function(n){return b.getAttribute(n)};
  if(b.hasAttribute('data-bcfo'))ouvrirFO(a('data-bcfo'));
  else if(b.hasAttribute('data-bcfonew'))ouvrirFO('');
- else if(b.hasAttribute('data-forel')){FOF.rel=+a('data-forel');$$('[data-forel]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})}
+ else if(b.hasAttribute('data-forel')){FOF.rel=+a('data-forel');$$('[data-forel]').forEach(function(x){x.setAttribute(x.getAttribute('role')==='radio'?'aria-checked':'aria-pressed',String(x===b))})}
  else if(b.hasAttribute('data-fohab'))envoyerFO({id:a('data-fohab'),habituel:true},['Fournisseur habituel changé','Cliky prend ses prix d\'abord.']);
  else if(b.hasAttribute('data-fosup'))envoyerFO({id:a('data-fosup'),supprimer:true},['Fournisseur retiré','']);
  else{var n=(($('#fo-n')||{}).value||'').trim(),m=(($('#fo-e')||{}).value||'').trim(),ad=(($('#fo-a')||{}).value||'').trim();if(!n){X.toast('Il manque le nom','Le nom du fournisseur.');return}
@@ -167,10 +174,17 @@ function formBC(c){var a=(BC.articles||[]).filter(function(x){return x.c===c})[0
   (a.pu&&Math.abs(a.pu-a.pc)>0.001&&a.u?'<p class="hint">Prix actuel : '+prixU(a.pu)+' par '+esc(a.u)+'. Le prix par '+esc(a.u)+' suivra le vôtre.</p>':'')+
   (a.provisoire&&!a.modifie?'<p class="hint">Prix provisoire : mettez le vôtre, Cliky s\'en servira.</p>':'')+
   '<div class="dp-opt">'+(window.PCTAG?PCTAG('cliky'):'')+'Compte pour vos prochains pré-devis et pour « Recalculer ». Les devis déjà faits ne changent pas.</div></div>';
+ if(rfT())h='<div class="rf-xhd" hidden data-k="'+esc(a.modifie?'Votre prix':'Prix de la base')+'" data-n="'+esc(String((+a.pc).toFixed(2)).replace('.',',')+' €')+'" data-u="HT" data-s="'+esc('par '+parCond(a)+(a.provisoire&&!a.modifie?' · provisoire':''))+'"></div>'+
+  '<div class="iv-fm"><div class="rs-t rs-b iv-nb"><b>'+esc(a.d)+'</b><small>'+esc(a.f)+' · vendu par '+esc(a.cond)+'</small></div>'+
+  '<label class="rs-t iv-in"><small>Votre prix HT, par '+esc(parCond(a))+'</small><input id="bc-p" inputmode="decimal" autocomplete="off" value="'+String(a.pc).replace('.',',')+'"><small>Pour vos prochains pré-devis et « Recalculer »</small></label></div>';
  X.xopen('Votre prix',a.ajoute?'Article ajouté par vous':'Base de Cliky',h,
   (a.modifie?'<button class="btn" data-bcori="'+esc(c)+'">Prix d\'origine</button>':a.ajoute?'<button class="btn" data-bcsup="'+esc(c)+'">Retirer</button>':'<button class="btn" data-xclose>Annuler</button>')+'<button class="btn go" data-bcok="'+esc(c)+'">Enregistrer</button>')}
 var CONDS=['unité','m²','ml','boîte de 100','paquet de 10','rouleau de 150 m','sac de 25 kg'];
 function corpsAjBC(){var f=[];(BC.articles||[]).forEach(function(a){if(f.indexOf(a.f)<0&&a.k==='produit')f.push(a.f)});if(f.indexOf('Ajoutés par vous')<0)f.push('Ajoutés par vous');
+ if(rfT())return '<div class="iv-fm bc-form"><label class="rs-t iv-in"><small>Nom de l\'article</small><input id="bc-d" autocomplete="off" placeholder="Ex. : Cornière d\'angle alu 3 m" value="'+esc(FB.d||'')+'"></label>'+
+  '<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Vendu par</small><input id="bc-c" list="bc-cl" autocomplete="off" placeholder="unité, m², boîte de 100…" value="'+esc(FB.c||'unité')+'"><datalist id="bc-cl">'+CONDS.map(function(u){return '<option value="'+esc(u)+'">'}).join('')+'</datalist></label>'+
+  '<label class="rs-t iv-in"><small>Prix HT</small><input id="bc-p" inputmode="decimal" autocomplete="off" placeholder="0,00" value="'+esc(FB.p||'')+'"></label></div>'+
+  '<label class="rs-t iv-in"><small>Famille</small><select id="bc-f">'+f.map(function(x){return '<option'+(x===(FB.f||'Ajoutés par vous')?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label></div>';
  return '<div class="cf-form pr-form bc-form"><label>Nom de l\'article<input id="bc-d" autocomplete="off" placeholder="Ex. : Cornière d\'angle alu 3 m" value="'+esc(FB.d||'')+'"></label>'+
   '<label>Vendu par<input id="bc-c" autocomplete="off" placeholder="Ex. : boîte de 100" value="'+esc(FB.c||'unité')+'"></label>'+
   '<div class="pr-u" role="group" aria-label="Vendu par">'+CONDS.map(function(u){return '<button type="button" data-bccond="'+esc(u)+'" aria-pressed="'+(FB.c===u)+'">'+esc(u)+'</button>'}).join('')+'</div>'+
