@@ -1597,8 +1597,8 @@ function resVieux(c){return resL(c).filter(function(r){return r.st==='ouv'&&resJ
 function eqTuiles(c){var R=resL(c),P=part(c),n=function(k){return R.filter(function(r){return r.st===k}).length},nc=n('corr'),no=n('ouv'),nv=n('val'),vx=resVieux(c).length,cli=cliDe(c),ni=P.ent.length+(cli?1:0);
  var t=function(k,ic,b,sm,dk,cl){return '<button type="button" class="ch-st'+(dk?' rf-dk':'')+(cl?' '+cl:'')+'" data-rtg="'+k+'"><span class="ch-sti">'+ic+'</span><b>'+b+'</b><small>'+sm+'</small></button>'};
  var I3=function(p){return I(p)};
- var h='<div class="ch-stg cp-tg">'+
-  (R.length&&PIECES[c.id]?'<button type="button" class="ch-st cp-tplan" data-rtg="plan" aria-label="Plan des réserves">'+planRes(c)+'</button>':'')+
+ var h='<div class="ch-stg cp-tg" id="cp-tg">'+
+  (R.length&&PIECES[c.id]?'<div class="ch-st cp-tplan" id="cp-tpl">'+planRes(c)+'</div><div class="cp-pop" id="cp-pop" hidden></div>':'')+
   t('corr',I3('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),nc?nc+' à valider':'À valider',nc?'corrigée'+(nc>1?'s':'')+', à vérifier':'rien à vérifier',nc>0)+
   t('ouv',I3('<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>'),no?no+' à corriger':'À corriger',vx?vx+' en retard':no?'en attente':'rien en attente',vx>0)+
   t('val',I3('<path d="M4 12.5l4 4L20 5"/><path d="M4 19h16"/>'),nv?nv+' levée'+(nv>1?'s':''):'Levées',R.length?nv+' sur '+R.length:'aucune réserve')+
@@ -1625,7 +1625,35 @@ function invites(c){var P=part(c),nl=P.nl;ENTSEUL=1;var h;try{h=equipe(c)}finall
   var k=$('#xsheet #cp-cli');if(k)k.addEventListener('click',function(){ficheCli(c)});
   var ki=$('#xsheet #cp-clinv');if(ki)ki.addEventListener('click',function(){var o=dos({dos:c.dos});part(c).cli={n:(o&&o.n)||c.n,code:codeNeuf(),vu:'',commun:0,nl:0,msgs:[],tel:(o&&o.tel)||''};saveCH();X.xclose();recharger('equipe');
    if(window.PCACCES&&PCACCES.reel()){var q=part(c).cli;setTimeout(function(){PCACCES.lienInvite({kind:'cli',ch:c.id,chn:c.n,n:q.n,tel:q.tel,mail:q.mail})},300);return}X.toast('Invitation envoyée',part(c).cli.n+' reçoit son lien par SMS (démo).')})})}
-function lierEqT(c){$$('#chx [data-rtg]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.rtg,P=part(c);
+/* 8/12 8h18 Cyril : toucher une pastille du plan = le détail en un appui, le plan reste visible ; glisser = réserve suivante ;
+   pièce sans pastille = Signaler dans cette pièce ; légende = filtre */
+function lierPlanRes(c){var T=$('#cp-tg'),pop=$('#cp-pop');if(!T||!pop||!$('#cp-tpl'))return;var R=resL(c),cur=-1,flt='';
+ var vis=function(){return R.map(function(r,i){return i}).filter(function(i){return !flt||RST[R[i].st][1]===flt})};
+ var montre=function(i){var r=R[i];if(!r)return;cur=i;var e=entDe(c,r.ent),s=RST[r.st],j=resJours(r),vieux=r.st==='ouv'&&j>=7&&r.ent&&r.ent!=='moi',V=vis(),k=V.indexOf(i);
+  $$('#cp-tpl [data-rpin]').forEach(function(g){g.classList.toggle('on',+g.dataset.rpin===i)});
+  pop.innerHTML='<div class="cp-pop-c">'+PCPH.vg(r,i,'cp-rn '+s[1])+'<span class="tx"><b>'+esc(r.t)+'</b><small><span class="cp-mini">'+icQ(e)+'</span>'+esc(e.n)+' · '+esc(r.pc||'')+(j?' · '+j+' j':'')+'</small><em class="'+s[1]+'">'+s[0]+'</em></span>'+
+   '<button type="button" class="cp-pop-x" data-ppx aria-label="Fermer">×</button></div>'+
+   '<div class="cp-pop-b">'+(V.length>1?'<button type="button" class="cp-pop-n" data-ppn="-1" aria-label="Réserve précédente">‹</button>':'')+
+   (r.st==='corr'?'<button type="button" class="cp-pop-a go" data-ppa="val">Valider</button>':vieux?'<button type="button" class="cp-pop-a go" data-ppa="rel">Relancer</button>':'')+
+   '<button type="button" class="cp-pop-a" data-ppa="voir">Ouvrir</button>'+(V.length>1?'<button type="button" class="cp-pop-n" data-ppn="1" aria-label="Réserve suivante">›</button>':'')+'</div>';
+  pop.hidden=false;T.classList.add('pop')};
+ var ferme=function(){pop.hidden=true;cur=-1;T.classList.remove('pop');$$('#cp-tpl [data-rpin]').forEach(function(g){g.classList.remove('on')})};
+ var suiv=function(d){var V=vis();if(!V.length)return;var k=V.indexOf(cur);montre(V[(k+d+V.length)%V.length])};
+ T.addEventListener('click',function(ev){var g=ev.target.closest('[data-rpin]'),lg=ev.target.closest('[data-rlg]'),pc=ev.target.closest('[data-rpc]'),pa=ev.target.closest('[data-ppa]'),pn=ev.target.closest('[data-ppn]');
+  if(ev.target.closest('[data-ppx]'))return ferme();
+  if(pn)return suiv(+pn.dataset.ppn);
+  if(pa){var r=R[cur];if(!r)return;if(pa.dataset.ppa==='voir')return ficheRes(c,cur);if(pa.dataset.ppa==='rel')return relancer(c);
+   r.st='val';r.dv=dt(auj());saveCH();recharger('equipe');X.toast('Réserve levée',resOuv(c)?'Encore '+resOuv(c)+' en cours.':'Toutes les réserves sont levées.');return}
+  if(ev.target.closest('.cp-pop'))return;
+  if(g)return montre(+g.dataset.rpin);
+  if(lg){flt=flt===lg.dataset.rlg?'':lg.dataset.rlg;T.dataset.flt=flt;$$('#cp-tpl [data-rlg]').forEach(function(x){x.classList.toggle('off',!!flt&&x.dataset.rlg!==flt)});
+   $$('#cp-tpl [data-rpin]').forEach(function(x){var r=R[+x.dataset.rpin];x.classList.toggle('cache',!!flt&&RST[r.st][1]!==flt)});if(cur>=0&&vis().indexOf(cur)<0)ferme();return}
+  if(pc&&!part(c).termine)return signaler(c,pc.dataset.rpc);
+  ferme()});
+ /* glisser la carte : réserve suivante / précédente */
+ var x0=null;pop.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+ pop.addEventListener('touchend',function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)suiv(dx<0?1:-1)},{passive:true})}
+function lierEqT(c){lierPlanRes(c);$$('#chx [data-rtg]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.rtg,P=part(c);
   if(k==='sig')return signaler(c);if(k==='inv')return invites(c);if(k==='rec')return P.recep?pv(c):reception(c);resListe(c,k)})})}
 /* 8/12 0h11 Cyril : la conversation en grand, ouverte depuis la tuile de la fiche */
 function eqVue(c,nl,hCh,hRes,hEnt,finB,hCli,ncli){var P=part(c),nr=resOuv(c),t=EQT||(P.ent.length?'conv':'ent'),k=cliDe(c);
@@ -1762,7 +1790,7 @@ function planRes(c,sel){if(!PIECES[c.id])return '';var Pz=pieces(c),R=resL(c),M=
  var etat=function(pc){var L=R.filter(function(r){return r.pc===pc});return L.some(function(r){return r.st==='ouv'})?'al':L.some(function(r){return r.st==='corr'})?'wa':L.length?'ok':''};
  var h='<svg class="cp-pl" viewBox="0 0 160 100" role="img" aria-label="Plan avec les réserves">'+
   '<rect x="8" y="8" width="144" height="84" class="cp-plf"/>'+
-  Pz.map(function(p){var e=etat(p[0]);return '<rect x="'+(p[1]+1)+'" y="'+(p[2]+1)+'" width="'+(p[3]-2)+'" height="'+(p[4]-2)+'" class="cp-plr '+e+(sel===p[0]?' sel':'')+'"/>'}).join('');
+  Pz.map(function(p){var e=etat(p[0]);return '<rect x="'+(p[1]+1)+'" y="'+(p[2]+1)+'" width="'+(p[3]-2)+'" height="'+(p[4]-2)+'" class="cp-plr '+e+(sel===p[0]?' sel':'')+'" data-rpc="'+esc(p[0])+'"/>'}).join('');
  if(M.meuble)h+='<g class="cp-plm2">'+M.meuble+'</g>';
  /* murs extérieurs avec les trous des fenêtres et de l'entrée */
  var O=(M.fen||[]).concat(M.entree?[M.entree]:[]);
@@ -1775,10 +1803,10 @@ function planRes(c,sel){if(!PIECES[c.id])return '';var Pz=pieces(c),R=resL(c),M=
  h+=Pz.map(function(p){return '<text x="'+(p[1]+p[3]/2)+'" y="'+(p[2]+p[4]-5)+'" text-anchor="middle" class="cp-plt">'+esc(p[0])+'</text>'}).join('');
  h+=R.map(function(r,i){var p=Pz.filter(function(x){return x[0]===r.pc})[0];if(!p)return '';var L=R.filter(function(y){return y.pc===r.pc&&!(r.xy||(M.xy||{})[y.id])}),k=L.indexOf(r),n=L.length;
    var q=r.xy||(M.xy||{})[r.id],x=q?q[0]:p[1]+p[3]/2+(k-(n-1)/2)*15,y=q?q[1]:p[2]+p[4]/2-3;
-   return '<g class="cp-pin2 '+RST[r.st][1]+(sel&&sel!==r.pc?' pale':'')+'"><circle cx="'+x+'" cy="'+(y+.8)+'" r="6.6" class="sh"/><circle cx="'+x+'" cy="'+y+'" r="5.8"/><text x="'+x+'" y="'+(y+2.3)+'" text-anchor="middle">'+(i+1)+'</text></g>'}).join('');
+   return '<g class="cp-pin2 '+RST[r.st][1]+(sel&&sel!==r.pc?' pale':'')+'" data-rpin="'+i+'"><circle cx="'+x+'" cy="'+(y+.8)+'" r="6.6" class="sh"/><circle cx="'+x+'" cy="'+y+'" r="5.8"/><text x="'+x+'" y="'+(y+2.3)+'" text-anchor="middle">'+(i+1)+'</text></g>'}).join('');
  h+='</svg>';
  /* légende des couleurs */
- if(R.length)h+='<div class="cp-pll"><span class="al">À corriger</span><span class="wa">À valider</span><span class="ok">Levée</span></div>';
+ if(R.length)h+='<div class="cp-pll"><span class="al" data-rlg="al">À corriger</span><span class="wa" data-rlg="wa">À valider</span><span class="ok" data-rlg="ok">Levée</span></div>';
  return h}
 /* vignettes photo des réserves (Cyril 19/11 : coins arrondis, on touche la photo pour ouvrir la fiche) */
 function photoT(lab,on,g){return '<span class="cp-ph'+(on?' on':'')+'"'+(on&&g?' style="background:'+g+'"':'')+'>'+(on?'<i></i>':IC.photo)+'<small>'+esc(lab)+'</small></span>'}

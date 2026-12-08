@@ -982,3 +982,28 @@ html.rf.rfpg-on #chx .cp-tg>.cp-tplan{grid-column:1/-1;display:flex;flex-directi
 html.rf.rfpg-on #chx .cp-tg .cp-tplan svg{flex:1 1 0;min-height:0;height:100%;max-height:none}
 html.rf.rfpg-on #chx .chw-sous>#ch-pane:has(>.cp-tg){flex:1 1 0;min-height:0;display:flex;flex-direction:column}
 html.rf.rfpg-on #chx .cp-tg .cp-tplan{padding:10px 10px 8px;gap:4px}
+
+/* 8/12 8h18 : pastille du plan → carte du détail à la place de la ligne À valider / À corriger / Levées ; le plan reste visible */
+#chx .cp-tplan [data-rpin]{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform .15s}
+#chx .cp-tplan [data-rpin].on{transform:scale(1.35)}
+#chx .cp-tplan [data-rpin].cache{display:none}
+#chx .cp-tplan [data-rpc]{cursor:copy}
+#chx .cp-tplan [data-rlg]{cursor:pointer}#chx .cp-tplan [data-rlg].off{opacity:.35}
+html.rf.rfpg-on #chx .cp-tg>.cp-pop{grid-column:1/-1;background:var(--rf-card,#fff);border-radius:26px;padding:10px;display:flex;flex-direction:column;gap:8px;text-align:left}
+html.rf.rfpg-on #chx .cp-tg>.cp-pop[hidden]{display:none}
+html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="corr"],html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="ouv"],html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="val"]{display:none}
+#chx .cp-pop-c{display:flex;gap:10px;align-items:flex-start}
+#chx .cp-pop-c>.cp-rn,#chx .cp-pop-c>span:first-child{flex:none}
+#chx .cp-pop-c .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#chx .cp-pop-c .tx b{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#chx .cp-pop-c .tx small{font-size:12px;color:var(--rf-mute,#8E8E93);display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chx .cp-pop-c .tx em{font-style:normal;font-size:11.5px;font-weight:700}
+#chx .cp-pop-c .tx em.al{color:var(--n1-alert,#C2416B)}#chx .cp-pop-c .tx em.wa{color:var(--n1-warn,#C2782A)}#chx .cp-pop-c .tx em.ok{color:var(--n1-ok,#3C8D5C)}
+#chx .cp-pop-x{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:var(--rf-soft,#EBEBE7);color:inherit;font-size:17px;line-height:1;padding:0}
+#chx .cp-pop-b{display:flex;gap:6px}
+#chx .cp-pop-a{flex:1;border:0;border-radius:16px;background:var(--rf-soft,#EBEBE7);color:inherit;font:inherit;font-size:13.5px;font-weight:600;padding:10px 8px}
+#chx .cp-pop-a.go{background:var(--rf-blk,#262628);color:#fff}
+#chx .cp-pop-n{flex:none;width:40px;border:0;border-radius:16px;background:var(--rf-soft,#EBEBE7);color:inherit;font-size:20px;padding:0}
+@media (max-height:620px){html.rf.rfpg-on #chx .cp-tg .ch-st b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}}
+@media (max-height:700px){html.rf.rfpg-on #chx .cp-tg>.ch-st:not(.cp-tplan){min-height:0;padding:10px 12px;justify-content:center}html.rf.rfpg-on #chx .cp-tg>.ch-st:not(.cp-tplan) .ch-sti{display:none}html.rf.rfpg-on #chx .cp-tg>.ch-st:not(.cp-tplan) b{padding-top:0;margin:0}html.rf.rfpg-on #chx .cp-tg .cp-pl{margin-bottom:4px}#chx .cp-pop-a{padding:8px}}
+@media (max-height:620px){html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="rec"],html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="inv"]{display:none}}
