@@ -1536,7 +1536,19 @@ function agendaV(c){var eq=!agSolo()&&eqcOn(c),T=agIso(X.TODAY||new Date()),fini
  var Q=agQui(c,w),wf=agPlus(w,4);function np(p){return !fini&&!agPrvOk(c,p)}
  var nav='<div class="chag-nav"><button type="button" class="chag-fl" data-agw="-7" aria-label="Semaine d’avant">‹</button><b>Semaine '+agSemNo(new Date(w+'T12:00:00'))+'</b><small>'+agPer(w,wf)+'</small><button type="button" class="chag-fl" data-agw="7" aria-label="Semaine d’après">›</button></div>';
  var qui='<div class="chag-qh">Qui vient cette semaine</div><div class="chag-q">'+Q.map(function(p,i){return '<button type="button" class="chag-p" data-agq="'+i+'"><span class="chag-pa'+(p.st?' st':'')+(p.etat?' '+p.etat:'')+(np(p)?' np':'')+'">'+(p.st?agStCh(p.t):p.ini)+agBadge(p.etat)+'</span><small>'+esc(p.st?agIniSt(p.n)===''?p.n:String(p.n).split(' ')[0]:String(p.n).split(' ')[0])+'</small><small class="chag-pe'+(np(p)?' np':'')+'">'+(p.etat==='ok'?'Confirmé':p.etat==='non'?'Absent '+p.non+' j':np(p)?'Pas prévenu':'En attente')+'</small></button>'}).join('')+(fini?'':'<button type="button" class="chag-p" id="ch-agplus"><span class="chag-pa plus">+</span><small>Ajouter</small><small class="chag-pe">&nbsp;</small></button>')+'</div>';
+ if(window.PCMOIS){var mk=agMois(c),QM=agQuiM(c,mk);hero=hero.replace('data-k="Dates du chantier"','data-k="Dates du chantier" data-mo="1"');return hero+'<button type="button" id="ch-agdates" hidden></button>'+agMoisV(c,mk)+agTuiles(c,QM,fini,np)}
  return hero+'<button type="button" id="ch-agdates" hidden></button>'+agBande(c,w,eq,T,fini)+agTuiles(c,Q,fini,np)}
+/* 8/12 18h Cyril « je veux le même que celui qu'on a validé cet après-midi » + « surtout pas de blocs qui s'allongent » :
+   le Planning du chantier = le Mois du Planning tel quel (rf.js PCMOIS, seulement ce chantier), l'équipe en petites tuiles carrées dessous */
+var AGM={};
+function agMois(c){if(AGM[c.id])return AGM[c.id];var w=agSemaine(c);return agPlus(w,3).slice(0,8)+'01'}
+function agMoisPlus(k,n){var d=new Date(k+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()+n);return agIso(d).slice(0,8)+'01'}
+function agQuiM(c,mk){var d=new Date(mk+'T12:00:00'),w=agLun(mk),R=[],I={};
+ for(var i=0;i<6;i++){var wi=agPlus(w,7*i);if(wi.slice(0,7)>mk.slice(0,7))break;agQui(c,wi).forEach(function(p){if(I[p.qui]){var q=I[p.qui];q.j=q.j.concat(p.j);if(p.etat==='non'){q.etat='non';q.non=(q.non||0)+p.non}else if(q.etat==='ok'&&p.etat!=='ok')q.etat=''}else{I[p.qui]=p;R.push(p)}})}
+ return R}
+function agMoisV(c,mk){var d=new Date(mk+'T12:00:00'),nm=d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+ var f=function(e){var x=e.x||{};if(e.k==='free'||e.k==='pc')return false;return x.ch===c.id||(c.id==='alpes'&&x.ch===1)||(c.n&&String(e.t||'').indexOf(c.n)>-1)};
+ return '<div class="chag-mo" id="chag-mo" data-mois="'+esc(nm.charAt(0).toUpperCase()+nm.slice(1))+'"><button type="button" hidden data-agmo="-1" data-rfpx="agmo-1"></button><button type="button" hidden data-agmo="1" data-rfpx="agmo1"></button>'+PCMOIS.html(mk,f)+'</div>'}
 /* 8/12 18h Cyril « le planning dans le bloc noir comme sur l'accueil » : la semaine passe dans le bloc noir (même bande que l'Accueil),
    dessous les personnes de la semaine en tuiles qui remplissent la page. Toucher un jour = l'ajouter ou le retirer (comme avant). */
 function agBande(c,w,eq,T,fini){var h='',bt='';
@@ -1552,7 +1564,14 @@ function agBande(c,w,eq,T,fini){var h='',bt='';
   if(tap)bt+='<button type="button" hidden data-agt="'+k+'" data-rfpx="agt'+k+'"></button>'}
  return '<div class="chag-band" hidden data-sem="Semaine '+agSemNo(new Date(w+'T12:00:00'))+'"><div class="rfwk rf-agw">'+h+'</div></div>'+bt+
   '<button type="button" hidden data-agw="-7" data-rfpx="agw-7"></button><button type="button" hidden data-agw="7" data-rfpx="agw7"></button>'}
-function agTuiles(c,Q,fini,np){var t=Q.map(function(p,i){var et=p.etat==='ok'?'Confirmé':p.etat==='non'?'Absent '+p.non+' j':np(p)?'Pas prévenu':'En attente';
+function agTuiles(c,Q,fini,np){if(window.PCMOIS&&$('#chx')){var plus=Q.length>3?Q.length-2:0,QQ=plus?Q.slice(0,2):Q;
+  var t=QQ.map(function(p,i){var et=p.etat==='ok'?'Confirmé':p.etat==='non'?'Absent '+p.non+' j':np(p)?'Pas prévenu':'En attente';
+   return '<button type="button" class="ch-st chag-t" data-agq="'+i+'"><span class="ch-sti chag-pa'+(p.st?' st':'')+(p.etat?' '+p.etat:'')+(np(p)?' np':'')+'">'+(p.st?agStCh(p.t):p.ini)+agBadge(p.etat)+'</span><b>'+esc(p.st?p.n:String(p.n).split(' ')[0])+'</b><small class="'+(np(p)?'chag-np':'')+'">'+et+'</small></button>'});
+  if(plus)t.push('<button type="button" class="ch-st chag-t" data-agtous><span class="ch-sti">+'+plus+'</span><b>Les autres</b><small>'+plus+' personnes</small></button>');
+  if(!Q.length)t.push('<div class="ch-st chag-t iv-nb"><span class="ch-sti">'+IC.plus+'</span><b>Personne</b><small>ce mois-ci</small></div>');
+  if(!fini)t.push('<button type="button" class="ch-st chag-t rf-dk" id="ch-agplus"><span class="ch-sti">'+IC.plus+'</span><b>Ajouter</b><small>quelqu’un</small></button>');
+  return '<div class="ch-stg chag2 chag-eq" id="chag2">'+t.join('')+'</div>'}
+var t=Q.map(function(p,i){var et=p.etat==='ok'?'Confirmé':p.etat==='non'?'Absent '+p.non+' j':np(p)?'Pas prévenu':'En attente';
   return '<button type="button" class="ch-st chag-t" data-agq="'+i+'"><span class="ch-sti chag-pa'+(p.st?' st':'')+(p.etat?' '+p.etat:'')+(np(p)?' np':'')+'">'+(p.st?agStCh(p.t):p.ini)+agBadge(p.etat)+'</span><b>'+esc(p.st?p.n:String(p.n).split(' ')[0])+'</b><small class="'+(np(p)?'chag-np':'')+'">'+et+'</small></button>'});
  if(!Q.length)t.push('<div class="ch-st chag-t iv-nb"><span class="ch-sti">'+IC.plus+'</span><b>Personne</b><small>cette semaine</small></div>');
  if(!fini)t.push('<button type="button" class="ch-st chag-t rf-dk" id="ch-agplus"><span class="ch-sti">'+IC.plus+'</span><b>Ajouter</b><small>quelqu’un cette semaine</small></button>');
@@ -1805,7 +1824,14 @@ function agLier(c){var id=c.id;
  $$('#chx [data-agw]').forEach(function(b){b.addEventListener('click',function(){AGW[id]=agPlus(agSemaine(c),+b.dataset.agw);recharger('agenda')})});
  var dt=$('#ch-agdates');if(dt)dt.addEventListener('click',function(){/* 8/12 : la même fenêtre que dans le Planning (Déplacer / Choisir les jours / Retirer tout + Début et fin) */if(c.st!=='done'&&agJoursCh(c).some(function(k){return k>=agIso(X.TODAY||new Date())}))agGerer(c,{dates:1});else agDates(c)});
  var p=$('#ch-agplus');if(p)p.addEventListener('click',function(){agAjout(c)});
- var Q=agQui(c,agSemaine(c)),mb=moiMembre();$$('#chx [data-agq]').forEach(function(b){b.addEventListener('click',function(){var x=Q[+b.dataset.agq];
+ $$('#chx [data-agmo]').forEach(function(b){b.addEventListener('click',function(){AGM[id]=agMoisPlus(agMois(c),+b.dataset.agmo);recharger('agenda')})});
+ var tt=$('#chx [data-agtous]');if(tt)tt.addEventListener('click',function(){agAjout(c)});
+ var MO=$('#chx #chag-mo');if(MO&&window.PCMOIS){var cale=function(){var g=$('.rfmg',MO);if(!g||!MO.isConnected)return;PCMOIS.cale(g,MO.getBoundingClientRect().height-2);g.classList.toggle('chag-pt',parseFloat(g.style.getPropertyValue('--ch'))<70)};cale();setTimeout(cale,60);setTimeout(cale,400);
+  var gx=null,gy=0,gl=0;MO.addEventListener('pointerdown',function(e){gx=e.clientX;gy=e.clientY},true);MO.addEventListener('pointerup',function(e){if(gx===null)return;var dx=e.clientX-gx,dy=e.clientY-gy;gx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){gl=Date.now();AGM[id]=agMoisPlus(agMois(c),dx<0?1:-1);recharger('agenda')}},true);
+  MO.addEventListener('click',function(e){if(Date.now()-gl<400)return;var br=e.target.closest('.rf-br'),b=e.target.closest('[data-rfp^="mo:"]');if(!b)return;var k=b.dataset.rfp.slice(3);
+   if(br||agJourCh(c,k).some(agEstCh)){agGerer(c,{keep:1});return}
+   if(c.st==='done'||b.classList.contains('rf-ot'))return;var dd=new Date(k+'T12:00:00');if(!dd.getDay()||dd.getDay()===6)return;agBasc(c,k,true);recharger('agenda');X.toast('Jour ajouté',JS7[dd.getDay()]+' '+agMoisC(k)+' · '+c.n)})}
+ var Q=$('#chx #chag-mo')?agQuiM(c,agMois(c)):agQui(c,agSemaine(c)),mb=moiMembre();$$('#chx [data-agq]').forEach(function(b){b.addEventListener('click',function(){var x=Q[+b.dataset.agq];
   /* un salarié connecté : son rond = « Mes jours ici » (il dit s'il sera là) ; il ne change pas les jours des autres */
   if(mb&&mb.col!=='dir'){if(x.sal&&x.n===mb.n)agMesJours(c,x.j);return}
   if(x.sal)agSalJours(c,x.n);else if(x.st)agStJours(c,x.st)})})}

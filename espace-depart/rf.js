@@ -106,7 +106,7 @@ function dte(s){return new Date(s+"T12:00:00")}
 function plus(x,n){var y=new Date(x);y.setDate(y.getDate()+n);return y}
 function auj(){var j=A.AUJ();return new Date(j.getFullYear(),j.getMonth(),j.getDate(),12)}
 function TOD(){return iso(auj())}
-function evs(k){try{return (A.evs(k)||[]).slice().sort(function(a,b){return A.hm(a.s)-A.hm(b.s)})}catch(e){return []}}
+var FILT=null;function evs(k){try{return (A.evs(k)||[]).filter(function(e){return !FILT||FILT(e)}).slice().sort(function(a,b){return A.hm(a.s)-A.hm(b.s)})}catch(e){return []}}
 function estCh(e){return /^(run|plan|done|st)$/.test(e.k)}
 function hh(s){return String(s||"").replace(/^0(\d)/,"$1")}
 function lab(k){var x=dte(k);if(k===TOD())return "Aujourd’hui";return JL[x.getDay()]+" "+(x.getDate()===1?"1er":x.getDate())+" "+MO[x.getMonth()]}
@@ -413,6 +413,11 @@ function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),
   /* 8/12 Cyril : plus de cartes sous le Mois (« avec plein de chantiers ce sera n'importe quoi ») : le calendrier prend toute la place,
      toucher un jour ouvre sa fenêtre (jourFen) */
   return '<div class="rfpm" style="margin:14px 8px 0"><div class="rfmg'+(BAR?" rf-vc rf-n4 rf-n5":"")+'" data-n="'+nbs+'">'+h+"</div></div>"}
+/* 8/12 Cyril « un seul calendrier partout, celui validé cet après-midi » : le Mois du Planning, tel quel, pour les autres pages (Planning du chantier…).
+   f = ne garder que certains rendez-vous ; cale = même taille de case que le Planning (chiffre, rond, nom suivent --ch) */
+window.PCMOIS={html:function(k,f){FILT=f||null;try{return vueMois(k)}finally{FILT=null}},
+ cale:function(m,H){if(!m)return;var nbs=+m.dataset.n||5,wd=$(".rf-wd",m),hw=wd?wd.offsetHeight:0,cell=Math.max(34,Math.min(200,Math.floor((H-hw-4*nbs)/nbs)));
+  $$("button",m).forEach(function(b){b.style.height=cell+"px"});m.style.setProperty("--ch",cell+"px");var b0=$("button",m);if(b0)m.style.setProperty("--cw",b0.getBoundingClientRect().width+"px");m.classList.toggle("rf-big",cell>=88)}};
 /* la fenêtre d'un jour du Mois : les rendez-vous en cartes du Planning Jour ; un chantier ouvre Déplacer / Choisir les jours / Retirer */
 function voirJour(k){if(X.xclose)X.xclose();PSEL=k;PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan()}
 function optCh(kj,keep){return {keep:keep,k:kj,equipe:null,jourLab:lab(kj),jour:function(){voirJour(kj)},apres:function(){pl._h="";plan()}}}
@@ -595,7 +600,7 @@ new MutationObserver(function(){if(pan&&pan.classList.contains("rfm")&&!pan.hidd
 function cache(e){if(e&&!e.classList.contains("rf-cache"))e.classList.add("rf-cache")}
 function px(e,k){if(e)e.dataset.rfpx=k;return e?"px:"+k:""}
 function heroH(o){if(!o)return "";
-  return '<div class="rfhero'+(o.go?" rf-hgo":"")+'"'+(o.go?' data-rfg="'+esc(o.go)+'" role="button" tabindex="0"':"")+'>'+(o.wk?'<div class="rf-agb">'+o.wk+'</div>':"")+(o.k?'<small class="rfh-k">'+esc(o.k)+"</small>":"")+
+  return '<div class="rfhero'+(o.go?" rf-hgo":"")+'"'+(o.go?' data-rfg="'+esc(o.go)+'" role="button" tabindex="0"':"")+'>'+(o.wk?'<div class="rf-agb">'+o.wk+'</div>':"")+(o.k?'<small class="rfh-k'+(o.mo?" rf-hmo":"")+'">'+(o.mo?'<span role="button" data-pk class="rf-mof" data-rfg="'+o.mo[0]+'" aria-label="Mois d’avant">‹</span>':"")+esc(o.k)+(o.mo?'<span role="button" data-pk class="rf-mof" data-rfg="'+o.mo[1]+'" aria-label="Mois d’après">›</span>':"")+"</small>":"")+
    '<div class="rf-r"><div style="flex:1;min-width:0"><div class="rfh-n'+(o.mot?" rfh-mot":"")+'">'+esc(o.n)+(o.u?"<em>"+esc(o.u)+"</em>":"")+"</div>"+(o.s?'<div class="rf-s">'+esc(o.s)+"</div>":"")+"</div>"+
    (o.go?'<span class="rf-go" aria-hidden="true">'+(o.ic||I.chd)+"</span>":"")+"</div>"+
    (o.chart?'<div class="rfg-w">'+o.chart+'</div>':"")+
@@ -626,7 +631,7 @@ function heroChantiers(V){var t=$(".chw-tete",V);if(t)return heroFiche(V,t);var 
   return {k:(K[3]||[])[0],n:(K[3]||[])[1],s:(K[0]?K[0][1]+" "+K[0][0].toLowerCase():"")+(K[2]?" · signé "+K[2][1]:""),bar:av,more:"Avancement moyen "+((K[1]||[])[1]||"0 %"),go:px(m,"hmap"),ic:I.nav}}
 /* la fiche d'un chantier : le client et où il en est dans le bloc noir (comme l'Accueil), les tuiles dessous */
 var HFIN={}; /* 5/12 : dans une sous-page (Documents…) le montant n'est pas affiché : on reprend celui de la fiche (plus de « Encaissé » tout seul) */
-function heroFiche(V,t){var o=heroFiche0(V,t);if(!o)return o;var rg=$(".rf-rg",V);if(rg&&rg.innerHTML){o.chart=rg.innerHTML;o.bar=null;o.more="";if(!o.go)o.go=px($('[data-rfr="cout"]',V),"hcout")} /* 7/12 Cyril : chaque bloc noir qui s'ouvre a son rond « › » */ /* 5/12 : rentabilité = graphique à la place de l'avancement */if(o.n){HFIN[o.titre]={k:o.k,n:o.n,u:o.u,s:o.s}}else if(HFIN[o.titre]){var h=HFIN[o.titre];o.k=h.k;o.n=h.n;o.u=h.u;o.s=h.s}else{o.k="";o.s=""}var ag=$(".chag-hero",V);if(ag){o.k=ag.dataset.k;o.n=ag.dataset.n;o.u="";o.s=ag.dataset.s;o.bar=null;o.more="";o.chart=null;o.go=px($("#ch-agdates",V),"hdates");o.ens="";var bd=$(".chag-band",V);o.wk=bd?bd.innerHTML:"";if(bd&&bd.dataset.sem)o.k=bd.dataset.sem+" · "+o.k.replace("Dates du chantier","dates du chantier")}var sh=$(".ch-hero",V);if(sh&&!ag){var D=sh.dataset;o.k=D.k||"";o.n=D.n||"";o.u=D.u||"";o.s=D.s||"";o.mot=!!D.mot;o.bar=D.bar!=null&&D.bar!==""?+D.bar:null;o.more=D.more||"";o.chart=null;o.ens="";o.em="";
+function heroFiche(V,t){var o=heroFiche0(V,t);if(!o)return o;var rg=$(".rf-rg",V);if(rg&&rg.innerHTML){o.chart=rg.innerHTML;o.bar=null;o.more="";if(!o.go)o.go=px($('[data-rfr="cout"]',V),"hcout")} /* 7/12 Cyril : chaque bloc noir qui s'ouvre a son rond « › » */ /* 5/12 : rentabilité = graphique à la place de l'avancement */if(o.n){HFIN[o.titre]={k:o.k,n:o.n,u:o.u,s:o.s}}else if(HFIN[o.titre]){var h=HFIN[o.titre];o.k=h.k;o.n=h.n;o.u=h.u;o.s=h.s}else{o.k="";o.s=""}var ag=$(".chag-hero",V);if(ag){o.k=ag.dataset.k;o.n=ag.dataset.n;o.u="";o.s=ag.dataset.s;o.bar=null;o.more="";o.chart=null;o.go=px($("#ch-agdates",V),"hdates");o.ens="";var mo=$(".chag-mo",V);if(mo&&ag.dataset.mo){o.k=mo.dataset.mois+" · dates du chantier";o.mo=[px($("[data-rfpx=agmo-1]",V),"agmo-1"),px($("[data-rfpx=agmo1]",V),"agmo1")]}var bd=$(".chag-band",V);o.wk=bd?bd.innerHTML:"";if(bd&&bd.dataset.sem)o.k=bd.dataset.sem+" · "+o.k.replace("Dates du chantier","dates du chantier")}var sh=$(".ch-hero",V);if(sh&&!ag){var D=sh.dataset;o.k=D.k||"";o.n=D.n||"";o.u=D.u||"";o.s=D.s||"";o.mot=!!D.mot;o.bar=D.bar!=null&&D.bar!==""?+D.bar:null;o.more=D.more||"";o.chart=null;o.ens="";o.em="";
   o.go=D.go?px($(D.go,V),"hsous"):"";if(D.cache)$$(D.cache,V).forEach(cache)} /* 7/12 Cyril : bloc noir = l'essentiel de SA page (chantiers.js heroSous) */
  return o}
 function heroFiche0(V,t){cache(t);var av=$(".chw-av",V),fin=$('[data-epk="fin"]',V),nx=$(".chw-nx",V);[av,fin,nx].forEach(cache);/* 7/12 23h59 Cyril : sur téléphone la Conversation prend toute la ligne (pas de doublon avec Planning) */var cv=$(".chw-G.chw-cv",V);if(cv)cv.classList.toggle('rf-cvl',innerWidth<700&&!!(nx&&nx.closest('.chw-g')))
