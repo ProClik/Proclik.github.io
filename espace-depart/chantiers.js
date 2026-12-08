@@ -242,7 +242,7 @@ function matSug(c){var t=[c.t,c.n].concat((c.ouv||[]).map(function(x){return x[0
  return MATC.filter(function(x){return x[3]&&!deja[x[0]]&&new RegExp(x[3]).test(t)}).map(function(x){return x[0]})}
 var MATMAX=9,MATF=0;
 /* 8/12 0h41 Cyril : « Mon matériel » dans les Réglages = ce qu'on possède (combien, où). Sur les chantiers : à prendre si on l'a, à louer sinon,
-   ses outils proposés en premier, et un mot quand le même outil est déjà prévu ailleurs. Gardé sur cet appareil (pc-mon-mat). */
+   ses outils proposés en premier, et un mot quand le même outil est déjà prévu ailleurs. Gardé dans le compte (pc-mon-mat, sync.js) : tous les appareils, lu par les salariés ; seul le patron le change. */
 var MM_K='pc-mon-mat',MM_OU=['Dépôt','Camion','Atelier'];
 function monMat(){var o=X.lsGet(MM_K,null);if(o&&typeof o==='object')return o;
  return enVrai()?{}:{visse:{q:2,ou:'Camion'},perfo:{q:1,ou:'Camion'},laser:{q:1,ou:'Dépôt'},escab:{q:2,ou:'Dépôt'},aspi:{q:1,ou:'Dépôt'},malax:{q:1,ou:'Dépôt'},ponc:{q:1,ou:'Dépôt'},scsau:{q:1,ou:'Camion'}}}
@@ -301,7 +301,7 @@ function monMatOuvrir(){var S=JSON.parse(JSON.stringify(monMat())),sel=null,C=MA
    if(q){o.q=Math.max(0,Math.min(99,o.q+(+q.dataset.mmq)));if(!o.q){delete S[sel];sel=null}}
    if(u)o.ou=o.ou===u.dataset.mmou?'':u.dataset.mmou;peint()});
   $('#mm-ok').addEventListener('click',function(){var n=tot().length;X.lsSet(MM_K,S);X.xclose();mmPoser(true);X.toast('Mon matériel enregistré',n?n+(n>1?' outils':' outil')+' : ils passent « à prendre » sur vos chantiers':'Aucun outil')})})}
-function mmPoser(maj){var t=$('#x-t')||{dataset:{}},tx=t.textContent;if(!(tx==='Votre espace'||(t.dataset.f2t==='Votre espace'&&tx===t.dataset.f2n)))return;
+function mmPoser(maj){var t=$('#x-t')||{dataset:{}},tx=t.textContent;if(!(tx==='Votre espace'||(t.dataset.f2t==='Votre espace'&&tx===t.dataset.f2n)))return;if(X.lsGet('pc-membre',null))return;
  var n=Object.keys(monMat()).filter(function(k){return mmQ(k)>0}).length,sm=n?n+(n>1?' outils':' outil')+' · à prendre ou à louer sur les chantiers':'Ce que vous avez : le reste passe « à louer »',b=$('#x-in #mm-ligne');
  if(b){var s0=b.querySelector('small');if(s0&&maj)s0.textContent=sm;return}
  var c=$('#x-in .card.menu');if(!c)return;b=document.createElement('button');b.type='button';b.id='mm-ligne';
