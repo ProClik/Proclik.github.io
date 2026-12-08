@@ -1863,7 +1863,7 @@ function signaler(c,pc0,retour){var F={pc:pc0||'',ent:'',ph:0},Pz=pieces(c);if(P
    if(!F.pc){X.toast('Où est-ce ?','Touchez la pièce.');return}if(!F.ent){X.toast('Qui doit corriger ?','Touchez une entreprise ou une personne.');return}
    resL(c).push({id:'r'+Date.now().toString(36),t:t,ent:F.ent,pc:F.pc,st:'ouv',par:'moi',d:jour(),ph:F.ph});saveCH();var e=entDe(c,F.ent);
    X.toast('Réserve envoyée',F.ent==='moi'?'Elle est dans votre liste.':e.n+' est prévenu'+(e.sal?'':'e')+' par SMS (démo).');if(retour)retour();else{X.xclose();recharger(ong==='conv'?'conv':'equipe','#cp-res')}})},!!retour)}
-function ficheRes(c,i){var r=resL(c)[i];if(!r)return;var e=entDe(c,r.ent),s=RST[r.st];
+function ficheRes(c,i){if(rfOn())return ficheRes2(c,i);var r=resL(c)[i];if(!r)return;var e=entDe(c,r.ent),s=RST[r.st];
  var h=planRes(c,r.pc)+'<div class="cp-tete" style="margin-top:12px"><span class="cp-mi gros">'+icQ(e)+'</span><div><b>'+esc(r.t)+'</b><small>'+esc(e.n)+' · '+esc(r.pc)+'</small></div></div>'+
   '<p style="margin:10px 0"><span class="cp-pill '+s[1]+'">'+s[0]+'</span></p>'+
   '<div class="cp-phs">'+(r.ph?PCPH.grand(r,0,'Avant · '+r.d):photoT('Pas de photo',0))+(r.st!=='ouv'?PCPH.grand(r,1,'Après · '+(r.dc||jour())):photoT('Après : pas encore',0))+'</div>'+
@@ -1884,6 +1884,34 @@ function ficheRes(c,i){var r=resL(c)[i];if(!r)return;var e=entDe(c,r.ent),s=RST[
   var tn=$('#rf-t');if(tn){dictee2($('#rf-mic'),tn);$('#rf-add').addEventListener('click',function(){var v=(tn.value||'').trim();if(!v){tn.focus();return}r.notes=r.notes||[];r.notes.push([maint(),v]);saveCH();ficheRes(c,i)})}
   $$('[data-rfent]').forEach(function(b){b.addEventListener('click',function(){r.ent=b.dataset.rfent;saveCH();var q=entDe(c,r.ent);X.xclose();recharger(ong==='conv'?'conv':'equipe','#cp-res');X.toast('Réserve confiée à '+q.n,r.ent==='moi'?'':'Prévenu par SMS (démo).')})});
   var rl=$('#rf-rel');if(rl)rl.addEventListener('click',function(){X.toast('Relance envoyée',e.n+' reçoit un SMS (démo).')})})}
+/* Fiche d'une réserve au nouveau style : plan, puis tuiles (photos, qui, notes), sans défiler */
+function ficheRes2(c,i){var r=resL(c)[i];if(!r)return;var e=entDe(c,r.ent),s=RST[r.st],nn=(r.notes||[]).length;
+ var ret=function(){recharger(ong==='conv'?'conv':'equipe')};
+ var h='<div class="rs-f"><div class="rs-t rs-plan">'+planRes(c,r.pc)+'</div>'+
+  '<div class="rs-t rs-tx"><div class="tx"><b>'+esc(r.t)+'</b><small>'+esc(r.pc)+' · le '+esc(r.d)+' par '+(r.par==='cli'?esc(entDe(c,'cli').n):'vous')+'</small></div><span class="cp-pill '+s[1]+'">'+s[0]+'</span></div>'+
+  '<div class="rs-g">'+
+   '<div class="rs-t rs-ph">'+(r.ph?PCPH.grand(r,0,'Avant · '+r.d):photoT('Pas de photo',0))+'</div>'+
+   '<div class="rs-t rs-ph">'+(r.st!=='ouv'?PCPH.grand(r,1,'Après · '+(r.dc||jour())):photoT('Après : pas encore',0))+'</div>'+
+   '<button type="button" class="rs-t rs-b" id="rs-qui"><span class="rs-i">'+icQ(e)+'</span><b>'+(r.ent?esc(e.n):'À confier')+'</b><small>'+(r.ent?'S\'en occupe':'Qui doit corriger ?')+'</small></button>'+
+   '<button type="button" class="rs-t rs-b" id="rs-nts"><span class="rs-i">'+IC.crayon+'</span><b>Notes</b><small>'+(nn?nn+' note'+(nn>1?'s':''):'Ajouter une note')+'</small></button>'+
+  '</div></div>';
+ var f=r.st==='corr'?'<button class="btn" id="rf-non">Pas encore</button><button class="btn go" id="rf-ok">Valider</button>':
+  r.st==='ouv'?(!r.ent?'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="rs-qui2">Confier</button>':r.ent==='moi'?'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="rf-fait">C\'est corrigé</button>':'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="rf-rel">Relancer '+esc(e.n)+'</button>'):'<button class="btn go" data-xclose>Fermer</button>';
+ function qui(){var hq='<div class="rs-q">'+quiChoix(c).map(function(q){return '<button type="button" class="rs-t rs-b'+(q[0]===r.ent?' on':'')+'" data-rsq="'+esc(q[0])+'"><span class="rs-i">'+icQ(q[1])+'</span><b>'+esc(q[1].n)+'</b><small>'+esc(q[1].m||'')+'</small></button>'}).join('')+'</div>'+
+   (e.sal?'<a class="lnk rs-lk" href="invite.html?s='+encodeURIComponent(e.n)+'&ch='+encodeURIComponent(c.id)+'" target="_blank" rel="noopener">Voir la page de '+esc(e.n)+'</a>':'');
+  X.xopen('Qui doit corriger ?','Réserve n° '+(i+1)+' · '+r.pc,hq,'<button class="btn" data-xclose>Fermer</button>',function(){
+   $$('[data-rsq]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.rsq;if(k===r.ent){X.xclose();ficheRes2(c,i);return}r.ent=k;saveCH();var q=entDe(c,k);X.xclose();ret();ficheRes2(c,i);X.toast('Réserve confiée à '+q.n,k==='moi'?'':'Prévenu par SMS (démo).')})})},true)}
+ function notes(){var hn=(nn?'<div class="rs-nl">'+r.notes.map(function(n){return '<p><small>'+esc(n[0])+'</small>'+esc(n[1])+'</p>'}).join('')+'</div>':'<p class="hint" style="margin:0 0 10px">Pas encore de note.</p>')+
+   (r.st!=='val'?'<div class="cp-w"><textarea id="rf-t" rows="2" placeholder="Ajouter une note…"></textarea><button type="button" class="cp-ro pk" id="rf-mic" aria-label="Dicter">'+IC.micro+'</button></div>':'');
+  X.xopen('Notes','Réserve n° '+(i+1)+' · '+r.pc,hn,r.st!=='val'?'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="rf-add">Enregistrer</button>':'<button class="btn go" data-xclose>Fermer</button>',function(){
+   var tn=$('#rf-t');if(!tn)return;dictee2($('#rf-mic'),tn);$('#rf-add').addEventListener('click',function(){var v=(tn.value||'').trim();if(!v){tn.focus();return}r.notes=r.notes||[];r.notes.push([maint(),v]);saveCH();X.xclose();ficheRes2(c,i);X.toast('Note enregistrée','')})},true)}
+ X.xopen('Réserve n° '+(i+1),c.n,h,f,function(){
+  var ok=$('#rf-ok');if(ok)ok.addEventListener('click',function(){r.st='val';saveCH();X.xclose();ret();X.toast('Réserve levée',resOuv(c)?'Encore '+resOuv(c)+' en cours.':'Toutes les réserves sont levées.')});
+  var no=$('#rf-non');if(no)no.addEventListener('click',function(){r.st='ouv';saveCH();X.xclose();ret();X.toast('Renvoyée à '+e.n,'Il est prévenu par SMS (démo).')});
+  var fa=$('#rf-fait');if(fa)fa.addEventListener('click',function(){r.st='val';r.dc=jour();saveCH();X.xclose();ret();X.toast('Réserve levée','')});
+  var rl=$('#rf-rel');if(rl)rl.addEventListener('click',function(){X.toast('Relance envoyée',e.n+' reçoit un SMS (démo).')});
+  $('#rs-qui').addEventListener('click',qui);var q2=$('#rs-qui2');if(q2)q2.addEventListener('click',qui);
+  $('#rs-nts').addEventListener('click',notes)})}
 /* Réception : le tour du chantier avec le client, pièce par pièce, puis sa signature */
 function reception(c){var P=part(c),cli=cliDe(c)||{n:'Le client'};P.rcok=P.rcok||{};
  var h='<p class="hint" style="margin:0 0 10px">Faites le tour avec '+esc(cli.n)+'. Pour chaque pièce : tout va bien, ou une réserve.</p>'+pieces(c).map(function(p){var n=resL(c).filter(function(r){return r.pc===p[0]&&r.st!=='val'}).length,ok=!n&&P.rcok[p[0]];

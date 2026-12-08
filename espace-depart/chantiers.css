@@ -1007,3 +1007,30 @@ html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="corr"],html.rf.rfpg-on #chx .cp-tg.po
 @media (max-height:620px){html.rf.rfpg-on #chx .cp-tg .ch-st b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}}
 @media (max-height:700px){html.rf.rfpg-on #chx .cp-tg>.ch-st:not(.cp-tplan){min-height:0;padding:10px 12px;justify-content:center}html.rf.rfpg-on #chx .cp-tg>.ch-st:not(.cp-tplan) .ch-sti{display:none}html.rf.rfpg-on #chx .cp-tg>.ch-st:not(.cp-tplan) b{padding-top:0;margin:0}html.rf.rfpg-on #chx .cp-tg .cp-pl{margin-bottom:4px}#chx .cp-pop-a{padding:8px}}
 @media (max-height:620px){html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="rec"],html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="inv"]{display:none}}
+/* Fiche d'une réserve en tuiles (ficheRes2) : tout tient sans défiler */
+#x-in>.rs-f{flex:1 1 auto;min-height:0;display:grid;grid-template-rows:minmax(90px,1fr) auto auto;gap:10px}
+#xsheet .rs-t{background:var(--rf-card,#fff);border-radius:24px;border:0;box-shadow:none;color:inherit;font:inherit;text-align:left;min-width:0}
+#xsheet .rs-plan{display:flex;align-items:center;justify-content:center;padding:10px;min-height:0;overflow:hidden}
+#x-in .rs-plan svg.cp-pl{width:100%!important;height:100%!important;max-width:none;max-height:100%!important;aspect-ratio:auto;margin:0}
+#x-in .rs-plan .cp-pll{display:none}
+#xsheet .rs-tx{display:flex;align-items:center;gap:10px;padding:12px 14px}
+#xsheet .rs-tx .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#xsheet .rs-tx b{font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#xsheet .rs-tx small{font-size:12.5px;color:var(--rf-mute,#8E8E93);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xsheet .rs-tx .cp-pill{flex:none;white-space:nowrap}
+#xsheet .rs-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#xsheet .rs-ph{padding:0;overflow:hidden;height:104px;display:flex}
+#xsheet .rs-ph>*{flex:1;min-height:0!important;margin:0;border-radius:24px}
+#xsheet .rs-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;min-height:96px;cursor:pointer}
+#xsheet .rs-b .rs-i{width:34px;height:34px;border-radius:50%;background:var(--rf-soft,#EBEBE7);display:grid;place-items:center;margin-bottom:auto}
+#xsheet .rs-b .rs-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#xsheet .rs-b b{font-size:14px;margin-top:8px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xsheet .rs-b small{font-size:12px;color:var(--rf-mute,#8E8E93);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xsheet .rs-b.on{background:var(--rf-blk,#262628);color:#fff}#xsheet .rs-b.on .rs-i{background:rgba(255,255,255,.14)}#xsheet .rs-b.on small{color:rgba(255,255,255,.6)}
+#xsheet .rs-q{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#xsheet .rs-lk{display:inline-block;margin-top:12px}
+#xsheet .rs-nl{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+#xsheet .rs-nl p{margin:0;background:var(--rf-card,#fff);border-radius:18px;padding:10px 12px;font-size:14px}
+#xsheet .rs-nl small{display:block;font-size:11.5px;color:var(--rf-mute,#8E8E93)}
+@media (max-height:700px){#xsheet .rs-ph{height:84px}#xsheet .rs-b{min-height:78px;padding:10px}#xsheet .rs-b .rs-i{width:28px;height:28px}#xsheet .rs-b b{margin-top:4px}#x-in>.rs-f{gap:8px}#xsheet .rs-tx{padding:10px 12px}}
+@media (max-height:600px){#xsheet .rs-ph{height:70px}#xsheet .rs-b{min-height:64px;flex-direction:row;align-items:center;gap:8px}#xsheet .rs-b .rs-i{margin:0;flex:none}#xsheet .rs-b b{margin:0;font-size:13px}#xsheet .rs-b small{display:none}}
