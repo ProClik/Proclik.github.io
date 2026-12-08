@@ -1292,3 +1292,10 @@ html.rf.rfpg-on #x-in>.ch-cle>.hint{margin:0;font-size:12px}
  #xsheet .iv-p .rs-b:is([data-cpe],#cp-cli)>b{order:2}#xsheet .iv-p .rs-b:is([data-cpe],#cp-cli)>small{order:3}#xsheet .iv-p .rs-b:is([data-cpe],#cp-cli)>.rs-i{order:0}
 }
 #xsheet .ag-d2 label.rs-b .iv-mid i{color:var(--rf-ink,#0F0F10)}html[data-theme=dark] #xsheet .ag-d2 label.rs-b .iv-mid i{color:#F4F4F5}
+/* 8/12 Scanner (toutes les fenêtres en tuiles, même aspect partout) : tant qu'aucun document n'est ajouté, les 4 types remplissent la fenêtre en 2 × 2, sur SE comme sur iPad */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in:has(>.chs-ap:empty)>.chs-4{flex:1 1 auto!important;min-height:0;grid-template-columns:1fr 1fr!important;grid-auto-rows:minmax(0,1fr)!important;gap:10px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in:has(>.chs-ap:empty) .chs-t{container-type:size;min-height:0!important;height:auto;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-end;text-align:left;padding:clamp(12px,5%,24px)!important;border-radius:26px!important;gap:2px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in:has(>.chs-ap:empty) .chs-t svg{width:calc(clamp(28px,min(22cqh,20cqw),80px) * .46)!important;height:calc(clamp(28px,min(22cqh,20cqw),80px) * .46)!important;padding:calc(clamp(28px,min(22cqh,20cqw),80px) * .27)!important;margin-bottom:auto}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in:has(>.chs-ap:empty) .chs-t b{display:block!important;font-size:clamp(13px,min(9cqh,9cqw),30px)!important;font-weight:600}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in:has(>.chs-ap:empty) .chs-t small{display:block!important;font-size:clamp(11px,min(6cqh,6.5cqw),20px)!important;font-weight:500!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in:has(>.chs-ap:empty) .chs-t .chs-c{display:none!important}
