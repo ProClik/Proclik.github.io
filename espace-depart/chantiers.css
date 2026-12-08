@@ -1236,3 +1236,23 @@ html.rf.rfpg-on[data-theme=dark] #xsheet .chs-t:not([aria-pressed="true"]) svg{b
 #xsheet .iv-pg button:disabled{opacity:.35}#xsheet .iv-pg span{font-size:13px;font-weight:600;color:var(--rf-mute,#8E8E93);min-width:60px;text-align:center}
 #x-in>.iv-f>.iv-2{grid-template-columns:1fr auto}
 #x-in .iv-p:not(.iv-tous):not(.iv-ic){grid-template-columns:repeat(2,minmax(0,1fr))!important}#x-in .iv-p.iv-ic{grid-template-columns:repeat(3,minmax(0,1fr))!important}#x-in .iv-p.n1{grid-template-columns:1fr!important}
+
+/* 8/12 Nouvelle note / Nouvelle photo en tuiles */
+#x-in>.rs-nt{grid-template-rows:minmax(110px,1fr) auto}
+#x-in>.rs-nt>.rs-tt{align-items:stretch}
+#x-in>.rs-nt>.rs-tt textarea{height:100%}
+#xsheet .rs-b#nt-d.on,#xsheet .rs-b#ph-mic.on{background:#111;color:#fff}
+/* 8/12 Cyril : Finances = grand vide en bas + « chan-tier » coupé + sous-titre rogné → les 2 rangées prennent toute la hauteur, texte sur 2 lignes sans césure */
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg){flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg)>.ch-row{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg)>.ch-row>.ch-stg{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr)!important;align-items:stretch}
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st{height:auto;min-height:0;max-height:none}
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st b,html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st small{hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal;white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st{container-type:size;padding:clamp(12px,5%,24px)}
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st .ch-sti{width:clamp(28px,min(22cqh,20cqw),80px);height:clamp(28px,min(22cqh,20cqw),80px)}
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st .ch-sti svg{width:46%;height:46%}
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st b{font-size:clamp(13px,min(9cqh,10cqw),30px);margin-top:auto}
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st small{font-size:clamp(11px,min(6cqh,7.5cqw),20px)}
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st .ch-sti svg{width:46%!important;height:46%!important}
+html.rf.rfpg-on #chx .ch-st .ch-std{display:none}
+@container (min-height:200px){html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st .ch-std{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:8px;font-size:clamp(12px,min(5cqh,6.5cqw),17px);line-height:1.35;color:var(--rf-mute,#8E8E93);font-weight:500}}

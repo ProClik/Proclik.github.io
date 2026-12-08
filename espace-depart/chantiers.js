@@ -149,7 +149,8 @@ function chargerDossier(c){var o=dos(c);if(!o||!o.vrai||!enVrai())return;var k=c
  PCV.api('/espace/documents?c='+encodeURIComponent(k)).then(function(r){x.docs=r.documents||[];maj()},function(e){x.err=x.err||e.message;maj()});}
 function lignesDevis(c){if(c.L&&c.L.length)return c.L;var d=c.dv&&X.find(c.dv);if(d&&d.L)return d.L;return c.fin.ht?[{d:c.t,u:'forfait',q:1,p:c.fin.ht}]:[]}
 var PIECES={alpes:['Salle d\'attente','Accueil','Couloir'],lopez:['Salle de bain','Couloir'],perrin:['Combles'],rey:['Fournil']};
-function pieces(c){var L=[];(PIECES[c.id]||[]).concat(c.pieces||[]).forEach(function(p){if(p&&L.indexOf(p)<0)L.push(p)});
+/* 8/12 : deux fonctions pieces() se marchaient dessus (la 2e rend [nom,x,y,l,h]) → noms seuls ici */
+function pieceNoms(c){var L=[];(PIECES[c.id]||[]).concat(c.pieces||[]).forEach(function(p){if(Array.isArray(p))p=p[0];if(p&&p!=='Tout le chantier'&&L.indexOf(p)<0)L.push(p)});
  lignesDevis(c).forEach(function(l){if(l.pc&&L.indexOf(l.pc)<0)L.push(l.pc)});return L}
 function aPrevoir(c){return ((c.four||[]).concat(c.extra||[])).filter(function(x){return x[2]==='à prévoir'}).length}
 function liv(c){return window.PCPLAN&&PCPLAN.livraisons?PCPLAN.livraisons(c.id):[]}
@@ -488,7 +489,7 @@ function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
 function chwInfo(c,o){var L,x;
  if(o==='trav'){x=(c.ouv||[]).filter(function(y){return y[2]<100})[0];return [avc(c)+'<small>%</small>',x?'en ce moment : '+String(x[0]).toLowerCase():'travaux finis']}
  if(o==='agenda'){L=chwProchains(c);x=L[0];return [L.length||'—',x?(x.liv?x.t:String(x.j||'')+' · '+x.t):'rien de prévu']}
- if(o==='plan'){L=pieces(c);return [L.length||'—',L.length?(L.length>1?'pièces · ':'pièce · ')+L.slice(0,2).join(', '):'touchez pour l\'ouvrir']}
+ if(o==='plan'){L=pieceNoms(c);return [L.length||'—',L.length?(L.length>1?'pièces · ':'pièce · ')+L.slice(0,2).join(', '):'touchez pour l\'ouvrir']}
  if(o==='notes'){L=c.notes||[];x=L[L.length-1];return [L.length,x?String(Array.isArray(x)?x[1]||x[0]:x.t||''):'aucune note']}
  if(o==='mat'){L=matL(c);x=L.filter(function(m){return m.st!=='ok'}).length;return [L.length||'—',L.length?(x?x+' à préparer':'tout est prêt'):'rien de prévu']}
  if(o==='photo'){L=c.ph||[];return [L.length,L.length?(L.length>1?'photos du chantier':'photo du chantier'):'aucune photo']}
@@ -872,7 +873,14 @@ function tuilesRF(c,titre,L,cle,E){E=E||[];if(!L.length&&!E.length)return '';c._
   (L.length>cap?'<button class="ch-st" type="button" data-chall="'+cle+'"><span class="ch-sti">'+SVG(PW.docs)+'</span><b>Voir les '+L.length+'</b><small>'+esc(titre.toLowerCase())+'</small></button>':'')+'</div></div>'}
 function tuileRF(attr,ic,t,s2){return '<button class="ch-st ch-st-a" type="button" '+attr+'><span class="ch-sti">'+ic+'</span><b>'+t+'</b><small>'+s2+'</small></button>'}
 /* le choix « Créer » en fenêtre du bas (nouveau style) ; mêmes actions que les boutons d'avant */
-function creerFenetre(c,vrai){X.xopen('Créer','Pour '+c.n,(vrai?creerVrai(c):creerHTML(c)),'<button class="btn" data-xclose>Annuler</button>',function(){
+/* 8/12 Cyril « encore dans l'ancien style » : Créer en 4 tuiles (même aspect partout, rien sous le pli) */
+function creerTuiles(c,vrai){var at=vrai?'data-chvrai':'data-chnew',x=vrai?VD[c.dos]:null,P=x&&x.dem&&x.dem.pre_devis||[],Dv=vrai?(x&&x.docs||[]).filter(function(y){return y.type==='devis'}):(c.docs||[]).filter(function(d){return d.ty==='devis'}),dv=vrai?Dv.length:(c.fin&&c.fin.ht?Math.max(1,Dv.length):0);
+ var L=[['pre','Pré-devis',IC.devis,vrai?(P.length?P.length+' du formulaire':'quand le client remplit le formulaire'):'brouillon à vérifier'],
+  ['devis','Devis',IC.devis,vrai?(dv?dv+' déjà · part dans VosFactures':'part dans VosFactures'):(dv?'déjà un devis · brouillon':'brouillon à vérifier')],
+  ['ac','Facture d\'acompte',IC.acompte,dv?'reprend le devis':'créez d\'abord le devis'],
+  ['fact','Facture',IC.fact,dv?'de fin · reprend le devis':'créez d\'abord le devis']];
+ return '<div class="rs-q iv-p">'+L.map(function(q){var non=(q[0]==='ac'||q[0]==='fact')&&!dv;return '<button type="button" class="rs-t rs-b'+(non?' vide':'')+'" '+at+'="'+q[0]+'"><span class="rs-i">'+q[2]+'</span><b>'+esc(q[1])+'</b><small>'+esc(q[3])+'</small></button>'}).join('')+'</div>'}
+function creerFenetre(c,vrai){X.xopen('Créer','Pour '+c.n,(rfOn()?creerTuiles(c,vrai):vrai?creerVrai(c):creerHTML(c)),'<button class="btn" data-xclose>Annuler</button>',function(){
   $$('#xsheet [data-chnew]').forEach(function(b){b.addEventListener('click',function(){var t=b.dataset.chnew;X.xclose();if((t==='ac'||t==='fact')&&!c.fin.ht){X.toast('Créez d\'abord le devis','La facture reprend les lignes du devis.');return}setTimeout(function(){preFacture(c,t==='fact'?'solde':t)},300)})});
   $$('#xsheet [data-chvrai]').forEach(function(b){b.addEventListener('click',function(){X.xclose();var t=b.dataset.chvrai;setTimeout(function(){actionVrai(c,t)},300)})})})}
 /* aucune page ne défile : si la fiche dépasse au-dessus de la barre, les tuiles se resserrent pas à pas */
@@ -1047,7 +1055,10 @@ function rentaRF(c){var R=rentaData(c),f=R.f,m=R.m,cout=m?r2(m.ach+m.frais+m.sal
  var Dp=[{a:'data-rfr="cout"',ic:SVG(PW.eur),t:'Coût du chantier',s:e0(cout)+' HT'},
   {a:'data-rfr="ff"',ic:SVG(PW.fact),t:'Fournisseurs',s:R.FF.length?R.FF.length+' facture'+(R.FF.length>1?'s':'')+' · '+e0(m?m.ach:0)+' HT':'aucune facture'},
   {a:'data-rfr="cmd"',ic:SVG(PW.truck),t:'Commandes',s:(R.CMD.length||R.BL.length)?R.CMD.length+' · '+R.BL.length+' livraison'+(R.BL.length>1?'s':''):'aucune'}];
- var tu=function(x){return '<button class="ch-st ch-st-m" type="button" '+x.a+'><span class="ch-sti">'+x.ic+'</span><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></button>'};
+ /* 8/12 Cyril « quand il y a de la place, mets plus d'info dans le bloc » : une ligne en plus, montrée seulement si la tuile est assez haute */
+ V[0].d=c.fin.ht?'TVA '+fr(c.fin.tva)+' % · '+e0(f.ttc)+' TTC':'Le devis signé arrive ici';V[1].d=c.fin.ht?(f.rest?'Reste à encaisser '+e0(f.rest):'Tout est encaissé'):'';
+ Dp[0].d=m?'Achats '+e0(m.ach)+' · frais '+e0(m.frais)+' · salariés '+e0(m.sal):'';Dp[1].d=R.FF.slice(0,2).map(function(x){return x.t}).join(', ');Dp[2].d=R.CMD.slice(0,2).map(function(x){return x[0]}).join(', ');
+ var tu=function(x){return '<button class="ch-st ch-st-m" type="button" '+x.a+'><span class="ch-sti">'+x.ic+'</span><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small>'+(x.d?'<span class="ch-std">'+esc(x.d)+'</span>':'')+'</button>'};
  var fini=!c.fin.ht||!f.rest;
  return '<div class="rf-rg" hidden>'+rentaBarre(c)+'</div><div class="ch-row"><div class="sec-h"><h2>Vendu</h2>'+(c.fin.ht?'<span>'+e0(f.ttc)+' TTC</span>':'')+'</div><div class="ch-stg">'+V.map(tu).join('')+
    tuileRF('data-rfr="facturer"'+(fini?' data-rffini="1"':''),SVG('<path d="M12 5v14M5 12h14"/>'),'Facturer',!c.fin.ht?'après le devis':!f.rest?'tout est facturé':!c.fin.ac?'l\'acompte':'situation, solde')+'</div></div>'+
@@ -1251,10 +1262,49 @@ function notes(c){var P={},ord=[];(c.notes||[]).forEach(function(n){var p=n[2]||
  return (peutNoter()?'<button type="button" class="btn go cf-go" id="ch-nadd" data-outil="p" data-ol="Ajouter une note" data-oi="plus"><span class="lab"><span class="ic">'+IC.plus+'</span><span>Ajouter une note</span></span></button>':'')+
   '<div class="card ch-nt" id="ch-notes">'+(ord.length?ord.map(function(p){return '<h3>'+esc(p)+'</h3>'+P[p].slice().reverse().map(function(n){return '<div class="n">'+esc(n[1])+'<small>'+esc(n[0])+(n[3]?' · '+esc(n[3]):'')+'</small></div>'}).join('')}).join(''):'<p class="hint">Aucune note pour l\'instant.</p>')+'</div>';}
 var NP=null;
-function choixPieces(c,sel,id){var P=pieces(c);return '<div class="ch-pcs" id="'+id+'">'+['Tout le chantier'].concat(P).map(function(p){return '<button type="button" class="btn" data-pc="'+esc(p)+'" aria-pressed="'+(sel===p)+'">'+esc(p)+'</button>'}).join('')+'<button type="button" class="btn" data-pcnew>+ Autre pièce</button></div>'}
+function choixPieces(c,sel,id){var P=pieceNoms(c);return '<div class="ch-pcs" id="'+id+'">'+['Tout le chantier'].concat(P).map(function(p){return '<button type="button" class="btn" data-pc="'+esc(p)+'" aria-pressed="'+(sel===p)+'">'+esc(p)+'</button>'}).join('')+'<button type="button" class="btn" data-pcnew>+ Autre pièce</button></div>'}
 function lierPieces(c,id,cb){$$('#'+id+' [data-pc]').forEach(function(b){b.addEventListener('click',function(){$$('#'+id+' [data-pc]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});cb(b.dataset.pc)})});
  var n=$('#'+id+' [data-pcnew]');if(n)n.addEventListener('click',function(){var w=$('#'+id);if(w.querySelector('input'))return;n.insertAdjacentHTML('afterend','<input placeholder="Nom de la pièce" aria-label="Nom de la pièce" style="flex:1 1 160px;min-height:40px;border-radius:999px;padding:8px 14px">');var i=w.querySelector('input');i.focus();i.addEventListener('change',function(){var v=i.value.trim();if(!v)return;c.pieces=c.pieces||[];if(c.pieces.indexOf(v)<0)c.pieces.push(v);saveCH();cb(v);$$('#'+id+' [data-pc]').forEach(function(x){x.setAttribute('aria-pressed','false')});i.style.boxShadow='0 0 0 2px var(--acc)'})});}
-function noteSheet(c){NP=pieces(c)[0]||'Tout le chantier';
+/* 8/12 Cyril « toutes les fenêtres en tuiles » : Nouvelle note / Nouvelle photo (défilaient sur SE, pièces illisibles) */
+function choixPc(c,cur,cb){var L=['Tout le chantier'].concat(pieceNoms(c));
+ X.xopen('Où ?',c.n,'<div class="rs-q iv-p">'+L.map(function(p){var n=(c.notes||[]).filter(function(x){return x[2]===p}).length,k=(c.ph||[]).filter(function(x){return x[0]===p}).length;
+   return '<button type="button" class="rs-t rs-b'+(cur===p?' on':'')+'" data-pcc="'+esc(p)+'"><span class="rs-i">'+(p==='Tout le chantier'?IC.chantier||IC.plan:IC.plan)+'</span><b>'+esc(p)+'</b><small>'+(n||k?[n?n+' note'+(n>1?'s':''):'',k?k+' photo'+(k>1?'s':''):''].filter(Boolean).join(' · '):'rien encore')+'</small></button>'}).join('')+
+  '<button type="button" class="rs-t rs-b vide" data-pcc-new><span class="rs-i">+</span><b>Autre pièce</b><small>à nommer</small></button></div>',
+  '<button class="btn" data-xclose>Retour</button>',function(){
+  $$('[data-pcc]').forEach(function(b){b.addEventListener('click',function(){cb(b.dataset.pcc);X.xretour()})});
+  $('[data-pcc-new]').addEventListener('click',function(){
+   X.xopen('Autre pièce',c.n,'<div class="iv-fm"><label class="rs-t iv-in"><small>Nom de la pièce</small><input id="pcn-v" placeholder="Ex. : cellier" autocomplete="off"></label></div>',
+    '<button class="btn" data-xclose>Retour</button><button class="btn go" id="pcn-ok">Enregistrer</button>',function(){var i=$('#pcn-v');setTimeout(function(){i.focus()},60);
+    $('#pcn-ok').addEventListener('click',function(){var v=i.value.trim();if(!v){i.focus();return}c.pieces=c.pieces||[];if(c.pieces.indexOf(v)<0)c.pieces.push(v);saveCH();cb(v);X.xretour();X.xretour()})},true)})},true)}
+function noteSheet2(c){var F={pc:pieceNoms(c)[0]||'Tout le chantier',t:''};
+ X.xopen('Nouvelle note',c.n,'<div class="rs-f rs-nt"><div class="rs-t rs-tt"><textarea id="nt-t" placeholder="Écrivez la note…" aria-label="Note"></textarea></div>'+
+  '<div class="rs-g rs-g2"><button type="button" class="rs-t rs-b" id="nt-ou"><span class="rs-i">'+IC.plan+'</span><b></b><small>Où ?</small></button>'+
+  '<button type="button" class="rs-t rs-b" id="nt-d"><span class="rs-i">'+IC.micro+'</span><b>Dicter</b><small>parlez, elle s\'écrit</small></button></div></div>',
+  '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="nt-ok">Enregistrer</button>',function(){
+  var ta=$('#nt-t');ta.value=F.t;ta.addEventListener('input',function(){F.t=ta.value});$('#nt-ou b').textContent=F.pc;
+  dictee2($('#nt-d'),ta);
+  $('#nt-ou').addEventListener('click',function(){F.t=ta.value;choixPc(c,F.pc,function(p){F.pc=p})});
+  $('#nt-ok').addEventListener('click',function(){var v=ta.value.trim();if(!v){ta.focus();X.toast('La note est vide','Écrivez ou dictez-la.');return}
+   var m=window.PCROLE&&PCROLE.membre?PCROLE.membre():null,b=this,NP=F.pc;
+   if(m){b.disabled=true;PCROLE.api('/espace/note',{ch:c.id,t:v,pc:NP,d:maint()}).then(function(x){b.disabled=false;if(!x||!x.ok){X.toast('Note pas ajoutée',(x&&x.erreur)||'');return}c.notes=c.notes||[];c.notes.push(x.note);X.xclose();recharger('notes');X.toast('Note ajoutée',NP+' · signée '+m.n)},function(){b.disabled=false;X.toast('Pas de réseau','Réessayez quand vous aurez du réseau.')});return}
+   c.notes=c.notes||[];c.notes.push([maint(),v,NP]);saveCH();attente('note');X.xclose();recharger('notes');X.toast('Note ajoutée',NP+(en()?'':' · gardée sur le téléphone'))})})}
+function photoSheet2(c){var F={pc:pieceNoms(c)[0]||'Tout le chantier',t:'',L:[]};
+ X.xopen('Nouvelle photo',c.n,'<div class="rs-f rs-sg"><button type="button" class="rs-t rs-ph rs-vide" id="ph-gal"></button>'+
+  '<div class="rs-t rs-tt"><textarea id="ph-n" rows="2" placeholder="Une note sous la photo (facultatif)" aria-label="Note sous la photo"></textarea><button type="button" class="cp-ro pk" id="ph-mic" aria-label="Dicter">'+IC.micro+'</button></div>'+
+  '<div class="rs-g rs-g2"><button type="button" class="rs-t rs-b" id="ph-ou"><span class="rs-i">'+IC.plan+'</span><b></b><small>Où ?</small></button>'+
+  '<button type="button" class="rs-t rs-b" id="ph-cam"><span class="rs-i">'+IC.photo+'</span><b>Appareil photo</b><small>prendre maintenant</small></button></div></div>',
+  '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="ph-ok">Enregistrer</button>',function(){
+  var pb=$('#ph-gal'),ta=$('#ph-n');
+  function vue(){var n=F.L.length;if(n){pb.classList.remove('rs-vide');pb.innerHTML='<span class="rs-im" style="background-image:url('+F.L[n-1]+')"></span><small>'+(n>1?n+' photos':'1 photo')+' · en ajouter</small>'}else{pb.classList.add('rs-vide');pb.innerHTML=photoT('Choisir des photos',0)}
+   $('#ph-ou b').textContent=F.pc;$('#ph-ok').textContent=n>1?'Enregistrer les '+n:'Enregistrer'}
+  ta.value=F.t;ta.addEventListener('input',function(){F.t=ta.value});vue();
+  function ajoute(L){var n=L.length;L.forEach(function(f){reduire(f,function(u){if(u)F.L.push(u);if(--n===0)vue()})})}
+  boutonFichier(pb,'ph-gal','image/*',false,true,ajoute);boutonFichier($('#ph-cam'),'ph-cam','image/*',true,false,ajoute);
+  dictee2($('#ph-mic'),ta);
+  $('#ph-ou').addEventListener('click',function(){F.t=ta.value;choixPc(c,F.pc,function(p){F.pc=p})});
+  $('#ph-ok').addEventListener('click',function(){if(!F.L.length){X.toast('Prenez ou choisissez une photo d\'abord','');return}
+   var n=F.L.length,note=ta.value.trim(),q=maint();c.ph=c.ph||[];F.L.forEach(function(u){c.ph.push([F.pc,note,u,q])});saveCH();attente('photo');X.xclose();recharger('photo');X.toast(n>1?n+' photos ajoutées':'Photo ajoutée',F.pc+(cliky()?' · Cliky l\'analyse.':''))})})}
+function noteSheet(c){if(rfOn())return noteSheet2(c);NP=pieceNoms(c)[0]||'Tout le chantier';
  X.xopen('Nouvelle note',c.n,'<div class="col" style="gap:12px"><b style="font-size:14px">Où ?</b>'+choixPieces(c,NP,'np')+
   '<p class="hint" style="margin:0">Pièces reprises du devis et du plan.</p>'+
   '<textarea class="ch-txt" id="nt-t" placeholder="Écrivez la note, ou touchez « Dicter »" aria-label="Note"></textarea>'+
@@ -1285,7 +1335,7 @@ function photos(c){var ck=cliky();
   ((c.ph||[]).length?'<div class="ch-ph">'+c.ph.map(function(p,i){var mine=p.length>2;return '<figure data-phv="'+i+'" role="button" tabindex="0" aria-label="Voir la photo en grand : '+esc(p[0])+'"><span class="im"'+(p[2]?' style="background-image:url('+p[2]+')"':'')+'></span><figcaption><b>'+esc(p[0])+'</b>'+(mine?(p[1]?'<small>'+esc(p[1])+'</small>':'')+'<small>'+esc(p[3]||'')+'</small>':ck?'<span class="ck">Cliky : '+esc(p[1])+'</span>':'')+'</figcaption></figure>'}).join('')+'</div>':'<p class="hint">Aucune photo pour l\'instant.</p>')+
   (ck?'<p class="hint" style="margin-top:10px">Avec Cliky, les photos sont aussi analysées (hauteur estimée, défauts repérés).</p>':'')+'</div>';}
 var PH=null;
-function photoSheet(c){PH={L:[],pc:pieces(c)[0]||'Tout le chantier'};
+function photoSheet(c){if(rfOn())return photoSheet2(c);PH={L:[],pc:pieceNoms(c)[0]||'Tout le chantier'};
  X.xopen('Nouvelle photo',c.n,'<div class="col" style="gap:12px">'+
   '<div class="ch-pick"><button type="button" data-phf="cam">'+IC.photo+'Prendre une photo</button><button type="button" data-phf="gal">'+IC.docs+'Choisir des photos</button></div>'+
   '<div id="ph-ap"></div><b style="font-size:14px">Quelle pièce ?</b>'+choixPieces(c,PH.pc,'pp')+
@@ -2554,10 +2604,12 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
   var b=bar.querySelectorAll('button'),sp=bar.querySelector('span');
   var va=function(){T.forEach(function(t,i){t.hidden=i<pg*per||i>=pg*per+per});sp.textContent=(pg+1)+' sur '+np;b[0].disabled=pg===0;b[1].disabled=pg>=np-1};
   b[0].addEventListener('click',function(){if(pg>0){pg--;va()}});b[1].addEventListener('click',function(){if(pg<np-1){pg++;va()}});va()}
- function ajuste(){[].forEach.call(xi.querySelectorAll('.mt-sc'),pages);[].forEach.call(xi.querySelectorAll('.iv-p'),tient);var L=xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em');for(var i=0;i<L.length;i++){var e=L[i];e.style.fontSize='';if(!e.offsetParent)continue;
+ function ajuste(){[].forEach.call(xi.querySelectorAll('.mt-sc'),pages);[].forEach.call(xi.querySelectorAll('.iv-p'),tient);var L=[].slice.call(xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em')).concat([].slice.call(document.querySelectorAll('#chx .ch-st b,#chx .ch-st small')));for(var i=0;i<L.length;i++){var e=L[i];e.style.fontSize='';if(!e.offsetParent)continue;
    var f=parseFloat(getComputedStyle(e).fontSize),n=0;while(coupe(e)&&f>10&&n<12){f-=1;e.style.fontSize=f+'px';n++}}}
  function plus(){clearTimeout(t);t=setTimeout(ajuste,40)}
- new MutationObserver(plus).observe(xi,{childList:true,subtree:true});addEventListener('resize',plus)})();
+ new MutationObserver(plus).observe(xi,{childList:true,subtree:true});addEventListener('resize',plus);
+ /* 8/12 la même règle sur les pages du chantier (tuiles .ch-st) : le texte rapetisse au lieu d'être coupé */
+ var cx=document.getElementById('chx');if(cx)new MutationObserver(plus).observe(cx,{childList:true,subtree:true})})();
 window.PCCH={docsALire:function(){return cliky()?docsALire():[]},relire:relireAttente,gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},bout:function(id,k,o){var c=CH[id];if(c)agBout(c,k,o)},jours:function(id){var c=CH[id];return c?agJoursCh(c):[]},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer};
 if(X.setCurCh)liste();
 setTimeout(scanReprendre,1200);

@@ -855,10 +855,14 @@ page();if(window.PCF2Rendre)PCF2Rendre();
 (function(){var K=34/174,KB=24/231,MIN=56,TUI='.rftl:not(.rf-ctgo),#f2m .rfmo>.rf-bg,#f2m .rfmo>.rf-sm,#ep-creer>button,#xsheet .rg-home .ch-st,.mo-pan .mq-t';
  if(!window.ResizeObserver||!window.WeakMap)return;var INF=new WeakMap();
  function lit(t){var o=INF.get(t);if(o)return o;var cs=getComputedStyle(t),a=cs.borderTopLeftRadius,z=cs.borderBottomRightRadius;
-  o={pc:/%/.test(a+z),tl:parseFloat(a)||0,br:parseFloat(z)||0,tu:t.matches(TUI)};INF.set(t,o);return o}
+  o={pc:/%/.test(a+z),tl:parseFloat(a)||0,br:parseFloat(z)||0,tu:t.matches(TUI),p:[cs.paddingTop,cs.paddingRight,cs.paddingBottom,cs.paddingLeft].map(function(x,i){return t["_rp"+i]?t._rpo[i]:parseFloat(x)})};INF.set(t,o);return o}
+ /* 8/12 16h Cyril « rien qui dépasse » : un texte collé au bord est rogné par un grand arrondi → la marge intérieure
+    suit l'arrondi (au moins 30 % du rayon, la part du coin qui est coupée), seulement pour les blocs avec du texte et sans photo */
+ function marge(t,o,r,bas){if(!/\S/.test(t.textContent||"")||t.querySelector("img,canvas,video,.rs-im,textarea"))return;var need=Math.ceil(r*.3)+2,P=o.p,S=["top","right","bottom","left"];
+  for(var i=0;i<4;i++){if(bas&&i===0)continue;var k="padding-"+S[i];if(P[i]<need){if(t["_rp"+i]!==need){t._rpo=t._rpo||[];t._rpo[i]=P[i];t["_rp"+i]=need;t.style.setProperty(k,need+"px","important")}}else if(t["_rp"+i]){t["_rp"+i]=0;t.style.removeProperty(k)}}}
  function pose(t){var o=lit(t),w=t.offsetWidth,h=t.offsetHeight,m=Math.min(w,h);if(m<8)return;
   var v,bas;if(o.tu)v=K*m;else{if(m<MIN||o.pc)return;var r=Math.max(o.tl,o.br);if(r<6||r>=m/2-1)return;if(o.tl>0&&o.br>0)v=K*m;else if(!o.tl&&o.br>0){v=KB*m;bas=1}else return}
-  v=Math.round(v)+"px";var val=bas?"0 0 "+v+" "+v:v;if(t._rfa!==val){t._rfa=val;t.style.setProperty("border-radius",val,"important")}}
+  marge(t,o,v,bas);v=Math.round(v)+"px";var val=bas?"0 0 "+v+" "+v:v;if(t._rfa!==val){t._rfa=val;t.style.setProperty("border-radius",val,"important")}}
  var RO=new ResizeObserver(function(E){E.forEach(function(e){pose(e.target)})});
  /* 8/12 scan propre : l'image d'un document (aperçu du Scanner, document en grand, doubles côte à côte) garde ses coins :
     un grand arrondi cachait des chiffres dans les coins de la feuille (Cyril : « il ne manque aucune information ») */
