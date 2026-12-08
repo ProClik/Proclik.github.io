@@ -2040,3 +2040,38 @@ html.rf #rfpl .rfmg.rf-n3 button.rf-mb.rf-on>span:first-child{color:#fff}html.rf
  html.rf #rfpl .rfmg.rf-n3 .rf-br em{-webkit-line-clamp:1;white-space:nowrap;display:block;text-overflow:ellipsis}
  html.rf #rfpl .rfmg.rf-n3 button.rf-mb.rf-on::before{left:3px;right:3px;top:3px;bottom:19px;border-radius:10px}}
 html[data-theme=dark] #rfpl .rfmg.rf-n2 .rf-br em{background:#2C2C2E}
+html.rf #rfpl .rfmg .rf-br em .rf-av,html.rf #rfpl .rfmg .rf-br em small{display:none}html.rf #rfpl .rfmg .rf-br em .rf-nm,html.rf #rfpl .rfmg .rf-br em b{font:inherit;color:inherit}
+/* 8/12 Cyril « le 3 est le meilleur, on peut faire beaucoup mieux » : 4 = comme un agenda (chiffre en haut à gauche, jour choisi = pastille noire
+   autour du chiffre, nom du chantier en grand + ville et nombre de jours dessous) ; 5 = pareil + rond aux initiales du client (photo client des images de référence) */
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb{align-items:flex-start;padding:8px 8px 0 8px}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb>span:first-child{min-width:28px;height:28px;padding:0 6px;border-radius:10px;display:grid;place-items:center;font-size:14px;font-weight:600}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb>.rf-pts{position:absolute;top:20px;right:10px}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on{background:var(--rf-card);color:var(--rf-ink)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on:has(.rf-br.l0){background:transparent}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0{background:var(--rf-card);border-color:var(--rf-blk)}html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.pa{border-color:#C7C7CC}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on>span:first-child{background:var(--rf-blk);color:#fff}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on .rf-pts i{background:#AEAEB2}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em{display:flex;align-items:center;gap:8px;left:10px;bottom:10px;top:auto;right:auto;width:auto;max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 20px);padding:0;background:none;color:var(--rf-ink);white-space:nowrap;overflow:hidden;-webkit-line-clamp:unset}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em .rf-nm{display:flex;flex-direction:column;gap:1px;min-width:0}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em b{font-size:13px;line-height:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em small{display:block;font-size:11px;line-height:14px;font-weight:500;color:var(--rf-mute);overflow:hidden;text-overflow:ellipsis}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.pa em{opacity:1;color:var(--rf-mute)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em .rf-av{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:#EDEDF0;color:var(--rf-ink);font-size:11px;font-weight:600;font-style:normal}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.pa em .rf-av{opacity:.6}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-gl .rf-br em{color:#fff}
+@media (max-width:700px){
+ html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb{padding:5px 4px 0 4px}
+ html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb>span:first-child{min-width:24px;height:24px;padding:0 4px;border-radius:8px;font-size:13px}
+ html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb>.rf-pts{top:30px;left:10px;right:auto}
+ html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em{left:6px;bottom:6px;gap:5px;max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 10px)}
+ html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em b{font-size:10.5px;line-height:13px}
+ html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em small{display:none}
+ html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em .rf-av{width:20px;height:20px;font-size:8.5px}}
+@media (min-width:701px) and (max-height:860px){html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br em small{display:none}}
+html[data-theme=dark] #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em .rf-av{background:#2C2C2E}
+/* 4 / 5 : aujourd'hui = la tuile noire du 3 (posée dans le contour, en haut), chiffre en blanc à gauche ; le nom reste dessous */
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on>span:first-child{background:none;color:#fff;position:relative;z-index:2}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on::before{content:"";position:absolute;left:5px;right:5px;top:5px;bottom:52px;border-radius:12px;background:var(--rf-blk);z-index:1;pointer-events:none}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on .rf-pts i{background:#fff}
+@media (min-width:701px) and (max-height:860px){html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on::before{bottom:36px}}
+@media (max-width:700px){html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on::before{left:3px;right:3px;top:3px;bottom:24px;border-radius:10px}}
