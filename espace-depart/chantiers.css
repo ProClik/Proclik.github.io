@@ -1180,3 +1180,8 @@ html.rf.rfpg-on #chx .chw-sous #ch-four .it.fo .tx{min-width:0;flex:1 1 auto;ove
 html.rf.rfpg-on #chx .chw-sous #ch-four .it.fo .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 8/12 20h14 Cyril « le numéro n'est pas grisé comme le texte » → le nombre prend toujours la couleur du nom */
 html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo .tx b .fo-qn{color:inherit!important}
+/* 8/12 20h18 Cyril : flèche pour déplier un nom de fourniture trop long (décale les lignes du dessous) */
+html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo .fo-ouv-b{flex:none;width:20px;height:20px;margin:0 4px 0 0;padding:0;border:0;border-radius:50%;background:#eeeef0;color:#3a3a3c;display:grid;place-items:center;cursor:pointer}
+html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo .fo-ouv-b svg{transition:transform .2s}
+html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo.fo-ouvert .fo-ouv-b svg{transform:rotate(180deg)}
+html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo.fo-ouvert .tx b{white-space:normal;overflow:visible;text-overflow:clip}
