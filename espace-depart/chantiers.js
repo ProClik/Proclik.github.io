@@ -1849,19 +1849,21 @@ function resCard(c){var R=resL(c),P=part(c),n=resOuv(c),cli=cliDe(c),tri=X.lsGet
  return h+'</div>'}
 /* qui peut corriger : entreprises invitées, salariés (module Équipe), vous */
 function quiChoix(c){var L=part(c).ent.map(function(e){return [e.id,e]});if(equipeOn())eqsL().forEach(function(s){L.push(['sal:'+s[0],entDe(c,'sal:'+s[0])])});L.push(['moi',{n:'Vous',ic:'archi'}]);return L}
-function signaler(c,pc0,retour){var F={pc:pc0||'',ent:'',ph:0},Pz=pieces(c);if(Pz.length===1)F.pc=Pz[0][0];
+function signaler(c,pc0,retour){var F={pc:pc0||'',ent:'',ph:0,phs:[]},Pz=pieces(c);if(Pz.length===1)F.pc=Pz[0][0];
  var h='<div class="ch-f"><button type="button" class="cp-phb" id="rs-ph">'+photoT('Prendre une photo',0)+'</button>'+
   '<div class="cp-w" style="margin-top:4px"><textarea id="rs-t" rows="2" placeholder="Ce qui ne va pas, en une phrase…"></textarea><button type="button" class="cp-ro pk" id="rs-mic" aria-label="Dicter">'+IC.micro+'</button></div>'+
   (Pz.length>1?'<p class="hint" style="margin:12px 0 6px">Où ?</p><div class="cp-chs">'+Pz.map(function(p){return '<button type="button" class="cp-chp" data-rspc="'+esc(p[0])+'" aria-pressed="'+(F.pc===p[0])+'">'+esc(p[0])+'</button>'}).join('')+'</div>':'')+
   '<p class="hint" style="margin:12px 0 6px">Qui doit corriger ?</p><div class="cp-chs">'+quiChoix(c).map(function(q){return '<button type="button" class="cp-chp" data-rsent="'+esc(q[0])+'" aria-pressed="false"><span class="cp-mini">'+icQ(q[1])+'</span>'+esc(q[1].n)+'</button>'}).join('')+'</div></div>';
  X.xopen('Signaler un problème',c.n,h,'<button class="btn" data-xclose>Annuler</button><button class="btn go" id="rs-ok">Envoyer</button>',function(){
-  var pb=$('#rs-ph');pb.addEventListener('click',function(){F.ph=1;pb.innerHTML=photoT('Photo prise',1)});
+  var pb=$('#rs-ph');function vuePh(){if(!F.phs.length){pb.innerHTML=photoT('Prendre une photo',0);return}pb.innerHTML='<span class="cp-ph on rs-sph" style="background-image:url('+F.phs[0]+')"><small>'+(F.phs.length>1?F.phs.length+' photos':'1 photo')+' · ajouter</small></span>'}
+  pb.addEventListener('click',function(){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;
+   inp.addEventListener('change',function(){var L=[].slice.call(inp.files||[]),n=L.length;if(!n)return;L.forEach(function(fl){reduire(fl,function(u){if(u)F.phs.push(u);if(--n===0){F.ph=F.phs.length?1:0;vuePh()}})})});inp.click()});
   dictee2($('#rs-mic'),$('#rs-t'));
   $$('[data-rspc]').forEach(function(b){b.addEventListener('click',function(){F.pc=b.dataset.rspc;$$('[data-rspc]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})})});
   $$('[data-rsent]').forEach(function(b){b.addEventListener('click',function(){F.ent=b.dataset.rsent;$$('[data-rsent]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})})});
   $('#rs-ok').addEventListener('click',function(){var t=($('#rs-t').value||'').trim();if(!t){$('#rs-t').focus();X.toast('Une phrase suffit','Par exemple : la porte frotte en bas.');return}
    if(!F.pc){X.toast('Où est-ce ?','Touchez la pièce.');return}if(!F.ent){X.toast('Qui doit corriger ?','Touchez une entreprise ou une personne.');return}
-   resL(c).push({id:'r'+Date.now().toString(36),t:t,ent:F.ent,pc:F.pc,st:'ouv',par:'moi',d:jour(),ph:F.ph});saveCH();var e=entDe(c,F.ent);
+   resL(c).push({id:'r'+Date.now().toString(36),t:t,ent:F.ent,pc:F.pc,st:'ouv',par:'moi',d:jour(),ph:F.ph,phav:F.phs[0],phavs:F.phs.slice(1)});saveCH();var e=entDe(c,F.ent);
    X.toast('Réserve envoyée',F.ent==='moi'?'Elle est dans votre liste.':e.n+' est prévenu'+(e.sal?'':'e')+' par SMS (démo).');if(retour)retour();else{X.xclose();recharger(ong==='conv'?'conv':'equipe','#cp-res')}})},!!retour)}
 function ficheRes(c,i){if(rfOn())return ficheRes2(c,i);var r=resL(c)[i];if(!r)return;var e=entDe(c,r.ent),s=RST[r.st];
  var h=planRes(c,r.pc)+'<div class="cp-tete" style="margin-top:12px"><span class="cp-mi gros">'+icQ(e)+'</span><div><b>'+esc(r.t)+'</b><small>'+esc(e.n)+' · '+esc(r.pc)+'</small></div></div>'+
@@ -1892,7 +1894,7 @@ function ficheRes2(c,i){var r=resL(c)[i];if(!r)return;var e=entDe(c,r.ent),s=RST
   if(typeof u==='string')return '<button type="button" class="rs-t rs-ph" data-rsph="'+k+'"><span class="rs-im" style="background-image:url('+u+')"></span><small>'+esc(lab)+'</small></button>';
   if(on)return '<button type="button" class="rs-t rs-ph" data-rsph="'+k+'">'+PCPH.grand(r,k,lab)+'</button>';
   return r.st==='val'?'<div class="rs-t rs-ph rs-vide">'+photoT(k?'Pas de photo après':'Pas de photo',0)+'</div>':'<button type="button" class="rs-t rs-ph rs-vide" data-rsadd="'+k+'">'+photoT(k?'Ajouter la photo après':'Ajouter une photo',0)+'</button>'}
- var h='<div class="rs-f"><div class="rs-phs">'+tph(0,av,'Avant · '+r.d)+tph(1,ap,'Après · '+(r.dc||jour()))+'</div>'+
+ var h='<div class="rs-f"><div class="rs-phs">'+tph(0,av,'Avant · '+((r.phavs||[]).length?((r.phavs.length+1)+' photos'):r.d))+tph(1,ap,'Après · '+(r.dc||jour()))+'</div>'+
   '<div class="rs-t rs-tx"><div class="tx"><b>'+esc(r.t)+'</b><small>'+esc(r.pc)+' · le '+esc(r.d)+' par '+(r.par==='cli'?esc(entDe(c,'cli').n):'vous')+'</small></div><span class="cp-pill '+s[1]+'">'+s[0]+'</span></div>'+
   '<div class="rs-g">'+
    '<button type="button" class="rs-t rs-mp" id="rs-plan" aria-label="Voir le plan en grand">'+planRes(c,r.pc)+'<small>'+esc(r.pc)+'</small></button>'+
@@ -1901,9 +1903,11 @@ function ficheRes2(c,i){var r=resL(c)[i];if(!r)return;var e=entDe(c,r.ent),s=RST
   '</div></div>';
  var f=r.st==='corr'?'<button class="btn" id="rf-non">Pas encore</button><button class="btn go" id="rf-ok">Valider</button>':
   r.st==='ouv'?(!r.ent?'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="rs-qui2">Confier</button>':r.ent==='moi'?'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="rf-fait">C\'est corrigé</button>':'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="rf-rel">Relancer '+esc(e.n)+'</button>'):'<button class="btn go" data-xclose>Fermer</button>';
- function voir(k){var L=[];if(av)L.push(['Avant',r.pc,typeof r.phav==='string'?r.phav:'',r.d]);if(ap)L.push(['Après',r.pc,typeof r.pha==='string'?r.pha:'',r.dc||jour()]);if(L.length)phVoir({ph:L},av?k:0)}
+ function voir(k){var L=[];if(av)L.push(['Avant',r.pc,typeof r.phav==='string'?r.phav:'',r.d]);(r.phavs||[]).forEach(function(u,j){L.push(['Avant '+(j+2),r.pc,u,r.d])});if(ap)L.push(['Après',r.pc,typeof r.pha==='string'?r.pha:'',r.dc||jour()]);if(L.length)phVoir({ph:L},k&&ap?L.length-1:0)}
  function ajoute(k){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');
-  inp.addEventListener('change',function(){var fl=inp.files&&inp.files[0];if(!fl)return;reduire(fl,function(u){if(!u)return;if(k){r.pha=u;r.dc=jour()}else r.phav=u;saveCH();X.xclose();ficheRes2(c,i);X.toast('Photo ajoutée','')})});inp.click()}
+  inp.addEventListener('change',function(){var fl=inp.files&&inp.files[0];if(!fl)return;reduire(fl,function(u){if(!u)return;if(k){r.pha=u;r.dc=jour()}else r.phav=u;saveCH();X.xclose();ficheRes2(c,i);if(k&&r.st!=='val')corrige(u);else X.toast('Photo ajoutée','')})});inp.click()}
+ function corrige(u){X.xopen('C\'est corrigé ?','Réserve n° '+(i+1)+' · '+r.pc,'<div class="rs-cq"><span class="rs-im" style="background-image:url('+u+')"></span></div><p class="rs-cqt">'+esc(r.t)+'</p>','<button class="btn" data-xclose>Pas encore</button><button class="btn go" id="rs-cok">Oui, je valide</button>',function(){
+  $('#rs-cok').addEventListener('click',function(){r.st='val';r.dc=jour();saveCH();X.xclose();ret();X.toast('Réserve levée',resOuv(c)?'Encore '+resOuv(c)+' en cours.':'Toutes les réserves sont levées.')})},true)}
  function plan(){X.xopen('Plan','Réserve n° '+(i+1)+' · '+r.pc,'<div class="rs-pg">'+planRes(c,r.pc)+'</div>','<button class="btn go" data-xclose>Fermer</button>',null,true)}
 function qui(){var hq='<div class="rs-q">'+quiChoix(c).map(function(q){return '<button type="button" class="rs-t rs-b'+(q[0]===r.ent?' on':'')+'" data-rsq="'+esc(q[0])+'"><span class="rs-i">'+icQ(q[1])+'</span><b>'+esc(q[1].n)+'</b><small>'+esc(q[1].m||'')+'</small></button>'}).join('')+'</div>'+
    (e.sal?'<a class="lnk rs-lk" href="invite.html?s='+encodeURIComponent(e.n)+'&ch='+encodeURIComponent(c.id)+'" target="_blank" rel="noopener">Voir la page de '+esc(e.n)+'</a>':'');

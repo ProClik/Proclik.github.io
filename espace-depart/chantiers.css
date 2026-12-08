@@ -1041,3 +1041,9 @@ html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="corr"],html.rf.rfpg-on #chx .cp-tg.po
 #xsheet .rs-nl small{display:block;font-size:11.5px;color:var(--rf-mute,#8E8E93)}
 @media (max-height:700px){#xsheet .rs-b,#xsheet .rs-mp{min-height:80px;padding:10px}#xsheet .rs-b .rs-i{width:28px;height:28px}#xsheet .rs-b b{margin-top:4px}#x-in>.rs-f{gap:8px}#xsheet .rs-tx{padding:10px 12px}}
 @media (max-height:600px){#xsheet .rs-b,#xsheet .rs-mp{min-height:68px}#xsheet .rs-b small{display:none}#xsheet .rs-b b{font-size:13px}}
+
+/* Signaler : vraie photo ; « C'est corrigé ? » après la photo Après ; iPad : plan de la page Réserves en grand */
+#xsheet .rs-sph{background:center/cover no-repeat}#xsheet .rs-sph>small{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+#x-in>.rs-cq{flex:1 1 auto;min-height:120px;position:relative;border-radius:24px;overflow:hidden;background:#262628}
+#xsheet .rs-cqt{margin:12px 2px 0;font-size:15px;font-weight:600;line-height:1.3}
+html.rf.rfpg-on #chx .cp-tg .cp-tplan svg.cp-pl{max-width:none;margin:0 auto}
