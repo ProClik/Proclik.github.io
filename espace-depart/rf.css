@@ -1916,3 +1916,9 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .rl-ic svg{margin:0!important;vertical-align:0!important;display:block!important;position:static!important}
 /* 8/12 0h40 : petits téléphones (≤ 660 px de haut) : tuiles Documents resserrées, le sous-titre reste lisible */
 @media (max-height:660px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t{padding:8px 12px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-i{width:26px;height:26px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-i svg{width:15px;height:15px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-n{font-size:24px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t b{font-size:14px;line-height:1.12;margin-top:1px;white-space:normal!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos{gap:6px}}
+
+/* 8/12 Cyril (captures Bons de livraison / Cliky lit votre document) : bande noire sous les boutons du bas d'une fenêtre.
+   Au retour d'un écran de l'iPhone (photo, fichier, aperçu d'un document), l'appli peut garder un écran un peu plus court :
+   le dessous laissait voir le noir du fond. Fenêtre ouverte = le fond du dessous prend la couleur claire de la fenêtre
+   (la bande de l'heure reste noire : elle prend la couleur de la fenêtre ouverte). */
+html.rf.rfpg-on.rf-fen{background-color:var(--rf-bg)!important}
