@@ -63,8 +63,9 @@ function liste(){var L=lire(),pd=function(p){return !!(p.nd||p.demande||p.ghl)};
   var GG=G.map(function(g){return [g[0],g[2].length+(g[1]?' · '+g[1]:''),g[2].map(function(p){var c=client(p.cli),M=manque(p);return tq('data-plo="'+esc(p.id)+'"'+(M.length?' data-pt="'+M.length+'"':''),ICO,c?c.n:(p.nom||'Plan sans client'),M.length?'Manque '+M.join(', '):quand(p.maj||p.cree),M.length?'al':'')})]});
   GG.push(['Dessinés par vos clients',DC.length+' · avec leur demande',DC.map(function(x){return tq('data-plcl="'+esc(x.contact)+'"',ICO,x.client||'Client',x.ville||'Avec sa demande')})]);
   var n=L.length+DC.length;h='<div class="rf-xhd" hidden data-k="Vos plans" data-n="'+(n?n+' plan'+(n>1?'s':''):'Aucun plan')+'" data-u="" data-s="'+esc(n?'Choisissez le genre en haut, puis touchez un plan':'Dessinez pendant une visite, ou prenez un plan papier en photo')+'"></div>'+
-   (n?menuG(GG):'<div class="iv-f iv-seul"><div class="iv-p rs-q n1"><div class="rs-t rs-b iv-nb vide"><span class="rs-i">'+ICO+'</span><b>Pas encore de plan</b><small>Dessinez-en un, ou prenez une photo</small></div></div></div>');
-  pied='<button type="button" class="btn" data-plphoto>Photo d\'un plan</button><button type="button" class="btn go" data-plnew>Dessiner un plan</button>'}
+   (n?menuG(GG):'<div class="pl-tu"><button type="button" class="pl-t" data-plnew><span class="pl-ti">'+ICPLUS+'</span><b>Dessiner un plan</b><small>Pendant une visite, pièce par pièce</small></button>'+
+   '<button type="button" class="pl-t" data-plphoto><span class="pl-ti">'+ICPH+'</span><b>Photo d\'un plan</b><small>Un plan sur papier ? Cliky le dessine</small></button></div>');
+  pied=n?'<button type="button" class="btn" data-plphoto>Photo d\'un plan</button><button type="button" class="btn go" data-plnew>Dessiner un plan</button>':''}
  X.xopen('Mes plans','Tous vos plans, rangés par genre',h,pied,null);}
 
 function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}

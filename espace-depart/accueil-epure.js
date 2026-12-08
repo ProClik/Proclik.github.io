@@ -288,7 +288,9 @@ W.musique=function(z){var pr=lsG("pc-ep-musique","")||"",M=MUS.filter(function(m
   return '<span class="ep-hd">'+cap("MUSIQUE")+'<button type="button" class="ep-lien" data-f2="ep-musique">'+(M?"Changer":"Mon appli")+"</button></span>"+'<span class="ep-fin ep-mus3'+(z==="G"?" g":"")+'">'+MUS.map(function(m){return b(m,m[0]===pr)}).join("")+"</span>"+(z==="G"?sub("Un toucher ouvre l'appli sur votre téléphone.","ep-mil"):"")};
 W.creer=function(z){var CR=F.clikyOn()?[["predevis","plan","Pré-devis"],["devis","de","Devis"]]:[["devis","de","Devis"]];
   CR=CR.concat([["facture","fa","Facture"],["depense","photo","Dépense"],["client","user","Client"],["rdv","cal","RDV"]]);if(z==="P")CR=CR.slice(0,4);
-  return cap("CRÉER")+'<span class="ep-ics '+z+'">'+CR.map(function(x){return '<button type="button" data-f2cree="'+x[0]+'"><span>'+I(x[1])+"</span>"+x[2]+"</button>"}).join("")+"</span>"};
+  /* 8/12 idée 4 : une ligne utile sous le nom, montrée seulement si la tuile est assez haute (rf.css .rf-mx) */
+  var AIDE={predevis:"Cliky le prépare avec vos prix",devis:"Pour un client, pièce par pièce",facture:"Acompte ou facture finale",depense:"Photo du ticket ou de la facture",client:"Particulier ou professionnel",rdv:"Ajouté à votre planning"};
+  return cap("CRÉER")+'<span class="ep-ics '+z+'">'+CR.map(function(x){return '<button type="button" data-f2cree="'+x[0]+'"><span>'+I(x[1])+"</span>"+(z==="G"&&AIDE[x[0]]?'<small class="rf-mx rf-mxc"><i>'+AIDE[x[0]]+"</i></small>":"")+(z==="G"?'<b class="ep-lb">'+x[2]+"</b>":x[2])+"</button>"}).join("")+"</span>"};
 
 /* ---------- taille Mini (Cyril 30/11 : « 4 dans 1 petite », seulement pour ceux qui ont peu à montrer) :
    l'icône, un chiffre, un mot ; un toucher ouvre la page ---------- */
