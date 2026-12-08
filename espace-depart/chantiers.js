@@ -258,7 +258,19 @@ function materiel(c){var L=matL(c),pr=L.filter(function(m){return m.st==='ok'}).
   (L.length?'<div class="ch-stg">'+L.slice(0,cap).map(tu).join('')+(L.length>cap?'<button class="ch-st" type="button" data-matall><span class="ch-sti">'+IC.mat+'</span><b>Voir les '+L.length+'</b><small>tout le matériel</small></button>':'')+'</div>'
    :'<div class="ch-stg"><button class="ch-st ch-st-a" type="button" data-matadd><span class="ch-sti">'+IC.plus+'</span><b>Ajouter</b><small>machines, outils</small></button></div><p class="hint" style="margin-top:10px">Notez ici les machines et outils à emporter ou à louer pour ce chantier. Ils restent noirs tant qu\'ils ne sont pas sur place.</p>')+
   '</div>'+(c.st!=='done'?'<button type="button" class="btn go cf-go" id="ch-madd" data-outil="p" data-ol="Ajouter" data-oi="plus" hidden><span class="lab"><span class="ic">'+IC.plus+'</span><span>Ajouter</span></span></button>':'')}
-function matFenetre(c,i){var L=matL(c),m=L[i];if(!m)return;var st=m.st,q=m.q||'';
+/* 8/12 Cyril « pour toutes les fenêtres » : un outil du chantier en tuiles */
+function matFenetre2(c,i){var L=matL(c),m=L[i];if(!m)return;var st=m.st,arm=0;
+ var Af=matConflit(c,m),qf=m.k==='autre'?0:mmQ(m.k),of=(monMat()[m.k]||{}).ou,ICS={pr:IC.mat,lo:IC.fact,re:IC.coche,ok:IC.chantier};
+ var info=Af?'Vous en avez '+qf+', aussi prévu sur '+Af.map(function(x){return x.n}).join(', '):qf?'Dans votre matériel : '+qf+(of?' · '+of:''):'';
+ var h='<div class="iv-f"><div class="iv-p n4">'+MATE.map(function(e){return '<button type="button" class="rs-t rs-b'+(e[0]===st?' on':'')+'" data-mate="'+e[0]+'" aria-pressed="'+(e[0]===st)+'"><span class="rs-i">'+(ICS[e[0]]||IC.mat)+'</span><b>'+e[1]+'</b><small>'+e[2]+'</small></button>'}).join('')+'</div>'+
+  '<div class="iv-2"><label class="rs-t iv-in"><small>Chez qui, jusqu\'à quand</small><input id="mat-q" value="'+esc(m.q||'')+'" placeholder="Facultatif" autocomplete="off"></label>'+
+  '<button type="button" class="rs-t rs-b iv-icb" id="mat-del"><span class="rs-i">'+IC.croix+'</span><b>Enlever</b></button></div></div>';
+ X.xopen(m.n,c.n+(info?' · '+info:''),h,'<button class="btn" data-xclose>Annuler</button><button class="btn go" id="mat-ok">Enregistrer</button>',function(){
+  $$('#xsheet [data-mate]').forEach(function(b){b.addEventListener('click',function(){st=b.dataset.mate;$$('#xsheet [data-mate]').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))})})});
+  $('#xsheet #mat-ok').addEventListener('click',function(){m.st=st;m.q=($('#xsheet #mat-q').value||'').trim();saveCH();X.xclose();recharger('mat');X.toast(m.n,matSt(m))});
+  var d=$('#xsheet #mat-del');d.addEventListener('click',function(){if(!arm){arm=1;d.querySelector('b').textContent='Encore pour enlever';d.classList.add('on');setTimeout(function(){if(d.isConnected){arm=0;d.querySelector('b').textContent='Enlever';d.classList.remove('on')}},3500);return}
+   L.splice(i,1);saveCH();X.xclose();recharger('mat');X.toast('Enlevé',m.n)})},!!document.querySelector('#xsheet.on'))}
+function matFenetre(c,i){if(rfOn())return matFenetre2(c,i);var L=matL(c),m=L[i];if(!m)return;var st=m.st,q=m.q||'';
  var Af=matConflit(c,m),qf=m.k==='autre'?0:mmQ(m.k),of=(monMat()[m.k]||{}).ou;
  X.xopen(m.n,c.n,'<div class="mt-w"><div class="mt-h"><span class="mt-i">'+matIc(m.k)+'</span><b>Où en est-il ?</b></div>'+
   (Af?'<p class="mm-av">Vous en avez '+qf+' : '+(Af.length>1?'aussi prévu sur '+Af.length+' autres chantiers ('+Af.map(function(x){return esc(x.n)}).join(', ')+')':'aussi prévu sur '+esc(Af[0].n))+'.</p>':qf?'<p class="mm-in">Dans votre matériel : '+qf+(of?' · '+esc(of):'')+'</p>':'')+'<div class="mt-g mt-g2">'+MATE.map(function(e){return '<button class="mt-t'+(e[0]===st?' on':'')+'" type="button" data-mate="'+e[0]+'" aria-pressed="'+(e[0]===st)+'"><b>'+e[1]+'</b><small>'+e[2]+'</small></button>'}).join('')+'</div>'+
@@ -2532,7 +2544,17 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
   g.appendChild(b);g.className=g.className.replace(/\bn\d\b/,'n'+Math.min(cap,6));
   b.addEventListener('click',function(){ivGrille(titre,cache.length+' de plus',cache.map(function(t,i){var c=t.cloneNode(true);c.hidden=false;c.id='';c.setAttribute('data-ivc',i);return c.outerHTML}),function(){
    $$('#xsheet [data-ivc]').forEach(function(c){c.addEventListener('click',function(){var k=c.dataset.ivc;X.xretour();setTimeout(function(){var o=document.querySelector('#x-in [data-ivk="'+k+'"]');if(o)o.click()},90)})})})})}
- function ajuste(){[].forEach.call(xi.querySelectorAll('.iv-p'),tient);var L=xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em');for(var i=0;i<L.length;i++){var e=L[i];e.style.fontSize='';if(!e.offsetParent)continue;
+ /* une longue grille (ex. Ajouter du matériel) : des pages ‹ › au lieu de défiler, mêmes tuiles sur tous les formats */
+ function pages(g){if(g.dataset.ivpg||!g.offsetParent)return;var T=[].slice.call(g.children).filter(function(t){return t.nodeType===1});if(!T.length)return;
+  var cs=getComputedStyle(g),cols=cs.gridTemplateColumns.split(' ').length,gap=parseFloat(cs.rowGap)||10,hmin=innerHeight<=600?92:innerHeight<=700?100:112;
+  var bar=document.createElement('div');bar.className='iv-pg';bar.innerHTML='<button type="button" aria-label="Page précédente">‹</button><span></span><button type="button" aria-label="Page suivante">›</button>';
+  g.dataset.ivpg=1;g.parentNode.insertBefore(bar,g.nextSibling);var H=g.getBoundingClientRect().height,rows=Math.max(1,Math.floor((H+gap)/(hmin+gap))),per=rows*cols,np=Math.ceil(T.length/per),pg=0;
+  if(np<=1){bar.remove();g.style.gridTemplateRows='repeat('+Math.ceil(T.length/cols)+',minmax(0,1fr))';return}
+  g.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';
+  var b=bar.querySelectorAll('button'),sp=bar.querySelector('span');
+  var va=function(){T.forEach(function(t,i){t.hidden=i<pg*per||i>=pg*per+per});sp.textContent=(pg+1)+' sur '+np;b[0].disabled=pg===0;b[1].disabled=pg>=np-1};
+  b[0].addEventListener('click',function(){if(pg>0){pg--;va()}});b[1].addEventListener('click',function(){if(pg<np-1){pg++;va()}});va()}
+ function ajuste(){[].forEach.call(xi.querySelectorAll('.mt-sc'),pages);[].forEach.call(xi.querySelectorAll('.iv-p'),tient);var L=xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em');for(var i=0;i<L.length;i++){var e=L[i];e.style.fontSize='';if(!e.offsetParent)continue;
    var f=parseFloat(getComputedStyle(e).fontSize),n=0;while(coupe(e)&&f>10&&n<12){f-=1;e.style.fontSize=f+'px';n++}}}
  function plus(){clearTimeout(t);t=setTimeout(ajuste,40)}
  new MutationObserver(plus).observe(xi,{childList:true,subtree:true});addEventListener('resize',plus)})();
