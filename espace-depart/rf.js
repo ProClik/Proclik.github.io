@@ -397,7 +397,7 @@ function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),
     if(BAR){var cids=chIds(kk),Lo=L.filter(function(e){return !(estCh(e)&&e.x&&cids.indexOf(e.x.ch)>-1)});
       for(var c=0;c<Math.min(3,Lo.length);c++)pt+="<i></i>";
       var br="";cids.filter(function(id){return LN[id]<2}).forEach(function(id){var J=JR[id],ix=J.indexOf(kk),pv=ix>0&&J[ix-1]===iso(plus(y,-1)),nx=ix<J.length-1&&J[ix+1]===iso(plus(y,1)),deb1=!pv||i%7===0,fin1=!nx||i%7===6,der=ix===J.length-1,fut=kk>=TOD();
-        br+='<span class="rf-br f'+(FD[id]||0)+' l'+LN[id]+(deb1?" d":"")+(fin1?" f":"")+(fut?"":" pa")+'" data-ch="'+esc(id)+'">'+(deb1?'<em style="--run:'+(function(){var n=1,x=y;while(n<7-i%7){var z=iso(plus(x,1));if(J.indexOf(z)<0)break;n++;x=plus(x,1)}return n})()+'">'+(function(){var c0=(X.CH||{})[id]||{},nm=eqCourt(c0.n||""),ini=nm.split(/\s+/).filter(Boolean).map(function(w){return w[0]}).join("").slice(0,2).toUpperCase();
+        br+='<span class="rf-br f'+(FD[id]||0)+' l'+LN[id]+(deb1?" d":"")+(fin1?" f":"")+(fut?"":" pa")+'" style="--col:'+(i%7)+'" data-ch="'+esc(id)+'">'+(deb1?'<em style="--run:'+(function(){var n=1,x=y;while(n<7-i%7){var z=iso(plus(x,1));if(J.indexOf(z)<0)break;n++;x=plus(x,1)}return n})()+'">'+(function(){var c0=(X.CH||{})[id]||{},nm=eqCourt(c0.n||""),ini=nm.split(/\s+/).filter(Boolean).map(function(w){return w[0]}).join("").slice(0,2).toUpperCase();
   return '<i class="rf-av">'+esc(ini)+'</i><span class="rf-nm"><b>'+esc(nm)+"</b><small>"+esc([c0.v,J.length+" jour"+(J.length>1?"s":"")].filter(Boolean).join(" · "))+"</small></span>"})()+"</em>":"")+(der&&fut&&J.filter(function(z){return z>=TOD()}).length>1?'<i class="rf-br-h" title="Tirez pour allonger ou raccourcir"></i>':"")+"</span>"});
       if(cids.filter(function(id){return LN[id]>=2}).length)pt+='<i class="rf-c"></i>';
       h+='<button type="button" class="rf-mb '+(kk===TOD()?"rf-on ":"")+(ot?"rf-ot ":"")+(we?"rf-we":"")+'" data-rfp="mo:'+kk+'"><span>'+y.getDate()+'</span><span class="rf-pts">'+pt+'</span><span class="rf-brs">'+br+"</span></button>";continue}
@@ -504,7 +504,7 @@ function ajusteP(){var sm=$(".rfps",pl);if(sm){sm.classList.remove("rf-cpt");if(
     var cell=Math.max(40,Math.min(200,Math.floor((bas()-top-ch-24-4*nbs)/nbs)));$$("button",m).forEach(function(b){b.style.height=cell+"px"});
     /* 8/12 : la page ne défile jamais (iPhone SE : 4 px de trop) */var dpm=document.scrollingElement.scrollHeight-innerHeight;if(dpm>0){cell=Math.max(34,cell-Math.ceil(dpm/nbs));$$("button",m).forEach(function(b){b.style.height=cell+"px"})}
     /* 8/12 Cyril « autant de place partout » : chiffre, rond du client et nom grandissent avec la case (rf.css --ch) */
-    m.style.setProperty("--ch",cell+"px");m.classList.toggle("rf-big",cell>=88)}}
+    m.style.setProperty("--ch",cell+"px");var b0=$("button",m);if(b0)m.style.setProperty("--cw",b0.getBoundingClientRect().width+"px");m.classList.toggle("rf-big",cell>=88)}}
 pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(!a)return;var v=a.dataset.rfp;
   if(v.indexOf("t:")===0){PT=v.slice(2);lsS("pc-rf-pl",PT);var s=$('[data-seg="'+PT+'"]');if(PT==="carte"&&s)s.click();pl._h="";plan();return}
   if(v.indexOf("pd:")===0){var t=auj(),i=+v.slice(3);PSEL=iso(plus(t,i-XT));pl._h="";plan();return}

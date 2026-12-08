@@ -2091,3 +2091,21 @@ html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4 but
 html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f3,html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f3{background:radial-gradient(circle,rgba(0,0,0,.2) 1.3px,transparent 1.6px) 0 0/8px 8px,var(--rf-card)}
 html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em{left:4px;bottom:4px;padding:4px 10px 4px 4px;background:var(--rf-card);border-radius:calc(var(--av) / 2 + 4px);max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 16px)}
 html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em .rf-av,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em .rf-av{box-shadow:none;background:#EDEDF0}
+/* 8/12 Cyril « les faire passer derrière le nom » : plus d'étiquette, les hachures / points passent derrière ; un fin halo blanc autour des lettres garde le nom lisible */
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em{left:var(--pb);bottom:var(--pb);padding:0;background:none;border-radius:0;max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 24px)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em .rf-nm,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em .rf-nm{text-shadow:0 0 1px var(--rf-card),0 0 2px var(--rf-card),0 0 3px var(--rf-card),1px 0 2px var(--rf-card),-1px 0 2px var(--rf-card),0 1px 2px var(--rf-card),0 -1px 2px var(--rf-card)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em .rf-av,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em .rf-av{background:#fff;box-shadow:0 0 0 1px #E5E5EA}
+/* les hachures / points se suivent d'une case à l'autre sans raccord visible (motif calé sur la grille) */
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f3{background-position:calc((var(--cw,50px) + 4px) * var(--col,0) * -1) 0}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f2:not(.d),html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f3:not(.d){background-position:calc((var(--cw,50px) + 4px) * var(--col,0) * -1 + 4px) 0}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f3{background-position:calc((var(--cw,50px) + 4px) * var(--col,0) * -1) 0}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f2:not(.d),html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f3:not(.d){background-position:calc((var(--cw,50px) + 4px) * var(--col,0) * -1 + 4px) 0}
+/* 8/12 Cyril : hachures et points proportionnels à la taille de la case (--hp suit --ch) */
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5{--hp:clamp(5px,calc(var(--ch,60px) * .085),14px)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-on .rf-br.l0.f2{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.08) 0 calc(var(--hp) * .22),transparent calc(var(--hp) * .22) var(--hp))}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f3,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-on .rf-br.l0.f3{background-image:radial-gradient(circle,rgba(0,0,0,.2) calc(var(--hp) * .16),transparent calc(var(--hp) * .16 + .4px));background-size:calc(var(--hp) * 1.15) calc(var(--hp) * 1.15)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f2.pa{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.05) 0 calc(var(--hp) * .22),transparent calc(var(--hp) * .22) var(--hp))}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f3.pa{background-image:radial-gradient(circle,rgba(0,0,0,.12) calc(var(--hp) * .16),transparent calc(var(--hp) * .16 + .4px))}
+/* motif en petits carreaux (taille fixe = --hp) : il se raccorde parfaitement d'une case à l'autre */
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-on .rf-br.l0.f2{background-image:linear-gradient(135deg,rgba(0,0,0,.08) 0 11%,transparent 11% 50%,rgba(0,0,0,.08) 50% 61%,transparent 61% 100%);background-size:calc(var(--hp) * 1.414) calc(var(--hp) * 1.414)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f2.pa{background-image:linear-gradient(135deg,rgba(0,0,0,.05) 0 11%,transparent 11% 50%,rgba(0,0,0,.05) 50% 61%,transparent 61% 100%)}
