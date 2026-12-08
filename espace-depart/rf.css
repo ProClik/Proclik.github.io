@@ -287,6 +287,12 @@ html.rf .rfps.rf-cpt .rfcd{padding:10px 12px 10px 14px;border-radius:22px}
 html.rf .rfps.rf-cpt .rfcd .rf-rb{width:34px;height:34px}
 html.rf .rfps.rf-cpt .rfrw .rf-tc{padding-top:9px}
 html.rf .rfps.rf-cpt .rfgap.rf-l{padding:9px 14px}
+/* 8/12 iPhone SE : la Semaine dépassait encore de 23 px (sous la barre du bas) → un cran plus serré, seulement si besoin */
+html.rf .rfps.rf-cpt2{gap:4px!important}
+html.rf .rfps.rf-cpt2 .rfcd{padding:7px 10px 7px 14px;border-radius:20px}
+html.rf .rfps.rf-cpt2 .rfcd .rf-rb{width:30px;height:30px}
+html.rf .rfps.rf-cpt2 .rfrw .rf-tc{padding-top:5px}
+html.rf .rfps.rf-cpt2 .rfgap.rf-l{padding:7px 14px}
 /* ===== autres pages (préparé le 4/12) : bloc noir du Planning + listes en cartes blanches ===== */
 html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .rf-cache{display:none!important}
 html.rf.rfp .view.rfpg{padding-top:0!important}
@@ -1916,3 +1922,34 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .rl-fb.rl-env .rl-ic svg{margin:0!important;vertical-align:0!important;display:block!important;position:static!important}
 /* 8/12 0h40 : petits téléphones (≤ 660 px de haut) : tuiles Documents resserrées, le sous-titre reste lisible */
 @media (max-height:660px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t{padding:8px 12px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-i{width:26px;height:26px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-i svg{width:15px;height:15px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-n{font-size:24px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos-t b{font-size:14px;line-height:1.12;margin-top:1px;white-space:normal!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous .ch-dos{gap:6px}}
+/* 8/12 Planning : toucher un chantier = Déplacer / Choisir les jours / Retirer tout (chantiers.js agGerer) */
+html.rf body:not(#z) #x-in .agg-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.rf body:not(#z) #x-in .agg .rf-rb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.rf body:not(#z) #x-in .agg .rf-x{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+html.rf body:not(#z) #x-in .agg .rf-x b{font-size:16px;font-weight:600}
+html.rf body:not(#z) #x-in .agg .rf-x small{font-size:13px;color:var(--rf-mute)}
+html.rf body:not(#z) #x-in .agg-rg .rf-x b{color:var(--rf-red)}
+html.rf body:not(#z) #x-in .agg-rg .agg-i{background:var(--rf-red)}
+html.rf body:not(#z) #x-in .agg-dp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.rf body:not(#z) #x-in .agg-p{height:58px;border-radius:22px;background:var(--rf-card);color:var(--rf-ink);font-size:15px;font-weight:600;padding:0 10px}
+html.rf body:not(#z) #x-in .agg-p.on{background:var(--rf-blk);color:#fff}
+html[data-theme=dark] body:not(#z) #x-in .agg-p.on{background:#fff;color:#111}
+html.rf body:not(#z) #x-in .agg-p:disabled{opacity:.35}
+html.rf body:not(#z) #x-in .agg-fd{display:flex!important;flex-direction:row!important;text-align:left;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:10px 12px 10px 16px;border-radius:22px;background:var(--rf-card);font-size:14px;font-weight:500}
+html.rf body:not(#z) #x-in .agg-fd input{width:auto!important;flex:0 1 190px!important;min-width:0;max-width:190px!important;font-size:16px;border:0;background:var(--rf-soft);border-radius:14px;padding:8px 10px;color:var(--rf-ink)}
+html.rf body:not(#z) #x-in .agg-ap{margin:0 0 4px}
+html.rf body:not(#z) #x-in .agg-ap .rf-x{display:flex;flex-direction:column;gap:3px;min-width:0}
+html.rf body:not(#z) #x-in .agg-ap .rf-x b{font-size:20px;font-weight:600}
+html.rf body:not(#z) #x-in .agg-ap .rf-x small{font-size:13px;opacity:.7;line-height:1.35}
+html.rf body:not(#z) #x-in .agg-aide{margin:10px 2px 0;font-size:13px;line-height:1.4;color:var(--rf-mute)}
+html.rf body:not(#z) #x-in .agg-sw{margin:12px 0 0;padding:12px 14px 12px 16px;border-radius:22px;background:var(--rf-card);font-weight:500}
+html.rf body:not(#z) #x-in .agg-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+html.rf body:not(#z) #x-in .agg-nav b{font-size:17px;font-weight:600}
+html.rf body:not(#z) #x-in .agg-nav .chag-fl{width:40px;height:40px;border-radius:50%;background:var(--rf-card);color:var(--rf-ink);font-size:22px;line-height:1;display:grid;place-items:center;flex:none}
+html.rf body:not(#z) #x-in .agg-nav .chag-fl:disabled{opacity:.3}
+html.rf body:not(#z) #x-in .agg-mg button{height:46px}
+html.rf body:not(#z) #x-in .agg-mg button:disabled{opacity:.3}
+html.rf body:not(#z) #x-in .agg-mg button.agg-r{background:transparent;border:1.5px dashed var(--rf-red);color:var(--rf-red)}
+html.rf body:not(#z) #x-in .agg-mg button.agg-r span:first-child{text-decoration:line-through}
+@media (max-height:700px){html.rf body:not(#z) #x-in .agg-mg button{height:38px;border-radius:13px}html.rf body:not(#z) #x-in .agg-p{height:50px}html.rf body:not(#z) #x-in .agg .rfcd{padding:11px 12px 11px 14px}}
+@media (min-height:900px){html.rf body:not(#z) #x-in .agg-mg button{height:64px;border-radius:18px}}

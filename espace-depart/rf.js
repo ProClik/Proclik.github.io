@@ -356,11 +356,17 @@ function rangeeS(t1,t2,body){return '<div class="rfrw"><div class="rf-tc rf-d"><
 function carteP(t,s,dk,extra,btn,at){return '<div class="rfcd'+(dk?" rf-dk":"")+'" '+(at||"")+'><div class="rf-x"><b>'+esc(t)+"</b><small>"+esc(s)+"</small>"+(extra||"")+"</div>"+(btn?'<span class="rf-rb">'+btn+"</span>":"")+"</div>"}
 function barreP(e){var a=A.hm(e.s),b=A.hm(e.e||e.s),pc=b>a?Math.max(3,Math.min(100,Math.round((now()-a)/(b-a)*100))):0;return '<div class="rfbar"><i style="width:'+pc+'%"></i></div>'}
 function encours(e,k){if(k!==TOD())return false;var n=now();return A.hm(e.s)<=n&&n<A.hm(e.e||e.s)}
+/* 8/12 : les chantiers d'un jour (pour la fenêtre Déplacer / Retirer) */
+function chIds(k){var C=X.CH||{},R=[];evs(k).forEach(function(e){var id=e.x&&e.x.ch;if(estCh(e)&&id&&C[id]&&R.indexOf(id)<0)R.push(id)});return window.PCCH&&PCCH.gerer?R:[]}
+function jrAt(k){return chIds(k).length?'data-rfp="chp:'+k+'"':'data-rfp="jr:'+k+'"'}
 function vueJour(k){var L=evs(k),h="",prev=null;
   if(!L.length)h+=rangeeJ("","",'<div class="rfgap rf-l">Journée libre · rien de prévu</div>');
   L.forEach(function(e,i){if(prev&&prev.e&&A.hm(e.s)-A.hm(prev.e)>=45)h+='<div class="rfgap rfopt" style="margin:0 0 0 56px">Libre '+esc(hh(prev.e))+" – "+esc(hh(e.s))+"</div>";
-    var l=A.lieu(e),cur=encours(e,k);
-    h+=rangeeJ(hh(e.s),e.e?hh(e.e):"",carteP(e.t,e.w||"",cur,cur?barreP(e):"",l?I.nav:"",l?'data-rfp="ya:'+esc(l)+'"':""));prev=e});
+    var l=A.lieu(e),cur=encours(e,k),cid=estCh(e)&&e.x&&e.x.ch&&(X.CH||{})[e.x.ch]&&window.PCCH&&PCCH.gerer?e.x.ch:"";
+    /* 8/12 : toucher un chantier = Déplacer / Retirer ; le rond garde « Y aller » */
+    var cd=carteP(e.t,e.w||"",cur,cur?barreP(e):"",l?I.nav:"",cid?'data-rfp="chp:'+k+":"+esc(cid)+'"':l?'data-rfp="ya:'+esc(l)+'"':"");
+    if(cid&&l)cd=cd.replace('<span class="rf-rb">','<span class="rf-rb" data-rfp="ya:'+esc(l)+'">');
+    h+=rangeeJ(hh(e.s),e.e?hh(e.e):"",cd);prev=e});
   if(L.length&&prev&&A.hm(prev.e||prev.s)<=19*60)h+='<div class="rfgap rfopt" style="margin:0 0 0 56px">Soirée libre</div>';
   var k2=iso(plus(dte(k),1)),L2=evs(k2);
   h+='<div class="rfdem rfopt" style="margin:6px 0 0 56px"><b>'+(k===TOD()?"Demain · ":"")+esc(lab(k2).toLowerCase().replace(/^./,function(c){return c.toUpperCase()}))+"</b><div>"+(L2.length?L2.slice(0,3).map(function(e){return esc(hh(e.s)+" "+e.t)}).join("<br>"):"Rien de prévu")+"</div></div>";
@@ -376,7 +382,7 @@ function vueSemaine(k){var x=dte(k),lun=plus(x,-((x.getDay()+6)%7)),h="";
   for(var i=0;i<7;i++){var y=plus(lun,i),kk=iso(y),L=evs(kk),t=kk===TOD();
     if(!L.length){h+=rangeeS(JS[y.getDay()],String(y.getDate()),'<div class="rfgap rf-l" data-rfp="jr:'+kk+'">Libre</div>');continue}
     var r=resume(L,kk),cur=t&&L.some(function(e){return encours(e,kk)}),ec=L.filter(function(e){return encours(e,kk)})[0];
-    h+=rangeeS(JS[y.getDay()],String(y.getDate()),carteP((t?"Aujourd’hui · ":"")+r[0],r[1],t,cur&&ec?barreP(ec):"",String(L.length),'data-rfp="jr:'+kk+'"'))}
+    h+=rangeeS(JS[y.getDay()],String(y.getDate()),carteP((t?"Aujourd’hui · ":"")+r[0],r[1],t,cur&&ec?barreP(ec):"",String(L.length),jrAt(kk)))}
   return '<div class="rfps" style="margin:16px 10px 0;display:flex;flex-direction:column;gap:8px">'+h+"</div>"}
 function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),deb=plus(p1,-((p1.getDay()+6)%7)),h="",nbs=Math.ceil((((p1.getDay()+6)%7)+new Date(x.getFullYear(),x.getMonth()+1,0).getDate())/7);
   h+=["L","M","M","J","V","S","D"].map(function(j){return '<div class="rf-wd">'+j+"</div>"}).join("");
@@ -384,8 +390,8 @@ function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),
     for(var c=0;c<Math.min(3,L.length);c++)pt+='<i class="'+(ch&&c===0?"rf-c":"")+'"></i>';
     h+='<button type="button" class="'+(on?"rf-on ":"")+(ot?"rf-ot ":"")+(we?"rf-we":"")+'" data-rfp="mo:'+kk+'"><span>'+y.getDate()+'</span><span class="rf-pts">'+pt+"</span></button>"}
   var L=evs(k),r=L.length?resume(L,k):["Journée libre","rien de prévu"],nx=null;for(var j=1;j<40&&!nx;j++){var kk2=iso(plus(dte(k),j));if(evs(kk2).length)nx=kk2}
-  var c1=carteP(lab(k)+" · "+r[0],r[1],k===TOD()||L.length>0,"",L.length?String(L.length):"",'data-rfp="jr:'+k+'"');
-  var c2=nx?carteP(lab(nx)+" · "+resume(evs(nx),nx)[0],resume(evs(nx),nx)[1],0,"",String(evs(nx).length),'data-rfp="jr:'+nx+'"'):"";
+  var c1=carteP(lab(k)+" · "+r[0],r[1],k===TOD()||L.length>0,"",L.length?String(L.length):"",jrAt(k));
+  var c2=nx?carteP(lab(nx)+" · "+resume(evs(nx),nx)[0],resume(evs(nx),nx)[1],0,"",String(evs(nx).length),jrAt(nx)):"";
   return '<div class="rfpm" style="margin:14px 8px 0"><div class="rfmg" data-n="'+nbs+'">'+h+'</div><div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">'+c1+c2+"</div></div>"}
 /* Équipe : une tuile par personne ; en haut, en noir, la personne à placer + le conseil */
 /* 7/12 Cyril « Planning équipe reste vague sur où sont les salariés » : comme les grandes applis (tableau de répartition) = le jour rangé PAR LIEU (chantier, ville, heures, qui y est), puis la semaine de chacun en couleurs de chantier. Plus de bouton pointillé : on ajoute par le « + » du haut. */
@@ -457,7 +463,8 @@ function carteH(){var m=$("#p-carte.rfon #pcmap")||$("#p-carte.rfon .pcm");if(!m
   $$("#p-carte.rfon>*").forEach(function(e){if(e!==m&&e!==f&&!m.contains(e)&&e.offsetParent)sib+=e.offsetHeight});
   var h=Math.max(260,Math.floor(bas()-m.getBoundingClientRect().top-fh-sib));if(Math.abs(m.offsetHeight-h)>2){m.style.height=h+"px";dispatchEvent(new Event("resize"))}}
 function ajusteP(){var sm=$(".rfps",pl);if(sm){sm.classList.remove("rf-cpt");if(sm.getBoundingClientRect().bottom>bas())sm.classList.add("rf-cpt");
-    if(sm.getBoundingClientRect().bottom>bas()){var R=$$(".rfrw",sm),a1=R[5],a2=R[6];if(a1&&a2&&$(".rfgap",a1)&&$(".rfgap",a2)){var t=$(".rf-tc",a1);t.innerHTML='<small>Sam–Dim</small><b style="font-size:15px">'+$("b",t).textContent+"–"+$("b",$(".rf-tc",a2)).textContent+"</b>";a2.parentNode.removeChild(a2)}}}
+    if(sm.getBoundingClientRect().bottom>bas()){var R=$$(".rfrw",sm),a1=R[5],a2=R[6];if(a1&&a2&&$(".rfgap",a1)&&$(".rfgap",a2)){var t=$(".rf-tc",a1);t.innerHTML='<small>Sam–Dim</small><b style="font-size:15px">'+$("b",t).textContent+"–"+$("b",$(".rf-tc",a2)).textContent+"</b>";a2.parentNode.removeChild(a2)}}
+    sm.classList.remove("rf-cpt2");if(sm.getBoundingClientRect().bottom>bas())sm.classList.add("rf-cpt2")}
   var j=$(".rfpj",pl);if(j){var o=$$(".rfopt",j);while(j.getBoundingClientRect().bottom>bas()&&o.length){var x=o.shift();x.parentNode.removeChild(x)}}
   var g=$(".rfge",pl);if(g){g.style.height="";var h=Math.floor(bas()-g.getBoundingClientRect().top);var n=Math.ceil(($$(".rftl",g).length+($(".rftl.rf-dk",g)?1:0))/2);
     g.style.gridTemplateRows=($(".rftl.rf-dk",g)?"minmax(96px,.75fr) ":"")+"repeat("+Math.max(1,n-($(".rftl.rf-dk",g)?1:0))+",1fr) 48px";g.style.height=Math.max(300,h)+"px";/* 7/12 : la page ne défile jamais (iPhone SE, petit écran) */var dp=document.scrollingElement.scrollHeight-innerHeight;if(dp>0)g.style.height=Math.max(220,Math.max(300,h)-dp)+"px"}
@@ -466,11 +473,17 @@ function ajusteP(){var sm=$(".rfps",pl);if(sm){sm.classList.remove("rf-cpt");if(
     var dd=$(".rfeq-d",q)||q,deb=function(){return dd.scrollHeight>dd.clientHeight+1||$$(".rftl",q).some(function(t){return t.scrollHeight>t.clientHeight+1})};q.classList.remove("rf-dfl");if(deb())q.classList.add("rf-cpt");if(deb())q.classList.add("rf-cpt2");if(deb())q.classList.add("rf-cpt3");if(deb())q.classList.add("rf-dfl")}
   var eg=$(".rfeg",pl);if(eg){eg.style.height="";eg.style.height=Math.max(260,Math.floor(bas()-eg.getBoundingClientRect().top))+"px"}
   var m=$(".rfpm .rfmg",pl);if(m){var top=m.getBoundingClientRect().top,cards=$(".rfpm>div:last-child",pl),ch=cards?cards.offsetHeight+10:0,nbs=+m.dataset.n||5;
-    var cell=Math.max(40,Math.min(58,Math.floor((bas()-top-ch-24-4*nbs)/nbs)));$$("button",m).forEach(function(b){b.style.height=cell+"px"})}}
+    var cell=Math.max(40,Math.min(58,Math.floor((bas()-top-ch-24-4*nbs)/nbs)));$$("button",m).forEach(function(b){b.style.height=cell+"px"});
+    /* 8/12 : la page ne défile jamais (iPhone SE : 4 px de trop) */var dpm=document.scrollingElement.scrollHeight-innerHeight;if(dpm>0){cell=Math.max(34,cell-Math.ceil(dpm/nbs));$$("button",m).forEach(function(b){b.style.height=cell+"px"})}}}
 pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(!a)return;var v=a.dataset.rfp;
   if(v.indexOf("t:")===0){PT=v.slice(2);lsS("pc-rf-pl",PT);var s=$('[data-seg="'+PT+'"]');if(PT==="carte"&&s)s.click();pl._h="";plan();return}
   if(v.indexOf("pd:")===0){var t=auj(),i=+v.slice(3);PSEL=iso(plus(t,i-XT));pl._h="";plan();return}
   if(v.indexOf("jr:")===0){PSEL=v.slice(3);PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan();return}
+  if(v.indexOf("chp:")===0){var q2=v.split(":"),kj=q2[1],ids=q2[2]?[q2[2]]:chIds(kj),deJ=PT!=="jour";
+    var opt=function(keep){return {keep:keep,jourLab:deJ?lab(kj):"",jour:deJ?function(){PSEL=kj;PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan()}:null,apres:function(){pl._h="";plan()}}};
+    if(ids.length===1){PCCH.gerer(ids[0],opt(false));return}
+    X.xopen(lab(kj),"Quel chantier ?",'<div class="chag-pp agg">'+ids.map(function(id){var c=X.CH[id];return '<button type="button" class="rfcd" data-rfch="'+esc(id)+'"><span class="rf-x"><b>'+esc(c.n)+"</b><small>"+esc([c.v,c.t].filter(Boolean).join(" · "))+'</small></span><span class="rf-rb">'+I.chd+"</span></button>"}).join("")+"</div>",'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
+      $$("#x-in [data-rfch]").forEach(function(b){b.onclick=function(){PCCH.gerer(b.dataset.rfch,opt(true))}})});return}
   if(v.indexOf("mo:")===0){PSEL=v.slice(3);pl._h="";plan();return}
   if(v.indexOf("ya:")===0){if(window.PCGPS)PCGPS.ouvrir(v.slice(3));return}
   if(v==="mic"){var m=$("#speak");if(m)m.click();return}
