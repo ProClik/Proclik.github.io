@@ -1213,3 +1213,13 @@ html.rf.rfpg-on[data-theme=dark] #xsheet .chs-t:not([aria-pressed="true"]) svg{b
 #xsheet .iv-p .rs-b .rs-i{width:clamp(28px,min(17cqh,17cqw),72px);height:clamp(28px,min(17cqh,17cqw),72px)}
 #xsheet .iv-p>[hidden]{display:none!important}
 #xsheet .iv-p .rs-b,#xsheet .iv-s .rs-b,#xsheet .rs-g .rs-b{padding:clamp(12px,5%,24px)!important}#xsheet .iv-p .rs-b b{margin-top:4px}
+/* fenêtres de choix (Qui doit corriger, Où, Relancer qui…) : mêmes tuiles qui remplissent la fenêtre */
+#x-in>.rs-q.iv-p{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr)}
+#xsheet .rs-q.iv-p>:last-child:nth-child(odd){grid-column:1/-1}
+/* 8/12 : mêmes proportions sur tous les formats (l'icône et le texte suivent la tuile) */
+#xsheet .iv-p .rs-b .rs-i{width:clamp(28px,min(22cqh,20cqw),80px);height:clamp(28px,min(22cqh,20cqw),80px)}
+#xsheet .iv-p .rs-b b{font-size:clamp(13px,min(9cqh,9cqw),30px)}#xsheet .iv-p .rs-b small{font-size:clamp(11px,min(6cqh,6.5cqw),20px)}
+#xsheet .rs-ph{container-type:inline-size}
+#xsheet .rs-ph .cp-ph>svg{width:clamp(24px,9cqw,64px)!important;height:clamp(24px,9cqw,64px)!important}
+#xsheet .rs-ph .cp-ph>small{font-size:clamp(13px,5cqw,26px)!important}
+#xsheet .rs-ph>small{font-size:clamp(12px,4.5cqw,22px)}
