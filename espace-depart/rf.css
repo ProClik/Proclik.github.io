@@ -844,9 +844,11 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 }
 /* 4/12 21h24 Cyril « réduis un peu quand il y a trop de vide dans le bloc » : Tout garde un bloc à la taille de son contenu ; les tuiles se partagent la place jusqu'à la barre (rien ne passe dessous, même sur iPhone SE) */
 @media all{
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #f2m.rfm .rfmo{grid-template-rows:1.3fr 1.3fr 1fr 1fr!important;height:min(364px,calc(100dvh - 152px - var(--rf-nav,96px) - 28px))!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #f2m.rfm .rfmo{grid-template-rows:var(--rfmo-r,1.3fr 1.3fr 1fr 1fr)!important;height:var(--rfmo-h,calc(100dvh - 152px - var(--rf-nav,96px) - 28px))!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #f2m.rfm .rfmo>*{min-height:0!important;height:auto!important}
 }
+/* 8/12 Cyril « prendre toute la place disponible, tout le temps, sur tous les écrans » : plus de plafond à 364 px ;
+   rf.js (calMo) donne la hauteur jusqu'à 14 px au-dessus de la barre (--rfmo-h) et autant de rangées que de tuiles (--rfmo-r) */
 /* Mes options en pleine page : les tuiles tiennent entre le bloc et la barre (rien ne passe dessous) */
 @media all{
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) .mo-pan .mq-tuiles{gap:6px!important}
@@ -2109,3 +2111,17 @@ html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f3.pa{background-image:radial-gr
 /* motif en petits carreaux (taille fixe = --hp) : il se raccorde parfaitement d'une case à l'autre */
 html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-on .rf-br.l0.f2{background-image:linear-gradient(135deg,rgba(0,0,0,.08) 0 11%,transparent 11% 50%,rgba(0,0,0,.08) 50% 61%,transparent 61% 100%);background-size:calc(var(--hp) * 1.414) calc(var(--hp) * 1.414)}
 html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.l0.f2.pa{background-image:linear-gradient(135deg,rgba(0,0,0,.05) 0 11%,transparent 11% 50%,rgba(0,0,0,.05) 50% 61%,transparent 61% 100%)}
+/* 8/12 Cyril « prendre toute la place disponible, tout le temps, sur tous les écrans » : sur téléphone aussi,
+   l'accueil des Réglages remplit jusqu'en bas (mêmes règles que le grand écran ; seules les hauteurs changent) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in.rg-rf:has(>.rg-home:not([data-o])){display:flex!important;flex-direction:column!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in.rg-rf>.rg-home:not([data-o]){flex:1 1 auto!important;display:flex!important;min-height:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in.rg-rf>.rg-home:not([data-o])>.ch-stg{flex:1 1 auto!important;grid-auto-rows:minmax(0,1fr)!important;align-content:stretch!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in.rg-rf>.rg-home:not([data-o])>.ch-stg>*{height:auto!important;min-height:0!important;justify-content:space-between!important}
+/* 8/12 même règle pour la fenêtre « Créer » : ses tuiles se partagent toute la hauteur jusqu'en bas (téléphone, tablette, PC) */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in:has(>.f2ep>#ep-creer){display:flex!important;flex-direction:column!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in>.f2ep:has(>#ep-creer){flex:1 1 auto!important;display:flex!important;flex-direction:column!important;min-height:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in>.f2ep>#ep-creer{flex:1 1 auto!important;grid-auto-rows:minmax(0,1fr)!important;align-content:stretch!important;align-items:stretch!important;min-height:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet #x-in>.f2ep>#ep-creer>button{height:auto!important;min-height:0!important}
+/* 8/12 Cyril : sur iPhone SE les boutons du bas des fenêtres étaient trop gros (50 px comme sur grand écran) → taille suivant la hauteur de l'écran */
+@media (max-height:700px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .sheet-foot:not([hidden]){padding:8px 12px 10px!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-foot .btn{min-height:44px!important;height:44px!important;font-size:14.5px!important;padding-top:0!important;padding-bottom:0!important}}
+@media (max-height:600px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) .sheet-foot .btn{min-height:40px!important;height:40px!important;font-size:14px!important}}
