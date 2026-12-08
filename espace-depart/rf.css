@@ -2243,3 +2243,5 @@ html.rf .rftl .rf-top>em.rf-nb{margin-left:auto}
 html.rf .rf-pt>em.rf-nbp{position:absolute;top:var(--rfp,16px);right:var(--rfp,16px)}
 html.rf body:not(#z):not(#y):not(#x):not(#w) #f2m .rfmo>.rf-bg{position:relative}
 html.rf body:not(#z):not(#y):not(#x):not(#w) #f2m .rfmo>.rf-bg>em.rf-nb{position:absolute;top:var(--rfp,clamp(12px,9cqmin,20px));right:var(--rfp,clamp(12px,9cqmin,20px))}
+/* 8/12 23h54 Cyril « enlève les ronds rouges, mets juste les numéros en rouge » : plus de rond, le nombre seul, en rouge et plus grand */
+html.rf body:not(#z):not(#y) em.rf-nb{background:none!important;box-shadow:none!important;min-width:0!important;height:auto!important;padding:0!important;border-radius:0!important;color:var(--rf-red,#E5484D)!important;font-size:clamp(17px,14cqmin,30px)!important;font-weight:800!important;letter-spacing:-.02em}

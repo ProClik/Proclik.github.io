@@ -1734,3 +1734,11 @@ html body:not(#z) #xsheet #x-in .cl-1p .cl-seg>.rs-t b{font-size:15px}
 /* 8/12 21h17 RÈGLE Cyril : rond rouge avec le nombre en haut des tuiles qui ont une info importante */
 html body #xsheet .rs-b[data-pt]{position:relative}
 html body #xsheet .rs-b[data-pt]::after{content:attr(data-pt);position:absolute;top:clamp(8px,8%,20px);right:clamp(8px,8%,20px);min-width:clamp(22px,16cqw,34px);height:clamp(22px,16cqw,34px);padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--rf-red,#E5484D);color:#fff;font-weight:700;font-size:clamp(12px,8.5cqw,18px);line-height:1;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(229,72,77,.35);pointer-events:none}
+/* 8/12 23h54 Cyril : plus de rond rouge, seulement le nombre en rouge */
+html body #xsheet .rs-b[data-pt]::after{background:none!important;box-shadow:none!important;min-width:0!important;height:auto!important;padding:0!important;color:var(--rf-red,#E5484D);font-size:clamp(17px,14cqw,30px);font-weight:800;letter-spacing:-.02em}
+html body #xsheet .rs-b.on[data-pt]::after{color:#FF6B6E}
+/* 8/12 23h54 Cyril « Nouveau client : il manque des icônes » : une icône devant chaque choix */
+html body:not(#z) #xsheet #x-in .cl-1p .cl-seg>.rs-t{flex-direction:row!important;gap:10px!important}
+#xsheet .cl-1p .cl-si{width:28px;height:28px;border-radius:50%;background:var(--rf-soft,#EBEBE7);display:grid;place-items:center;flex:none;color:var(--rf-ink,#1C1C1E)}
+#xsheet .cl-1p .cl-si svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#xsheet .cl-1p .rs-t[aria-checked=true] .cl-si{background:rgba(255,255,255,.16);color:#fff}

@@ -263,5 +263,5 @@ function depuisCotes(rel,chantier){var n=nrmN(String(chantier||'').split(' · ')
 function photo(f){var np={id:'pl'+Date.now().toString(36),cree:Date.now(),cli:null,ph:1,plan:null};garder(np);if(f)window.PC_PLAN_PHOTO=f;ouvrirPlan(np.id,f?0:1);
  if(f)setTimeout(function(){var fr=d.getElementById('pl-frame');try{if(fr&&fr.contentWindow)fr.contentWindow.postMessage({pcPlanPhoto:1},'*')}catch(e){}},700)}
 function depuisDemande(nd,nom,lab,dem){var np={id:'pl'+Date.now().toString(36),cree:Date.now(),cli:null,nom:nom||'Nouveau plan',nd:nd||{},trav:lab||[],demande:dem||null,plan:null};garder(np);ouvrirPlan(np.id)}
-window.PCPLANS={liste:liste,depuisDemande:depuisDemande,nouveau:function(){choisir('')},photo:photo,ouvrirPour:ouvrirPour,depuisCotes:depuisCotes};
+window.PCPLANS={montrerPd:function(id,pd){var p=un(id);if(p)montrer(p,pd)},liste:liste,depuisDemande:depuisDemande,nouveau:function(){choisir('')},photo:photo,ouvrirPour:ouvrirPour,depuisCotes:depuisCotes};
 })();
