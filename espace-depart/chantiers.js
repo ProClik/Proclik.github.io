@@ -743,8 +743,10 @@ function lireCliky(c,ty,fo,L,D,apres){var t=SCTY[ty];var k=0,MQ=[],DQ=[],coupe=0
     scanApplique(c,d,ty,lu,ht,MQ)}})})()}
 /* documents rangés sans réseau (d.alire) : au retour de la connexion, une bulle propose de les faire lire par Cliky,
    chantier par chantier, avec la même fenêtre « Valider » qu'au moment du scan. Rien n'est lu ni changé sans l'artisan. */
-function aLire(){var G=[];Object.keys(CH).forEach(function(k){var c=CH[k];if(!c||!c.scans)return;var P={};c.scans.forEach(function(d){if(!d.alire||d.adbl||!d.data)return;var g=P[d.ty];if(!g){g=P[d.ty]={c:c,ty:d.ty,fo:d.fo||'',L:[],D:[]};G.push(g)}var f=dataFichier({data:d.data,mime:d.mime,nom:d.n||'document'});if(f){g.L.push({f:f});g.D.push(d)}})});return G.filter(function(g){return g.L.length})}
-function relireAttente(){if(!cliky()||!window.PCPROD||!PCPROD.lire)return;var G=aLire(),i=0;(function suite(){if(i>=G.length||navigator.onLine===false)return;var g=G[i++];lireCliky(g.c,g.ty,g.fo,g.L,g.D,suite)})()}
+function aLire(){var G=[];Object.keys(CH).forEach(function(k){var c=CH[k];if(!c||!c.scans)return;var P={};c.scans.forEach(function(d){if(!d.alire||d.adbl||!d.data)return;var g=P[d.ty];if(!g){g=P[d.ty]={c:c,ty:d.ty,fo:d.fo||'',L:[],D:[]};G.push(g)}var f=dataFichier({data:d.data,mime:d.mime,nom:d.n||'document'});if(f){if(LUS&&LUS['ch:'+d.id]){f.__lu=LUS['ch:'+d.id];f.__at={id:'ch:'+d.id}}g.L.push({f:f});g.D.push(d)}})});return G.filter(function(g){return g.L.length})}
+var LUS=null;/* lectures faites par Cliky en arrière-plan au retour du réseau (produits.js) : id → lecture */
+function docsALire(){var R=[];Object.keys(CH).forEach(function(k){(CH[k].scans||[]).forEach(function(d){if(d.alire&&!d.adbl&&d.data)R.push({id:'ch:'+d.id,data:d.data,nom:d.n||'document',fo:d.fo||''})})});return R}
+function relireAttente(lus){if(!cliky()||!window.PCPROD||!PCPROD.lire)return;LUS=lus||null;var G=aLire();LUS=null;var i=0;(function suite(){if(i>=G.length||navigator.onLine===false)return;var g=G[i++];lireCliky(g.c,g.ty,g.fo,g.L,g.D,suite)})()}
 /* la bulle « N documents attendent Cliky » est commune aux deux scanners (produits.js) : PCCH.aLire / PCCH.relire */
 function scanApplique(c,d,ty,lu,ht,MQ){var dd=lu&&lu.document||{},m=montantsLu(dd,ht);
     if(!d.fo&&dd.fournisseur)d.fo=dd.fournisseur;if(dd.numero)d.num=dd.numero;if(dd.fournisseur)d.fol=dd.fournisseur;
@@ -1963,7 +1965,7 @@ function clientSecours(cb){var ty='part';
 /* « Ouvrir le plan » / « Créer le plan » : la carte se redessine quand le plan arrive, d'où l'écoute sur la page */
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('[data-chrel]');if(r){e.preventDefault();var c=CH[r.getAttribute('data-chrel')],s=document.getElementById('ch-rel');if(c&&s&&s.value){c.dos=s.value;var o=dos(c);if(o){c.n=o.n;if(!c.v&&o.v)c.v=o.v}saveCH();X.toast('Chantier relié',(o?o.n:'')+' · son dossier s\'affiche.');ouvrir(c.id,ong)}return}
  var b=e.target.closest&&e.target.closest('[data-chplan]');if(!b)return;e.preventDefault();var k=b.getAttribute('data-chplan'),p=planDe(k);if(window.PCPLANS&&PCPLANS.ouvrirPour)PCPLANS.ouvrirPour(k,p&&p.plan)});
-window.PCCH={aLire:function(){return cliky()?aLire().reduce(function(s,g){return s+g.L.length},0):0},relire:relireAttente,pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer};
+window.PCCH={docsALire:function(){return cliky()?docsALire():[]},relire:relireAttente,pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer};
 if(X.setCurCh)liste();
 setTimeout(scanReprendre,1200);
 })();
