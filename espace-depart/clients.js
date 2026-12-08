@@ -401,7 +401,7 @@ function formHTML2(pro){
   (pro?'<div class="iv-2 cl-3b">'+ch2('cf-e','Entreprise','Ex. : Boulangerie Rey')+ch2('cf-siret','SIRET','facultatif',' inputmode="numeric"')+
     '<label class="rs-t rs-b cl-kb2"><input id="cf-kbis" type="file" accept="image/*,application/pdf" hidden><span class="rs-i">'+ICP.kbis+'</span><b id="cf-kbis-n">Kbis</b></label></div>'+
     '<div class="iv-2 iv-22">'+ch2('cf-p','Prénom contact','Ex. : Julie')+ch2('cf-n','Nom contact','Ex. : Roux')+'</div>':
-   '<div class="iv-4 rs-q cl-seg" role="radiogroup" aria-label="Civilité">'+seg('data-cciv="M."',false,'Monsieur','',PER)+seg('data-cciv="Mme"',false,'Madame','',PER)+'</div>'+
+   '<div class="iv-4 rs-q cl-seg" role="radiogroup" aria-label="Civilité">'+seg('data-cciv="M."',false,'Monsieur','')+seg('data-cciv="Mme"',false,'Madame','')+'</div>'+
    '<div class="iv-2 iv-22">'+ch2('cf-p','Prénom','Ex. : Julie')+ch2('cf-n','Nom','Ex. : Roux')+'</div>')+
   '<div class="iv-2 iv-22">'+ch2('cf-t','Téléphone','06…',' type="tel" inputmode="tel"')+ch2('cf-m','E-mail','devis, factures',' type="email" inputmode="email" autocapitalize="off"',1)+'</div>'+
   '<div class="iv-1">'+ch2('cf-a',pro?'Adresse du siège':'Adresse','N° et rue','')+'</div>'+
