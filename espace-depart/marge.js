@@ -9,14 +9,21 @@ function depHT(x){return x&&x.ttc?r2(x.ttc/(1+(+x.tva||0)/100)):0}
 function ch(c){if(!c||!c.fin)return null;var id=c.id,D=(window.PCDEP&&PCDEP.liste()||[]).filter(function(x){return id&&x.ch===id});
  var fact=(c.reel||[]).reduce(function(s,r){return s+num(r[1])},0),dm=D.filter(function(x){return x.cat==='mat'}).reduce(function(s,x){return s+depHT(x)},0);
  var df=D.filter(function(x){return x.cat!=='mat'}).reduce(function(s,x){return s+depHT(x)},0),tr=(c.trajets||[]).reduce(function(s,t){return s+(+t.eur||0)},0);
- var sal=+c.sal||0,ht=+c.fin.ht||0,ach=r2(fact+dm),fr=r2(df+tr),reste=r2(ht-ach-fr-sal);
- return {ht:ht,ach:ach,frais:fr,sal:sal,reste:reste,pct:ht?Math.round(reste/ht*100):0,n:D.length,fini:c.st==='done'||!!c.closed}}
+ /* 8/12 Cyril (carte « Oui, jusqu'à la facture ») : un bon de livraison scanné compte tout de suite dans les achats (HT = TTC / 1,2),
+    « en attente de facture » ; dès qu'une facture du même fournisseur, datée du même jour ou après, est rangée dans ce chantier
+    (scannée ou en Dépenses), le BL n'est plus compté : la facture le remplace, jamais deux fois. */
+ var no=function(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'')},S=c.scans||[],FF=S.filter(function(d){return d.ty==='ff'});
+ var BLA=S.filter(function(d){if(d.ty!=='bl'||!num(d.mt))return false;var f=no(d.fo);if(!f)return true;
+  return !FF.some(function(z){return no(z.fo)===f&&(!z.j||!d.j||z.j>=d.j)})&&!D.some(function(x){return x.cat==='mat'&&!x.doc&&no(x.ou)===f})});
+ var bl=r2(BLA.reduce(function(s2,d){return s2+num(d.mt)/1.2},0));
+ var sal=+c.sal||0,ht=+c.fin.ht||0,ach=r2(fact+dm+bl),fr=r2(df+tr),reste=r2(ht-ach-fr-sal);
+ return {bl:bl,nbl:BLA.length,ht:ht,ach:ach,frais:fr,sal:sal,reste:reste,pct:ht?Math.round(reste/ht*100):0,n:D.length,fini:c.st==='done'||!!c.closed}}
 function somme(L){var m={ht:0,ach:0,frais:0,sal:0,reste:0,n:0};L.forEach(function(x){if(!x)return;['ht','ach','frais','sal','reste','n'].forEach(function(k){m[k]=r2(m[k]+x[k])})});m.pct=m.ht?Math.round(m.reste/m.ht*100):0;return m}
 function cli(dos){var C=X.CH||{};return somme(Object.keys(C).filter(function(k){return C[k]&&C[k].dos===dos&&C[k].fin&&C[k].fin.ht}).map(function(k){return ch(C[k])}))}
 function html(m,cle,sous){if(!m||!m.ht)return '';var neg=m.reste<0;
  return '<button type="button" class="pcm-reste'+(neg?' neg':'')+'" data-pcm="'+(cle||'')+'"><span><b>Il vous reste</b><small>'+(sous||'après achats, frais et salariés')+'</small></span>'+
   '<strong><span>'+eur(m.reste)+' <em>HT</em></span><small>'+m.pct+' % du prix HT</small></strong><i aria-hidden="true">›</i></button>'}
-function detail(m,titre,c){var L=[['Vendu HT',m.ht,1],['Achats (matériaux, factures fournisseur)',-m.ach],['Frais (carburant, repas, outils, trajets)',-m.frais],['Salariés',-m.sal]];
+function detail(m,titre,c){var L=[['Vendu HT',m.ht,1],['Achats (matériaux, factures fournisseur'+(m.nbl?', dont '+m.nbl+' BL en attente de facture':'')+')',-m.ach],['Frais (carburant, repas, outils, trajets)',-m.frais],['Salariés',-m.sal]];
  return '<div class="card pcm-d">'+L.map(function(l){return '<div class="pcm-l"><span>'+l[0]+'</span><b>'+(l[2]?'':'− ')+eur(Math.abs(l[1]))+'</b></div>'}).join('')+
   '<div class="pcm-l pcm-t'+(m.reste<0?' neg':'')+'"><span>Il vous reste</span><b>'+eur(m.reste)+' HT · '+m.pct+' %</b></div></div>'+
   (c&&c.fact&&X.coutHTML?'<h3 class="pcm-h">Comparé au devis</h3><div class="card pcm-d">'+X.coutHTML(c,true)+'</div>':'')+'<p class="hint">Tout en HT. Les achats et les frais sont ceux rangés dans ce chantier (Dépenses et factures fournisseur) : '+(m.fini?'chiffre définitif.':'le chiffre se met à jour à chaque nouvelle dépense.')+(m.sal?'':' Salariés : rien de compté pour l\'instant.')+'</p>'}
@@ -30,7 +37,7 @@ function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return
 function carte(i,t,s,m,dk){return '<div class="rfl-c'+(dk?' rf-dk':'')+'"><span class="rfl-i">'+(ICM[i]||'')+'</span><span class="rfl-t"><b>'+esc(t)+'</b>'+(s?'<small>'+esc(s)+'</small>':'')+'</span><strong>'+esc(m)+'</strong></div>'}
 function detailRF(m,titre,c){var v=eur(m.reste).replace(/\s*€$/,'');
  return '<div class="rf-xhd" hidden data-k="Après achats, frais et salariés" data-n="'+esc(v+' €')+'" data-u="HT" data-s="'+esc(m.pct+' % du prix HT')+'"></div>'+
-  '<div class="rfl">'+carte('v','Vendu','prix HT du chantier',eur(m.ht))+carte('a','Achats','matériaux, factures fournisseur','− '+eur(m.ach))+
+  '<div class="rfl">'+carte('v','Vendu','prix HT du chantier',eur(m.ht))+carte('a','Achats',m.nbl?'dont '+eur(m.bl)+' de '+(m.nbl>1?m.nbl+' BL':'1 BL')+' en attente de facture':'matériaux, factures fournisseur','− '+eur(m.ach))+
   carte('f','Frais','carburant, repas, outils, trajets','− '+eur(m.frais))+carte('s','Salariés',m.sal?'':'rien de compté pour l\'instant','− '+eur(m.sal))+'</div>'+
   (c&&c.fact&&X.coutHTML?'<h3 class="pcm-h">Comparé au devis</h3><div class="card pcm-d">'+X.coutHTML(c,true)+'</div>':'')+
   '<p class="hint">Tout en HT, avec ce qui est rangé dans ce chantier. '+(m.fini?'Chiffre définitif.':'Se met à jour à chaque nouvelle dépense.')+'</p>'}
