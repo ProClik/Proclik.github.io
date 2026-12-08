@@ -335,11 +335,16 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
     '</div><div class="rfmo">'+big+sm+'<p class="rf-vide" hidden>Aucun écran ne porte ce nom.</p></div>';
   /* 4/12 16h56 « Cliky ne rend pas bien » : la marque d'option sort du coin (rond laiton qui débordait) et se range DANS la tuile, en haut à droite, au trait fin gris */
   $$(".rfmo .pc-optm",pan).forEach(function(o){var t=o.closest(".rf-bg,.rf-sm");if(t&&o.parentNode!==t){t.appendChild(o);o.classList.add("rf-opt")}});
-  var mo=$(".rfmo",pan);requestAnimationFrame(function(){var nb=nav.querySelector(".rf-pil"),bas=(nb?nb.getBoundingClientRect().top:innerHeight-80)-14,t=mo.getBoundingClientRect().top,ns=$$(".rf-sm",mo).length,k=Math.ceil(ns/4),av=bas-t-8*(1+k),u=av/(2*1.3+k);
-    if(u>74){mo.style.gridTemplateRows="repeat(2,"+Math.min(150,Math.floor(1.3*u))+"px) repeat("+k+","+Math.min(118,Math.floor(u))+"px)";$$(".rf-bg,.rf-sm",mo).forEach(function(x){x.style.height="auto"})}});
+  calMo();requestAnimationFrame(calMo);
   var q=$("#rfm-q",pan);q.addEventListener("input",function(){var t=q.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""),vu=0;
     $$(".rfmo [data-f2m]",pan).forEach(function(b){var ok=!t||String(b.dataset.nom).normalize("NFD").replace(/[̀-ͯ]/g,"").indexOf(t)>=0;b.hidden=!ok;if(ok)vu++});$(".rfmo .rf-vide",pan).hidden=!!vu});
   barre()}
+/* 8/12 Cyril « prendre toute la place disponible, tout le temps, sur tous les écrans » : les tuiles de Tout l'Espace
+   vont jusqu'à 14 px au-dessus de la barre du bas (sa place finale, même pendant qu'elle remonte en glissant), sur toutes les tailles (recalculé quand la taille change).
+   Seule la hauteur change : mêmes tuiles, même ordre, mêmes proportions (grandes = 1,3 × petites). */
+function calMo(){var mo=pan&&$(".rfmo",pan);if(!mo||!mo.offsetParent)return;var nb=nav&&nav.querySelector(".rf-pil"),nh=nav&&nav.offsetHeight,bas=(nb&&nh?innerHeight-(parseFloat(getComputedStyle(nav).bottom)||0)-nh+(nb.offsetParent===nav?nb.offsetTop:0):innerHeight-80)-14,t=mo.getBoundingClientRect().top,k=Math.max(1,Math.ceil($$(".rf-sm",mo).length/4));
+  mo.style.setProperty("--rfmo-r","repeat(2,1.3fr) repeat("+k+",1fr)");if(bas-t>120)mo.style.setProperty("--rfmo-h",Math.floor(bas-t)+"px")}
+addEventListener("resize",function(){requestAnimationFrame(calMo)});if(window.visualViewport)visualViewport.addEventListener("resize",function(){requestAnimationFrame(calMo)});
 /* pas connecté (démo) : l'écran Pré-devis est vide (« Connectez-vous ») ; les pré-devis à valider sont dans Devis → on y va */
 if(pan)pan.addEventListener("click",function(e){var t=e.target.closest('[data-f2m="predevis"]');if(!t||$("#vpd .pdv-big"))return;var nd=$("#nb-devis");if(!nd)return;e.stopPropagation();e.preventDefault();PCBarre.ferme();setTimeout(function(){nd.click()},250)},true);
 if(pan)pan.addEventListener("click",function(e){if(!e.target.closest("[data-rfcx]"))return;e.stopPropagation();PCBarre.ferme();setTimeout(function(){var b=$("#vco button");if(b)b.click()},250)},true);
@@ -696,7 +701,7 @@ function corpsReseaux(V){var sem=$(".rs-sem",V);if(!sem)return null;
   var dm=$(".rs-demo",V);if(dm&&!dm.classList.contains("rf-cache"))dm.classList.add("rf-cache");
   if(dm)h+='<p class="rf-dm">'+esc(txt(dm))+'</p>';
   return h}
-function pgSync(v){var V=vue(v);if(!V||!tel())return;var c=PG[v],t=$("#rfpgh",V);
+function pgSync(v){var V=vue(v);if(!V||!tel()||!PG[v])return;/* 8/12 : l'Accueil n'a pas de fiche PG (erreur « tete » à chaque changement de taille) */ var c=PG[v],t=$("#rfpgh",V);
   if(!t){t=d.createElement("div");t.id="rfpgh";t.className="rfx rfpgh";V.insertBefore(t,V.firstChild)}
   else if(V.firstChild!==t)V.insertBefore(t,V.firstChild);
   var h=pgTete(v);if(t._h!==h){var fi=t.contains(d.activeElement)&&d.activeElement.dataset.rfgq;t._h=h;t.innerHTML=h;if(fi){var ni=$("[data-rfgq]",t);if(ni)ni.focus()}}
