@@ -1008,7 +1008,7 @@ $('#phrase').textContent=P[new Date().getDate()%P.length];
 var root=document.documentElement;
 $('#theme').addEventListener('click',function(){pcTheme()});
 /* 23/11 (Cyril) : une bulle peut se toucher pour aller directement au sujet (3e argument = ce qu il faut ouvrir) */
-var tmr,tact=null;function toast(t,s,act){var e=$('#toast');$('#tt').textContent=t;$('#ts').textContent=s||'';tact=typeof act==='function'?act:null;e.classList.toggle('va',!!tact);if(tact){e.setAttribute('role','button');e.tabIndex=0}else{e.setAttribute('role','status');e.removeAttribute('tabindex')}e.classList.add('on');clearTimeout(tmr);tmr=setTimeout(function(){e.classList.remove('on')},tact?6000:3400);}
+var tmr,tact=null;function toast(t,s,act){/* 8/12 (Cyril) : plus l'ancien message du bas, la même bulle que les notifications (notifs.js) */if(window.PCNotif&&PCNotif.message&&document.documentElement.classList.contains('rf')){PCNotif.message(t,s,typeof act==='function'?act:null);return}var e=$('#toast');$('#tt').textContent=t;$('#ts').textContent=s||'';tact=typeof act==='function'?act:null;e.classList.toggle('va',!!tact);if(tact){e.setAttribute('role','button');e.tabIndex=0}else{e.setAttribute('role','status');e.removeAttribute('tabindex')}e.classList.add('on');clearTimeout(tmr);tmr=setTimeout(function(){e.classList.remove('on')},tact?6000:3400);}
 (function(){var e=$('#toast');if(!e)return;function vas(ev){if(!tact||!e.classList.contains('on'))return;ev.preventDefault();var f=tact;tact=null;clearTimeout(tmr);e.classList.remove('on');try{f()}catch(x){}}e.addEventListener('click',vas);e.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' ')vas(ev)})})();
 /* ---------- données de démonstration (prix de la bibliothèque ProClik) ---------- */
 var D=[
@@ -1731,7 +1731,7 @@ function showInstall(){
 
 /* ---------- démarrage ---------- */
 renderList();netUI();
-(function dt(){setTimeout(function(){var w=document.getElementById('welcome');if(w&&!w.hidden)return dt();/* 25/11 (Cyril : « plus de fausses notifications ») : connecté, plus de demande d'exemple ; les vraies arrivent par notifs.js */if(document.documentElement.classList.contains('pcvrai'))return;toast('Nouvelle demande de devis','Mme Durand, cloisons du séjour. Pré-devis prêt à valider.',function(){go('devis');open('0044')})},(window.PC_OUV_MS||0)+2100)})();
+(function dt(){setTimeout(function(){var w=document.getElementById('welcome');if(w&&!w.hidden)return dt();/* 25/11 (Cyril : « plus de fausses notifications ») : connecté, plus de demande d'exemple ; les vraies arrivent par notifs.js */if(document.documentElement.classList.contains('pcvrai'))return;/* 8/12 (Cyril) : la fausse demande revenait quand la connexion arrivait après ; compte sur l'appareil = jamais */try{if(localStorage.getItem('pc-vrai-jeton')||localStorage.getItem('pc-vrai-artisan')||window.PCSANSDEMO)return}catch(e){}toast('Nouvelle demande de devis','Mme Durand, cloisons du séjour. Pré-devis prêt à valider.',function(){go('devis');open('0044')})},(window.PC_OUV_MS||0)+2100)})();
 })();
 </script>
 
