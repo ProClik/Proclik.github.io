@@ -735,6 +735,7 @@ function lireCliky(c,ty,fo,L,D,apres){var t=SCTY[ty];var k=0,MQ=[],DQ=[],coupe=0
      (hz>0.5?'<br><span style="color:#B4632B">↗ Prix en hausse sur ce document : <b>+'+eur(hz)+' HT</b> par rapport à vos prix. Votre marge sur ce chantier baisse d\'autant.</span>':'')+
      (ty!=='df'?rapprocheHTML(rapproche(c,lu&&lu.lignes),ty==='bl'):'')+(L.length>1?'<br><small>Document '+k+' sur '+L.length+'</small>':'')},
    attente:function(){d.alire=1;coupe=1;try{saveCH()}catch(_){}},
+   retire:function(){delete d.alire;try{saveCH()}catch(_){}},
    ok:function(lu,ht){delete d.alire;var dd=lu&&lu.document||{},dbl=doublon(c,d,dd);
     /* 7/12 21h14 RÈGLE Cyril : « avant de supprimer ou d'écraser quelque chose, demander à l'artisan de vérifier »
        (2 bons de livraison différents du même fournisseur : le 2e avait été retiré tout seul). Un double possible est GARDÉ ;
@@ -743,7 +744,7 @@ function lireCliky(c,ty,fo,L,D,apres){var t=SCTY[ty];var k=0,MQ=[],DQ=[],coupe=0
     scanApplique(c,d,ty,lu,ht,MQ)}})})()}
 /* documents rangés sans réseau (d.alire) : au retour de la connexion, une bulle propose de les faire lire par Cliky,
    chantier par chantier, avec la même fenêtre « Valider » qu'au moment du scan. Rien n'est lu ni changé sans l'artisan. */
-function aLire(){var G=[];Object.keys(CH).forEach(function(k){var c=CH[k];if(!c||!c.scans)return;var P={};c.scans.forEach(function(d){if(!d.alire||d.adbl||!d.data)return;var g=P[d.ty];if(!g){g=P[d.ty]={c:c,ty:d.ty,fo:d.fo||'',L:[],D:[]};G.push(g)}var f=dataFichier({data:d.data,mime:d.mime,nom:d.n||'document'});if(f){if(LUS&&LUS['ch:'+d.id]){f.__lu=LUS['ch:'+d.id];f.__at={id:'ch:'+d.id}}g.L.push({f:f});g.D.push(d)}})});return G.filter(function(g){return g.L.length})}
+function aLire(){var G=[];Object.keys(CH).forEach(function(k){var c=CH[k];if(!c||!c.scans)return;var P={};c.scans.forEach(function(d){if(!d.alire||d.adbl||!d.data)return;var g=P[d.ty];if(!g){g=P[d.ty]={c:c,ty:d.ty,fo:d.fo||'',L:[],D:[]};G.push(g)}var f=dataFichier({data:d.data,mime:d.mime,nom:d.n||'document'});if(f){f.__at={id:'ch:'+d.id};if(LUS&&LUS['ch:'+d.id])f.__lu=LUS['ch:'+d.id];g.L.push({f:f});g.D.push(d)}})});return G.filter(function(g){return g.L.length})}
 var LUS=null;/* lectures faites par Cliky en arrière-plan au retour du réseau (produits.js) : id → lecture */
 function docsALire(){var R=[];Object.keys(CH).forEach(function(k){(CH[k].scans||[]).forEach(function(d){if(d.alire&&!d.adbl&&d.data)R.push({id:'ch:'+d.id,data:d.data,nom:d.n||'document',fo:d.fo||''})})});return R}
 function relireAttente(lus){if(!cliky()||!window.PCPROD||!PCPROD.lire)return;LUS=lus||null;var G=aLire();LUS=null;var i=0;(function suite(){if(i>=G.length||navigator.onLine===false)return;var g=G[i++];lireCliky(g.c,g.ty,g.fo,g.L,g.D,suite)})()}

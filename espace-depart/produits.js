@@ -214,8 +214,12 @@ function atListe(){return atFaire('readonly',function(st){return st.getAll()}).t
 function atLus(){return atFaire('readonly',function(st){return st.getAll()}).then(function(L){var id=compteId(),M={};(L||[]).forEach(function(o){if(o.ch&&(o.compte||'')===id&&o.lu)M[o.id]=o.lu});return M}).catch(function(){return {}})}
 function atRetirer(id){return atFaire('readwrite',function(st){st.delete(id)}).catch(function(){})}
 function atFichier(o){try{var p=String(o.data).split(','),b=atob(p[1]),n=b.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=b.charCodeAt(i);var bl=new Blob([u],{type:o.type});try{return new File([bl],o.nom,{type:o.type})}catch(e){bl.name=o.nom;return bl}}catch(e){return null}}
+var ATR=null;document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bcatr]');if(!b)return;
+ if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent=ATR?'Encore une fois : il reste dans le chantier, Cliky ne le lira plus':'Encore une fois : le document sera retiré';return}
+ var id=b.getAttribute('data-bcatr');atRetirer(id);if(ATR){try{ATR()}catch(_){}ATR=null}if(LO&&LO.attente)LO.attente=null;X.xclose()});
 function enAttente(z,n,chantier){var t=chantier?'Rien n\'est perdu : le document est rangé dans le chantier. Cliky le lira dès que la connexion revient.':'Rien n\'est perdu : '+(n>1?'les '+n+' documents sont gardés':'le document est gardé')+' sur cet appareil. Cliky '+(n>1?'les':'le')+' lira dès que la connexion revient.';
- var xs=document.getElementById('x-s');if(xs)xs.textContent='Pas de réseau : en attente de la connexion';
+ var xs=document.getElementById('x-s');if(xs)xs.textContent=navigator.onLine===false?'Pas de réseau : en attente de la connexion':'Service pas joignable : mis de côté';
+ if(navigator.onLine!==false)t=t.replace('dès que la connexion revient','un peu plus tard, tout seul');
  if(z)z.innerHTML='<p class="hint"><b>'+t.replace(' : ','</b> : ')+'</p>';
  var sh=z&&z.closest('#xsheet'),bt=sh&&sh.querySelector('[data-xclose].btn:not(.go)');if(bt){bt.textContent='D\'accord';bt.classList.add('go')}}
 var ATf=null,ATid=null;/* document lu depuis l'attente : retiré de l'attente seulement une fois lu */
@@ -245,9 +249,13 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 setTimeout(guetteAttente,8000);
 function lireDoc(f){if(!f||!X)return;LU=null;var fo=fourDe(LF);
  X.xopen('Cliky lit votre document',fo?fo.nom:'Tarif, devis, facture ou bon de livraison','<div class="bc-lu"><div class="bc-ck" aria-hidden="true"><svg viewBox="10 4 44 46"><g class="bc-ckt"><path class="bc-cka" d="M32 17v-6"/><circle class="bc-ckp" cx="32" cy="9" r="2.6"/><rect x="14" y="17" width="36" height="30" rx="10"/><g class="bc-cky"><circle cx="25" cy="31" r="2.4"/><circle cx="39" cy="31" r="2.4"/></g><path d="M27 39h10"/></g><rect class="bc-ckl" x="10" y="20" width="44" height="2" rx="1"/></svg></div><p class="bc-att"><span class="bc-sp"></span>Cliky lit chaque ligne et la retrouve dans votre base. Comptez une demi-minute.</p></div>','<button class="btn" data-xclose>Annuler</button>');
- (f.__lu?Promise.resolve(f.__lu):fichierB64(f).then(function(d){return PCV.api('/espace/lire-document',{method:'POST',body:{fichier:d,nom:f.name,fournisseur:LF}})})).then(function(x){LU=x;if(f.__at)atRetirer(f.__at.id);afficherLu()},
+ (f.__lu?Promise.resolve(f.__lu):fichierB64(f).catch(function(e){e.fichier=1;throw e}).then(function(d){return PCV.api('/espace/lire-document',{method:'POST',body:{fichier:d,nom:f.name,fournisseur:LF}})})).then(function(x){LU=x;if(f.__at)atRetirer(f.__at.id);afficherLu()},
   function(e){var z=$('.bc-lu');
-   if(horsLigne(e)){
+   /* 8/12 (Cyril : « on ne perdra plus aucun document ? ») : toute panne du service (réseau, service injoignable, Cliky qui n'arrive pas à lire)
+      met le document de côté, pas seulement l'absence de réseau. Seul un fichier illisible ou trop lourd n'est pas gardé (message clair). */
+   if(!e.fichier){
+    /* déjà en attente et le réseau est là, mais Cliky n'y arrive pas : il reste gardé ; l'artisan peut le retirer de l'attente (2 appuis) */
+    if(f.__at&&!horsLigne(e)){if(z)z.innerHTML='<p class="hint"><b>Cliky n\'arrive pas à lire ce document.</b> Il reste gardé et Cliky réessaiera plus tard.</p><p class="hint">'+esc(e.message)+'</p><div class="bc-luf"><button class="btn" type="button" data-bcatr="'+esc(f.__at.id)+'">Ne plus attendre ce document</button></div>';ATR=LO&&LO.retire||null;return}
     if(LO&&LO.attente){try{LO.attente()}catch(_){}LO.ok=null;enAttente(z,1,1);return}
     if(f.__at){var r=FQ.length+1;FQ=[];enAttente(z,r);return}/* déjà en attente : il y reste, les suivants aussi */
     var R=[{f:f}].concat(FQ.filter(function(g){return !g.__at}).map(function(g){return {f:g}}));FQ=[];
