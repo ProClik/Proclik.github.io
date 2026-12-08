@@ -2015,3 +2015,12 @@ html.rf #rfpl .rfmg button.rf-pris{transform:scale(.94);transition:transform .2s
 html.rf #rfpl .rfmg.rf-vc .rf-br em{right:auto;width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 16px);overflow:hidden;text-overflow:ellipsis}
 @media (max-width:700px){html.rf #rfpl .rfmg.rf-vc .rf-br em{right:auto;width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 10px)}}
 html.rf #rfpl .rfmg .rf-brs{z-index:auto}
+/* 8/12 proposition : le jour choisi = rond noir autour du chiffre (la tuile reste blanche, le contour et le nom du chantier ne sont plus coupés) */
+html.rf #rfpl .rfmg button.rf-mb.rf-on{background:var(--rf-card);color:var(--rf-ink)}
+html.rf #rfpl .rfmg.rf-vc button.rf-mb.rf-on:has(.rf-br.l0){background:transparent}
+html.rf #rfpl .rfmg.rf-vc button.rf-on .rf-br.l0{background:var(--rf-card)}html.rf #rfpl .rfmg.rf-vc button.rf-on .rf-br.l0:not(.pa){border-color:var(--rf-blk)}html.rf #rfpl .rfmg.rf-vc button.rf-on .rf-br.l0.pa{border-color:#C7C7CC}
+html.rf #rfpl .rfmg.rf-vc button.rf-on .rf-br em{color:var(--rf-ink)}html.rf #rfpl .rfmg.rf-vc button.rf-on .rf-br.pa em{color:var(--rf-mute)}
+html.rf #rfpl .rfmg button.rf-mb.rf-on>span:first-child{background:var(--rf-blk);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;margin-top:-5px;font-weight:600}
+@media (max-width:700px){html.rf #rfpl .rfmg button.rf-mb.rf-on>span:first-child{width:24px;height:24px;margin-top:-4px}}
+html.rf #rfpl .rfmg button.rf-mb.rf-on .rf-pts i{background:#AEAEB2}
+html[data-theme=dark] #rfpl .rfmg button.rf-mb.rf-on>span:first-child{background:#fff;color:#111}
