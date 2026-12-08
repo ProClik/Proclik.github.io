@@ -2082,3 +2082,12 @@ html.rf #rfpl .rfmg.rf-vc .rf-br.f2 em .rf-nm,html.rf #rfpl .rfmg.rf-vc .rf-br.f
 html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f2{background:linear-gradient(to top,var(--rf-card) 0,var(--rf-card) calc(var(--av,24px) + var(--pb,6px) * 2 - 4px),rgba(255,255,255,0) calc(var(--av,24px) + var(--pb,6px) * 2 + 14px)),repeating-linear-gradient(135deg,rgba(0,0,0,.08) 0 1.5px,transparent 1.5px 7px),var(--rf-card)}
 html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f3,html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f3{background:linear-gradient(to top,var(--rf-card) 0,var(--rf-card) calc(var(--av,24px) + var(--pb,6px) * 2 - 4px),rgba(255,255,255,0) calc(var(--av,24px) + var(--pb,6px) * 2 + 14px)),radial-gradient(circle,rgba(0,0,0,.2) 1.3px,transparent 1.6px) 0 0/8px 8px,var(--rf-card)}
 html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.pa.f2{opacity:.7}html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.pa.f3{opacity:.7}
+/* 8/12 Cyril : les hachures (et les points) s'arrêtent NET autour du nom (pas de fondu) ; mêmes espacements sur tous les écrans */
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5{--pb:8px}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb{padding:8px 4px 0}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em{gap:8px}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb.rf-on::before{left:4px;right:4px;top:4px;bottom:calc(var(--av) + 20px);border-radius:12px}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f2,html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f2{background:repeating-linear-gradient(135deg,rgba(0,0,0,.08) 0 1.5px,transparent 1.5px 7px),var(--rf-card)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 .rf-br.l0.f3,html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f3{background:radial-gradient(circle,rgba(0,0,0,.2) 1.3px,transparent 1.6px) 0 0/8px 8px,var(--rf-card)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em{left:4px;bottom:4px;padding:4px 10px 4px 4px;background:var(--rf-card);border-radius:calc(var(--av) / 2 + 4px);max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 16px)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em .rf-av,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em .rf-av{box-shadow:none;background:#EDEDF0}
