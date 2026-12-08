@@ -395,17 +395,29 @@ function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),
     if(BAR){var cids=chIds(kk),Lo=L.filter(function(e){return !(estCh(e)&&e.x&&cids.indexOf(e.x.ch)>-1)});
       for(var c=0;c<Math.min(3,Lo.length);c++)pt+="<i></i>";
       var br="";cids.filter(function(id){return LN[id]<2}).forEach(function(id){var J=JR[id],ix=J.indexOf(kk),pv=ix>0&&J[ix-1]===iso(plus(y,-1)),nx=ix<J.length-1&&J[ix+1]===iso(plus(y,1)),deb1=!pv||i%7===0,fin1=!nx||i%7===6,der=ix===J.length-1,fut=kk>=TOD();
-        br+='<span class="rf-br l'+LN[id]+(deb1?" d":"")+(fin1?" f":"")+(fut?"":" pa")+'" data-ch="'+esc(id)+'">'+(deb1?"<em>"+esc(eqCourt(((X.CH||{})[id]||{}).n||""))+"</em>":"")+(der&&fut&&J.filter(function(z){return z>=TOD()}).length>1?'<i class="rf-br-h" title="Tirez pour allonger ou raccourcir"></i>':"")+"</span>"});
+        br+='<span class="rf-br l'+LN[id]+(deb1?" d":"")+(fin1?" f":"")+(fut?"":" pa")+'" data-ch="'+esc(id)+'">'+(deb1?'<em style="--run:'+(function(){var n=1,x=y;while(n<7-i%7){var z=iso(plus(x,1));if(J.indexOf(z)<0)break;n++;x=plus(x,1)}return n})()+'">'+esc(eqCourt(((X.CH||{})[id]||{}).n||""))+"</em>":"")+(der&&fut&&J.filter(function(z){return z>=TOD()}).length>1?'<i class="rf-br-h" title="Tirez pour allonger ou raccourcir"></i>':"")+"</span>"});
       if(cids.filter(function(id){return LN[id]>=2}).length)pt+='<i class="rf-c"></i>';
       h+='<button type="button" class="rf-mb '+(on?"rf-on ":"")+(ot?"rf-ot ":"")+(we?"rf-we":"")+'" data-rfp="mo:'+kk+'"><span>'+y.getDate()+'</span><span class="rf-pts">'+pt+'</span><span class="rf-brs">'+br+"</span></button>";continue}
     for(var c=0;c<Math.min(3,L.length);c++)pt+='<i class="'+(ch&&c===0?"rf-c":"")+'"></i>';
     /* 8/12 iPad / PC : le dernier jour d'un chantier porte une petite poignée (on le tire pour allonger ou raccourcir) */
     var bt=ge()&&kk>=TOD()&&window.PCCH&&PCCH.jours&&chIds(kk).some(function(id){var J=PCCH.jours(id),Jf=J.filter(function(x){return x>=TOD()});return Jf.length>1&&J[J.length-1]===kk});
     h+='<button type="button" class="'+(on?"rf-on ":"")+(ot?"rf-ot ":"")+(we?"rf-we":"")+(bt?" rf-bt":"")+'" data-rfp="mo:'+kk+'"'+(bt?' title="Fin du chantier : tirez pour allonger ou raccourcir"':"")+'><span>'+y.getDate()+'</span><span class="rf-pts">'+pt+"</span></button>"}
-  var L=evs(k),r=L.length?resume(L,k):["Journée libre","rien de prévu"],nx=null;for(var j=1;j<40&&!nx;j++){var kk2=iso(plus(dte(k),j));if(evs(kk2).length)nx=kk2}
-  var c1=carteP(lab(k)+" · "+r[0],r[1],k===TOD()||L.length>0,"",L.length?String(L.length):"",jrAt(k));
-  var c2=nx?carteP(lab(nx)+" · "+resume(evs(nx),nx)[0],resume(evs(nx),nx)[1],0,"",String(evs(nx).length),jrAt(nx)):"";
-  return '<div class="rfpm" style="margin:14px 8px 0"><div class="rfmg'+(BAR?" rf-vc":"")+'" data-n="'+nbs+'">'+h+'</div><div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">'+c1+c2+"</div></div>"}
+  /* 8/12 Cyril : plus de cartes sous le Mois (« avec plein de chantiers ce sera n'importe quoi ») : le calendrier prend toute la place,
+     toucher un jour ouvre sa fenêtre (jourFen) */
+  return '<div class="rfpm" style="margin:14px 8px 0"><div class="rfmg'+(BAR?" rf-vc":"")+'" data-n="'+nbs+'">'+h+"</div></div>"}
+/* la fenêtre d'un jour du Mois : les rendez-vous en cartes du Planning Jour ; un chantier ouvre Déplacer / Choisir les jours / Retirer */
+function voirJour(k){if(X.xclose)X.xclose();PSEL=k;PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan()}
+function optCh(kj,keep){return {keep:keep,k:kj,equipe:null,jourLab:lab(kj),jour:function(){voirJour(kj)},apres:function(){pl._h="";plan()}}}
+function jourFen(k){var L=evs(k),h="",SV='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  L.forEach(function(e){var l=A.lieu(e),cur=encours(e,k),cid=estCh(e)&&e.x&&e.x.ch&&(X.CH||{})[e.x.ch]&&window.PCCH&&PCCH.gerer?e.x.ch:"";
+    var cd=carteP(e.t,e.w||"",cur,cur?barreP(e):"",cid?SV:l?I.nav:"",cid?'data-mjc="'+esc(cid)+'" role="button"':l?'data-mjy="'+esc(l)+'" role="button"':"");
+    h+=rangeeJ(hh(e.s),e.e?hh(e.e):"",cd)});
+  if(!L.length)h+='<div class="rfgap rf-l" style="margin:4px 0">Journée libre · rien de prévu</div>';
+  h+='<button type="button" class="rfcd" data-mjj style="margin-top:4px"><span class="rf-x"><b>Voir la journée</b><small>Le Planning de ce jour, heure par heure</small></span><span class="rf-rb">'+SV+"</span></button>";
+  X.xopen(lab(k).replace(/^./,function(c){return c.toUpperCase()}),L.length?L.length+" rendez-vous":"Rien de prévu",'<div class="rfmj" style="display:flex;flex-direction:column;gap:8px">'+h+"</div>",'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
+    $$("#x-in [data-mjc]").forEach(function(b){b.onclick=function(){PCCH.gerer(b.dataset.mjc,optCh(k,true))}});
+    $$("#x-in [data-mjy]").forEach(function(b){b.onclick=function(){if(window.PCGPS)PCGPS.ouvrir(b.dataset.mjy)}});
+    var j=$("#x-in [data-mjj]");if(j)j.onclick=function(){voirJour(k)}})}
 /* Équipe : une tuile par personne ; en haut, en noir, la personne à placer + le conseil */
 /* 7/12 Cyril « Planning équipe reste vague sur où sont les salariés » : comme les grandes applis (tableau de répartition) = le jour rangé PAR LIEU (chantier, ville, heures, qui y est), puis la semaine de chacun en couleurs de chantier. Plus de bouton pointillé : on ajoute par le « + » du haut. */
 var EQPIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
@@ -485,8 +497,8 @@ function ajusteP(){var sm=$(".rfps",pl);if(sm){sm.classList.remove("rf-cpt");if(
     var dp=document.scrollingElement.scrollHeight-innerHeight;if(dp>0)q.style.height=Math.max(200,hb-dp)+"px";
     var dd=$(".rfeq-d",q)||q,deb=function(){return dd.scrollHeight>dd.clientHeight+1||$$(".rftl",q).some(function(t){return t.scrollHeight>t.clientHeight+1})};q.classList.remove("rf-dfl");if(deb())q.classList.add("rf-cpt");if(deb())q.classList.add("rf-cpt2");if(deb())q.classList.add("rf-cpt3");if(deb())q.classList.add("rf-dfl")}
   var eg=$(".rfeg",pl);if(eg){eg.style.height="";eg.style.height=Math.max(260,Math.floor(bas()-eg.getBoundingClientRect().top))+"px"}
-  var m=$(".rfpm .rfmg",pl);if(m){var top=m.getBoundingClientRect().top,cards=$(".rfpm>div:last-child",pl),ch=cards?cards.offsetHeight+10:0,nbs=+m.dataset.n||5;
-    var cell=Math.max(40,Math.min($(".rf-mb",m)&&ge()?104:58,Math.floor((bas()-top-ch-24-4*nbs)/nbs)));$$("button",m).forEach(function(b){b.style.height=cell+"px"});
+  var m=$(".rfpm .rfmg",pl);if(m){var top=m.getBoundingClientRect().top,cards=$(".rfpm>div:last-child:not(.rfmg)",pl),ch=cards?cards.offsetHeight+10:0,nbs=+m.dataset.n||5;
+    var cell=Math.max(40,Math.min(ge()?200:110,Math.floor((bas()-top-ch-24-4*nbs)/nbs)));$$("button",m).forEach(function(b){b.style.height=cell+"px"});
     /* 8/12 : la page ne défile jamais (iPhone SE : 4 px de trop) */var dpm=document.scrollingElement.scrollHeight-innerHeight;if(dpm>0){cell=Math.max(34,cell-Math.ceil(dpm/nbs));$$("button",m).forEach(function(b){b.style.height=cell+"px"})}}}
 pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(!a)return;var v=a.dataset.rfp;
   if(v.indexOf("t:")===0){PT=v.slice(2);lsS("pc-rf-pl",PT);var s=$('[data-seg="'+PT+'"]');if(PT==="carte"&&s)s.click();pl._h="";plan();return}
@@ -497,7 +509,7 @@ pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(
     if(ids.length===1){PCCH.gerer(ids[0],opt(false));return}
     X.xopen(lab(kj),"Quel chantier ?",'<div class="chag-pp agg">'+ids.map(function(id){var c=X.CH[id];return '<button type="button" class="rfcd" data-rfch="'+esc(id)+'"><span class="rf-x"><b>'+esc(c.n)+"</b><small>"+esc([c.v,c.t].filter(Boolean).join(" · "))+'</small></span><span class="rf-rb">'+I.chd+"</span></button>"}).join("")+"</div>",'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
       $$("#x-in [data-rfch]").forEach(function(b){b.onclick=function(){PCCH.gerer(b.dataset.rfch,opt(true))}})});return}
-  if(v.indexOf("mo:")===0){PSEL=v.slice(3);pl._h="";plan();return}
+  if(v.indexOf("mo:")===0){PSEL=v.slice(3);pl._h="";plan();jourFen(PSEL);return}
   if(v.indexOf("ya:")===0){if(window.PCGPS)PCGPS.ouvrir(v.slice(3));return}
   if(v==="mic"){var m=$("#speak");if(m)m.click();return}
   if(v==="add"&&PT==="equipe"||v==="eqadd"){eqAjout(psel());return}
