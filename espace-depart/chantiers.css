@@ -992,3 +992,15 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(3)) .fo-tu b,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(3)) .fo-tu small{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus:has(.fo-tu:nth-child(3)) .fo-tu{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:14px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus:has(.fo-tu:nth-child(3)) .fo-tu .fo-ti{width:38px!important;height:38px!important}
+
+/* 8/12 10h47 Cyril : sans fourniture, le bloc le plus important (Commander) prend toute la largeur et les tuiles remplissent l'écran */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus{flex:1 1 auto;max-height:none;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:1fr;margin-bottom:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus .fo-tu{grid-column:span 3}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus:has(.fo-tu:nth-child(4)) .fo-tu{grid-column:span 2}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus .fo-tu.cm-ch{grid-column:1/-1!important;order:-1}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus .fo-tu.cm-ch b{font-size:22px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus .fo-tu.cm-ch .fo-ti{width:46px!important;height:46px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous:has(#ch-four.fo-vide){display:flex!important;flex-direction:column}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-pane:has(#ch-four.fo-vide){flex:1 1 auto!important;display:flex!important;flex-direction:column;min-height:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide{flex:1 1 auto!important;display:flex!important;flex-direction:column;min-height:0;margin-bottom:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus .fo-tu{justify-content:flex-start!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus .fo-tu b{margin-top:auto!important}
