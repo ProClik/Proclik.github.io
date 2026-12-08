@@ -388,7 +388,9 @@ function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),
   h+=["L","M","M","J","V","S","D"].map(function(j){return '<div class="rf-wd">'+j+"</div>"}).join("");
   for(var i=0;i<nbs*7;i++){var y=plus(deb,i),kk=iso(y),L=evs(kk),ot=y.getMonth()!==x.getMonth(),we=i%7>=5,on=kk===k,pt="",ch=L.some(estCh);
     for(var c=0;c<Math.min(3,L.length);c++)pt+='<i class="'+(ch&&c===0?"rf-c":"")+'"></i>';
-    h+='<button type="button" class="'+(on?"rf-on ":"")+(ot?"rf-ot ":"")+(we?"rf-we":"")+'" data-rfp="mo:'+kk+'"><span>'+y.getDate()+'</span><span class="rf-pts">'+pt+"</span></button>"}
+    /* 8/12 iPad / PC : le dernier jour d'un chantier porte une petite poignée (on le tire pour allonger ou raccourcir) */
+    var bt=ge()&&kk>=TOD()&&window.PCCH&&PCCH.jours&&chIds(kk).some(function(id){var J=PCCH.jours(id),Jf=J.filter(function(x){return x>=TOD()});return Jf.length>1&&J[J.length-1]===kk});
+    h+='<button type="button" class="'+(on?"rf-on ":"")+(ot?"rf-ot ":"")+(we?"rf-we":"")+(bt?" rf-bt":"")+'" data-rfp="mo:'+kk+'"'+(bt?' title="Fin du chantier : tirez pour allonger ou raccourcir"':"")+'><span>'+y.getDate()+'</span><span class="rf-pts">'+pt+"</span></button>"}
   var L=evs(k),r=L.length?resume(L,k):["Journée libre","rien de prévu"],nx=null;for(var j=1;j<40&&!nx;j++){var kk2=iso(plus(dte(k),j));if(evs(kk2).length)nx=kk2}
   var c1=carteP(lab(k)+" · "+r[0],r[1],k===TOD()||L.length>0,"",L.length?String(L.length):"",jrAt(k));
   var c2=nx?carteP(lab(nx)+" · "+resume(evs(nx),nx)[0],resume(evs(nx),nx)[1],0,"",String(evs(nx).length),jrAt(nx)):"";
@@ -496,13 +498,22 @@ pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(
    Un simple appui reste un appui (choisir le jour). Sur téléphone : la fenêtre du chantier (le glisser s'y déclencherait par erreur). */
 (function(){var G=null;
  function cell(x,y){var el=d.elementFromPoint(x,y);return el&&el.closest&&el.closest("#rfpl .rfmg [data-rfp^='mo:']")}
- function nettoie(){$$("#rfpl .rfmg .rf-gl,#rfpl .rfmg .rf-gs").forEach(function(b){b.classList.remove("rf-gl","rf-gs")});var t=$("#rf-glt");if(t)t.remove()}
+ function nettoie(){$$("#rfpl .rfmg .rf-gl,#rfpl .rfmg .rf-gs,#rfpl .rfmg .rf-gx").forEach(function(b){b.classList.remove("rf-gl","rf-gs","rf-gx")});var t=$("#rf-glt");if(t)t.remove()}
  function ouvDiff(a,b){if(!window.PCCH||!PCCH.ouvPlus)return 0;var n=0,x=a;if(b>a){while(x<b&&n<400){x=PCCH.ouvPlus(x,1);n++}if(x>b)n--}else{while(x>b&&n>-400){x=PCCH.ouvPlus(x,-1);n--}}return n}
  pl.addEventListener("pointerdown",function(e){if(!ge()||PT!=="mois"||!window.PCCH||!PCCH.glisse)return;var b=e.target.closest&&e.target.closest(".rfmg [data-rfp^='mo:']");if(!b)return;
-   var k=b.dataset.rfp.slice(3),ids=chIds(k);if(!ids.length||k<TOD())return;G={id:ids[0],k:k,x:e.clientX,y:e.clientY,on:false,n:0,pid:e.pointerId,b:b}});
+   var k=b.dataset.rfp.slice(3),ids=chIds(k);if(!ids.length||k<TOD())return;
+   /* le dernier jour d'un chantier de plusieurs jours = son BOUT : le tirer l'allonge ou le raccourcit */
+   var J=PCCH.jours?PCCH.jours(ids[0]):[],Jf=J.filter(function(x){return x>=TOD()}),bout=Jf.length>1&&k===J[J.length-1];
+   G={id:ids[0],k:k,x:e.clientX,y:e.clientY,on:false,n:0,pid:e.pointerId,b:b,bout:bout,Jf:Jf,k2:k}});
  pl.addEventListener("pointermove",function(e){if(!G)return;if(!G.on){if(Math.abs(e.clientX-G.x)+Math.abs(e.clientY-G.y)<10)return;G.on=true;try{pl.setPointerCapture(G.pid)}catch(_){}
     var t=d.createElement("div");t.id="rf-glt";t.className="rf-glt";d.body.appendChild(t);if(navigator.vibrate)navigator.vibrate(8)}
    e.preventDefault();var c=cell(e.clientX,e.clientY),t=$("#rf-glt"),k2=c?c.dataset.rfp.slice(3):G.k,n=ouvDiff(G.k,k2);G.n=n;
+   if(G.bout){$$("#rfpl .rfmg .rf-gl,#rfpl .rfmg .rf-gs,#rfpl .rfmg .rf-gx").forEach(function(x){x.classList.remove("rf-gl","rf-gs","rf-gx")});
+     var f0=G.Jf[0],fin=k2<f0?f0:k2;G.k2=fin;var plus2=0,moins=0;
+     if(fin>G.k){var x=PCCH.ouvPlus(G.k,1);while(x<=fin){var y=$('#rfpl .rfmg [data-rfp="mo:'+x+'"]');if(y)y.classList.add("rf-gl");plus2++;x=PCCH.ouvPlus(x,1)}}
+     else G.Jf.forEach(function(x){if(x>fin){moins++;var y=$('#rfpl .rfmg [data-rfp="mo:'+x+'"]');if(y)y.classList.add("rf-gx")}});
+     if(t){t.style.left=e.clientX+"px";t.style.top=e.clientY+"px";var c1=(X.CH||{})[G.id]||{};t.innerHTML="<b>"+esc(c1.n||"")+"</b><small>"+(plus2?"Fin "+esc(lab(fin))+" · +"+plus2+" jour"+(plus2>1?"s":""):moins?"Fin "+esc(lab(fin))+" · "+moins+" jour"+(moins>1?"s":"")+" en moins":"Tirez pour allonger ou raccourcir")+"</small>"}
+     return}
    $$("#rfpl .rfmg .rf-gl,#rfpl .rfmg .rf-gs").forEach(function(x){x.classList.remove("rf-gl","rf-gs")});
    var P=n?PCCH.apercu(G.id,G.k,n):[],ok=P.length&&P[0]>=TOD();
    if(n&&ok)P.forEach(function(k){var x=$('#rfpl .rfmg [data-rfp="mo:'+k+'"]');if(x)x.classList.add("rf-gl")});
@@ -512,7 +523,8 @@ pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(
  function fin(e,annule){if(!G)return;var g=G;G=null;nettoie();if(!g.on)return;
    /* le clic qui suit le glisser ne doit pas choisir le jour */
    pl.addEventListener("click",function stop(ev){ev.stopPropagation();ev.preventDefault();pl.removeEventListener("click",stop,true)},true);setTimeout(function(){pl._h="";plan()},400);
-   if(annule||!g.n)return;PCCH.glisse(g.id,g.k,g.n,{apres:function(){pl._h="";plan()}})}
+   if(annule)return;if(g.bout){if(g.k2!==g.k)PCCH.bout(g.id,g.k2,{apres:function(){pl._h="";plan()}});return}
+   if(!g.n)return;PCCH.glisse(g.id,g.k,g.n,{apres:function(){pl._h="";plan()}})}
  pl.addEventListener("pointerup",function(e){fin(e,false)});pl.addEventListener("pointercancel",function(e){fin(e,true)});
  addEventListener("keydown",function(e){if(e.key==="Escape"&&G){G.n=0;fin(e,true)}})})();
 /* la vue complète de l'Équipe (placer, publier, absences…) reste celle de l'Espace : on y va, « Retour » revient */

@@ -1400,6 +1400,18 @@ function agDecale(c,F,n,o,titre){if(!F.length||!n)return;var M={};F.forEach(func
  agFin(c,o,titre,agPer(a,b)+(pris.length?' · '+pris.join(', ')+' déjà pris ailleurs, à replacer':''),PH)}
 /* 8/12 Cyril « d'accord » : un jour saute (pluie, livraison en retard…) → ce jour et tous les suivants avancent d'un jour de semaine */
 function agSuite(c,k,o){var T=agIso(X.TODAY||new Date()),F=agJoursCh(c).filter(function(x){return x>=k&&x>=T});agDecale(c,F,1,o,'Suite décalée d’un jour')}
+/* 8/12 Cyril « fais-le maintenant » : tirer le BOUT du chantier (son dernier jour) = l'allonger ou le raccourcir.
+   Allonger : les jours de semaine jusqu'à la nouvelle fin s'ajoutent (« Annuler » après). Raccourcir : on vérifie avant de retirer. */
+function agBout(c,k2,o){var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=U.filter(function(x){return x>=T}),der=U[U.length-1];if(!F.length||k2===der)return;
+ if(k2>der){var A=[],x=agPlus(der,1);while(x<=k2&&A.length<120){if(agOuvre(x))A.push(x);x=agPlus(x,1)}if(!A.length)return;var PH=agPhoto(c,A);
+  A.forEach(function(k){PCPLAN.chantier(c,k,k)});
+  /* les jours ajoutés prennent le même texte que les autres (« jour N sur M » renuméroté ensuite) */
+  (X.EV||[]).forEach(function(e){if(agEstCh(e)&&e.x&&e.x.ch===c.id&&A.indexOf(e.d)>-1&&U.length>1&&!/ · jour \d+ sur \d+/.test(e.w||''))e.w=(e.w||c.v||'')+' · jour 1 sur 1'});
+  agFin(c,o,'Chantier allongé','Fin le '+agMoisC(A[A.length-1])+' · +'+A.length+' jour'+(A.length>1?'s':''),PH);return}
+ var S=F.filter(function(x){return x>k2});if(!S.length)return;
+ X.xopen('Raccourcir le chantier',c.n,'<div class="rfcd rf-dk agg-ap"><span class="rf-x"><small>Vérifiez avant de retirer</small><b>'+S.length+' jour'+(S.length>1?'s':'')+'</b><small>'+esc(agJolis(S))+'</small></span></div><p class="agg-aide">Nouvelle fin : '+esc(agMoisC(F.filter(function(x){return x<=k2}).slice(-1)[0]||k2))+'. Les salariés et sous-traitants prévus ces jours-là sont retirés aussi. La fiche du chantier reste.</p>',
+  '<button class="btn" data-xclose>Non, revenir</button><button class="btn go" id="agg-ok">Oui, retirer</button>',function(){
+  $('#agg-ok').onclick=function(){var PH=agPhoto(c,S);S.forEach(function(k){agBasc(c,k,false)});agOubliePres(c,S);agFin(c,o,'Chantier raccourci',S.length+' jour'+(S.length>1?'s':'')+' en moins · '+c.n,PH)}})}
 /* glisser (iPad, PC) : les jours à partir de k0 bougent de n jours de semaine ; aperçu = où ils arrivent */
 function agApercu(c,k0,n){var T=agIso(X.TODAY||new Date());return agJoursCh(c).filter(function(x){return x>=k0&&x>=T}).map(function(x){return agOuvPlus(x,n)})}
 function agGlisse(c,k0,n,o){var T=agIso(X.TODAY||new Date()),F=agJoursCh(c).filter(function(x){return x>=k0&&x>=T});if(!F.length||!n||agOuvPlus(F[0],n)<T)return false;
@@ -2052,7 +2064,7 @@ function clientSecours(cb){var ty='part';
 /* « Ouvrir le plan » / « Créer le plan » : la carte se redessine quand le plan arrive, d'où l'écoute sur la page */
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('[data-chrel]');if(r){e.preventDefault();var c=CH[r.getAttribute('data-chrel')],s=document.getElementById('ch-rel');if(c&&s&&s.value){c.dos=s.value;var o=dos(c);if(o){c.n=o.n;if(!c.v&&o.v)c.v=o.v}saveCH();X.toast('Chantier relié',(o?o.n:'')+' · son dossier s\'affiche.');ouvrir(c.id,ong)}return}
  var b=e.target.closest&&e.target.closest('[data-chplan]');if(!b)return;e.preventDefault();var k=b.getAttribute('data-chplan'),p=planDe(k);if(window.PCPLANS&&PCPLANS.ouvrirPour)PCPLANS.ouvrirPour(k,p&&p.plan)});
-window.PCCH={gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer};
+window.PCCH={gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},bout:function(id,k,o){var c=CH[id];if(c)agBout(c,k,o)},jours:function(id){var c=CH[id];return c?agJoursCh(c):[]},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer};
 if(X.setCurCh)liste();
 setTimeout(scanReprendre,1200);
 })();

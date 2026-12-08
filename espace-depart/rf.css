@@ -1963,3 +1963,5 @@ html.rf #rfpl .rfmg button.rf-gs{opacity:.45}
 .rf-glt b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rf-glt small{font-size:12.5px;opacity:.75}
 /* 8/12 iPad couché / PC : le message (avec « Annuler ») passait sous la barre du bas → au-dessus */
 @media (min-width:900px){html.rf body .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}}
+html.rf #rfpl .rfmg button.rf-gx{background:transparent;border:1.5px dashed var(--rf-red);color:var(--rf-red)}
+html.rf #rfpl .rfmg button.rf-bt{position:relative}html.rf #rfpl .rfmg button.rf-bt::after{content:"";position:absolute;right:6px;top:50%;width:3px;height:40%;transform:translateY(-50%);border-radius:2px;background:var(--rf-la);cursor:ew-resize}
