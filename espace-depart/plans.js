@@ -47,6 +47,10 @@ function liste(){var L=lire(),pd=function(p){return !!(p.nd||p.demande||p.ghl)};
    (DC.length?'<div class="pl-gt"><b>Dessinés par vos clients</b><span>'+DC.length+' · avec leur demande</span></div><div class="card lst cf-l">'+DC.map(function(x){
     return '<button class="cf-li" type="button" data-plcl="'+esc(x.contact)+'"><span class="cf-av cf-doc">'+ICO+'</span><span class="tx"><b>'+esc(x.client||'Client')+'</b><small>'+esc([x.ville,x.resume||x.titre].filter(Boolean).join(' · '))+'</small><span class="pl-cli-t">Dessiné par le client</span></span><span class="go">›</span></button>'}).join('')+'</div>':''):
    '<div class="card cf-rien"><b>Pas encore de plan</b><span>Pendant une visite : « Dessiner un plan ». Vous avez un plan sur papier ? « Photo d\'un plan » : Cliky le dessine.</span></div>');
+ if(rfT()){var tq=function(at,ic,b,sm,cl){return '<button type="button" class="rs-t rs-b'+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</button>'},T=[tq('data-plnew',ICPLUS,'Dessiner un plan','Pendant une visite','on'),tq('data-plphoto',ICPH,'Photo d\'un plan','Cliky le dessine')];
+  G.forEach(function(g){g[2].forEach(function(p){var c=client(p.cli),M=manque(p);T.push(tq('data-plo="'+esc(p.id)+'"',ICO,c?c.n:(p.nom||'Plan sans client'),M.length?'Manque '+M.join(', '):g[0]+' · '+quand(p.maj||p.cree),M.length?'al':''))})});
+  DC.forEach(function(x){T.push(tq('data-plcl="'+esc(x.contact)+'"',ICO,x.client||'Client','Dessiné par le client'+(x.ville?' · '+x.ville:'')))});
+  var n=L.length+DC.length;h='<div class="rf-xhd" hidden data-k="Vos plans" data-n="'+(n?n+' plan'+(n>1?'s':''):'Aucun plan')+'" data-u="" data-s="'+esc(n?G.filter(function(g){return g[2].length}).map(function(g){return g[2].length+' '+({'Pour un pré-devis':'pré-devis','Chez vos clients':'chez vos clients','Sans client':'à ranger'}[g[0]]||g[0].toLowerCase())}).concat(DC.length?[DC.length+' par vos clients']:[]).join(' · '):'Dessinez pendant une visite, ou prenez un plan papier en photo')+'"></div><div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(T.length,6)+'">'+T.join('')+'</div></div>'}
  X.xopen('Mes plans','Tous vos plans, rangés par genre',h,'',null);}
 
 function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
@@ -174,6 +178,7 @@ function versPreDevis(p){var c=client(p.cli);if(!c||!c.vrai||!p.plan)return;try{
    Part : le plan de Mes plans et sa sauvegarde sur l'appareil. Reste : la demande du client et le plan qu'il a dessiné lui-même. */
 function demanderSup(id){var p=un(id);if(!p)return liste();var c=client(p.cli),nom=c?c.n:(p.nom||'Plan sans client'),ouvert=COUR===id&&!!d.getElementById('pl-frame');
  X.xopen('Supprimer ce plan ?',nom,
+  rfT()?'<div class="iv-fm"><div class="rs-t rs-b iv-nb al"><b>Ce qui part</b><small>Ce plan, ses pièces, ses notes et ses photos.</small></div>'+(c&&c.vrai?'<div class="rs-t rs-b iv-nb"><b>Ce qui reste</b><small>Le client, sa demande et son propre plan. Le pré-devis déjà fait ne change pas.</small></div>':'')+'<div class="rs-t rs-b iv-nb"><b>C\'est définitif</b><small>Impossible de revenir en arrière.</small></div></div>':
   '<div class="cl-sup-p"><div class="card cl-sup-c"><b>Ce qui part</b><p>Le plan « '+esc(nom)+' »'+(p.cree?' (créé le '+esc(quand(p.cree))+')':'')+', avec ses pièces, ses notes et ses photos.</p></div>'+
   (c&&c.vrai?'<div class="card cl-sup-c"><b>Ce qui reste</b><p>Le client, sa demande et le plan qu\'il a dessiné lui-même. Le pré-devis déjà fait ne change pas.</p></div>':'')+
   '<p class="cl-sup-def">C\'est définitif : impossible de revenir en arrière.</p></div>',

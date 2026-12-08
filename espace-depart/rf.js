@@ -343,7 +343,10 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
    vont jusqu'à 14 px au-dessus de la barre du bas (sa place finale, même pendant qu'elle remonte en glissant), sur toutes les tailles (recalculé quand la taille change).
    Seule la hauteur change : mêmes tuiles, même ordre, mêmes proportions (grandes = 1,3 × petites). */
 function calMo(){var mo=pan&&$(".rfmo",pan);if(!mo||!mo.offsetParent)return;var nb=nav&&nav.querySelector(".rf-pil"),nh=nav&&nav.offsetHeight,bas=(nb&&nh?innerHeight-(parseFloat(getComputedStyle(nav).bottom)||0)-nh+(nb.offsetParent===nav?nb.offsetTop:0):innerHeight-80)-14,t=mo.getBoundingClientRect().top,k=Math.max(1,Math.ceil($$(".rf-sm",mo).length/4));
-  mo.style.setProperty("--rfmo-r","repeat(2,1.3fr) repeat("+k+",1fr)");if(bas-t>120)mo.style.setProperty("--rfmo-h",Math.floor(bas-t)+"px")}
+  mo.style.setProperty("--rfmo-r","repeat(2,1.3fr) repeat("+k+",1fr)");if(bas-t>120)mo.style.setProperty("--rfmo-h",Math.floor(bas-t)+"px");requestAnimationFrame(function(){nomsMo(mo)})}
+/* 8/12 : un nom de petite tuile coupé (« Mes widg… » sur iPhone SE) : tous les noms rapetissent ensemble juste assez pour tenir en entier (même taille pour toutes) */
+function nomsMo(mo){var S=$$(".rf-sm>span:not(.rf-ri)",mo).filter(function(x){return x.offsetParent});if(!S.length)return;S.forEach(function(x){x.style.fontSize=""});var f0=parseFloat(getComputedStyle(S[0]).fontSize)||12,k=1;
+ S.forEach(function(x){if(x.scrollWidth>x.clientWidth+0.5&&x.clientWidth)k=Math.min(k,x.clientWidth/x.scrollWidth)});if(k<1){var f=Math.max(9.5,Math.floor(f0*k*0.98*10)/10);S.forEach(function(x){x.style.fontSize=f+"px"})}}
 addEventListener("resize",function(){requestAnimationFrame(calMo)});if(window.visualViewport)visualViewport.addEventListener("resize",function(){requestAnimationFrame(calMo)});
 /* pas connecté (démo) : l'écran Pré-devis est vide (« Connectez-vous ») ; les pré-devis à valider sont dans Devis → on y va */
 if(pan)pan.addEventListener("click",function(e){var t=e.target.closest('[data-f2m="predevis"]');if(!t||$("#vpd .pdv-big"))return;var nd=$("#nb-devis");if(!nd)return;e.stopPropagation();e.preventDefault();PCBarre.ferme();setTimeout(function(){nd.click()},250)},true);
