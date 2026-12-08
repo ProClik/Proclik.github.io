@@ -168,6 +168,22 @@ function dossier(m){var L=duMois(tout(),m),auj=moisDe(isoJ(new Date())),en=m===a
  X.xopen('Dossier de '+nomMois(m).toLowerCase(),L.length+' dépense'+(L.length>1?'s':'')+' · rangées par chantier',h,
   en||CPT.env[m]?'<button class="btn go" data-xback2>Retour</button>':'<button class="btn" '+(arm?'data-cpann>Annuler':'data-xback2>Retour')+'</button><button class="btn go'+(arm?' dv-arm':'')+'" data-cpsend="'+m+'">'+(arm?'Oui, envoyer à '+esc(CPT.mail||'mon comptable'):'Envoyer au comptable')+'</button>',null,true);}
 
+
+/* le dossier du mois en PDF : en-tête, totaux, une partie par chantier (et frais généraux), puis les photos des tickets */
+function dossierPdf(J,m,E){var L=duMois(tout(),m),G={};L.forEach(function(x){var k=x.ch||'';(G[k]=G[k]||[]).push(x)});var K=Object.keys(G).sort(function(a,b){return (a?0:1)-(b?0:1)}),ttc=0;L.forEach(function(x){ttc+=x.x?x.x.ttc:x.ht});
+ var doc=PCPDF.page(J),W=595.28,M=40,CW=W-2*M,y=56,e=function(v){return eur(v).replace(/ | /g,' ')};
+ doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(E.n,M,y);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(120);var co=[E.adr,E.siret?'SIRET '+E.siret:''].filter(Boolean).join(' · ');if(co)doc.text(co,M,y+14);
+ doc.setTextColor(24);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('DÉPENSES',W-M,y,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(nomMois(m),W-M,y+14,{align:'right'});
+ y+=44;doc.setFillColor(242,242,242);doc.roundedRect(M,y,CW,56,10,10,'F');[['HORS TAXES',e(somme(L))],['TVA',e(r2(ttc-somme(L)))],['TTC',e(r2(ttc))]].forEach(function(t,i){var x=M+16+i*CW/3;doc.setFontSize(8.5);doc.setTextColor(140);doc.text(t[0],x,y+20);doc.setFontSize(13);doc.setTextColor(24);doc.setFont('helvetica',i?'normal':'bold');doc.text(t[1],x,y+40);doc.setFont('helvetica','normal')});
+ y+=80;var P=[];
+ K.forEach(function(k){var c=k&&CH[k];if(y>720){doc.addPage();y=56}doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(c?c.n:'Frais généraux',M,y);doc.setFont('helvetica','normal');doc.text(e(somme(G[k]))+' HT',W-M,y,{align:'right'});y+=8;doc.setDrawColor(225);doc.line(M,y,W-M,y);y+=15;doc.setFontSize(9.5);
+  G[k].forEach(function(x){if(y>780){doc.addPage();y=56}var im=x.x&&x.x.img;if(im)P.push([x,im]);doc.setTextColor(24);doc.text(doc.splitTextToSize(String(x.ou||''),CW*0.5)[0]||'',M,y);doc.setTextColor(120);doc.text((x.d||'achat du chantier')+(im?' · photo p. '+(P.length+1):x.x&&x.x.ph?' · photo':''),M+CW*0.52,y);doc.setTextColor(24);doc.text(e(x.ht)+' HT',W-M,y,{align:'right'});y+=16});y+=14});
+ if(!L.length){doc.setFontSize(10);doc.text('Aucune dépense ce mois-là.',M,y)}
+ /* photos : une par page (les photos gardées à part sont redemandées ; sans internet, celles-là sont seulement citées) */
+ return Promise.all(P.map(function(p){var u=p[1];if(/^data:image/.test(u))return Promise.resolve(u);return fetch(u).then(function(r){return r.blob()}).then(function(b){return new Promise(function(ok){var f=new FileReader();f.onload=function(){ok(String(f.result))};f.onerror=function(){ok(null)};f.readAsDataURL(b)})}).catch(function(){return null})})).then(function(I){
+  I.forEach(function(u,i){if(!u)return;var x=P[i][0];doc.addPage();doc.setFontSize(10);doc.setTextColor(24);doc.text('Photo '+(i+1)+' · '+(x.ou||'')+' · '+(x.d||'')+' · '+e(x.ht)+' HT',M,48);
+   try{var pr=doc.getImageProperties(u),w=CW,h=w*pr.height/pr.width;if(h>740){h=740;w=h*pr.width/pr.height}doc.addImage(u,/png/.test(u.slice(0,20))?'PNG':'JPEG',M,62,w,h)}catch(er){doc.text('Photo illisible',M,80)}});
+  return {blob:doc.output('blob')}})}
 function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
 function tu(at,ic,b,sm){var t=at?'button':'div';return '<'+t+(at?' type="button" ':' ')+'class="rs-t rs-b'+(at?'':' iv-nb')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</'+t+'>'}
 /* Une liste dans le panneau : un chantier, une catégorie, ou tout */
@@ -269,7 +285,12 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   X.xopen(cg?cg.n:'Frais généraux',nomMois(q[0])+' · '+eur(somme(Lg))+' HT','<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(Tg.length,6)+'">'+Tg.join('')+'</div></div>','<button class="btn go" data-xclose>Retour</button>',null,true);}
  else if(b.hasAttribute('data-cpm')){ARMEC='';dossier(a('data-cpm'));}
  else if(b.hasAttribute('data-cpann')){var m3=ARMEC;ARMEC='';X.xclose();comptable();dossier(m3);}
- else if(b.hasAttribute('data-cpsend')){var m4=a('data-cpsend');if(ARMEC!==m4){ARMEC=m4;X.xclose();comptable();dossier(m4);return}ARMEC='';CPT.env[m4]=new Date().toLocaleDateString('fr-FR');saveC();vue();X.xclose();comptable();X.toast('Dossier de '+nomMois(m4).toLowerCase()+' envoyé','Démo : rien n\'est parti. En vrai, votre comptable reçoit le PDF et les photos.');}
+ else if(b.hasAttribute('data-cpsend')){var m4=a('data-cpsend');if(ARMEC!==m4){ARMEC=m4;X.xclose();comptable();dossier(m4);return}if(!window.PCPDF){X.toast('PDF impossible','Rechargez l\'Espace.');return}
+  /* 8/12 (règle « aucun bouton qui fait semblant ») : le vrai dossier du mois en PDF (totaux, dépenses par chantier, photos des tickets),
+     envoyé avec le partage du téléphone ; sur ordinateur, le PDF s'enregistre et la messagerie s'ouvre vers le comptable. */
+  var E=PCPDF.entreprise();PCPDF.envoyer(b,function(J){return dossierPdf(J,m4,E)},{nom:PCPDF.nomFichier('Depenses-'+nomMois(m4)+'-'+E.n),titre:'Dépenses de '+nomMois(m4).toLowerCase(),mail:CPT.mail||'',sujet:'Dépenses de '+nomMois(m4).toLowerCase()+' · '+E.n,
+   texte:'Bonjour,\nVoici le dossier des dépenses de '+nomMois(m4).toLowerCase()+' : '+eur(somme(duMois(tout(),m4)))+' HT, rangées par chantier, avec les photos des tickets.\n\n'+E.n}).then(function(x){
+   if(x!=='partage'&&x!=='pc')return;ARMEC='';CPT.env[m4]=new Date().toLocaleDateString('fr-FR');saveC();vue();X.xclose();comptable();if(x==='partage')X.toast('Dossier de '+nomMois(m4).toLowerCase()+' envoyé','Il est noté « Envoyé ».')});}
  else if(b.hasAttribute('data-xback2')){ARMEC='';X.xclose();comptable();}
  else if(b.hasAttribute('data-depsup')){var x=dep(a('data-depsup'));if(x){DEP=DEP.filter(function(z){return z!==x});x.del=1;save();syncCH(x);}X.xclose();vue();X.toast('Dépense supprimée','Elle ne compte plus nulle part.');}
  else if(b.hasAttribute('data-depvoirch')){var c2=a('data-depvoirch');X.xclose();X.go('chantiers');X.showCh(c2);}

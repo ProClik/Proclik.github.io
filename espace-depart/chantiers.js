@@ -2635,15 +2635,34 @@ function pv2(c){var P=part(c),R=P.recep;if(!R)return;
  X.xopen('Procès-verbal de réception',c.n+' · '+(R.n?'avec '+R.n+' réserve'+(R.n>1?'s':''):'sans réserve'),h,'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="pv-env">Envoyer à tous</button>',function(){
   var r=$('#xsheet #pv-res');if(r&&R.n)r.addEventListener('click',function(){ivGrille('Les réserves',R.n+' à lever',R.L.map(function(l){return '<div class="rs-t rs-b iv-nb"><span class="rs-i">'+IC.croix+'</span><b>'+esc(l[0])+'</b><small>'+esc(l[1])+' · '+esc(l[2])+'</small></div>'}),function(){})});
   $('#xsheet #pv-doc').addEventListener('click',function(){pv(c,true)});
-  $('#xsheet #pv-env').addEventListener('click',function(){X.xclose();X.toast('Procès-verbal envoyé','Au client et aux entreprises concernées, par e-mail (démo).')})},!!document.querySelector('#xsheet.on'))}
+  pvEnvoi(c,$('#xsheet #pv-env'))},!!document.querySelector('#xsheet.on'))}
 function pv(c,feuille){var P=part(c),R=P.recep;if(!R)return;if(rfOn()&&!feuille)return pv2(c);
- var h='<div class="pdf" role="document"><div class="pdf-h"><div><b>Dupont Rénovation</b><span>[Adresse] · SIRET [numéro]</span></div><div class="r"><span class="pdf-t">PROCÈS-VERBAL</span><span>de réception des travaux</span><span>'+esc(dt(R.d))+'</span></div></div>'+
+ var h='<div class="pdf" role="document"><div class="pdf-h"><div>'+(function(){var E=window.PCPDF?PCPDF.entreprise():{n:'Dupont Rénovation'};return '<b>'+esc(E.n)+'</b><span>'+esc([E.adr,E.siret?'SIRET '+E.siret:''].filter(Boolean).join(' · '))+'</span>'})()+'</div><div class="r"><span class="pdf-t">PROCÈS-VERBAL</span><span>de réception des travaux</span><span>'+esc(dt(R.d))+'</span></div></div>'+
   '<div class="pdf-c"><span class="pdf-k">Chantier</span><b>'+esc(c.n)+' · '+esc(c.v||'')+'</b><span>'+esc(c.t)+'</span><span class="pdf-k" style="margin-top:6px">Décision</span><span>Réception prononcée '+(R.n?'avec '+R.n+' réserve'+(R.n>1?'s':''):'sans réserve')+'.</span></div>'+
   (R.n?'<table><thead><tr><th>Réserve</th><th>Pièce</th><th>À corriger par</th></tr></thead><tbody>'+R.L.map(function(l){return '<tr><td>'+esc(l[0])+'</td><td>'+esc(l[1])+'</td><td>'+esc(l[2])+'</td></tr>'}).join('')+'</tbody></table>':'')+
   '<div class="pdf-s"><p>Les réserves sont levées dans un délai convenu entre les parties. [Mentions légales de la réception]</p></div>'+
   '<div class="cp-pvsig"><span>Le client, '+esc(R.qui)+'</span><img alt="Signature" src="'+R.sig+'"></div></div>';
  X.xopen('Procès-verbal de réception',c.n,h,feuille?'<button class="btn go" data-xclose>Retour</button>':'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="pv-env">Envoyer à tous</button>',function(){
-  var e=$('#pv-env');if(e)e.addEventListener('click',function(){X.xclose();X.toast('Procès-verbal envoyé','Au client et aux entreprises concernées, par e-mail (démo).')})},!!feuille)}
+  var e=$('#pv-env');if(e)pvEnvoi(c,e)},!!feuille)}
+/* 8/12 (règle « aucun bouton qui fait semblant ») : « Envoyer à tous » fabrique le vrai PDF du procès-verbal dans l'appareil
+   et ouvre le partage du téléphone (Mail, Messages, WhatsApp…) ; sur ordinateur, le PDF s'enregistre et la messagerie s'ouvre. */
+function pvEnvoi(c,b){if(!b)return;if(window.PCPDF)PCPDF.charge().catch(function(){});
+ b.addEventListener('click',function(){if(!window.PCPDF){X.toast('PDF impossible','Rechargez l\'Espace.');return}var P=part(c),R=P.recep,E=PCPDF.entreprise();
+  PCPDF.envoyer(b,function(J){return {blob:pvPdf(J,c,R,E).output('blob')}},{nom:PCPDF.nomFichier('PV-reception-'+c.n),titre:'Procès-verbal · '+c.n,sujet:'Procès-verbal de réception · '+c.n,
+   texte:'Bonjour,\nVoici le procès-verbal de réception du chantier '+c.n+(c.v?' ('+c.v+')':'')+', signé par '+R.qui+' le '+dt(R.d)+', '+(R.n?'avec '+R.n+' réserve'+(R.n>1?'s':''):'sans réserve')+'.\n\n'+E.n}).then(function(x){
+   if(x==='partage'||x==='pc'){R.env=auj();saveCH();if(x==='partage')X.toast('Procès-verbal envoyé','Le PDF est parti.')}})})}
+function pvPdf(J,c,R,E){var doc=PCPDF.page(J),W=595.28,M=40,y=56,CW=W-2*M;
+ doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(E.n,M,y);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(120);
+ var co=[E.adr,E.siret?'SIRET '+E.siret:'',E.tel,E.mail].filter(Boolean).join(' · ');if(co)doc.text(doc.splitTextToSize(co,CW*0.55),M,y+14);
+ doc.setTextColor(24);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('PROCÈS-VERBAL',W-M,y,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text('de réception des travaux',W-M,y+14,{align:'right'});doc.text(new Date(R.d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),W-M,y+27,{align:'right'});
+ y+=56;doc.setFillColor(242,242,242);doc.roundedRect(M,y,CW,78,10,10,'F');doc.setFontSize(8.5);doc.setTextColor(140);doc.text('CHANTIER',M+16,y+20);doc.text('DÉCISION',M+16,y+52);
+ doc.setTextColor(24);doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text(doc.splitTextToSize(c.n+(c.v?' · '+c.v:'')+(c.t?' · '+c.t:''),CW-120)[0],M+90,y+20);doc.setFont('helvetica','normal');
+ doc.text('Réception prononcée '+(R.n?'avec '+R.n+' réserve'+(R.n>1?'s':''):'sans réserve')+'.',M+90,y+52);y+=104;
+ if(R.n){doc.setFontSize(8.5);doc.setTextColor(140);doc.text('RÉSERVE',M,y);doc.text('PIÈCE',M+CW*0.55,y);doc.text('À CORRIGER PAR',M+CW*0.75,y);y+=8;doc.setDrawColor(225);doc.line(M,y,W-M,y);y+=16;doc.setTextColor(24);doc.setFontSize(10);
+  R.L.forEach(function(l){var t=doc.splitTextToSize(String(l[0]||''),CW*0.52);if(y+t.length*13>700){doc.addPage();y=56}doc.text(t,M,y);doc.text(doc.splitTextToSize(String(l[1]||''),CW*0.18)[0]||'',M+CW*0.55,y);doc.text(doc.splitTextToSize(String(l[2]||''),CW*0.25)[0]||'',M+CW*0.75,y);y+=t.length*13+6;doc.line(M,y-4,W-M,y-4);y+=8})}
+ if(y>640){doc.addPage();y=56}y+=10;doc.setFontSize(9);doc.setTextColor(120);doc.text(doc.splitTextToSize('Les réserves sont levées dans un délai convenu entre les parties.',CW),M,y);y+=34;
+ doc.setTextColor(24);doc.setFontSize(10);doc.text('Le client, '+R.qui,M,y);try{doc.addImage(R.sig,'PNG',M,y+8,180,72)}catch(e){}doc.setFontSize(9);doc.setTextColor(120);doc.text('Signé le '+dt(R.d),M,y+96);
+ return doc}
 /* le client : son lien, ce qu'il voit, et sa conversation avec vous */
 function cliRow(c){var k=cliDe(c),P=part(c);if(c.st==='done'&&!k)return '';
  if(!k)return P.termine?'':'<button type="button" class="cp-e" id="cp-clinv"><span class="cp-mi">'+IC_CLI+'</span><span class="tx"><b>Inviter le client</b><small>Il suit son chantier, signale un souci, parle avec vous</small></span><span class="cp-go">›</span></button>';
