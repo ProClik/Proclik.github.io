@@ -2046,7 +2046,7 @@ function noteHTML(e){var N=e.note||{};return '<div class="cp-nt"><p class="hint"
 function icChoix(titre,sel,cb){X.xopen(titre,'Touchez l\'icône qui lui va','<div class="iv-f iv-seul"><div class="iv-p iv-ic">'+MET.map(function(x){return '<button type="button" class="rs-t rs-b'+(x[0]===sel?' on':'')+'" data-ivic="'+x[0]+'"><span class="rs-i">'+I(x[3])+'</span><b>'+esc(x[1].split(',')[0])+'</b></button>'}).join('')+'</div></div>','<button class="btn go" data-xclose>Retour</button>',function(){
   $$('#xsheet [data-ivic]').forEach(function(b){b.addEventListener('click',function(){$$('#xsheet [data-ivic]').forEach(function(x){x.classList.toggle('on',x===b)});cb(b.dataset.ivic);setTimeout(function(){X.xretour()},180)})})},true)}
 function ficheEnt2(c,i){var P=part(c),e=P.ent[i];if(!e)return;var dessus=!!document.querySelector('#xsheet.on'),arm=0,off=offE(c,e),nr=resOuv(c,e.id),T=[];
- T.push('<button type="button" class="rs-t rs-b" id="iv-ic"><span class="rs-i">'+icEnt(e)+'</span><b>Son icône</b><small>'+esc(e.m)+' · toucher pour changer</small></button>');
+ T.push('<button type="button" class="rs-t rs-b" id="iv-ic"><span class="rs-i">'+icEnt(e)+'</span><b>Son icône</b><small>'+esc(e.m)+'</small></button>');
  T.push('<div class="rs-t rs-b iv-nb"><span class="rs-i">'+IC.cadenas+'</span><b>'+(off?'Accès terminé':'Accès jusqu\'au '+esc(dt(accesFin(c))))+'</b><small>Code '+esc(e.code||'—')+' · par '+(e.par==='mail'?'e-mail':'SMS')+'</small></div>');
  T.push('<div class="rs-t rs-b iv-nb'+(nr?'':' vide')+'"><span class="rs-i">'+IC.coche+'</span><b>'+(nr?nr+' réserve'+(nr>1?'s':'')+' à lever':'Aucune réserve')+'</b><small>'+(nr?'sur ce chantier':'tout est en ordre')+'</small></div>');
  if(P.termine)T.push('<button type="button" class="rs-t rs-b" id="iv-note"><span class="rs-i">'+ETO+'</span><b>Votre note</b><small>'+(moyNote(e)?'★ '+String(moyNote(e)).replace('.',',')+' sur 5':'à donner, vous seul la voyez')+'</small></button>');
@@ -2342,7 +2342,7 @@ function qui(){var hq='<div class="rs-q">'+quiChoix(c).map(function(q){return '<
 function reception2(c,dessus){var P=part(c),cli=cliDe(c)||{n:'Le client'};P.rcok=P.rcok||{};var L=pieces(c);
  var tu=function(p){var n=resL(c).filter(function(r){return r.pc===p[0]&&r.st!=='val'}).length,ok=!n&&P.rcok[p[0]];
   return '<div class="rs-t rs-b iv-rc'+(ok?' on':'')+(n?' al':'')+'" role="button" tabindex="0" data-rcok="'+esc(p[0])+'"><span class="rs-i">'+(ok?I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'):n?IC.croix:IC.oeil)+'</span>'+
-   '<button type="button" class="iv-plus" data-rcadd="'+esc(p[0])+'" aria-label="Une réserve dans '+esc(p[0])+'">'+IC.plus+'</button><b>'+esc(p[0])+'</b><small>'+(n?n+' réserve'+(n>1?'s':''):ok?'Tout va bien':'Touchez si tout va bien')+'</small></div>'};
+   '<button type="button" class="iv-plus" data-rcadd="'+esc(p[0])+'" aria-label="Une réserve dans '+esc(p[0])+'">'+IC.plus+'</button><b>'+esc(p[0])+'</b><small>'+(n?n+' réserve'+(n>1?'s':''):ok?'Tout va bien':'À vérifier')+'</small></div>'};
  var nok=L.filter(function(p){return P.rcok[p[0]]||resL(c).some(function(r){return r.pc===p[0]&&r.st!=='val'})}).length;
  ivGrille('Réception avec '+cli.n,nok+' pièce'+(nok>1?'s':'')+' vue'+(nok>1?'s':'')+' sur '+L.length,L.map(tu),function(){
   $$('#xsheet [data-rcok]').forEach(function(b){b.addEventListener('click',function(ev){if(ev.target.closest('[data-rcadd]'))return;var k=b.dataset.rcok;if(b.classList.contains('al'))return signaler(c,k,function(){reception2(c)});
@@ -2401,7 +2401,7 @@ function cliRow(c){var k=cliDe(c),P=part(c);if(c.st==='done'&&!k)return '';
  if(!k)return P.termine?'':'<button type="button" class="cp-e" id="cp-clinv"><span class="cp-mi">'+IC_CLI+'</span><span class="tx"><b>Inviter le client</b><small>Il suit son chantier, signale un souci, parle avec vous</small></span><span class="cp-go">›</span></button>';
  return '<button type="button" class="cp-e" id="cp-cli"><span class="cp-mi">'+IC_CLI+'</span><span class="tx"><b>'+esc(k.n)+'</b><small>Client · '+esc(k.vu||'invitation envoyée')+' · '+'parle avec '+esc(avecDe(k))+'</small></span><span class="cp-go">›</span></button>'}
 function ficheCli2(c){var k=cliDe(c);if(!k)return;var V=[['vAvc','L\'avancement',IC.chantier],['vPlan','Le plan',IC.plan],['vPh','Les photos',IC.photo]];
- var T=['<div class="rs-t rs-b iv-nb"><span class="rs-i">'+IC.cadenas+'</span><b>Code '+esc(k.code)+'</b><small>Lien par SMS · code à la 1re ouverture</small></div>',
+ var T=['<div class="rs-t rs-b iv-nb"><span class="rs-i">'+IC.cadenas+'</span><b>Code '+esc(k.code)+'</b><small>Lien envoyé par SMS</small></div>',
   '<button type="button" class="rs-t rs-b" id="iv-avec"><span class="rs-i">'+IC.equipe+'</span><b>Qui lui répond</b><small>'+esc(avecDe(k))+'</small></button>'].concat(
   V.map(function(x){var on=k[x[0]]===1;return '<button type="button" class="rs-t rs-b'+(on?' on':'')+'" data-cpv="'+x[0]+'" role="switch" aria-checked="'+on+'"><span class="rs-i">'+x[2]+'</span><b>'+x[1]+'</b><small>'+(on?'Il le voit':'Il ne le voit pas')+'</small></button>'}),
   ['<button type="button" class="rs-t rs-b" id="cp-cren"><span class="rs-i">'+IC.sms+'</span><b>Renvoyer son lien</b><small>par SMS</small></button>']);
@@ -2521,3 +2521,22 @@ window.PCCH={docsALire:function(){return cliky()?docsALire():[]},relire:relireAt
 if(X.setCurCh)liste();
 setTimeout(scanReprendre,1200);
 })();
+/* 8/12 15h17 Cyril « rien qui dépasse des blocs » : dans les fenêtres en tuiles, un texte trop long pour sa tuile
+   rapetisse un peu (jusqu'à 10 px) au lieu d'être coupé. Recalculé à l'ouverture, au changement de page et de taille d'écran. */
+(function(){var xi=document.getElementById('x-in');if(!xi)return;var t=0;
+ function coupe(e){return e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1}
+ /* une grille qui n'a pas la place pour toutes ses tuiles (ex. iPhone SE) : les dernières passent dans une tuile « Voir les N autres »,
+    jamais de tuile écrasée ni de texte coupé */
+ function tient(g){if(g.dataset.ivt||g.classList.contains('iv-tous')||!g.offsetParent)return;g.dataset.ivt=1;
+  var T=[].slice.call(g.children),H=g.getBoundingClientRect().height,cs=getComputedStyle(g),gap=parseFloat(cs.rowGap)||10,cols=cs.gridTemplateColumns.split(' ').length,
+   hmin=innerHeight<=600?96:innerHeight<=700?100:108,rows=Math.max(1,Math.floor((H+gap)/(hmin+gap))),cap=rows*cols;
+  if(T.length<=cap)return;var cache=T.slice(cap-1);cache.forEach(function(t,i){t.hidden=true;t.dataset.ivk=i});
+  var hd=document.querySelector('#xsheet .xhead h2'),titre=hd?hd.textContent:'La suite';
+  var b=document.createElement('button');b.type='button';b.className='rs-t rs-b';b.innerHTML='<span class="rs-i">'+IC.plus+'</span><b>Voir les '+cache.length+' autres</b><small>'+esc(cache.map(function(t){var x=t.querySelector('b');return x?x.textContent:''}).filter(Boolean).slice(0,2).join(', '))+'</small>';
+  g.appendChild(b);g.className=g.className.replace(/\bn\d\b/,'n'+Math.min(cap,6));
+  b.addEventListener('click',function(){ivGrille(titre,cache.length+' de plus',cache.map(function(t,i){var c=t.cloneNode(true);c.hidden=false;c.id='';c.setAttribute('data-ivc',i);return c.outerHTML}),function(){
+   $$('#xsheet [data-ivc]').forEach(function(c){c.addEventListener('click',function(){var k=c.dataset.ivc;X.xretour();setTimeout(function(){var o=document.querySelector('#x-in [data-ivk="'+k+'"]');if(o)o.click()},90)})})})})}
+ function ajuste(){[].forEach.call(xi.querySelectorAll('.iv-p'),tient);var L=xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em');for(var i=0;i<L.length;i++){var e=L[i];e.style.fontSize='';if(!e.offsetParent)continue;
+   var f=parseFloat(getComputedStyle(e).fontSize),n=0;while(coupe(e)&&f>10&&n<12){f-=1;e.style.fontSize=f+'px';n++}}}
+ function plus(){clearTimeout(t);t=setTimeout(ajuste,40)}
+ new MutationObserver(plus).observe(xi,{childList:true,subtree:true});addEventListener('resize',plus)})();
