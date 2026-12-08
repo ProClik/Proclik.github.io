@@ -1178,3 +1178,5 @@ html.rf.rfpg-on #chx .chw-sous #ch-four .it.fo .tx b .fo-qn{font-style:normal;fo
 /* 8/12 19h55 Cyril « montre-moi » (20h11 : tout barré, carte blanche gardée) : nom long coupé avec « … » → toutes les lignes ont la même hauteur */
 html.rf.rfpg-on #chx .chw-sous #ch-four .it.fo .tx{min-width:0;flex:1 1 auto;overflow:hidden}
 html.rf.rfpg-on #chx .chw-sous #ch-four .it.fo .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 8/12 20h14 Cyril « le numéro n'est pas grisé comme le texte » → le nombre prend toujours la couleur du nom */
+html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo .tx b .fo-qn{color:inherit!important}
