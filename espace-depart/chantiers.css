@@ -919,6 +919,26 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo
 #ch-phv .phv-im span[class^=g]{height:auto;aspect-ratio:4/3;background-size:cover;padding:0;border-left:16px solid #0F0F10;border-right:16px solid #0F0F10;border-radius:36px}
 #ch-phv .phv-b{display:flex;align-items:center;justify-content:space-between}#ch-phv .phv-n{font-size:15px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.8)}
 .ch-ph figure[data-phv]{cursor:pointer}.ch-ph figure[data-phv]:active{transform:scale(.98)}
+/* 8/12 document scanné en grand, ouvert d'un seul appui (même visionneuse que les photos) : numéro bien visible, actions en bas */
+#ch-phv.phv-doc .phv-t b{line-height:1.2;overflow-wrap:anywhere}
+#ch-phv .phv-sb{cursor:pointer}
+#ch-phv .phv-no{justify-self:start;margin-top:6px;border:0;border-radius:999px;padding:8px 13px;font:600 13px/1 'RFG',system-ui,sans-serif;background:#fff;color:#0F0F10}
+#ch-phv .phv-no[hidden]{display:none}
+#ch-phv .phv-dim{touch-action:pan-x pan-y;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:0 16px}
+#ch-phv .phv-dim img{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:14px;user-select:none;-webkit-user-select:none}
+#ch-phv .phv-dim.zoom{overflow:auto;display:block;padding:0;-webkit-overflow-scrolling:touch}
+#ch-phv .phv-dim.zoom img{max-width:none;max-height:none;width:250%;border-radius:0}
+#ch-phv .phv-pdf{position:relative;width:100%;height:100%;border-radius:14px;overflow:hidden;background:#1C1C1E}
+#ch-phv .phv-pdf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0}
+#ch-phv .phv-dim.pret iframe{opacity:1}
+#ch-phv .phv-pdf0{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:20px;text-align:center}
+#ch-phv .phv-pdf0 svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.5}
+#ch-phv .phv-pdf0 b{font-size:15px;overflow-wrap:anywhere}#ch-phv .phv-pdf0 small{font-size:12.5px;color:rgba(255,255,255,.6)}
+#ch-phv .phv-act{display:flex;justify-content:space-around;gap:8px;width:100%;max-width:480px;margin:0 auto}
+#ch-phv .phv-a{flex:1 1 0;min-width:0;display:grid;justify-items:center;gap:6px;border:0;background:none;color:#fff;padding:0;font:inherit}
+#ch-phv .phv-a small{font-size:12.5px;color:rgba(255,255,255,.8);white-space:nowrap}
+#ch-phv .phv-a.arm .phv-r{background:#E5484D;color:#fff}#ch-phv .phv-a.arm small{color:#FF8A8D}
+
 
 /* 7/12 23h59 Cyril : Conversation en pleine largeur sur téléphone */
 @media (max-width:699px){html.rf #chx .chw-p .chw-G.chw-cv.rf-cvl{grid-column:1/-1!important}}
@@ -1047,3 +1067,44 @@ html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="corr"],html.rf.rfpg-on #chx .cp-tg.po
 #x-in>.rs-cq{flex:1 1 auto;min-height:120px;position:relative;border-radius:24px;overflow:hidden;background:#262628}
 #xsheet .rs-cqt{margin:12px 2px 0;font-size:15px;font-weight:600;line-height:1.3}
 html.rf.rfpg-on #chx .cp-tg .cp-tplan svg.cp-pl{max-width:none;margin:0 auto}
+/* 8/12 Fournitures : 3 tuiles (sans Prix) = même disposition que 4 (2 colonnes), plus de texte coupé sur iPhone */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(3)){grid-template-columns:1fr 1fr!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(3)) .fo-tu{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:0;align-items:center}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(3)) .fo-tu .fo-ti{grid-row:1/3;margin:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(3)) .fo-tu b,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo-tus:has(.fo-tu:nth-child(3)) .fo-tu small{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus:has(.fo-tu:nth-child(3)) .fo-tu{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:14px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus:has(.fo-tu:nth-child(3)) .fo-tu .fo-ti{width:38px!important;height:38px!important}
+
+/* 8/12 10h47 Cyril : sans fourniture, le bloc le plus important (Commander) prend toute la largeur et les tuiles remplissent l'écran */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus{flex:1 1 auto;max-height:none;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:1fr;margin-bottom:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus .fo-tu{grid-column:span 3}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus:has(.fo-tu:nth-child(4)) .fo-tu{grid-column:span 2}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus .fo-tu.cm-ch{grid-column:1/-1!important;order:-1}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus .fo-tu.cm-ch b{font-size:22px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus .fo-tu.cm-ch .fo-ti{width:46px!important;height:46px!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous:has(#ch-four.fo-vide){display:flex!important;flex-direction:column}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-pane:has(#ch-four.fo-vide){flex:1 1 auto!important;display:flex!important;flex-direction:column;min-height:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide{flex:1 1 auto!important;display:flex!important;flex-direction:column;min-height:0;margin-bottom:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus .fo-tu{justify-content:flex-start!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus .fo-tu b{margin-top:auto!important}
+
+/* tablette / PC : la tuile montre son contenu au lieu d'un grand vide */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-det{display:none}
+@media (min-width:700px) and (min-height:700px){
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-det{display:grid;align-content:start;gap:0;width:100%;margin-top:18px;min-height:0;overflow:hidden}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-dl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-top:1px solid rgba(0,0,0,.07);font-size:15px;min-width:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-dl b{font-weight:500!important;font-size:15px!important;margin:0!important;padding:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-dl i{font-style:normal;color:var(--rf-mute,#8E8E93);font-size:13.5px;white-space:nowrap;flex:none}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-dm{padding:11px 0;border-top:1px solid rgba(0,0,0,.07);color:var(--rf-mute,#8E8E93);font-size:14px;text-align:left}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu.cm-ch::after{content:"Préparez la liste des articles et envoyez-la à votre fournisseur, sans ressaisir.";order:1;color:var(--rf-mute,#8E8E93);font-size:15px;line-height:1.35;max-width:420px;margin-top:14px;text-align:left}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu.cm-ch b{order:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu.cm-ch small{order:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu.cm-ch .fo-ti{order:-1}
+}
+@media (min-width:700px) and (min-height:700px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs.fo-vide .fo-tus{grid-auto-rows:auto!important;grid-template-rows:minmax(0,.65fr) minmax(0,1.35fr)}}
+html.rf.rfpg-on[data-theme="dark"] body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-dl,html.rf.rfpg-on[data-theme="dark"] body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-dm{border-top-color:rgba(255,255,255,.1)}
+/* 8/12 11h25 Cyril : avec des fournitures aussi, les 4 tuiles prennent toute la place jusqu'à la barre, sur toutes les tailles */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous:has(#ch-four.fo-rs){display:flex!important;flex-direction:column}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-pane:has(#ch-four.fo-rs){flex:1 1 auto!important;display:flex!important;flex-direction:column;min-height:0}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs{flex:1 1 auto!important;display:flex!important;flex-direction:column;min-height:0;margin-bottom:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus{flex:1 1 auto!important;max-height:none!important;grid-auto-rows:minmax(0,1fr)!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu{justify-content:flex-start!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-rs .fo-tus .fo-tu b{margin-top:auto!important}

@@ -3,7 +3,9 @@
    Courte (~1,5 s) : pour les ouvertures suivantes de la journée, le P se trace dans son bouton en haut de l'Espace.
    Sur le site (data-mode="site"), toujours la longue, et le logo reste affiché à la fin. Un appui sur l'écran passe l'ouverture. */
 (function(){
-var d=document,root=d.documentElement,me=d.currentScript,site=me&&me.getAttribute('data-mode')==='site';
+var d=document,root=d.documentElement,
+/* 8/12 : si la page du matin va s'ouvrir (accueil-forme.js, classe pj-attend), l'ouverture attend qu'elle soit posée (2,5 s au plus) avant de s'effacer */
+pjAttend=function(o,cb){if(!document.documentElement.classList.contains('pj-attend'))return cb();o.classList.add('pcpret');var t0=Date.now();(function w(){if(!document.documentElement.classList.contains('pj-attend')||Date.now()-t0>2500)cb();else setTimeout(w,40)})()},me=d.currentScript,site=me&&me.getAttribute('data-mode')==='site';
 /* vitrine (data-mode="vitrine") : longue à la toute première visite, courte ensuite ; data-cible = où le P se range */
 var vitrine=me&&me.getAttribute('data-mode')==='vitrine',CIB=(me&&me.getAttribute('data-cible'))||'.brand>svg,.brand>span:first-child,.brand>img';
 var reduit=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -138,14 +140,14 @@ if(!site&&!vitrine){
   var o=d.createElement('div');o.id='pc-ouk';o.setAttribute('aria-hidden','true');
   o.innerHTML='<div class="lk"><span class="gk"><svg viewBox="18 6.5 76 76"><g class="pcv"><path class="pcf pcr" d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z" style="fill:var(--pc-logo,#262628);stroke:none"/><g class="pcb l"><circle class="pcf pcg" cx="56.0" cy="42.82" r="4.71" style="fill:var(--ml);stroke:none"/></g></g></svg></span><span class="f"></span><div class="n">'+
    'PROCLIK'.split('').map(function(c,i){return '<i style="--i:'+i+'">'+c+'</i>'}).join('')+profilSup(1.95)+'<small>VOTRE COMMERCE EN UN CLIC</small></div></div>';
-  (d.body||root).appendChild(o);
+  (d.body||root).appendChild(o);root.classList.remove('pc-avant');
   goutte(o.querySelector('.gk svg'),.05);
   /* le galet part du centre de l'écran (comme sur le site), puis se range à gauche quand le nom arrive */
   var lk=o.querySelector('.lk'),gk=o.querySelector('.gk');gk.style.setProperty('--dx',((lk.offsetWidth-gk.offsetWidth)/2)+'px');
   /* 23/11 (Cyril : petite saccade quand le logo part et que l'Espace arrive) : le fondu se fait sur sa propre couche, les animations du logo sont arrêtées
      pendant le fondu. VRAIE CAUSE : la classe « fin » prenait aussi la règle .fin de la page (grille) et décalait le logo de 5 px → classe « pcfin » */
   root.classList.add('pc-ouk-on');
-  var fait=false;function fin(){if(fait)return;fait=true;try{o.getAnimations({subtree:true}).forEach(function(an){an.pause()})}catch(e){}
+  var fait=false;function fin(){if(fait)return;fait=true;pjAttend(o,fin2)}function fin2(){try{o.getAnimations({subtree:true}).forEach(function(an){an.pause()})}catch(e){}
    requestAnimationFrame(function(){o.classList.add('pcfin');setTimeout(function(){o.remove();root.classList.remove('pc-ouk-on')},900)})}
   o.addEventListener('click',fin);pret(function(){o.classList.add('go');try{if(o.getAnimations)o.getAnimations({subtree:true}).forEach(function(an){an.playbackRate=VITE})}catch(e){}setTimeout(fin,DUK)});
  }
@@ -163,11 +165,13 @@ if(!site&&!vitrine){
  /* Cyril 23/11 : on garde la petite animation actuelle (couvre), simplement pas avant 15 min ; petite() reste disponible mais n'est pas utilisée */
  /* 23/11 (Cyril : petit blanc et saccade à l'ouverture quand le logo ne s'affiche pas) : avant 15 min, un simple voile de la couleur du fond
     (sans logo) cache la page pendant qu'elle se construit, puis s'efface en douceur (~0,35 s) */
- function voile(){var o=d.createElement('div');o.id='pc-ouk';o.className='pcv0';o.setAttribute('aria-hidden','true');(d.body||root).appendChild(o);root.classList.add('pc-ouk-on');
-  var fait=false;function fin(){if(fait)return;fait=true;requestAnimationFrame(function(){o.classList.add('pcfin');setTimeout(function(){o.remove();root.classList.remove('pc-ouk-on')},450)})}
+ function voile(){var o=d.createElement('div');o.id='pc-ouk';o.className='pcv0';o.setAttribute('aria-hidden','true');(d.body||root).appendChild(o);root.classList.remove('pc-avant');root.classList.add('pc-ouk-on');
+  var fait=false;function fin(){if(fait)return;fait=true;pjAttend(o,function(){requestAnimationFrame(function(){o.classList.add('pcfin');setTimeout(function(){o.remove();root.classList.remove('pc-ouk-on')},450)})})}
   o.addEventListener('click',fin);pret(fin)}
- if(court&&!recent){window.PC_OUV_MS=DUK;couvre()}else if(court){window.PC_OUV_MS=0;voile()}
- function retour(){if(parti&&Date.now()-parti>PAUSE)couvre();parti=0}
+ /* 8/12 (Cyril : « réduire le délai d'ouverture, trop long après la première ouverture ») : après la première ouverture du jour,
+    plus de logo de 3,3 s : seulement le voile, qui s'efface dès que l'Espace est prêt ; et au retour dans l'appli, rien à attendre */
+ if(court){window.PC_OUV_MS=0;voile()}
+ function retour(){parti=0}
  d.addEventListener('visibilitychange',function(){if(d.hidden)note();else retour()});
  window.addEventListener('pagehide',note);
  window.addEventListener('pageshow',function(e){if(e.persisted)retour()});
@@ -177,11 +181,11 @@ if(court){root.classList.add('pc-court');window.PC_OUV_MS=1200;var gl=function()
 var o=d.createElement('div');o.id='pc-ouv';o.setAttribute('aria-hidden','true');if(!site)o.className='espace';
 o.innerHTML='<div class="ond"><i style="--i:0"><b></b></i><i style="--i:1"><b></b></i></div><div class="g"></div><div class="lock"><span class="pbox"><svg class="ouvp" viewBox="10 4 80 92"><g class="big"><g class="pcv"><path class="pcf pcr" d="M24.50 50.00A25.50 25.50 0 1 1 75.50 50.00A25.50 25.50 0 1 1 24.50 50.00ZM57.73 67.72A19.34 19.34 0 1 0 42.27 67.72A3.92 3.92 0 0 0 47.76 64.13L47.76 61.21A2.24 2.24 0 0 1 52.24 61.21L52.24 64.13A3.92 3.92 0 0 0 57.73 67.72Z" style="fill:var(--pc-logo,#262628);stroke:none"/><g class="pcb l"><circle class="pcf pcg" cx="50.0" cy="48.32" r="4.71" style="fill:var(--ml);stroke:none"/></g></g><g class="penw"><path class="pen" d="M0 0 h0.01"/></g></g></svg></span><span class="filet"></span><div class="nom">'+
  'PROCLIK'.split('').map(function(c,i){return '<span class="lt" style="--i:'+i+'">'+c+'</span>'}).join('')+profilSup(7.95)+'<small>VOTRE COMMERCE EN UN CLIC</small></div></div>';
-(d.body||root).appendChild(o);
+(d.body||root).appendChild(o);root.classList.remove('pc-avant');
 goutte(o.querySelector('.ouvp'),2.4);
 if(!site)window.PC_OUV_MS=10450;
 var fini=false;
-function fin(){if(fini)return;fini=true;o.classList.add('pcfin');setTimeout(function(){o.remove()},650)}
+function fin(){if(fini)return;fini=true;pjAttend(o,function(){o.classList.add('pcfin');setTimeout(function(){o.remove()},650)})}
 if(!site)o.addEventListener('click',fin);
 if(reduit){o.querySelectorAll('*').forEach(function(e){e.style.animation='none'});o.querySelector('.big').style.transform='none';o.querySelector('.pen').style.display='none';o.querySelector('.g').style.display='none';o.querySelector('.ond').style.display='none';o.querySelector('.filet').style.transform='none';o.querySelectorAll('.lt,small').forEach(function(e){e.style.opacity=1});return}
 
