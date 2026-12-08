@@ -37,6 +37,15 @@ function ligne(p){var c=client(p.cli),M=manque(p),o=p.rel?'depuis une prise de c
   (M.length?'<small class="pl-manque">Manque '+esc(M.join(', '))+'</small>':'')+'</span><span class="pl-sup" role="button" tabindex="0" data-plsup="'+esc(p.id)+'" aria-label="Supprimer ce plan" title="Supprimer ce plan">'+ICSUP+'</span><span class="go">›</span></button>'}
 function deClients(){var D=[];try{D=window.PCV&&PCV.demandes?PCV.demandes():[]}catch(e){}
  return D.filter(function(x){return x&&x.plan_client&&x.contact})}
+/* 8/12 21h13 Cyril « le mieux : un menu en boutons pour choisir le genre de plan » : une rangée de boutons (seulement les genres
+   qui ont des plans, avec leur nombre), les plans du genre choisi en tuiles dessous ; le choix reste quand on revient */
+var PLG='';
+function menuG(GG){var V=GG.filter(function(g){return g[2].length}),C={'Pour un pré-devis':'Pré-devis','Chez vos clients':'Clients','Sans client':'À ranger','Dessinés par vos clients':'Par vos clients'};
+ if(!V.some(function(g){return g[0]===PLG}))PLG=V[0][0];var cur=V.filter(function(g){return g[0]===PLG})[0];
+ return (V.length>1?'<div class="iv-fm ch-modes pl-genres"><div class="iv-4 rs-q" role="radiogroup" aria-label="Genre de plan" style="grid-template-columns:repeat('+V.length+',minmax(0,1fr))">'+V.map(function(g){var on=g[0]===PLG;
+   return '<button type="button" class="rs-t rs-b'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-plgen="'+esc(g[0])+'"><b>'+esc(C[g[0]]||g[0])+'</b><small>'+g[2].length+' plan'+(g[2].length>1?'s':'')+'</small></button>'}).join('')+'</div></div>':'')+
+  '<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(cur[2].length,6)+'">'+cur[2].join('')+'</div></div>'}
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#x-in [data-plgen]');if(!b)return;PLG=b.getAttribute('data-plgen');liste()});
 function liste(){var L=lire(),pd=function(p){return !!(p.nd||p.demande||p.ghl)};
  var G=[['Pour un pré-devis','faits avec les questions',L.filter(pd)],['Chez vos clients','',L.filter(function(p){return !pd(p)&&p.cli})],['Sans client','à ranger',L.filter(function(p){return !pd(p)&&!p.cli})]],DC=deClients();
  var grp=function(g){return g[2].length?'<div class="pl-gt"><b>'+esc(g[0])+'</b><span>'+g[2].length+(g[1]?' · '+esc(g[1]):'')+'</span></div><div class="card lst cf-l">'+g[2].map(ligne).join('')+'</div>':''};
@@ -53,8 +62,8 @@ function liste(){var L=lire(),pd=function(p){return !!(p.nd||p.demande||p.ghl)};
  if(rfT()){var tq=function(at,ic,b,sm,cl){return '<button type="button" class="rs-t rs-b'+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</button>'};
   var GG=G.map(function(g){return [g[0],g[2].length+(g[1]?' · '+g[1]:''),g[2].map(function(p){var c=client(p.cli),M=manque(p);return tq('data-plo="'+esc(p.id)+'"',ICO,c?c.n:(p.nom||'Plan sans client'),M.length?'Manque '+M.join(', '):quand(p.maj||p.cree),M.length?'al':'')})]});
   GG.push(['Dessinés par vos clients',DC.length+' · avec leur demande',DC.map(function(x){return tq('data-plcl="'+esc(x.contact)+'"',ICO,x.client||'Client',x.ville||'Avec sa demande')})]);
-  var n=L.length+DC.length;h='<div class="rf-xhd" hidden data-k="Vos plans" data-n="'+(n?n+' plan'+(n>1?'s':''):'Aucun plan')+'" data-u="" data-s="'+esc(n?'Touchez un plan pour l\'ouvrir':'Dessinez pendant une visite, ou prenez un plan papier en photo')+'"></div>'+
-   (n?X.ivGroupes(GG):'<div class="iv-f iv-seul"><div class="iv-p rs-q n1"><div class="rs-t rs-b iv-nb vide"><span class="rs-i">'+ICO+'</span><b>Pas encore de plan</b><small>Dessinez-en un, ou prenez une photo</small></div></div></div>');
+  var n=L.length+DC.length;h='<div class="rf-xhd" hidden data-k="Vos plans" data-n="'+(n?n+' plan'+(n>1?'s':''):'Aucun plan')+'" data-u="" data-s="'+esc(n?'Choisissez le genre en haut, puis touchez un plan':'Dessinez pendant une visite, ou prenez un plan papier en photo')+'"></div>'+
+   (n?menuG(GG):'<div class="iv-f iv-seul"><div class="iv-p rs-q n1"><div class="rs-t rs-b iv-nb vide"><span class="rs-i">'+ICO+'</span><b>Pas encore de plan</b><small>Dessinez-en un, ou prenez une photo</small></div></div></div>');
   pied='<button type="button" class="btn" data-plphoto>Photo d\'un plan</button><button type="button" class="btn go" data-plnew>Dessiner un plan</button>'}
  X.xopen('Mes plans','Tous vos plans, rangés par genre',h,pied,null);}
 
