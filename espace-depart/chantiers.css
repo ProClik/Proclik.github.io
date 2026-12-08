@@ -1675,3 +1675,12 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-
 #xsheet a.rs-b,#xsheet a.rs-b *{text-decoration:none!important}
 #xsheet .rs-b .ent-ini{font-style:normal;font-weight:700;font-size:clamp(11px,40%,22px)}#xsheet .rs-b[aria-checked=true]{background:var(--rf-blk,#262628);color:#fff}#xsheet .rs-b[aria-checked=true] small{color:rgba(255,255,255,.6)}#xsheet .rs-b[aria-checked=true] .rs-i{background:rgba(255,255,255,.14)}#x-in>.ent-q2{flex:none;margin-bottom:10px}
 #xsheet .rs-b[aria-checked=true] b,#xsheet .rs-b[aria-checked=true] .rs-i{color:#fff!important}
+
+/* 8/12 choix en 4 petites tuiles côte à côte (relance du fournisseur) */
+html body:not(#z) #xsheet #x-in>.iv-fm>.iv-4{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;min-height:0}
+html body:not(#z) #xsheet #x-in .iv-4>.rs-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:6px;min-height:0;container-type:size}
+html body:not(#z) #xsheet #x-in .iv-4>.rs-t small{font-size:clamp(10px,min(12cqh,13cqw),15px);color:var(--rf-mute,#8E8E93);font-weight:600}
+html body:not(#z) #xsheet #x-in .iv-4>.rs-t b{font-size:clamp(12px,min(17cqh,17cqw),20px)}
+html body:not(#z) #xsheet #x-in .iv-4>.rs-t[aria-checked=true]{background:var(--n1-nuit,#262628);color:#fff}
+html body:not(#z) #xsheet #x-in .iv-4>.rs-t[aria-checked=true] small{color:rgba(255,255,255,.7)!important}html body:not(#z) #xsheet #x-in .iv-4>.rs-t[aria-checked=true] b{color:#fff!important}
+#xsheet .iv-fm>.rs-b.iv-nb{display:flex;flex-direction:column;justify-content:center;gap:4px}

@@ -138,6 +138,7 @@ function vehDe(n){var E=lsg('pc-eq',[]),e=E.filter(function(x){return x.p===n})[
   var id=pers(n).g==='dir'?'moi':e&&e.id;return V.filter(function(v){return (v.ass||[]).indexOf(id)>-1})[0]||null}
 function fiche(n){var p=pers(n),o=Q.ouSuis(n),T=Q.iso(Q.auj()),v=Q.pGet(T,n),c=(X.CH||{})[v],vh=vehDe(n);
   var phOk=Q.fenPhoto&&((!MB&&moi().g==='dir')||n===moi().n);
+  if(rfT())return fiche2(n,p,o,v,c,vh,phOk);
   X.xopen(n,GN[p.g]+' · '+p.r,(Q.ini?'<div class="rl-ph"><span class="eqa xl" style="background:'+(Q.photo(n)?'none':'var(--n1-nuit,#262628)')+'">'+Q.ini(n)+'</span>'+(phOk?'<button type="button" class="btn sm" data-fph>'+(Q.photo(n)?'Changer la photo':'Ajouter une photo')+'</button>':'')+'</div>':'')+'<div class="rl-fi"><div class="rl-l"><span>Où il est</span><b>'+(o?Q.OU[o.v]+' <small>depuis '+o.h+'</small>':'Pas encore dit aujourd\'hui')+'</b></div>'+
     (p.g==='ter'?'<div class="rl-l"><span>Aujourd\'hui</span><b>'+esc(c?c.n+' · '+(c.v||''):Q.nomCase(v))+'</b></div>':'')+
     '<div class="rl-l"><span>Véhicule</span><b>'+(vh?esc(vh.nom||'Véhicule'):'Aucun attitré')+'</b></div></div>'+
@@ -149,6 +150,51 @@ function fiche(n){var p=pers(n),o=Q.ouSuis(n),T=Q.iso(Q.auj()),v=Q.pGet(T,n),c=(
     lierCh(n);
     var fph=$('#x-in [data-fph]');if(fph)fph.onclick=function(){Q.fenPhoto(n,n===moi().n)};
     $$('#x-in [data-fa]').forEach(function(b){b.onclick=function(){X.toast(b.dataset.fa+' à '+n,'(démo : numéro d\'exemple)')}})})}
+/* 8/12 fiche d'une personne en tuiles : où il est dans le bloc noir, rien qui défile ; Appeler/SMS seulement si on a son vrai numéro (pas de faux bouton) */
+var FIC={ou:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>',
+ ch:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l8-5 8 5v10"/><path d="M10 20v-5h4v5"/></svg>',
+ vh:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16V9a2 2 0 0 1 2-2h9l4 4h1a2 2 0 0 1 2 2v3"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></svg>',
+ ph:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+ tel:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 6a2 2 0 0 1 2-2z"/></svg>',
+ sms:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16a1 1 0 0 1-1-1z"/></svg>',
+ oeil:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ code:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'};
+function ftu(at,ic,b,sm,cl){var t=/^href=/.test(at)?'a':at?'button':'div';return '<'+t+(t==='button'?' type="button" ':' ')+'class="rs-t rs-b'+(at?'':' iv-nb')+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</'+t+'>'}
+function modeCh(n){var m=chDe(n);return m==null?(droitC(col(pers(n)),'tous_ch')?'tous':'siens'):Array.isArray(m)?'choix':m}
+function fiche2(n,p,o,v,c,vh,phOk,keep){var dir=!MB&&moi().g==='dir'&&p.g!=='dir',TEL=fiche2.tel&&fiche2.tel[n];
+  function corps(){var T=[];
+   if(p.g==='ter')T.push(ftu('',FIC.ch,c?c.n:Q.nomCase(v),c?(c.v||'Aujourd\'hui'):'Aujourd\'hui'));
+   T.push(ftu('',FIC.vh,vh?(vh.nom||'Véhicule'):'Aucun véhicule',vh?'Son véhicule':'Pas de véhicule attitré'));
+   if(dir){var md=modeCh(n),L=voitCh(n);T.push(ftu('data-fch',FIC.oeil,'Chantiers qu\'il voit',md==='tous'?'Tous':md==='siens'?'Ceux du planning':'Ceux que vous choisissez',L&&!L.length?'al':''))}
+   if(TEL){T.push(ftu('href="tel:'+esc(TEL.replace(/[^\d+]/g,''))+'"',FIC.tel,'Appeler',TEL));T.push(ftu('href="sms:'+esc(TEL.replace(/[^\d+]/g,''))+'"',FIC.sms,'SMS',TEL))}
+   if(phOk)T.push(ftu('data-fph',Q.photo(n)?'<span class="ent-ini" style="background:none">'+Q.ini(n)+'</span>':FIC.ph,Q.photo(n)?'Changer la photo':'Ajouter une photo','Sa photo dans l\'Espace'));
+   if(dir)T.push(ftu('data-facc',QIC.cle,'Envoyer son accès','Un lien + un code par SMS'));
+   if(fiche2.code&&fiche2.code[n])T.push(ftu('',FIC.code,fiche2.code[n],'Code à lui donner · 10 min'));
+   return '<div class="rf-xhd" hidden data-k="Où il est" data-n="'+esc(o?Q.OU[o.v]:'Pas encore dit')+'" data-u="" data-s="'+esc((o?'Depuis '+o.h+' · ':'')+GN[p.g]+' · '+p.r)+'"></div>'+qgr(T)}
+  FI2={n:n,corps:corps};lieF2();
+  X.xopen(n,GN[p.g]+' · '+p.r,corps(),'',function(){FI2={n:n,corps:corps};var xi=$('#x-in');if(xi)xi.innerHTML=corps()},keep);
+  /* son vrai numéro et son code viennent du service (Espace connecté) */
+  if(dir&&SERVICE&&jeton())api('/espace/equipe-acces').then(function(x){var m=(x.membres||[]).filter(function(m){return !m.kind&&m.n===n})[0];if(!m)return;var ch=0;
+   if(m.tel){fiche2.tel=fiche2.tel||{};if(fiche2.tel[n]!==m.tel){fiche2.tel[n]=m.tel;ch=1}}
+   if(m.code){fiche2.code=fiche2.code||{};var cd=m.code.slice(0,3)+' '+m.code.slice(3);if(fiche2.code[n]!==cd){fiche2.code[n]=cd;ch=1}}
+   var xi=$('#x-in');if(ch&&xi&&$('[data-facc]',xi))xi.innerHTML=corps()},function(){})}
+/* « Chantiers qu'il voit » : Tous / Ceux du planning / Je choisis, puis les chantiers à cocher */
+function chFen(n,retour){var C=X.CH||{},ids=Object.keys(C).filter(function(i){return C[i]&&C[i].st!=='done'});
+  function corps(){var md=modeCh(n),m=chDe(n),L=voitCh(n),T=[['tous','Tous','Tous les chantiers'],['siens','Ceux du planning','Où vous le placez'],['choix','Je choisis','Planning + ceux cochés']].map(function(x){return ftu('data-chm="'+x[0]+'" role="radio" aria-checked="'+(md===x[0])+'"',md===x[0]?QIC.ok:FIC.ch,x[1],x[2])});
+   if(md==='choix')ids.forEach(function(i){var on=Array.isArray(m)&&m.indexOf(i)>=0;T.push(ftu('data-chc="'+esc(i)+'" role="checkbox" aria-checked="'+on+'"',on?QIC.ok:FIC.ch,C[i].n||i,C[i].v||''))});
+   return '<div class="rf-xhd" hidden data-k="'+esc(n)+' voit" data-n="'+esc(L?L.length+' chantier'+(L.length>1?'s':''):'Tous')+'" data-u="" data-s="'+esc(L&&!L.length?'Placez-le au planning ou cochez un chantier':'Vous décidez, personne par personne')+'"></div>'+qgr(T)}
+  function maj(){DR.pers=DR.pers||{};lss('pc-droits',DR);applique();var xi=$('#x-in');if(xi)xi.innerHTML=corps()}
+  CF2={n:n,maj:maj};lieF2();
+  X.xopen('Chantiers qu\'il voit',n,corps(),'<button type="button" class="btn go" data-xclose>C\'est bon</button>',null,true)}
+var FI2=null,CF2=null;
+/* un seul écouteur pour ces fenêtres (sinon un écouteur par ouverture = deux actions par appui) */
+function lieF2(){if(lieF2.ok)return;lieF2.ok=1;document.addEventListener('click',function(e){var xi=$('#x-in'),z=e.target.closest&&e.target.closest('#x-in [data-fch],#x-in [data-fph],#x-in [data-facc],#x-in [data-chm],#x-in [data-chc]');if(!z||!xi||!rfT())return;
+  if(z.dataset.chm&&CF2){var n=CF2.n,v=z.dataset.chm;DR.pers=DR.pers||{};DR.pers[n]={ch:v==='choix'?(Array.isArray(chDe(n))?chDe(n):[]):v};return CF2.maj()}
+  if(z.dataset.chc&&CF2){var n2=CF2.n,L=(chDe(n2)||[]).slice(),i=L.indexOf(z.dataset.chc);if(i>=0)L.splice(i,1);else L.push(z.dataset.chc);DR.pers[n2]={ch:L};return CF2.maj()}
+  if(!FI2||!z.closest('#x-in'))return;
+  if(z.hasAttribute('data-fch'))return chFen(FI2.n);
+  if(z.hasAttribute('data-fph'))return Q.fenPhoto(FI2.n,FI2.n===moi().n);
+  if(z.hasAttribute('data-facc'))return accesPerso(FI2.n)})}
 /* ---------- chantiers qu'une personne voit (le patron décide, personne par personne) ---------- */
 function blocCh(n){var m=chDe(n),mode=m==null?(droitC(col(pers(n)),'tous_ch')?'tous':'siens'):Array.isArray(m)?'choix':m,L=voitCh(n),C=X.CH||{},ids=Object.keys(C).filter(function(i){return C[i]&&C[i].st!=='done'});
   return '<h4 class="rl-qa-t">Chantiers qu\'il voit</h4><div class="rl-chs" role="radiogroup">'+[['tous','Tous'],['siens','Les siens'],['choix','Je choisis']].map(function(x){return '<button type="button" class="btn" data-chm="'+x[0]+'" aria-pressed="'+(mode===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+
