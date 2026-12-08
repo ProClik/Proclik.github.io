@@ -1185,3 +1185,7 @@ html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo .fo-ouv-b{flex:none;
 html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo .fo-ouv-b svg{transition:transform .2s}
 html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo.fo-ouvert .fo-ouv-b svg{transform:rotate(180deg)}
 html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo.fo-ouvert .tx b{white-space:normal;overflow:visible;text-overflow:clip}
+/* 8/12 20h23 ESSAI « DA appli de notes » (attend l'avis de Cyril) : 1 nom long sur plusieurs lignes (plus de « … » ni de flèche) ; 2 articles pris en bas ; 3 statut en petit texte gris sans fond */
+html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo .tx b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .lst>.it.fo.done{order:1}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .it.fo [data-fst].pill:not(#zz):not(#zy){background:transparent!important;box-shadow:none!important;border:0!important;color:#8e8e93!important;font-weight:500!important;padding-right:2px!important}
