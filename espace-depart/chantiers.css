@@ -1122,3 +1122,19 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four.fo-
 #x-in>.rs-msg{flex:1 1 auto;min-height:0;overflow:hidden}
 #xsheet .rs-tt textarea{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0!important;min-height:0!important}
 html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet .rs-tt textarea{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0!important;min-height:0!important;border-radius:0!important}
+/* 8/12 13h13 Cyril « les boutons font ancien style » (Scanner du chantier) : barre noire en bas comme les autres fenêtres,
+   icône des 4 types dans un rond gris comme les tuiles Documents. */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #xsheet .sheet-foot:has(.chs-bar){padding:8px 16px calc(12px + env(safe-area-inset-bottom,0px))!important;background:var(--rf-bg,#F2F2F4)!important;box-shadow:none!important;border:0!important}
+#xsheet .chs-bar{display:flex;align-items:center;gap:2px;width:100%;height:58px;padding:5px;box-sizing:border-box;border-radius:999px;background:var(--rf-blk,#262628);box-shadow:0 14px 34px rgba(0,0,0,.18)}
+#xsheet .chs-bar button{border:0;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;margin:0}
+#xsheet .chs-bar button[hidden]{display:none!important}
+#xsheet .chs-o{flex:none;min-width:66px;height:48px;padding:0 10px;border-radius:999px;background:none;color:#8E8E93;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px!important;font-weight:500!important;white-space:nowrap}
+#xsheet .chs-o:active{background:rgba(255,255,255,.12)}
+#xsheet .chs-p{flex:1;min-width:0;height:48px;border-radius:999px;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15.5px!important;font-weight:600!important;white-space:nowrap;overflow:hidden}
+#xsheet .chs-p span{overflow:hidden;text-overflow:ellipsis}
+#xsheet .chs-p:active{transform:scale(.97)}
+#xsheet .chs-bar svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+#xsheet .chs-p svg{width:24px;height:24px}
+html.rf.rfpg-on #xsheet .chs-t svg{box-sizing:content-box;width:18px!important;height:18px!important;padding:9px;border-radius:50%;background:var(--rf-soft,#E9E9EB);stroke-width:1.35!important}
+html.rf.rfpg-on #xsheet .chs-t[aria-pressed="true"] svg{background:rgba(255,255,255,.14)}
+html.rf.rfpg-on[data-theme=dark] #xsheet .chs-t:not([aria-pressed="true"]) svg{background:rgba(255,255,255,.1)}
