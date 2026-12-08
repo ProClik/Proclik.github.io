@@ -2142,3 +2142,73 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j) #xsheet #x-in.rg-rf>.rg-home:not([data-o])>.ch-stg>.ch-st .ch-sti{width:clamp(34px,min(30cqh,50cqw),96px)!important;height:clamp(34px,min(30cqh,50cqw),96px)!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j) #xsheet #x-in.rg-rf>.rg-home:not([data-o])>.ch-stg>.ch-st .ch-sti svg{width:50%!important;height:50%!important}
 html.rf .btn.pc-arme,.btn.pc-arme{background:#E5484D!important;color:#fff!important;border-color:#E5484D!important}a.pc-arme{color:#E5484D!important;font-weight:700}
+
+/* 8/12 15h45 listes coupées en pages ‹ 1 / 3 › au lieu de défiler (rf.js, fin) */
+.rf-pg-on{overflow:hidden!important}
+.dvw-lw.rf-pg-on::before,.dvw-lw.rf-pg-on::after,.dvw-lw.rf-pg-on .dvw-fl{display:none!important}
+.rf-pgr{position:absolute;left:0;right:0;bottom:6px;display:flex;align-items:center;justify-content:center;gap:14px;z-index:4;pointer-events:none}
+.rf-pgr[hidden]{display:none!important}
+.rf-pg-on{position:relative}
+.rf-pgr>*{pointer-events:auto}
+.rf-pgr button{width:40px;height:40px;border-radius:50%!important;border:0;background:var(--fg,#1c1c1e);color:var(--bg,#fff);font-size:22px;line-height:1;display:grid;place-items:center;padding:0 0 2px;font-family:inherit;cursor:pointer}
+.rf-pgr button:disabled{opacity:.25;cursor:default}
+.rf-pgr span{min-width:54px;text-align:center;font-size:14px;font-weight:600;color:var(--fg,#1c1c1e);background:var(--dvw-card,#fff);border-radius:999px;padding:8px 12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.rf-pgr,.rf-pgr>*{opacity:1!important;transform:none!important;animation:none!important}
+.rf-pgr{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important}
+
+/* 8/12 idée 3 : plus d'infos dans les tuiles de l'Accueil quand elles sont assez hautes (rf.js plusL) */
+html.rf .rfga>.rftl,html.rf .rfga .rf-pt{container-type:size}
+html.rf .rf-mx{display:none}
+html.rf .rf-mx i{display:block;font-style:normal;font-size:13px;line-height:1.35;color:var(--rf-mute,#8a8a8e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf .rftl.rf-dk .rf-mx i{color:rgba(255,255,255,.62)}
+@container (min-height:170px){html.rf .rf-mx{display:block!important;margin:0 0 10px!important}html.rf .rf-mxb{margin:8px 0 0!important}html.rf .rf-mx i:nth-child(n+2){display:none}}
+@container (min-height:215px){html.rf .rf-mx i:nth-child(n+2){display:block}}
+/* idée 4 : Créer — la ligne d'aide sous le nom */
+html.rf #ep-creer>button .rf-mxc{margin-top:auto!important;margin-bottom:6px!important;width:100%;text-align:left;font-weight:400}
+html.rf #ep-creer>button .rf-mxc i{white-space:normal;font-size:12.5px}
+html.rf .rf-mx{max-width:100%;min-width:0;align-self:stretch;text-align:left}
+html.rf .rg-home .ch-st .rf-mxr{margin:auto 0 8px!important}
+@container (min-height:170px){html.rf .rg-home .ch-st .rf-mxr+b{margin-top:0!important}}
+/* idée 5 : lignes en plus sur les cartes Chantiers */
+html.rf .chrow .ch-px{display:block;font-style:normal;font-size:12.5px;color:var(--rf-mute,#8a8a8e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+html.rf .chrow .ch-px em{font-style:normal;color:var(--rf-ink,#1c1c1e);font-weight:600}
+@media (max-height:740px){html.rf .chrow .ch-px{display:none}}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i) .rf-pgr,html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i) .rf-pgr:hover,html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i) .rf-pgr:active{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important;transform:none!important}
+/* idée 8 : Mes plans vide = deux grandes tuiles qui remplissent la place */
+html.rf #xsheet #x-in:has(>.pl-tu){display:flex!important;flex-direction:column}
+html.rf #xsheet .pl-tu{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;margin-top:2px}
+html.rf #xsheet .pl-t{container-type:size;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;background:var(--rf-card,#fff);border:0;border-radius:34px;padding:clamp(16px,8cqw,26px);color:var(--rf-ink,#1c1c1e);font-family:inherit;cursor:pointer;min-height:150px}
+html.rf #xsheet .pl-t .pl-ti{width:clamp(44px,min(26cqw,22cqh),84px);height:clamp(44px,min(26cqw,22cqh),84px);border-radius:50%;background:var(--rf-soft,#ececef);display:grid;place-items:center}
+html.rf #xsheet .pl-t .pl-ti svg{width:46%;height:46%}
+html.rf #xsheet .pl-t b{font-size:clamp(16px,9cqw,22px);font-weight:600;margin-top:auto;line-height:1.2}
+html.rf #xsheet .pl-t small{font-size:13px;color:var(--rf-mute,#8a8a8e);margin-top:6px;line-height:1.35}
+/* 8/12 21h09 RÈGLE Cyril : quand un bloc a de la place et que l'info est importante, on GROSSIT les textes, partout.
+   Le texte suit la taille de la tuile (container query, cq = intérieur de la tuile) ; jamais plus petit que sur iPhone 14. */
+@container (min-width:130px) and (min-height:130px){
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rfga>.rftl b:not(.rf-mx b){font-size:clamp(17px,12.3cqmin,30px)!important;line-height:1.2!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rfga>.rftl small:not(.rf-mx){font-size:clamp(12.5px,9cqmin,20px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rfga .rf-pt b{font-size:clamp(15.5px,11.4cqmin,28px)!important;line-height:1.2!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rfga .rf-pt small:not(.rf-mx){font-size:clamp(12px,8.8cqmin,20px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rfga .rf-mx i{font-size:clamp(13px,9.4cqmin,19px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) #ep-creer>button>b.ep-lb{font-size:clamp(15px,12.3cqmin,30px)!important;font-weight:inherit!important;line-height:1.2}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) #ep-creer>button .rf-mxc i{font-size:clamp(12.5px,9cqmin,20px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rg-home .ch-st b{font-size:clamp(13.5px,12cqmin,28px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rg-home .ch-st small{font-size:clamp(11.5px,8.8cqmin,20px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) .rg-home .ch-st .rf-mx i{font-size:clamp(13px,8.8cqmin,19px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) #xsheet .pl-t b{font-size:clamp(16px,10.5cqmin,30px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) #xsheet .pl-t small{font-size:clamp(13px,7.5cqmin,20px)!important}
+}
+@container (min-width:140px) and (min-height:120px){
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) #f2m .rfmo>.rf-bg b{font-size:clamp(17px,min(11.3cqw,12.8cqh),30px)!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) #f2m .rfmo>.rf-bg small{font-size:clamp(12.5px,min(8.3cqw,9.4cqh),20px)!important}
+}
+@container (min-width:86px) and (min-height:120px){
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j):not(#i):not(#h):not(#g):not(#f):not(#e) #f2m .rfmo>.rf-sm>span:last-child{font-size:clamp(12px,min(15cqw,10.7cqh),20px)!important}
+}
+/* 8/12 21h17 RÈGLE Cyril : tout bloc avec une info importante (à faire, à valider, en retard, à classer, pas prévenus…)
+   porte un ROND ROUGE en haut du bloc avec le NOMBRE dedans. Même rouge que les pastilles de la barre du bas ; grandit avec la tuile. */
+html.rf em.rf-nb{font-style:normal;font-weight:700;font-size:clamp(12px,8.5cqmin,17px);line-height:1;color:#fff;background:var(--rf-red,#E5484D);min-width:1.8em;height:1.8em;padding:0 .5em;border-radius:1em;display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 auto;font-variant-numeric:tabular-nums;pointer-events:none}
+html.rf .rftl .rf-top>em.rf-nb{margin-left:auto}
+html.rf .rf-pt>em.rf-nbp{position:absolute;top:var(--rfp,16px);right:var(--rfp,16px)}
+html.rf body:not(#z):not(#y):not(#x):not(#w) #f2m .rfmo>.rf-bg{position:relative}
+html.rf body:not(#z):not(#y):not(#x):not(#w) #f2m .rfmo>.rf-bg>em.rf-nb{position:absolute;top:var(--rfp,clamp(12px,9cqmin,20px));right:var(--rfp,clamp(12px,9cqmin,20px))}
