@@ -720,19 +720,32 @@ function scanRanger(c){var L=(SCN&&SCN.L)||[];if(!L.length)return;scanMt();
  /* 3/12 (Cyril : « c'est Cliky qui lit les documents, remplit pour l'artisan, il n'a plus qu'à confirmer, le chantier se remplit tout seul ») :
     avec Cliky, chaque document est lu l'un après l'autre ; le chantier est déjà choisi ; à « Valider », le montant lu remplit la dépense
     et le document (si l'artisan ne l'avait pas tapé), le fournisseur lu aussi. */
- if(cliky()&&ty!=='autre'&&window.PCPROD&&PCPROD.lire){var k=0,MQ=[],DQ=[];(function suivant(){if(k>=L.length){var fin=function(){if(MQ.length)setTimeout(function(){manquants(c,MQ)},500)};if(DQ.length)setTimeout(function(){doublesDemander(c,DQ,fin)},500);else fin();return}var x=L[k],d=D[k];k++;
+ if(cliky()&&ty!=='autre'&&window.PCPROD&&PCPROD.lire)lireCliky(c,ty,fo,L,D)}
+/* 8/12 (Cyril : « l'Espace doit fonctionner avec ou sans réseau, les documents mis en attente le temps que la connexion revienne ») :
+   la lecture par Cliky est sortie dans sa propre fonction, pour la relancer plus tard sur les documents déjà rangés (d.alire) */
+function lireCliky(c,ty,fo,L,D,apres){var t=SCTY[ty];var k=0,MQ=[],DQ=[],coupe=0;(function suivant(){
+ /* sans réseau : ce document et les suivants restent rangés, marqués « à lire » ; Cliky les lira au retour de la connexion */
+ if(k<L.length&&(coupe||navigator.onLine===false)){var r=D.slice(k);r.forEach(function(d){d.alire=1});try{saveCH()}catch(_){}k=L.length;
+  if(!coupe)X.toast('Pas de réseau pour l\'instant','Rien n\'est perdu : '+(r.length>1?'les '+r.length+' documents sont rangés':'le document est rangé')+' dans le chantier. Cliky '+(r.length>1?'les':'le')+' lira dès que la connexion revient.')}
+ if(k>=L.length){var fin=function(){if(MQ.length)setTimeout(function(){manquants(c,MQ)},500);if(apres)setTimeout(apres,MQ.length?900:300)};if(DQ.length)setTimeout(function(){doublesDemander(c,DQ,fin)},500);else fin();return}var x=L[k],d=D[k];k++;
   PCPROD.lire(x.f,fo,{contact:c.dos||'',fini:suivant,
    resume:function(lu,ht){var dd=lu&&lu.document||{},four=d.fo||dd.fournisseur||'',m=montantsLu(dd,ht),dbl=doublon(c,d,dd),hz=hausse(lu);
     if(dbl){setTimeout(function(){$$('[data-bclp],[data-bcln]').forEach(function(i){i.checked=false});var a0=$('[data-bclc=""]');if(a0)a0.click()},0);return '<span style="color:#B4632B"><b>⚠ Ressemble à un document déjà rangé</b> le '+esc(dbl.s.d)+' dans '+esc(dbl.c.n)+' ('+esc(four)+' n° '+esc(dd.numero)+').</span><br>Rien n\'est retiré : à la fin, vous verrez les deux côte à côte pour choisir.';}
     return esc(t[0]+(four?' · '+four:''))+(ty==='ff'?'<br>'+(d.mt?'Dépense : '+eur(d.mt)+' TTC (votre montant)':m.ttc>0?'Dépense : <b>'+eur(m.ttc)+' TTC</b> ('+eur(m.ht)+' HT · TVA '+fr(m.tva)+' %'+(m.lu?', lus sur la facture':', TVA supposée')+')':'Montant non lu : à compléter dans Dépenses'):'')+
      (hz>0.5?'<br><span style="color:#B4632B">↗ Prix en hausse sur ce document : <b>+'+eur(hz)+' HT</b> par rapport à vos prix. Votre marge sur ce chantier baisse d\'autant.</span>':'')+
      (ty!=='df'?rapprocheHTML(rapproche(c,lu&&lu.lignes),ty==='bl'):'')+(L.length>1?'<br><small>Document '+k+' sur '+L.length+'</small>':'')},
-   ok:function(lu,ht){var dd=lu&&lu.document||{},dbl=doublon(c,d,dd);
+   attente:function(){d.alire=1;coupe=1;try{saveCH()}catch(_){}},
+   ok:function(lu,ht){delete d.alire;var dd=lu&&lu.document||{},dbl=doublon(c,d,dd);
     /* 7/12 21h14 RÈGLE Cyril : « avant de supprimer ou d'écraser quelque chose, demander à l'artisan de vérifier »
        (2 bons de livraison différents du même fournisseur : le 2e avait été retiré tout seul). Un double possible est GARDÉ ;
        à la fin, l'artisan voit les deux côte à côte et choisit ; sa lecture (montant, fournitures) n'est appliquée que s'il garde les deux. */
     if(dbl){d.adbl=1;d.dblDe=dbl.s.id;d.dblCh=dbl.c.id;try{saveCH()}catch(_){}DQ.push({d:d,dbl:dbl,go:function(){scanApplique(c,d,ty,lu,ht,MQ)}});return}
-    scanApplique(c,d,ty,lu,ht,MQ)}})})()}}
+    scanApplique(c,d,ty,lu,ht,MQ)}})})()}
+/* documents rangés sans réseau (d.alire) : au retour de la connexion, une bulle propose de les faire lire par Cliky,
+   chantier par chantier, avec la même fenêtre « Valider » qu'au moment du scan. Rien n'est lu ni changé sans l'artisan. */
+function aLire(){var G=[];Object.keys(CH).forEach(function(k){var c=CH[k];if(!c||!c.scans)return;var P={};c.scans.forEach(function(d){if(!d.alire||d.adbl||!d.data)return;var g=P[d.ty];if(!g){g=P[d.ty]={c:c,ty:d.ty,fo:d.fo||'',L:[],D:[]};G.push(g)}var f=dataFichier({data:d.data,mime:d.mime,nom:d.n||'document'});if(f){g.L.push({f:f});g.D.push(d)}})});return G.filter(function(g){return g.L.length})}
+function relireAttente(){if(!cliky()||!window.PCPROD||!PCPROD.lire)return;var G=aLire(),i=0;(function suite(){if(i>=G.length||navigator.onLine===false)return;var g=G[i++];lireCliky(g.c,g.ty,g.fo,g.L,g.D,suite)})()}
+/* la bulle « N documents attendent Cliky » est commune aux deux scanners (produits.js) : PCCH.aLire / PCCH.relire */
 function scanApplique(c,d,ty,lu,ht,MQ){var dd=lu&&lu.document||{},m=montantsLu(dd,ht);
     if(!d.fo&&dd.fournisseur)d.fo=dd.fournisseur;if(dd.numero)d.num=dd.numero;if(dd.fournisseur)d.fol=dd.fournisseur;
     if(ty==='ff'&&!d.mt&&m.ttc>0)d.mt=m.ttc;
@@ -1950,7 +1963,7 @@ function clientSecours(cb){var ty='part';
 /* « Ouvrir le plan » / « Créer le plan » : la carte se redessine quand le plan arrive, d'où l'écoute sur la page */
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('[data-chrel]');if(r){e.preventDefault();var c=CH[r.getAttribute('data-chrel')],s=document.getElementById('ch-rel');if(c&&s&&s.value){c.dos=s.value;var o=dos(c);if(o){c.n=o.n;if(!c.v&&o.v)c.v=o.v}saveCH();X.toast('Chantier relié',(o?o.n:'')+' · son dossier s\'affiche.');ouvrir(c.id,ong)}return}
  var b=e.target.closest&&e.target.closest('[data-chplan]');if(!b)return;e.preventDefault();var k=b.getAttribute('data-chplan'),p=planDe(k);if(window.PCPLANS&&PCPLANS.ouvrirPour)PCPLANS.ouvrirPour(k,p&&p.plan)});
-window.PCCH={pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer};
+window.PCCH={aLire:function(){return cliky()?aLire().reduce(function(s,g){return s+g.L.length},0):0},relire:relireAttente,pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer};
 if(X.setCurCh)liste();
 setTimeout(scanReprendre,1200);
 })();

@@ -198,12 +198,44 @@ function deposer(four,contact){LF=four||'';LC=contact||'';LO=null;var inp=docume
  inp.onchange=function(){var L=[].slice.call(inp.files||[]);inp.value='';if(!L.length)return;FQ=L.slice(1);FQn=L.length;lireDoc(L[0]);if(FQn>1){var s0=document.getElementById('x-s');if(s0)s0.textContent='Document 1 sur '+FQn}suiteFQ()};
  try{inp.value=''}catch(_){}inp.click()}
 function suiteFQ(){var xs=document.getElementById('xsheet');if(!xs||FQobs)return;
- FQobs=new MutationObserver(function(){if(xs.classList.contains('on')||!FQ.length)return;var f=FQ.shift(),k=FQn-FQ.length;setTimeout(function(){lireDoc(f);var s=document.getElementById('x-s');if(s)s.textContent='Document '+k+' sur '+FQn}, 350)});
+ FQobs=new MutationObserver(function(){if(xs.classList.contains('on'))return;if(!FQ.length){if(ATpuis){ATpuis=0;setTimeout(chRelire,500)}return}var f=FQ.shift(),k=FQn-FQ.length;setTimeout(function(){lireDoc(f);var s=document.getElementById('x-s');if(s)s.textContent='Document '+k+' sur '+FQn}, 350)});
  FQobs.observe(xs,{attributes:true,attributeFilter:['class']})}
+/* 8/12 (Cyril : « l'Espace doit fonctionner avec ou sans réseau, les documents sauvegardés ou mis en attente le temps que la connexion revienne ») :
+   sans réseau, le document n'est pas perdu. Scanner du chantier (LO.attente) : il est déjà rangé dans le chantier, marqué « à lire ».
+   Scanner principal : il est gardé sur l'appareil (IndexedDB pc-attente), avec les suivants. Au retour du réseau, une bulle propose
+   de les faire lire ; Cliky n'enregistre rien sans « Enregistrer » de l'artisan, et le document n'est retiré de l'attente qu'une fois lu. */
+function horsLigne(e){return navigator.onLine===false||/réseau|injoignable|failed to fetch|load failed|networkerror|network|timeout|délai/i.test(String(e&&e.message||e||''))}
+var ATDB=null;
+function atDB(){if(ATDB)return ATDB;ATDB=new Promise(function(ok,ko){try{var q=indexedDB.open('pc-attente',1);q.onupgradeneeded=function(){q.result.createObjectStore('docs',{keyPath:'id'})};q.onsuccess=function(){ok(q.result)};q.onerror=function(){ko(q.error)}}catch(e){ko(e)}});ATDB.catch(function(){ATDB=null});return ATDB}
+function atFaire(mode,fn){return atDB().then(function(db){return new Promise(function(ok,ko){var t=db.transaction('docs',mode),r=fn(t.objectStore('docs'));t.oncomplete=function(){ok(r&&r.result)};t.onerror=function(){ko(t.error)}})})}
+function compteId(){return (window.PC_ENT&&PC_ENT.id)||''}
+function atGarder(L){return Promise.all(L.map(function(x){return (x.data?Promise.resolve(x.data):fichierB64(x.f)).then(function(d){return {id:'at'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),compte:compteId(),nom:(x.f&&x.f.name)||x.nom||'document',type:d.slice(5,d.indexOf(';'))||'image/jpeg',data:d,lf:LF,lc:LC,le:Date.now()}})})).then(function(R){return atFaire('readwrite',function(st){R.forEach(function(o){st.put(o)})}).then(function(){return R.length})})}
+function atListe(){return atFaire('readonly',function(st){return st.getAll()}).then(function(L){var id=compteId();return (L||[]).filter(function(o){return (o.compte||'')===id})}).catch(function(){return []})}
+function atRetirer(id){return atFaire('readwrite',function(st){st.delete(id)}).catch(function(){})}
+function atFichier(o){try{var p=String(o.data).split(','),b=atob(p[1]),n=b.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=b.charCodeAt(i);var bl=new Blob([u],{type:o.type});try{return new File([bl],o.nom,{type:o.type})}catch(e){bl.name=o.nom;return bl}}catch(e){return null}}
+function enAttente(z,n,chantier){var t=chantier?'Rien n\'est perdu : le document est rangé dans le chantier. Cliky le lira dès que la connexion revient.':'Rien n\'est perdu : '+(n>1?'les '+n+' documents sont gardés':'le document est gardé')+' sur cet appareil. Cliky '+(n>1?'les':'le')+' lira dès que la connexion revient.';
+ var xs=document.getElementById('x-s');if(xs)xs.textContent='Pas de réseau : en attente de la connexion';
+ if(z)z.innerHTML='<p class="hint"><b>'+t.replace(' : ','</b> : ')+'</p>';
+ var sh=z&&z.closest('#xsheet'),bt=sh&&sh.querySelector('[data-xclose].btn:not(.go)');if(bt){bt.textContent='D\'accord';bt.classList.add('go')}}
+var ATf=null,ATid=null;/* document lu depuis l'attente : retiré de l'attente seulement une fois lu */
+var ATpuis=0;function chRelire(){if(window.PCCH&&PCCH.relire)PCCH.relire()}
+function lireAttente(){if(navigator.onLine===false)return;atListe().then(function(L){if(!L.length)return chRelire();ATpuis=1;L.sort(function(a,b){return a.le-b.le});
+ var F=L.map(function(o){var f=atFichier(o);if(f)f.__at=o;return f}).filter(Boolean);if(!F.length)return;var o=F[0].__at;LF=o.lf||'';LC=o.lc||'';LO=null;FQ=F.slice(1);FQn=F.length;lireDoc(F[0]);if(FQn>1){var s0=document.getElementById('x-s');if(s0)s0.textContent='Document 1 sur '+FQn}suiteFQ()})}
+var atT=0;function guetteAttente(){if(navigator.onLine===false||Date.now()-atT<18e5)return;var xs=document.getElementById('xsheet');if(xs&&xs.classList.contains('on'))return;
+ atListe().then(function(L){var n=L.length+(window.PCCH&&PCCH.aLire?PCCH.aLire():0);if(!n)return;atT=Date.now();X.toast(n>1?n+' documents attendent Cliky':'1 document attend Cliky','Mis de côté sans réseau. Touchez pour que Cliky '+(n>1?'les':'le')+' lise maintenant.',lireAttente)})}
+window.addEventListener('online',function(){atT=0;setTimeout(guetteAttente,3500)});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(guetteAttente,3500)});
+setTimeout(guetteAttente,8000);
 function lireDoc(f){if(!f||!X)return;LU=null;var fo=fourDe(LF);
  X.xopen('Cliky lit votre document',fo?fo.nom:'Tarif, devis, facture ou bon de livraison','<div class="bc-lu"><div class="bc-ck" aria-hidden="true"><svg viewBox="10 4 44 46"><g class="bc-ckt"><path class="bc-cka" d="M32 17v-6"/><circle class="bc-ckp" cx="32" cy="9" r="2.6"/><rect x="14" y="17" width="36" height="30" rx="10"/><g class="bc-cky"><circle cx="25" cy="31" r="2.4"/><circle cx="39" cy="31" r="2.4"/></g><path d="M27 39h10"/></g><rect class="bc-ckl" x="10" y="20" width="44" height="2" rx="1"/></svg></div><p class="bc-att"><span class="bc-sp"></span>Cliky lit chaque ligne et la retrouve dans votre base. Comptez une demi-minute.</p></div>','<button class="btn" data-xclose>Annuler</button>');
- fichierB64(f).then(function(d){return PCV.api('/espace/lire-document',{method:'POST',body:{fichier:d,nom:f.name,fournisseur:LF}})}).then(function(x){LU=x;afficherLu()},
-  function(e){var z=$('.bc-lu');if(z)z.innerHTML='<p class="hint">'+esc(e.message)+'</p>'})}
+ fichierB64(f).then(function(d){return PCV.api('/espace/lire-document',{method:'POST',body:{fichier:d,nom:f.name,fournisseur:LF}})}).then(function(x){LU=x;if(f.__at)atRetirer(f.__at.id);afficherLu()},
+  function(e){var z=$('.bc-lu');
+   if(horsLigne(e)){
+    if(LO&&LO.attente){try{LO.attente()}catch(_){}LO.ok=null;enAttente(z,1,1);return}
+    if(f.__at){var r=FQ.length+1;FQ=[];enAttente(z,r);return}/* déjà en attente : il y reste, les suivants aussi */
+    var R=[{f:f}].concat(FQ.filter(function(g){return !g.__at}).map(function(g){return {f:g}}));FQ=[];
+    atGarder(R).then(function(n){enAttente(z,n)},function(){if(z)z.innerHTML='<p class="hint">Pas de réseau, et le document n\'a pas pu être gardé sur cet appareil (plus de place ?). Réessayez quand la connexion revient.</p>'});return}
+   if(z)z.innerHTML='<p class="hint">'+esc(e.message)+'</p>'})}
 function afficherLu(){var z=$('.bc-lu');if(!z||!LU)return;var d=LU.document||{},L=LU.lignes||[];var NL=L.length;/* toutes les lignes lues, même celles rangées plus bas (Cyril 22/11 : « 3 lignes lues » pour 7 produits) */
  /* document déposé chez un autre fournisseur que celui de l'article : son prix devient un article de CE fournisseur (on compare, on n'écrase pas) */
  var art=function(c){return (BC.articles||[]).filter(function(x){return x.c===c})[0]||{}},ailleurs=[];
