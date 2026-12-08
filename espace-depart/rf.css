@@ -2015,31 +2015,6 @@ html.rf #rfpl .rfmg button.rf-pris{transform:scale(.94);transition:transform .2s
 html.rf #rfpl .rfmg.rf-vc .rf-br em{right:auto;width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 16px);overflow:hidden;text-overflow:ellipsis}
 @media (max-width:700px){html.rf #rfpl .rfmg.rf-vc .rf-br em{right:auto;width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 10px)}}
 html.rf #rfpl .rfmg .rf-brs{z-index:auto}
-/* 8/12 Cyril « trouve-moi quelque chose de plus joli » pour le nom du chantier : 3 façons à choisir (.rfmg.rf-n1|n2|n3, rf.js lsG pc-mois-n) */
-html.rf #rfpl .rfmg.rf-vc .rf-br em{max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 16px)}
-/* 1 : une étiquette posée sur le trait du contour, en haut à gauche */
-html.rf #rfpl .rfmg.rf-n1 .rf-br em{top:-7px;bottom:auto;left:12px;width:auto;padding:0 6px;background:var(--rf-bg);color:var(--rf-ink);font-size:10.5px;line-height:13px;border-radius:6px;display:block;white-space:nowrap}
-html.rf #rfpl .rfmg.rf-n1 .rf-br.pa em{color:var(--rf-mute);opacity:1}
-html.rf #rfpl .rfmg.rf-n1 button.rf-on .rf-br em{color:var(--rf-ink)}
-html.rf #rfpl .rfmg.rf-n1 button.rf-mb{padding-top:12px}
-/* 2 : une petite pastille grise avec le nom, en bas à gauche (lisible aussi sur la tuile noire) */
-html.rf #rfpl .rfmg.rf-n2 .rf-br em{bottom:7px;left:7px;width:auto;padding:3px 8px;background:#EFEFF2;color:var(--rf-ink);border-radius:9px;font-size:10.5px;line-height:13px;display:block;white-space:nowrap}
-html.rf #rfpl .rfmg.rf-n2 .rf-br.pa em{color:var(--rf-mute);opacity:1;background:#F4F4F6}
-html.rf #rfpl .rfmg.rf-n2 button.rf-on .rf-br em{color:var(--rf-ink);background:#fff}
-/* 3 : le jour choisi = tuile noire plus petite, posée dans le contour ; le nom reste dessous, toujours visible */
-html.rf #rfpl .rfmg.rf-n3 button.rf-mb.rf-on{background:var(--rf-card);color:var(--rf-ink)}
-html.rf #rfpl .rfmg.rf-n3 button.rf-mb.rf-on:has(.rf-br.l0){background:transparent}
-html.rf #rfpl .rfmg.rf-n3 button.rf-on .rf-br.l0{background:var(--rf-card)}html.rf #rfpl .rfmg.rf-n3 button.rf-on .rf-br.l0:not(.pa){border-color:var(--rf-blk)}html.rf #rfpl .rfmg.rf-n3 button.rf-on .rf-br.l0.pa{border-color:#C7C7CC}
-html.rf #rfpl .rfmg.rf-n3 button.rf-on .rf-br em{color:var(--rf-ink)}
-html.rf #rfpl .rfmg.rf-n3 button.rf-mb.rf-on::before{content:"";position:absolute;left:5px;right:5px;top:5px;bottom:26px;border-radius:12px;background:var(--rf-blk);z-index:1;pointer-events:none}
-html.rf #rfpl .rfmg.rf-n3 button.rf-mb.rf-on>span:first-child{color:#fff}html.rf #rfpl .rfmg.rf-n3 button.rf-mb.rf-on .rf-pts i{background:#fff}
-@media (max-width:700px){
- html.rf #rfpl .rfmg.rf-n1 .rf-br em,html.rf #rfpl .rfmg.rf-n2 .rf-br em{-webkit-line-clamp:unset;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px;line-height:11px}
- html.rf #rfpl .rfmg.rf-n1 .rf-br em{left:7px;top:-6px;padding:0 4px}
- html.rf #rfpl .rfmg.rf-n2 .rf-br em{left:4px;bottom:4px;padding:2px 5px;border-radius:7px}
- html.rf #rfpl .rfmg.rf-n3 .rf-br em{-webkit-line-clamp:1;white-space:nowrap;display:block;text-overflow:ellipsis}
- html.rf #rfpl .rfmg.rf-n3 button.rf-mb.rf-on::before{left:3px;right:3px;top:3px;bottom:19px;border-radius:10px}}
-html[data-theme=dark] #rfpl .rfmg.rf-n2 .rf-br em{background:#2C2C2E}
 html.rf #rfpl .rfmg .rf-br em .rf-av,html.rf #rfpl .rfmg .rf-br em small{display:none}html.rf #rfpl .rfmg .rf-br em .rf-nm,html.rf #rfpl .rfmg .rf-br em b{font:inherit;color:inherit}
 /* 8/12 Cyril « le 3 est le meilleur, on peut faire beaucoup mieux » : 4 = comme un agenda (chiffre en haut à gauche, jour choisi = pastille noire
    autour du chiffre, nom du chantier en grand + ville et nombre de jours dessous) ; 5 = pareil + rond aux initiales du client (photo client des images de référence) */
@@ -2075,3 +2050,30 @@ html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on::before{content:"";position:a
 html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on .rf-pts i{background:#fff}
 @media (min-width:701px) and (max-height:860px){html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on::before{bottom:36px}}
 @media (max-width:700px){html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-mb.rf-on::before{left:3px;right:3px;top:3px;bottom:24px;border-radius:10px}}
+/* 8/12 Cyril choisit le 5 : chiffre CENTRÉ, et tout grandit avec la place de la case (--ch posé par rf.js ajusteP), pareil sur téléphone, iPad et PC */
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5{--av:clamp(18px,calc(var(--ch,60px) * .27),44px);--pb:clamp(4px,calc(var(--ch,60px) * .07),12px);--nb:clamp(13px,calc(var(--ch,60px) * .15),22px)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb{align-items:center;padding:calc(var(--pb) + 2px) 4px 0}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb>span:first-child{min-width:0;height:calc(var(--nb) * 1.7);padding:0;display:grid;place-items:center;font-size:var(--nb);font-weight:600;background:none}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb>.rf-pts{position:static}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 button.rf-mb.rf-on::before{left:4px;right:4px;top:4px;bottom:calc(var(--av) + var(--pb) * 2 + 2px);border-radius:clamp(9px,calc(var(--ch,60px) * .12),16px)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em{left:var(--pb);bottom:var(--pb);gap:calc(var(--av) * .28);max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - var(--pb) * 2)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em .rf-av{width:var(--av);height:var(--av);font-size:calc(var(--av) * .38)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em b{font-size:clamp(10px,calc(var(--ch,60px) * .12),16px);line-height:1.2}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em small{display:none;font-size:clamp(10px,calc(var(--ch,60px) * .095),13px);line-height:1.25}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5.rf-big .rf-br em small{display:block}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em b{display:block;white-space:nowrap}
+/* 8/12 Cyril « griser ou hachurer avec style les chantiers pour les différencier » : chaque chantier du mois a son fond (sans couleur en plus) :
+   f0 blanc, f1 gris doux, f2 fines hachures, f3 petits points ; le jour d'aujourd'hui garde sa tuile noire par-dessus */
+html.rf #rfpl .rfmg.rf-vc .rf-br.l0.f1{background:#EEEEF1}
+html.rf #rfpl .rfmg.rf-vc .rf-br.l0.f2{background:var(--rf-card) repeating-linear-gradient(135deg,rgba(0,0,0,.075) 0 1.5px,transparent 1.5px 7px)}
+html.rf #rfpl .rfmg.rf-vc .rf-br.l0.f3{background:var(--rf-card) radial-gradient(circle,rgba(0,0,0,.14) 1.1px,transparent 1.4px) 0 0/8px 8px}
+html.rf #rfpl .rfmg.rf-vc .rf-br.l0.pa.f1{background:#F4F4F6}html.rf #rfpl .rfmg.rf-vc .rf-br.l0.pa.f2{background:var(--rf-card) repeating-linear-gradient(135deg,rgba(0,0,0,.04) 0 1.5px,transparent 1.5px 7px)}html.rf #rfpl .rfmg.rf-vc .rf-br.l0.pa.f3{background:var(--rf-card) radial-gradient(circle,rgba(0,0,0,.08) 1.1px,transparent 1.4px) 0 0/8px 8px}
+html.rf #rfpl .rfmg.rf-vc .rf-br.f2 em .rf-av,html.rf #rfpl .rfmg.rf-vc .rf-br.f3 em .rf-av{background:#fff;box-shadow:0 0 0 1px #E5E5EA}
+html.rf #rfpl .rfmg.rf-vc .rf-br.f2 em .rf-nm,html.rf #rfpl .rfmg.rf-vc .rf-br.f3 em .rf-nm{background:var(--rf-card);border-radius:6px;padding:1px 5px 1px 3px;margin-left:-3px}
+html[data-theme=dark] #rfpl .rfmg.rf-vc .rf-br.l0.f1{background:#2C2C2E}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f1{background:#EEEEF1}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f2{background:var(--rf-card) repeating-linear-gradient(135deg,rgba(0,0,0,.075) 0 1.5px,transparent 1.5px 7px)}
+html.rf #rfpl .rfmg.rf-vc.rf-n4 button.rf-on .rf-br.l0.f3{background:var(--rf-card) radial-gradient(circle,rgba(0,0,0,.14) 1.1px,transparent 1.4px) 0 0/8px 8px}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br em{max-width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - var(--pb) * 2 - 8px)}
+html.rf #rfpl .rfmg.rf-vc .rf-br.f1 em .rf-av{background:#fff}
+html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f1 em .rf-av,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f2 em .rf-av,html.rf #rfpl .rfmg.rf-vc.rf-n4.rf-n5 .rf-br.f3 em .rf-av{background:#fff;box-shadow:0 0 0 1px #E5E5EA}

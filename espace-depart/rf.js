@@ -388,14 +388,14 @@ function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),
   h+=["L","M","M","J","V","S","D"].map(function(j){return '<div class="rf-wd">'+j+"</div>"}).join("");
   /* 8/12 Cyril (« la meilleure façon ? ») : sur iPad / PC, chaque chantier = une BARRE continue sous les jours, comme les grandes applis ;
      on attrape la barre pour la déplacer, on tire son bout pour l'allonger ou la raccourcir */
-  var BAR=window.PCCH&&PCCH.jours,LN={},JR={},FIN=[];
+  var BAR=window.PCCH&&PCCH.jours,LN={},JR={},FIN=[],FD={},NF=0;
   if(BAR){var ids0=[];for(var i0=0;i0<nbs*7;i0++)chIds(iso(plus(deb,i0))).forEach(function(id){if(ids0.indexOf(id)<0)ids0.push(id)});
-    ids0.forEach(function(id){JR[id]=PCCH.jours(id)});ids0.sort(function(a,b){return (JR[a][0]||"")<(JR[b][0]||"")?-1:1}).forEach(function(id){var J=JR[id],n=0;while(FIN[n]&&FIN[n]>=(J[0]||""))n++;LN[id]=n;FIN[n]=J[J.length-1]||""})}
+    ids0.forEach(function(id){JR[id]=PCCH.jours(id)});ids0.sort(function(a,b){return (JR[a][0]||"")<(JR[b][0]||"")?-1:1}).forEach(function(id){FD[id]=NF++%4;var J=JR[id],n=0;while(FIN[n]&&FIN[n]>=(J[0]||""))n++;LN[id]=n;FIN[n]=J[J.length-1]||""})}
   for(var i=0;i<nbs*7;i++){var y=plus(deb,i),kk=iso(y),L=evs(kk),ot=y.getMonth()!==x.getMonth(),we=i%7>=5,on=kk===k,pt="",ch=L.some(estCh);
     if(BAR){var cids=chIds(kk),Lo=L.filter(function(e){return !(estCh(e)&&e.x&&cids.indexOf(e.x.ch)>-1)});
       for(var c=0;c<Math.min(3,Lo.length);c++)pt+="<i></i>";
       var br="";cids.filter(function(id){return LN[id]<2}).forEach(function(id){var J=JR[id],ix=J.indexOf(kk),pv=ix>0&&J[ix-1]===iso(plus(y,-1)),nx=ix<J.length-1&&J[ix+1]===iso(plus(y,1)),deb1=!pv||i%7===0,fin1=!nx||i%7===6,der=ix===J.length-1,fut=kk>=TOD();
-        br+='<span class="rf-br l'+LN[id]+(deb1?" d":"")+(fin1?" f":"")+(fut?"":" pa")+'" data-ch="'+esc(id)+'">'+(deb1?'<em style="--run:'+(function(){var n=1,x=y;while(n<7-i%7){var z=iso(plus(x,1));if(J.indexOf(z)<0)break;n++;x=plus(x,1)}return n})()+'">'+(function(){var c0=(X.CH||{})[id]||{},nm=eqCourt(c0.n||""),ini=nm.split(/\s+/).filter(Boolean).map(function(w){return w[0]}).join("").slice(0,2).toUpperCase();
+        br+='<span class="rf-br f'+(FD[id]||0)+' l'+LN[id]+(deb1?" d":"")+(fin1?" f":"")+(fut?"":" pa")+'" data-ch="'+esc(id)+'">'+(deb1?'<em style="--run:'+(function(){var n=1,x=y;while(n<7-i%7){var z=iso(plus(x,1));if(J.indexOf(z)<0)break;n++;x=plus(x,1)}return n})()+'">'+(function(){var c0=(X.CH||{})[id]||{},nm=eqCourt(c0.n||""),ini=nm.split(/\s+/).filter(Boolean).map(function(w){return w[0]}).join("").slice(0,2).toUpperCase();
   return '<i class="rf-av">'+esc(ini)+'</i><span class="rf-nm"><b>'+esc(nm)+"</b><small>"+esc([c0.v,J.length+" jour"+(J.length>1?"s":"")].filter(Boolean).join(" · "))+"</small></span>"})()+"</em>":"")+(der&&fut&&J.filter(function(z){return z>=TOD()}).length>1?'<i class="rf-br-h" title="Tirez pour allonger ou raccourcir"></i>':"")+"</span>"});
       if(cids.filter(function(id){return LN[id]>=2}).length)pt+='<i class="rf-c"></i>';
       h+='<button type="button" class="rf-mb '+(kk===TOD()?"rf-on ":"")+(ot?"rf-ot ":"")+(we?"rf-we":"")+'" data-rfp="mo:'+kk+'"><span>'+y.getDate()+'</span><span class="rf-pts">'+pt+'</span><span class="rf-brs">'+br+"</span></button>";continue}
@@ -405,7 +405,7 @@ function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),
     h+='<button type="button" class="'+(on?"rf-on ":"")+(ot?"rf-ot ":"")+(we?"rf-we":"")+(bt?" rf-bt":"")+'" data-rfp="mo:'+kk+'"'+(bt?' title="Fin du chantier : tirez pour allonger ou raccourcir"':"")+'><span>'+y.getDate()+'</span><span class="rf-pts">'+pt+"</span></button>"}
   /* 8/12 Cyril : plus de cartes sous le Mois (« avec plein de chantiers ce sera n'importe quoi ») : le calendrier prend toute la place,
      toucher un jour ouvre sa fenêtre (jourFen) */
-  return '<div class="rfpm" style="margin:14px 8px 0"><div class="rfmg'+(BAR?" rf-vc rf-n"+(function(v){v=String(v).replace(/[^1-5]/g,"")||"4";return v==="5"?"4 rf-n5":v})(lsG("pc-mois-n",4)):"")+'" data-n="'+nbs+'">'+h+"</div></div>"}
+  return '<div class="rfpm" style="margin:14px 8px 0"><div class="rfmg'+(BAR?" rf-vc rf-n4 rf-n5":"")+'" data-n="'+nbs+'">'+h+"</div></div>"}
 /* la fenêtre d'un jour du Mois : les rendez-vous en cartes du Planning Jour ; un chantier ouvre Déplacer / Choisir les jours / Retirer */
 function voirJour(k){if(X.xclose)X.xclose();PSEL=k;PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan()}
 function optCh(kj,keep){return {keep:keep,k:kj,equipe:null,jourLab:lab(kj),jour:function(){voirJour(kj)},apres:function(){pl._h="";plan()}}}
@@ -499,8 +499,10 @@ function ajusteP(){var sm=$(".rfps",pl);if(sm){sm.classList.remove("rf-cpt");if(
     var dd=$(".rfeq-d",q)||q,deb=function(){return dd.scrollHeight>dd.clientHeight+1||$$(".rftl",q).some(function(t){return t.scrollHeight>t.clientHeight+1})};q.classList.remove("rf-dfl");if(deb())q.classList.add("rf-cpt");if(deb())q.classList.add("rf-cpt2");if(deb())q.classList.add("rf-cpt3");if(deb())q.classList.add("rf-dfl")}
   var eg=$(".rfeg",pl);if(eg){eg.style.height="";eg.style.height=Math.max(260,Math.floor(bas()-eg.getBoundingClientRect().top))+"px"}
   var m=$(".rfpm .rfmg",pl);if(m){var top=m.getBoundingClientRect().top,cards=$(".rfpm>div:last-child:not(.rfmg)",pl),ch=cards?cards.offsetHeight+10:0,nbs=+m.dataset.n||5;
-    var cell=Math.max(40,Math.min(ge()?200:110,Math.floor((bas()-top-ch-24-4*nbs)/nbs)));$$("button",m).forEach(function(b){b.style.height=cell+"px"});
-    /* 8/12 : la page ne défile jamais (iPhone SE : 4 px de trop) */var dpm=document.scrollingElement.scrollHeight-innerHeight;if(dpm>0){cell=Math.max(34,cell-Math.ceil(dpm/nbs));$$("button",m).forEach(function(b){b.style.height=cell+"px"})}}}
+    var cell=Math.max(40,Math.min(200,Math.floor((bas()-top-ch-24-4*nbs)/nbs)));$$("button",m).forEach(function(b){b.style.height=cell+"px"});
+    /* 8/12 : la page ne défile jamais (iPhone SE : 4 px de trop) */var dpm=document.scrollingElement.scrollHeight-innerHeight;if(dpm>0){cell=Math.max(34,cell-Math.ceil(dpm/nbs));$$("button",m).forEach(function(b){b.style.height=cell+"px"})}
+    /* 8/12 Cyril « autant de place partout » : chiffre, rond du client et nom grandissent avec la case (rf.css --ch) */
+    m.style.setProperty("--ch",cell+"px");m.classList.toggle("rf-big",cell>=88)}}
 pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(!a)return;var v=a.dataset.rfp;
   if(v.indexOf("t:")===0){PT=v.slice(2);lsS("pc-rf-pl",PT);var s=$('[data-seg="'+PT+'"]');if(PT==="carte"&&s)s.click();pl._h="";plan();return}
   if(v.indexOf("pd:")===0){var t=auj(),i=+v.slice(3);PSEL=iso(plus(t,i-XT));pl._h="";plan();return}
