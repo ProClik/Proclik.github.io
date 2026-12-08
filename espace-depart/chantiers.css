@@ -1717,3 +1717,10 @@ html body #x-in>.iv-f.iv-grp{display:flex!important;flex-direction:column;gap:6p
 html body #xsheet .iv-p .rs-b.qv-pers.on .rs-i{background:#fff;color:var(--rf-blk,#262628)}
 html body #xsheet .iv-p .rs-b.qv-pers.on .rs-i .qv-ini{color:var(--rf-blk,#262628)!important}
 #x-in>.iv-grp>.iv-gt b{color:var(--rf-ink,#1C1C1E)}
+/* 8/12 21h09 Cyril « quand il y a de la place dans les blocs et que les infos sont importantes, grossir les textes, partout » :
+   le titre et le texte des tuiles suivent la taille de la tuile (avant : 9 % / 6 %, restaient petits) ; s'ils ne tiennent pas,
+   ajuste() les fait rapetisser (jamais coupés). */
+html body #xsheet .iv-p .rs-b b{font-size:clamp(13px,min(15cqh,13.5cqw),32px)}
+html body #xsheet .iv-p .rs-b small{font-size:clamp(11px,min(10cqh,9.4cqw),21px)}
+html body #xsheet .iv-s .rs-b b,html body #xsheet .rs-g .rs-b b{font-size:clamp(13px,13.5cqw,30px)}
+html body #xsheet .iv-s .rs-b small,html body #xsheet .rs-g .rs-b small{font-size:clamp(11px,9.4cqw,20px)}
