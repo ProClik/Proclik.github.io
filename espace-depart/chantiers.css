@@ -920,9 +920,10 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four .fo
 #ch-phv .phv-b{display:flex;align-items:center;justify-content:space-between}#ch-phv .phv-n{font-size:15px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.8)}
 .ch-ph figure[data-phv]{cursor:pointer}.ch-ph figure[data-phv]:active{transform:scale(.98)}
 /* 8/12 document scanné en grand, ouvert d'un seul appui (même visionneuse que les photos) : numéro bien visible, actions en bas */
-#ch-phv.phv-doc .phv-t{gap:4px}#ch-phv.phv-doc .phv-t b{font-size:15px;font-weight:500;color:rgba(255,255,255,.7);letter-spacing:0}
-#ch-phv .phv-no{justify-self:start;max-width:100%;border:0;background:none;color:#fff;padding:0;text-align:left;font:600 26px/1.12 'RFG',system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ch-phv .phv-no.vide{font-size:13px;line-height:1;margin:4px 0 2px;padding:8px 13px;border-radius:999px;background:#fff;color:#0F0F10;letter-spacing:0}
+#ch-phv.phv-doc .phv-t b{line-height:1.2;overflow-wrap:anywhere}
+#ch-phv .phv-sb{cursor:pointer}
+#ch-phv .phv-no{justify-self:start;margin-top:6px;border:0;border-radius:999px;padding:8px 13px;font:600 13px/1 'RFG',system-ui,sans-serif;background:#fff;color:#0F0F10}
+#ch-phv .phv-no[hidden]{display:none}
 #ch-phv .phv-dim{touch-action:pan-x pan-y;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:0 16px}
 #ch-phv .phv-dim img{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:14px;user-select:none;-webkit-user-select:none}
 #ch-phv .phv-dim.zoom{overflow:auto;display:block;padding:0;-webkit-overflow-scrolling:touch}
