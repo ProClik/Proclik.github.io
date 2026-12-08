@@ -580,9 +580,9 @@ function cleFenetre(c){var cd=String(c.cle||''),PL=(c.clePh||[]).slice(),MAXP=5;
 var CLEQ=[],CLEQon=0;
 function cleReduire(f,cb){CLEQ.push([f,cb]);cleSuite()}
 function cleSuite(){if(CLEQon||!CLEQ.length)return;CLEQon=1;var x=CLEQ.shift(),f=x[0],cb=x[1],u=URL.createObjectURL(f),im=new Image();
- var fin=function(d){CLEQon=0;cb(d);setTimeout(cleSuite,30)};
+ var fini=0,fin=function(d){if(fini)return;fini=1;CLEQon=0;cb(d);setTimeout(cleSuite,30)};
  im.onload=function(){var m=1280,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas'),d='';cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
-  try{cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);d=cv.toDataURL('image/jpeg',.72)}catch(e){d=''}cv.width=cv.height=0;URL.revokeObjectURL(u);im.src='';
+  try{cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);d=cv.toDataURL('image/jpeg',.72)}catch(e){d=''}cv.width=cv.height=0;URL.revokeObjectURL(u);im.onload=im.onerror=null;im.removeAttribute('src');
   if(!d||d.length<100){X.toast('Photo illisible','Essayez avec une autre.');d=''}fin(d)};
  im.onerror=function(){URL.revokeObjectURL(u);X.toast('Photo illisible','Essayez avec une autre.');fin('')};im.src=u}
 /* la photo en grand, par-dessus la fenêtre : « Fermer » ou la croix ramènent à la fenêtre telle qu'on l'a laissée */
@@ -629,11 +629,18 @@ function scanChantier(c,ty){SCN={ty:ty||'bl',L:[],cid:c.id};SCQ=[];
   '<div class="chs-4">'+Object.keys(SCTY).map(function(k){var t=SCTY[k];return '<button type="button" class="chs-t" data-chst="'+k+'" aria-pressed="'+(k===SCN.ty)+'">'+SVG(t[1])+'<b>'+t[0]+'</b><i class="chs-c">'+({bl:'Livraison',ff:'Facture',df:'Devis',autre:'Autre'}[k])+'</i><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
   '<div id="chs-ff" class="chs-ff" hidden><label>Fournisseur<input id="chs-fo" autocomplete="off" aria-label="Fournisseur" placeholder="Fournisseur : Point P, Gedimat…"></label><label>Montant TTC<input id="chs-mt" inputmode="decimal" aria-label="Montant TTC" placeholder="Montant TTC"></label></div>'+
   '<div id="chs-ap" class="chs-ap"></div>'+
-  '<div class="chs-b"><button type="button" class="btn go chs-go" data-chsf="cam">'+SVG(PW.cam)+'<span>Prendre en photo</span></button>'+
-  '<button type="button" class="btn chs-alt" data-chsf="fi">'+SVG(PW.dl)+'<span>Choisir un fichier<span class="chs-pl"> (PDF, photo)</span></span></button></div>'+
+  (rfOn()?'':'<div class="chs-b"><button type="button" class="btn go chs-go" data-chsf="cam">'+SVG(PW.cam)+'<span>Prendre en photo</span></button>'+
+  '<button type="button" class="btn chs-alt" data-chsf="fi">'+SVG(PW.dl)+'<span>Choisir un fichier<span class="chs-pl"> (PDF, photo)</span></span></button></div>')+
   (cliky()?'<p class="hint chs-n">Avec Cliky, les prix d\'une facture, d\'un devis ou d\'un bon de livraison sont lus et mis à jour dans vos produits.</p>':'')+
   '<p class="hint chs-n">'+SVG('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/>',14)+' Bientôt : les envoyer par e-mail à votre adresse ProClik.</p>',
-  '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="chs-ok" disabled>Ranger dans le chantier</button>',function(){
+  /* 8/12 13h13 Cyril : « les boutons font ancien style » → nouveau style : barre noire en bas comme les fenêtres (Fournitures…) :
+     Fichier à gauche, action principale en blanc = « Prendre en photo », puis « Ranger » dès qu'un document est ajouté
+     (la photo passe alors à gauche). La croix du haut ferme (plus de bouton Annuler). */
+  (rfOn()?'<div class="chs-bar"><button type="button" class="chs-o" data-chsf="fi">'+SVG(PW.dl)+'<span>Fichier</span></button>'+
+   '<button type="button" class="chs-o" data-chsf="cam" data-chs2 hidden>'+SVG(PW.cam)+'<span>Photo</span></button>'+
+   '<button type="button" class="chs-p" data-chsf="cam" data-chs1>'+SVG(PW.cam)+'<span>Prendre en photo</span></button>'+
+   '<button type="button" class="chs-p" id="chs-ok" disabled hidden><span>Ranger</span></button></div>':
+  '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="chs-ok" disabled>Ranger dans le chantier</button>'),function(){
   function majTy(){$$('[data-chst]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.chst===SCN.ty))});var ff=$('#chs-ff');if(ff)ff.hidden=SCN.ty!=='ff';if(SCN.L&&SCN.L.length>1)scanListe()}
   $$('[data-chst]').forEach(function(b){b.addEventListener('click',function(){SCN.ty=b.dataset.chst;majTy()})});majTy();
   $$('[data-chsf]').forEach(scanBouton);
@@ -671,11 +678,14 @@ function scanBouton(b){var k=b.getAttribute('data-chsf');
 var SCQ=[],SCQon=0;
 function scanLire(f){SCQ.push(f);scanSuite()}
 function scanSuite(){if(SCQon||!SCQ.length)return;if(!SCN){SCQ=[];return}SCQon=1;var f=SCQ.shift(),L=SCN.L=SCN.L||[];
- var fin=function(x){SCQon=0;if(x&&SCN){L.push(x);scanListe();scanGarde()}setTimeout(scanSuite,30)};
+ /* 8/12 13h17 (Cyril : « document illisible » après un BL, puis tout saute au 2e) : vider l'image après lecture (im.src='')
+    déclenchait son onerror → faux « Image illisible » ET une 2e fin() qui relançait la file pendant qu'une autre photo était
+    en lecture → plusieurs photos ouvertes en même temps → l'iPhone fermait la page. Une seule fin par document. */
+ var fini=0,fin=function(x){if(fini)return;fini=1;SCQon=0;if(x&&SCN){L.push(x);scanListe();scanGarde()}setTimeout(scanSuite,30)};
  if(/^image\//.test(f.type)||(!f.type&&/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name||''))){var u=URL.createObjectURL(f),im=new Image();
   im.onload=function(){var m=1400,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas'),dt='';cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
    try{cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);dt=cv.toDataURL('image/jpeg',.7)}catch(e){dt=''}
-   cv.width=cv.height=0;URL.revokeObjectURL(u);im.src='';
+   cv.width=cv.height=0;URL.revokeObjectURL(u);im.onload=im.onerror=null;im.removeAttribute('src');
    if(!dt||dt.length<100){X.toast('Image illisible','« '+(f.name||'photo')+' » : essayez avec une autre.');return fin(null)}
    fin({f:f,nom:f.name||'photo',mime:'image/jpeg',data:dt,ko:Math.round(dt.length*.75/1024),mt:''})};
   im.onerror=function(){URL.revokeObjectURL(u);X.toast('Image illisible','« '+(f.name||'photo')+' » : essayez avec une autre.');fin(null)};im.src=u;return}
@@ -707,7 +717,8 @@ function scanListe(){var L=SCN.L||[],ap=$('#chs-ap'),ok=$('#chs-ok'),plus=L.leng
    '<span class="chs-x"><b>'+esc(x.nom)+'</b><small>'+x.ko+' Ko</small></span>'+(ff?'<input data-chsmt="'+k+'" inputmode="decimal" placeholder="€ TTC" aria-label="Montant TTC de '+esc(x.nom)+'" value="'+esc(x.mt||'')+'">':'')+
    '<button type="button" class="chs-del" data-chsdel="'+k+'" aria-label="Retirer '+esc(x.nom)+'">×</button></div>'}).join('')+'</div>';
  $$('#chs-ap [data-chsdel]').forEach(function(b){b.addEventListener('click',function(){scanMt();L.splice(+b.dataset.chsdel,1);scanListe();scanGarde()})});
- if(ok){ok.disabled=!L.length;ok.textContent=plus?'Ranger les '+L.length+' documents':'Ranger dans le chantier'}
+ if(ok){ok.disabled=!L.length;var oks=ok.querySelector('span'),okt=plus?(oks?'Ranger les '+L.length:'Ranger les '+L.length+' documents'):(oks?'Ranger':'Ranger dans le chantier');if(oks)oks.textContent=okt;else ok.textContent=okt;
+  if(oks){ok.hidden=!L.length;$$('[data-chs1]').forEach(function(b){b.hidden=!!L.length});$$('[data-chs2]').forEach(function(b){b.hidden=!L.length})}}
  var cl=$('#chs-ap .chs-l');if(cl){var fd=function(){var h=cl.scrollHeight-cl.clientHeight;cl.classList.toggle('chs-fb',h>4&&cl.scrollTop<h-4);cl.classList.toggle('chs-ft',h>4&&cl.scrollTop>4)};cl.addEventListener('scroll',fd,{passive:true});setTimeout(fd,30);if(plus&&cl.lastElementChild)setTimeout(function(){cl.scrollTop=cl.scrollHeight;fd()},40)}}
 function scanRanger(c){var L=(SCN&&SCN.L)||[];if(!L.length)return;scanMt();
  var t=SCTY[SCN.ty],ty=SCN.ty,fo=(($('#chs-fo')||{}).value||'').trim(),mt1=nb2(($('#chs-mt')||{}).value),n0=Date.now(),D=L.map(function(x,k){
