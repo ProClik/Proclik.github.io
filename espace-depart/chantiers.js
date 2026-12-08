@@ -1639,10 +1639,12 @@ function eqAFaire(c,nl){var R=resL(c),P=part(c),L=[],cv=R.filter(function(r){ret
   (L.length?'<div class="cp-af-l">'+L.map(function(x){return '<button type="button" '+(/^(val|rel)/.test(x[0])?'data-eqa':'data-eqt')+'="'+x[0]+'"><span class="tx">'+esc(x[1])+'</span><span class="ch-vb">'+x[2]+'</span></button>'}).join('')+'</div>':'<p class="hint" style="margin:6px 0 0">Rien à valider ni à relancer.</p>')+'</div>'}
 function relancer(c){var R=resL(c).filter(function(r){return r.st==='ouv'&&resJours(r)>=7&&r.ent&&r.ent!=='moi'}),par={};
  R.forEach(function(r){(par[r.ent]=par[r.ent]||[]).push(r)});
- var h='<p class="hint" style="margin:0 0 10px">Un SMS part à chacun, avec la liste de ses réserves et le lien du chantier.</p><div class="cp-af-l">'+Object.keys(par).map(function(k){var e=entDe(c,k);
+ var h='<p class="hint" style="margin:0 0 10px">Un message déjà écrit pour chacun, avec la liste de ses réserves : vous l’envoyez par SMS ou par e-mail.</p><div class="cp-af-l">'+Object.keys(par).map(function(k){var e=entDe(c,k);
    return '<div class="cp-rel"><span class="cp-mini">'+icQ(e)+'</span><span class="tx"><b>'+esc(e.n)+'</b><small>'+par[k].map(function(r){return esc(r.t||r.q||'Réserve')+' · '+resJours(r)+' j'}).join('<br>')+'</small></span></div>'}).join('')+'</div>';
- X.xopen('Relancer pour les réserves',c.n,h,'<button class="btn" data-xclose>Annuler</button><button class="btn go" id="rel-ok">Envoyer les SMS</button>',function(){
-  var ok=$('#rel-ok');if(ok)ok.addEventListener('click',function(){var n=Object.keys(par).length;R.forEach(function(r){r.rel=dt(auj())});saveCH();X.xclose();X.toast('Relance envoyée',n+(n>1?' entreprises relancées':' entreprise relancée')+' par SMS (démo).')})})}
+ X.xopen('Relancer pour les réserves',c.n,h,'<button class="btn" data-xclose>Annuler</button><button class="btn go" id="rel-ok">Écrire les messages</button>',function(){
+  var ok=$('#rel-ok');if(ok)ok.addEventListener('click',function(){var K=Object.keys(par);if(K.length===1){prevRes(c,par[K[0]],'rel',true);return}
+   X.xopen('Relancer qui ?',c.n,'<div class="rs-q">'+K.map(function(k){var e=entDe(c,k);return '<button type="button" class="rs-t rs-b" data-rsr="'+esc(k)+'"><span class="rs-i">'+icQ(e)+'</span><b>'+esc(e.n)+'</b><small>'+par[k].length+' réserve'+(par[k].length>1?'s':'')+'</small></button>'}).join('')+'</div>','<button class="btn" data-xclose>Retour</button>',function(){
+    $$('[data-rsr]').forEach(function(b){b.addEventListener('click',function(){prevRes(c,par[b.dataset.rsr],'rel',true)})})},true)})})}
 function equipe(c){if(rfOn()&&!CVSEUL&&!ENTSEUL)return eqTuiles(c);var P=part(c),E=P.ent,M=P.msgs,nl0=nonLus(c),ncli=(cliDe(c)||{}).nl||0;if(!ENTSEUL){P.nl=0;saveCH()}
  var h='<div class="card" id="cp-ent"><div class="row cp-ent-h" style="margin-bottom:8px"><b>Les entreprises sur ce chantier</b>'+(c.st!=='done'&&!P.termine?'<button type="button" class="cp-inv-p" id="cp-inv">'+IC.plus+'Inviter</button>':'<span style="font-size:12px;color:var(--muted)">'+(E.length?E.length+' invitée'+(E.length>1?'s':''):'aucune')+'</span>')+'</div>';
  if(!E.length)h+='<p class="hint" style="margin:4px 0 0">Invitez les entreprises qui travaillent ici. Elles reçoivent un lien par SMS, sans appli, et retrouvent tout au même endroit.</p>';
@@ -1722,7 +1724,7 @@ function lierPlanRes(c){var T=$('#cp-tg'),pop=$('#cp-pop');if(!T||!pop||!$('#cp-
  T.addEventListener('click',function(ev){var g=ev.target.closest('[data-rpin]'),lg=ev.target.closest('[data-rlg]'),pc=ev.target.closest('[data-rpc]'),pa=ev.target.closest('[data-ppa]'),pn=ev.target.closest('[data-ppn]');
   if(ev.target.closest('[data-ppx]'))return ferme();
   if(pn)return suiv(+pn.dataset.ppn);
-  if(pa){var r=R[cur];if(!r)return;if(pa.dataset.ppa==='voir')return ficheRes(c,cur);if(pa.dataset.ppa==='rel')return relancer(c);
+  if(pa){var r=R[cur];if(!r)return;if(pa.dataset.ppa==='voir')return ficheRes(c,cur);if(pa.dataset.ppa==='rel')return prevRes(c,[r],'rel');
    r.st='val';r.dv=dt(auj());saveCH();recharger('equipe');X.toast('Réserve levée',resOuv(c)?'Encore '+resOuv(c)+' en cours.':'Toutes les réserves sont levées.');return}
   if(ev.target.closest('.cp-pop'))return;
   if(g)return montre(+g.dataset.rpin);
@@ -1929,7 +1931,48 @@ function resCard(c){var R=resL(c),P=part(c),n=resOuv(c),cli=cliDe(c),tri=X.lsGet
  return h+'</div>'}
 /* qui peut corriger : entreprises invitées, salariés (module Équipe), vous */
 function quiChoix(c){var L=part(c).ent.map(function(e){return [e.id,e]});if(equipeOn())eqsL().forEach(function(s){L.push(['sal:'+s[0],entDe(c,'sal:'+s[0])])});L.push(['moi',{n:'Vous',ic:'archi'}]);return L}
-function signaler(c,pc0,retour){var F={pc:pc0||'',ent:'',ph:0,phs:[]},Pz=pieces(c);if(Pz.length===1)F.pc=Pz[0][0];
+/* 8/12 Cyril « tous les boutons doivent être branchés » : prévenir / relancer = vrai message déjà écrit,
+   envoyé par l'artisan (Par SMS / Par e-mail / Copier), comme Prévenir du Planning. */
+function contactDe(c,id){var e=entDe(c,id),t=e.tel||'',m=e.mail||'';
+ if(e.sal&&window.PCEQ&&PCEQ.EQ){var q=PCEQ.EQ.filter(function(x){return x.n===e.n})[0];if(q){t=t||q.tel||'';m=m||q.mail||''}}
+ return {e:e,tel:t,mail:m}}
+function prevRes(c,L,mode,empile){L=(L||[]).filter(function(r){return r&&r.ent&&r.ent!=='moi'&&r.ent!=='cli'});if(!L.length)return;
+ var k=contactDe(c,L[0].ent),e=k.e,n=L.length,li=L.map(function(r){return '- '+r.t+' ('+r.pc+(mode==='rel'&&resJours(r)>0?', depuis '+resJours(r)+' j':'')+')'}).join('\n');
+ var txt='Bonjour '+e.n+',\n'+(mode==='rel'?'Petit rappel pour le chantier '+c.n+' : '+(n>1?'il reste '+n+' réserves à corriger':'il reste une réserve à corriger')+' :\n'+li:
+  mode==='non'?'Chantier '+c.n+' : la réserve n’est pas encore bonne, merci de repasser :\n'+li:
+  'Chantier '+c.n+' : '+(n>1?n+' réserves à corriger':'une réserve à corriger')+' :\n'+li)+'\nMerci de m’envoyer une photo quand c’est fait.';
+ var sujet=(mode==='rel'?'Rappel réserves · ':'Réserve · ')+c.n,A=window.PCACCES;
+ var h='<p class="hint" style="margin:0 0 10px">'+(k.tel||k.mail?'Le message est déjà écrit, il part de votre téléphone :':'Pas de numéro ni d’e-mail dans sa fiche : choisissez-le dans vos contacts, le message est déjà écrit.')+'</p>'+
+  '<div class="card rs-msg">'+esc(txt).replace(/\n/g,'<br>')+'</div><div id="rs-env">'+(A&&A.boutonsEnvoi?A.boutonsEnvoi(k.tel||' ',k.mail,sujet,txt,'<button type="button" class="btn" id="rs-cp">Copier</button>'):'')+'</div>';
+ X.xopen((mode==='rel'?'Relancer ':'Prévenir ')+e.n,c.n,h,'<button class="btn" data-xclose>Plus tard</button>',function(){var z=$('#rs-env');if(!z)return;
+  z.addEventListener('click',function(ev){var t=ev.target.closest('a,button');if(!t)return;
+   if(t.id==='rs-cp'){ev.preventDefault();var ok=function(){X.toast('Message copié','Collez-le dans WhatsApp ou ailleurs.')};if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,ok);else ok();return}
+   if(/^(sms|mailto):/.test(t.getAttribute('href')||'')){L.forEach(function(r){r.rel=dt(auj())});saveCH()}})},!!empile)}
+/* Signaler au nouveau style : tuiles (photo, phrase, où, qui), rien ne défile ; Où et Qui s'ouvrent en tuiles */
+function signaler2(c,pc0,retour){var F={pc:pc0||'',ent:'',phs:[],t:''},Pz=pieces(c);if(Pz.length===1)F.pc=Pz[0][0];
+ var h='<div class="rs-f rs-sg"><button type="button" class="rs-t rs-ph rs-vide" id="rs-ph"></button>'+
+  '<div class="rs-t rs-tt"><textarea id="rs-t" rows="2" placeholder="Ce qui ne va pas, en une phrase…"></textarea><button type="button" class="cp-ro pk" id="rs-mic" aria-label="Dicter">'+IC.micro+'</button></div>'+
+  '<div class="rs-g rs-g2"><button type="button" class="rs-t rs-b" id="rs-ou"><span class="rs-i">'+IC.plan+'</span><b></b><small>Où ?</small></button>'+
+  '<button type="button" class="rs-t rs-b" id="rs-qu"><span class="rs-i"></span><b></b><small>Qui doit corriger ?</small></button></div></div>';
+ function choix(titre,L,cle,vide){X.xopen(titre,c.n,'<div class="rs-q">'+L.map(function(q){return '<button type="button" class="rs-t rs-b'+(F[cle]===q[0]?' on':'')+'" data-rsc="'+esc(q[0])+'"><span class="rs-i">'+q[2]+'</span><b>'+esc(q[1])+'</b><small>'+esc(q[3]||'')+'</small></button>'}).join('')+'</div>',
+  '<button class="btn" data-xclose>Retour</button>',function(){$$('[data-rsc]').forEach(function(b){b.addEventListener('click',function(){F[cle]=b.dataset.rsc;X.xretour()})})},true)}
+ X.xopen('Signaler un problème',c.n,h,'<button class="btn" data-xclose>Annuler</button><button class="btn go" id="rs-ok">Envoyer</button>',function(){
+  var pb=$('#rs-ph'),ta=$('#rs-t');
+  function vue(){if(F.phs.length){pb.classList.remove('rs-vide');pb.innerHTML='<span class="rs-im" style="background-image:url('+F.phs[0]+')"></span><small>'+(F.phs.length>1?F.phs.length+' photos':'1 photo')+' · en ajouter</small>'}else{pb.classList.add('rs-vide');pb.innerHTML=photoT('Prendre une photo',0)}
+   $('#rs-ou b').textContent=F.pc||'Choisir';$('#rs-ou').classList.toggle('vide',!F.pc);
+   var e=F.ent?entDe(c,F.ent):null;$('#rs-qu b').textContent=e?e.n:'Choisir';$('#rs-qu .rs-i').innerHTML=e?icQ(e):IC.equipe;$('#rs-qu').classList.toggle('vide',!F.ent)}
+  ta.value=F.t;ta.addEventListener('input',function(){F.t=ta.value});vue();
+  pb.addEventListener('click',function(){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;
+   inp.addEventListener('change',function(){var L=[].slice.call(inp.files||[]),n=L.length;if(!n)return;L.forEach(function(fl){reduire(fl,function(u){if(u)F.phs.push(u);if(--n===0)vue()})})});inp.click()});
+  dictee2($('#rs-mic'),ta);
+  $('#rs-ou').addEventListener('click',function(){F.t=ta.value;choix('Où ?',Pz.map(function(p){return [p[0],p[0],IC.plan,resL(c).filter(function(r){return r.pc===p[0]&&r.st!=='val'}).length?'déjà des réserves':'']}),'pc')});
+  $('#rs-qu').addEventListener('click',function(){F.t=ta.value;choix('Qui doit corriger ?',quiChoix(c).map(function(q){return [q[0],q[1].n,icQ(q[1]),q[1].m||'']}),'ent')});
+  $('#rs-ok').addEventListener('click',function(){var t=(ta.value||'').trim();if(!t){ta.focus();X.toast('Une phrase suffit','Par exemple : la porte frotte en bas.');return}
+   if(!F.pc){X.toast('Où est-ce ?','Touchez « Où ? ».');return}if(!F.ent){X.toast('Qui doit corriger ?','Touchez « Qui doit corriger ? ».');return}
+   var r={id:'r'+Date.now().toString(36),t:t,ent:F.ent,pc:F.pc,st:'ouv',par:'moi',d:jour(),ph:F.phs.length?1:0,phav:F.phs[0],phavs:F.phs.slice(1)};resL(c).push(r);saveCH();
+   X.toast('Réserve enregistrée',F.ent==='moi'?'Elle est dans votre liste.':'');
+   if(retour){retour();prevRes(c,[r],'nouv',true)}else{X.xclose();recharger(ong==='conv'?'conv':'equipe');prevRes(c,[r],'nouv')}})},!!retour)}
+function signaler(c,pc0,retour){if(rfOn())return signaler2(c,pc0,retour);var F={pc:pc0||'',ent:'',ph:0,phs:[]},Pz=pieces(c);if(Pz.length===1)F.pc=Pz[0][0];
  var h='<div class="ch-f"><button type="button" class="cp-phb" id="rs-ph">'+photoT('Prendre une photo',0)+'</button>'+
   '<div class="cp-w" style="margin-top:4px"><textarea id="rs-t" rows="2" placeholder="Ce qui ne va pas, en une phrase…"></textarea><button type="button" class="cp-ro pk" id="rs-mic" aria-label="Dicter">'+IC.micro+'</button></div>'+
   (Pz.length>1?'<p class="hint" style="margin:12px 0 6px">Où ?</p><div class="cp-chs">'+Pz.map(function(p){return '<button type="button" class="cp-chp" data-rspc="'+esc(p[0])+'" aria-pressed="'+(F.pc===p[0])+'">'+esc(p[0])+'</button>'}).join('')+'</div>':'')+
@@ -1992,16 +2035,16 @@ function ficheRes2(c,i){var r=resL(c)[i];if(!r)return;var e=entDe(c,r.ent),s=RST
 function qui(){var hq='<div class="rs-q">'+quiChoix(c).map(function(q){return '<button type="button" class="rs-t rs-b'+(q[0]===r.ent?' on':'')+'" data-rsq="'+esc(q[0])+'"><span class="rs-i">'+icQ(q[1])+'</span><b>'+esc(q[1].n)+'</b><small>'+esc(q[1].m||'')+'</small></button>'}).join('')+'</div>'+
    (e.sal?'<a class="lnk rs-lk" href="invite.html?s='+encodeURIComponent(e.n)+'&ch='+encodeURIComponent(c.id)+'" target="_blank" rel="noopener">Voir la page de '+esc(e.n)+'</a>':'');
   X.xopen('Qui doit corriger ?','Réserve n° '+(i+1)+' · '+r.pc,hq,'<button class="btn" data-xclose>Fermer</button>',function(){
-   $$('[data-rsq]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.rsq;if(k===r.ent){X.xclose();ficheRes2(c,i);return}r.ent=k;saveCH();var q=entDe(c,k);X.xclose();ret();ficheRes2(c,i);X.toast('Réserve confiée à '+q.n,k==='moi'?'':'Prévenu par SMS (démo).')})})},true)}
+   $$('[data-rsq]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.rsq;if(k===r.ent){X.xclose();ficheRes2(c,i);return}r.ent=k;saveCH();var q=entDe(c,k);X.xclose();ret();ficheRes2(c,i);X.toast('Réserve confiée à '+q.n,'');prevRes(c,[r],'nouv',true)})})},true)}
  function notes(){var hn=(nn?'<div class="rs-nl">'+r.notes.map(function(n){return '<p><small>'+esc(n[0])+'</small>'+esc(n[1])+'</p>'}).join('')+'</div>':'<p class="hint" style="margin:0 0 10px">Pas encore de note.</p>')+
    (r.st!=='val'?'<div class="cp-w"><textarea id="rf-t" rows="2" placeholder="Ajouter une note…"></textarea><button type="button" class="cp-ro pk" id="rf-mic" aria-label="Dicter">'+IC.micro+'</button></div>':'');
   X.xopen('Notes','Réserve n° '+(i+1)+' · '+r.pc,hn,r.st!=='val'?'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="rf-add">Enregistrer</button>':'<button class="btn go" data-xclose>Fermer</button>',function(){
    var tn=$('#rf-t');if(!tn)return;dictee2($('#rf-mic'),tn);$('#rf-add').addEventListener('click',function(){var v=(tn.value||'').trim();if(!v){tn.focus();return}r.notes=r.notes||[];r.notes.push([maint(),v]);saveCH();X.xclose();ficheRes2(c,i);X.toast('Note enregistrée','')})},true)}
  X.xopen('Réserve n° '+(i+1),c.n,h,f,function(){
   var ok=$('#rf-ok');if(ok)ok.addEventListener('click',function(){r.st='val';saveCH();X.xclose();ret();X.toast('Réserve levée',resOuv(c)?'Encore '+resOuv(c)+' en cours.':'Toutes les réserves sont levées.')});
-  var no=$('#rf-non');if(no)no.addEventListener('click',function(){r.st='ouv';saveCH();X.xclose();ret();X.toast('Renvoyée à '+e.n,'Il est prévenu par SMS (démo).')});
+  var no=$('#rf-non');if(no)no.addEventListener('click',function(){r.st='ouv';saveCH();X.xclose();ret();X.toast('Renvoyée à '+e.n,'');prevRes(c,[r],'non')});
   var fa=$('#rf-fait');if(fa)fa.addEventListener('click',function(){r.st='val';r.dc=jour();saveCH();X.xclose();ret();X.toast('Réserve levée','')});
-  var rl=$('#rf-rel');if(rl)rl.addEventListener('click',function(){X.toast('Relance envoyée',e.n+' reçoit un SMS (démo).')});
+  var rl=$('#rf-rel');if(rl)rl.addEventListener('click',function(){prevRes(c,[r],'rel',true)});
   $('#rs-qui').addEventListener('click',qui);var q2=$('#rs-qui2');if(q2)q2.addEventListener('click',qui);
   $('#rs-nts').addEventListener('click',notes);$('#rs-plan').addEventListener('click',plan);
   $$('[data-rsph]').forEach(function(b){b.addEventListener('click',function(){voir(+b.dataset.rsph)})});
