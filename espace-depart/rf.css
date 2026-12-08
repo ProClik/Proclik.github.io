@@ -1965,26 +1965,3 @@ html.rf #rfpl .rfmg button.rf-gs{opacity:.45}
 @media (min-width:900px){html.rf body .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}}
 html.rf #rfpl .rfmg button.rf-gx{background:transparent;border:1.5px dashed var(--rf-red);color:var(--rf-red)}
 html.rf #rfpl .rfmg button.rf-bt{position:relative}html.rf #rfpl .rfmg button.rf-bt::after{content:"";position:absolute;right:6px;top:50%;width:3px;height:40%;transform:translateY(-50%);border-radius:2px;background:var(--rf-la);cursor:ew-resize}
-/* 8/12 iPad / PC : chantiers en barres continues dans le Mois (rf.js vueMois, BAR) */
-html.rf #rfpl .rfmg button.rf-mb{position:relative;justify-content:flex-start;padding-top:9px;overflow:visible}
-html.rf #rfpl .rfmg .rf-brs{position:absolute;left:0;right:0;bottom:8px;display:flex;flex-direction:column;gap:3px;pointer-events:none}
-html.rf #rfpl .rfmg .rf-br{position:relative;display:block;height:20px;margin:0 -4px;background:var(--rf-blk);color:#fff;pointer-events:auto;cursor:grab;touch-action:none}
-html.rf #rfpl .rfmg .rf-br.l1{background:#8E8E93}
-html.rf #rfpl .rfmg .rf-br.d{margin-left:6px;border-top-left-radius:10px;border-bottom-left-radius:10px}
-html.rf #rfpl .rfmg .rf-br.f{margin-right:6px;border-top-right-radius:10px;border-bottom-right-radius:10px}
-html.rf #rfpl .rfmg .rf-br.pa{opacity:.4}
-html.rf #rfpl .rfmg .rf-br em{position:absolute;left:9px;top:0;line-height:20px;font-style:normal;font-size:11.5px;font-weight:600;white-space:nowrap;z-index:3;color:#fff;pointer-events:none}
-html.rf #rfpl .rfmg .rf-br-h{position:absolute;right:0;top:0;bottom:0;width:18px;cursor:ew-resize;border-radius:0 10px 10px 0}
-html.rf #rfpl .rfmg .rf-br-h::after{content:"";position:absolute;right:6px;top:5px;bottom:5px;width:3px;border-radius:2px;background:var(--rf-la)}
-html.rf #rfpl .rfmg button.rf-on .rf-br{background:#fff;color:#111}html.rf #rfpl .rfmg button.rf-on .rf-br em{color:#111}
-html[data-theme=dark] #rfpl .rfmg .rf-br{background:#fff}html[data-theme=dark] #rfpl .rfmg .rf-br em{color:#111}
-html.rf #rfpl .rfmg button.rf-gl .rf-br,html.rf #rfpl .rfmg button.rf-gx .rf-br{opacity:.35}
-html.rf #rfpl .rfmg .rf-br.l1{background:#6E6E73}
-html.rf #rfpl .rfmg .rf-br.pa{opacity:1;background:#D1D1D6}html.rf #rfpl .rfmg .rf-br.pa em{color:#48484A}
-html[data-theme=dark] #rfpl .rfmg .rf-br.pa{background:#48484A}html[data-theme=dark] #rfpl .rfmg .rf-br.pa em{color:#D1D1D6}
-html.rf #rfpl .rfmg button.rf-mb.rf-on{background:var(--rf-card);color:var(--rf-ink);box-shadow:inset 0 0 0 2px var(--rf-blk)}
-html.rf #rfpl .rfmg button.rf-mb.rf-on span:first-child{font-weight:700}
-html.rf #rfpl .rfmg button.rf-mb.rf-on .rf-pts i{background:#AEAEB2}
-html.rf #rfpl .rfmg button.rf-on .rf-br:not(.pa){background:var(--rf-blk)}html.rf #rfpl .rfmg button.rf-on .rf-br:not(.pa) em{color:#fff}
-html[data-theme=dark] #rfpl .rfmg button.rf-mb.rf-on{box-shadow:inset 0 0 0 2px #fff}
-html[data-theme=dark] #rfpl .rfmg button.rf-on .rf-br:not(.pa){background:#fff}html[data-theme=dark] #rfpl .rfmg button.rf-on .rf-br:not(.pa) em{color:#111}

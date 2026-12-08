@@ -386,18 +386,7 @@ function vueSemaine(k){var x=dte(k),lun=plus(x,-((x.getDay()+6)%7)),h="";
   return '<div class="rfps" style="margin:16px 10px 0;display:flex;flex-direction:column;gap:8px">'+h+"</div>"}
 function vueMois(k){var x=dte(k),p1=new Date(x.getFullYear(),x.getMonth(),1,12),deb=plus(p1,-((p1.getDay()+6)%7)),h="",nbs=Math.ceil((((p1.getDay()+6)%7)+new Date(x.getFullYear(),x.getMonth()+1,0).getDate())/7);
   h+=["L","M","M","J","V","S","D"].map(function(j){return '<div class="rf-wd">'+j+"</div>"}).join("");
-  /* 8/12 Cyril (« la meilleure façon ? ») : sur iPad / PC, chaque chantier = une BARRE continue sous les jours, comme les grandes applis ;
-     on attrape la barre pour la déplacer, on tire son bout pour l'allonger ou la raccourcir */
-  var BAR=ge()&&window.PCCH&&PCCH.jours,LN={},JR={};
-  if(BAR){var ids0=[];for(var i0=0;i0<nbs*7;i0++)chIds(iso(plus(deb,i0))).forEach(function(id){if(ids0.indexOf(id)<0)ids0.push(id)});
-    ids0.forEach(function(id){JR[id]=PCCH.jours(id)});ids0.sort(function(a,b){return (JR[a][0]||"")<(JR[b][0]||"")?-1:1}).forEach(function(id,n){LN[id]=n})}
   for(var i=0;i<nbs*7;i++){var y=plus(deb,i),kk=iso(y),L=evs(kk),ot=y.getMonth()!==x.getMonth(),we=i%7>=5,on=kk===k,pt="",ch=L.some(estCh);
-    if(BAR){var cids=chIds(kk),Lo=L.filter(function(e){return !(estCh(e)&&e.x&&cids.indexOf(e.x.ch)>-1)});
-      for(var c=0;c<Math.min(3,Lo.length);c++)pt+="<i></i>";
-      var br="";cids.filter(function(id){return LN[id]<2}).forEach(function(id){var J=JR[id],ix=J.indexOf(kk),pv=ix>0&&J[ix-1]===iso(plus(y,-1)),nx=ix<J.length-1&&J[ix+1]===iso(plus(y,1)),deb1=!pv||i%7===0,fin1=!nx||i%7===6,der=ix===J.length-1,fut=kk>=TOD();
-        br+='<span class="rf-br l'+LN[id]+(deb1?" d":"")+(fin1?" f":"")+(fut?"":" pa")+'" data-ch="'+esc(id)+'">'+(deb1?"<em>"+esc(eqCourt(((X.CH||{})[id]||{}).n||""))+"</em>":"")+(der&&fut&&J.filter(function(z){return z>=TOD()}).length>1?'<i class="rf-br-h" title="Tirez pour allonger ou raccourcir"></i>':"")+"</span>"});
-      if(cids.filter(function(id){return LN[id]>=2}).length)pt+='<i class="rf-c"></i>';
-      h+='<button type="button" class="rf-mb '+(on?"rf-on ":"")+(ot?"rf-ot ":"")+(we?"rf-we":"")+'" data-rfp="mo:'+kk+'"><span>'+y.getDate()+'</span><span class="rf-pts">'+pt+'</span><span class="rf-brs">'+br+"</span></button>";continue}
     for(var c=0;c<Math.min(3,L.length);c++)pt+='<i class="'+(ch&&c===0?"rf-c":"")+'"></i>';
     /* 8/12 iPad / PC : le dernier jour d'un chantier porte une petite poignée (on le tire pour allonger ou raccourcir) */
     var bt=ge()&&kk>=TOD()&&window.PCCH&&PCCH.jours&&chIds(kk).some(function(id){var J=PCCH.jours(id),Jf=J.filter(function(x){return x>=TOD()});return Jf.length>1&&J[J.length-1]===kk});
@@ -486,7 +475,7 @@ function ajusteP(){var sm=$(".rfps",pl);if(sm){sm.classList.remove("rf-cpt");if(
     var dd=$(".rfeq-d",q)||q,deb=function(){return dd.scrollHeight>dd.clientHeight+1||$$(".rftl",q).some(function(t){return t.scrollHeight>t.clientHeight+1})};q.classList.remove("rf-dfl");if(deb())q.classList.add("rf-cpt");if(deb())q.classList.add("rf-cpt2");if(deb())q.classList.add("rf-cpt3");if(deb())q.classList.add("rf-dfl")}
   var eg=$(".rfeg",pl);if(eg){eg.style.height="";eg.style.height=Math.max(260,Math.floor(bas()-eg.getBoundingClientRect().top))+"px"}
   var m=$(".rfpm .rfmg",pl);if(m){var top=m.getBoundingClientRect().top,cards=$(".rfpm>div:last-child",pl),ch=cards?cards.offsetHeight+10:0,nbs=+m.dataset.n||5;
-    var cell=Math.max(40,Math.min($(".rf-mb",m)?104:58,Math.floor((bas()-top-ch-24-4*nbs)/nbs)));$$("button",m).forEach(function(b){b.style.height=cell+"px"});
+    var cell=Math.max(40,Math.min(58,Math.floor((bas()-top-ch-24-4*nbs)/nbs)));$$("button",m).forEach(function(b){b.style.height=cell+"px"});
     /* 8/12 : la page ne défile jamais (iPhone SE : 4 px de trop) */var dpm=document.scrollingElement.scrollHeight-innerHeight;if(dpm>0){cell=Math.max(34,cell-Math.ceil(dpm/nbs));$$("button",m).forEach(function(b){b.style.height=cell+"px"})}}}
 pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(!a)return;var v=a.dataset.rfp;
   if(v.indexOf("t:")===0){PT=v.slice(2);lsS("pc-rf-pl",PT);var s=$('[data-seg="'+PT+'"]');if(PT==="carte"&&s)s.click();pl._h="";plan();return}
@@ -512,15 +501,13 @@ pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(
  function nettoie(){$$("#rfpl .rfmg .rf-gl,#rfpl .rfmg .rf-gs,#rfpl .rfmg .rf-gx").forEach(function(b){b.classList.remove("rf-gl","rf-gs","rf-gx")});var t=$("#rf-glt");if(t)t.remove()}
  function ouvDiff(a,b){if(!window.PCCH||!PCCH.ouvPlus)return 0;var n=0,x=a;if(b>a){while(x<b&&n<400){x=PCCH.ouvPlus(x,1);n++}if(x>b)n--}else{while(x>b&&n>-400){x=PCCH.ouvPlus(x,-1);n--}}return n}
  pl.addEventListener("pointerdown",function(e){if(!ge()||PT!=="mois"||!window.PCCH||!PCCH.glisse)return;var b=e.target.closest&&e.target.closest(".rfmg [data-rfp^='mo:']");if(!b)return;
-   var k=b.dataset.rfp.slice(3),br=e.target.closest(".rf-br"),ids=br?[br.dataset.ch]:chIds(k);if(!ids.length)return;
-   var J=PCCH.jours?PCCH.jours(ids[0]):[],Jf=J.filter(function(x){return x>=TOD()}),bout;
-   if(br){/* la barre : son bout = allonger / raccourcir ; ailleurs = tout le chantier (à venir) bouge */
-     bout=!!e.target.closest(".rf-br-h");if(!Jf.length)return;if(!bout)k=Jf[0];else k=J[J.length-1]}
-   else{if(k<TOD())return;bout=Jf.length>1&&k===J[J.length-1]}
-   G={id:ids[0],k:k,k0:b.dataset.rfp.slice(3),x:e.clientX,y:e.clientY,on:false,n:0,pid:e.pointerId,b:b,bout:bout,Jf:Jf,k2:k}});
+   var k=b.dataset.rfp.slice(3),ids=chIds(k);if(!ids.length||k<TOD())return;
+   /* le dernier jour d'un chantier de plusieurs jours = son BOUT : le tirer l'allonge ou le raccourcit */
+   var J=PCCH.jours?PCCH.jours(ids[0]):[],Jf=J.filter(function(x){return x>=TOD()}),bout=Jf.length>1&&k===J[J.length-1];
+   G={id:ids[0],k:k,x:e.clientX,y:e.clientY,on:false,n:0,pid:e.pointerId,b:b,bout:bout,Jf:Jf,k2:k}});
  pl.addEventListener("pointermove",function(e){if(!G)return;if(!G.on){if(Math.abs(e.clientX-G.x)+Math.abs(e.clientY-G.y)<10)return;G.on=true;try{pl.setPointerCapture(G.pid)}catch(_){}
     var t=d.createElement("div");t.id="rf-glt";t.className="rf-glt";d.body.appendChild(t);if(navigator.vibrate)navigator.vibrate(8)}
-   e.preventDefault();var c=cell(e.clientX,e.clientY),t=$("#rf-glt"),k2=c?c.dataset.rfp.slice(3):G.k0,n=ouvDiff(G.bout?G.k:G.k0,k2);G.n=n;
+   e.preventDefault();var c=cell(e.clientX,e.clientY),t=$("#rf-glt"),k2=c?c.dataset.rfp.slice(3):G.k,n=ouvDiff(G.k,k2);G.n=n;
    if(G.bout){$$("#rfpl .rfmg .rf-gl,#rfpl .rfmg .rf-gs,#rfpl .rfmg .rf-gx").forEach(function(x){x.classList.remove("rf-gl","rf-gs","rf-gx")});
      var f0=G.Jf[0],fin=k2<f0?f0:k2;G.k2=fin;var plus2=0,moins=0;
      if(fin>G.k){var x=PCCH.ouvPlus(G.k,1);while(x<=fin){var y=$('#rfpl .rfmg [data-rfp="mo:'+x+'"]');if(y)y.classList.add("rf-gl");plus2++;x=PCCH.ouvPlus(x,1)}}
