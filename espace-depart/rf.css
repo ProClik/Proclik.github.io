@@ -2229,3 +2229,6 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .sheet-foot.rf-pied>.btn.pc-arme{flex:1 1 0!important;background:#E5484D!important;color:#fff!important;max-width:none}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#xsheet,#sheet):has(>.sheet-foot.rf-pied:not([hidden])){padding-bottom:0!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .sheet-foot.rf-pied:not([hidden]){margin-bottom:var(--rf-nb,8px)!important}
+/* 8/12 23h44 : la barre du Scanner à la même hauteur que la barre des pages et des autres fenêtres */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #xsheet:has(>.sheet-foot .chs-bar){padding-bottom:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #xsheet .sheet-foot:has(.chs-bar){padding-bottom:var(--rf-nb,8px)!important}
