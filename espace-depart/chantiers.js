@@ -437,6 +437,8 @@ function chwConf(){var c=X.lsGet('pc-chw1',null)||{},D=['av','fin','four'].conca
  c.on=c.on||{};c.t=c.t||{};if(!c.rg5){c.rg5=1;c.on['r-fin']=true;c.t['r-fin']='S'}D.forEach(function(k){if(c.on[k]==null)c.on[k]=!(k==='r-fin'||k==='r-four'||k==='af');if(!c.t[k])c.t[k]=chwTailles(k)[0]});return c}
 function chwGarde(c){X.lsSet('pc-chw1',c);if(cur&&!ong)ouvrir(cur)}
 var CHWE=false,CHWBLOQ=0;
+/* icône d'un onglet ou d'un widget du chantier (tuiles des fenêtres) */
+function icK(k){k=String(k).replace(/^r-/,'');var M={trav:IC.chantier,av:IC.chantier,agenda:IC.agenda,nx:IC.agenda,fin:IC.fact,four:IC.prod,plan:IC.plan,notes:IC.crayon,photo:IC.photo,cli:IC.equipe,docs:IC.docs,equipe:IC.equipe,conv:IC.sms,cle:IC.cadenas,af:IC.coche};return M[k]||IC.tout}
 function chwNom(k){return k==='cle'?'Boîte à clé':k==='conv'?'Conversation':k==='av'?'Avancement':k==='fin'?'Finances':k==='four'?'Fournitures':k==='af'?'À faire':k==='nx'?'Prochains jours':(ONG.filter(function(o){return 'r-'+o[0]===k})[0]||[0,k])[1]}
 function chwProchains(c){var L=[];
  if(eqcOn(c)){var en=(c.ouv||[]).filter(function(x){return x[2]<100})[0],EVC=evsCh(c),hh=function(t){t=String(t||'').split(':');return (+t[0])+' h'+(t[1]&&t[1]!=='00'?t[1]:'')};
@@ -516,6 +518,9 @@ function chwDecore(){if(!CHWE)return;var C=chwConf();
    (T.length>1?'<span role="button" tabindex="0" class="ep-ed-tz" data-chwtz="'+k+'">'+CHWT[chwT(C,k)]+'</span>':''))})}
 function chwEdition(on){CHWE=!!on;document.documentElement.classList.toggle('chw-edition',CHWE);try{if(CHWE&&navigator.vibrate)navigator.vibrate(12)}catch(e){}if(cur&&!ong)ouvrir(cur)}
 function chwAjouter(){var C=chwConf(),L=C.ordre.filter(function(k){return !C.on[k]});
+ /* 8/12 Cyril : toutes les fenêtres en tuiles (même aspect sur SE et iPad, pages si trop de widgets) */
+ if(rfOn()){var T=L.length?L.map(function(k){return '<button type="button" class="rs-t rs-b" data-chwaj="'+k+'"><span class="rs-i">'+icK(k)+'</span><b>'+esc(chwNom(k))+'</b><small>Le mettre en haut</small></button>'}):['<div class="rs-t rs-b vide"><span class="rs-i">'+IC.coche+'</span><b>Tout est déjà là</b><small>Tous les widgets sont sur la page</small></div>'];
+  ivGrille('Ajouter un widget',L.length?'Touchez celui que vous voulez':'Rien à ajouter',T,function(){$$('#xsheet [data-chwaj]').forEach(function(b){b.addEventListener('click',function(){var C2=chwConf(),k=b.dataset.chwaj;C2.ordre.splice(C2.ordre.indexOf(k),1);C2.ordre.unshift(k);C2.on[k]=true;X.xclose();chwGarde(C2)})})},{keep:false});return}
  X.xopen('Ajouter un widget',L.length?'Touchez celui que vous voulez : il se met en haut':'Tous les widgets sont déjà sur la page',
   '<div class="chw-aj">'+L.map(function(k){return '<button type="button" class="btn" data-chwaj="'+k+'">'+esc(chwNom(k))+'</button>'}).join('')+'</div>','<button class="btn go" data-xclose style="width:100%">Fermer</button>',
   function(){$$('[data-chwaj]').forEach(function(b){b.addEventListener('click',function(){var C2=chwConf(),k=b.dataset.chwaj;C2.ordre.splice(C2.ordre.indexOf(k),1);C2.ordre.unshift(k);C2.on[k]=true;X.xclose();chwGarde(C2)})})})}
@@ -547,7 +552,7 @@ function chwLier(c){var id=c.id;
  $$('#chx [data-chwgo]').forEach(function(b){b.addEventListener('click',function(){if(CHWE)return;if(b.hasAttribute('data-chwconv')){EQT='conv';if(rfOn()){ouvrir(id,'conv');return}}ouvrir(id,b.dataset.chwgo)})});
  $$('#chx .chw-cvs').forEach(function(L){var T=L.parentNode,f=function(){var h=L.scrollHeight-L.clientHeight>2,t=h&&L.scrollTop>2,b=h&&L.scrollTop<L.scrollHeight-L.clientHeight-2;T.classList.toggle('ht',t);T.classList.toggle('hb',b);T.style.setProperty('--cvt',L.offsetTop+'px');T.style.setProperty('--cvb',(T.clientHeight-L.offsetTop-L.clientHeight)+'px')};L.scrollTop=L.scrollHeight;f();L.addEventListener('scroll',f,{passive:true});requestAnimationFrame(function(){L.scrollTop=L.scrollHeight;f()})});
  $$('#chx .chw-cvd').forEach(function(b){b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}})});
- var af=$('#chx [data-chwaf]');if(af)af.addEventListener('click',function(){var T=aFaireL(c);X.xopen('À faire',c.n,'<div class="ch-afaire">'+T.map(function(t){return '<button type="button" data-aller2="'+t[0]+'"><span class="n">'+t[1]+'</span><span class="tx">'+esc(t[2])+'</span><span class="go">›</span></button>'}).join('')+'</div>','<button class="btn go" data-xclose style="width:100%">Fermer</button>',function(){$$('[data-aller2]').forEach(function(b){b.addEventListener('click',function(){X.xclose();ouvrir(id,b.dataset.aller2)})})})});
+ var af=$('#chx [data-chwaf]');if(af)af.addEventListener('click',function(){var T=aFaireL(c);if(rfOn()){ivGrille('À faire',c.n,T.length?T.map(function(t){var o=ONG.filter(function(x){return x[0]===t[0]})[0];return '<button type="button" class="rs-t rs-b" data-aller2="'+t[0]+'"><span class="rs-i">'+icK(t[0])+'</span><b>'+esc(t[2])+'</b><small>'+esc(o?o[1]:'')+'</small></button>'}):['<div class="rs-t rs-b vide"><span class="rs-i">'+IC.coche+'</span><b>Rien à faire</b><small>Tout est à jour</small></div>'],function(){$$('#xsheet [data-aller2]').forEach(function(b){b.addEventListener('click',function(){X.xclose();ouvrir(id,b.dataset.aller2)})})},{keep:false});return}X.xopen('À faire',c.n,'<div class="ch-afaire">'+T.map(function(t){return '<button type="button" data-aller2="'+t[0]+'"><span class="n">'+t[1]+'</span><span class="tx">'+esc(t[2])+'</span><span class="go">›</span></button>'}).join('')+'</div>','<button class="btn go" data-xclose style="width:100%">Fermer</button>',function(){$$('[data-aller2]').forEach(function(b){b.addEventListener('click',function(){X.xclose();ouvrir(id,b.dataset.aller2)})})})});
  var m=$('#chx [data-chwmod]');if(m)m.addEventListener('click',function(){chwEdition(true)});
  var ok=$('#chx [data-chwok]');if(ok)ok.addEventListener('click',function(){chwEdition(false)});
  var pl=$('#chx [data-chwplus]');if(pl)pl.addEventListener('click',chwAjouter);
@@ -1555,7 +1560,7 @@ function agDates2(c,keep,d1,d2){var JL=['dim.','lun.','mar.','mer.','jeu.','ven.
   '<button class="btn" '+(keep?'id="agd-rv"':'data-xclose')+'>Annuler</button><button class="btn go" id="agd-ok">Enregistrer</button>',function(){var rv=$('#agd-rv');if(rv)rv.onclick=function(){X.xretour()};
   var i1=$('#agd1'),i2=$('#agd2');function vue(){F.a=i1.value||F.a;F.b=i2.value||F.b;if(F.b<F.a){F.b=F.a;i2.value=F.a}var JLL=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],ML=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
    /* 8/12 Cyril « blocs allongés » : la vraie info au milieu de la tuile (page de calendrier, jours travaillés), montrée quand la tuile est haute */
-   [[F.a,'#agd1'],[F.b,'#agd2']].forEach(function(x){var d=new Date(x[0]+'T12:00:00');$(x[1]+'m').innerHTML='<i>'+d.getDate()+'</i><em>'+ML[d.getMonth()]+'</em>';$(x[1]+'b').textContent=JLL[d.getDay()]});
+   [[F.a,'#agd1'],[F.b,'#agd2']].forEach(function(x){var d=new Date(x[0]+'T12:00:00');$(x[1]+'m').innerHTML='<i>'+d.getDate()+'</i><em>'+ML[d.getMonth()]+'</em>';$(x[1]+'b').textContent=lib(x[0])});
    var J=[],dd;for(dd=F.a;dd<=F.b&&J.length<40;dd=agPlus(dd,1)){var w=new Date(dd+'T12:00:00').getDay();if(w&&w!==6)J.push(dd)}
    $('#agdm').innerHTML=J.slice(0,15).map(function(k){var d=new Date(k+'T12:00:00');return '<span><small>'+JL[d.getDay()].charAt(0).toUpperCase()+'</small>'+d.getDate()+'</span>'}).join('')+(J.length>15?'<span class="pl">+'+(J.length-15)+'</span>':'');
    var n=J.length;$('#agdn').textContent=n+' jour'+(n>1?'s':'')+' de travail'}
@@ -2654,7 +2659,18 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
   var b=bar.querySelectorAll('button'),sp=bar.querySelector('span');
   var va=function(){T.forEach(function(t,i){t.hidden=i<pg*per||i>=pg*per+per});sp.textContent=(pg+1)+' sur '+np;b[0].disabled=pg===0;b[1].disabled=pg>=np-1};
   b[0].addEventListener('click',function(){if(pg>0){pg--;va()}});b[1].addEventListener('click',function(){if(pg<np-1){pg++;va()}});va()}
- function ajuste(){[].forEach.call(xi.querySelectorAll('.mt-sc'),pages);[].forEach.call(xi.querySelectorAll('.iv-p'),tient);var L=[].slice.call(xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em')).concat([].slice.call(document.querySelectorAll('#chx .ch-st b,#chx .ch-st small,#chx .chw-rn,#chx .chw-l1 b')));var mi=99,red=0;for(var i=0;i<L.length;i++){var e=L[i];e.style.removeProperty('font-size');e.style.removeProperty('letter-spacing');if(!e.offsetParent)continue;
+ /* 8/12 17h24 Cyril « ça rend très mal les blocs allongés » : on choisit le nombre de colonnes (1, 2, ou 3 sur grand écran)
+    qui donne les tuiles les plus carrées. Avec 2 tuiles sur téléphone, elles passent l'une sous l'autre, larges. */
+ function carre(g){if((g.classList.contains('iv-tous')&&document.querySelector('#xsheet #iv-ps'))||g.classList.contains('iv-ic')||!g.offsetParent)return;if(g.classList.contains('iv-tous'))g.style.removeProperty('grid-template-rows');
+  var T=[].slice.call(g.children).filter(function(t){return !t.hidden});T.forEach(function(t){t.style.removeProperty('grid-column')});g.style.removeProperty('grid-template-columns');
+  var n=T.length;if(!n)return;var r=g.getBoundingClientRect(),gap=parseFloat(getComputedStyle(g).rowGap)||10,W=r.width,H=r.height;if(W<50||H<50)return;
+  /* même disposition sur tous les téléphones (SE comme grand iPhone) : décidée par le nombre de tuiles, pas par la hauteur de l'écran.
+     1 à 4 tuiles : l'une sous l'autre, larges ; 4 et plus : 2 colonnes ; grand écran (iPad, PC) à partir de 7 : 3 colonnes */
+  var best=n<=4?1:(W>=600&&n>=7?3:2);
+  if(!best||best===2)return;g.style.setProperty('grid-template-columns','repeat('+best+',minmax(0,1fr))','important');
+  T.forEach(function(t){t.style.setProperty('grid-column','auto','important')});
+  if(best===3&&n%3){var l=T[n-1];l.style.setProperty('grid-column','span '+(4-n%3),'important')}}
+ function ajuste(){[].forEach.call(xi.querySelectorAll('.mt-sc'),pages);[].forEach.call(xi.querySelectorAll('.iv-p'),carre);[].forEach.call(xi.querySelectorAll('.iv-p'),tient);var L=[].slice.call(xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em')).concat([].slice.call(document.querySelectorAll('#chx .ch-st b,#chx .ch-st small,#chx .chw-rn,#chx .chw-l1 b')));var mi=99,red=0;for(var i=0;i<L.length;i++){var e=L[i];e.style.removeProperty('font-size');e.style.removeProperty('letter-spacing');if(!e.offsetParent)continue;
    /* 8/12 nom de tuile de la fiche chantier coupé sur SE (« Fournitur… », « Conversatio ») : il rapetisse un peu, jusqu'à 9 px */
    var f=parseFloat(getComputedStyle(e).fontSize),n=0,mn=/chw-/.test(e.className+e.parentElement.className)?8.5:10;var cp=mn===8.5?function(x){var r=document.createRange();r.selectNodeContents(x);return r.getBoundingClientRect().width>x.clientWidth-.5||x.scrollHeight>x.clientHeight+1}:coupe;if(mn===8.5&&cp(e))e.style.setProperty('letter-spacing','-.02em','important');while(cp(e)&&f>mn&&n<12){f-=.5;e.style.setProperty('font-size',f+'px','important');n++}if(mn===8.5){mi=Math.min(mi,f);if(n)red=1}}
   /* même taille pour tous les noms de tuiles de la fiche (le plus petit) */
