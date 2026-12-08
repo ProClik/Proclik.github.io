@@ -7,14 +7,24 @@
    - les fichiers avec ?v= : la copie directement (une nouvelle version change le ?v=, donc une nouvelle adresse) ;
    - les autres fichiers du site : la copie tout de suite, mise à jour en arrière-plan.
    Les données (service proclik-calcul, GHL, cartes…) ne passent JAMAIS par la copie : seulement les fichiers de ce site. */
-var COPIE = 'pc-espace-71'; /* 26/11 : + pastille de l'icône (push) ; 5/12 : nouvelle copie, les téléphones gardaient une ancienne version (plantage du scan) */
+var COPIE = 'pc-espace-73'; /* 26/11 : + pastille de l'icône (push) ; 5/12 : nouvelle copie, les téléphones gardaient une ancienne version (plantage du scan) */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   var maj = false;
   e.waitUntil(caches.keys().then(function (L) {
     var vieilles = L.filter(function (k) { return k.indexOf('pc-espace-') === 0 && k !== COPIE; });
     maj = vieilles.length > 0;
-    return Promise.all(vieilles.map(function (k) { return caches.delete(k); }));
+    /* 8/12 (Cyril : au 2e scan « tout saute » et l'ancien affichage revient) : avant, la copie était VIDÉE à chaque nouvelle
+       version (3 fois ce jour-là) ; avec un internet faible, la page rechargée n'avait plus ses fichiers → page à moitié = ancien
+       style. Maintenant les fichiers de l'ancienne copie passent dans la nouvelle (même adresse ?v= = même fichier), puis seulement
+       l'ancienne est retirée. */
+    return caches.open(COPIE).then(function (neuve) {
+      return vieilles.reduce(function (p, k) {
+        return p.then(function () { return caches.open(k).then(function (c) { return c.keys().then(function (R) {
+          return Promise.all(R.map(function (r) { return neuve.match(r).then(function (x) { if (x) return; return c.match(r).then(function (v) { if (v) return neuve.put(r, v); }); }); }));
+        }); }); }).catch(function () {});
+      }, Promise.resolve());
+    }).then(function () { return Promise.all(vieilles.map(function (k) { return caches.delete(k); })); });
   }).then(function () { return self.clients.claim(); }).then(function () { if (maj) vieillesPages(); }));
 });
 
@@ -26,17 +36,29 @@ function vieillesPages() {
   return self.clients.matchAll({ type: 'window' }).then(function (L) {
     return Promise.all(L.map(function (c) {
       if (!c.url || c.url.indexOf(self.registration.scope) !== 0) return;
+      /* 8/12 : une page cachée (appareil photo ouvert, choix d'un fichier, appli en arrière-plan) ne peut pas répondre :
+         avant, elle était rechargée → le scan en cours sautait. Elle n'est plus jamais rechargée en arrière-plan ;
+         on lui reposera la question quand elle redemandera un fichier en étant devant (voir fetch). */
+      if (c.visibilityState && c.visibilityState !== 'visible') { PLUSTARD[c.id] = 1; return; }
+      return demander(c);
+    }));
+  }).catch(function () {});
+}
+var PLUSTARD = {};
+function demander(c) {
       return new Promise(function (fin) {
         var ch = new MessageChannel(), repondu = false;
         ch.port1.onmessage = function () { repondu = true; fin(); };
         try { c.postMessage({ pcQui: 1 }, [ch.port2]); } catch (x) {}
         setTimeout(function () {
           if (repondu) return;
-          try { if (c.navigate) c.navigate(c.url).then(fin, fin); else { c.postMessage({ pcNouvelleVersion: 1 }); fin(); } } catch (x) { fin(); }
+          /* encore devant ? (sinon on ne recharge rien : on reposera la question plus tard) */
+          self.clients.get(c.id).then(function (w) {
+            if (!w || (w.visibilityState && w.visibilityState !== 'visible')) { if (w) PLUSTARD[w.id] = 1; return fin(); }
+            try { if (w.navigate) w.navigate(w.url).then(fin, fin); else { w.postMessage({ pcNouvelleVersion: 1 }); fin(); } } catch (x) { fin(); }
+          }, fin);
         }, 2500);
       });
-    }));
-  }).catch(function () {});
 }
 
 function garder(req, rep) {
@@ -71,6 +93,10 @@ self.addEventListener('fetch', function (e) {
   var u = new URL(req.url);
   if (u.origin !== self.location.origin) return;            /* service, GHL, cartes, polices Google… : jamais en copie */
   if (/\.(json|webmanifest)$/.test(u.pathname) && !/[?&]v=/.test(u.search)) return;
+  if (e.clientId && PLUSTARD[e.clientId]) {
+    delete PLUSTARD[e.clientId];
+    self.clients.get(e.clientId).then(function (w) { if (w && (!w.visibilityState || w.visibilityState === 'visible')) demander(w); else if (w) PLUSTARD[w.id] = 1; }).catch(function () {});
+  }
   var page = req.mode === 'navigate';
   if (page) {
     /* la page : internet d'abord ; si internet tarde (1,5 s) ou manque, la copie */

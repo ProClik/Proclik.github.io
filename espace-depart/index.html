@@ -27,13 +27,17 @@ html.pc-avant[data-theme="dark"]{background:#1C1C1E!important}@media (prefers-co
    à moitié, on réessaie tout seul (3 fois), puis un bouton « Réessayer ». Rien n'est effacé. */
 (function(){var R=document.documentElement,M=window.PCMANQUE=[];R.classList.add("pc-avant");setTimeout(function(){R.classList.remove("pc-avant")},3000);document.addEventListener("DOMContentLoaded",function(){if(!document.getElementById("pc-ouv")&&!document.getElementById("pc-ouk"))R.classList.remove("pc-avant")});
 addEventListener("error",function(e){var t=e.target;if(!t||!t.tagName)return;var u=t.tagName==="SCRIPT"?t.src:(t.tagName==="LINK"&&/stylesheet/.test(t.rel)?t.href:"");if(u&&u.indexOf(location.origin)===0)M.push(u)},true);
+addEventListener("error",function(e){if(e&&e.error&&e.error.name==="SyntaxError"&&e.filename&&e.filename.indexOf(location.origin)===0)M.push(e.filename)});
 function essai(){try{return +sessionStorage.getItem("pc-essai")||0}catch(e){return 0}}
 function ecran(n){var o=document.getElementById("pc-casse");if(!o){o=document.createElement("div");o.id="pc-casse";document.body.appendChild(o)}
  o.innerHTML=n<3?'<div><b>Connexion faible</b><p>L’Espace se recharge…</p></div>':'<div><b>Connexion trop faible</b><p>L’Espace n’a pas pu se charger entièrement.<br>Rien n’est perdu.</p><button type="button">Réessayer</button></div>';
  var b=o.querySelector("button");if(b)b.onclick=function(){try{sessionStorage.setItem("pc-essai","0")}catch(e){}location.reload()}}
 addEventListener("load",function(){setTimeout(function(){
- var casse=M.length||!window.PCF2||!window.PCEP||!window.PCBarre;
+ /* 8/12 : + le nouveau style n'a pas démarré (rf.js coupé en route par un internet faible : pas d'erreur de chargement, mais rien n'a tourné) */
+ var casse=M.length||!window.PCF2||!window.PCEP||!window.PCBarre||!R.classList.contains("rf");
  if(!casse){try{sessionStorage.removeItem("pc-essai")}catch(e){}return}
+ /* un fichier cassé ne doit pas rester dans la copie de l'appareil : il est retiré avant de recharger */
+ try{var U=M.slice();if(!R.classList.contains("rf"))[].forEach.call(document.scripts,function(x){if(/\/rf\.js/.test(x.src))U.push(x.src)});if(U.length&&window.caches)caches.keys().then(function(K){K.forEach(function(k){caches.open(k).then(function(c){U.forEach(function(u){c.delete(u)})})})})}catch(e){}
  var n=essai();ecran(n);
  if(n<3){try{sessionStorage.setItem("pc-essai",String(n+1))}catch(e){}var go=function(){setTimeout(function(){location.reload()},700*(n+1))};if(navigator.onLine===false)addEventListener("online",go,{once:true});else go()}
  else addEventListener("online",function(){try{sessionStorage.setItem("pc-essai","0")}catch(e){}location.reload()},{once:true});
@@ -1830,7 +1834,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <script src="devis.js?v=17"></script>
 <script src="commandes.js?v=6"></script>
 <link rel="stylesheet" href="chantiers.css?v=83">
-<script src="photos-demo.js?v=3"></script><link rel="stylesheet" href="marge.css?v=9"><script src="marge.js?v=3"></script><script src="chantiers.js?v=141"></script><script src="equipe.js?v=21"></script><script src="journee.js?v=24"></script><script src="adresse.js?v=3"></script><script src="plans.js?v=57"></script>
+<script src="photos-demo.js?v=3"></script><link rel="stylesheet" href="marge.css?v=9"><script src="marge.js?v=3"></script><script src="chantiers.js?v=143"></script><script src="equipe.js?v=21"></script><script src="journee.js?v=24"></script><script src="adresse.js?v=3"></script><script src="plans.js?v=57"></script>
 <script src="planning-ajout.js?v=10"></script><script src="entretiens.js?v=4"></script>
 <link rel="stylesheet" href="depenses.css?v=11">
 <script src="depenses.js?v=17"></script>

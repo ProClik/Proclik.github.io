@@ -728,7 +728,10 @@ function scanRanger(c){var L=(SCN&&SCN.L)||[];if(!L.length)return;scanMt();
  if(cliky()&&ty!=='autre'&&window.PCPROD&&PCPROD.lire)lireCliky(c,ty,fo,L,D)}
 /* 8/12 (Cyril : « l'Espace doit fonctionner avec ou sans réseau, les documents mis en attente le temps que la connexion revienne ») :
    la lecture par Cliky est sortie dans sa propre fonction, pour la relancer plus tard sur les documents déjà rangés (d.alire) */
-function lireCliky(c,ty,fo,L,D,apres){var t=SCTY[ty];var k=0,MQ=[],DQ=[],coupe=0;(function suivant(){
+function lireCliky(c,ty,fo,L,D,apres){var t=SCTY[ty];
+ /* 8/12 (Cyril : « document illisible » au scan d'un bon de livraison) : Cliky lit la copie déjà rangée dans le chantier (d.data),
+    plus le fichier d'origine de l'appareil photo, que l'iPhone peut rendre illisible après être passé en arrière-plan. */
+ L=L.map(function(x,i){var d=D[i];if(!d||!/^data:/.test(String(d.data||''))||(x.f&&x.f.__at))return x;var g=dataFichier({data:d.data,mime:d.mime||'image/jpeg',nom:d.n||'document'});return g?{f:g,nom:x.nom,mt:x.mt}:x});var k=0,MQ=[],DQ=[],coupe=0;(function suivant(){
  /* sans réseau : ce document et les suivants restent rangés, marqués « à lire » ; Cliky les lira au retour de la connexion */
  if(k<L.length&&(coupe||navigator.onLine===false)){var r=D.slice(k);r.forEach(function(d){d.alire=1});try{saveCH()}catch(_){}k=L.length;
   if(!coupe)X.toast('Pas de réseau pour l\'instant','Rien n\'est perdu : '+(r.length>1?'les '+r.length+' documents sont rangés':'le document est rangé')+' dans le chantier. Cliky '+(r.length>1?'les':'le')+' lira dès que la connexion revient.')}
@@ -751,7 +754,7 @@ function lireCliky(c,ty,fo,L,D,apres){var t=SCTY[ty];var k=0,MQ=[],DQ=[],coupe=0
    chantier par chantier, avec la même fenêtre « Valider » qu'au moment du scan. Rien n'est lu ni changé sans l'artisan. */
 function aLire(){var G=[];Object.keys(CH).forEach(function(k){var c=CH[k];if(!c||!c.scans)return;var P={};c.scans.forEach(function(d){if(!d.alire||d.adbl||!d.data)return;var g=P[d.ty];if(!g){g=P[d.ty]={c:c,ty:d.ty,fo:d.fo||'',L:[],D:[]};G.push(g)}var f=dataFichier({data:d.data,mime:d.mime,nom:d.n||'document'});if(f){f.__at={id:'ch:'+d.id};if(LUS&&LUS['ch:'+d.id])f.__lu=LUS['ch:'+d.id];g.L.push({f:f});g.D.push(d)}})});return G.filter(function(g){return g.L.length})}
 var LUS=null;/* lectures faites par Cliky en arrière-plan au retour du réseau (produits.js) : id → lecture */
-function docsALire(){var R=[];Object.keys(CH).forEach(function(k){(CH[k].scans||[]).forEach(function(d){if(d.alire&&!d.adbl&&d.data)R.push({id:'ch:'+d.id,data:d.data,nom:d.n||'document',fo:d.fo||''})})});return R}
+function docsALire(){var R=[];Object.keys(CH).forEach(function(k){(CH[k].scans||[]).forEach(function(d){if(d.alire&&!d.adbl&&/^data:/.test(String(d.data||'')))R.push({id:'ch:'+d.id,data:d.data,nom:d.n||'document',fo:d.fo||''})})});return R}
 function relireAttente(lus){if(!cliky()||!window.PCPROD||!PCPROD.lire)return;LUS=lus||null;var G=aLire();LUS=null;var i=0;(function suite(){if(i>=G.length||navigator.onLine===false)return;var g=G[i++];lireCliky(g.c,g.ty,g.fo,g.L,g.D,suite)})()}
 /* la bulle « N documents attendent Cliky » est commune aux deux scanners (produits.js) : PCCH.aLire / PCCH.relire */
 function scanApplique(c,d,ty,lu,ht,MQ){var dd=lu&&lu.document||{},m=montantsLu(dd,ht);
