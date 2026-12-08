@@ -997,7 +997,7 @@ html.rf.rfpg-on #chx .cp-tg .ch-st b{padding-top:10px}
 
 html.rf.rfpg-on #chx .ch-pane>.cp-tg{flex:1 1 0;min-height:0;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(80px,1fr) auto auto}
 html.rf.rfpg-on #chx .cp-tg>.ch-st{grid-column:span 2}
-html.rf.rfpg-on #chx .cp-tg>.ch-st[data-rtg="rec"],html.rf.rfpg-on #chx .cp-tg>.ch-st[data-rtg="inv"]{grid-column:span 3}
+html.rf.rfpg-on #chx .cp-tg>.ch-st[data-rtg="rec"]{grid-column:1/-1}
 html.rf.rfpg-on #chx .cp-tg>.cp-tplan{grid-column:1/-1;display:flex;flex-direction:column;justify-content:center}
 html.rf.rfpg-on #chx .cp-tg .cp-tplan svg{flex:1 1 0;min-height:0;height:100%;max-height:none}
 html.rf.rfpg-on #chx .chw-sous>#ch-pane:has(>.cp-tg){flex:1 1 0;min-height:0;display:flex;flex-direction:column}

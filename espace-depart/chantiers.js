@@ -50,7 +50,7 @@ var IC={
  epingle:I('<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v8"/>'),
  mat:I('<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V5.5h6V8M3 13.5h18M10.5 12v3h3v-3"/>'),
  oeil:I('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')};
-var ONG=[['trav','Travaux'],['agenda','Planning'],['fin','Finances'],['four','Fournitures'],['plan','Plan'],['notes','Notes'],['photo','Photos'],['cli','Client'],['docs','Documents'],['equipe','Entreprises']];
+var ONG=[['trav','Travaux'],['agenda','Planning'],['fin','Finances'],['four','Fournitures'],['plan','Plan'],['notes','Notes'],['photo','Photos'],['cli','Client'],['docs','Documents'],['equipe','Réserves']];
 
 /* ---------- état ---------- */
 var vue=X.lsGet('pc-chv','cours');
@@ -361,8 +361,8 @@ function heroSous(c,o){var at=function(k,v){return v==null||v===''?'':' data-'+k
   var dr=(c.scans||[])[0],dd=D[D.length-1],der=dr?{t:[dr.t,dr.fo,String(dr.d||'').replace(/\s*·.*$/,'')].filter(Boolean).join(' · '),go:'[data-chsv="'+dr.id+'"]'}:dd?{t:[TYD[dd.ty],dd.d].filter(Boolean).join(' · '),go:'[data-cdoc="'+dd.id+'"]'}:null;
   var cpt=[S?S+' '+pl(S,'scanné'):'',dv?dv+' devis':'Pas encore de devis',fa?fa+' '+pl(fa,'facture'):''].filter(Boolean).join(' · ');
   return H({k:'Documents du chantier',n:T||'Aucun',u:T?' '+pl(T,'document'):'',mot:!T,s:der?'Dernier : '+der.t:cpt,more:der?cpt:'',go:der?der.go:T?'[data-chdos="cli"]':''})}
- if(o==='conv'){var P1=part(c),M1=P1.msgs||[],d1=M1[M1.length-1],nl1=nonLus(c),nm1=d1?(d1.de==='moi'?'Vous':((P1.ent||[]).filter(function(e){return e.id===d1.de})[0]||{n:d1.de||''}).n):'';
-  return H({k:'Conversation du chantier',n:M1.length||'Aucun',u:M1.length?' '+pl(M1.length,'message'):'',mot:!M1.length,s:nl1?nl1+(nl1>1?' nouveaux messages':' nouveau message'):d1?'Dernier : '+nm1+(d1.h?' · '+String(d1.h).split(' · ').pop():''):'Avec les entreprises du chantier'})}
+ if(o==='conv'){var P1=part(c),M1=P1.msgs||[],d1=M1[M1.length-1],ni1=(P1.ent||[]).length+(cliDe(c)?1:0),nl1=nonLus(c),nm1=d1?(d1.de==='moi'?'Vous':((P1.ent||[]).filter(function(e){return e.id===d1.de})[0]||{n:d1.de||''}).n):'';
+  return H({k:'Conversation du chantier',n:M1.length||'Aucun',u:M1.length?' '+pl(M1.length,'message'):'',mot:!M1.length,s:(nl1?nl1+(nl1>1?' nouveaux messages':' nouveau message'):d1?'Dernier : '+nm1+(d1.h?' · '+String(d1.h).split(' · ').pop():''):'Avec les entreprises du chantier')+(ni1?' · '+ni1+(ni1>1?' personnes':' personne'):''),go:'[data-cvinv]'})}
  if(o==='equipe'){var Rq=resL(c),aR=Rq.filter(function(r){return r.st!=='val'}).length,cR=Rq.filter(function(r){return r.st==='corr'}).length,vR=resVieux(c).length;
   return H({k:'Réserves du chantier',n:aR||(Rq.length?'Toutes levées':'Aucune'),u:aR?' à reprendre':'',mot:!aR,s:[cR?cR+' à valider':'',vR?vR+' en retard':''].filter(Boolean).join(' · ')||(Rq.length?Rq.length+' '+pl(Rq.length,'réserve')+' en tout':'Un défaut ? Touchez Signaler'),go:cR?'[data-rtg="corr"]':vR?'[data-rtg="ouv"]':''})}
  if(o==='equipe-ancien'){var E=part(c).ent||[],rc=resL(c).filter(function(r){return r.st!=='ok'}).length,nl=nonLus(c);return H({k:'Chantier partagé',n:E.length||'Aucune',u:E.length?' '+pl(E.length,'entreprise'):'',mot:!E.length,s:rc?rc+' '+pl(rc,'réserve')+' en cours':'Rien à régler',go:rc?'[data-eqa]':''})}
@@ -1825,7 +1825,6 @@ function eqTuiles(c){var R=resL(c),P=part(c),n=function(k){return R.filter(funct
   t('ouv',I3('<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>'),no?no+' à corriger':'À corriger',vx?vx+' en retard':no?'en attente':'rien en attente',vx>0)+
   t('val',I3('<path d="M4 12.5l4 4L20 5"/><path d="M4 19h16"/>'),nv?nv+' levée'+(nv>1?'s':''):'Levées',R.length?nv+' sur '+R.length:'aucune réserve')+
   t('rec',IC.docs,'Réception',P.recep?'signée le '+esc(dt(P.recep.d)):c.st==='done'?'chantier terminé':'avec '+esc(cli?cli.n:'le client'))+
-  t('inv',IC.equipe,'Invités',ni?ni+(ni>1?' personnes':' personne'):'entreprises, client')+
   '</div>'+(!P.termine||no+nc?'<button type="button" class="btn go cf-go" data-rtg="sig" data-outil="p" data-ol="Signaler" data-oi="plus" hidden><span class="lab"><span class="ic">'+IC.plus+'</span><span>Signaler</span></span></button>':'');
  return h}
 function resListe(c,k){var R=resL(c),T={corr:'À valider',ouv:'À corriger',val:'Levées',plan:'Toutes les réserves'},I2=R.map(function(r,i){return i}).filter(function(i){return k==='plan'||R[i].st===k}),vx=k==='ouv'?resVieux(c).length:0;
@@ -1879,10 +1878,10 @@ function lierEqT(c){lierPlanRes(c);$$('#chx [data-rtg]').forEach(function(b){b.a
   if(k==='sig')return signaler(c);if(k==='inv')return invites(c);if(k==='rec')return P.recep?pv(c):reception(c);resListe(c,k)})})}
 /* 8/12 0h11 Cyril : la conversation en grand, ouverte depuis la tuile de la fiche */
 function eqVue(c,nl,hCh,hRes,hEnt,finB,hCli,ncli){var P=part(c),nr=resOuv(c),t=EQT||(P.ent.length?'conv':'ent'),k=cliDe(c);
- if(CVSEUL&&!hCh&&!(hCli&&k))return '<div class="card cp-seul0"><p class="hint" style="margin:0 0 10px">Pas encore d\'entreprise invitée sur ce chantier. Invitez-les pour parler avec tout le monde au même endroit.</p><button type="button" class="btn go" data-ong="equipe">Inviter des entreprises</button></div>';
+ if(CVSEUL&&!hCh&&!(hCli&&k))return '<div class="card cp-seul0"><p class="hint" style="margin:0 0 10px">Pas encore d\'entreprise invitée sur ce chantier. Invitez-les pour parler avec tout le monde au même endroit.</p><button type="button" class="btn go" data-cvinv>Inviter des entreprises</button></div>';
  var hConv=hCli&&k?'<div class="seg cp-sw" role="tablist" aria-label="Quelle conversation">'+[['ch','Tout le chantier',nl],['cli',k.n,ncli]].map(function(x){return '<button role="tab" data-eqs="'+x[0]+'" aria-selected="'+(EQSW===x[0])+'">'+esc(x[1])+(x[2]?'<i class="cp-pt" aria-label="nouveau"></i>':'')+'</button>'}).join('')+'</div>'+
    '<div class="cp-sws" data-s="'+EQSW+'"><div class="cp-sw-ch">'+hCh+'</div><div class="cp-sw-cli">'+hCli+'</div></div>':hCh;
- if(CVSEUL)return '<div class="cp-seul">'+hConv+'</div>';
+ if(CVSEUL)return '<div class="cp-seul">'+hConv+'</div><button type="button" data-cvinv hidden>Invités</button>';
  if(ENTSEUL)return hEnt+finB;
  var seule=rfOn();/* 8/12 7h46 Cyril : la conversation est à part (tuile de la fiche → en grand) ; Entreprises = Réserves + Entreprises */
  if(seule&&t==='conv')t=nr?'res':'ent';
@@ -1945,7 +1944,7 @@ function apercu(c){var P=part(c),e=P.ent[0];if(!e)return;var J=window.PCPLAN&&PC
   '<div class="cp-l"><span class="r">'+IC.sms+'</span><span class="tx"><b>La conversation</b><small>'+(der?esc(der.t):'Rien pour l\'instant')+'</small></span></div>'+
   '<div class="cp-l non"><span class="r">'+IC.cadenas+'</span><span class="tx"><b>Ne voit pas</b><small>Vos prix, vos devis, vos factures, vos autres chantiers</small></span></div></div>';
  X.xopen('Ce que voit '+e.n,'Son lien personnel, reçu par SMS ou e-mail',h,'<button class="btn" data-xclose>Fermer</button><a class="btn go" style="text-decoration:none;display:flex;align-items:center;justify-content:center" href="invite.html?e='+encodeURIComponent(e.id)+'&ch='+encodeURIComponent(c.id)+'" target="_blank" rel="noopener">Ouvrir sa page</a>')}
-function lierEquipe(c){lierEqT(c);lierRes(c);
+function lierEquipe(c){lierEqT(c);lierRes(c);$$('#chx [data-cvinv]').forEach(function(b){b.addEventListener('click',function(){invites(c)})});
  $$('#chx .cp-seul .cp-fil').forEach(function(f){f.scrollTop=f.scrollHeight;requestAnimationFrame(function(){f.scrollTop=f.scrollHeight})});if(innerWidth<430)$$('#chx .cp-seul textarea[placeholder]').forEach(function(t){t.placeholder=t.id==='cp-t'?'Écrire à tous…':'Écrire…'});
  var b=$('#cp-inv');if(b)b.addEventListener('click',function(){inviter(c)});
  var v=$('#cp-voir');if(v)v.addEventListener('click',function(){apercu(c)});
