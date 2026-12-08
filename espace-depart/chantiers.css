@@ -1684,3 +1684,6 @@ html body:not(#z) #xsheet #x-in .iv-4>.rs-t b{font-size:clamp(12px,min(17cqh,17c
 html body:not(#z) #xsheet #x-in .iv-4>.rs-t[aria-checked=true]{background:var(--n1-nuit,#262628);color:#fff}
 html body:not(#z) #xsheet #x-in .iv-4>.rs-t[aria-checked=true] small{color:rgba(255,255,255,.7)!important}html body:not(#z) #xsheet #x-in .iv-4>.rs-t[aria-checked=true] b{color:#fff!important}
 #xsheet .iv-fm>.rs-b.iv-nb{display:flex;flex-direction:column;justify-content:center;gap:4px}
+#x-in.rl-fait>.rl-lien{margin:0}
+html body #x-in>[hidden],html body #x-in .rl-lien[hidden]{display:none!important}
+#x-in.rl-fait>.rl-lien{padding:22px 24px!important}
