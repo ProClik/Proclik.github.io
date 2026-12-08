@@ -1299,3 +1299,18 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xs
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in:has(>.chs-ap:empty) .chs-t b{display:block!important;font-size:clamp(13px,min(9cqh,9cqw),30px)!important;font-weight:600}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in:has(>.chs-ap:empty) .chs-t small{display:block!important;font-size:clamp(11px,min(6cqh,6.5cqw),20px)!important;font-weight:500!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in:has(>.chs-ap:empty) .chs-t .chs-c{display:none!important}
+/* 8/12 18h Planning du chantier : la semaine dans le bloc noir (comme l'Accueil), les personnes en tuiles qui remplissent la page */
+html.rf.rfpg-on #chx .chw-sous>#ch-pane:has(>.chag2){flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+html.rf.rfpg-on #chx .chag2{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;margin:0}
+html.rf.rfpg-on #chx .chag2>.ch-st:last-child:nth-child(odd){grid-column:1/-1}
+html.rf.rfpg-on #chx .chag2 .ch-st{height:auto;min-height:0;max-height:none;container-type:size;padding:clamp(12px,5%,24px)}
+html.rf.rfpg-on #chx .chag2 .ch-st .ch-sti{width:clamp(30px,min(26cqh,22cqw),88px);height:clamp(30px,min(26cqh,22cqw),88px);font-size:clamp(12px,min(10cqh,8cqw),32px)}
+html.rf.rfpg-on #chx .chag2 .ch-st .ch-sti svg{width:46%!important;height:46%!important}
+html.rf.rfpg-on #chx .chag2 .ch-st .chag-pa{background:var(--rf-soft)}
+html.rf.rfpg-on #chx .chag2 .ch-st .chag-pa.np{background:transparent;box-shadow:inset 0 0 0 2px var(--rf-red2)}
+html.rf.rfpg-on #chx .chag2 .ch-st b{font-size:clamp(13px,min(9cqh,10cqw),30px);margin-top:auto;padding-top:6px}
+html.rf.rfpg-on #chx .chag2 .ch-st small{font-size:clamp(11px,min(6cqh,7.5cqw),20px)}
+html.rf.rfpg-on #chx .chag2 .ch-st small.chag-np{color:var(--rf-red)}
+html.rf.rfpg-on body:not(#z) #chx .chag2{align-content:stretch;align-items:stretch;grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
+html.rf.rfpg-on body:not(#z) #chx .chag2>.ch-st{align-self:stretch;height:auto;min-height:0;max-height:none;margin:0}
+html.rf.rfpg-on body:not(#z) #chx .chag2 .ch-st .chag-pa{width:clamp(34px,min(30cqh,24cqw),96px);height:clamp(34px,min(30cqh,24cqw),96px);font-size:clamp(13px,min(11cqh,9cqw),36px)}

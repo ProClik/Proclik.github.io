@@ -2146,3 +2146,17 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j) #xsheet #x-in.rg-rf>.rg-home:not([data-o])>.ch-stg>.ch-st .ch-sti{width:clamp(34px,min(30cqh,50cqw),96px)!important;height:clamp(34px,min(30cqh,50cqw),96px)!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j) #xsheet #x-in.rg-rf>.rg-home:not([data-o])>.ch-stg>.ch-st .ch-sti svg{width:50%!important;height:50%!important}
 html.rf .btn.pc-arme,.btn.pc-arme{background:#E5484D!important;color:#fff!important;border-color:#E5484D!important}a.pc-arme{color:#E5484D!important;font-weight:700}
+/* 8/12 18h Planning du chantier : la semaine dans le bloc noir, même bande que l'Accueil */
+html.rf .rf-agb{margin:2px 0 14px}
+html.rf .rf-agn{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--rf-mute)}
+html.rf .rf-agn b{color:#fff;font-weight:600;margin-right:4px}
+html.rf .rf-agn>span[role=button]{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;font-size:18px;line-height:1;cursor:pointer;flex:none}
+html.rf .rfwk.rf-agw{overflow:visible;-webkit-mask-image:none;mask-image:none;justify-content:space-between;gap:0;margin:8px 0 0;padding:0}
+html.rf .rfwk.rf-agw .rfd{width:calc((100% - 32px)/5);max-width:64px}
+html.rf .rfd .rf-pts i.rf-rd{background:var(--rf-red2)}
+html.rf .rf-agh{margin:8px 0 0;font-size:11px;color:var(--rf-mute);text-align:center}
+html.rf .rf-agb{margin:0 -6px 6px}
+html.rf .rf-agn{gap:4px}
+html.rf .rf-agn .rf-agf{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;font-size:17px;line-height:1;cursor:pointer;flex:none}
+html.rf .rf-agn .rfwk.rf-agw{flex:1 1 auto;min-width:0;margin:0}
+html.rf .rf-agw .rfd.rf-tod,html.rf .rf-agw .rfd.rf-tod b{color:#111!important}html.rf .rf-agw .rfd.rf-on:not(.rf-tod) b{color:#fff}
