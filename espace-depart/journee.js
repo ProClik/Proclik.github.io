@@ -248,21 +248,27 @@ function rcRendre(){var ETAPES=RC.E=etapes();if(RC.k>=ETAPES.length)RC.k=ETAPES.
  if(rfT())return rcRendre2(c,e);
  X.xopen('Récap du jour',c.n+' · '+jourTxt(jourIso(0)),'<div id="jr-rc">'+h+'</div>','',rcLier)}
 /* 8/12 Cyril : le récap du soir en tuiles : la réponse en grand dans le bloc noir, les choix en tuiles, Retour / Continuer en bas (mêmes branchements) */
+/* 8/12 20h34 Cyril « le récap du jour on ne comprend pas grand-chose » : chaque étape = UNE vraie question dans le bloc noir,
+   la réponse en grand dessous ; chaque tuile dit ce qu'elle fait en clair (l'heure qu'on obtient, le % qu'on met) ; la pause a ses 4 tuiles. */
 function rcRendre2(c,e){var T=[],H='',n=RC.E.length,pas='Étape '+(RC.k+1)+' sur '+n,ret='<button type="button" class="btn" data-jrb>Retour</button>',pied=ret+'<button type="button" class="btn go" data-jrn>C\'est bon</button>';
- var PS=[[0,'aucune'],[30,'30 min'],[60,'1 h'],[90,'1 h 30']];
- if(e==='arr'){H=hd('Arrivée vers',hm(RC.arr),'',RC.arrSrc==='modifiee'?'Heure corrigée par vous':'Estimée : '+RC.det);T=[tu('data-jra="-15"',IC.moins,'15 min plus tôt',hm(RC.arr-15)),tu('data-jra="15"',IC.plus,'15 min plus tard',hm(RC.arr+15))];pied='<button type="button" class="btn go" data-jrn>C\'est bon</button>'}
- if(e==='fait'){H=hd('Qu\'avez-vous fait ?',RC.O.length+' ligne'+(RC.O.length>1?'s':''),'','Touchez une ligne pour avancer : 25 %, 50 %, 75 %, fini');
-  T=RC.O.length?RC.O.map(function(x){var i=x[0],v=RC.fait[i],a=RC.av[i],ch=v!==a;return tu('data-jrcy="'+i+'"',ch?IC.coche:IC.rythme,x[1][0],v===100?'Fini':ch?v+' % (avant '+a+' %)':'Pas touché'+(a?' · '+a+' %':''),null,ch?'on':'')}):[tu('',IC.coche,'Tout est fini','Toutes les lignes sont déjà finies')];pied=ret+'<button type="button" class="btn go" data-jrn>Continuer</button>'}
- if(e==='pers'){H=hd('Sur le chantier',RC.pers+(RC.pers>=5?' et +':''),RC.pers>1?'personnes':'personne','Vous compris · sert au coût du chantier');T=[1,2,3,4,5].map(function(k){return tu('data-jrp="'+k+'"',IC.perso,k+(k===5?' et +':''),k===1?'Vous seul':'Vous compris',null,RC.pers===k?'on':'')});pied=ret}
- if(e==='fin'){var pi=0;PS.forEach(function(p,i){if(p[0]===RC.pause)pi=i});H=hd(RC.finSrc==='auto'?'Arrêté d\'office à 18 h':'Fin vers',hm(RC.fin),'','Pause de midi : '+PS[pi][1]+', retirée des heures');
-  T=[tu('data-jre="-15"',IC.moins,'15 min plus tôt',hm(RC.fin-15)),tu('data-jre="15"',IC.plus,'15 min plus tard',hm(RC.fin+15)),tu('data-jrz="'+PS[(pi+1)%4][0]+'"',IC.horloge,'Pause : '+PS[pi][1],'Touchez pour changer')]}
- if(e==='veh'){H=hd('Quel véhicule ?',RC.vehs.length?RC.vehs.length+' choisi'+(RC.vehs.length>1?'s':''):'Aucun','','Un ou plusieurs : les kilomètres comptent pour chacun');
+ var PS=[[0,'Sans pause'],[30,'30 min'],[60,'1 h'],[90,'1 h 30']],hl=function(m){return hmLong(m)};
+ if(e==='arr'){H=hd('À quelle heure êtes-vous arrivé ?',hm(RC.arr),'',RC.arrSrc==='modifiee'?'Heure corrigée par vous':RC.arrSrc==='calendrier'?'Heure prévue dans votre calendrier':'Calculée : '+RC.det);
+  T=[tu('data-jra="-15"',IC.moins,'Arrivé à '+hl(RC.arr-15),'15 min plus tôt'),tu('data-jra="15"',IC.plus,'Arrivé à '+hl(RC.arr+15),'15 min plus tard')];pied='<button type="button" class="btn go" data-jrn>Oui, c\'est ça</button>'}
+ if(e==='fait'){H=hd('Où en sont les travaux ?',RC.O.length?RC.O.length+' travau'+(RC.O.length>1?'x':'')+' en cours':'Rien en cours','','Touchez un travail s\'il a avancé aujourd\'hui');
+  T=RC.O.length?RC.O.map(function(x){var i=x[0],v=RC.fait[i],a=RC.av[i],ch=v!==a,V=[a].concat([25,50,75,100].filter(function(z){return z>a})),nx=V[(V.indexOf(v)+1)%V.length];
+   return tu('data-jrcy="'+i+'"',ch?IC.coche:IC.rythme,x[1][0],(v===100?'Fini':v+' % fait')+(ch?' (hier '+a+' %)':'')+' · touchez : '+(nx===100?'fini':nx===a?'pas avancé':nx+' %'),null,ch?'on':'')}):[tu('',IC.coche,'Tout est fini','Aucun travail en cours sur ce chantier')];
+  pied=ret+'<button type="button" class="btn go" data-jrn>C\'est bon</button>'}
+ if(e==='pers'){H=hd('Combien étiez-vous sur le chantier ?',RC.pers+(RC.pers>=5?' et +':''),RC.pers>1?'personnes':'personne','Vous compris · sert au coût du chantier');
+  T=[1,2,3,4,5].map(function(k){return tu('data-jrp="'+k+'"',k>1?IV.gens:IC.perso,k===1?'Seul':k+(k===5?' et plus':' personnes'),k===1?'Vous seul':'Vous + '+(k-1)+(k===5?' ou plus':''),null,RC.pers===k?'on':'')});pied=ret}
+ if(e==='fin'){H=hd(RC.finSrc==='auto'?'Arrêté d\'office à 18 h : vous avez fini à quelle heure ?':'À quelle heure avez-vous fini ?',hm(RC.fin),'',RC.pause?'Pause de midi '+duree(RC.pause)+', retirée des heures':'Sans pause de midi');
+  T=[tu('data-jre="-15"',IC.moins,'Fini à '+hl(RC.fin-15),'15 min plus tôt'),tu('data-jre="15"',IC.plus,'Fini à '+hl(RC.fin+15),'15 min plus tard')].concat(PS.map(function(p){return tu('data-jrz="'+p[0]+'"',IC.horloge,p[1],p[0]?'Pause de midi':'Pas de pause de midi',null,RC.pause===p[0]?'on':'')}))}
+ if(e==='veh'){H=hd('Avec quel véhicule ?',RC.vehs.length?RC.vehs.length+' choisi'+(RC.vehs.length>1?'s':''):'Aucun','','Un ou plusieurs : les kilomètres comptent pour chacun');
   VEHS().forEach(function(v){var on=RC.vehs.indexOf(v.id)>=0,A=v.ass||[];T.push(tu('data-rcv="'+v.id+'"',vIcone(v.mod),v.nom,A.length?A.map(nomP).join(', '):'Personne d\'attribué',null,on?'on':''));
    if(on&&A.length>1)A.forEach(function(a){T.push(tu('data-rcc="'+v.id+'" data-p="'+a+'"',IV.gens,nomP(a),'Conduisait '+v.nom,null,RC.cond[v.id]===a?'on':''))})})}
  if(e==='recap'){var t=Math.max(0,RC.fin-RC.arr-RC.pause),tot=Math.round(t/60*RC.pers*4)/4,ch=RC.O.filter(function(x){return RC.fait[x[0]]!==RC.av[x[0]]});
-  H=hd('Main-d\'œuvre du jour',hFr(tot)+' h','',duree(t)+(RC.pers>1?' × '+RC.pers+' personnes':'')+' · ajoutées au coût de '+c.n);
-  T=[tu('data-jrk="0"',IC.horloge,'Arrivée '+hmLong(RC.arr),RC.arrSrc==='modifiee'?'Corrigée':'Estimée'),tu('data-jrk="1"',IC.rythme,'Avancement',ch.length?ch.map(function(x){return x[1][0]+' → '+RC.fait[x[0]]+' %'}).join(', '):'Inchangé'),
-   tu('data-jrk="2"',IC.perso,RC.pers+' personne'+(RC.pers>1?'s':''),'Sur le chantier'),tu('data-jrk="3"',IC.horloge,'Fin '+hmLong(RC.fin),RC.pause?'Pause '+duree(RC.pause):'Sans pause')];
+  H=hd('Votre journée : tout est juste ?',hFr(tot)+' h',RC.pers>1?'de travail à '+RC.pers:'de travail',hl(RC.arr)+' → '+hl(RC.fin)+(RC.pause?' − '+duree(RC.pause)+' de pause':'')+' = '+duree(t)+(RC.pers>1?' × '+RC.pers:''));
+  T=[tu('data-jrk="0"',IC.horloge,'Arrivé à '+hl(RC.arr),'Touchez pour changer'),tu('data-jrk="3"',IC.horloge,'Fini à '+hl(RC.fin),RC.pause?'Pause '+duree(RC.pause):'Sans pause'),
+   tu('data-jrk="2"',RC.pers>1?IV.gens:IC.perso,RC.pers>1?RC.pers+' personnes':'Seul','Sur le chantier'),tu('data-jrk="1"',IC.rythme,ch.length?ch.length+' travau'+(ch.length>1?'x':'')+' avancé'+(ch.length>1?'s':''):'Rien n\'a avancé',ch.length?ch.map(function(x){return x[1][0]+' '+RC.fait[x[0]]+' %'}).join(', '):'Touchez pour changer')];
   var tr=document.createElement('div');tr.innerHTML=trajLigne();[].forEach.call(tr.children,function(z){var sp=z.querySelector('span'),bb=z.querySelector('b'),sm=sp&&sp.querySelector('small'),at=z.dataset.jrvh!=null?'data-jrvh':'';if(sm)sm.remove();T.push(tu(at,IC.route,sp?sp.textContent:'Trajets',(bb?bb.textContent:'')+(sm?' · '+sm.textContent:''),null,at?'al':''))});
   pied=ret+'<button type="button" class="btn go" data-jrv>Valider la journée</button>'}
  X.xopen('Récap du jour',c.n+' · '+pas,H+grille(T).replace('class="iv-f iv-seul"','class="iv-f iv-seul" id="jr-rc"'),pied,rcLier)}

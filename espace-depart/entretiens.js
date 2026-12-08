@@ -182,27 +182,38 @@ function fiche(id,keep){var c=de(id);if(!c)return;var e=etat(c),f=aFaire(c,e),T=
  if(c.hist&&c.hist.length)h+='<p class="hint">Entretiens faits : '+c.hist.slice().reverse().map(court2).join(', ')+'.</p>';
  h+='</div><div class="ent-pt"><button type="button" class="btn sm" data-entmod="'+c.id+'">Modifier le contrat</button><button type="button" class="btn sm" data-entfin="'+c.id+'">Arrêter ce contrat</button></div>';
  if(rfT()){var TT=[],att=(R||[]).filter(function(x){return x[0]!=='ok'}),ok=(R||[]).filter(function(x){return x[0]==='ok'});
-  /* 8/12 Cyril : en tuiles : où on en est dans le bloc noir, l'action du moment en noir, les rappels et le contrat en tuiles qui s'ouvrent */
-  TT.push(e.k==='rdv'||e.k==='fait?'?tu('data-entfait="'+c.id+'"',IC.ok,'Entretien fait','Prochain : '+dateLongue(prochain(c)),null,'on'):tu('data-entdate="'+c.id+'"',IC.cal,'Fixer la date','Prochain : '+dateLongue(prochain(c)),null,f==='appel'?'':'on'));
-  if(f==='rappel'||f==='relance')TT.push(tu('data-entsms="'+c.id+'|'+f+'"',IC.sms,'Envoyer '+(f==='rappel'?'le rappel':'la relance'),'Par SMS, à '+c.nom,null,'on'));
-  if(numero(c)||c.tel)TT.push(tu(numero(c)?'href="tel:'+numero(c)+'"':'href="#" data-entfaux',IC.tel,'Appeler','Le client · '+c.nom,null,f==='appel'?'on':''));
-  if(R&&R.length)TT.push(tu('data-entrap="'+c.id+'"',IC.sms,'Les rappels',ok.length?ok[ok.length-1][1]:att.length?att[0][1]+' · '+att[0][2]:'',att.length&&ok.length?'<em>Ensuite : '+esc(att[0][1])+'</em>':null));
-  TT.push(tu('data-entctr="'+c.id+'"',IC.clim,nomApp(c.app),'Tous les '+freqTxt(c.freq)+(c.prix?' · '+eur(+c.prix)+' HT':''),'<em class="ok">Le contrat'+(c.hist&&c.hist.length?' · '+c.hist.length+' fait'+(c.hist.length>1?'s':''):'')+'</em>'));
-  X.xopen('Entretien · '+c.nom,sousTitre(c),(function(){var m=String(e.txt).match(/^(.*?)\s*(\d+\s+\S+)$/);return '<div class="rf-xhd" hidden data-k="'+esc(m?m[1]:'Où on en est')+'" data-n="'+esc(m?m[2]:e.txt)+'" data-u="" data-s="'+esc('Prochain entretien : '+dateLongue(prochain(c)))+'"></div>'})()+'<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(TT.length,6)+'">'+TT.join('')+'</div></div>','<button class="btn" data-xclose>Fermer</button>',null,keep);return}
+  /* 8/12 20h36 Cyril « Entretien est un peu brouillon » : le bloc noir dit ce qui se passe et QUOI FAIRE ; l'action du moment
+     (une seule, en noir) en premier ; chaque tuile dit ce qu'elle est (« Le contrat », « Les rappels envoyés ») */
+  var m=String(e.txt).match(/^(.*?)\s*(\d+\s+\S+)$/),kk=m?m[1]:'',nn=m?m[2]:e.txt;if(e.k==='retard'||e.k==='prevoir')kk='Entretien '+kk.charAt(0).toLowerCase()+kk.slice(1);
+  if(e.k==='rdv'){var mm=String(e.txt).match(/^(.*) à (.*)$/);kk=mm?mm[1]+' à':'Rendez-vous';nn=mm?mm[2]:e.txt}
+  var quoi=f==='appel'?'À faire : appeler, les SMS sont restés sans réponse':f==='rappel'?'À faire : envoyer le rappel par SMS':f==='relance'?'À faire : envoyer la relance par SMS':e.k==='fait?'?'À faire : dire si l\'entretien est fait':e.k==='rdv'?'Rien à faire, c\'est noté au planning':e.k==='tard'?'Rien à faire pour l\'instant, le rappel partira seul':'Rien à faire : les rappels partent seuls';
+  var A=[];
+  A.push(e.k==='rdv'||e.k==='fait?'?[e.k==='fait?',tu('data-entfait="'+c.id+'"',IC.ok,'Entretien fait','Je le note, le suivant se cale tout seul',null,e.k==='fait?'?'on':'')]:[f!=='appel',tu('data-entdate="'+c.id+'"',IC.cal,'Fixer la date','Du rendez-vous avec '+c.nom,null,f==='appel'?'':'on')]);
+  if(f==='rappel'||f==='relance')A.unshift([1,tu('data-entsms="'+c.id+'|'+f+'"',IC.sms,'Envoyer '+(f==='rappel'?'le rappel':'la relance'),'Par SMS, à '+c.nom,null,'on')]),A[1][1]=A[1][1].replace(' on"','"');
+  if(numero(c)||c.tel)A[f==='appel'?'unshift':'push']([f==='appel',tu(numero(c)?'href="tel:'+numero(c)+'"':'href="#" data-entfaux',IC.tel,'Appeler '+c.nom,f==='appel'?'Pas de réponse aux SMS':'Le client',null,f==='appel'?'on':'')]);
+  A.forEach(function(x){TT.push(x[1])});
+  if(R&&R.length)TT.push(tu('data-entrap="'+c.id+'"',IC.sms,'Les rappels au client',e.k==='rdv'||e.k==='fait?'?'Terminé, rendez-vous fixé':ok.length?ok.length+' parti'+(ok.length>1?'s':'')+' · dernier : '+ok[ok.length-1][1].replace(/^.*?(le \S+)$/,'$1'):'Aucun parti pour l\'instant'));
+  TT.push(tu('data-entctr="'+c.id+'"',IC.clim,'Le contrat',nomApp(c.app)+' · '+(c.prix?eur(+c.prix)+' HT':'tous les '+freqTxt(c.freq))));
+  X.xopen('Entretien · '+c.nom,sousTitre(c),'<div class="rf-xhd" hidden data-k="'+esc(kk)+'" data-n="'+esc(nn)+'" data-u="" data-s="'+esc(quoi)+'"></div>'+'<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(TT.length,6)+'">'+TT.join('')+'</div></div>','<button class="btn" data-xclose>Fermer</button>',null,keep);return}
  X.xopen('Entretien · '+c.nom,sousTitre(c),h,'<button class="btn" data-xclose>Fermer</button>',null,keep);}
 function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
 function tu(at,ic,b,sm,det,cl){var t=/^href=/.test(at)?'a':at?'button':'div';return '<'+t+(t==='button'?' type="button" ':' ')+'class="rs-t rs-b'+(at?'':' iv-nb')+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+(det?'<span class="iv-d">'+det+'</span>':'')+'</'+t+'>'}
 function grilleE(T){return '<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(T.length,6)+'">'+T.join('')+'</div></div>'}
-function rappelsT(c){var e=etat(c),f=aFaire(c,e),T=auj(),R=[],r=dernierMsg(c,'rappel'),l=dernierMsg(c,'relance');
- if(e.k==='rdv'||e.k==='fait?'){var m=dernierMsg(c,'rdv');R.push(['ok','Rendez-vous fixé'+(m?' le '+court(m.d):''),c.rdv?'Pour '+jolie(c.rdv.d)+' à '+hh(c.rdv.s):''])}
- else{R.push(r?['ok','Rappel parti le '+court(r.d),r.auto?'Automatiquement, par SMS':'Envoyé par vous']:['att','Rappel au client',f==='rappel'?'À envoyer maintenant':'Part le '+court(e.q.le)]);
-  R.push(l?['ok','Relance partie le '+court(l.d),l.auto?'Automatiquement, par SMS':'Envoyée par vous']:['att','Relance','Le '+court(r?plusJours(r.d,RELANCE):plusJours(T,RELANCE))+(f==='relance'?' · à envoyer maintenant':' si pas de réponse')]);
-  R.push(['att','Appeler le client',f==='appel'?'Pas de réponse aux messages : un coup de fil règle tout':'Si toujours rien'])}
- X.xopen('Les rappels',c.nom,grilleE(R.map(function(x){return tu('',x[0]==='ok'?IC.ok:IC.sms,x[1],x[2],null,x[0]==='ok'?'':'vide')})),'<button class="btn go" data-xclose>Retour</button>',null,true)}
-function contratT(c){var t=teq(c),RG=regles(c),T=[tu('',IC.clim,nomApp(c.app),(+c.nb||1)+' unité'+((+c.nb||1)>1?'s':'')),tu('',IC.cal,'Tous les '+freqTxt(c.freq),'Dernier : '+dateLongue(c.dernier)),tu('',IC.cal,'Prochain','le '+dateLongue(prochain(c))),tu('',IC.ok,c.prix?eur(+c.prix)+' HT':'Prix —','Par entretien')];
- if(c.fluide)T.push(tu('',IC.clim,c.fluide,(+c.charge?String(c.charge).replace('.',',')+' kg':'')+(t!=null?' · '+String(t).replace('.',',')+' t éq. CO₂':''),RG.length?'<em>'+esc(RG[0])+'</em>':null));
- if(c.hist&&c.hist.length)T.push(tu('',IC.ok,c.hist.length+' entretien'+(c.hist.length>1?'s':'')+' fait'+(c.hist.length>1?'s':''),c.hist.slice().reverse().slice(0,3).map(court2).join(', ')));
- X.xopen('Le contrat',c.nom,grilleE(T),'<button type="button" class="btn" data-entfin="'+c.id+'">Arrêter</button><button type="button" class="btn go" data-entmod="'+c.id+'">Modifier</button>',null,true)}
+function hdE(k,n,u,sub){return '<div class="rf-xhd" hidden data-k="'+esc(k)+'" data-n="'+esc(n)+'" data-u="'+esc(u||'')+'" data-s="'+esc(sub||'')+'"></div>'}
+/* 8/12 : les rappels = les 3 étapes numérotées (SMS, relance SMS, appel), ce qui est parti coché, l'étape du moment en noir */
+function rappelsT(c){var e=etat(c),f=aFaire(c,e),T=auj(),R=[],r=dernierMsg(c,'rappel'),l=dernierMsg(c,'relance'),G=[];
+ if(e.k==='rdv'||e.k==='fait?'){var m=dernierMsg(c,'rdv');G.push(tu('',IC.ok,'Rendez-vous fixé',(m?'Le '+court(m.d):'')+(c.rdv?' · pour '+jolie(c.rdv.d)+' à '+hh(c.rdv.s):'')));
+  X.xopen('Les rappels',c.nom,hdE('Rappels au client','Terminé','','Le rendez-vous est fixé, plus de rappel')+grilleE(G),'<button class="btn go" data-xclose>Retour</button>',null,true);return}
+ var lr=r?plusJours(r.d,RELANCE):plusJours(T,RELANCE),la=l?plusJours(l.d,RELANCE):plusJours(lr,RELANCE),nb=(r?1:0)+(l?1:0);
+ G.push(r?tu('',IC.ok,'1. Rappel par SMS','Parti le '+court(r.d)+(r.auto?', tout seul':', par vous')):tu(f==='rappel'?'data-entsms="'+c.id+'|rappel"':'',IC.sms,'1. Rappel par SMS',f==='rappel'?'À envoyer maintenant':'Partira tout seul le '+court(e.q.le),null,f==='rappel'?'on':''));
+ G.push(l?tu('',IC.ok,'2. Relance par SMS','Partie le '+court(l.d)+(l.auto?', toute seule':', par vous')):tu(f==='relance'?'data-entsms="'+c.id+'|relance"':'',IC.sms,'2. Relance par SMS',f==='relance'?'À envoyer maintenant':'Le '+court(lr)+' si pas de réponse',null,f==='relance'?'on':''));
+ var tel=numero(c);G.push(tu(f==='appel'&&tel?'href="tel:'+tel+'"':'',IC.tel,'3. Appeler le client',f==='appel'?'À faire maintenant':'Le '+court(la)+' si toujours rien',null,f==='appel'?'on':''));
+ X.xopen('Les rappels',c.nom,hdE('Rappels au client',nb+' sur 3','fait'+(nb>1?'s':''),f==='appel'?'Prochaine étape : appeler '+c.nom:f?'Prochaine étape : le SMS, maintenant':'Tout part seul, rien à faire')+grilleE(G),'<button class="btn go" data-xclose>Retour</button>',null,true)}
+/* 8/12 : le contrat = le prix dans le bloc noir, chaque tuile dit ce qu'elle est */
+function contratT(c){var t=teq(c),RG=regles(c),n=+c.nb||1,T=[tu('',IC.clim,nomApp(c.app),n+' unité'+(n>1?'s':'')+' à entretenir'),tu('',IC.cal,'Tous les '+freqTxt(c.freq),'Dernier le '+dateLongue(c.dernier)),tu('',IC.cal,'Prochain le '+dateLongue(prochain(c)).replace(/ \d{4}$/,''),dateLongue(prochain(c)).slice(-4))];
+ if(c.fluide)T.push(tu('',IC.clim,'Fluide '+c.fluide,(+c.charge?String(c.charge).replace('.',',')+' kg':'')+(t!=null?' · '+String(t).replace('.',',')+' t éq. CO₂':''),RG.length?'<em>'+esc(RG[0])+'</em>':null));
+ if(c.hist&&c.hist.length)T.push(tu('',IC.ok,c.hist.length+' entretien'+(c.hist.length>1?'s':'')+' déjà fait'+(c.hist.length>1?'s':''),c.hist.slice().reverse().slice(0,3).map(court2).join(', ')));
+ X.xopen('Le contrat',c.nom,hdE('Contrat d\'entretien',c.prix?eur(+c.prix):'Sans prix',c.prix?'HT par entretien':'',nomApp(c.app)+' · tous les '+freqTxt(c.freq))+grilleE(T),'<button type="button" class="btn" data-entfin="'+c.id+'">Arrêter</button><button type="button" class="btn go" data-entmod="'+c.id+'">Modifier</button>',null,true)}
 function court2(s){var t=dt(s);return t.getDate()+'/'+('0'+(t.getMonth()+1)).slice(-2)+'/'+t.getFullYear()}
 
 /* ---------- fixer la date ---------- */

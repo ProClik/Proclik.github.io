@@ -390,7 +390,26 @@ function ficheRc(id){var r=RC.filter(function(x){return x.id===id})[0];if(!r)ret
    Pro : nom de l'entreprise, SIRET et Kbis (photo ou PDF). En mode direct, le client est créé dans GHL et dans VosFactures. */
 var ctype='part',rappelClient=null;
 function champ(id,lab,ph,attr,opt){return '<label><span>'+lab+(opt?' <small>facultatif</small>':'')+'</span><input id="'+id+'" autocomplete="off" placeholder="'+ph+'"'+(attr||'')+'></label>'}
+/* 8/12 Cyril : toutes les fenêtres en tuiles, rien ne défile (SE compris) : mêmes champs, mêmes id, mêmes branchements */
+function ch2(id,lab,ph,attr,opt){return '<label class="rs-t iv-in"><small>'+lab+(opt?' (facultatif)':'')+'</small><input id="'+id+'" autocomplete="off" placeholder="'+ph+'"'+(attr||'')+'></label>'}
+/* 8/12 20h46 Cyril « rien ne ressort, blocs trop petits » : un champ par rangée (sauf Prénom|Nom, CP|Ville courts), 3 rangées par page */
+function formHTML2(pro){
+ var civ=function(){return ['M.','Mme'].map(function(c){return '<button type="button" class="rs-t rs-b" role="radio" data-cciv="'+c+'" aria-checked="false"><span class="rs-i">'+(ICP.perso||ICP.ok)+'</span><b>'+(c==='M.'?'Monsieur':'Madame')+'</b><small>'+c+'</small></button>'}).join('')};
+ return '<div class="iv-fm cl-form cl-fm2"><div class="iv-2 iv-22 rs-q" data-pg="1" role="radiogroup" aria-label="Type de client">'+[['part','Particulier','Une personne, une famille',ICP.perso||ICP.ok],['pro','Professionnel','Entreprise, commerce, syndic',ICP.pro||ICP.kbis]].map(function(x){
+   return '<button type="button" class="rs-t rs-b" role="radio" data-ctype="'+x[0]+'" aria-checked="'+(ctype===x[0])+'"><span class="rs-i">'+x[3]+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small></button>'}).join('')+'</div>'+
+  (pro?'<div class="iv-1" data-pg="1">'+ch2('cf-e','Entreprise','Ex. : Boulangerie Rey')+'</div>'+
+    '<div class="iv-2 cl-3b2" data-pg="1">'+ch2('cf-siret','SIRET','14 chiffres',' inputmode="numeric"',1)+
+    '<label class="rs-t rs-b cl-kb2"><input id="cf-kbis" type="file" accept="image/*,application/pdf" hidden><span class="rs-i">'+ICP.kbis+'</span><b id="cf-kbis-n">Kbis</b><small>facultatif</small></label></div>'+
+    '<div class="iv-2 iv-22" data-pg="2">'+ch2('cf-p','Prénom du contact','Ex. : Julie','',1)+ch2('cf-n','Nom du contact','Ex. : Roux','',1)+'</div>':
+   '<div class="iv-2 iv-22 rs-q" data-pg="1" role="radiogroup" aria-label="Civilité">'+civ()+'</div>'+
+   '<div class="iv-2 iv-22" data-pg="1">'+ch2('cf-p','Prénom','Ex. : Julie')+ch2('cf-n','Nom','Ex. : Roux')+'</div>')+
+  '<div class="iv-1" data-pg="2">'+ch2('cf-t','Téléphone','06 12 34 56 78',' type="tel" inputmode="tel"')+'</div>'+
+  '<div class="iv-1" data-pg="2">'+ch2('cf-m','E-mail','pour les devis et factures',' type="email" inputmode="email" autocapitalize="off"',1)+'</div>'+
+  '<div class="iv-1" data-pg="3">'+ch2('cf-a',pro?'Adresse du siège':'Adresse','N° et rue','')+'</div>'+
+  '<div class="iv-2 cl-cp2" data-pg="3">'+ch2('cf-cp','Code postal','38000',' inputmode="numeric"')+ch2('cf-v','Ville','Ex. : Meylan')+'</div>'+
+  '<p class="cl-err" id="cf-err" hidden></p></div>'}
 function formHTML(){var pro=ctype==='pro';
+ if(rfT())return formHTML2(pro);
  return '<div class="cf-form cl-form">'+
   '<div class="cl-type" role="radiogroup" aria-label="Type de client">'+[['part','Particulier','Une personne, une famille'],['pro','Professionnel','Entreprise, commerce, syndic']].map(function(x){
    return '<button type="button" role="radio" data-ctype="'+x[0]+'" aria-checked="'+(ctype===x[0])+'"><span class="cl-case">'+ICP.ok+'</span><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span></button>'}).join('')+'</div>'+
@@ -416,10 +435,10 @@ function formPages(){var f=$('#x-in>.cl-form');if(!f)return;var o=f.querySelecto
  B[0].addEventListener('click',function(){if(pg>0){pg--;va()}});B[1].addEventListener('click',function(){if(pg<P.length-1){pg++;va()}});
  /* un champ touché sur une autre page (tabulation, erreur) : on va à sa page */
  f.addEventListener('focusin',function(ev){for(var i=0;i<P.length;i++){if(P[i].some(function(e){return e.contains(ev.target)})&&i!==pg){pg=i;va()}}});va()}
-var fpT;addEventListener('resize',function(){clearTimeout(fpT);fpT=setTimeout(function(){if($('#x-in>.cl-form'))formPages()},120)});
+var fpT;addEventListener('resize',function(){clearTimeout(fpT);fpT=setTimeout(function(){if($('#x-in>.cl-form')&&!$('#x-in>.cl-fm2'))formPages()},120)});
 function formClient(rappel){rappelClient=typeof rappel==='function'?rappel:null;ctype='part';
  X.xopen('Nouveau client','Particulier ou professionnel',formHTML(),
- '<button class="btn" data-xclose>Annuler</button><button class="btn go" data-caddok>Enregistrer</button>',function(){setTimeout(formPages,60);var n=$('#cf-p');if(n)setTimeout(function(){n.focus()},250)});}
+ '<button class="btn" data-xclose>Annuler</button><button class="btn go" data-caddok>Enregistrer</button>',function(){if(rfT()&&X.fmPages)X.fmPages($('#x-in>.cl-fm2'));else setTimeout(formPages,60);var n=$('#cf-p');if(n)setTimeout(function(){n.focus()},250)});}
 function val(i){var x=$('#'+i);return x?x.value.trim():''}
 function erreur(t){var e=$('#cf-err');if(e){e.textContent=t;e.hidden=!t;if(t)e.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function addClient(){var pro=ctype==='pro',cv=$('[data-cciv][aria-checked="true"]'),civ=!pro&&cv?cv.getAttribute('data-cciv'):'';
@@ -483,7 +502,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  var a=function(n){return b.getAttribute(n)};
  if(b.hasAttribute('data-clseg')){cseg=a('data-clseg');vueClients();}
  else if(b.hasAttribute('data-cfseg')){fseg=a('data-cfseg');if(VF.c&&document.querySelector('#xsheet .cl-f[data-c]'))rendreVraie(1);else if(FK)ficheClient(FK);}
- else if(b.hasAttribute('data-ctype')){if(ctype!==a('data-ctype')){var g=garder();ctype=a('data-ctype');$('#x-in').innerHTML=formHTML();remettre(g);setTimeout(formPages,30);}}
+ else if(b.hasAttribute('data-ctype')){if(ctype!==a('data-ctype')){var g=garder();ctype=a('data-ctype');$('#x-in').innerHTML=formHTML();remettre(g);if(rfT()&&X.fmPages)X.fmPages($('#x-in>.cl-fm2'));else setTimeout(formPages,30);}}
  else if(b.hasAttribute('data-cciv')){var on=a('data-cciv');$$('[data-cciv]').forEach(function(x){x.setAttribute('aria-checked',String(x===b&&x.getAttribute('aria-checked')!=='true'))});}
  else if(b.hasAttribute('data-cvf')){fseg=null;ficheVraie(a('data-cvf'));}
  else if(b.hasAttribute('data-cpdf')){if(window.PCV&&window.PCV.pdf)window.PCV.pdf(a('data-cpdf'));}

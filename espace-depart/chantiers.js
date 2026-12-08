@@ -2819,6 +2819,7 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
     carrées (hauteur ≤ largeur, jamais plus de 1,25 fois plus large que haute). S'il reste de la place, elle reste en bas.
     Téléphone : 2 colonnes ; grand écran (≥ 600 px) : jusqu'à 3. Le même calcul sur SE et grand iPhone donne les mêmes tuiles. */
  function carre(g){if(g.classList.contains('iv-ic')||!g.offsetParent)return;
+  if(g.dataset.gc){g.style.setProperty('grid-template-columns','repeat('+g.dataset.gc+',minmax(0,1fr))','important');g.style.setProperty('grid-template-rows','none','important');g.style.setProperty('grid-auto-rows',g.dataset.gh+'px','important');g.style.setProperty('align-content','start','important');[].forEach.call(g.children,function(t){t.style.setProperty('grid-column','auto','important')});return}
   ['grid-template-columns','grid-auto-rows','grid-template-rows','align-content'].forEach(function(k){g.style.removeProperty(k)});
   var T=[].slice.call(g.children).filter(function(t){return !t.hidden});T.forEach(function(t){t.style.removeProperty('grid-column')});
   var n=T.length;if(!n)return;var r=g.getBoundingClientRect(),gap=parseFloat(getComputedStyle(g).rowGap)||10,W=r.width,H=r.height;if(W<50||H<50)return;
@@ -2828,7 +2829,23 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
   g.style.setProperty('grid-template-columns','repeat('+best+',minmax(0,1fr))','important');g.style.setProperty('grid-template-rows','none','important');
   g.style.setProperty('grid-auto-rows',Math.floor(bh)+'px','important');g.style.setProperty('align-content','start','important');
   T.forEach(function(t){t.style.setProperty('grid-column','auto','important')})}
- function ajuste(){[].forEach.call(xi.querySelectorAll('.mt-sc'),pages);[].forEach.call(xi.querySelectorAll('.iv-p'),tient);[].forEach.call(xi.querySelectorAll('.iv-p'),carre);var L=[].slice.call(xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em')).concat([].slice.call(document.querySelectorAll('#chx .ch-st b,#chx .ch-st small,#chx .chw-rn,#chx .chw-l1 b')));var mi=99,red=0;for(var i=0;i<L.length;i++){var e=L[i];e.style.removeProperty('font-size');e.style.removeProperty('letter-spacing');if(!e.offsetParent)continue;
+ /* tuiles en groupes titrés (.iv-grp) : tuiles carrées de même taille partout ; chaque groupe a la hauteur de ses rangées ;
+    si tout ne tient pas, des pages ‹ › par groupes entiers (un groupe trop long garde ce qui tient + « Voir les N autres ») */
+ function grp(z){if(z.dataset.ivgp||!z.offsetParent)return;z.dataset.ivgp=1;
+  var K=[].slice.call(z.children),P=[];K.forEach(function(e){if(e.classList.contains('iv-gt'))P.push({t:e,g:null});else if(P.length)P[P.length-1].g=e});P=P.filter(function(x){return x.g});if(!P.length)return;
+  var W=z.getBoundingClientRect().width,H=z.getBoundingClientRect().height,gap=10,c=W>=600?3:2,w=(W-(c-1)*gap)/c,th=P[0].t.getBoundingClientRect().height+6,
+   R=0;P.forEach(function(x){x.r=Math.ceil(x.g.children.length/c);R+=x.r});
+  var hb=36,hall=(H-hb-P.length*(th+6)-(R-P.length)*gap)/R,h=Math.floor(Math.min(w,Math.max(hall,innerHeight<=700?120:130)));
+  var pagesL=[],cur=[],used=0,cap=H;
+  P.forEach(function(x){var need=th+x.r*h+(x.r-1)*gap+6;if(cur.length&&used+need>cap-hb){pagesL.push(cur);cur=[];used=0}
+   var room=cap-hb-used-th-6,rmax=Math.max(1,Math.floor((room+gap)/(h+gap)));if(!cur.length&&x.r>rmax&&pagesL.length===0&&P.length===1)rmax=Math.max(1,Math.floor((cap-th-6+gap)/(h+gap)));x.rr=Math.min(x.r,rmax);
+   cur.push(x);used+=th+x.rr*h+(x.rr-1)*gap+6});if(cur.length)pagesL.push(cur);
+  P.forEach(function(x){x.g.dataset.gc=c;x.g.dataset.gh=h;x.g.style.setProperty('flex','none','important');x.g.style.setProperty('height',(x.rr*h+(x.rr-1)*gap)+'px','important')});
+  if(pagesL.length<2)return;
+  var bar=document.createElement('div');bar.className='iv-pg';bar.innerHTML='<button type="button" aria-label="Page précédente">‹</button><span></span><button type="button" aria-label="Page suivante">›</button>';z.parentNode.insertBefore(bar,z.nextSibling);
+  var B=bar.querySelectorAll('button'),k=0,va=function(){pagesL.forEach(function(L,i){L.forEach(function(x){x.t.hidden=x.g.hidden=i!==k})});bar.querySelector('span').textContent=(k+1)+' sur '+pagesL.length;B[0].disabled=!k;B[1].disabled=k>=pagesL.length-1;[].forEach.call(z.querySelectorAll('.iv-p'),function(g){delete g.dataset.ivt});setTimeout(ajuste,0)};
+  B[0].onclick=function(){if(k){k--;va()}};B[1].onclick=function(){if(k<pagesL.length-1){k++;va()}};va()}
+ function ajuste(){[].forEach.call(xi.querySelectorAll('.iv-grp'),grp);[].forEach.call(xi.querySelectorAll('.mt-sc'),pages);[].forEach.call(xi.querySelectorAll('.iv-p'),tient);[].forEach.call(xi.querySelectorAll('.iv-p'),carre);var L=[].slice.call(xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em')).concat([].slice.call(document.querySelectorAll('#chx .ch-st b,#chx .ch-st small,#chx .chw-rn,#chx .chw-l1 b')));var mi=99,red=0;for(var i=0;i<L.length;i++){var e=L[i];e.style.removeProperty('font-size');e.style.removeProperty('letter-spacing');if(!e.offsetParent)continue;
    /* 8/12 nom de tuile de la fiche chantier coupé sur SE (« Fournitur… », « Conversatio ») : il rapetisse un peu, jusqu'à 9 px */
    var f=parseFloat(getComputedStyle(e).fontSize),n=0,mn=/chw-/.test(e.className+e.parentElement.className)?8.5:10;var cp=mn===8.5?function(x){var r=document.createRange();r.selectNodeContents(x);return r.getBoundingClientRect().width>x.clientWidth-.5||x.scrollHeight>x.clientHeight+1}:coupe;if(mn===8.5&&cp(e))e.style.setProperty('letter-spacing','-.02em','important');while(cp(e)&&f>mn&&n<12){f-=.5;e.style.setProperty('font-size',f+'px','important');n++}if(mn===8.5){mi=Math.min(mi,f);if(n)red=1}}
   /* même taille pour tous les noms de tuiles de la fiche (le plus petit) */
@@ -2837,6 +2854,19 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
  new MutationObserver(plus).observe(xi,{childList:true,subtree:true});addEventListener('resize',plus);
  /* 8/12 la même règle sur les pages du chantier (tuiles .ch-st) : le texte rapetisse au lieu d'être coupé */
  function accroche(){var cx=document.getElementById('chx'),z=cx&&(cx.closest('section')||cx.parentNode);if(z&&!z._aj){z._aj=1;new MutationObserver(plus).observe(z,{childList:true,subtree:true});plus()}}accroche();setInterval(accroche,1500)})();
+/* 8/12 Cyril « Envoyer une pose rend très mal, les blocs sont trop petits » : un formulaire trop long pour une page se range
+   en pages de 3 rangées au plus (rangées marquées data-pg), avec ‹ 1 sur 2 › dessous. Le bouton Enregistrer/Envoyer reste toujours
+   visible ; tous les champs restent dans la fenêtre (rien ne se perd). X.fmPage(f,n) va à une page (ex. champ manquant). */
+/* 8/12 20h50 Cyril « bien séparer » (Mes plans) et « garder le classement par niveau » (Voir l'Espace comme) : des tuiles
+   rangées en groupes, chaque groupe avec son titre ; chaque groupe prend la hauteur de ses rangées, mêmes tuiles partout. */
+X.ivGroupes=function(G){G=G.filter(function(g){return g[2]&&g[2].length});return '<div class="iv-f iv-seul iv-grp">'+G.map(function(g){var r=Math.ceil(g[2].length/2);
+  return '<p class="iv-gt"><b>'+esc(g[0])+'</b>'+(g[1]?'<span>'+esc(g[1])+'</span>':'')+'</p><div class="iv-p rs-q n'+Math.max(2,Math.min(g[2].length,6))+'" style="flex:'+r+' 1 0px">'+g[2].join('')+'</div>'}).join('')+'</div>'};
+X.fmPages=function(f){if(!f)return;var R=[].slice.call(f.children).filter(function(e){return e.hasAttribute('data-pg')}),N=0;R.forEach(function(e){N=Math.max(N,+e.getAttribute('data-pg'))});if(N<2)return;
+ var bar=document.createElement('div');bar.className='iv-pg fm-pg';bar.innerHTML='<button type="button" aria-label="Page précédente">‹</button><span></span><button type="button" aria-label="Page suivante">›</button>';f.parentNode.insertBefore(bar,f.nextSibling);
+ var B=bar.querySelectorAll('button');f._va=function(n){f._pg=n;R.forEach(function(e){e.style.display=+e.getAttribute('data-pg')===n?'':'none'});bar.querySelector('span').textContent=n+' sur '+N;B[0].disabled=n<=1;B[1].disabled=n>=N};
+ B[0].onclick=function(){if(f._pg>1)f._va(f._pg-1)};B[1].onclick=function(){if(f._pg<N)f._va(f._pg+1)};
+ f.addEventListener('focusin',function(ev){var r=R.filter(function(e){return e.contains(ev.target)})[0];if(r&&+r.getAttribute('data-pg')!==f._pg)f._va(+r.getAttribute('data-pg'))});f._va(1)};
+X.fmPage=function(el){var f=el&&el.closest('.iv-fm'),r=el&&el.closest('[data-pg]');if(f&&r&&f._va)f._va(+r.getAttribute('data-pg'))};
 window.PCCH={docsALire:function(){return cliky()?docsALire():[]},relire:relireAttente,gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},bout:function(id,k,o){var c=CH[id];if(c)agBout(c,k,o)},jours:function(id){var c=CH[id];return c?agJoursCh(c):[]},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer};
 if(X.setCurCh)liste();
 setTimeout(scanReprendre,1200);

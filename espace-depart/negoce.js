@@ -208,16 +208,23 @@ function formulaire(p){var P=D.poseurs.filter(function(x){return x.etat==='actif
   '<label class="ng-lab">Cotes (facultatif)<textarea id="ng-co" rows="3" placeholder="Ex. : F1 cuisine 120 × 135">'+esc(q.cotes||'')+'</textarea></label>'+
   '<label class="ng-lab">À savoir (facultatif)<textarea id="ng-no" rows="2" placeholder="Accès, étage, clés, livraison…">'+esc(q.notes||'')+'</textarea></label>'+
   '<label class="ng-lab">Votre référence (facultatif)<input id="ng-rf" value="'+esc(q.ref||'')+'" placeholder="N° de commande"></label>';
- if(rfT())h='<div class="iv-fm ng-fm"><div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Poseur</small><select id="ng-fp"'+(p?' disabled':'')+'>'+P.map(function(x){return '<option value="'+esc(x.id)+'"'+(p&&p.avec===x.id?' selected':'')+'>'+esc(x.n)+'</option>'}).join('')+'</select></label>'+
-  '<label class="rs-t iv-in"><small>Client</small><input id="ng-cn" value="'+esc(c.n||'')+'" placeholder="Nom du client" autocapitalize="words"></label></div>'+
-  '<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Son téléphone</small><input id="ng-ct" type="tel" value="'+esc(c.tel||'')+'" placeholder="06 12 34 56 78"></label><label class="rs-t iv-in"><small>Adresse du chantier</small><input id="ng-ca" value="'+esc(c.adr||'')+'" placeholder="N°, rue, commune"></label></div>'+
-  '<div class="iv-2"><label class="rs-t iv-in"><small>Ce qu\'il y a à poser</small><input id="ng-q" value="'+esc(q.quoi||'')+'" placeholder="Ex. : 2 fenêtres PVC"></label><label class="rs-t iv-in"><small>Votre réf.</small><input id="ng-rf" value="'+esc(q.ref||'')+'" placeholder="N° commande"></label></div>'+
-  '<div class="iv-2 iv-23"><label class="rs-t iv-in"><small>Date</small><input type="date" id="ng-dt" value="'+esc(q.date||'')+'"></label><label class="rs-t iv-in"><small>Heure</small><input type="time" id="ng-h" value="'+esc(q.h||'')+'"></label><label class="rs-t iv-in"><small>Durée</small><input id="ng-du" value="'+esc(q.duree||'')+'" placeholder="1 jour"></label></div>'+
-  '<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Cotes</small><textarea id="ng-co" rows="1" placeholder="F1 120 × 135">'+esc(q.cotes||'')+'</textarea></label><label class="rs-t iv-in"><small>À savoir</small><textarea id="ng-no" rows="1" placeholder="Accès, clés…">'+esc(q.notes||'')+'</textarea></label></div></div>';
+ /* 8/12 Cyril « Envoyer une pose rend très mal, les blocs sont trop petits » : 2 pages de 3 rangées (le client, puis la pose), blocs à leur vraie taille */
+ /* 8/12 20h31 Cyril « les blocs sont trop petits » : un champ par rangée (toute la largeur), 3 rangées par page, 3 pages ; Envoyer reste visible */
+ if(rfT())h='<div class="iv-fm ng-fm">'+
+  '<div class="iv-1" data-pg="1"><label class="rs-t iv-in"><small>Poseur</small><select id="ng-fp"'+(p?' disabled':'')+'>'+P.map(function(x){return '<option value="'+esc(x.id)+'"'+(p&&p.avec===x.id?' selected':'')+'>'+esc(x.n)+'</option>'}).join('')+'</select></label></div>'+
+  '<div class="iv-1" data-pg="1"><label class="rs-t iv-in"><small>Client</small><input id="ng-cn" value="'+esc(c.n||'')+'" placeholder="Nom du client" autocapitalize="words"></label></div>'+
+  '<div class="iv-1" data-pg="1"><label class="rs-t iv-in"><small>Son téléphone</small><input id="ng-ct" value="'+esc(c.tel||'')+'" placeholder="06 12 34 56 78" type="tel"></label></div>'+
+  '<div class="iv-1" data-pg="2"><label class="rs-t iv-in"><small>Adresse du chantier</small><input id="ng-ca" value="'+esc(c.adr||'')+'" placeholder="N°, rue, commune"></label></div>'+
+  '<div class="iv-1" data-pg="2"><label class="rs-t iv-in"><small>Ce qu\'il y a à poser</small><input id="ng-q" value="'+esc(q.quoi||'')+'" placeholder="Ex. : 2 fenêtres PVC + 1 porte-fenêtre"></label></div>'+
+  '<div class="iv-2 iv-23" data-pg="2"><label class="rs-t iv-in"><small>Date</small><input type="date" id="ng-dt" value="'+esc(q.date||'')+'"></label><label class="rs-t iv-in"><small>Heure</small><input type="time" id="ng-h" value="'+esc(q.h||'')+'"></label><label class="rs-t iv-in"><small>Durée</small><input id="ng-du" value="'+esc(q.duree||'')+'" placeholder="1 journée"></label></div>'+
+  '<div class="iv-1" data-pg="3"><label class="rs-t iv-in"><small>Cotes (facultatif)</small><textarea id="ng-co" rows="2" placeholder="Ex. : F1 cuisine 120 × 135">'+esc(q.cotes||'')+'</textarea></label></div>'+
+  '<div class="iv-1" data-pg="3"><label class="rs-t iv-in"><small>À savoir (facultatif)</small><textarea id="ng-no" rows="2" placeholder="Accès, étage, clés…">'+esc(q.notes||'')+'</textarea></label></div>'+
+  '<div class="iv-1" data-pg="3"><label class="rs-t iv-in"><small>Votre référence</small><input id="ng-rf" value="'+esc(q.ref||'')+'" placeholder="N° de commande"></label></div></div>';
  X.xopen(p?'Modifier la pose':'Envoyer une pose',p?'Le poseur la revoit pour dire oui':'Le poseur la reçoit dans son Espace',h,'<button class="btn" data-xclose>Annuler</button><button class="btn go" id="ng-fok">'+(p?'Renvoyer':'Envoyer')+'</button>',function(){
+  if(rfT()&&X.fmPages)X.fmPages($('#x-in .ng-fm'));
   $('#ng-fok').addEventListener('click',function(){var b=this,v=function(s){return $(s).value.trim()};
    var pose={id:p&&p.id,client:{n:v('#ng-cn'),tel:v('#ng-ct'),adr:v('#ng-ca')},quoi:v('#ng-q'),date:v('#ng-dt'),h:v('#ng-h'),duree:v('#ng-du'),cotes:v('#ng-co'),notes:v('#ng-no'),ref:v('#ng-rf'),plan:p&&p.plan||''};
-   if(!pose.client.n||!pose.quoi){toast('Il manque le client ou ce qu\'il y a à poser','');return}
+   if(!pose.client.n||!pose.quoi){toast('Il manque le client ou ce qu\'il y a à poser','');if(X.fmPage)X.fmPage($(pose.client.n?'#ng-q':'#ng-cn'));return}
    b.disabled=true;api('/espace/negoce',{op:'envoyer',pos:p?p.avec:$('#ng-fp').value,pose:pose}).then(function(y){b.disabled=false;if(!y.ok){toast('Pas envoyé',y.erreur);return}
     toast(p?'Pose renvoyée':'Pose envoyée','Le poseur la voit dans son Espace et vous répond.');charger().then(ecranNegoce)},function(){b.disabled=false;toast('Pas de réseau','Réessayez dans un instant.')})})})}
 
@@ -236,16 +243,15 @@ function listePoses(t,L,vide,retour){X.xopen(t,L.length?L.length+' pose'+(L.leng
 /* négoce : « Mes poseurs » */
 function ecranNegoce2(P,L){var G={rep:L.filter(function(p){return p.st==='proposee'||p.st==='autre'||p.st==='refusee'}),cal:L.filter(function(p){return p.st==='acceptee'}),fac:L.filter(function(p){return p.st==='faite'})},A=P.filter(function(x){return x.etat==='actif'}),nv=L.filter(function(p){return p.nouveau}).length,
   apay=G.fac.filter(function(p){return p.facture&&p.facture.st!=='payee'}).length,T=[];
- T.push(ntu(A.length?'data-ng2="env"':'',IC.plus,'Envoyer une pose',A.length?'Le poseur la reçoit':'Reliez d\'abord un poseur',A.length?'on':''));
- T.push(ntu('data-ng2="rep"',IC.msg,'Réponses',G.rep.length?G.rep.length+' en attente':'Aucune en attente',nv?'al':''));
- T.push(ntu('data-ng2="cal"',IC.cal,'Calées',G.cal.length?G.cal.length+' pose'+(G.cal.length>1?'s':''):'Aucune'));
- T.push(ntu('data-ng2="fac"',IC.eur,'Faites · factures',apay?apay+' à payer':G.fac.length?'Tout est payé':'Aucune',apay?'al':''));
- T.push(ntu('data-ng2="pos"',IC.maison,'Vos poseurs',P.length?A.length+' relié'+(A.length>1?'s':''):'Aucun pour l\'instant'));
- T.push(ntu('data-ng2="rel"',IC.lien,'Relier un poseur','Gratuit pour lui'));
+ /* 8/12 20h46 Cyril « rien ne ressort » : les tuiles = vos poses et vos poseurs seulement ; les actions (Envoyer une pose, Relier un poseur) en boutons en bas */
+ T.push(ntu('data-ng2="rep"',IC.msg,'Réponses des poseurs',G.rep.length?G.rep.length+' en attente'+(nv?' · '+nv+' nouvelle'+(nv>1?'s':''):''):'Aucune en attente',nv?'al':''));
+ T.push(ntu('data-ng2="cal"',IC.cal,'Poses calées',G.cal.length?G.cal.length+' pose'+(G.cal.length>1?'s':''):'Aucune'));
+ T.push(ntu('data-ng2="fac"',IC.eur,'Poses faites',apay?apay+' à payer':G.fac.length?'Tout est payé':'Aucune',apay?'al':''));
+ T.push(ntu('data-ng2="pos"',IC.gens||IC.maison,'Vos poseurs',P.length?A.length+' relié'+(A.length>1?'s':''):'Aucun pour l\'instant'));
  if(actifsN().length)T.push(ntu('data-ng2="moi"',IC.maison,'Mes négoces','Les poses qu\'on me confie'));
- X.xopen('Mes poseurs',P.length+' poseur'+(P.length>1?'s':'')+' relié'+(P.length>1?'s':''),nhd(nv?'À voir':'Vos poses',nv?nv+' réponse'+(nv>1?'s':''):G.cal.length+' calée'+(G.cal.length>1?'s':''),'',G.rep.length+' en attente · '+G.fac.length+' faite'+(G.fac.length>1?'s':''))+ngr(T),'',function(){NG2={G:G}},false)}
+ X.xopen('Mes poseurs',P.length+' poseur'+(P.length>1?'s':'')+' relié'+(P.length>1?'s':''),nhd(nv?'À voir':'Vos poses',nv?nv+' réponse'+(nv>1?'s':''):G.cal.length+' calée'+(G.cal.length>1?'s':''),'',G.rep.length+' en attente · '+G.fac.length+' faite'+(G.fac.length>1?'s':''))+ngr(T),'<button type="button" class="btn" data-ng2="rel">Relier un poseur</button>'+(A.length?'<button type="button" class="btn go" data-ng2="env">Envoyer une pose</button>':''),function(){NG2={G:G}},false)}
 var NG2=null;
-d.addEventListener('click',function(e){var z=e.target.closest&&e.target.closest('#x-in [data-ng2]');if(!z||!rfT()||!NG2)return;var k=z.dataset.ng2,G=NG2.G;
+d.addEventListener('click',function(e){var z=e.target.closest&&e.target.closest('#xsheet [data-ng2]');if(!z||!rfT()||!NG2)return;var k=z.dataset.ng2,G=NG2.G;
  if(k==='env')return formulaire(null);
  if(k==='rep')return listePoses('Réponses des poseurs',G.rep,'Aucune pose en attente de réponse',ecranNegoce);
  if(k==='cal')return listePoses('Poses calées',G.cal,'Aucune pose calée',ecranNegoce);
@@ -278,17 +284,19 @@ function relier2(){X.xopen('Relier un poseur','Gratuit pour lui',ngr([ntu('id="n
 function envoi2(tel,sujet,txt){var t=String(tel||'').replace(/[^\d+]/g,'');return ngr([ntu('href="sms:'+esc(t)+'?&body='+esc(encodeURIComponent(txt))+'"',IC.msg,'Par SMS','Le message est déjà écrit','on'),ntu('href="mailto:?subject='+esc(encodeURIComponent(sujet))+'&body='+esc(encodeURIComponent(txt))+'"',IC.mail,'Par e-mail','Le message est déjà écrit'),ntu('id="ng-cp"',IC.cop,'Copier','À coller où vous voulez')])}
 function lierEnvoi(txt){var c=$('#ng-cp');if(c)c.addEventListener('click',function(){try{navigator.clipboard.writeText(txt).then(function(){toast('Copié','Collez-le dans un SMS ou un e-mail.')},function(){toast('Copie impossible','')})}catch(e){toast('Copie impossible','')}})}
 /* une pose : la date et l'état dans le bloc noir, le reste en tuiles qui s'ouvrent */
-function fichePose2(p,c,neg,s){var T=[],M=p.msgs||[];
- T.push(ntu(c.adr?'href="https://maps.apple.com/?daddr='+esc(encodeURIComponent(c.adr))+'"':'',IC.map,c.adr?'Itinéraire':'Adresse à demander',c.adr||''));
- T.push(ntu(c.tel?'href="tel:'+esc(c.tel.replace(/[^\d+]/g,''))+'"':'',IC.tel,c.tel?'Appeler':c.n||'Client',c.tel?c.n:(neg?'Votre client':'Client de '+p.avecN)));
- if(p.st==='autre'&&p.prop)T.push(ntu(neg?'id="ng-okd"':'',IC.cal,neg?'Accepter le '+jour(p.prop.date):'Proposé le '+jour(p.prop.date),neg?p.avecN+' propose'+(p.prop.h?' · '+hh(p.prop.h):''):'En attente du négoce','al'));
- if(p.st==='refusee')T.push(ntu(p.mot?'data-ngx="mot"':'',IC.non,neg?p.avecN+' ne peut pas':'Vous avez refusé',p.mot?'« '+p.mot+' »':'','al'));
- if(p.cotes)T.push(ntu('data-ngx="cotes"',IC.doc,'Cotes',p.cotes.split('\n')[0]));
- if(p.notes)T.push(ntu('data-ngx="notes"',IC.doc,'À savoir',p.notes.split('\n')[0]));
- if(p.plan)T.push(ntu('data-ngx="plan"',IC.maison,'Le plan','Touchez pour l\'ouvrir'));
- if(p.faite)T.push(ntu('data-ngx="faite"',IC.photo,'Pose faite le '+jour(p.faite.d),(p.photos&&p.photos.length?p.photos.length+' photo'+(p.photos.length>1?'s':'')+' · ':'')+(p.faite.res?'réserves':'sans réserve'),p.faite.res?'al':''));
- if(p.facture)T.push(ntu(neg&&p.facture.st!=='payee'?'id="ng-pay"':'',IC.eur,eur(p.facture.ht)+' HT',p.facture.st==='payee'?'Payée le '+jour(p.facture.payee):neg?'Touchez quand c\'est payé':'Facture à payer',p.facture.st==='payee'?'':'al'));
- T.push(ntu('data-ngx="msg"',IC.msg,'Messages',M.length?M.length+' message'+(M.length>1?'s':''):'Écrire à '+p.avecN));
+function fichePose2(p,c,neg,s){var T=[],M=p.msgs||[],A=[],I=[],K=[];
+ /* 8/12 20h46 Cyril « rien ne ressort » : 1) ce qu'il faut faire (en noir), 2) ce qu'il faut savoir, 3) joindre le client */
+ if(p.st==='autre'&&p.prop)A.push(ntu(neg?'id="ng-okd"':'',IC.cal,neg?'Accepter le '+jour(p.prop.date):'Proposé le '+jour(p.prop.date),neg?p.avecN+' le propose'+(p.prop.h?' à '+hh(p.prop.h):''):'En attente du négoce',neg?'on':'al'));
+ if(p.st==='refusee')A.push(ntu(p.mot?'data-ngx="mot"':'',IC.non,neg?p.avecN+' ne peut pas':'Vous avez refusé',p.mot?'« '+p.mot+' »':'','al'));
+ if(p.facture)A.push(ntu(neg&&p.facture.st!=='payee'?'id="ng-pay"':'',IC.eur,eur(p.facture.ht)+' HT',p.facture.st==='payee'?'Payée le '+jour(p.facture.payee):neg?'Touchez quand c\'est payé':'Facture à payer',p.facture.st==='payee'?'':neg?'on':'al'));
+ if(p.faite)I.push(ntu('data-ngx="faite"',IC.photo,'Pose faite le '+jour(p.faite.d),(p.photos&&p.photos.length?p.photos.length+' photo'+(p.photos.length>1?'s':'')+' · ':'')+(p.faite.res?'réserves':'sans réserve'),p.faite.res?'al':''));
+ if(p.cotes)I.push(ntu('data-ngx="cotes"',IC.doc,'Cotes',p.cotes.split('\n')[0]));
+ if(p.notes)I.push(ntu('data-ngx="notes"',IC.doc,'À savoir',p.notes.split('\n')[0]));
+ if(p.plan)I.push(ntu('data-ngx="plan"',IC.maison,'Le plan','Touchez pour l\'ouvrir'));
+ I.push(ntu('data-ngx="msg"',IC.msg,'Messages',M.length?M.length+' message'+(M.length>1?'s':'')+' avec '+p.avecN:'Écrire à '+p.avecN));
+ K.push(ntu(c.adr?'href="https://maps.apple.com/?daddr='+esc(encodeURIComponent(c.adr))+'"':'',IC.map,c.adr?'Y aller':'Adresse à demander',c.adr||''));
+ K.push(ntu(c.tel?'href="tel:'+esc(c.tel.replace(/[^\d+]/g,''))+'"':'',IC.tel,c.tel?'Appeler '+(c.n||'le client'):c.n||'Client',c.tel?(neg?'Votre client':'Le client'):(neg?'Votre client':'Client de '+p.avecN)));
+ T=A.concat(I,K);
  return nhd(s[0],(function(){var dd=p.st==='autre'&&p.prop?p.prop:p;return jour(dd.date)+(dd.h?' · '+hh(dd.h):'')})(),'',p.quoi+(p.duree?' · '+p.duree:'')+(p.ref?' · réf. '+p.ref:''))+ngr(T)}
 function lierPose2(p,neg,faire,re){$$('#x-in [data-ngx]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.ngx;
  if(k==='msg')return messages2(p,neg,faire);
@@ -300,6 +308,7 @@ function messages2(p,neg,faire){var M=(p.msgs||[]).slice(-4);
  X.xopen('Messages',p.avecN,'<div class="iv-fm ng-msg2"><div class="rs-t rs-b iv-nb ng-msgs">'+(M.length?M.map(function(m){var moi=(m.de==='neg')===neg;return '<p class="ng-m'+(moi?' moi':'')+'"><span>'+esc(m.t)+'</span><small>'+(moi?'Vous':esc(p.avecN))+' · '+esc(jour(m.h.slice(0,10)))+' '+esc(m.h.slice(11,16).replace(':',' h '))+'</small></p>'}).join(''):'<small>Pas encore de message.</small>')+'</div>'+
   '<label class="rs-t iv-in"><small>Écrire à '+esc(p.avecN)+'</small><textarea id="ng-mt2" rows="2" placeholder="Votre message…"></textarea></label></div>','<button class="btn" data-xclose>Retour</button><button class="btn go" id="ng-ms2">Envoyer</button>',null,true);
  var b=$('#ng-ms2');if(b)b.addEventListener('click',function(){var t=$('#ng-mt2').value.trim();if(!t)return;b.disabled=true;faire({op:'msg',t:t})})}
+
 /* ---------- Mes options › Lien négoce : le vrai bloc pour se relier ---------- */
 window.PCNEG={reel:reel,ouvrir:ouvrir,charger:charger,accueilHTML:accueilHTML,
  blocOption:function(){var N=actifsN();return (N.length?'<div class="xsec"><h3>Vos négoces</h3><div class="card">'+N.map(function(n){return '<button type="button" class="ng-r ng-rb" data-ngo="'+esc(n.id)+'"><span class="ng-ic">'+IC.maison+'</span><span class="tx"><b>'+esc(n.n)+'</b><small>Relié depuis le '+esc(jour(n.depuis))+'</small></span><span class="ng-go">›</span></button>'}).join('')+'</div></div>':'')+'<div class="xsec">'+blocLier()+'</div>'+
@@ -333,7 +342,7 @@ var css=d.createElement('style');css.textContent=
  '#xsheet .iv-in textarea{border:0!important;background:none!important;box-shadow:none!important;padding:2px 0!important;margin:0!important;font:inherit;font-size:16px!important;color:inherit;outline:0;min-height:0!important;width:100%;resize:none;flex:1}'+
  '#x-in>.ng-msg2{grid-template-rows:minmax(0,1fr) minmax(0,110px);grid-auto-rows:auto}#x-in>.ng-msg2>.ng-msgs{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;overflow:hidden;padding:12px 14px}'+
  '.ng-txt{display:block;padding:16px 18px;overflow:hidden}.ng-plan2 svg{width:100%;height:100%;display:block}.ng-ph2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px}.ng-ph2 img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}'+
- '#x-in>.iv-fm>.iv-2.iv-23{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}'+'#xsheet .iv-in .ng-ci2{font-size:22px!important;letter-spacing:.14em;text-transform:uppercase}#xsheet .rs-i img{width:100%;height:100%;object-fit:cover;border-radius:inherit}';
+ '#x-in>.iv-fm>.iv-1{display:grid;min-height:0}'+'#x-in>.iv-fm>.iv-2.iv-23{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}'+'#xsheet .iv-in .ng-ci2{font-size:22px!important;letter-spacing:.14em;text-transform:uppercase}#xsheet .rs-i img{width:100%;height:100%;object-fit:cover;border-radius:inherit}';
 d.head.appendChild(css);
 
 if(reel()){setTimeout(function(){charger().then(lienRecu)},1200);
