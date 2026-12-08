@@ -1166,3 +1166,10 @@ html.rf.rfpg-on[data-theme=dark] #xsheet .chs-t:not([aria-pressed="true"]) svg{b
 @container (max-height:80px){#xsheet .iv-tous .rs-b small{display:none}}
 #xsheet .iv-tous .rs-b{justify-content:center}
 #xsheet .iv-tous>.rs-b:last-child{grid-column:var(--iv-der,auto)}
+/* champs en tuiles (inviter2) */
+#x-in>.iv-fm{display:flex;flex-direction:column;gap:10px}
+#xsheet .iv-in{display:flex;flex-direction:column;gap:2px;padding:10px 14px;cursor:text}
+#xsheet .iv-in small{font-size:12px;color:var(--rf-mute,#8E8E93);font-weight:600}
+#xsheet .iv-in input{border:0!important;background:none!important;box-shadow:none!important;padding:2px 0!important;margin:0!important;font:inherit;font-size:16px!important;color:inherit;outline:0;min-height:0!important;width:100%}
+#xsheet .iv-2{display:grid;grid-template-columns:1fr auto;gap:10px}
+#xsheet .iv-icb{min-height:0!important;flex-direction:row!important;align-items:center!important;gap:8px!important;padding:8px 14px 8px 8px!important}#xsheet .iv-icb .rs-i{margin:0!important}#xsheet .iv-icb b{margin:0!important}
