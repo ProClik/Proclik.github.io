@@ -1256,3 +1256,4 @@ html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st small{font-size:clamp(11px,min
 html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st .ch-sti svg{width:46%!important;height:46%!important}
 html.rf.rfpg-on #chx .ch-st .ch-std{display:none}
 @container (min-height:200px){html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st .ch-std{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:8px;font-size:clamp(12px,min(5cqh,6.5cqw),17px);line-height:1.35;color:var(--rf-mute,#8E8E93);font-weight:500}}
+#xsheet .rs-q.iv-p>.iv-voir:last-child{grid-column:auto}

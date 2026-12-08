@@ -1063,49 +1063,52 @@ function rentaRF(c){var R=rentaData(c),f=R.f,m=R.m,cout=m?r2(m.ach+m.frais+m.sal
  return '<div class="rf-rg" hidden>'+rentaBarre(c)+'</div><div class="ch-row"><div class="sec-h"><h2>Vendu</h2>'+(c.fin.ht?'<span>'+e0(f.ttc)+' TTC</span>':'')+'</div><div class="ch-stg">'+V.map(tu).join('')+
    tuileRF('data-rfr="facturer"'+(fini?' data-rffini="1"':''),SVG('<path d="M12 5v14M5 12h14"/>'),'Facturer',!c.fin.ht?'après le devis':!f.rest?'tout est facturé':!c.fin.ac?'l\'acompte':'situation, solde')+'</div></div>'+
   '<div class="ch-row"><div class="sec-h"><h2>Dépensé</h2>'+(m?'<span>'+(m.reste<0?'perte ':'reste ')+m.pct+' %</span>':'')+'</div><div class="ch-stg">'+Dp.map(tu).join('')+'</div></div>'}
+/* 8/12 Cyril « toutes les fenêtres en tuiles » : les fenêtres de Finances (Devis, Factures, Coût, Fournisseurs, Commandes)
+   passent des lignes aux tuiles : montant en sous-titre, détail en plus si la tuile est grande, « Voir les N autres » si trop. */
+function rfTu(L){return '<div class="rs-q iv-p">'+L.map(function(x){var tag=x.a?'button':'div';return '<'+tag+(x.a?' type="button" '+x.a:'')+' class="rs-t rs-b'+(x.a?'':' iv-nb')+(x.dk?' on':'')+'"><span class="rs-i">'+(x.ic||'')+'</span><b>'+esc(x.t)+'</b><small>'+esc(x.m!=null?x.m:(x.s||''))+'</small>'+(x.m!=null&&x.s?'<span class="iv-d"><q>'+esc(x.s)+'</q></span>':'')+'</'+tag+'>'}).join('')+'</div>'}
+function rfTuS(L){return rfTu(L.map(function(l){return {ic:l[2]?SVG(PW.eur):IC.coche||SVG(PW.eur),t:l[0],m:l[1],dk:!!l[2]}}))}
+function rfVide(t){return '<div class="rs-q iv-p"><div class="rs-t rs-b vide iv-nb"><span class="rs-i">'+IC.plus+'</span><b>Rien pour l\'instant</b><small>'+t+'</small></div></div>'}
 function rentaOuvre(c,k){var R=rentaData(c),f=R.f,m=R.m,h='',t='',st=function(x){return x==='brouillon'?'brouillon':''};
  var sous=c.n;
  if(k==='devis'){t='Devis';
   h=rfTete('Devis signé',c.fin.ht?eur(c.fin.ht):'Pas encore',c.fin.ht?'HT':'',c.fin.ht?'TVA '+fr(c.fin.tva)+' % · '+eur(f.ttc)+' TTC':'Le devis signé apparaîtra ici.')+
-   rfCartes(R.DV.map(function(d){return {a:'data-cdoc="'+d.id+'"',ic:IC.devis,t:TYD[d.ty]+(d.num?' '+d.num:''),s:(d.st==='brouillon'?'brouillon · ':'')+d.d,m:eur(d.ttc)+' TTC'}})
+   rfTu(R.DV.map(function(d){return {a:'data-cdoc="'+d.id+'"',ic:IC.devis,t:TYD[d.ty]+(d.num?' '+d.num:''),s:(d.st==='brouillon'?'brouillon · ':'')+d.d,m:eur(d.ttc)+' TTC'}})
     .concat(R.dvo?[{a:'data-odoc="'+c.dos+'|devis"',ic:IC.devis,t:'Devis'+(c.dv?' '+c.dv:''),s:'tel que le client l\'a signé',m:c.fin.ht?eur(c.fin.ht)+' HT':null}]:[]))+
-   (R.DV.length||R.dvo?'':'<p class="hint">Aucun devis rangé dans ce chantier.</p>')}
+   (R.DV.length||R.dvo?'':rfVide('Aucun devis rangé dans ce chantier.'))}
  else if(k==='fact'){t='Factures';
   h=rfTete('Encaissé',eur(f.ttc-f.rest),'TTC',c.fin.ht?'reste à encaisser '+eur(f.rest)+' sur '+eur(f.ttc):'')+
-   rfSomme([['Total TTC',eur(f.ttc)],['Acompte reçu','− '+eur(c.fin.ac||0)]].concat(c.fin.paid?[['Solde réglé','− '+eur(f.ttc-(c.fin.ac||0))]]:[]).concat([['À encaisser',eur(f.rest),1]]))+
-   rfCartes(R.FC.map(function(d){return {a:'data-cdoc="'+d.id+'"',ic:d.ty==='ac'?IC.acompte:IC.fact,t:TYD[d.ty]+(d.num?' '+d.num:''),s:(d.st==='brouillon'?'brouillon, à finir · ':'')+d.d,m:eur(d.ttc)+' TTC'}}))+
-   (R.FC.length?'':'<p class="hint">Aucune facture créée pour ce chantier. Touchez « Facturer » pour en préparer une.</p>')}
+   rfTu([{ic:IC.acompte,t:'Acompte reçu',m:eur(c.fin.ac||0)}].concat(c.fin.paid?[{ic:IC.coche||SVG(PW.eur),t:'Solde réglé',m:eur(f.ttc-(c.fin.ac||0))}]:[]).concat([{ic:SVG(PW.eur),t:'À encaisser',m:eur(f.rest),dk:1}])
+    .concat(R.FC.map(function(d){return {a:'data-cdoc="'+d.id+'"',ic:d.ty==='ac'?IC.acompte:IC.fact,t:TYD[d.ty]+(d.num?' '+d.num:''),s:(d.st==='brouillon'?'brouillon, à finir · ':'')+d.d,m:eur(d.ttc)+' TTC'}}))
+    .concat(f.rest&&c.fin.ht?[{a:'data-rfr2="facturer"',ic:IC.plus,t:'Facturer',s:R.FC.length?'la suite':'aucune facture encore'}]:[]))}
  else if(k==='cout'){t='Coût du chantier';
-  if(!m){h='<p class="hint">Pas encore de devis : rien à calculer.</p>'}else{
+  if(!m){h=rfVide('Pas encore de devis : rien à calculer.')}else{
   var cout=r2(m.ach+m.frais+m.sal);
   h=rfTete('Coût du chantier',eur(cout),'HT','sur '+eur(m.ht)+' vendus · il vous reste '+eur(m.reste)+' ('+m.pct+' %)')+
-   rfCartes([{a:'data-rfr2="ff"',ic:SVG(PW.fact),t:'Achats',s:m.nbl?'dont '+eur(m.bl)+' de BL en attente de facture':'matériaux, fournisseurs',m:'− '+eur(m.ach)},
+   rfTu([{a:'data-rfr2="ff"',ic:SVG(PW.fact),t:'Achats',s:m.nbl?'dont '+eur(m.bl)+' de BL en attente de facture':'matériaux, fournisseurs',m:'− '+eur(m.ach)},
     {ic:SVG(PW.eur),t:'Frais',s:'carburant, repas, trajets',m:'− '+eur(m.frais)},{ic:IC.equipe||SVG(PW.docs),t:'Salariés',s:m.sal?'heures comptées':'aucun compté',m:'− '+eur(m.sal)}]
     .concat(c.fact&&X.coutHTML?[{a:'data-rfr2="cmp"',ic:IC.devis,t:'Comparé au devis',s:'prévu et réel, ligne par ligne'}]:[]))+
    ''}}
  else if(k==='cmp'){t='Comparé au devis';h='<div class="card pcm-d rfl-cmp">'+(X.coutHTML?X.coutHTML(c,true):'')+'</div>'}
  else if(k==='ff'){t='Factures fournisseur';
   h=rfTete('Achats',eur(m?m.ach:0),'HT',R.FF.length+' facture'+(R.FF.length>1?'s':'')+' fournisseur'+(c.prev?' · prévu au devis '+eur(c.prev):''))+
-   rfCartes(R.FF.map(function(x){return {a:x.a||'',ic:SVG(PW.fact),t:x.t,s:x.s,m:eur(x.mt)+(x.ttc?' TTC':' HT')}}))+
-   (R.FF.length?'':'<p class="hint">Aucune facture fournisseur. Scannez-la depuis le chantier : elle arrive ici et dans le coût.</p>')}
+   rfTu(R.FF.map(function(x){return {a:x.a||'',ic:SVG(PW.fact),t:x.t,s:x.s,m:eur(x.mt)+(x.ttc?' TTC':' HT')}}))+
+   (R.FF.length?'':rfVide('Aucune facture fournisseur. Scannez-la depuis le chantier : elle arrive ici et dans le coût.'))}
  else if(k==='cmd'){t='Commandes';
   h=rfTete('Fournitures commandées',String(R.CMD.length),'',R.BL.length+' bon'+(R.BL.length>1?'s':'')+' de livraison scanné'+(R.BL.length>1?'s':''))+
-   tuilesRF(c,'Commandes',R.CMD.map(function(x){return {a:'',ic:SVG(PW.box),t:x[0],s:x[2],s2:x[1]+' · '+x[2]}}),'cmd')+
-   tuilesRF(c,'Bons de livraison',R.BL.map(function(d){return {a:'data-chsv="'+d.id+'"',ic:SVG(PW.truck),t:d.fo||d.t,s:String(d.d||'').replace(/^\S+\s/,''),s2:d.t+' · '+(d.num?'n° '+d.num+' · ':'')+d.d}}),'bl')+
-   (R.CMD.length||R.BL.length?'':'<p class="hint">Rien de commandé pour l\'instant. Les fournitures commandées et les bons de livraison scannés arrivent ici.</p>')}
+   rfTu(R.BL.map(function(d){return {a:'data-chsv="'+d.id+'"',ic:SVG(PW.truck),t:d.fo||d.t,s:'Livré '+String(d.d||'').replace(/^\S+\s/,''),m:d.mt?eur(d.mt)+' TTC':null}}).concat(R.CMD.map(function(x){return {ic:SVG(PW.box),t:x[0],s:x[2]+(x[1]?' · '+x[1]:'')}})))+
+   (R.CMD.length||R.BL.length?'':rfVide('Rien de commandé pour l\'instant. Les fournitures commandées et les bons de livraison scannés arrivent ici.'))}
  else if(k==='facturer'){
   if(!c.fin.ht){X.toast('Créez d\'abord le devis','La facture reprend les lignes du devis.');return}
   if(!f.rest){X.toast('Tout est facturé','Ce chantier est entièrement facturé.');return}
   var a=avc(c),D2=c.docs||[],acF=D2.some(function(d){return d.ty==='ac'}),soF=c.soldeCree||D2.some(function(d){return d.ty==='solde'});t='Facturer';
   /* 5/12 : les factures à préparer en tuiles ; celle à faire maintenant est la tuile noire */
-  var T=[],tf=function(pf,t2,s2,go){T.push('<button class="ch-st'+(go?' rf-dk':'')+'" type="button" data-pf="'+pf+'"><span class="ch-sti">'+(pf==='ac'?IC.acompte:IC.fact)+'</span><b>'+t2+'</b><small>'+s2+'</small></button>')};
-  if(!c.fin.ac&&!acF)tf('ac','Acompte','à préparer',1);
-  if(a>0&&a<100&&!soF)tf('sit','Situation','à '+a+' %',!!sitDu(c));
-  if(!soF)tf('solde','Solde','en fin de chantier',a>=100);
-  var rap=a<100&&!soF?'<button class="ch-st" type="button" id="sit-reg"><span class="ch-sti">'+IC.agenda+'</span><b>Rappel</b><small>'+esc(sitTxt(c))+'</small></button>':'';
-  h=rfTete('À encaisser',eur(f.rest),'TTC','avancement '+a+' %')+
-   '<div class="ch-row"><div class="sec-h"><h2>Quelle facture ?</h2></div><div class="ch-stg">'+T.join('')+(T.length<3?rap:'')+'</div></div>'+(T.length>=3&&rap?'<div class="ch-row"><div class="ch-stg">'+rap+'</div></div>':'')+
-   (soF?'<p class="hint">Facture de solde créée : elle est dans Documents et dans Factures.</p>':'')}
+  var T=[],tf=function(pf,t2,s2,go,d){T.push({a:'data-pf="'+pf+'"',ic:pf==='ac'?IC.acompte:IC.fact,t:t2,m:s2,s:d,dk:go})};
+  if(!c.fin.ac&&!acF)tf('ac','Acompte','à préparer',1,'Une part du devis, avant de commencer.');
+  if(a>0&&a<100&&!soF)tf('sit','Situation','à '+a+' %',!!sitDu(c),'Ce qui est fait à ce jour.');
+  if(!soF)tf('solde','Solde','en fin de chantier',a>=100,'Le reste, quand tout est fini.');
+  if(a<100&&!soF)T.push({a:'id="sit-reg"',ic:IC.agenda,t:'Rappel',m:sitTxt(c),s:'Quand vous prévenir de facturer.'});
+  h=rfTete('À encaisser',eur(f.rest),'TTC','avancement '+a+' %')+(T.length?rfTu(T):rfVide('Facture de solde créée : elle est dans Documents et dans Factures.'))+
+   ''}
  if(!t)return;
  var lie=function(){
   $$('#xsheet [data-chsv]').forEach(function(b){b.addEventListener('click',function(){scanVoir(c,b.dataset.chsv)})});
@@ -1118,7 +1121,8 @@ function rentaOuvre(c,k){var R=rentaData(c),f=R.f,m=R.m,h='',t='',st=function(x)
   $$('#xsheet [data-chall]').forEach(function(b){b.addEventListener('click',function(){tuilesTout(c,b.dataset.chall,true)})});
   var xs=$('#x-in');if(xs&&$('.ch-stg',xs)){var serre=function(){['ch-s1','ch-s2','ch-s3'].forEach(function(k){xs.classList.remove(k)});['ch-s1','ch-s2','ch-s3'].forEach(function(k){if(xs.scrollHeight>xs.clientHeight)xs.classList.add(k)})};requestAnimationFrame(serre);setTimeout(serre,450)}
   var xi=$('#x-in');if(xi&&!xi._rfa){requestAnimationFrame(function(){rflAjuste(t,sous,lie)});setTimeout(function(){rflAjuste(t,sous,lie)},450)}};
- X.xopen(t,sous,h,'<button class="btn" data-xclose>Fermer</button>',function(){var x=$('#x-in');x._rfa=0;x.classList.remove('rfl-s1','rfl-s2');lie()})}
+ var pile=!!document.querySelector('#xsheet.on');/* 8/12 ouverte depuis une autre fenêtre : Retour y revient */
+ X.xopen(t,sous,h,'<button class="btn" data-xclose>'+(pile?'Retour':'Fermer')+'</button>',function(){var x=$('#x-in');x._rfa=0;x.classList.remove('rfl-s1','rfl-s2');lie()},pile)}
 /* aucune fenêtre ne défile : les cartes se resserrent, puis la liste la plus longue se coupe avec « Voir les N » (la liste entière s'ouvre au-dessus) */
 function rflAjuste(t,sous,lie){var xi=$('#x-in');if(!xi||!$('.rfl',xi)||xi._rfa)return;var dep=function(){return xi.scrollHeight>xi.clientHeight+1};
  xi.classList.remove('rfl-s1','rfl-s2');if(!dep())return;xi.classList.add('rfl-s1');if(!dep())return;xi.classList.add('rfl-s2');if(!dep())return;
@@ -2590,7 +2594,7 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
    hmin=innerHeight<=600?96:innerHeight<=700?100:108,rows=Math.max(1,Math.floor((H+gap)/(hmin+gap))),cap=rows*cols;
   if(T.length<=cap)return;var cache=T.slice(cap-1);cache.forEach(function(t,i){t.hidden=true;t.dataset.ivk=i});
   var hd=document.querySelector('#xsheet .xhead h2'),titre=hd?hd.textContent:'La suite';
-  var b=document.createElement('button');b.type='button';b.className='rs-t rs-b';b.innerHTML='<span class="rs-i">'+IC.plus+'</span><b>Voir les '+cache.length+' autres</b><small>'+esc(cache.map(function(t){var x=t.querySelector('b');return x?x.textContent:''}).filter(Boolean).slice(0,2).join(', '))+'</small>';
+  var b=document.createElement('button');b.type='button';b.className='rs-t rs-b iv-voir';b.innerHTML='<span class="rs-i">'+IC.plus+'</span><b>Voir les '+cache.length+' autres</b><small>'+esc(cache.map(function(t){var x=t.querySelector('b');return x?x.textContent:''}).filter(Boolean).slice(0,2).join(', '))+'</small>';
   g.appendChild(b);g.className=g.className.replace(/\bn\d\b/,'n'+Math.min(cap,6));
   b.addEventListener('click',function(){ivGrille(titre,cache.length+' de plus',cache.map(function(t,i){var c=t.cloneNode(true);c.hidden=false;c.id='';c.setAttribute('data-ivc',i);return c.outerHTML}),function(){
    $$('#xsheet [data-ivc]').forEach(function(c){c.addEventListener('click',function(){var k=c.dataset.ivc;X.xretour();setTimeout(function(){var o=document.querySelector('#x-in [data-ivk="'+k+'"]');if(o)o.click()},90)})})})})}

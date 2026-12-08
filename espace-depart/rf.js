@@ -858,7 +858,15 @@ page();if(window.PCF2Rendre)PCF2Rendre();
   o={pc:/%/.test(a+z),tl:parseFloat(a)||0,br:parseFloat(z)||0,tu:t.matches(TUI),p:[cs.paddingTop,cs.paddingRight,cs.paddingBottom,cs.paddingLeft].map(function(x,i){return t["_rp"+i]?t._rpo[i]:parseFloat(x)})};INF.set(t,o);return o}
  /* 8/12 16h Cyril « rien qui dépasse » : un texte collé au bord est rogné par un grand arrondi → la marge intérieure
     suit l'arrondi (au moins 30 % du rayon, la part du coin qui est coupée), seulement pour les blocs avec du texte et sans photo */
- function marge(t,o,r,bas){if(!/\S/.test(t.textContent||"")||t.querySelector("img,canvas,video,.rs-im,textarea"))return;var need=Math.ceil(r*.3)+2,P=o.p,S=["top","right","bottom","left"];
+ function plein(e){var cs=getComputedStyle(e),r=parseFloat(cs.borderTopLeftRadius)||0;if(/%/.test(cs.borderTopLeftRadius)||r>=Math.min(e.offsetWidth,e.offsetHeight)/2-1||e.offsetHeight<40)return false;return r>6&&(cs.backgroundColor!=="rgba(0, 0, 0, 0)"||cs.backgroundImage!=="none")}
+ /* une étiquette posée dans un coin (position absolue) ne bouge pas avec la marge : on la décale du coin */
+ function coins(t,need){var R=t.getBoundingClientRect();[].forEach.call(t.children,function(c){if(!/\S/.test(c.textContent||"")||getComputedStyle(c).position!=="absolute")return;var q=c.getBoundingClientRect();
+  var bo=Math.abs(q.bottom-R.bottom)<need,to=Math.abs(q.top-R.top)<need,le=Math.abs(q.left-R.left)<need,ri=Math.abs(R.right-q.right)<need;
+  if((bo||to)&&(le||ri)){var k=need+"px";if(c._rfm!==k){c._rfm=k;if(le)c.style.setProperty("margin-left",k,"important");if(ri)c.style.setProperty("margin-right",k,"important");if(bo)c.style.setProperty("margin-bottom",Math.round(need/2)+"px","important");if(to)c.style.setProperty("margin-top",Math.round(need/2)+"px","important")}}})}
+ function marge(t,o,r,bas){if(!/\S/.test(t.textContent||"")||t.querySelector("canvas,video,textarea"))return;var need=Math.ceil(r*.3)+2,P=o.p,S=["top","right","bottom","left"];
+  coins(t,need);
+  /* bloc qui contient une photo ou un autre bloc arrondi : c'est l'intérieur qui se décale, pas lui (sinon un cadre blanc apparaît) */
+  if(t.querySelector("img,.rs-im")||[].some.call(t.querySelectorAll("*"),function(e){return !(e instanceof SVGElement)&&plein(e)}))return;
   for(var i=0;i<4;i++){if(bas&&i===0)continue;var k="padding-"+S[i];if(P[i]<need){if(t["_rp"+i]!==need){t._rpo=t._rpo||[];t._rpo[i]=P[i];t["_rp"+i]=need;t.style.setProperty(k,need+"px","important")}}else if(t["_rp"+i]){t["_rp"+i]=0;t.style.removeProperty(k)}}}
  function pose(t){var o=lit(t),w=t.offsetWidth,h=t.offsetHeight,m=Math.min(w,h);if(m<8)return;
   var v,bas;if(o.tu)v=K*m;else{if(m<MIN||o.pc)return;var r=Math.max(o.tl,o.br);if(r<6||r>=m/2-1)return;if(o.tl>0&&o.br>0)v=K*m;else if(!o.tl&&o.br>0){v=KB*m;bas=1}else return}
