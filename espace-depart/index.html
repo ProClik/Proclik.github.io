@@ -27,13 +27,17 @@ html.pc-avant[data-theme="dark"]{background:#1C1C1E!important}@media (prefers-co
    à moitié, on réessaie tout seul (3 fois), puis un bouton « Réessayer ». Rien n'est effacé. */
 (function(){var R=document.documentElement,M=window.PCMANQUE=[];R.classList.add("pc-avant");setTimeout(function(){R.classList.remove("pc-avant")},3000);document.addEventListener("DOMContentLoaded",function(){if(!document.getElementById("pc-ouv")&&!document.getElementById("pc-ouk"))R.classList.remove("pc-avant")});
 addEventListener("error",function(e){var t=e.target;if(!t||!t.tagName)return;var u=t.tagName==="SCRIPT"?t.src:(t.tagName==="LINK"&&/stylesheet/.test(t.rel)?t.href:"");if(u&&u.indexOf(location.origin)===0)M.push(u)},true);
+addEventListener("error",function(e){if(e&&e.error&&e.error.name==="SyntaxError"&&e.filename&&e.filename.indexOf(location.origin)===0)M.push(e.filename)});
 function essai(){try{return +sessionStorage.getItem("pc-essai")||0}catch(e){return 0}}
 function ecran(n){var o=document.getElementById("pc-casse");if(!o){o=document.createElement("div");o.id="pc-casse";document.body.appendChild(o)}
  o.innerHTML=n<3?'<div><b>Connexion faible</b><p>L’Espace se recharge…</p></div>':'<div><b>Connexion trop faible</b><p>L’Espace n’a pas pu se charger entièrement.<br>Rien n’est perdu.</p><button type="button">Réessayer</button></div>';
  var b=o.querySelector("button");if(b)b.onclick=function(){try{sessionStorage.setItem("pc-essai","0")}catch(e){}location.reload()}}
 addEventListener("load",function(){setTimeout(function(){
- var casse=M.length||!window.PCF2||!window.PCEP||!window.PCBarre;
+ /* 8/12 : + le nouveau style n'a pas démarré (rf.js coupé en route par un internet faible : pas d'erreur de chargement, mais rien n'a tourné) */
+ var casse=M.length||!window.PCF2||!window.PCEP||!window.PCBarre||!R.classList.contains("rf");
  if(!casse){try{sessionStorage.removeItem("pc-essai")}catch(e){}return}
+ /* un fichier cassé ne doit pas rester dans la copie de l'appareil : il est retiré avant de recharger */
+ try{var U=M.slice();if(!R.classList.contains("rf"))[].forEach.call(document.scripts,function(x){if(/\/rf\.js/.test(x.src))U.push(x.src)});if(U.length&&window.caches)caches.keys().then(function(K){K.forEach(function(k){caches.open(k).then(function(c){U.forEach(function(u){c.delete(u)})})})})}catch(e){}
  var n=essai();ecran(n);
  if(n<3){try{sessionStorage.setItem("pc-essai",String(n+1))}catch(e){}var go=function(){setTimeout(function(){location.reload()},700*(n+1))};if(navigator.onLine===false)addEventListener("online",go,{once:true});else go()}
  else addEventListener("online",function(){try{sessionStorage.setItem("pc-essai","0")}catch(e){}location.reload()},{once:true});
@@ -1830,7 +1834,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <script src="devis.js?v=17"></script>
 <script src="commandes.js?v=6"></script>
 <link rel="stylesheet" href="chantiers.css?v=84">
-<script src="photos-demo.js?v=3"></script><link rel="stylesheet" href="marge.css?v=9"><script src="marge.js?v=3"></script><script src="chantiers.js?v=143"></script><script src="equipe.js?v=21"></script><script src="journee.js?v=24"></script><script src="adresse.js?v=3"></script><script src="plans.js?v=57"></script>
+<script src="photos-demo.js?v=3"></script><link rel="stylesheet" href="marge.css?v=9"><script src="marge.js?v=3"></script><script src="chantiers.js?v=145"></script><script src="equipe.js?v=21"></script><script src="journee.js?v=24"></script><script src="adresse.js?v=3"></script><script src="plans.js?v=57"></script>
 <script src="planning-ajout.js?v=12"></script><script src="entretiens.js?v=4"></script>
 <link rel="stylesheet" href="depenses.css?v=11">
 <script src="depenses.js?v=17"></script>
@@ -1861,8 +1865,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <link rel="stylesheet" href="ecrans-forme.css?v=11"><script src="ecrans-forme.js?v=14"></script>
 <link rel="stylesheet" href="achats-forme.css?v=5"><script src="achats-forme.js?v=2"></script><link rel="stylesheet" href="produits-forme.css?v=2"><script src="produits-forme.js?v=2"></script><link rel="stylesheet" href="prodw.css?v=8"><script src="prodw.js?v=4"></script><link rel="stylesheet" href="rgw.css?v=7"><script src="rgw.js?v=2"></script><link rel="stylesheet" href="tuiles-b.css?v=6"><link rel="stylesheet" href="barre3.css?v=11"><link rel="stylesheet" href="cal-barre.css?v=16"><link rel="stylesheet" href="acc-e.css?v=48"><link rel="stylesheet" href="parler-forme.css?v=2"><script src="parler-forme.js?v=1"></script><script src="presentation-forme.js?v=4"></script>
 <link rel="stylesheet" href="pages-forme.css?v=21"><link rel="stylesheet" href="cadre.css?v=3"><link rel="stylesheet" href="choix-forme.css?v=5"><link rel="stylesheet" href="predevis.css?v=3"><link rel="stylesheet" href="icones-couleur.css?v=7"><script src="roles.js?v=33"></script><script src="predevis.js?v=1"></script><link rel="stylesheet" href="pdw.css?v=28"><script src="pdw.js?v=26"></script><link rel="stylesheet" href="vue-devis.css?v=13">
-<link rel="stylesheet" href="rf.css?v=141"><script src="vue-devis.js?v=12"></script>
-<script src="rf.js?v=73"></script><script src="outils.js?v=7"></script><script src="rf-anim.js?v=3"></script><script src="saisie.js?v=15"></script><script src="reprise.js?v=1"></script>
+<link rel="stylesheet" href="rf.css?v=142"><script src="vue-devis.js?v=12"></script>
+<script src="rf.js?v=73"></script><script src="outils.js?v=8"></script><script src="rf-anim.js?v=3"></script><script src="saisie.js?v=15"></script><script src="reprise.js?v=1"></script>
 
 <script>/* 26/11 (Cyril) : copie de l'Espace sur l'appareil (sw.js), pour qu'il se rouvre tout de suite */if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){setTimeout(function(){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}},1500)});
 /* 7/12 : la copie ouverte n'était pas la dernière version : on recharge une fois, tout de suite (pas en pleine saisie : seulement dans les 20 premières secondes) */
