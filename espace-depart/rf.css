@@ -2163,3 +2163,9 @@ html.rf .rf-mx i{display:block;font-style:normal;font-size:13px;line-height:1.35
 html.rf .rftl.rf-dk .rf-mx i{color:rgba(255,255,255,.62)}
 @container (min-height:170px){html.rf .rf-mx{display:block!important;margin:0 0 10px!important}html.rf .rf-mxb{margin:8px 0 0!important}html.rf .rf-mx i:nth-child(n+2){display:none}}
 @container (min-height:215px){html.rf .rf-mx i:nth-child(n+2){display:block}}
+/* idée 4 : Créer — la ligne d'aide sous le nom */
+html.rf #ep-creer>button .rf-mxc{margin-top:auto!important;margin-bottom:6px!important;width:100%;text-align:left;font-weight:400}
+html.rf #ep-creer>button .rf-mxc i{white-space:normal;font-size:12.5px}
+html.rf .rf-mx{max-width:100%;min-width:0;align-self:stretch;text-align:left}
+html.rf .rg-home .ch-st .rf-mxr{margin:auto 0 8px!important}
+html.rf .rg-home .ch-st .rf-mxr+b{margin-top:0!important}

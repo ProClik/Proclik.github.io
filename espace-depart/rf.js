@@ -834,6 +834,9 @@ page();if(window.PCF2Rendre)PCF2Rendre();
 (function(){var d=document,R=d.documentElement,$=function(s,r){return (r||d).querySelector(s)},$$=function(s,r){return [].slice.call((r||d).querySelectorAll(s))};
  var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
  var CHV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
+ /* 8/12 idée 4 : le nom des réglages du groupe dans sa tuile, quand la tuile a la place (rf.css .rf-mx) */
+ function nomR(r){var b=$("b,strong,.t,.nm,label",r),t=(b||r).textContent.replace(/\s+/g," ").trim();return t.length>34?t.slice(0,33)+"…":t}
+ function mxR(L){var N=L.map(nomR).filter(function(n){return n.length>2});return N.length?'<span class="rf-mx rf-mxr">'+N.slice(0,4).map(function(n){return "<i>· "+esc(n)+"</i>"}).join("")+"</span>":""}
  function rg(){var xi=$("#x-in");if(!xi||!R.classList.contains("rfpg-on")||!$("#rg-moi",xi)){return}
   var G=$$(".rg-gr",xi).filter(function(g){return g.id&&!g.hidden&&$$(":scope>*",g).some(function(r){return !r.hidden})});if(!G.length)return;
   var home=$(".rg-home",xi);
@@ -843,7 +846,7 @@ page();if(window.PCF2Rendre)PCF2Rendre();
   var h;
   if(!o){h='<div class="ch-stg">'+G.map(function(g){var tt=$("#"+g.id+"-t",xi),L=$$(":scope>*",g).filter(function(r){return !r.hidden}),ic=null;
      L.some(function(r){var a=$(".av svg",r);if(a){ic=a.outerHTML;return true}});
-     return '<button type="button" class="ch-st" data-rgo="'+g.id+'"><span class="ch-sti">'+(ic||"")+'</span><b>'+esc((tt?tt.textContent:"").replace(/^(Mon|Ma|Mes) /,"").replace(/^./,function(c){return c.toUpperCase()}))+'</b><small>'+L.length+' réglage'+(L.length>1?'s':'')+'</small></button>'}).join("")+'</div>'}
+     return '<button type="button" class="ch-st" data-rgo="'+g.id+'"><span class="ch-sti">'+(ic||"")+'</span>'+mxR(L)+'<b>'+esc((tt?tt.textContent:"").replace(/^(Mon|Ma|Mes) /,"").replace(/^./,function(c){return c.toUpperCase()}))+'</b><small>'+L.length+' réglage'+(L.length>1?'s':'')+'</small></button>'}).join("")+'</div>'}
   else{var tt2=$("#"+o+"-t",xi);h='<button type="button" class="rg-bk" data-rgo="">'+CHV+'<span>'+esc(tt2?tt2.textContent:"")+'</span></button>'}
   if(home._h!==h){home._h=h;home.innerHTML=h}
   G.forEach(function(g){g.classList.toggle("rg-on",g===g0)});xi.classList.add("rg-rf");
