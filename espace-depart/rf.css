@@ -2160,3 +2160,10 @@ html.rf .rf-agn{gap:4px}
 html.rf .rf-agn .rf-agf{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;font-size:17px;line-height:1;cursor:pointer;flex:none}
 html.rf .rf-agn .rfwk.rf-agw{flex:1 1 auto;min-width:0;margin:0}
 html.rf .rf-agw .rfd.rf-tod,html.rf .rf-agw .rfd.rf-tod b{color:#111!important}html.rf .rf-agw .rfd.rf-on:not(.rf-tod) b{color:#fff}
+/* 8/12 18h Cyril « même forme que l'Accueil » : la bande du chantier = celle de l'Accueil (7 jours, même écart, mêmes pastilles) */
+html.rf .rf-agb{margin:0 0 4px}
+html.rf .rfwk.rf-agw{display:flex;overflow:visible;-webkit-mask-image:none;mask-image:none;justify-content:flex-start;gap:max(2px,calc((100% - 308px)/6));margin:14px -4px 0;padding:0 4px;touch-action:pan-y}
+html.rf .rfwk.rf-agw .rfd{width:44px;max-width:none;flex:none}
+html.rf .rf-agw .rfd.rf-tod,html.rf .rf-agw .rfd.rf-tod b{color:#111!important}
+html.rf .rfwk.rf-agw .rfd{width:min(44px,calc((100% - 12px)/7))}
+html.rf .rfwk.rf-agw{gap:max(2px,calc((100% - 308px)/6))}

@@ -806,6 +806,11 @@ function pgVeille(v){var V=vue(v);if(!V||PGOBS[v])return;var tm=0;
 d.addEventListener("input",function(e){var pi=e.target;if(!pi.dataset||!pi.dataset.rfgq)return;var V=pi.closest(".view"),c=V&&PG[V.id.slice(2)];var o=c&&c.q?$(c.q+" input",V):null;if(!o)return;var val=pi.value,pos=pi.selectionStart;o.value=val;o.dispatchEvent(new Event("input",{bubbles:true}));
   /* la page se redessine (avec le bloc) : on garde le texte et le curseur dans le champ du bloc */
   if(!d.contains(pi)||d.activeElement!==pi){pgSync(V.id.slice(2));var n=$("#rfpgh [data-rfgq]",V);if(n){n.value=val;n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}}},true);
+/* 8/12 Planning du chantier : glisser la bande des jours du bloc noir = semaine d'avant / d'après (comme on fait défiler celle de l'Accueil) */
+(function(){var x0=null,y0=0,glis=0;d.addEventListener("pointerdown",function(e){var b=e.target.closest&&e.target.closest("#rfpgh .rf-agw");x0=b?e.clientX:null;y0=e.clientY;glis=0},true);
+ d.addEventListener("pointerup",function(e){if(x0===null)return;var dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy))return;glis=Date.now();
+  var V=e.target.closest(".view"),k=dx<0?"agw7":"agw-7",p=V&&$$("[data-rfpx]",V).filter(function(z){return z.dataset.rfpx===k})[0];if(p)p.click()},true);
+ d.addEventListener("click",function(e){if(glis&&Date.now()-glis<400&&e.target.closest&&e.target.closest("#rfpgh .rf-agw")){e.preventDefault();e.stopPropagation();glis=0}},true)})();
 d.addEventListener("click",function(e){var a=e.target.closest("#rfpgh [data-rfg],#rfpgc [data-rfg]");if(!a)return;var V=a.closest(".view"),v=V&&V.id.slice(2),c=PG[v];if(!c)return;
   var g=a.dataset.rfg;e.preventDefault();
   if(g==="add"){var b=$(c.add,V);if(b)b.click()}else if(g.indexOf("ch:")===0){e.stopPropagation();var gg=$(c.add,V);if(gg)gg.click();var nm=g.slice(3);setTimeout(function(){var cb=[].filter.call(d.querySelectorAll("[data-ct-c]"),function(x){return x.getAttribute("data-ct-c")===nm})[0];if(cb)cb.click()},60)}else if(g==="ret"){var rb=$(".rs-ret,[data-rs=home]",V);if(rb)rb.click()}else if(g.indexOf("px:")===0){var px=$$("[data-rfpx]",V).filter(function(x){return x.dataset.rfpx===g.slice(3)})[0];if(px)px.click()}else if(g==="qmic"){var mb=$(c.q+" .f2p-mic,"+c.q+" button",V);if(mb)mb.click()}
