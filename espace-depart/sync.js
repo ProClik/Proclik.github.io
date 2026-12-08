@@ -41,17 +41,20 @@ var refuse={};
    partait avant la lecture et remplaçait les vraies données du compte. */
 var relu=0;
 function envoyer(garder){if(!actif()||enCours)return;var m=meta(),L=CLES.filter(function(k){return m.k[k]&&m.k[k].sale&&!refuse[k]&&(relu||m.k[k].maj)});if(!L.length)return;
- enCours=1;var k=L[0],v=ls.getItem(k),corps=JSON.stringify({cle:k,val:v,base:(m.k[k]&&m.k[k].maj)||0});
+ enCours=1;var k=L[0],v=ls.getItem(k);
+ /* 8/12 : images rangées dans la grande mémoire quand la petite était pleine (stock-img.js) : remises avant l'envoi */
+ if(window.PCIMG&&!garder&&v&&v.indexOf('"idb:pcimg:')>=0){PCIMG.gonfle(v).then(function(vv){partir(vv)},function(){partir(v)})}else partir(v);
+ function partir(vv){var corps=JSON.stringify({cle:k,val:vv,base:(m.k[k]&&m.k[k].maj)||0});
  if(garder&&corps.length>60000){enCours=0;return}/* trop gros pour partir pendant la fermeture : part à la prochaine ouverture */
  appel('/espace/donnees',{method:'POST',body:corps},garder).then(function(r){var m2=meta();m2.k[k]=m2.k[k]||{};m2.k[k].maj=r.maj;
    if(ls.getItem(k)===v){delete m2.k[k].sale;/* un salarié : le service a gardé le planning du patron et n'a pris que sa part, on reprend sa version */if(typeof r.val==='string'&&r.val!==v){calme++;try{pose(k,r.val)}finally{calme--}}}ecrisMeta(m2);enCours=0;etat('ok');envoyer()},
-  function(e){enCours=0;if(/Tiroir (inconnu|réservé)/.test(e.message)){refuse[k]=1;envoyer();return}etat('attente',e.message);if(!arret){clearTimeout(minuteur);minuteur=setTimeout(envoyer,30000)}})}
+  function(e){enCours=0;if(/Tiroir (inconnu|réservé)/.test(e.message)){refuse[k]=1;envoyer();return}etat('attente',e.message);if(!arret){clearTimeout(minuteur);minuteur=setTimeout(envoyer,30000)}})}}
 
 /* Sécurité n° 1 : avant de remplacer ce qui est sur l'appareil par la version du service, une copie est gardée ici
    (« pc-sync-sauve », la dernière par tiroir). Si l'appareil est plein, on garde au moins le service (historique). */
-function sauve(k,v){if(v==null||v.length>1e6)return;try{var x=lit('pc-sync-sauve')||{};x[k]={le:Date.now(),val:v};
+function sauve(k,v){if(v==null||v.length>3e5)return;/* 8/12 : plus de grosses copies (images) : elles remplissaient le téléphone ; le service garde l'historique */try{var x=lit('pc-sync-sauve')||{};x[k]={le:Date.now(),val:v};
  /* jamais plus de ~1,5 million de caractères : la place de l'appareil reste pour l'Espace lui-même */
- var K=Object.keys(x).sort(function(a,b){return x[b].le-x[a].le}),t=0;K.forEach(function(c){t+=x[c].val.length;if(t>15e5)delete x[c]});
+ var K=Object.keys(x).sort(function(a,b){return x[b].le-x[a].le}),t=0;K.forEach(function(c){t+=x[c].val.length;if(t>6e5)delete x[c]});
  set0.call(ls,'pc-sync-sauve',JSON.stringify(x))}catch(e){try{rem0.call(ls,'pc-sync-sauve')}catch(e2){}}}
 function pose(k,val){sauve(k,ls.getItem(k));set0.call(ls,k,val)}
 
