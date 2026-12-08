@@ -1539,16 +1539,18 @@ function agendaV(c){var eq=!agSolo()&&eqcOn(c),T=agIso(X.TODAY||new Date()),fini
  return hero+'<button type="button" id="ch-agdates" hidden></button>'+agBande(c,w,eq,T,fini)+agTuiles(c,Q,fini,np)}
 /* 8/12 18h Cyril « le planning dans le bloc noir comme sur l'accueil » : la semaine passe dans le bloc noir (même bande que l'Accueil),
    dessous les personnes de la semaine en tuiles qui remplissent la page. Toucher un jour = l'ajouter ou le retirer (comme avant). */
-function agBande(c,w,eq,T,fini){var wf=agPlus(w,4),h='',bt='';
- for(var i=0;i<5;i++){var k=agPlus(w,i),d=new Date(k+'T12:00:00'),L=agJourCh(c,k),jc=L.some(agEstCh),q=eq&&jc?PCEQ.qui(c.id,k):[];
+function agBande(c,w,eq,T,fini){var h='',bt='';
+ /* 8/12 Cyril « la même forme que celle qu'on a bloquée » : exactement la bande de l'Accueil (7 jours, aujourd'hui en blanc, points dessous :
+    le 1er doré = jour du chantier, gris = une personne de plus, rouge = il manque quelqu'un). Glisser la bande = semaine d'avant / d'après. */
+ for(var i=0;i<7;i++){var k=agPlus(w,i),d=new Date(k+'T12:00:00'),we=i>4,L=agJourCh(c,k),jc=L.some(agEstCh),q=eq&&jc?PCEQ.qui(c.id,k):[];
   var sq=L.filter(function(e){return e.k==='st'&&e.x&&e.x.st}).map(function(e){return PCPLAN.st.de(e.x.st)}).filter(Boolean);
   var abs=q.filter(function(p){return agPres(c,'sal:'+p.n,k)==='non'}).length+sq.filter(function(t){return agPres(c,t.id,k)==='non'}).length;
-  var man=eq&&jc?Math.max(0,PCEQ.besoin(c.id,k)-q.length)+abs:abs,n=Math.min(3,q.length+sq.length),pts='';
-  for(var j=0;j<n;j++)pts+='<i></i>';if(man)pts+='<i class="rf-rd"></i>';else if(jc&&!n)pts+='<i class="rf-c"></i>';
-  h+='<div class="rfd'+(k===T?' rf-tod':'')+(jc?' rf-on':'')+'"'+(fini?'':' data-rfg="px:agt'+k+'" role="button" data-pk')+' aria-label="'+JS7[d.getDay()]+' '+d.getDate()+(jc?' : jour de chantier':'')+'"><div class="rf-l"><span class="rf-j">'+JS7[d.getDay()].slice(0,1)+'</span><b>'+d.getDate()+'</b></div><span class="rf-pts">'+pts+'</span></div>';
-  if(!fini)bt+='<button type="button" hidden data-agt="'+k+'" data-rfpx="agt'+k+'"></button>'}
- var fl=function(n,l,t){return '<span class="rf-agf" role="button" data-pk data-rfg="px:agw'+n+'" aria-label="'+l+'">'+t+'</span>'};
- return '<div class="chag-band" hidden data-sem="Semaine '+agSemNo(new Date(w+'T12:00:00'))+'"><div class="rf-agn">'+fl(-7,'Semaine d’avant','‹')+'<div class="rfwk rf-agw">'+h+'</div>'+fl(7,'Semaine d’après','›')+'</div></div>'+bt+
+  var man=eq&&jc?Math.max(0,PCEQ.besoin(c.id,k)-q.length)+abs:abs,pts='';
+  if(jc){pts='<i class="rf-c"></i>';for(var j=1;j<Math.min(3,q.length+sq.length);j++)pts+='<i></i>'}if(man)pts=pts.replace(/<i><\/i>$/,'')+'<i class="rf-rd"></i>';
+  var tap=!fini&&!we;
+  h+='<div class="rfd'+(k===T?' rf-tod':'')+'"'+(tap?' data-rfg="px:agt'+k+'" role="button" data-pk':'')+' aria-label="'+JS7[d.getDay()]+' '+d.getDate()+(jc?' : jour de chantier':'')+'"><div class="rf-l"><span class="rf-j">'+JS7[d.getDay()].slice(0,1)+'</span><b>'+d.getDate()+'</b></div><span class="rf-pts">'+pts+'</span></div>';
+  if(tap)bt+='<button type="button" hidden data-agt="'+k+'" data-rfpx="agt'+k+'"></button>'}
+ return '<div class="chag-band" hidden data-sem="Semaine '+agSemNo(new Date(w+'T12:00:00'))+'"><div class="rfwk rf-agw">'+h+'</div></div>'+bt+
   '<button type="button" hidden data-agw="-7" data-rfpx="agw-7"></button><button type="button" hidden data-agw="7" data-rfpx="agw7"></button>'}
 function agTuiles(c,Q,fini,np){var t=Q.map(function(p,i){var et=p.etat==='ok'?'Confirmé':p.etat==='non'?'Absent '+p.non+' j':np(p)?'Pas prévenu':'En attente';
   return '<button type="button" class="ch-st chag-t" data-agq="'+i+'"><span class="ch-sti chag-pa'+(p.st?' st':'')+(p.etat?' '+p.etat:'')+(np(p)?' np':'')+'">'+(p.st?agStCh(p.t):p.ini)+agBadge(p.etat)+'</span><b>'+esc(p.st?p.n:String(p.n).split(' ')[0])+'</b><small class="'+(np(p)?'chag-np':'')+'">'+et+'</small></button>'});

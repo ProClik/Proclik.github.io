@@ -1297,3 +1297,13 @@ html.rf.rfpg-on #chx .chag2 .ch-st small.chag-np{color:var(--rf-red)}
 html.rf.rfpg-on body:not(#z) #chx .chag2{align-content:stretch;align-items:stretch;grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
 html.rf.rfpg-on body:not(#z) #chx .chag2>.ch-st{align-self:stretch;height:auto;min-height:0;max-height:none;margin:0}
 html.rf.rfpg-on body:not(#z) #chx .chag2 .ch-st .chag-pa{width:clamp(34px,min(30cqh,24cqw),96px);height:clamp(34px,min(30cqh,24cqw),96px);font-size:clamp(13px,min(11cqh,9cqw),36px)}
+/* 8/12 grille la plus carrée (choix Cyril 17h25, comme carre()) : 1 à 4 tuiles l'une sous l'autre, sinon 2 colonnes, 3 sur grand écran dès 7 */
+html.rf.rfpg-on body:not(#z) #chx .chag2:is(.n1,.n2,.n3,.n4){grid-template-columns:1fr}
+html.rf.rfpg-on body:not(#z) #chx .chag2:is(.n1,.n2,.n3,.n4)>.ch-st:last-child:nth-child(odd){grid-column:auto}
+@media (min-width:600px){html.rf.rfpg-on body:not(#z) #chx .chag2:not(.n1):not(.n2):not(.n3):not(.n4):not(.n5):not(.n6){grid-template-columns:repeat(3,minmax(0,1fr))}html.rf.rfpg-on body:not(#z) #chx .chag2:not(.n1):not(.n2):not(.n3):not(.n4):not(.n5):not(.n6)>.ch-st:last-child:nth-child(odd){grid-column:auto}}
+/* tuile large et basse (grille d'une colonne) : rond à gauche, nom et état à droite, comme une ligne de carte */
+html.rf.rfpg-on body:not(#z) #chx .chag2:is(.n1,.n2,.n3,.n4) .ch-st>.ch-sti{position:absolute;left:clamp(12px,5cqw,24px);top:50%;transform:translateY(-50%);width:clamp(30px,min(46cqh,16cqw),72px);height:clamp(30px,min(46cqh,16cqw),72px);font-size:clamp(12px,min(18cqh,6cqw),28px)}
+html.rf.rfpg-on body:not(#z) #chx .chag2:is(.n1,.n2,.n3,.n4) .ch-st>b,html.rf.rfpg-on body:not(#z) #chx .chag2:is(.n1,.n2,.n3,.n4) .ch-st>small{margin-left:calc(clamp(30px,min(46cqh,16cqw),72px) + 14px)}
+html.rf.rfpg-on body:not(#z) #chx .chag2:is(.n1,.n2,.n3,.n4) .ch-st>b{margin-top:auto;padding-top:0;font-size:clamp(13px,min(20cqh,6cqw),26px)}
+html.rf.rfpg-on body:not(#z) #chx .chag2:is(.n1,.n2,.n3,.n4) .ch-st>small{margin-bottom:auto;font-size:clamp(11px,min(13cqh,4.5cqw),18px)}
+html.rf.rfpg-on body:not(#z) #chx .chag2 .ch-st{position:relative;justify-content:flex-start}
