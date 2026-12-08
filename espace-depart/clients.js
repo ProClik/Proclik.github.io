@@ -192,6 +192,10 @@ function ficheClient(k,keep){var o=DOS[k];if(!o)return;FK=k;var F=faDe(k),V=dvDe
  else if(o.ch&&CH[o.ch])go='<button class="btn go" data-ch="'+o.ch+'">Voir le chantier</button>';
  else if(o.k==='visite')go='<button class="btn go" data-dos="'+k+'">Préparer la visite</button>';
  else go='<button class="btn go" data-cnew="devis|'+k+'">Faire un devis</button>';
+ if(rfT()){FC={k:k,nom:o.n,o:o,demo:1,seg:{pre:P.map(function(v){return ligneDv(v,1)}).join(''),dv:S.map(function(v){return ligneDv(v,1)}).join(''),fa:F.map(function(f){return ligneFa(f,1)}).join('')},hist:o.hist||[]};
+  var mg=window.PCMARGE?PCMARGE.cli(k):null;
+  X.xopen(o.n,(o.t?o.t+' · ':'')+(o.v||''),'<div class="iv-f iv-seul cl-f2"><div hidden>'+coord(o)+'<div class="clw clw-ou"><small>Où on en est</small><b>'+esc(e[0])+'</b>'+go.replace('class="btn go"','class="btn go cf-in"')+'</div></div>'+
+   grille(FC,{pre:P.length,dv:S.length,fa:F.length,reste:r,marge:mg&&mg.ht?mg:null,ent:entOn()?PCENT.bloc({cle:k,nom:o.n,tel:o.tel,ville:o.v}):'',dos:o.chat&&(o.chat.length||o.ph.length)?k:'',sup:'data-csup="'+k+'"'})+'</div>','<button class="btn" data-xclose>Fermer</button>',null,keep);return}
  var h='<div class="cf cl-f">'+coord(o)+(window.PCMARGE?PCMARGE.html(PCMARGE.cli(k),'cli:'+k,'sur tous ses chantiers, après achats, frais et salariés'):'')+'<div class="clw clw-ou"><small>Où on en est</small><b>'+esc(e[0])+'</b>'+go.replace('class="btn go"','class="btn go cf-in"')+'</div>'+(entOn()?PCENT.bloc({cle:k,nom:o.n,tel:o.tel,ville:o.v}):'')+menuFiche({pre:P.length,dv:S.length,fa:F.length})+'<div class="cl-docs">'+corps+'</div>';
  if(o.hist&&o.hist.length)h+='<details class="xsec cl-hist"><summary>Historique</summary><div class="card"><ul class="tl">'+o.hist.map(function(x,i,a){return '<li class="'+(i===a.length-1?'last':'')+'"><small>'+esc(x[0])+'</small>'+esc(x[1])+'</li>'}).join('')+'</ul></div></details>';
  if(o.chat&&(o.chat.length||o.ph.length))h+='<button type="button" class="btn sm cf-tout" data-dos="'+k+'">Sa demande complète : conversation, photos ›</button>';
@@ -210,7 +214,7 @@ function ficheVraie(c){var V=window.PCV;if(!V||!V.api)return;
   V.api('/espace/documents?c='+encodeURIComponent(c)).then(function(x){if(VF.c!==c)return;VF.docs=x.documents||[];rendreVraie(1)},function(e){if(VF.c!==c)return;VF.docs=[];VF.err=VF.err||e.message;rendreVraie(1)});}
  rendreVraie(0);}
 function rendreVraie(maj){var c=VF.c,base=VC[c]||{nom:'Client'},d=VF.dem,k=(d&&d.contact)||{};
- if(maj&&!document.querySelector('#xsheet.on .cl-f[data-c="'+c+'"]'))return;
+ if(maj&&!document.querySelector('#xsheet.on :is(.cl-f,.cl-f2)[data-c="'+c+'"]'))return;
  var o={vrai:1,n:base.nom||k.nom,type:base.type,prenom:k.prenom||base.prenom,tel:k.telephone||base.telephone,mail:k.email||base.email,rue:k.adresse||base.adresse,cp:k.cp||base.cp,v:k.ville||base.ville,siret:base.siret,entreprise:base.entreprise,kbis:base.kbis};
  var P=d?d.pre_devis||[]:null,Dv=VF.docs?VF.docs.filter(function(x){return x.type==='devis'}):null,Fa=VF.docs?VF.docs.filter(function(x){return x.type!=='devis'&&x.type!=='avoir'}):null;
  if(!fseg&&P&&VF.docs)fseg=P.length?'pre':Dv.length?'dv':Fa.length?'fa':'pre';
@@ -218,8 +222,59 @@ function rendreVraie(maj){var c=VF.c,base=VC[c]||{nom:'Client'},d=VF.dem,k=(d&&d
  if(fs==='pre')corps=!P?att:P.length?'<div class="card lst cf-l">'+P.slice(0,4).map(function(p,i){return '<button class="cf-li" type="button" data-vc="'+esc(c)+'"><span class="cf-av cf-doc">'+I('<path d="M13 21H6V3h8l4 4v4"/><path d="M14 3v4h4M9 9h4M9 13h3"/>')+'</span><span class="tx"><b>'+(i?'Pré-devis plus ancien':'Pré-devis')+'</b><small>'+esc(jour(p.le)||'')+(p.resume?' · '+esc(p.resume):'')+'</small></span><span class="cf-m"><b>'+(p.totaux&&p.totaux.total_ht!=null?eur(+p.totaux.total_ht):'')+'</b><span class="pill '+(i?'grey':'todo')+'">'+(i?'Ancien':'Ouvrir')+'</span></span></button>'}).join('')+'</div>':'<div class="card cf-rien"><b>Aucun pré-devis</b><span>Quand ce client remplit le formulaire, Cliky prépare son pré-devis ici.</span></div>';
  else if(fs==='dv')corps=!Dv?att:Dv.length?'<div class="card lst cf-l">'+Dv.map(ligneVdoc).join('')+'</div>':'<div class="card cf-rien"><b>Aucun devis</b><span>Un pré-devis validé devient un devis VosFactures, il arrive ici.</span></div>';
  else corps=!Fa?att:Fa.length?'<div class="card lst cf-l">'+Fa.map(ligneVdoc).join('')+'</div><p class="hint">Les factures d\'acompte sont rangées ici aussi.</p>':'<div class="card cf-rien"><b>Aucune facture</b><span>La facture d\'acompte se crée à l\'acceptation du devis.</span></div>';
+ if(rfT()){var nP=P?P.length:0;FC={k:c,nom:o.n,o:o,charge:!P||!VF.docs,seg:{pre:P?P.slice(0,4).map(function(p,i){return '<button class="cf-li" type="button" data-vc="'+esc(c)+'"><span class="cf-av cf-doc">'+I('<path d="M13 21H6V3h8l4 4v4"/><path d="M14 3v4h4M9 9h4M9 13h3"/>')+'</span><span class="tx"><b>'+(i?'Pré-devis plus ancien':'Pré-devis')+'</b><small>'+esc(jour(p.le)||'')+(p.resume?' · '+esc(p.resume):'')+'</small></span><span class="cf-m"><b>'+(p.totaux&&p.totaux.total_ht!=null?eur(+p.totaux.total_ht):'')+'</b><span class="pill">'+(i?'Ancien':'Ouvrir')+'</span></span></button>'}).join(''):'',dv:Dv?Dv.map(ligneVdoc).join(''):'',fa:Fa?Fa.map(ligneVdoc).join(''):''},hist:[]};
+  X.xopen(o.n||'Client',[o.v,base.demande].filter(Boolean).join(' · '),'<div class="iv-f iv-seul cl-f2" data-c="'+esc(c)+'"><div hidden>'+coord(o)+'</div>'+(VF.err?'<p class="hint cl-err">'+esc(VF.err)+'</p>':'')+
+   grille(FC,{pre:P?nP:null,dv:Dv?Dv.length:null,fa:Fa?Fa.length:null,ent:entOn()?PCENT.bloc({cle:c,nom:o.n,tel:o.tel,ville:o.v}):'',sup:'data-csupv="'+esc(c)+'"'})+'</div>','<button class="btn" data-xclose>Fermer</button>'+(nP?'<button class="btn go" data-vc="'+esc(c)+'">Ouvrir le pré-devis</button>':''),null,false);return}
  var h='<div class="cf cl-f" data-c="'+esc(c)+'">'+coord(o)+(VF.err?'<p class="hint cl-err">'+esc(VF.err)+'</p>':'')+(entOn()?PCENT.bloc({cle:c,nom:o.n,tel:o.tel,ville:o.v}):'')+menuFiche({pre:P?P.length&&1:0,dv:Dv?Dv.length:0,fa:Fa?Fa.length:0},fs)+'<div class="cl-docs">'+corps+'</div>'+supBouton('data-csupv="'+esc(c)+'"')+'</div>';
  X.xopen(o.n||'Client',[o.v,base.demande].filter(Boolean).join(' · '),h,'<button class="btn" data-xclose>Fermer</button>'+(P&&P.length?'<button class="btn go" data-vc="'+esc(c)+'">Ouvrir le pré-devis</button>':''),null,false);}
+
+/* 8/12 Cyril : toutes les fenêtres au style tuiles, rien ne défile (SE compris), même aspect partout.
+   La fiche client : l'essentiel dans le bloc noir (où on en est, Appeler, SMS, Mail, Itinéraire : rf.js), le reste en tuiles.
+   Chaque tuile ouvre sa fenêtre (aussi en tuiles) par-dessus la fiche ; « Retour » revient à la fiche. */
+function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
+var FC=null,ICF={doc:I('<path d="M13 21H6V3h8l4 4v4"/><path d="M14 3v4h4M9 9h4M9 13h3"/><path d="M19.5 13.5l-5.5 5.5-.6 2.6 2.6-.6 5.5-5.5z"/>'),eur:I('<path d="M17 6.5a6.5 6.5 0 1 0 0 11M5 10.5h8M5 13.5h8"/>'),
+ hist:I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),pin:I('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
+ tel:I('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),id:I('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16a3.4 3.4 0 0 1 6.4 0M14 10h4M14 13.5h3"/>')};
+function tuile(at,ic,b,sm,det,cl){var t=/^href=/.test(at)?'a':'button';return '<'+t+(t==='button'?' type="button"':'')+' class="rs-t rs-b'+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+(det?'<span class="iv-d">'+det+'</span>':'')+'</'+t+'>'}
+function info(ic,b,sm){return '<div class="rs-t rs-b"><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</div>'}
+/* une ligne de document (pré-devis, devis, facture) devient une tuile qui garde son action (data-cfa, data-cdv, data-vc, data-cpdf…) */
+function lignes(h){var d=document.createElement('div');d.innerHTML=h||'';return [].slice.call(d.querySelectorAll('.cf-li')).map(function(r){
+ var at=[].slice.call(r.attributes).filter(function(a){return /^data-/.test(a.name)}).map(function(a){return a.name+'="'+esc(a.value)+'"'}).join(' '),
+  q=function(s){var e=r.querySelector(s);return e?e.textContent.replace(/^[\s·]+|[\s·]+$/g,'').trim():''},ic=r.querySelector('.cf-av');
+ return {b:q('.tx b'),s:[q('.cf-m b'),q('.cf-m .pill')].filter(Boolean).join(' · '),d:q('.tx small'),h:tuile(at,ic?ic.innerHTML:IC.fact,q('.tx b'),[q('.cf-m b'),q('.cf-m .pill')].filter(Boolean).join(' · '),q('.tx small')?'<q>'+esc(q('.tx small'))+'</q>':'')}})}
+function grille(C,n){var L=function(g){return lignes(C.seg[g])},der=function(g){var l=L(g)[0];return l?'<q>'+esc(l.b+(l.s?' · '+l.s:''))+'</q>':''},cpt=function(x,un,pl,f){return x==null?'Chargement…':x?x+' '+(x>1?pl:un):(f||'Aucun')},
+ o=C.o,adr=o.adr||[o.rue,[o.cp,o.v].filter(Boolean).join(' ')].filter(Boolean).join(', '),T=[
+ tuile('data-cl2="pre"',ICF.doc,'Pré-devis',cpt(n.pre,'en cours','en cours'),der('pre')),
+ tuile('data-cl2="dv"',ICP.ok,'Devis validés',cpt(n.dv,'devis','devis'),der('dv')),
+ tuile('data-cl2="fa"',IC.fact,'Factures',cpt(n.fa,'facture','factures','Aucune'),(n.reste?'<em>'+eur(n.reste)+' HT à encaisser</em>':'')+der('fa')),
+ tuile('data-cl2="coord"',ICF.pin,'Coordonnées',adr||(o.tel?String(o.tel):'Pas d\'adresse'),[o.tel&&adr?'<q>'+esc(o.tel)+'</q>':'',o.mail?'<q>'+esc(o.mail)+'</q>':''].join(''))];
+ if(n.marge)T.push(tuile('data-pcm="cli:'+esc(C.k)+'"',ICF.eur,'Il vous reste '+eur(n.marge.reste),n.marge.pct+' % du prix HT','<q>Sur tous ses chantiers, après achats, frais et salariés</q>',n.marge.reste<0?'':''));
+ if(n.ent){var d=document.createElement('div');d.innerHTML=n.ent;var nb=d.querySelectorAll('.cf-l>*').length,ad=d.querySelector('[data-entnew]');C.ent=n.ent;
+  T.push(tuile(nb?'data-cl2="ent"':'data-entnew="'+esc(ad?ad.getAttribute('data-entnew'):C.k)+'"',window.PCENT_IC||IC.plus,'Contrat d\'entretien',nb?nb+' appareil'+(nb>1?'s':''):'Ajouter un contrat',nb?'':'<q>L\'entretien sera rappelé au client chaque année.</q>'))}
+ if(n.dos)T.push(tuile('data-dos="'+esc(n.dos)+'"',IC.sms,'Sa demande complète','Conversation, photos'));
+ if(C.hist&&C.hist.length)T.push(tuile('data-cl2="hist"',ICF.hist,'Historique',C.hist[C.hist.length-1][1],'<q>'+esc(C.hist[C.hist.length-1][0])+'</q>'));
+ T.push(tuile(n.sup,IC.poub,'Supprimer ce client','On vérifie ses documents avant'));
+ return '<div class="iv-p rs-q n'+Math.min(T.length,6)+'">'+T.join('')+'</div>'}
+var SEGT={pre:['Pré-devis','Aucun pré-devis en cours','Quand le client remplit le formulaire, Cliky le prépare ici'],dv:['Devis validés','Aucun devis validé','Un pré-devis validé devient un devis'],fa:['Factures','Aucune facture','L\'acompte se crée quand le client signe']};
+function fen(titre,sous,T,pied){X.xopen(titre,sous,'<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(T.length,6)+'">'+T.join('')+'</div></div>',pied||'<button class="btn go" data-xclose>Retour</button>',null,true)}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#xsheet [data-cl2]');if(!b||!FC)return;e.preventDefault();var g=b.getAttribute('data-cl2'),C=FC,o=C.o;
+ if(SEGT[g]){if(C.charge&&!C.seg[g]){X.toast('Un instant','Les documents arrivent de VosFactures.');return}var T=lignes(C.seg[g]).map(function(l){return l.h});
+  if(!T.length)T=[info(g==='fa'?IC.fact:g==='dv'?ICP.ok:ICF.doc,SEGT[g][1],SEGT[g][2])];
+  if(C.demo&&g!=='fa')T.push(tuile('data-cnew="devis|'+esc(C.k)+'"',IC.plus,'Faire un devis','À la main, sans pré-devis'));
+  fen(SEGT[g][0],C.nom+(g==='fa'?' · acomptes compris':''),T)}
+ else if(g==='coord'){var t=telLien(o.tel),adr=o.adr||[o.rue,o.cp,o.v].filter(Boolean).join(' '),T=[];
+  T.push(t?tuile('href="tel:'+t+'"',ICF.tel,String(o.tel),'Appeler'):info(ICF.tel,'Pas de téléphone',''));
+  T.push(o.mail?tuile('href="mailto:'+encodeURIComponent(o.mail)+'"',ICP.mail,o.mail,'Écrire un mail'):info(ICP.mail,'Pas de mail',''));
+  T.push(adr?tuile('data-gps="'+esc(adr+(o.cp?'':', Isère'))+'"',ICF.pin,adr,'Itinéraire'):info(ICF.pin,'Pas d\'adresse',''));
+  T.push(info(ICF.id,estPro(o)?'Professionnel':'Particulier',[o.entreprise&&o.entreprise!==o.n?o.entreprise:'',estPro(o)&&(o.prenom||o.nom)?[o.prenom,o.nom].filter(Boolean).join(' '):''].filter(Boolean).join(' · ')||o.n));
+  if(o.siret)T.push(info(ICF.id,'SIRET',o.siret));
+  if(o.kbis)T.push(/^https:/.test(o.kbis)?tuile('href="'+esc(o.kbis)+'" target="_blank" rel="noopener"',ICF.doc,'Kbis','Voir le Kbis'):info(ICF.doc,'Kbis',o.kbis));
+  fen('Coordonnées',C.nom,T)}
+ else if(g==='hist')fen('Historique',C.nom,C.hist.slice().reverse().map(function(x){return info(ICF.hist,x[1],x[0])}));
+ else if(g==='ent'){var d=document.createElement('div');d.innerHTML=C.ent||'';var T=lignes(d.innerHTML).map(function(l){return l.h});var ad=d.querySelector('[data-entnew]');
+  if(!T.length)T=[].slice.call(d.querySelectorAll('.cf-l>*')).map(function(r){var at=[].slice.call(r.attributes).filter(function(a){return /^data-/.test(a.name)}).map(function(a){return a.name+'="'+esc(a.value)+'"'}).join(' '),bb=r.querySelector('b'),sm=r.querySelector('small');return tuile(at,window.PCENT_IC||IC.plus,bb?bb.textContent:r.textContent.trim(),sm?sm.textContent:'')});
+  if(ad)T.push(tuile('data-entnew="'+esc(ad.getAttribute('data-entnew'))+'"',IC.plus,'Ajouter un appareil','Un autre contrat'));
+  fen('Contrat d\'entretien',C.nom,T)}},true);
 
 /* ---------- supprimer un client (demande de Cyril, 3/11) ----------
    Un petit bouton discret tout en bas de la fiche, puis une page qui dit exactement ce qui va se passer, avant le bouton rouge.

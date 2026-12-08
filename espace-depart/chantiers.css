@@ -1235,7 +1235,7 @@ html.rf.rfpg-on[data-theme=dark] #xsheet .chs-t:not([aria-pressed="true"]) svg{b
 #xsheet .iv-pg button{width:44px;height:44px;border-radius:50%;border:0;background:var(--rf-card,#fff);font-size:22px;color:inherit;padding:0}
 #xsheet .iv-pg button:disabled{opacity:.35}#xsheet .iv-pg span{font-size:13px;font-weight:600;color:var(--rf-mute,#8E8E93);min-width:60px;text-align:center}
 #x-in>.iv-f>.iv-2{grid-template-columns:1fr auto}
-#x-in .iv-p:not(.iv-tous):not(.iv-ic){grid-template-columns:repeat(2,minmax(0,1fr))!important}#x-in .iv-p.iv-ic{grid-template-columns:repeat(3,minmax(0,1fr))!important}#x-in .iv-p.n1{grid-template-columns:1fr!important}
+#x-in .iv-p:not(.iv-tous):not(.iv-ic){grid-template-columns:repeat(2,minmax(0,1fr))!important}#x-in .iv-p.iv-ic{grid-template-columns:repeat(3,minmax(0,1fr))!important}#x-in .iv-p.n1:not(.iv-tous):not(.iv-ic){grid-template-columns:1fr!important}
 
 /* 8/12 Nouvelle note / Nouvelle photo en tuiles */
 #x-in>.rs-nt{grid-template-rows:minmax(110px,1fr) auto}

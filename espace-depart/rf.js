@@ -708,9 +708,9 @@ Object.keys(PG).forEach(function(k){RFP[k]=1});
 function hhMesure(){var b=$(".rfa .rfblk");if(!b||!b.offsetHeight||OUV)return;var h=b.offsetHeight;if(h>120&&h<420){var c=root.style.getPropertyValue("--rf-hh");if(c!==h+"px"){root.style.setProperty("--rf-hh",h+"px");try{localStorage.setItem("pc-rf-hh",String(h))}catch(er){}}}}
 try{var hh0=+localStorage.getItem("pc-rf-hh");if(hh0>120&&hh0<420)root.style.setProperty("--rf-hh",hh0+"px")}catch(er){}
 function hhSerre(){var L=$$(".view.rfpg.rf-act>.rfpgh .rfb:not(.rf-x0),#xsheet.rf-plein.on .xhead,.pcov:not([hidden])>.pcov-h");L.forEach(function(b){
-  if(b._hs&&b.scrollHeight<=b.clientHeight+1)return;for(var k=0;k<4;k++){if(b.scrollHeight<=b.clientHeight+1)break;b.classList.add("rf-serre"+(k+1))}b._hs=1})}
+  if(b._hs&&b.scrollHeight<=b.clientHeight+1)return;for(var k=0;k<5;k++){if(b.scrollHeight<=b.clientHeight+1)break;b.classList.add("rf-serre"+(k+1))}b._hs=1})}
 setInterval(function(){if(!tel()||!root.classList.contains("rfpg-on"))return;hhMesure();
-  $$(".view.rfpg>.rfpgh .rfb,#xsheet .xhead,.pcov>.pcov-h").forEach(function(b){if(b._hk!==b.innerHTML.length){b._hk=b.innerHTML.length;b._hs=0;b.classList.remove("rf-serre1","rf-serre2","rf-serre3","rf-serre4")}});hhSerre()},350);
+  $$(".view.rfpg>.rfpgh .rfb,#xsheet .xhead,.pcov>.pcov-h").forEach(function(b){if(b._hk!==b.innerHTML.length){b._hk=b.innerHTML.length;b._hs=0;b.classList.remove("rf-serre1","rf-serre2","rf-serre3","rf-serre4","rf-serre5")}});hhSerre()},350);
 function vue(v){return $("#v-"+v)}
 function txt(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim():""}
 function ongletInfo(b){var l=$("b:not(.tm-n)",b)||$("span:not([class])",b),n=$(".dvw-n,.clw-n,.prw-n,.tm-n",b);

@@ -571,6 +571,8 @@ html.rf .rfhero:active{opacity:.85}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein.rf-xhon .xhead{flex-wrap:wrap!important;row-gap:0!important}
 /* 6/12 iPhone SE : un titre long (« Pré-devis · Mme Durand ») poussait la croix seule sur une 2e ligne : le titre se partage la ligne avec elle */
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein.rf-xhon .xhead>div:first-child{flex:1 1 0;min-width:0}
+/* 8/12 : avec la base 0 du titre, le bloc noir (100 %) se mettait sur la même ligne et écrasait le titre (fiche client, pré-devis) : le titre prend sa ligne, le bloc noir passe dessous */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet.rf-plein.rf-xhon .xhead>div:first-child{flex-basis:calc(100% - 64px)}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh{flex:0 0 100%;width:100%;margin:2px -8px 0;color:#fff}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh .rfhero{margin-top:10px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) .sheet .rf-xh small.rfh-k{color:#8E8E93!important;font-size:12.5px!important}
@@ -794,6 +796,8 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre2 .rfhero .rf-s{display:no
 html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre3 .rfh-n{font-size:28px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre3 .rfseg{margin-top:10px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre4 .rfh-k{display:none!important}
+/* 8/12 fiche client : titre + où on en est + Appeler/SMS/Mail/Itinéraire dans la hauteur du bloc de l'Accueil : les ronds se resserrent un peu, les noms restent visibles */
+html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre5 .rf-xh .rfhero{margin-top:4px!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre5 .rf-xh .rf-xact{margin-top:6px!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre5 .rf-xh button.rf-xa{gap:3px!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x) .rf-serre5 .rf-xh button.rf-xa>span{width:40px!important;height:40px!important}
 /* Factures du compte connecté : seulement les vraies factures (l'exemple de démonstration ne s'affiche plus dessous) */
 html.rf.rfpg-on body:not(#z):not(#y):not(#x) #v-factures:has(#vfa)>:not(.rfpgh):not(#vfa){display:none!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v) #v-factures #vfa .vst.rf-cache{display:none!important}
