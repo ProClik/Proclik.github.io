@@ -1579,7 +1579,20 @@ function phLier(c){var box=$('#ch-phx'),pc=phPiece(c);
  if(bk)bk.addEventListener('click',function(){var S=phSel(c);if(!S||!S.S.length){X.toast('Touchez les photos à déplacer','');return}
   choixPc(c,pc,function(p){if(p===pc)return;var L=S.S.slice();setTimeout(function(){phDeplace(c,L,p,pc);phPose(c,p);recharger('photo')},0)},'Déplacer vers…')});
  if(!box)return;
- box.addEventListener('click',function(e){var t=e.target.closest('[data-php],[data-phk],[data-phplus]');if(!t)return;
+ /* 9/12 18h10 : comme Photos d'Apple, un appui long sur une photo commence le choix ; ensuite on glisse le doigt sur les photos
+    pour en prendre (ou en enlever) plusieurs d'un seul geste */
+ var GL=null,lp=0,dejaPtr=0;
+ function applique(t,on){var S=phSel(c);if(!S)return;t.dataset.phi.split(',').map(Number).forEach(function(i){var j=S.S.indexOf(i);if(on&&j<0)S.S.push(i);if(!on&&j>=0)S.S.splice(j,1)});phSelMaj(c)}
+ box.addEventListener('pointerdown',function(e){var t=e.target.closest('[data-phi]');if(!t)return;
+  if(phSel(c)){dejaPtr=Date.now();GL={on:!t.classList.contains('phx-on'),vus:[t]};applique(t,GL.on);try{box.releasePointerCapture&&box.releasePointerCapture(e.pointerId)}catch(_){}return}
+  if(!pc)return;var x0=e.clientX,y0=e.clientY;clearTimeout(lp);lp=setTimeout(function(){lp=0;dejaPtr=Date.now()+400;try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}
+   PHSEL={id:c.id,pc:pc,S:t.dataset.phi.split(',').map(Number)};recharger('photo')},480);
+  t._lp=function(ev){if(Math.abs(ev.clientX-x0)>10||Math.abs(ev.clientY-y0)>10){clearTimeout(lp);lp=0}}});
+ box.addEventListener('pointermove',function(e){if(lp){var t0=e.target.closest('[data-phi]');if(t0&&t0._lp)t0._lp(e)}
+  if(!GL)return;var el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest('#ch-phx [data-phi]');if(t&&GL.vus.indexOf(t)<0){GL.vus.push(t);applique(t,GL.on);try{navigator.vibrate&&navigator.vibrate(5)}catch(_){}}});
+ ['pointerup','pointercancel','pointerleave'].forEach(function(k){box.addEventListener(k,function(){GL=null;if(lp){clearTimeout(lp);lp=0}})});
+ box.addEventListener('contextmenu',function(e){if(e.target.closest('[data-phi]'))e.preventDefault()});
+ box.addEventListener('click',function(e){if(Date.now()-dejaPtr<500){e.preventDefault();return}var t=e.target.closest('[data-php],[data-phk],[data-phplus]');if(!t)return;
   if(t.dataset.php!=null){phPose(c,t.dataset.php);recharger('photo');return}
   if(t.dataset.phplus){phAutres(c);return}
   var S=phSel(c);if(S&&t.dataset.phi){var I=t.dataset.phi.split(',').map(Number),tous=I.every(function(i){return S.S.indexOf(i)>=0});
@@ -1615,10 +1628,23 @@ function phPanneau(host,c,cur,titre,cb){var v=host.querySelector('.phd');if(v)v.
 function phRafale(c,pc0){var pc=pc0||'Tout le chantier',n=0,der=null,flux=null,o=document.getElementById('ch-cam');if(o)o.remove();
  o=document.createElement('div');o.id='ch-cam';o.setAttribute('role','dialog');o.setAttribute('aria-label','Prendre des photos');
  o.innerHTML='<video playsinline muted autoplay></video><div class="cam-ko" hidden><b>Appareil photo</b><small>ProClik n\'a pas accès à l\'appareil photo. Utilisez celui du téléphone : une photo à chaque appui, rangée dans la pièce choisie.</small><button type="button" class="cam-alt">Prendre une photo</button></div>'+
-  '<div class="cam-h"><button type="button" class="cam-r" data-camx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button><button type="button" class="cam-pc" data-campc><small>Pièce</small><b></b><i>Changer</i></button></div>'+
-  '<div class="cam-b"><span class="cam-der" aria-live="polite"></span><button type="button" class="cam-dec" data-camdec aria-label="Prendre la photo"><i></i></button><button type="button" class="cam-ok" data-camok>Terminé</button></div><div class="cam-fl"></div>';
+  '<div class="cam-h"><button type="button" class="cam-r" data-camx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button><span class="cam-t">'+esc(c.n)+'</span></div>'+
+  '<div class="cam-b"><div class="cam-pcs" role="radiogroup" aria-label="Pièce où ranger les photos"></div><span class="cam-der" aria-live="polite"></span><button type="button" class="cam-dec" data-camdec aria-label="Prendre la photo"><i></i></button><button type="button" class="cam-ok" data-camok>Terminé</button></div><div class="cam-fl"></div>';
  document.body.appendChild(o);var vid=o.querySelector('video'),ko=o.querySelector('.cam-ko');
- function vue(){o.querySelector('.cam-pc b').textContent=pc;var d=o.querySelector('.cam-der');d.style.backgroundImage=der?'url('+der+')':'';d.innerHTML=n?'<em>'+n+'</em>':'';d.setAttribute('aria-label',n?n+' photo'+(n>1?'s':'')+' prise'+(n>1?'s':''):'')}
+ /* 9/12 18h10 Cyril « plus facile, inspire-toi des meilleurs » : les pièces sous le déclencheur, comme Photo / Vidéo / Portrait
+    sur l'iPhone : on glisse (sur la bande ou sur l'image) ou on touche le nom ; la pièce choisie reste au milieu, en blanc. */
+ var NOMS=[],bd=o.querySelector('.cam-pcs'),fige=0,tb=0;
+ function bande(){NOMS=phNoms(c);if(NOMS.indexOf(pc)<0)NOMS.push(pc);
+  bd.innerHTML=NOMS.map(function(p,i){return '<button type="button" role="radio" class="cam-p" data-campi="'+i+'">'+esc(p)+'</button>'}).join('')+'<button type="button" class="cam-p cam-pn" data-campn>+ Pièce</button>';marque(false)}
+ function marque(anim){var i=NOMS.indexOf(pc),b=bd.querySelector('[data-campi="'+i+'"]');$$('.cam-p',bd).forEach(function(x){var on=x===b;x.classList.toggle('on',on);if(x.dataset.campi!=null)x.setAttribute('aria-checked',String(on))});
+  if(b){fige=Date.now();var l=b.offsetLeft-(bd.clientWidth-b.offsetWidth)/2;try{bd.scrollTo({left:l,behavior:anim?'smooth':'auto'})}catch(_){bd.scrollLeft=l}}}
+ function choisit(i,anim){if(i<0||i>=NOMS.length||NOMS[i]===pc){marque(anim);return}pc=NOMS[i];marque(anim);vue();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}
+ bd.addEventListener('scroll',function(){if(Date.now()-fige<450)return;clearTimeout(tb);tb=setTimeout(function(){var m=bd.scrollLeft+bd.clientWidth/2,best=-1,dm=1e9;
+  $$('[data-campi]',bd).forEach(function(x){var d=Math.abs(x.offsetLeft+x.offsetWidth/2-m);if(d<dm){dm=d;best=+x.dataset.campi}});if(best>=0)choisit(best,true)},110)},{passive:true});
+ /* glisser sur l'image = pièce d'à côté */
+ var gx=null,gy=0;o.addEventListener('pointerdown',function(e){if(e.target.closest('button,.phd,.cam-pcs'))return;gx=e.clientX;gy=e.clientY});
+ o.addEventListener('pointerup',function(e){if(gx==null)return;var dx=e.clientX-gx,dy=e.clientY-gy;gx=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))choisit(NOMS.indexOf(pc)+(dx<0?1:-1),true)});
+ function vue(){var d=o.querySelector('.cam-der');d.style.backgroundImage=der?'url('+der+')':'';d.innerHTML=n?'<em>'+n+'</em>':'';d.setAttribute('aria-label',n?n+' photo'+(n>1?'s':'')+' prise'+(n>1?'s':''):'')}
  function range(u){if(!u)return;c.ph=c.ph||[];c.ph.push([pc,'',u,maint()]);saveCH();attente('photo');n++;der=u;vue();
   var f=o.querySelector('.cam-fl');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
  function sansFlux(){ko.hidden=false;o.classList.add('cam-sans')}
@@ -1632,9 +1658,10 @@ function phRafale(c,pc0){var pc=pc0||'Tout le chantier',n=0,der=null,flux=null,o
  o.addEventListener('click',function(e){var t=e.target.closest('button');if(!t||t.closest('.phd'))return;
   if(t.hasAttribute('data-camx')||t.hasAttribute('data-camok'))fin();
   else if(t.hasAttribute('data-camdec'))declenche();
-  else if(t.hasAttribute('data-campc'))phPanneau(o,c,pc,'Ranger les photos dans…',function(p){pc=p;vue()})});
+  else if(t.dataset.campi!=null)choisit(+t.dataset.campi,true);
+  else if(t.hasAttribute('data-campn'))phPanneau(o,c,pc,'Ranger les photos dans…',function(p){pc=p;bande();vue()})});
  o.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true});
- vue();
+ bande();vue();requestAnimationFrame(function(){marque(false)});
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return sansFlux();
  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false}).then(function(s){if(!o.isConnected){s.getTracks().forEach(function(t){t.stop()});return}flux=s;vid.srcObject=s;var p=vid.play();if(p&&p.catch)p.catch(function(){})},sansFlux)}
 /* 9/12 17h51 Cyril : « les déplacer d'un clic » → dans une pièce, Déplacer = toucher les photos puis choisir la pièce */
