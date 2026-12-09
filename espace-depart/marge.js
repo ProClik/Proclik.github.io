@@ -77,4 +77,9 @@ function detailRF(m,titre,c){var v=eur(m.reste).replace(/\s*€$/,'');
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pcm]');if(!b||!X.xopen)return;var k=b.getAttribute('data-pcm'),m,t;
  var c=null;if(/^cli:/.test(k)){m=cli(k.slice(4));t='Tous ses chantiers'}else{c=(X.CH||{})[k];m=ch(c);t=c?c.n:''}
  if(!m)return;X.xopen('Il vous reste',t,(rf()?detailRF:detail)(m,t,c),'<button class="btn go" data-xclose>Fermer</button>',null,!!(document.getElementById('xsheet')||{classList:{contains:function(){}}}).classList.contains('on'))});
-window.PCMARGE={ae:ae,ch:ch,cli:cli,somme:somme,html:html,detail:detail2,genre:genre,blHT:blHT};})();
+/* 9/12 Cyril « les matériaux prévus sur le devis (le total) et la différence avec ce qu'on a déjà pris » : achat des matériaux du dernier devis détaillé
+   de ce client (devis-simple.js, pc-ds-devis, champ achat) ; c.prev s'il a été réglé à la main. Rien de trouvé = 0 (rien d'affiché, jamais de chiffre inventé). */
+function prevu(c){if(!c)return 0;var v=+c.prev||0;
+ if(!v&&c.dos){try{var L=JSON.parse(localStorage.getItem('pc-ds-devis')||'[]');(Array.isArray(L)?L:[]).filter(function(d){return d&&d.contact===c.dos&&+d.achat>0}).sort(function(a,b){return (b.le||0)-(a.le||0)}).slice(0,1).forEach(function(d){v=+d.achat})}catch(e){}}
+ return v>0?r2(v*kA()):0}
+window.PCMARGE={prevu:prevu,ae:ae,ch:ch,cli:cli,somme:somme,html:html,detail:detail2,genre:genre,blHT:blHT};})();
