@@ -155,6 +155,11 @@ function libere(){GARDES.forEach(function(x){delete x.innerHTML;x._flG=0;if(x.ha
 function oublie(){NOMS.forEach(function(e){e.removeAttribute("data-fln")});NOMS=[]}
 function classe(t){root.classList.remove("fl-page","fl-retour","fl-tuile","fl-rentre","fl-fen","fl-ferme","fl-onglet","fl-rien","fl-mbar");if(t)root.classList.add("fl-"+t)}
 function rect(e){var r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height,r:parseFloat(getComputedStyle(e).borderTopLeftRadius)||0}}
+/* 9/12 18h (Cyril « les coins qui se modifient ») : l'arrondi du bloc noir suit sa taille (règle des arrondis proportionnels) :
+   pendant le passage il glisse de l'ancien au nouveau, en même temps que la hauteur, au lieu de sauter d'un coup */
+var dynR=d.createElement("style");dynR.id="fluide-r";d.head.appendChild(dynR);var R0=0;
+function rayon(b){return b?(parseFloat(getComputedStyle(b).borderBottomLeftRadius)||0):0}
+function noirR(R1){dynR.textContent="@keyframes flR{from{border-radius:0 0 "+R0+"px "+R0+"px}to{border-radius:0 0 "+R1+"px "+R1+"px}}::view-transition-image-pair(rf-noir){border-radius:0 0 "+R1+"px "+R1+"px;animation:flR "+Math.round(DUR*.65)+"ms "+EASE+" both}"}
 function noirVars(b){if(!b)return;var cs=getComputedStyle(b);root.style.setProperty("--fl-noir",cs.backgroundColor);root.style.setProperty("--fl-r",(parseFloat(cs.borderBottomLeftRadius)||0)+"px")}
 
 /* tuile qui devient page : la nouvelle page part de la taille et de la place de la tuile et grandit jusqu'à tout l'écran
@@ -185,7 +190,7 @@ function passe(e){var T0=performance.now(),t=e.target,av=etat(),tu=null,ret=estR
   var bA=av.f?null:bloc(),barA=barre(),T=tu?rect(tu):null,cleT=tu?cleTuile(tu):null;
   oublie();
   if(av.f){nomme(av.f,"rf-fen")}else{nomme(bA,"rf-noir");nomme(barA,"rf-barre");if(tu)nomme(tu,"rf-tuile")}
-  noirVars(bA);classe("rien");
+  noirVars(bA);R0=rayon(bA);classe("rien");
   var x=e.clientX,y=e.clientY,ev={bubbles:true,cancelable:true,view:W,clientX:x,clientY:y,screenX:e.screenX,screenY:e.screenY,detail:1};
   var vt;try{vt=d.startViewTransition(function(){
     oublie();roNote();CAPT=true;rafCapture();if(W.FLDBG)console.log("FLDBG cb",Math.round(performance.now()-T0));
@@ -201,7 +206,7 @@ function passe(e){var T0=performance.now(),t=e.target,av=etat(),tu=null,ret=estR
           var tt=sv&&TUILES[sv]?trouveTuile(TUILES[sv]):null;if(tt){type="rentre";cleTuileAnim(rect(tt),0);nomme(tt,"rf-tuile")}}
         else{if(!PILE.length)PILE=[av.k];PILE.push(ap.k);type=tu?"tuile":"page";if(tu)TUILES[ap.k]=cleT}
         if(type==="tuile")cleTuileAnim(T,bB?bB.getBoundingClientRect().bottom:0);
-        nomme(bB,"rf-noir");nomme(barB,"rf-barre");noirVars(bB||bA)}
+        nomme(bB,"rf-noir");nomme(barB,"rf-barre");noirVars(bB||bA);noirR(bB?rayon(bB):R0)}
       if(type==="fen"||type==="ferme"){/* l'écran dessous ne bouge pas : seul la fenêtre glisse */}
       classe(type);root.classList.toggle("fl-mbar",!!barB&&barB===barA);W.PCFluide.dernier=type;if(W.FLDBG)console.log("FLDBG",type,av.k,"->",ap.k,Math.round(performance.now()-T0)+"ms")})})}catch(er){REJOUE=true;try{t.dispatchEvent(new MouseEvent("click",ev))}finally{REJOUE=false}return}
   EN=true;W.PCFluide.vt=vt;vt.ready.then(function(){if(W.FLDBG)console.log('FLDBG ready n='+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).length+' noms='+NOMS.map(function(e){return e.getAttribute('data-fln')+':'+(e.id||e.className).slice(0,20)}).join(','))},function(er){if(W.FLDBG)console.log('FLDBG saute '+er.message)});var TR=0;vt.ready.then(function(){TR=performance.now();if(W.FLDBG)console.log('FLDBG taille '+root.className+' :: '+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).map(function(a){return a.effect.pseudoElement.replace('::view-transition-','')+'='+(a.animationName||'?')+'/'+Math.round(a.effect.getComputedTiming().endTime)}).join(' '))});vt.finished.then(function(){if(W.FLDBG)console.log('FLDBG fini apres '+Math.round(performance.now()-TR)+'ms '+innerWidth+'x'+innerHeight+' '+root.clientWidth+'x'+root.clientHeight+' '+(W.visualViewport?visualViewport.width+'x'+visualViewport.height:''))});if(W.FLDBG)vt.ready.then(function(){setTimeout(function(){console.log('FLDBG anims '+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).map(function(a){return a.effect.pseudoElement+':'+(a.animationName||'')+'@'+Math.round(a.currentTime)+'/'+a.playState}).join(' ')+' | '+dyn.textContent.slice(0,200))},120)});
