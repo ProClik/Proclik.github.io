@@ -44,7 +44,7 @@ function stSms(id,ch){var t=stDe(id),txt=stTexte(id,ch);if(!t)return;
 var AJ=X.lsGet('pc-ev1',[]);
 DEMO.concat(AJ).forEach(function(e){EV.push(e)});
 function garder(e){AJ.push(e);X.lsSet('pc-ev1',AJ)}
-function redessiner(){X.renderCalWeek();X.renderCalMonth()}
+var SUIT=0;function redessiner(){if(!SUIT&&window.PCCH&&PCCH.datesSuivent){SUIT=1;try{if(PCCH.datesSuivent())X.lsSet('pc-ev1',AJ)}catch(_){}SUIT=0}X.renderCalWeek();X.renderCalMonth()}
 function iso(d){return X.iso(d)}
 function jolie(s){var d=new Date(s+'T12:00:00');return JL[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]}
 function hh(s){return s.replace(':00',' h').replace(':',' h ')}
@@ -207,3 +207,5 @@ redessiner();
  var E0=document.getElementById('p-equipe');if(E0)new MutationObserver(function(){if(!E0.hidden&&!E0.querySelector('.plw-w .plw-q .eqj-c'))plus_tard()}).observe(E0,{childList:true,subtree:true});
  var v=document.getElementById('v-planning');if(v)new MutationObserver(function(){if(!v.hidden)plus_tard()}).observe(v,{attributes:true,attributeFilter:['hidden']});
 })();
+/* 9/12 : photo des jours de chaque chantier au départ (les dates suivent ensuite chaque changement) */
+setTimeout(function(){try{if(window.PCCH&&PCCH.datesSuivent)PCCH.datesSuivent()}catch(_){}},0);
