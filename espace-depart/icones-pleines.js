@@ -27,7 +27,7 @@ function nb(){[].forEach.call(document.querySelectorAll('nav.nav [id^="nb-"] .ic
 nb();
 var B=window.PCBarre;if(B&&B.info){var i0=B.info;B.info=function(v){var r=i0.apply(this,arguments);if(r&&M[ALIAS[v]||v])r={ico:svg(ALIAS[v]||v),nom:r.nom};return r}}
 /* icônes dans les pages */
-function change(s){if(s.hasAttribute("data-pci"))return;var k=SIG[s.innerHTML.replace(/\s+/g," ").trim()];if(!k||!M[k])return;
+function change(s){if(s.hasAttribute("data-pci")||s.hasAttribute("data-rfi"))return; /* 9/12 23h50 : l'icône trait fin posée par rf.js (data-rfi) ne redevient jamais pleine (sinon les deux se la renvoyaient sans fin, ~150 fois par seconde) */var k=SIG[s.innerHTML.replace(/\s+/g," ").trim()];if(!k||!M[k])return;
   s.setAttribute("data-pci",k);s.setAttribute("viewBox","0 0 24 24");s.classList.add("pci");s.style.setProperty("--pci",'url("'+M[k]+'")');s.style.setProperty("--pci2",'url("'+M2[k]+'")');if(M3[k])s.style.setProperty("--pci3",'url("'+M3[k]+'")');s.innerHTML=""}
 /* seules les icônes qui étaient EN COULEUR passent en bleu nuit (data-pcc) : une icône blanche sur un bouton foncé reste blanche */
 function teinte(s){if(!s.classList.contains("pci")||s.hasAttribute("data-pct"))return;var c=(getComputedStyle(s).color.match(/[\d.]+/g)||[]).map(Number);if(c.length<3)return;s.setAttribute("data-pct","");

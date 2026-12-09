@@ -126,7 +126,7 @@ function page(){var v=courant(),on=tel()&&RFP[v]&&!(v==="planning"&&PLORIG);
 var nav=d.createElement("nav");nav.id="rfnav";nav.className="rfx";nav.setAttribute("aria-label","Menu principal");d.body.appendChild(nav);
 /* Cyril 4/12 16h58 : la barre n'arrive pas avant le reste (écran d'ouverture ProClik, présentation) : elle attend, puis monte avec l'Accueil */
 (function(){var T0=Date.now(),occ=function(){var w=d.getElementById("welcome");return !!((Date.now()-T0<13000&&(d.getElementById("pc-ouv")||d.getElementById("pc-ouk")||d.getElementById("pc-ini")))||(w&&!w.hidden&&getComputedStyle(w).display!=="none"))};
-  var f=function(){var o=occ();if(o)root.classList.add("rf-attente");else if(root.classList.contains("rf-attente")){root.classList.remove("rf-attente");clearInterval(t);mo.disconnect()}};
+  var f=function(){var o=occ();if(o){if(!root.classList.contains("rf-attente"))root.classList.add("rf-attente")} /* 9/12 23h55 : add() réécrit la classe même si elle y est déjà → devis.js, clients.js… se redessinaient 8 fois par seconde */else if(root.classList.contains("rf-attente")){root.classList.remove("rf-attente");clearInterval(t);mo.disconnect()}};
   var mo=new MutationObserver(f),t=setInterval(f,120);mo.observe(d.body,{childList:true});f();if(!root.classList.contains("rf-attente")){clearInterval(t);mo.disconnect()}
   /* la présentation peut revenir plus tard (Revoir la présentation) */
   setInterval(function(){var w=d.getElementById("welcome");root.classList.toggle("rf-attente2",!!(w&&!w.hidden&&getComputedStyle(w).display!=="none"))},400)})();
