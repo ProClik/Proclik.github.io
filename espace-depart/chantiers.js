@@ -1094,9 +1094,11 @@ function rentaBarre(c,mini){var Z=window.PCMARGE&&PCMARGE.detail&&c.fin?PCMARGE.
  var bar='<div class="rfg-b'+(mini?' rfg-mini':'')+'">'+P.filter(function(x){return x[2]>0}).map(function(x){return '<i class="rfg-'+x[0]+'" style="width:'+pc(x[2]).toFixed(1)+'%"></i>'}).join('')+'</div>';
  if(mini)return bar;
  return bar+'<div class="rfg-l">'+P.filter(function(x){return x[2]>0||x[0]==='a'||x[0]==='r'||x[0]==='p'}).map(function(x){return '<span><i class="rfg-'+x[0]+'"></i>'+x[1]+' <b>'+e0(x[2])+'</b></span>'}).join('')+'</div>'}
-/* une ligne de Finances : icône, nom, montant, curseur (part), petite phrase ; nombre rouge = à lire par Cliky */
+/* une ligne de Finances : icône, nom, montant, curseur (part), petite phrase ; icône noire + point rouge = à lire par Cliky */
 function fnLi(x){var bar=x.p!=null?'<span class="fnl-b'+(x.k?' fnl-k'+x.k:'')+(x.v?' fnl-v':'')+(x.neg?' fnl-n':'')+'"><i style="width:'+Math.max(x.p>0?2:0,Math.min(100,x.p)).toFixed(1)+'%"></i></span>':'';
- return '<button type="button" class="fnl-c'+(x.dk?' fnl-dk':'')+'" '+(x.a||'')+'><span class="fnl-i">'+x.ic+'</span><span class="fnl-t"><span class="fnl-l"><b>'+esc(x.t)+'</b>'+(x.m?'<strong>'+esc(x.m)+'</strong>':'')+(x.pt?'<i class="fnl-pt" aria-label="'+x.pt+' à lire">'+x.pt+'</i>':'')+'</span>'+bar+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span><i class="fnl-go" aria-hidden="true">›</i></button>'}
+ /* 9/12 13h19 CHOIX Cyril E (comme Mail, Things, Qonto) : ligne qui attend quelque chose = icône noire + point rouge, « N à lire » dans la petite phrase ; plus de nombre rouge */
+ var sp=x.pt&&+x.pt>0?x.pt+' à lire par Cliky':'',sm=sp&&x.s?sp+' · '+x.s:sp||x.s||'';
+ return '<button type="button" class="fnl-c'+(x.dk?' fnl-dk':'')+(x.pt?' fnl-hot':'')+'" '+(x.a||'')+'><span class="fnl-i">'+x.ic+(x.pt?'<i class="pc-pt" aria-label="'+esc(sp||'à lire')+'"></i>':'')+'</span><span class="fnl-t"><span class="fnl-l"><b>'+esc(x.t)+'</b>'+(x.m?'<strong>'+esc(x.m)+'</strong>':'')+'</span>'+bar+(sm?'<small>'+esc(sm)+'</small>':'')+'</span><i class="fnl-go" aria-hidden="true">›</i></button>'}
 function fnList(L,fen){return '<div class="fnl'+(fen?' rfl':'')+'">'+L.map(fnLi).join('')+'</div>'}
 function rentaRF(c){var R=rentaData(c),f=R.f,m=R.m;
  var e0=function(v){return eur(v).replace(/,\d\d/,'')};
