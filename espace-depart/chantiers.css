@@ -1025,7 +1025,7 @@ html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="corr"],html.rf.rfpg-on #chx .cp-tg.po
 #chx .cp-pop-a.go{background:var(--rf-blk,#262628);color:#fff}
 #chx .cp-pop-n{flex:none;width:40px;border:0;border-radius:16px;background:var(--rf-soft,#EBEBE7);color:inherit;font-size:20px;padding:0}
 @media (max-height:620px){html.rf.rfpg-on #chx .cp-tg .ch-st b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}}
-@media (max-height:700px){html.rf.rfpg-on #chx .cp-tg>.ch-st:not(.cp-tplan){min-height:0;padding:10px 12px;justify-content:center}html.rf.rfpg-on #chx .cp-tg>.ch-st:not(.cp-tplan) .ch-sti{display:none}html.rf.rfpg-on #chx .cp-tg>.ch-st:not(.cp-tplan) b{padding-top:0;margin:0}html.rf.rfpg-on #chx .cp-tg .cp-pl{margin-bottom:4px}#chx .cp-pop-a{padding:8px}}
+@media (max-height:700px){html.rf.rfpg-on #chx .cp-tg .cp-pl{margin-bottom:4px}#chx .cp-pop-a{padding:8px}}
 @media (max-height:620px){html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="rec"],html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="inv"]{display:none}}
 /* Fiche d'une réserve en tuiles (ficheRes2) : photos en grand, plan en petit ; tout tient sans défiler */
 #x-in>.rs-f{flex:1 1 auto;min-height:0;display:grid;grid-template-rows:minmax(110px,1fr) auto auto;gap:10px}
