@@ -1110,12 +1110,12 @@ function rentaRF(c){var R=rentaData(c),f=R.f,m=R.m;
     une icône, un nom, un montant, un curseur fin. Consommables : curseur = dépensé sur le prévu du devis (rouge si dépassé). */
  var pv=+c.prev||0,cs=Z?Z.cons.t:0,ot=Z?Z.out.t:0,fr2=Z?Z.frais.t+Z.sal:0,pc=function(v){return ht?Math.round(v/ht*100)+' % du prix':''};
  var LA=[{a:'data-rfr="fact"',ic:IC.fact,t:'Encaissé',m:ht?e0(f.ttc-f.rest):'—',s:ht?'sur '+e0(f.ttc)+' TTC':'pas encore de devis',p:f.ttc?(f.ttc-f.rest)/f.ttc*100:0,v:1}];
- var LD=[{a:'data-rfr="cons"',ic:SVG(PW.box),t:'Consommables',m:e0(cs),s:pv?(cs>pv?e0(cs-pv)+' de plus que prévu':'sur '+e0(pv)+' prévus'):pc(cs),p:pv?cs/pv*100:cs/base*100,neg:pv&&cs>pv},
-  {a:'data-rfr="out"',k:'o',ic:SVG(PW.cle2),t:'Outils',m:e0(ot),s:pc(ot),p:ot/base*100},
-  {a:'data-rfr="frais"',k:'f',ic:SVG(PW.eur),t:'Frais',m:e0(fr2),s:pc(fr2),p:fr2/base*100}];
- var LP=[{a:'data-rfr="pieces"',ic:SVG(PW.docs),t:'Documents',m:'',s:nLi&&cliky()?nLi+' à lire par Cliky':(nB+nF)+' scanné'+(nB+nF>1?'s':''),pt:cliky()?nLi:0}];
+ var LD=[{a:'data-rfr="cons"',ic:SVG(PW.box),t:'Consommables',m:e0(cs),s:pv?(cs>pv?e0(cs-pv)+' de plus que prévu':'sur '+e0(pv)+' prévus'):'',p:pv?cs/pv*100:cs/base*100,neg:pv&&cs>pv},
+  {a:'data-rfr="out"',k:'o',ic:SVG(PW.cle2),t:'Outils',m:e0(ot),p:ot/base*100},
+  {a:'data-rfr="frais"',k:'f',ic:SVG(PW.eur),t:'Frais',m:e0(fr2),p:fr2/base*100}];
+ var LP=[{a:'data-rfr="pieces"',ic:SVG(PW.docs),t:'Documents',m:'',pt:cliky()?nLi:0}];
  var grp=function(t,d,L){return '<div class="fng">'+(t?'<div class="fng-h"><b>'+esc(t)+'</b>'+(d?'<span>'+esc(d)+'</span>':'')+'</div>':'')+fnList(L)+'</div>'};
- return '<div class="rf-rg" hidden>'+rentaBarre(c)+'</div><div class="fng-w">'+grp('Reçu','',LA)+grp('Dépensé',e0(tot)+(ht?' · '+Math.round(tot/ht*100)+' % du prix':''),LD)+grp('','',LP)+'</div>'+'<button type="button" hidden data-rfr="cout"></button>'+
+ return '<div class="rf-rg" hidden>'+rentaBarre(c)+'</div><div class="fng-w">'+grp('','',LA)+grp('Dépensé',e0(tot)+(ht?' · '+Math.round(tot/ht*100)+' % du prix':''),LD)+'<div class="fng fng-fin">'+fnList(LP)+'</div>'+'</div>'+'<button type="button" hidden data-rfr="cout"></button>'+
   /* bloc noir de la page : ce qui reste (avec devis) ou ce qui est dépensé (sans devis), et la barre en dessous */
   '<div class="ch-hero" hidden data-chart="1" data-go="[data-rfr=&quot;cout&quot;]" data-k="'+(m&&ht?(m.reste<0?'Perte':'Il vous reste'):'Dépensé')+'" data-n="'+esc(m&&ht?e0(Math.abs(m.reste)).replace(/\s*€$/,''):e0(tot).replace(/\s*€$/,''))+'" data-u="€ HT" data-s="'+esc(m&&ht?'sur '+e0(ht)+' vendus · dépensé '+e0(tot):(tot?'consommables '+e0(Z.cons.t)+' · outils '+e0(Z.out.t):'Les BL et factures scannés arrivent ici'))+'"></div>'+
   '<button type="button" data-rfr="cout" hidden></button>'+
