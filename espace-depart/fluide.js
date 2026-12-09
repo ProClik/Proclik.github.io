@@ -76,6 +76,8 @@ st.textContent=
  "@keyframes flNrIn{from{transform:translateX(-22%);opacity:0}65%{opacity:1}}html:is(.fl-retour,.fl-rentre)::view-transition-new(rf-noir){animation:flNrIn "+DUR+"ms "+EASE+" both}"+
  "html:is(.fl-page,.fl-tuile)::view-transition-new(rf-noir){background:var(--fl-noir,#262628)}"+
  "html.fl-onglet::view-transition-old(rf-noir){display:none}html.fl-onglet::view-transition-new(rf-noir){animation:none}"+
+ /* la barre du bas ne glisse jamais : même barre = immobile ; barre différente = remplacée d'un coup, dès le début */
+ "::view-transition-group(rf-barre){animation:none!important}::view-transition-old(rf-barre){display:none}::view-transition-new(rf-barre){animation:none!important}"+
  /* onglets de la barre du bas : la page change d'un coup, comme les onglets d'iPhone (seul le texte du bloc noir passe en fondu) */
  "html.fl-onglet::view-transition-old(root){display:none}html.fl-onglet::view-transition-new(root){animation:none}"+
  /* fenêtres : montent du bas sur toute la hauteur, opaques, et redescendent */
@@ -189,7 +191,9 @@ function passe(e){var T0=performance.now(),t=e.target,av=etat(),tu=null,ret=estR
   if(important(t))vibre();
   var bA=av.f?null:bloc(),barA=barre(),T=tu?rect(tu):null,cleT=tu?cleTuile(tu):null;
   oublie();
-  if(av.f){nomme(av.f,"rf-fen")}else{nomme(bA,"rf-noir");nomme(barA,"rf-barre");if(tu)nomme(tu,"rf-tuile")}
+  /* 9/12 19h (Cyril « les blocs noirs rétrécissent sur le côté, encore des bugs ») : la page entière, bloc noir compris, glisse d'un seul morceau.
+     Seule la barre du bas reste en place quand c'est la même ; la tuile touchée n'est plus détachée (elle laissait un trou). */
+  if(av.f){nomme(av.f,"rf-fen")}else{nomme(barA,"rf-barre")}
   noirVars(bA);R0=rayon(bA);classe("rien");
   var x=e.clientX,y=e.clientY,ev={bubbles:true,cancelable:true,view:W,clientX:x,clientY:y,screenX:e.screenX,screenY:e.screenY,detail:1};
   var vt;try{vt=d.startViewTransition(function(){
@@ -203,10 +207,10 @@ function passe(e){var T0=performance.now(),t=e.target,av=etat(),tu=null,ret=estR
         var i=PILE.lastIndexOf(ap.k);
         if(onglet||(ap.m!==av.m&&!tu)){type="onglet";PILE=[ap.k]}
         else if(ret||i>-1&&i===PILE.length-2){type="retour";var sv=PILE.length>1?PILE[PILE.length-1]:null;PILE=PILE.slice(0,i>-1?i+1:Math.max(1,PILE.length-1));if(!PILE.length)PILE=[ap.k];
-          var tt=sv&&TUILES[sv]?trouveTuile(TUILES[sv]):null;if(tt){type="rentre";cleTuileAnim(rect(tt),0);nomme(tt,"rf-tuile")}}
+          var tt=sv&&TUILES[sv]?trouveTuile(TUILES[sv]):null;if(tt){type="rentre";cleTuileAnim(rect(tt),0)}}
         else{if(!PILE.length)PILE=[av.k];PILE.push(ap.k);type=tu?"tuile":"page";if(tu)TUILES[ap.k]=cleT}
         if(type==="tuile")cleTuileAnim(T,bB?bB.getBoundingClientRect().bottom:0);
-        nomme(bB,"rf-noir");nomme(barB,"rf-barre");noirVars(bB||bA);noirR(bB?rayon(bB):R0)}
+        nomme(barB,"rf-barre")}
       if(type==="fen"||type==="ferme"){/* l'écran dessous ne bouge pas : seul la fenêtre glisse */}
       classe(type);root.classList.toggle("fl-mbar",!!barB&&barB===barA);W.PCFluide.dernier=type;if(W.FLDBG)console.log("FLDBG",type,av.k,"->",ap.k,Math.round(performance.now()-T0)+"ms")})})}catch(er){REJOUE=true;try{t.dispatchEvent(new MouseEvent("click",ev))}finally{REJOUE=false}return}
   EN=true;W.PCFluide.vt=vt;vt.ready.then(function(){if(W.FLDBG)console.log('FLDBG ready n='+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).length+' noms='+NOMS.map(function(e){return e.getAttribute('data-fln')+':'+(e.id||e.className).slice(0,20)}).join(','))},function(er){if(W.FLDBG)console.log('FLDBG saute '+er.message)});var TR=0;vt.ready.then(function(){TR=performance.now();if(W.FLDBG)console.log('FLDBG taille '+root.className+' :: '+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).map(function(a){return a.effect.pseudoElement.replace('::view-transition-','')+'='+(a.animationName||'?')+'/'+Math.round(a.effect.getComputedTiming().endTime)}).join(' '))});vt.finished.then(function(){if(W.FLDBG)console.log('FLDBG fini apres '+Math.round(performance.now()-TR)+'ms '+innerWidth+'x'+innerHeight+' '+root.clientWidth+'x'+root.clientHeight+' '+(W.visualViewport?visualViewport.width+'x'+visualViewport.height:''))});if(W.FLDBG)vt.ready.then(function(){setTimeout(function(){console.log('FLDBG anims '+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).map(function(a){return a.effect.pseudoElement+':'+(a.animationName||'')+'@'+Math.round(a.currentTime)+'/'+a.playState}).join(' ')+' | '+dyn.textContent.slice(0,200))},120)});
