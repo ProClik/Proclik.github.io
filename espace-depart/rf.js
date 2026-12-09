@@ -172,7 +172,7 @@ function points(L,on){var c=Math.min(3,L.length),ch=L.some(estCh),h="";for(var i
 var BMC=null;
 function bande(D,sel,act){if(!D[sel])return bande0(D,sel,act);var s=D[sel].x,lu=plus(s,-((s.getDay()+6)%7)),i0=Math.round((lu-D[0].x)/864e5),h="",on=[];
   ["L","M","M","J","V","S","D"].forEach(function(j,c){h+='<span class="rf-wd" style="grid-column:'+(c+1)+'">'+j+"</span>"});
-  for(var c=0;c<7;c++){var i=i0+c,x=plus(lu,c),k=iso(x),j=D[i],L=j?j.ev:evs(k),t=k===TOD(),ok=!!j||act==="pd:";on[c]=!!BMC&&chIds(k).indexOf(BMC)>-1;
+  for(var c=0;c<7;c++){var i=i0+c,x=plus(lu,c),k=iso(x),j=D[i],L=j?j.ev:evs(k),t=k===TOD(),ok=!!j||act==="pd:";on[c]=act==="j:"&&!!BMC&&chIds(k).indexOf(BMC)>-1;
     h+='<div class="rfd'+(t?" rf-tod":"")+(i===sel?" rf-on":"")+(c>4?" rf-we":"")+(ok?"":" rf-off")+'" style="grid-column:'+(c+1)+'" data-i="'+i+'"'+(ok?' data-rf="'+act+i+'" data-rfp="'+act+i+'"':"")+'><b>'+x.getDate()+"</b>"+points(L)+"</div>"}
   var r=null;for(var c=0;c<=7;c++){var o=c<7&&on[c];if(o&&r===null)r=c;if(!o&&r!==null){h+='<i class="rf-bmr" style="grid-column:'+(r+1)+"/"+(c+1)+'"></i>';r=null}}
   return '<div class="rfwk rf-bm" data-act="'+act+'" data-i0="'+i0+'">'+h+"</div>"}

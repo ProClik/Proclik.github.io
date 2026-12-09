@@ -2299,3 +2299,10 @@ html.rf .rf-bm .rf-bmr.l1{align-self:end;height:3px;margin:0 9px 3px;border:0;bo
 html.rf .rf-bm:has(.rf-bmr.l1) .rfd{justify-content:flex-start;padding-top:9px}
 @media (max-height:700px){html.rf .rf-bm:has(.rf-bmr.l1) .rfd{padding-top:6px}}
 @media (max-height:600px){html.rf .rf-bm:has(.rf-bmr.l1) .rfd{padding-top:4px;gap:2px}}
+/* 9/12 iPhone SE : tuiles « À faire » très basses (rf-cpt3) : le titre ne se coupait plus en bas → marges et rond un peu plus petits, titre 13 px */
+html.rf .rfga.rf-cpt3 .rftl,html.rf .rfa .rfga.rf-cpt3 .rf-pt{padding:7px 11px!important}
+html.rf .rfga.rf-cpt3 .rftl .rf-top{height:24px;min-height:0}
+html.rf .rfga.rf-cpt3 .rftl .rfic{width:24px!important;height:24px!important}html.rf .rfga.rf-cpt3 .rftl .rfic svg{width:13px!important;height:13px!important}
+html.rf .rfga.rf-cpt3 .rftl .rf-bot b,html.rf .rfa .rfga.rf-cpt3 .rf-pt b{font-size:13px!important;line-height:1.2!important}
+html.rf .rfa .rfga.rf-cpt3 .rf-pt .rfic{width:24px!important;height:24px!important}html.rf .rfa .rfga.rf-cpt3 .rf-pt .rfic svg{width:13px!important;height:13px!important}
+html.rf .rfa .rfga.rf-cpt3 .rf-pt .rf-top{height:24px;min-height:0}
