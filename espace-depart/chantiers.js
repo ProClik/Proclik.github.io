@@ -879,8 +879,17 @@ function lqSet(q){X.lsSet(LQK,q)}
 function lqEn(id){return lqGet().some(function(e){return e.id===id})}
 function lqNb(c){return lqGet().filter(function(e){return !c||e.c===c.id}).length}
 function lqDoc(e){var r=null;Object.keys(CH).some(function(k){var c=CH[k];var d=c&&(c.scans||[]).filter(function(z){return z&&z.id===e.id})[0];if(d)r={c:c,d:d};return !!r});return r}
-function lqKo(d){var w=String(d&&d.luKo||'');return /image absente/.test(w)?'photo absente de ce téléphone : rescannez-le':/image 40[34]/.test(w)?'photo introuvable : rescannez-le':/image/.test(w)?'photo pas récupérée : réessayez':/r[ée]seau|fetch|load failed|network/i.test(w)?'pas de réseau : réessayez':'Cliky n\'a pas pu le lire : réessayez'}
-function lqB64(d){var u=docLu(d);if(/^data:/.test(u))return Promise.resolve(u);
+function lqKo(d){var w=String(d&&d.luKo||'');return /image absente/.test(w)?'photo absente de ce téléphone : rescannez-le':/image 40[34]/.test(w)?'photo introuvable : rescannez-le':/image/.test(w)?'photo pas récupérée : réessayez':/r[ée]seau|fetch|load failed|network/i.test(w)?'pas de réseau : réessayez':/lourd/i.test(w)?'photo trop lourde : réessayez':/Envoyez une photo|illisible/i.test(w)?'photo illisible : rescannez-le':w&&w!=='lecture'&&w!=='service'?w.replace(/^Lecture impossible : /,'Cliky : ').slice(0,70):'Cliky n\'a pas pu le lire : réessayez'}
+/* 9/12 19h40 Cyril « je n'arrive pas à faire passer le dernier BL » (07/12, rangé AVANT le scan propre du 8/12) : sa photo est celle de
+   l'appareil, entière et lourde (ou au format HEIC de l'iPhone) ; Cliky refuse au-delà de 3,5 Mo et hors JPEG/PNG/WebP/PDF.
+   On envoie alors la MÊME photo entière, redessinée en JPEG plus léger (rien n'est coupé, la photo gardée ne change pas). */
+function lqAllege(u){var m=/^data:([^;,]+)[;,]/.exec(u),ty=m?m[1]:'';
+ if(!/^image\//.test(ty)||(/^image\/(jpeg|png|webp)$/.test(ty)&&u.length<3.2e6))return Promise.resolve(u);
+ return new Promise(function(ok,ko){var im=new Image();im.onload=function(){try{var M=2400,w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,M/Math.max(w,h)),cv=document.createElement('canvas');
+   cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);var q=.85,r=cv.toDataURL('image/jpeg',q);
+   while(r.length>3.2e6&&q>.4){q-=.15;r=cv.toDataURL('image/jpeg',q)}ok(r)}catch(e){ko(new Error('photo pas récupérée'))}};im.onerror=function(){ko(new Error('photo illisible sur ce téléphone'))};im.src=u})}
+function lqB64(d){return lqB64b(d).then(lqAllege)}
+function lqB64b(d){var u=docLu(d);if(/^data:/.test(u))return Promise.resolve(u);
  if(/^idb:/.test(u))return window.PCIMG&&PCIMG.prendre?PCIMG.prendre(u.slice(4)).then(function(v){if(!v)throw new Error('image absente');return v}):Promise.reject(new Error('image absente'));
  if(!/^(https?:|blob:|\/)/.test(u))return Promise.reject(new Error('image absente'));
  return fetch(u).then(function(r){if(!r.ok)throw new Error('image '+r.status);return r.blob()}).then(function(b){return new Promise(function(ok2,ko2){var f=new FileReader();f.onload=function(){ok2(String(f.result))};f.onerror=ko2;f.readAsDataURL(b)})})}
