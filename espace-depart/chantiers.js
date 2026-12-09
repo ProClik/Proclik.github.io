@@ -176,11 +176,12 @@ function liste(){cur=null;ong=null;if(X.setCurCh)X.setCurCh(null);
 function ouvrir(id,o){var c=CH[id];if(!c)return;if(o==='four'&&(ong!=='four'||cur!==id))window.flistOn=false;if(cur!==id){edit=null;prevenir=null;}cur=id;ong=o||null;if(X.setCurCh)X.setCurCh(id);
  var e=etat(c),bad={four:aPrevoir(c),trav:c.st==='run'&&!c.pointSent?1:0,equipe:ong==='equipe'||ong==='conv'?0:rfOn()?resL(c).filter(function(r){return r.st==='corr'}).length:nonLus(c)};/* nouveau style : la pastille des messages est sur la tuile Conversation, celle d'Entreprises = réserves corrigées à valider */
  if(!ong){$('#chx').innerHTML='<div class="cf chw-p">'+chwHTML(c,bad)+'</div>';window.scrollTo(0,0);$('#ch-back').addEventListener('click',function(){CHWE=false;document.documentElement.classList.toggle('chw-edition',false);liste()});chwLier(c);lier(c);return}
- var h='<div class="cf chw-sous"><div class="chw-tete"><button class="chw-rd" id="ch-back" type="button" aria-label="Retour au chantier">'+SVG(PW.back)+'</button><div class="chw-t"><small><i class="chw-dot '+e[1]+'"></i>'+esc(e[0])+' · '+esc(c.v||'')+'</small><b>'+esc(c.n)+'</b></div></div>'+
+ var php=ong==='photo'&&rfOn()?phPiece(c):null;/* 9/12 Cyril : dans une pièce, son nom en grand dans le bloc noir */
+ var h='<div class="cf chw-sous"><div class="chw-tete"><button class="chw-rd" id="ch-back" type="button" aria-label="'+(php?'Retour aux pièces':'Retour au chantier')+'">'+SVG(PW.back)+'</button><div class="chw-t"><small><i class="chw-dot '+e[1]+'"></i>'+(php?esc(c.n)+' · '+esc(c.v||''):esc(e[0])+' · '+esc(c.v||''))+'</small><b>'+esc(php||c.n)+'</b></div></div>'+
   '<div class="ch-pane" id="ch-pane">'+partie(c,ong)+'</div></div>';
  $('#chx').innerHTML=h;window.scrollTo(0,0);
  /* 8/12 19h06 Cyril : en-tête de la liste retiré → la flèche du bloc noir ramène de la liste aux tuiles Fournitures */
- $('#ch-back').addEventListener('click',function(){if(ong==='mat'&&MATF){MATF=0;ouvrir(id,'four')}else if(ong==='four'&&window.flistOn){window.flistOn=false;recharger('four')}else ouvrir(id)});
+ $('#ch-back').addEventListener('click',function(){if(php){phPose(c,null);recharger('photo')}else if(ong==='mat'&&MATF){MATF=0;ouvrir(id,'four')}else if(ong==='four'&&window.flistOn){window.flistOn=false;recharger('four')}else ouvrir(id)});
  var rb=$('#ch-res');if(rb)rb.addEventListener('click',function(){ouvrir(id)});
  $$('#chx [data-ong]').forEach(function(b){b.addEventListener('click',function(){ouvrir(id,ong===b.dataset.ong?null:b.dataset.ong)})});
  lier(c);if(!ong||ong==='docs'||ong==='plan')chargerDossier(c);}
@@ -372,6 +373,8 @@ function heroSous(c,o){var at=function(k,v){return v==null||v===''?'':' data-'+k
  if(o==='mat'){var M=matL(c),cnt=function(e){return M.filter(function(m){return m.st===e}).length},ok=cnt('ok');if(!M.length)return H({k:'Matériel du chantier',n:'Rien de prévu',mot:1,s:'Machines et outils à emporter'});
   return H({k:'Matériel du chantier',n:M.length,u:' '+pl(M.length,'outil'),s:[[cnt('pr'),'à prendre'],[cnt('lo'),'à louer'],[cnt('re'),cnt('re')>1?'loués':'loué'],[ok,'sur place']].filter(function(x){return x[0]}).map(function(x){return x[0]+' '+x[1]}).join(' · '),bar:Math.round(ok/M.length*100),cache:'.ch-mat>.sec-h'})}
  if(o==='notes'){var N=c.notes||[],l=N[N.length-1];return H({k:'Notes du chantier',n:N.length||'Aucune',u:N.length?' '+pl(N.length,'note'):'',mot:!N.length,s:l?'Dernière : '+String(l[1]).slice(0,60)+(String(l[1]).length>60?'…':''):'Touchez « Ajouter une note »'})}
+ if(o==='photo'&&rfOn()&&phPiece(c)){var pp=phPiece(c),PL=(c.ph||[]).filter(function(x){return x[0]===pp}),qq=PL[PL.length-1];return H({k:'Photos de la pièce',n:PL.length,u:' '+pl(PL.length,'photo'),s:'Dernière : '+phQuand(qq[3])})}
+ if(o==='photo'&&rfOn()){var P2=c.ph||[],q2=P2[P2.length-1];return H({k:'Photos du chantier',n:P2.length||'Aucune',u:P2.length?' '+pl(P2.length,'photo'):'',mot:!P2.length,s:q2?'Dernière : '+(q2[0]||'')+' · '+phHeure(q2[3]):'Touchez « Prendre une photo »',go:q2?'[data-php="'+esc(q2[0]||'Tout le chantier')+'"]':''})}
  if(o==='photo'){var P=c.ph||[],q=P[P.length-1];return H({k:'Photos du chantier',n:P.length||'Aucune',u:P.length?' '+pl(P.length,'photo'):'',mot:!P.length,s:q?'Dernière : '+q[0]:'Touchez « Ajouter une photo »',cache:'#ch-ph>.row',go:q?'[data-phv="'+(P.length-1)+'"]':''})}
  if(o==='plan')return H({k:'Plan du chantier',n:'Plan & cotes',mot:1,s:'Pièces, cotes et photos par mur',go:'[data-chplan],[data-openplan]'});
  if(o==='cli'){var oc=dos(c)||{},nc=oc.prenom?oc.prenom+' '+(oc.nom||oc.n||''):oc.contact||oc.n||c.n;return H({k:'Client',n:nc,mot:1,s:[oc.adr||oc.v||c.v||'',oc.tel||''].filter(Boolean).join(' · ')||c.v||''})}
@@ -1431,7 +1434,7 @@ function noteSheet2(c){var F={pc:pieceNoms(c)[0]||'Tout le chantier',t:''};
    var m=window.PCROLE&&PCROLE.membre?PCROLE.membre():null,b=this,NP=F.pc;
    if(m){b.disabled=true;PCROLE.api('/espace/note',{ch:c.id,t:v,pc:NP,d:maint()}).then(function(x){b.disabled=false;if(!x||!x.ok){X.toast('Note pas ajoutée',(x&&x.erreur)||'');return}c.notes=c.notes||[];c.notes.push(x.note);X.xclose();recharger('notes');X.toast('Note ajoutée',NP+' · signée '+m.n)},function(){b.disabled=false;X.toast('Pas de réseau','Réessayez quand vous aurez du réseau.')});return}
    c.notes=c.notes||[];c.notes.push([maint(),v,NP]);saveCH();attente('note');X.xclose();recharger('notes');X.toast('Note ajoutée',NP+(en()?'':' · gardée sur le téléphone'))})})}
-function photoSheet2(c){var F={pc:pieceNoms(c)[0]||'Tout le chantier',t:'',L:[]};
+function photoSheet2(c,L0,pc0){var F={pc:pc0||pieceNoms(c)[0]||'Tout le chantier',t:'',L:(L0||[]).slice()};
  X.xopen('Nouvelle photo',c.n,'<div class="rs-f rs-sg"><button type="button" class="rs-t rs-ph rs-vide" id="ph-gal"></button>'+
   '<div class="rs-t rs-tt"><textarea id="ph-n" rows="2" placeholder="Une note sous la photo (facultatif)" aria-label="Note sous la photo"></textarea><button type="button" class="cp-ro pk" id="ph-mic" aria-label="Dicter">'+IC.micro+'</button></div>'+
   '<div class="rs-g rs-g2"><button type="button" class="rs-t rs-b" id="ph-ou"><span class="rs-i">'+IC.plan+'</span><b></b><small>Où ?</small></button>'+
@@ -1472,7 +1475,67 @@ function dictee(btn,ta){var SR=window.SpeechRecognition||window.webkitSpeechReco
   btn.classList.add('on');btn.querySelector('span').textContent='J\'écoute… touchez pour arrêter';REC.start();});}
 
 /* ---------- Photos : prises ou choisies ici, rangées par pièce, avec une note ---------- */
-function photos(c){var ck=cliky();
+/* 9/12 Cyril (« les photos ça rend très mal », choix C puis 2) : nouveau style = une tuile par pièce (photo pleine, nom, nombre, rond ›),
+   « Dernière » sur la pièce de la dernière photo. Toucher une pièce = la pièce en grand (sa dernière photo en grande tuile)
+   + ses autres photos en petit, « +N » sur la dernière place si tout ne tient pas (aucune page ne défile).
+   Le bloc noir prend le nom de la pièce ; la flèche ramène aux pièces. Barre du bas : Choisir (plusieurs) + Prendre une photo. */
+var PHP=null;try{PHP=JSON.parse(sessionStorage.getItem('pc-php')||'null')}catch(_){}
+function phPiece(c){var p=PHP&&PHP.id===c.id?PHP.pc:null;return p&&(c.ph||[]).some(function(x){return x[0]===p})?p:null}
+function phPose(c,p){PHP=p?{id:c.id,pc:p}:null;try{sessionStorage.setItem('pc-php',JSON.stringify(PHP))}catch(_){}}
+function phHier(){var d=new Date();d.setDate(d.getDate()-1);return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'numeric'})}
+/* « mer. 9/12 » et « mer. 09/12 » selon le téléphone : on compare sans les zéros */
+function phJ(j){return String(j||'').replace(/\b0(\d)/g,'$1')}
+function phQuand(h){var j=phJ(jourDe(h)),hr=String(h||'').split(' · ')[1]||'';return (j===phJ(jour())?'aujourd\'hui':j===phJ(phHier())?'hier':j)+(hr?', '+hr:'')}
+function phHeure(h){var j=phJ(jourDe(h)),hr=String(h||'').split(' · ')[1]||'';return j===phJ(jour())?(hr||'aujourd\'hui'):j===phJ(phHier())?'hier':j.replace(/^\S+\s+/,'')}
+/* pièces dans l'ordre de leur dernière photo (la plus récente d'abord) ; chaque photo garde son numéro dans c.ph */
+function phGroupes(c){var G={},O=[];(c.ph||[]).forEach(function(p,i){var k=p[0]||'Tout le chantier';if(!G[k]){G[k]=[];O.push(k)}G[k].push(i)});
+ O.sort(function(a,b){return G[b][G[b].length-1]-G[a][G[a].length-1]});return O.map(function(k){return {pc:k,L:G[k].slice().reverse()}})}
+function photosRF(c){var P=c.ph||[],pc=phPiece(c);
+ return '<button type="button" hidden id="ch-pgal" data-outil data-ol="Choisir" data-oi="gal">Choisir des photos</button>'+
+  '<button type="button" hidden id="ch-pcam" data-outil="p" data-ol="Prendre une photo" data-oi="cam">Prendre une photo</button>'+
+  (P.length?'<div class="phx" id="ch-phx"'+(pc?' data-pc="'+esc(pc)+'"':'')+'></div>':'');} /* sans photo : le bloc noir le dit déjà, rien d'autre */
+function phDessine(c){var box=$('#ch-phx');if(!box||!box.offsetParent)return;var P=c.ph||[],pc=phPiece(c);
+ var out=document.getElementById('rfout'),top=box.getBoundingClientRect().top,bas=(out&&!out.hidden&&out.getClientRects().length?out.getBoundingClientRect().top:innerHeight-96)-14;
+ var W=Math.floor(box.getBoundingClientRect().width),Hd=Math.max(120,Math.floor(bas-top)),large=W>560,h='';box.style.height=Hd+'px';
+ var GO='<span class="phx-go" aria-hidden="true">'+SVG('<path d="M9 5l7 7-7 7"/>')+'</span>';
+ function img(p){return p&&p[2]?' style="background-image:url('+p[2]+')"':''}
+ function tuile(x,y,s,attr,fond,dedans,lab){return '<div class="phx-t'+(fond?'':' phx-sans')+'" role="button" tabindex="0" '+attr+' aria-label="'+esc(lab)+'" style="left:'+x+'px;top:'+y+'px;width:'+s+'px;height:'+s+'px;--s:'+s+'px"'+(fond?'':'')+'><span class="phx-im"'+fond+'></span>'+dedans+'</div>'}
+ function legende(t1,t2){return '<span class="phx-c"><b>'+esc(t1)+'</b>'+(t2?'<small>'+esc(t2)+'</small>':'')+'</span>'}
+ if(!pc){/* les pièces */
+  var G=phGroupes(c),n=G.length,cols=large?Math.min(4,Math.max(3,n)):2,rows=Math.ceil(n/cols),g=large?16:12,s=Math.floor(Math.min((W-g*(cols-1))/cols,(Hd-g*(rows-1))/rows));
+  /* trop de pièces pour la place : la tuile garde sa forme (jamais plus petite que 110 px), les dernières pièces passent dans « +N » */
+  if(s<110){rows=Math.max(1,Math.floor((Hd+g)/(110+g)));s=Math.floor(Math.min((W-g*(cols-1))/cols,(Hd-g*(rows-1))/rows))}
+  var place=cols*rows,vus=n>place?place-1:n,x0=Math.floor((W-(s*cols+g*(cols-1)))/2);
+  G.slice(0,vus).forEach(function(o,j){var der=P[o.L[0]],x=x0+(j%cols)*(s+g),y=Math.floor(j/cols)*(s+g),avec=o.L.filter(function(i){return P[i][2]})[0];
+   h+=tuile(x,y,s,'data-php="'+esc(o.pc)+'"',img(P[avec==null?o.L[0]:avec]),(j===0&&n>1?'<span class="phx-d">Dernière</span>':'')+GO+legende(o.pc,o.L.length+' photo'+(o.L.length>1?'s':'')),o.pc+', '+o.L.length+' photo'+(o.L.length>1?'s':''))});
+  if(n>vus){var j=vus,x=x0+(j%cols)*(s+g),y=Math.floor(j/cols)*(s+g);h+=tuile(x,y,s,'data-phplus="1"','','<span class="phx-n">+'+(n-vus)+'<small>pièces</small></span>','Voir les '+(n-vus)+' autres pièces')}
+ }else{/* une pièce : sa dernière photo en grand, les autres en petit */
+  var L=phGroupes(c).filter(function(o){return o.pc===pc})[0].L,cols2=large?5:3,g2=large?12:8,s2=Math.floor((W-g2*(cols2-1))/cols2),rows2=Math.floor((Hd+g2)/(s2+g2));
+  if(rows2<2){s2=Math.floor((Hd-g2)/2);rows2=2}
+  var B=2*s2+g2,f=P[L[0]],S=[];for(var r=0;r<rows2;r++)for(var k=0;k<cols2;k++){if(r<2&&k<2)continue;S.push([k,r])}
+  if(L.length===1){B=Math.min(W,Hd);S=[]}
+  h+=tuile(0,0,B,'data-phk="0"',img(f),'<span class="phx-d">Dernière · '+esc(phHeure(f[3]))+'</span>'+GO+legende(pc,L.length+' photo'+(L.length>1?'s':'')+(f[1]?' · '+f[1]:'')),'Voir la photo en grand : '+pc);
+  var R=L.slice(1),vus2=Math.min(S.length,R.length);
+  for(var z=0;z<vus2;z++){var sl=S[z],plus=z===vus2-1&&R.length>vus2?'<span class="phx-n">+'+(R.length-vus2+1)+'</span>':'';
+   h+=tuile(sl[0]*(s2+g2),sl[1]*(s2+g2),s2,'data-phk="'+(z+1)+'"',img(P[R[z]]),plus,'Voir la photo '+(z+2)+' sur '+L.length)}
+ }
+ box.innerHTML=h;}
+/* autres pièces qui ne tiennent pas (beaucoup de pièces) : fenêtre en tuiles, comme les autres listes */
+function phAutres(c){var G=phGroupes(c);X.xopen('Toutes les pièces',c.n,'<div class="rs-q iv-p">'+G.map(function(o){return '<button type="button" class="rs-t rs-b" data-phpc="'+esc(o.pc)+'"><span class="rs-i">'+IC.photo+'</span><b>'+esc(o.pc)+'</b><small>'+o.L.length+' photo'+(o.L.length>1?'s':'')+'</small></button>'}).join('')+'</div>',
+ '<button class="btn" data-xclose>Fermer</button>',function(){$$('[data-phpc]').forEach(function(b){b.addEventListener('click',function(){phPose(c,b.dataset.phpc);X.xclose();recharger('photo')})})})}
+function phLier(c){var box=$('#ch-phx'),pc=phPiece(c);
+ function ajoute(L){if(!L.length)return;var F=[],n=L.length;L.forEach(function(f){reduire(f,function(u){if(u)F.push(u);if(--n===0&&F.length)photoSheet2(c,F,pc)})})}
+ var bg=$('#ch-pgal'),bc=$('#ch-pcam');if(bg)boutonFichier(bg,'ph-gal','image/*',false,true,ajoute);if(bc)boutonFichier(bc,'ph-cam','image/*',true,false,ajoute);
+ if(!box)return;
+ box.addEventListener('click',function(e){var t=e.target.closest('[data-php],[data-phk],[data-phplus]');if(!t)return;
+  if(t.dataset.php!=null){phPose(c,t.dataset.php);recharger('photo');return}
+  if(t.dataset.phplus){phAutres(c);return}
+  var L=phGroupes(c).filter(function(o){return o.pc===pc})[0];if(L)phVoir({ph:L.L.map(function(i){return c.ph[i]})},+t.dataset.phk)});
+ box.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.closest('.phx-t')){e.preventDefault();e.target.click()}});
+ var re=function(){if(box.isConnected)phDessine(c)};phDessine(c);requestAnimationFrame(re);[250,700,1200,2000].forEach(function(t){setTimeout(re,t)});/* le bloc noir et la barre du bas se posent en douceur : on recale quand ils ont fini */
+ var hb=document.getElementById('rfpgh');if(hb&&window.ResizeObserver){var ro2=new ResizeObserver(function(){if(!box.isConnected){ro2.disconnect();return}re()});ro2.observe(hb)}addEventListener('resize',re);
+ if(window.ResizeObserver){var ro=new ResizeObserver(function(){if(!box.isConnected){ro.disconnect();return}re()});ro.observe(box.parentElement)}}
+function photos(c){if(rfOn())return photosRF(c);var ck=cliky();
  return '<button type="button" class="btn go cf-go" id="ch-padd" data-outil="p" data-ol="Ajouter une photo" data-oi="cam"><span class="lab"><span class="ic">'+IC.photo+'</span><span>Ajouter une photo</span></span></button>'+
   '<div class="card" id="ch-ph"><div class="row" style="margin-bottom:10px"><b>Photos</b><span style="font-size:12px;color:var(--muted)">'+(c.ph||[]).length+' photo'+((c.ph||[]).length>1?'s':'')+'</span></div>'+
   ((c.ph||[]).length?'<div class="ch-ph">'+c.ph.map(function(p,i){var mine=p.length>2;return '<figure data-phv="'+i+'" role="button" tabindex="0" aria-label="Voir la photo en grand : '+esc(p[0])+'"><span class="im"'+(p[2]?' style="background-image:url('+p[2]+')"':'')+'></span><figcaption><b>'+esc(p[0])+'</b>'+(mine?(p[1]?'<small>'+esc(p[1])+'</small>':'')+'<small>'+esc(p[3]||'')+'</small>':ck?'<span class="ck">Cliky : '+esc(p[1])+'</span>':'')+'</figcaption></figure>'}).join('')+'</div>':'<p class="hint">Aucune photo pour l\'instant.</p>')+
@@ -2120,7 +2183,7 @@ function lier(c){var id=c.id;
  /* notes, photos, documents */
  var na=$('#ch-nadd');if(na)na.addEventListener('click',function(){noteSheet(c)});
  lierMat(c);
- var pa=$('#ch-padd');if(pa)pa.addEventListener('click',function(){photoSheet(c)});
+ var pa=$('#ch-padd');if(pa)pa.addEventListener('click',function(){photoSheet(c)});if(ong==='photo'&&rfOn())phLier(c);
  $$('#chx [data-chvrai]').forEach(function(b){b.addEventListener('click',function(){actionVrai(c,b.dataset.chvrai)})});
  $$('#chx [data-chnew]').forEach(function(b){b.addEventListener('click',function(){var t=b.dataset.chnew;if((t==='ac'||t==='fact')&&!c.fin.ht){X.toast('Créez d\'abord le devis','La facture reprend les lignes du devis.');return}preFacture(c,t==='fact'?'solde':t)})});
  $$('#chx [data-cdoc]').forEach(function(b){b.addEventListener('click',function(){voirDoc(c,b.dataset.cdoc)})});
