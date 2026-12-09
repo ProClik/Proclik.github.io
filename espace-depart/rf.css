@@ -2271,3 +2271,38 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 @media (max-width:400px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .sheet-foot.rf-pied>.rfpd-p{font-size:14.5px!important;gap:6px;padding-left:8px!important;padding-right:8px!important}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .sheet-foot.rf-pied>.rfpd-s{min-width:52px;padding-left:5px!important;padding-right:5px!important}}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .sheet-foot.rf-pied>.rfpd-p svg,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .sheet-foot.rf-pied>.rfpd-p svg *{stroke:#111!important;fill:none!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .sheet-foot.rf-pied>.rfpd-s svg,html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .sheet-foot.rf-pied>.rfpd-s svg *{stroke:currentColor!important;fill:none!important}
+/* 9/12 Cyril « un seul calendrier partout » : la bande des jours = une ligne du Mois validé */
+html.rf .rfwk.rf-bm,html.rf .rfa .rfwk.rf-bm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto auto;gap:4px 4px;overflow:visible;-webkit-mask-image:none;mask-image:none;margin:12px 0 0;padding:0;scroll-snap-type:none;touch-action:pan-y}
+html.rf .rf-bm .rf-wd{grid-row:1;text-align:center;font-size:10px;color:var(--rf-mute);opacity:.8}
+html.rf .rf-bm .rfd{grid-row:2;width:auto;height:50px;padding:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:rgba(255,255,255,.08);color:#fff;opacity:1!important;transform:none!important;box-shadow:none}
+html.rf .rf-bm .rfd b{font-size:14px;font-weight:500}
+html.rf .rf-bm .rfd.rf-we b{color:var(--rf-mute)}
+html.rf .rf-bm .rfd .rf-pts{margin-top:0}
+html.rf .rf-bm .rfd.rf-tod{background:#fff;color:#111}html.rf .rf-bm .rfd.rf-tod b{font-size:14px;color:#111!important;font-weight:600}
+html.rf .rf-bm .rfd.rf-on:not(.rf-tod){background:rgba(255,255,255,.22);box-shadow:none}
+html.rf .rf-bm .rfd.rf-off{opacity:.35!important}
+html.rf .rf-bm .rf-bmr{grid-row:2;align-self:stretch;margin:-3px;border:1px solid rgba(255,255,255,.55);border-radius:17px;pointer-events:none;z-index:1}
+@media (max-height:700px){html.rf .rf-bm .rfd{height:42px;gap:4px}html.rf .rfwk.rf-bm,html.rf .rfa .rfwk.rf-bm{margin-top:8px;gap:2px 4px}html.rf .rf-bm .rf-wd{font-size:9px}}
+@media (max-height:600px){html.rf .rf-bm .rfd{height:36px;gap:3px}html.rf .rf-bm .rfd b{font-size:13px}html.rf .rfwk.rf-bm,html.rf .rfa .rfwk.rf-bm{margin-top:6px}}
+/* 9/12 Ajouter un rendez-vous : le jour se choisit sur le Mois */
+html.rf .ev-dt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin-top:6px;padding:0 14px;border:0;border-radius:14px;background:var(--rf-card2,#F2F2F4);color:var(--rf-ink,#111);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+html.rf .ev-dt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.rf .ev-dt svg{flex:none;opacity:.6}
+html.rf .ev-dtr{display:block;margin:6px auto 0;padding:8px 14px;border:0;background:none;color:var(--rf-mute);font:inherit;font-size:13px;cursor:pointer}
+/* 9/12 contour du chantier DERRIÈRE la case d'aujourd'hui : la case blanche garde un liseré de la couleur du bloc noir, le contour ne la touche plus */
+html.rf .rf-bm .rfd{position:relative;z-index:2}
+html.rf .rf-bm .rf-bmr{z-index:1}
+html.rf .rf-bm .rfd.rf-tod{box-shadow:0 0 0 2px var(--rf-blk,#262628)!important}
+html.rf .rf-bm .rf-bmr{margin:-5px -4px;border-radius:19px;border-color:rgba(255,255,255,.45)}
+/* 2e chantier en même temps = trait fin sous les jours (comme le Mois validé) */
+html.rf .rf-bm .rf-bmr.l1{align-self:end;height:3px;margin:0 9px 3px;border:0;border-radius:2px;background:#8E8E93;z-index:3}
+@media (max-height:600px){html.rf .rf-bm .rf-bmr.l1{margin-bottom:2px;height:2px}html.rf .rf-bm .rfd:has(~.rf-bmr.l1){padding-bottom:3px}}
+html.rf .rf-bm:has(.rf-bmr.l1) .rfd{justify-content:flex-start;padding-top:9px}
+@media (max-height:700px){html.rf .rf-bm:has(.rf-bmr.l1) .rfd{padding-top:6px}}
+@media (max-height:600px){html.rf .rf-bm:has(.rf-bmr.l1) .rfd{padding-top:4px;gap:2px}}
+/* 9/12 iPhone SE : tuiles « À faire » très basses (rf-cpt3) : le titre ne se coupait plus en bas → marges et rond un peu plus petits, titre 13 px */
+html.rf .rfga.rf-cpt3 .rftl,html.rf .rfa .rfga.rf-cpt3 .rf-pt{padding:7px 11px!important}
+html.rf .rfga.rf-cpt3 .rftl .rf-top{height:24px;min-height:0}
+html.rf .rfga.rf-cpt3 .rftl .rfic{width:24px!important;height:24px!important}html.rf .rfga.rf-cpt3 .rftl .rfic svg{width:13px!important;height:13px!important}
+html.rf .rfga.rf-cpt3 .rftl .rf-bot b,html.rf .rfa .rfga.rf-cpt3 .rf-pt b{font-size:13px!important;line-height:1.2!important}
+html.rf .rfa .rfga.rf-cpt3 .rf-pt .rfic{width:24px!important;height:24px!important}html.rf .rfa .rfga.rf-cpt3 .rf-pt .rfic svg{width:13px!important;height:13px!important}
+html.rf .rfa .rfga.rf-cpt3 .rf-pt .rf-top{height:24px;min-height:0}

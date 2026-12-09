@@ -63,7 +63,7 @@ function corps(){var K=Object.keys(CH).filter(function(k){return CH[k].st!=='don
   (F.ty==='liv'?'<label>Fournisseur<select id="ev-sup"><option value="">Choisir…</option>'+Object.keys(SUP).map(function(k){return '<option value="'+esc(SUP[k].n)+'"'+(F.sup===SUP[k].n?' selected':'')+'>'+esc(SUP[k].n)+'</option>'}).join('')+'<option value="Autre fournisseur"'+(F.sup==='Autre fournisseur'?' selected':'')+'>Autre fournisseur</option></select></label>':'')+
   '<label>'+(F.ty==='liv'?'Ce qui arrive':'Titre')+'<input id="ev-t" value="'+esc(F.t)+'" placeholder="'+(F.ty==='liv'?'Par ex. fenêtres, plaques BA13':F.ty==='visit'?'Par ex. visite M. Bernard':F.ty==='chantier'?'Par ex. pose des plaques':'Par ex. rendez-vous banque')+'"></label>'+
   (F.ty==='chantier'||F.ty==='liv'?'<label>Pour quel chantier<select id="ev-ch"><option value="">'+(F.ty==='liv'?'Au dépôt (aucun chantier)':'Choisir…')+'</option>'+K.map(function(k){return '<option value="'+k+'"'+(F.ch===k?' selected':'')+'>'+esc(CH[k].n)+' · '+esc(CH[k].v)+'</option>'}).join('')+'</select></label>':'')+
-  '<label>Jour<input type="date" id="ev-d" value="'+F.d+'"></label>'+
+  dtCh('Jour','d')+
   '<div class="ch-sw"><span>Toute la journée</span><button type="button" class="ch-tg" role="switch" aria-checked="'+F.jour+'" id="ev-j" aria-label="Toute la journée"></button></div>'+
   (F.jour?'':'<div class="two"><label>Début<input type="time" id="ev-s" value="'+F.s+'" step="900"></label><label>Fin<input type="time" id="ev-e" value="'+F.e+'" step="900"></label></div>')+
   '<label>Lieu ou précision<input id="ev-w" value="'+esc(F.w)+'" placeholder="'+(F.ty==='liv'?'Par ex. livré sur chantier, commande DP-012':'Ville, adresse…')+'"></label>'+
@@ -74,13 +74,29 @@ function corpsSt(K){var S=stTous(),neuf=F.st==='+';
   '<label>Qui vient<select id="ev-st"><option value="">Choisir…</option>'+S.map(function(t){return '<option value="'+t.id+'"'+(F.st===t.id?' selected':'')+'>'+esc(t.n)+' · '+esc(t.m)+'</option>'}).join('')+'<option value="+"'+(neuf?' selected':'')+'>+ Nouveau sous-traitant</option></select></label>'+
   (neuf?'<label>Son nom ou son entreprise<input id="ev-nn" value="'+esc(F.nn)+'" placeholder="Par ex. Élec Dupont"></label><div class="two"><label>Son métier<input id="ev-nm" value="'+esc(F.nm)+'" placeholder="Par ex. électricien"></label><label>Son portable<input id="ev-nt" type="tel" inputmode="tel" value="'+esc(F.nt)+'" placeholder="06 12 34 56 78"></label></div>':'')+
   '<label>Pour quel chantier<select id="ev-ch"><option value="">Choisir…</option>'+K.map(function(k){return '<option value="'+k+'"'+(F.ch===k?' selected':'')+'>'+esc(CH[k].n)+' · '+esc(CH[k].v)+'</option>'}).join('')+'</select></label>'+
-  '<div class="two"><label>Premier jour<input type="date" id="ev-d" value="'+F.d+'"></label><label>Dernier jour<input type="date" id="ev-d2" value="'+(F.d2||F.d)+'"></label></div>'+
+  '<div class="two">'+dtCh('Premier jour','d')+dtCh('Dernier jour','d2')+'</div>'+
   '<div class="ch-sw"><span>Toute la journée</span><button type="button" class="ch-tg" role="switch" aria-checked="'+F.jour+'" id="ev-j" aria-label="Toute la journée"></button></div>'+
   (F.jour?'':'<div class="two"><label>Début<input type="time" id="ev-s" value="'+F.s+'" step="900"></label><label>Fin<input type="time" id="ev-e" value="'+F.e+'" step="900"></label></div>')+
   '<label>Son travail<input id="ev-w" value="'+esc(F.w)+'" placeholder="Par ex. électricité de la salle de bain"></label>'+
   '<p class="hint" style="margin:0">Le samedi et le dimanche ne sont pas comptés. Ensuite, touchez son créneau pour lui envoyer ses jours par SMS.</p></div>';}
+/* 9/12 Cyril « un seul calendrier partout » : le jour se choisit sur le Mois validé (rf.js PCMOIS, même calendrier que les Dates du chantier),
+   plus avec le petit sélecteur du téléphone */
+function dtIso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function dtTx(k){if(!k)return 'Choisir';var d=new Date(k+'T12:00:00');return JL[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+(d.getFullYear()!==X.TODAY.getFullYear()?' '+d.getFullYear():'')}
+function dtCh(lab,k){var v=k==='d2'?(F.d2||F.d):F.d;if(!window.PCMOIS||!window.PCCH||!PCCH.calH)return '<label>'+lab+'<input type="date" id="ev-'+k+'" value="'+v+'"></label>';
+ return '<label>'+lab+'<input type="hidden" id="ev-'+k+'" value="'+v+'"><button type="button" class="ev-dt" data-evdt="'+k+'"><span>'+esc(dtTx(v))+'</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg></button></label>'}
+function dtCal(k){lire();var cur=k==='d2'?(F.d2||F.d):F.d,mk=(cur||dtIso(X.TODAY)).slice(0,7)+'-01',ok=$('#ev-ok'),In=$('#x-in');
+ var J=function(){if(F.ty==='st'){var R=[],x=new Date(F.d+'T12:00:00'),b=F.d2||F.d;while(dtIso(x)<=b&&R.length<60){R.push(dtIso(x));x.setDate(x.getDate()+1)}return R}return [cur]};
+ var bk=null;if(ok){bk=ok.cloneNode(false);bk.id='ev-dtback';bk.innerHTML='Revenir';bk.onclick=function(){fin()};ok.replaceWith(bk)}
+ var fin=function(){if(bk&&bk.isConnected)bk.replaceWith(ok);In.innerHTML=corps();lier()};
+ var pris=function(j){if(k==='d2'){F.d2=j<F.d?F.d:j}else{F.d=j;if(F.d2&&F.d2<j)F.d2=j}fin()};
+ var maj=function(){In.innerHTML=PCCH.calH(mk,[{id:'ev',n:F.t||(F.ty==='st'?'Sous-traitant':'Rendez-vous'),v:dtTx(cur),jours:J()}],function(){return false},null,'Touchez le '+(k==='d2'?'dernier jour':F.ty==='st'?'premier jour':'jour')+' sur le calendrier.');
+  PCCH.calLie(function(m){var d=new Date(mk+'T12:00:00');d.setMonth(d.getMonth()+m);mk=dtIso(d).slice(0,7)+'-01';maj()},pris);
+  $('.ag-cal',In).addEventListener('click',function(e){var b=e.target.closest('[data-rfp^="mo:"]');if(!b||b.classList.contains('rf-ot'))return;var dd=new Date(b.dataset.rfp.slice(3)+'T12:00:00');if(dd.getDay()===0||dd.getDay()===6)pris(b.dataset.rfp.slice(3))})};
+ maj()}
 function lire(){var v=function(s){var e=$(s);return e?e.value:null};['t','d','s','e','w','ch','sup','st','d2','nn','nm','nt'].forEach(function(k){var x=v('#ev-'+k);if(x!=null)F[k]=x})}
 function lier(){
+ $$('[data-evdt]').forEach(function(b){b.addEventListener('click',function(){dtCal(b.dataset.evdt)})});
  $$('[data-evty]').forEach(function(b){b.addEventListener('click',function(){lire();F.ty=b.dataset.evty;$('#x-in').innerHTML=corps();lier()})});
  var sts=$('#ev-st');if(sts)sts.addEventListener('change',function(){lire();$('#x-in').innerHTML=corps();lier()});
  var d1=$('#ev-d'),d2=$('#ev-d2');if(d1&&d2)d1.addEventListener('change',function(){if(!d2.value||d2.value<d1.value)d2.value=d1.value});
