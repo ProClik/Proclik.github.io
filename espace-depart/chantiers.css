@@ -1900,3 +1900,12 @@ html.rf .phx-t{-webkit-user-select:none;user-select:none;-webkit-touch-callout:n
 #ch-phv .phv-pa{max-width:260px;margin-top:14px}
 /* 9/12 22h Cyril (vidéo, chantier sans réserve) : sans plan, les tuiles À valider / À corriger / Levées s'étiraient pour remplir la page (« jamais de blocs allongés ») → elles gardent leur hauteur et la page s'arrête là */
 html.rf.rfpg-on #chx .ch-pane>.cp-tg:not(:has(>.cp-tplan)){flex:0 0 auto;grid-template-rows:auto;align-content:start}
+/* 9/12 23h20 Cyril « le plan est beaucoup trop petit » (iPhone SE) : petit écran avec plan = les 4 tuiles sur UNE rangée (même forme, icône gardée), le plan garde la place */
+@media (max-height:700px){
+html.rf.rfpg-on #chx .ch-pane>.cp-tg:has(>.cp-tplan){grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(80px,1fr) auto}
+html.rf.rfpg-on #chx .cp-tg:has(>.cp-tplan)>.cp-tplan{grid-column:1/-1!important}
+html.rf.rfpg-on #chx .cp-tg:has(>.cp-tplan)>.ch-st:not(.cp-tplan){grid-column:span 1!important;min-height:0;padding:10px!important}
+html.rf.rfpg-on #chx .cp-tg:has(>.cp-tplan)>.ch-st:not(.cp-tplan) .ch-sti{width:26px!important;height:26px!important;min-width:26px}
+html.rf.rfpg-on #chx .cp-tg:has(>.cp-tplan)>.ch-st:not(.cp-tplan) b{font-size:12px!important;line-height:1.15;padding-top:8px!important;white-space:normal!important;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html.rf.rfpg-on #chx .cp-tg:has(>.cp-tplan)>.ch-st:not(.cp-tplan) small{font-size:10.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+}
