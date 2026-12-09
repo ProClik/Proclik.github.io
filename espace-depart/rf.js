@@ -542,7 +542,9 @@ function carteH(){var m=$("#p-carte.rfon #pcmap")||$("#p-carte.rfon .pcm");if(!m
   var h=Math.max(260,Math.floor(bas()-m.getBoundingClientRect().top-fh-sib));if(Math.abs(m.offsetHeight-h)>2){m.style.height=h+"px";dispatchEvent(new Event("resize"))}}
 function ajusteP(){var sm=$(".rfps",pl);if(sm){sm.classList.remove("rf-cpt");if(sm.getBoundingClientRect().bottom>bas())sm.classList.add("rf-cpt");
     if(sm.getBoundingClientRect().bottom>bas()){var R=$$(".rfrw",sm),a1=R[5],a2=R[6];if(a1&&a2&&$(".rfgap",a1)&&$(".rfgap",a2)){var t=$(".rf-tc",a1);t.innerHTML='<small>Sam–Dim</small><b style="font-size:15px">'+$("b",t).textContent+"–"+$("b",$(".rf-tc",a2)).textContent+"</b>";a2.parentNode.removeChild(a2)}}
-    sm.classList.remove("rf-cpt2");if(sm.getBoundingClientRect().bottom>bas())sm.classList.add("rf-cpt2")}
+    sm.classList.remove("rf-cpt2");if(sm.getBoundingClientRect().bottom>bas())sm.classList.add("rf-cpt2");
+    /* 9/12 rien sous la barre (iPhone SE) : si le week-end est libre et ne tient plus, on ne garde que les jours utiles */
+    if(sm.getBoundingClientRect().bottom>bas()){var Rw=$$(".rfrw",sm),dw=Rw[Rw.length-1];if(dw&&/Sam/.test($(".rf-tc",dw)?$(".rf-tc",dw).textContent:"")&&$(".rfgap",dw)&&!$(".rfcd",dw))dw.parentNode.removeChild(dw)}}
   var j=$(".rfpj",pl);if(j){var o=$$(".rfopt.rf-xj",j).reverse().concat($$(".rfopt:not(.rf-xj)",j));while(j.getBoundingClientRect().bottom>bas()&&o.length){var x=o.shift();x.parentNode.removeChild(x)}}
   var g=$(".rfge",pl);if(g){g.style.height="";var h=Math.floor(bas()-g.getBoundingClientRect().top);var n=Math.ceil(($$(".rftl",g).length+($(".rftl.rf-dk",g)?1:0))/2);
     g.style.gridTemplateRows=($(".rftl.rf-dk",g)?"minmax(96px,.75fr) ":"")+"repeat("+Math.max(1,n-($(".rftl.rf-dk",g)?1:0))+",1fr) 48px";g.style.height=Math.max(300,h)+"px";/* 7/12 : la page ne défile jamais (iPhone SE, petit écran) */var dp=document.scrollingElement.scrollHeight-innerHeight;if(dp>0)g.style.height=Math.max(220,Math.max(300,h)-dp)+"px"}
@@ -949,9 +951,9 @@ page();if(window.PCF2Rendre)PCF2Rendre();
 /* 8/12 15h45 idée 1-2 (Cyril : « aucune page ne défile » ; « trop d'éléments → pages ‹ › plutôt que changer la forme »).
    Une liste trop longue pour sa place (Devis, Factures, Dépenses, Achats…) ne défile plus dans son cadre :
    elle est coupée en pages qui tiennent entières, avec ‹ 1 / 3 › en bas. La page choisie est gardée au retour. */
-(function(){var SEL=".dvw-l,#a-four,#chx .ch-top>.col,#rfpl .rfeq-d",WR=".bk,.card.lst,.dvw-l,.grid2,.col",TT=".fvw-gt,.sec-h",PGS={};try{PGS=JSON.parse(sessionStorage.getItem("rf-pages")||"{}")}catch(e){}
+(function(){var SEL=".dvw-l,#a-four,#chx .ch-top>.col,#rfpl .rfeq-d,.prw-l",WR=".bk,.card.lst,.dvw-l,.grid2,.col",TT=".fvw-gt,.sec-h",PGS={};try{PGS=JSON.parse(sessionStorage.getItem("rf-pages")||"{}")}catch(e){}
  function cle(c){var v=c.closest("[id^=v-]"),s=v&&v.querySelector(".seg .on,[aria-selected=true],.rfpg-seg .on");return (v?v.id:"")+"|"+(c.id||c.className.replace(/\brf-pg-on\b/g,"").trim().split(/\s+/).slice(-1)[0])+"|"+(s?s.textContent.trim():"")}
- function unites(c){var U=[];(function f(el){[].forEach.call(el.children,function(k){if(k.classList.contains("rf-pgr"))return;if(k.matches(WR)&&k.children.length)f(k);else U.push(k)})})(c);return U}
+ function unites(c){var U=[];(function f(el){[].forEach.call(el.children,function(k){if(k.classList.contains("rf-pgr"))return;if(k.matches(WR)&&k.children.length&&!k.matches(".prw-l>.bk"))f(k);else U.push(k)})})(c);return U}
  function bar(c){var b=c.querySelector(":scope>.rf-pgr");if(!b){b=document.createElement("div");b.className="rf-pgr";b.innerHTML='<button type="button" class="rf-pgp" aria-label="Page précédente">‹</button><span></span><button type="button" class="rf-pgs" aria-label="Page suivante">›</button>';
    b.addEventListener("click",function(e){var t=e.target.closest("button");if(!t||t.disabled)return;e.stopPropagation();var k=cle(c);PGS[k]=(PGS[k]||0)+(t.classList.contains("rf-pgs")?1:-1);try{sessionStorage.setItem("rf-pages",JSON.stringify(PGS))}catch(x){}c._rfpgSig="";cal(c)});c.appendChild(b)}return b}
  function cal(c){if(!c.isConnected||!c.offsetParent)return;var U=unites(c).filter(function(u){return !u.hidden&&(u.style.display!=="none"||u._rfpgH)});

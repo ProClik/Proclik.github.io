@@ -2309,3 +2309,4 @@ html.rf .rfa .rfga.rf-cpt3 .rf-pt .rf-top{height:24px;min-height:0}
 /* 9/12 Équipe (iPhone SE) : les cartes qui ne tiennent pas passent en pages ‹ 1 / 2 › (même mécanisme que Devis, Factures…), plus de carte coupée sous la barre */
 html.rf #rfpl .rfeq-d{position:relative}
 html.rf body:not(#z) #rfpl .rfeq-d .rf-pgr button{background:var(--rf-blk)!important;color:#fff!important}
+#v-produits .prw-l{position:relative}
