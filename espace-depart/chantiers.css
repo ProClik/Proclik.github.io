@@ -1804,5 +1804,18 @@ html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg)>.fnl>.fnl-c{flex:1 1 0;min-height:44p
 /* dans une fenêtre : hauteur fixe, « Voir les N » si trop (rflAjuste) */
 #xsheet .fnl{margin:0 0 12px}#xsheet .fnl>.fnl-c{flex:none;height:64px}
 #xsheet #x-in.rfl-s1 .fnl>.fnl-c{height:56px;min-height:0}#xsheet #x-in.rfl-s2 .fnl>.fnl-c{height:48px;min-height:0;padding-top:6px;padding-bottom:6px}#xsheet #x-in.rfl-s2 .rf-fin-est{display:none}#xsheet #x-in.rfl-s2 .fnl{gap:6px}
-/* petit téléphone (SE) : la légende de la barre (déjà dite sous le chiffre) se retire */
-@media (max-height:700px){html.rf.rfpg-on:has(#chx .ch-pane>.rf-rg) body:not(#z):not(#y):not(#x) .rfhero .rfg-l{display:none!important}}
+/* 9/12 11h : la légende redit la liste dessous → retirée sur toutes les tailles */
+html.rf.rfpg-on:has(#chx .ch-pane>.rf-rg) body:not(#z):not(#y):not(#x) .rfhero .rfg-l{display:none!important}
+.fnl-b.fnl-ko i{background:rgba(0,0,0,.6)}.fnl-b.fnl-kf i{background:rgba(0,0,0,.4)}
+html[data-theme=dark] .fnl-b.fnl-ko i{background:rgba(244,244,245,.72)}html[data-theme=dark] .fnl-b.fnl-kf i{background:rgba(244,244,245,.5)}
+/* 9/12 11h15 Finances « petit et simple » (façon banques / logiciels de chantier) : petites cartes par groupe, lignes courtes dedans */
+.fng-w{display:flex;flex-direction:column;gap:14px}
+.fng-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 6px 6px;font-family:'RFG',system-ui,-apple-system,sans-serif}
+.fng-h b{font-size:15px;font-weight:600;color:var(--rf-ink,#0F0F10)}.fng-h span{font-size:13px;color:var(--rf-mute,#8E8E93);white-space:nowrap}
+.fng .fnl{background:var(--rf-card,#fff);border-radius:22px;padding:4px 0;gap:0!important}
+.fng .fnl>.fnl-c{background:transparent!important;border-radius:0!important;height:54px;min-height:0;padding:6px 14px 6px 10px;container-type:normal}
+.fng .fnl-i{width:36px;height:36px}.fng .fnl-t{gap:4px}
+.fng .fnl-l b{font-size:15px}.fng .fnl-l strong{font-size:15.5px}.fng .fnl-t small{font-size:12px}.fng .fnl-b{height:5px}.fng .fnl-go{font-size:18px}
+.fng .fnl-pt{font-size:16px}
+@media (max-height:700px){.fng-w{gap:8px}.fng .fnl>.fnl-c{height:51px}.fng .fnl-i{width:32px;height:32px}.fng-h{padding-bottom:4px}}
+@media (min-width:701px){.fng .fnl>.fnl-c{height:64px}.fng .fnl-i{width:42px;height:42px}.fng .fnl-l b,.fng .fnl-l strong{font-size:17px}.fng .fnl-t small{font-size:13.5px}}
