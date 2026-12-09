@@ -67,6 +67,15 @@ st.textContent=
  "html:is(.fl-retour,.fl-rentre)::view-transition-old(root){animation:flRtOut "+DUR+"ms "+EASE+" both;z-index:1;box-shadow:-10px 0 30px rgba(0,0,0,.10)}"+
  "html:is(.fl-retour,.fl-rentre)::view-transition-new(root){animation:flRtIn "+DUR+"ms "+EASE+" both}"+
  "html:is(.fl-tuile,.fl-rentre)::view-transition-group(rf-tuile){animation:none}html:is(.fl-tuile,.fl-rentre)::view-transition-old(rf-tuile),html:is(.fl-tuile,.fl-rentre)::view-transition-new(rf-tuile){display:none}"+
+ /* 9/12 18h (Cyril « encore des bugs sur les blocs noirs ») : le fond noir reste, mais son contenu ne s'éteint plus
+    (le bloc paraissait vide 0,3 s) : il glisse avec la page, l'ancien sort à gauche pendant que le nouveau entre par la droite */
+ "@keyframes flNoOut{35%{opacity:0}to{transform:translateX(-22%);opacity:0}}@keyframes flNrOut{to{transform:translateX(100%)}}"+
+ "html:is(.fl-page,.fl-tuile)::view-transition-old(rf-noir){animation:flNoOut "+DUR+"ms "+EASE+" both}"+
+ "html:is(.fl-page,.fl-tuile)::view-transition-new(rf-noir){animation:flPgIn "+DUR+"ms "+EASE+" both}"+
+ "html:is(.fl-retour,.fl-rentre)::view-transition-old(rf-noir){animation:flNrOut "+DUR+"ms "+EASE+" both;z-index:1;background:var(--fl-noir,#262628)}"+
+ "@keyframes flNrIn{from{transform:translateX(-22%);opacity:0}65%{opacity:1}}html:is(.fl-retour,.fl-rentre)::view-transition-new(rf-noir){animation:flNrIn "+DUR+"ms "+EASE+" both}"+
+ "html:is(.fl-page,.fl-tuile)::view-transition-new(rf-noir){background:var(--fl-noir,#262628)}"+
+ "html.fl-onglet::view-transition-old(rf-noir){display:none}html.fl-onglet::view-transition-new(rf-noir){animation:none}"+
  /* onglets de la barre du bas : la page change d'un coup, comme les onglets d'iPhone (seul le texte du bloc noir passe en fondu) */
  "html.fl-onglet::view-transition-old(root){display:none}html.fl-onglet::view-transition-new(root){animation:none}"+
  /* fenêtres : montent du bas sur toute la hauteur, opaques, et redescendent */
