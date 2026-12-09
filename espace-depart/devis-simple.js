@@ -604,15 +604,20 @@ function saisie(e){var t=e.target,k=t.getAttribute('data-dsi'),f=t.getAttribute(
  else if(o&&F&&F.o){F.d[o]=nb(t.value);prixO()}
  else if(f==='m2q'&&F&&F.m2){var v=nb(t.value);if(v>0){F.q=Math.ceil(v/F.m2-1e-9);var qi=ov.querySelector('[data-dsf="q"]');if(qi)qi.value=qf(F.q);majTot()}}
  else if(f&&F){if(f==='q')F.q=nb(t.value);else if(f==='pu')F.pu=nb(t.value);else F[f]=t.value;if(f==='q'||f==='pu')majTot();if(f==='pu'){var dm=ov.querySelector('[data-dsm]');if(dm&&F.m2)dm.textContent=eurF(F.pu/F.m2)}}}
+/* 9/12 Cyril « les matériaux prévus sur le devis (le total) et la différence avec ce qu'on a déjà pris » : prix d'ACHAT des matériaux du devis
+   (lignes de la base hors main-d'œuvre : prix d'achat × quantité ; travaux complets : achat renvoyé par le calcul). Gardé avec le devis détaillé, jamais envoyé au client. */
+function achatDevis(){var s=0;S.lignes.forEach(function(l){if(!l.base||!l.c)return;var a=trouveArt(l.c);if(a&&a.k!=='prestation'&&a.pc>0)s+=a.pc*(+l.quantite||0)});
+ if(S.calc&&!S.calcEtat)s+=+S.calc.materiaux_achat_ht||0;return r2(s)}
 function creer(b){if(!S.contact){S.etape=1;rendre();toast('Pour qui ?','Choisissez le client.');return}
  if(vide()){toast('Il manque les lignes','Ajoutez au moins une ligne.');return}
  if(S.calcEtat){toast(S.calcEtat==='charge'?'Un instant':'Calcul impossible',S.calcEtat==='charge'?'Cliky finit le calcul des travaux.':S.calcEtat.slice(4));return}
  if(!S.arme){S.arme=1;rendre();return}
- b.disabled=true;b.textContent='En cours…';var nom=S.nom,copie={nom:S.nom,titre:S.titre,lignes:S.lignes,ouvrages:S.ouvrages,cl:S.cl||{},total:total(),le:Date.now()};
+ b.disabled=true;b.textContent='En cours…';var nom=S.nom,ach=achatDevis(),copie={contact:S.contact,achat:ach,nom:S.nom,titre:S.titre,lignes:S.lignes,ouvrages:S.ouvrages,cl:S.cl||{},total:total(),le:Date.now()};
  /* Le client reçoit une ligne par travail (titre + phrase + prix) ; le détail part seulement dans le coffre de l'Espace. */
  var L=lignesClient().map(function(x){return {libelle:x.titre,description:x.phrase||undefined,quantite:x.quantite,unite:x.unite,total:x.total}});
- var det={v:1,contact:S.contact,nom:S.nom,titre:S.titre,lignes:S.lignes,ouvrages:S.ouvrages,cl:S.cl||{},le:Date.now()};
+ var det={v:1,achat:ach,contact:S.contact,nom:S.nom,titre:S.titre,lignes:S.lignes,ouvrages:S.ouvrages,cl:S.cl||{},le:Date.now()};
  if(S.maj){var mj=S.maj;PCV.api('/espace/devis/maj',{method:'POST',body:{id:mj.id,contact:S.contact,titre:S.titre,lignes:{materiaux:[],main_oeuvre:L},detail:det}}).then(function(){
+   copie.numero=mj.numero||'';lsS('pc-ds-devis',[copie].concat(anciens().filter(function(z){return !(z.numero&&z.numero===copie.numero)})).slice(0,15));
    fermer();toast('Devis n° '+(mj.numero||'')+' mis à jour',nom+' · le devis du client a pris les nouveaux prix et les nouvelles phrases.');if(PCV.apresDevis)PCV.apresDevis()},
    function(err){if(!S)return;S.arme=0;rendre();toast('Pas fait',err.message)});return}
  PCV.api('/espace/devis',{method:'POST',body:{contact:S.contact,main:true,titre:S.titre,lignes:{materiaux:[],main_oeuvre:L},detail:det}}).then(function(x){
