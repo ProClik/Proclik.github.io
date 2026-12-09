@@ -7,7 +7,7 @@
    - les fichiers avec ?v= : la copie directement (une nouvelle version change le ?v=, donc une nouvelle adresse) ;
    - les autres fichiers du site : la copie tout de suite, mise à jour en arrière-plan.
    Les données (service proclik-calcul, GHL, cartes…) ne passent JAMAIS par la copie : seulement les fichiers de ce site. */
-var COPIE = 'pc-espace-167'; /* 9/12 fluidité (démo ?fluide=1, deux boucles sans fin coupées) ; 9/12 initiales + En même temps ; 9/12 Photos par pièce ; 26/11 : + pastille de l'icône (push) ; 5/12 : nouvelle copie, les téléphones gardaient une ancienne version (plantage du scan) */
+var COPIE = 'pc-espace-168'; /* 9/12 fluidité (démo ?fluide=1, deux boucles sans fin coupées) ; 9/12 initiales + En même temps ; 9/12 Photos par pièce ; 26/11 : + pastille de l'icône (push) ; 5/12 : nouvelle copie, les téléphones gardaient une ancienne version (plantage du scan) */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   var maj = false;
@@ -96,8 +96,11 @@ self.addEventListener('fetch', function (e) {
   if (/\/espace\/ph\//.test(u.pathname)) {
     e.respondWith(caches.open('pc-ph').then(function (c) {
       return c.match(req.url).then(function (x) {
-        if (x) return x;
-        return fetch(req).then(function (r) { if (r && (r.ok || r.type === 'opaque')) c.put(req.url, r.clone()).catch(function () {}); return r; });
+        /* 9/12 20h (BL du 07/12 que Cliky ne pouvait pas relire : « Response served by service worker is opaque ») : une photo gardée
+           depuis une image affichée est « opaque » (illisible par le code) ; quand l'Espace veut LIRE la photo (envoi à Cliky),
+           on la reprend au service et on garde cette version lisible à la place. Sans réseau, on rend celle qu'on a. */
+        if (x && !(x.type === 'opaque' && req.mode !== 'no-cors')) return x;
+        return fetch(req.url, { mode: req.mode === 'no-cors' ? 'no-cors' : 'cors', credentials: 'omit' }).then(function (r) { if (r && (r.ok || (r.type === 'opaque' && !x))) c.put(req.url, r.clone()).catch(function () {}); return r; }, function (er) { if (x) return x; throw er; });
       });
     }).catch(function () { return fetch(req); }));
     return;
