@@ -776,8 +776,7 @@ button.pill{cursor:pointer}
 
 <script src="carte.js?v=6"></script>
 <script>
-/* 9/12 (capture Cyril : bandeau rouge « Erreur ProClik : ResizeObserver loop completed… (ligne ?) » sur la fiche chantier) : simple avertissement du navigateur, sans conséquence → plus de bandeau */
-window.addEventListener('error',function(ev){try{if(!ev.lineno&&/^Script error\.?$/i.test(ev.message||''))return;if(/ResizeObserver loop/i.test(ev.message||''))return;var b=document.getElementById('pc-err');if(!b){b=document.createElement('div');b.id='pc-err';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#FFF1EC;color:#8A3A22;border:1px solid #FF7A59;border-radius:12px;padding:8px 12px;font:12px/1.4 monospace';document.body.appendChild(b);}b.textContent='Erreur ProClik : '+(ev.message||'')+' (ligne '+(ev.lineno||'?')+')';}catch(e){}});
+window.addEventListener('error',function(ev){try{if(!ev.lineno&&/^Script error\.?$/i.test(ev.message||''))return;var b=document.getElementById('pc-err');if(!b){b=document.createElement('div');b.id='pc-err';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#FFF1EC;color:#8A3A22;border:1px solid #FF7A59;border-radius:12px;padding:8px 12px;font:12px/1.4 monospace';document.body.appendChild(b);}b.textContent='Erreur ProClik : '+(ev.message||'')+' (ligne '+(ev.lineno||'?')+')';}catch(e){}});
 /* ---------- identité du client (lue dans la fiche en haut du bloc) ---------- */
 window.PCID=(function(){
  var D={entreprise:'Dupont Rénovation',prenom:'Julien',logo:'',couleur:'',adresse:'[Adresse]',telephone:'[Téléphone]',siret:'[numéro]',tva:'[numéro]',email_tarifs:'tarifs.dupont@proclik.fr'};
