@@ -1109,8 +1109,10 @@ function rentaRF(c){var R=rentaData(c),f=R.f,m=R.m;
     façon banques (Qonto, Revolut) et logiciels de chantier (prévu / dépensé par poste) : deux petites cartes, lignes courtes,
     une icône, un nom, un montant, un curseur fin. Consommables : curseur = dépensé sur le prévu du devis (rouge si dépassé). */
  var pv=+c.prev||0,cs=Z?Z.cons.t:0,ot=Z?Z.out.t:0,fr2=Z?Z.frais.t+Z.sal:0,pc=function(v){return ht?Math.round(v/ht*100)+' % du prix':''};
- /* 9/12 13h Cyril « une ligne prévu, pour comparer, il y était avant » : le devis signé revient en 1re ligne */
- var LA=[{a:'data-rfr="devis"',ic:IC.devis,t:'Prévu au devis',m:ht?e0(ht)+' HT':'—',p:ht?100:0}].concat([{a:'data-rfr="fact"',ic:IC.fact,t:'Encaissé',m:ht?e0(f.ttc-f.rest):'—',s:ht?'sur '+e0(f.ttc)+' TTC':'pas encore de devis',p:f.ttc?(f.ttc-f.rest)/f.ttc*100:0,v:1}]);
+ /* 9/12 13h Cyril « ne mélange pas TTC et HT ; un moyen plus sympa d'afficher le prévu et l'encaissé ? » :
+    une seule ligne en HT, un seul curseur : ce qui est encaissé sur ce qui est prévu au devis */
+ var encH=ht&&f.ttc?Math.round((f.ttc-f.rest)/f.ttc*ht*100)/100:0;
+ var LA=[{a:'data-rfr="fact"',ic:IC.fact,t:'Encaissé',m:ht?e0(encH)+' / '+e0(ht)+' HT':'—',s:ht?(f.rest?'reste '+e0(ht-encH)+' HT à encaisser':'tout est encaissé'):'pas encore de devis',p:ht?encH/ht*100:0,v:1}];
  var LD=[{a:'data-rfr="cons"',ic:SVG(PW.box),t:'Consommables',m:e0(cs),s:pv?(cs>pv?e0(cs-pv)+' de plus que prévu':'sur '+e0(pv)+' prévus'):'',p:pv?cs/pv*100:cs/base*100,neg:pv&&cs>pv},
   {a:'data-rfr="out"',k:'o',ic:SVG(PW.cle2),t:'Outils',m:e0(ot),p:ot/base*100},
   {a:'data-rfr="frais"',k:'f',ic:SVG(PW.eur),t:'Frais',m:e0(fr2),p:fr2/base*100}];
