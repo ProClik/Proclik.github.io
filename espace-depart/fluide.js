@@ -58,35 +58,22 @@ st.textContent=
  /* le bloc noir prend sa nouvelle hauteur un peu plus vite que la page n'apparaît : il ne cache plus la première rangée */
  "::view-transition-group(rf-noir){animation-duration:"+Math.round(DUR*.65)+"ms}"+
  "@keyframes flOut{to{opacity:0}}@keyframes flIn{from{opacity:0}}"+
- /* pages : l'ancienne recule à peine en s'effaçant, la nouvelle arrive de 28 px */
- "@keyframes flPgIn{from{opacity:0;transform:translateX(28px)}}@keyframes flPgOut{to{opacity:0;transform:translateX(-14px)}}"+
- "@keyframes flRtIn{from{opacity:0;transform:translateX(-28px)}}@keyframes flRtOut{to{opacity:0;transform:translateX(14px)}}"+
- "html.fl-page::view-transition-old(root){animation:flPgOut "+OUT+"ms ease-in both}"+
- "html.fl-page::view-transition-new(root){animation:flPgIn "+IN+"ms "+EASE+" "+DEL+"ms both}"+
- "html.fl-retour::view-transition-old(root){animation:flRtOut "+OUT+"ms ease-in both}"+
- "html.fl-retour::view-transition-new(root){animation:flRtIn "+IN+"ms "+EASE+" "+DEL+"ms both}"+
- /* onglets de la barre du bas : fondu, la nouvelle page monte de 8 px */
- "@keyframes flOgIn{from{opacity:0;transform:translateY(8px)}}"+
- "html.fl-onglet::view-transition-old(root){animation:flOut "+OUT+"ms ease-in both}"+
- "html.fl-onglet::view-transition-new(root){animation:flOgIn "+IN+"ms "+EASE+" "+DEL+"ms both}"+
- /* tuile : elle grossit à peine et s'efface, la page s'ouvre depuis elle (94 % -> 100 %), sans traverser l'écran */
- "@keyframes flTlIn{from{opacity:0;transform:scale(.94)}}@keyframes flTlOut{to{opacity:0;transform:scale(1.04)}}@keyframes flRnOut{to{opacity:0;transform:scale(.95)}}"+
- "html.fl-tuile::view-transition-old(root){animation:flOut "+OUT+"ms ease-in both}"+
- "html.fl-tuile::view-transition-new(root){animation:flTlIn "+IN+"ms "+EASE+" "+DEL+"ms both;transform-origin:var(--fl-ox,50%) var(--fl-oy,30%)}"+
- "html.fl-tuile::view-transition-group(rf-tuile){animation:none;z-index:2}"+
- "html.fl-tuile::view-transition-old(rf-tuile){animation:flTlOut "+OUT+"ms ease-in both}"+
- "html.fl-tuile::view-transition-new(rf-tuile){display:none}"+
- /* retour vers la tuile : la page se referme vers elle, puis la tuile réapparaît */
- "html.fl-rentre::view-transition-old(root){animation:flRnOut "+OUT+"ms ease-in both;transform-origin:var(--fl-ox,50%) var(--fl-oy,30%)}"+
- "html.fl-rentre::view-transition-new(root){animation:flIn "+IN+"ms ease-out "+DEL+"ms both}"+
- "html.fl-rentre::view-transition-group(rf-tuile){animation:none}"+
- "html.fl-rentre::view-transition-old(rf-tuile){display:none}"+
- "html.fl-rentre::view-transition-new(rf-tuile){animation:flTlIn "+IN+"ms "+EASE+" "+DEL+"ms both}"+
- /* fenêtres : montent du bas, mais de 240 px au plus (pas toute la hauteur d'un iPad), avec un fondu */
- "@keyframes flFenIn{from{opacity:0;transform:translateY(min(100%,240px))}}@keyframes flFenOut{to{opacity:0;transform:translateY(min(100%,240px))}}"+
+ /* 9/12 16h (Cyril « encore plus de bug ») : plus jamais d'écran vide ni de page transparente.
+    La nouvelle page, opaque, glisse PAR-DESSUS l'ancienne qui reste en place (elle recule juste un peu), comme sur iPhone et iPad */
+ "@keyframes flPgIn{from{transform:translateX(100%)}}@keyframes flPgOut{to{transform:translateX(-22%)}}"+
+ "@keyframes flRtIn{from{transform:translateX(-22%)}}@keyframes flRtOut{to{transform:translateX(100%)}}"+
+ "html:is(.fl-page,.fl-tuile)::view-transition-old(root){animation:flPgOut "+DUR+"ms "+EASE+" both}"+
+ "html:is(.fl-page,.fl-tuile)::view-transition-new(root){animation:flPgIn "+DUR+"ms "+EASE+" both;box-shadow:-10px 0 30px rgba(0,0,0,.10)}"+
+ "html:is(.fl-retour,.fl-rentre)::view-transition-old(root){animation:flRtOut "+DUR+"ms "+EASE+" both;z-index:1;box-shadow:-10px 0 30px rgba(0,0,0,.10)}"+
+ "html:is(.fl-retour,.fl-rentre)::view-transition-new(root){animation:flRtIn "+DUR+"ms "+EASE+" both}"+
+ "html:is(.fl-tuile,.fl-rentre)::view-transition-group(rf-tuile){animation:none}html:is(.fl-tuile,.fl-rentre)::view-transition-old(rf-tuile),html:is(.fl-tuile,.fl-rentre)::view-transition-new(rf-tuile){display:none}"+
+ /* onglets de la barre du bas : la page change d'un coup, comme les onglets d'iPhone (seul le texte du bloc noir passe en fondu) */
+ "html.fl-onglet::view-transition-old(root){display:none}html.fl-onglet::view-transition-new(root){animation:none}"+
+ /* fenêtres : montent du bas sur toute la hauteur, opaques, et redescendent */
+ "@keyframes flFenIn{from{transform:translateY(100%)}}@keyframes flFenOut{to{transform:translateY(100%)}}"+
  "html.fl-fen::view-transition-old(root),html.fl-fen::view-transition-new(root),html.fl-ferme::view-transition-old(root),html.fl-ferme::view-transition-new(root){animation:none}"+
  "html.fl-fen::view-transition-group(rf-fen){animation:none;z-index:9}html.fl-fen::view-transition-new(rf-fen){animation:flFenIn "+DUR+"ms "+EASE+" both}html.fl-fen::view-transition-old(rf-fen){display:none}"+
- "html.fl-ferme::view-transition-group(rf-fen){animation:none;z-index:9}html.fl-ferme::view-transition-old(rf-fen){animation:flFenOut "+Math.round(DUR*.8)+"ms ease-in both}html.fl-ferme::view-transition-new(rf-fen){display:none}"+
+ "html.fl-ferme::view-transition-group(rf-fen){animation:none;z-index:9}html.fl-ferme::view-transition-old(rf-fen){animation:flFenOut "+DUR+"ms "+EASE+" both}html.fl-ferme::view-transition-new(rf-fen){display:none}"+
  /* rien */
  "html.fl-rien::view-transition-group(*),html.fl-rien::view-transition-old(*),html.fl-rien::view-transition-new(*){animation:none!important}"+
  "html.fl-rien::view-transition-old(*){display:none}"+
@@ -145,7 +132,7 @@ var FONDS={};function fonds(){var E=ecran()||d.body,att=false;[].forEach.call(E.
 function pose(){return new Promise(function(res){var t0=performance.now(),der=t0,sig="";
   (function tic(){if(CAPT)roTic();var n=performance.now(),att=d.querySelector(".vp-att,.rfa-att"),g=signature();if(g!==sig){if(W.FLDBG&&sig){var i=0;while(i<g.length&&g[i]===sig[i])i++;console.log("FLDBG sig "+Math.round(n-t0)+" @"+i+" "+sig.slice(Math.max(0,i-30),i+30)+" => "+g.slice(Math.max(0,i-30),i+30))}sig=g;der=n}
     var photos=[].some.call(d.querySelectorAll("img"),function(i){return !i.complete&&i.src&&vis(i)})||fonds();
-    if((n-t0>30&&n-der>=50&&!att&&(!photos||n-t0>400))||n-t0>600){res()}else setTimeout(tic,15)})()})}
+    if((n-t0>30&&n-der>=50&&!att&&(!photos||n-t0>400))||n-t0>600){if(W.FLDBG)console.log("FLDBG fin attente "+Math.round(n-t0)+" calme="+Math.round(n-der)+" att="+!!att+" photos="+photos);res()}else setTimeout(tic,15)})()})}
 
 /* ---------- noms des morceaux qui traversent ---------- */
 /* nom posé par un attribut (pas dans style=) : rf.js réécrit le style des blocs juste avant la capture et effaçait le nom */
