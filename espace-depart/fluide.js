@@ -15,9 +15,10 @@
 "use strict";
 var d=document,root=d.documentElement,W=window;
 var Q=location.search;
-var ON=/[?&]fluide=1/.test(Q)||(function(){try{return localStorage.getItem("pc-fluide")==="1"}catch(e){return false}})();
-if(/[?&]fluide=1/.test(Q))try{localStorage.setItem("pc-fluide","1")}catch(e){}
-if(/[?&]fluide=0/.test(Q)){ON=false;try{localStorage.removeItem("pc-fluide")}catch(e){}}
+/* 9/12 21h46 Cyril « on peut pas le faire de base ? » : actif pour tout le monde ; ?fluide=0 l'éteint sur l'appareil (pas de bouton : Cyril 21h48) */
+var ON=(function(){try{return localStorage.getItem("pc-fluide")!=="0"}catch(e){return true}})();
+if(/[?&]fluide=1/.test(Q)){ON=true;try{localStorage.setItem("pc-fluide","1")}catch(e){}}
+if(/[?&]fluide=0/.test(Q)){ON=false;try{localStorage.setItem("pc-fluide","0")}catch(e){}}
 if(!ON)return;
 root.classList.add("rf-fluide");
 var VT=typeof d.startViewTransition==="function";
