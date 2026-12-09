@@ -846,9 +846,10 @@ function pgSync(v){var V=vue(v);if(!V||!tel()||!PG[v])return;/* 8/12 : l'Accueil
   var h=pgTete(v);if(t._h!==h){var fi=t.contains(d.activeElement)&&d.activeElement.dataset.rfgq;t._h=h;t.innerHTML=h;if(fi){var ni=$("[data-rfgq]",t);if(ni)ni.focus()}}
   if(c.corps){var cb=c.corps(V),k=$("#rfpgc",V);if(cb==null){if(k)k.parentNode.removeChild(k)}else{if(!k){k=d.createElement("div");k.id="rfpgc";k.className="rfx rfpgc rfpgc-"+v}if(t.nextSibling!==k)V.insertBefore(k,t.nextSibling);if(k._h!==cb){k._h=cb;k.innerHTML=cb}}}
   if(c.q){var qo2=$(c.q+" input",V),pi=$("[data-rfgq]",t);if(qo2&&pi&&d.activeElement!==pi&&pi.value!==qo2.value)pi.value=qo2.value}
-  if(v==="chantiers"&&$(".chw-tete.rf-cache",V))requestAnimationFrame(function(){var g=$(".chw-g",V),nb=$("#rfnav .rf-pil");if(!g||!g.offsetParent)return;
+  /* 9/12 fluidité : fait tout de suite (avant : à l'image suivante, les tuiles s'agrandissaient sous les yeux) */
+  if(v==="chantiers"&&$(".chw-tete.rf-cache",V))(function(){var g=$(".chw-g",V),nb=$("#rfnav .rf-pil");if(!g||!g.offsetParent)return;
     /* la fiche chantier : les tuiles prennent toute la place jusqu'à la barre (pas de vide en bas) */
-    var bas=(nb?nb.getBoundingClientRect().top:innerHeight-80)-12,h=Math.floor(bas-g.getBoundingClientRect().top);if(h>200&&Math.abs(h-g.offsetHeight)>2){g.style.height=h+"px";g.style.alignContent="stretch"}});
+    var bas=(nb?nb.getBoundingClientRect().top:innerHeight-80)-12,h=Math.floor(bas-g.getBoundingClientRect().top);if(h>200&&Math.abs(h-g.offsetHeight)>2){g.style.height=h+"px";g.style.alignContent="stretch"}})();
   if(!V.classList.contains("rfpg"))V.classList.add("rfpg");majBas(V)}
 /* 8/12 0h34 RÈGLE Cyril : s'adapter à toutes les tailles. Le bas de page suit la barre du bas, ou la barre d'outils d'une fenêtre
    (barre du bas cachée), et se recalcule quand la taille change (rotation, barre Safari, fenêtre PC) : rien ne passe dessous. */
@@ -858,7 +859,9 @@ var tBas=0;addEventListener("resize",function(){clearTimeout(tBas);tBas=setTimeo
 var PGOBS={};
 function pgVeille(v){var V=vue(v);if(!V||PGOBS[v])return;var tm=0;
   PGOBS[v]=new MutationObserver(function(rs){if(!rs.some(function(r){var t=r.target;return !(t.closest&&t.closest("#rfpgh,#rfpgc"))}))return;
-    if(tm)return;tm=requestAnimationFrame(function(){tm=0;if(root.classList.contains("rfp-"+v))pgSync(v)})});
+    /* 9/12 fluidité : le bloc noir de la page est posé tout de suite (même tâche que le dessin de la page), avant le premier affichage ;
+       avant, il attendait l'image suivante, et la fiche chantier se remettait en place ~0,3 s après l'ouverture (tuiles qui sautent) */
+    if(tm)return;tm=1;Promise.resolve().then(function(){tm=0;if(root.classList.contains("rfp-"+v))pgSync(v)})});
   PGOBS[v].observe(V,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-selected","disabled"]})}
 d.addEventListener("input",function(e){var pi=e.target;if(!pi.dataset||!pi.dataset.rfgq)return;var V=pi.closest(".view"),c=V&&PG[V.id.slice(2)];var o=c&&c.q?$(c.q+" input",V):null;if(!o)return;var val=pi.value,pos=pi.selectionStart;o.value=val;o.dispatchEvent(new Event("input",{bubbles:true}));
   /* la page se redessine (avec le bloc) : on garde le texte et le curseur dans le champ du bloc */
