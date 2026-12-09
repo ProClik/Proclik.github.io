@@ -2320,3 +2320,15 @@ html.rf body:not(#z):not(#y) #chx .chw-sous>.ch-pane.rf-pg-on{flex:none;padding-
 html.rf body:not(#z):not(#y) #chx .chw-sous>.ch-pane.rf-pg-on>.ch-hero,html.rf body:not(#z):not(#y) #chx .chw-sous>.ch-pane.rf-pg-on>.cf-go{display:none!important}
 html.rf body:not(#z):not(#y) #chx .chw-sous:has(>.ch-pane.rf-pg-on,.ch-ph.rf-pg-on){padding-bottom:0!important;-webkit-mask-image:none!important;mask-image:none!important}
 html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x) #chx>.cf.chw-sous:has(>.ch-pane.rf-pg-on,.ch-ph.rf-pg-on){padding-bottom:0!important;-webkit-mask-image:none!important;mask-image:none!important}
+/* 9/12 13h47 Cyril : la bande (Accueil, Planning Jour/Équipe) défile JOUR PAR JOUR avec une vibration à chaque jour ;
+   mêmes cases que la ligne du Mois, 7 jours visibles, la lettre du jour au-dessus de chaque case */
+html.rf .rfwk.rf-bm.rf-bs,html.rf .rfa .rfwk.rf-bm.rf-bs{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;padding:17px 0 6px;margin:6px 0 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent)}
+html.rf .rfwk.rf-bm.rf-bs::-webkit-scrollbar{display:none}
+html.rf .rf-bm.rf-bs .rfd{flex:none;width:calc((100% - 24px)/7);scroll-snap-align:center;overflow:visible}
+html.rf .rf-bm.rf-bs .rfd .rf-wl{position:absolute;left:0;right:0;top:-16px;text-align:center;font-size:10px;font-weight:400;line-height:12px;color:var(--rf-mute);opacity:.8}
+html.rf .rf-bm.rf-bs .rfd.rf-bx::before{content:"";position:absolute;top:-5px;bottom:-5px;left:-2px;right:-2px;border:1px solid rgba(255,255,255,.45);border-left:0;border-right:0;pointer-events:none}
+html.rf .rf-bm.rf-bs .rfd.rf-bxd::before{left:-4px;border-left:1px solid rgba(255,255,255,.45);border-radius:19px 0 0 19px}
+html.rf .rf-bm.rf-bs .rfd.rf-bxf::before{right:-4px;border-right:1px solid rgba(255,255,255,.45);border-radius:0 19px 19px 0}
+html.rf .rf-bm.rf-bs .rfd.rf-bxd.rf-bxf::before{border-radius:19px}
+@media (max-height:700px){html.rf .rfwk.rf-bm.rf-bs,html.rf .rfa .rfwk.rf-bm.rf-bs{padding-top:14px;margin-top:4px}html.rf .rf-bm.rf-bs .rfd .rf-wl{top:-13px;font-size:9px}}
+@media (max-height:600px){html.rf .rfwk.rf-bm.rf-bs,html.rf .rfa .rfwk.rf-bm.rf-bs{padding-top:13px;margin-top:2px}}
