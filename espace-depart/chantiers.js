@@ -297,19 +297,47 @@ function matTout(c){var L=matL(c);
   /* 8/12 RÈGLE Cyril : en bas, le geste principal de la fenêtre (ajouter du matériel), comme la barre de la page Matériel */
   var ad=$('#mt-tadd');if(ad)ad.addEventListener('click',function(){X.xclose();setTimeout(function(){matAjout(c)},300)})})}
 /* Ajouter : plusieurs outils d'un coup ; d'abord ceux qui vont avec les travaux (marqués « conseillé ») */
-function matAjout(c){var S=matSug(c),deja={},pris={};matL(c).forEach(function(m){deja[m.k]=1});
+function matAjout(c){var S=matSug(c),deja={},pris={},NV=[];matL(c).forEach(function(m){deja[m.k]=1});
  var R0=MATC.filter(function(x){return x[0]!=='autre'&&!deja[x[0]]}),rg=function(x){var sg=S.indexOf(x[0])>=0,mi=mmQ(x[0])>0;return sg&&mi?0:sg?1:mi?2:3};
  var A=R0.map(function(x,i){return [rg(x),i,x]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(y){return y[2]});
- X.xopen('Ajouter du matériel',c.n,'<div class="mt-w"><div class="mt-g mt-g4 mt-sc">'+A.map(function(x){var sg=S.indexOf(x[0])>=0;return '<button class="mt-t mt-c" type="button" data-matc="'+x[0]+'" aria-pressed="false"><span class="mt-i">'+SVG(x[2])+'</span><b>'+esc(x[1])+'</b>'+(function(){var mi=mmQ(x[0])>0;return sg||mi?'<small>'+[mi?'à vous':'',sg?'conseillé':''].filter(Boolean).join(' · ')+'</small>':''})()+'</button>'}).join('')+'</div>'+
-  '<input class="mt-q" id="mat-n" placeholder="Autre outil (ex. pompe de relevage)" aria-label="Autre outil" autocomplete="off"></div>',
+ var pt=function(x){var sg=S.indexOf(x[0])>=0,mi=mmQ(x[0])>0;return [mi?'à vous':'',sg?'conseillé':''].filter(Boolean).join(' · ')},
+  tu=function(x){var on=!!pris[x[0]],t=pt(x);return '<button class="mt-t mt-c'+(on?' on':'')+'" type="button" data-matc="'+x[0]+'" aria-pressed="'+on+'"><span class="mt-i">'+SVG(x[2])+'</span><b>'+esc(x[1])+'</b>'+(t?'<small>'+t+'</small>':'')+'</button>'},
+  tn=function(n,i){return '<button class="mt-t mt-c on" type="button" data-matn="'+i+'" aria-pressed="true"><span class="mt-i">'+SVG(MATC[MATC.length-1][2])+'</span><b>'+esc(n)+'</b><small>nouveau</small></button>'};
+ /* 9/12 Cyril : « quand j'écris dans la case ça devrait rechercher dedans et non créer un matériel ; il faudrait un bouton pour ça »
+    → la case CHERCHE dans la liste (fenêtre de saisie de l'Espace, la liste se filtre en direct, ce qu'elle trouve est proposé dedans) ;
+    créer un outil qui n'existe pas = bouton à part « Nouvel outil ». Un outil choisi depuis la recherche ou créé passe en tête de liste. */
+ var mots=function(t){return sansAc(t).split(/[^a-z0-9]+/).filter(Boolean)},va=function(x,W){var n=sansAc(x);return W.every(function(w){return n.indexOf(w)>=0})},
+  trouve=function(q){var W=mots(q);return W.length?A.filter(function(x){return va(x[1],W)}):A};
+ var LOUPE='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+ X.xopen('Ajouter du matériel',c.n,'<div class="mt-w"><div class="mt-g mt-g4 mt-sc" id="mat-g">'+A.map(tu).join('')+'</div>'+
+  '<div class="mt-r"><div class="mt-s"><span class="mt-li">'+LOUPE+'</span><input id="mat-s" data-nogr data-sxq data-sxok="Chercher" data-sxvide="Aucun outil de ce nom : touchez « Nouvel outil » pour le créer" placeholder="Chercher un outil" aria-label="Chercher un outil" autocomplete="off"><button type="button" class="mt-sx" id="mat-sx" aria-label="Effacer la recherche" hidden>'+IC.croix+'</button></div>'+
+  '<button type="button" class="mt-nv" id="mat-nv"><span class="mt-li">'+IC.plus+'</span><b>Nouvel outil</b></button>'+
+  '<input id="mat-n" data-nogr style="display:none" aria-label="Nom du nouvel outil" placeholder="Ex. pompe de relevage" autocomplete="off"></div></div>',
   '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="mat-add">Ajouter</button>',function(){
-  var maj=function(){var n=Object.keys(pris).length+((($('#mat-n')||{}).value||'').trim()?1:0);$('#mat-add').textContent=n?'Ajouter ('+n+')':'Ajouter'};
-  $$('#xsheet [data-matc]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.matc,on=!pris[k];if(on)pris[k]=1;else delete pris[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));maj()})});
-  $('#mat-n').addEventListener('input',maj);
-  $('#mat-add').addEventListener('click',function(){var L=c.mat=matL(c).slice(),t=($('#mat-n').value||'').trim(),n0=L.length;
-   MATC.forEach(function(x){if(pris[x[0]])L.push({k:x[0],n:x[1],st:mmQ(x[0])>0?'pr':'lo',q:''})});if(t)L.push({k:'autre',n:t.charAt(0).toUpperCase()+t.slice(1),st:'pr',q:''});
-   if(L.length===n0){X.toast('Rien de choisi','Touchez les outils à ajouter.');return}
+  var maj=function(){var n=Object.keys(pris).length+NV.length;$('#mat-add').textContent=n?'Ajouter ('+n+')':'Ajouter'};
+  var grille=function(){var g=$('#mat-g');if(!g)return;var q=($('#mat-s')||{}).value||'',W=mots(q),L=trouve(q),N=NV.map(function(n,i){return [n,i]}).filter(function(y){return !W.length||va(y[0],W)});
+   var nx=g.nextElementSibling;if(nx&&nx.classList.contains('iv-pg'))nx.remove();delete g.dataset.ivpg;g.style.gridTemplateRows='';
+   g.innerHTML=N.map(function(y){return tn(y[0],y[1])}).join('')+L.map(tu).join('')+(!L.length&&!N.length?'<div class="mt-vide"><b>Aucun outil « '+esc(q.trim())+' »</b><small>Touchez « Nouvel outil » pour le créer</small></div>':'')};
+  var devant=function(k){var i=-1;A.forEach(function(x,j){if(x[0]===k)i=j});if(i>0)A.unshift(A.splice(i,1)[0])};
+  $('#mat-g').addEventListener('click',function(ev){var b=ev.target.closest('[data-matc],[data-matn]');if(!b)return;
+   if(b.dataset.matn!=null){NV.splice(+b.dataset.matn,1);grille();maj();return}
+   var k=b.dataset.matc,on=!pris[k];if(on)pris[k]=1;else delete pris[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));maj()});
+  var s=$('#mat-s'),sx=$('#mat-sx');s.addEventListener('input',function(){sx.hidden=!s.value;grille()});
+  sx.addEventListener('click',function(){s.value='';sx.hidden=true;grille()});
+  /* ce que la recherche trouve est proposé dans la fenêtre du bas : le toucher le choisit */
+  s.pcListe=function(q){if(!mots(q).length)return [];return trouve(q).slice(0,8).map(function(x){var t=pt(x);return {d:x[1],s:pris[x[0]]?'déjà choisi':t||'outil',k:x[0]}})};
+  s.addEventListener('pc-sxchoix',function(ev){var x=ev.detail||{};if(!x.k)return;pris[x.k]=1;devant(x.k);grille();maj()});
+  var nI=$('#mat-n'),nv=$('#mat-nv');
+  nv.addEventListener('click',function(){nI.value=(s.value||'').trim();if(!(window.PCSaisie&&PCSaisie.ouvre(nI))){nI.style.display='';nI.focus()}});
+  nI.addEventListener('change',function(){var t=(nI.value||'').trim();nI.value='';if(!t)return;t=t.charAt(0).toUpperCase()+t.slice(1);
+   var W=mots(t),ex=A.filter(function(x){return sansAc(x[1])===W.join(' ')})[0];
+   if(ex){pris[ex[0]]=1;devant(ex[0])}else if(NV.map(sansAc).indexOf(sansAc(t))<0)NV.unshift(t);
+   s.value='';sx.hidden=true;grille();maj()});
+  $('#mat-add').addEventListener('click',function(){var L=c.mat=matL(c).slice(),n0=L.length;
+   MATC.forEach(function(x){if(pris[x[0]])L.push({k:x[0],n:x[1],st:mmQ(x[0])>0?'pr':'lo',q:''})});NV.slice().reverse().forEach(function(t){L.push({k:'autre',n:t,st:'pr',q:''})});
+   if(L.length===n0){X.toast('Rien de choisi','Touchez les outils à ajouter, ou « Nouvel outil ».');return}
    saveCH();X.xclose();recharger('mat');var np=L.slice(n0).filter(function(m){return m.st==='pr'}).length,nl=L.length-n0-np;X.toast((L.length-n0)>1?(L.length-n0)+' outils ajoutés':'Outil ajouté',[np?np+' à prendre':'',nl?nl+' à louer':''].filter(Boolean).join(' · '))})})}
+function sansAc(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ­]/g,'').replace(/\s+/g,' ').trim()}
 /* Réglages › Mon travail › Mon matériel */
 function monMatOuvrir(){var S=JSON.parse(JSON.stringify(monMat())),sel=null,C=MATC.filter(function(x){return x[0]!=='autre'});
  var tot=function(){return Object.keys(S).filter(function(k){return S[k]&&S[k].q>0})},
@@ -317,10 +345,19 @@ function monMatOuvrir(){var S=JSON.parse(JSON.stringify(monMat())),sel=null,C=MA
   ed=function(){var o=sel&&S[sel];if(!o)return '<p class="mm-h">Touchez les outils que vous avez. Touchez-en un coché pour dire combien et où.</p>';var x=matCat(sel);
    return '<div class="mm-ed mt-g"><span class="mt-i">'+SVG(x[2])+'</span><b class="mm-n">'+esc(x[1])+'</b><span class="mm-qt"><button type="button" class="mm-b" data-mmq="-1" aria-label="Un de moins">−</button><b>'+o.q+'</b><button type="button" class="mm-b" data-mmq="1" aria-label="Un de plus">+</button></span>'+
     '<span class="mm-ou">'+MM_OU.map(function(u){return '<button type="button" class="mm-p'+(o.ou===u?' on':'')+'" data-mmou="'+u+'" aria-pressed="'+(o.ou===u)+'">'+u+'</button>'}).join('')+'</span></div>'};
- var peint=function(){var g=$('#mm-g'),e=$('#mm-e');if(!g||!e)return;var y=g.scrollTop;g.innerHTML=C.map(tu).join('');g.scrollTop=y;e.innerHTML=ed();var n=tot().length,b=$('#mm-ok');if(b)b.textContent='Enregistrer'+(n?' ('+n+')':'')};
- X.xopen('Mon matériel','Ce que vous avez au dépôt ou dans le camion','<div class="mt-w mm-w"><div class="mt-g mt-g4 mt-sc" id="mm-g"></div><div id="mm-e"></div></div>',
+ /* 9/12 : la grille est en pages ‹ › ; avant, chaque appui la redessinait en entier (les 43 outils réapparaissaient, la 4e rangée coupée,
+    ‹ › ne marchait plus) → on met à jour les tuiles en place. La recherche (fenêtre de saisie de l'Espace) refait la grille et ses pages. */
+ var mmq='',mots=function(t){return sansAc(t).split(/[^a-z0-9]+/).filter(Boolean)},Cf=function(){var W=mots(mmq);return W.length?C.filter(function(x){var n=sansAc(x[1]);return W.every(function(w){return n.indexOf(w)>=0})}):C};
+ var grille=function(){var g=$('#mm-g');if(!g)return;var nx=g.nextElementSibling;if(nx&&nx.classList.contains('iv-pg'))nx.remove();delete g.dataset.ivpg;g.style.gridTemplateRows='';var L=Cf();
+  g.innerHTML=L.map(tu).join('')+(L.length?'':'<div class="mt-vide"><b>Aucun outil « '+esc(mmq.trim())+' »</b><small>Essayez un autre mot</small></div>')};
+ var peint=function(){var g=$('#mm-g'),e=$('#mm-e');if(!g||!e)return;if(!g.children.length)grille();else [].forEach.call(g.querySelectorAll('[data-mmk]'),function(b){var x=matCat(b.dataset.mmk),t=document.createElement('div');t.innerHTML=tu(x);var n=t.firstChild;b.className=n.className;b.setAttribute('aria-pressed',n.getAttribute('aria-pressed'));if(b.innerHTML!==n.innerHTML)b.innerHTML=n.innerHTML});e.innerHTML=ed();var n=tot().length,b=$('#mm-ok');if(b)b.textContent='Enregistrer'+(n?' ('+n+')':'')};
+ X.xopen('Mon matériel','Ce que vous avez au dépôt ou dans le camion','<div class="mt-w mm-w"><div class="mt-g mt-g4 mt-sc" id="mm-g"></div><div class="mt-r"><div class="mt-s"><span class="mt-li"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><input id="mm-s" data-nogr data-sxq data-sxok="Chercher" data-sxvide="Aucun outil de ce nom" placeholder="Chercher un outil" aria-label="Chercher un outil" autocomplete="off"><button type="button" class="mt-sx" id="mm-sx" aria-label="Effacer la recherche" hidden>'+IC.croix+'</button></div></div><div id="mm-e"></div></div>',
   '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="mm-ok">Enregistrer</button>',function(){
   peint();
+  var s=$('#mm-s'),sx=$('#mm-sx');s.addEventListener('input',function(){mmq=s.value||'';sx.hidden=!mmq;grille()});sx.addEventListener('click',function(){s.value=mmq='';sx.hidden=true;grille()});
+  s.pcListe=function(q){if(!mots(q).length)return [];var W=mots(q);return C.filter(function(x){var n=sansAc(x[1]);return W.every(function(w){return n.indexOf(w)>=0})}).slice(0,8).map(function(x){var o=S[x[0]];return {d:x[1],s:o&&o.q>0?'× '+o.q+(o.ou?' · '+o.ou:''):'pas encore',k:x[0]}})};
+  /* choisi dans la fenêtre de recherche : il est coché (1) et ouvert pour dire combien et où */
+  s.addEventListener('pc-sxchoix',function(ev){var k=(ev.detail||{}).k;if(!k)return;if(!S[k]||!(S[k].q>0))S[k]={q:1,ou:(S[k]&&S[k].ou)||''};sel=k;mmq=s.value='';sx.hidden=true;var i=-1;C.forEach(function(x,j){if(x[0]===k)i=j});if(i>0)C.unshift(C.splice(i,1)[0]);grille();peint()});
   $('#mm-g').addEventListener('click',function(ev){var b=ev.target.closest('[data-mmk]');if(!b)return;var k=b.dataset.mmk;if(!S[k]||!(S[k].q>0)){S[k]={q:1,ou:(S[k]&&S[k].ou)||''};sel=k}else sel=sel===k?null:k;peint()});
   $('#mm-e').addEventListener('click',function(ev){var o=sel&&S[sel];if(!o)return;var q=ev.target.closest('[data-mmq]'),u=ev.target.closest('[data-mmou]');
    if(q){o.q=Math.max(0,Math.min(99,o.q+(+q.dataset.mmq)));if(!o.q){delete S[sel];sel=null}}
@@ -3173,9 +3210,14 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
  function pages(g){if(g.dataset.ivpg||!g.offsetParent)return;var T=[].slice.call(g.children).filter(function(t){return t.nodeType===1});if(!T.length)return;
   var cs=getComputedStyle(g),cols=cs.gridTemplateColumns.split(' ').length,gap=parseFloat(cs.rowGap)||10,hmin=innerHeight<=600?92:innerHeight<=700?100:112;
   var bar=document.createElement('div');bar.className='iv-pg';bar.innerHTML='<button type="button" aria-label="Page précédente">‹</button><span></span><button type="button" aria-label="Page suivante">›</button>';
-  g.dataset.ivpg=1;g.parentNode.insertBefore(bar,g.nextSibling);var H=g.getBoundingClientRect().height,rows=Math.max(1,Math.floor((H+gap)/(hmin+gap))),per=rows*cols,np=Math.ceil(T.length/per),pg=0;
-  if(np<=1){bar.remove();g.style.gridTemplateRows='repeat('+Math.ceil(T.length/cols)+',minmax(0,1fr))';return}
-  g.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';
+  g.dataset.ivpg=1;g.parentNode.insertBefore(bar,g.nextSibling);var H=g.getBoundingClientRect().height;
+  /* 9/12 capture Cyril (Ajouter du matériel) : les rangées se partageaient toute la hauteur → tuiles étirées en hauteur.
+     RÈGLE « jamais de blocs allongés » : une tuile n'est jamais plus haute que large ni plus de 1,25 fois plus large que haute ;
+     ce qui reste de place reste en bas (tant pis). Mêmes tuiles sur SE, grand iPhone et iPad. */
+  var cg=parseFloat(cs.columnGap)||gap,w=(g.getBoundingClientRect().width-(cols-1)*cg)/cols,hb=Math.max(Math.min(hmin,w),w/1.25);
+  var rows=Math.max(1,Math.floor((H+gap)/(hb+gap))),hr=Math.floor(Math.min(w,(H-(rows-1)*gap)/rows)),per=rows*cols,np=Math.ceil(T.length/per),pg=0;
+  if(np<=1){bar.remove();g.style.gridTemplateRows='repeat('+Math.ceil(T.length/cols)+','+hr+'px)';return}
+  g.style.gridTemplateRows='repeat('+rows+','+hr+'px)';
   var b=bar.querySelectorAll('button'),sp=bar.querySelector('span');
   var va=function(){T.forEach(function(t,i){t.hidden=i<pg*per||i>=pg*per+per});sp.textContent=(pg+1)+' sur '+np;b[0].disabled=pg===0;b[1].disabled=pg>=np-1};
   b[0].addEventListener('click',function(){if(pg>0){pg--;va()}});b[1].addEventListener('click',function(){if(pg<np-1){pg++;va()}});va()}
