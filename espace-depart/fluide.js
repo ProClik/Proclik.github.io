@@ -71,7 +71,7 @@ st.textContent=
  /* 9/12 19h (Cyril : « les angles ne suivent pas » pendant le glissement) : UN seul fond noir pour tout le passage :
     il garde sa place, sa hauteur et ses coins glissent vers ceux de la nouvelle page ; dessus, seul le TEXTE change :
     l'ancien s'efface sur place, le nouveau arrive un peu de côté. Les pages glissent dessous. */
- "[data-fln-f]{background:transparent!important;box-shadow:none!important}"+
+ /* 9/12 23h38 Cyril (vidéo « rien ne va ») : image blanche en changeant d'onglet = bloc noir resté transparent hors passage ; transparent seulement PENDANT le passage */"html:active-view-transition [data-fln-f]{background:transparent!important;box-shadow:none!important}"+
  "@keyframes flTxIn{from{transform:translateX(30%);opacity:0}60%{opacity:1}}@keyframes flTxRt{from{transform:translateX(-30%);opacity:0}60%{opacity:1}}"+
  "html:is(.fl-page,.fl-tuile,.fl-retour,.fl-rentre)::view-transition-old(rf-noir){animation:flOut 150ms ease-out both}"+
  "html:is(.fl-page,.fl-tuile)::view-transition-new(rf-noir){animation:flTxIn "+DUR+"ms "+EASE+" both}"+
