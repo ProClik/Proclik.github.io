@@ -181,7 +181,39 @@ function fiche(id,keep){var c=de(id);if(!c)return;var e=etat(c),f=aFaire(c,e),T=
  var RG=regles(c);if(RG.length)h+='<div class="card ent-loi">'+RG.map(function(x){return '<p>'+esc(x)+'</p>'}).join('')+'</div>';
  if(c.hist&&c.hist.length)h+='<p class="hint">Entretiens faits : '+c.hist.slice().reverse().map(court2).join(', ')+'.</p>';
  h+='</div><div class="ent-pt"><button type="button" class="btn sm" data-entmod="'+c.id+'">Modifier le contrat</button><button type="button" class="btn sm" data-entfin="'+c.id+'">Arrêter ce contrat</button></div>';
+ if(rfT()){var TT=[],att=(R||[]).filter(function(x){return x[0]!=='ok'}),ok=(R||[]).filter(function(x){return x[0]==='ok'});
+  /* 8/12 20h36 Cyril « Entretien est un peu brouillon » : le bloc noir dit ce qui se passe et QUOI FAIRE ; l'action du moment
+     (une seule, en noir) en premier ; chaque tuile dit ce qu'elle est (« Le contrat », « Les rappels envoyés ») */
+  var m=String(e.txt).match(/^(.*?)\s*(\d+\s+\S+)$/),kk=m?m[1]:'',nn=m?m[2]:e.txt;if(e.k==='retard'||e.k==='prevoir')kk='Entretien '+kk.charAt(0).toLowerCase()+kk.slice(1);
+  if(e.k==='rdv'){var mm=String(e.txt).match(/^(.*) à (.*)$/);kk=mm?mm[1]+' à':'Rendez-vous';nn=mm?mm[2]:e.txt}
+  var quoi=f==='appel'?'À faire : appeler, les SMS sont restés sans réponse':f==='rappel'?'À faire : envoyer le rappel par SMS':f==='relance'?'À faire : envoyer la relance par SMS':e.k==='fait?'?'À faire : dire si l\'entretien est fait':e.k==='rdv'?'Rien à faire, c\'est noté au planning':e.k==='tard'?'Rien à faire pour l\'instant, le rappel partira seul':'Rien à faire : les rappels partent seuls';
+  var A=[];
+  A.push(e.k==='rdv'||e.k==='fait?'?[e.k==='fait?',tu('data-entfait="'+c.id+'"',IC.ok,'Entretien fait','Je le note, le suivant se cale tout seul',null,e.k==='fait?'?'on':'')]:[f!=='appel',tu('data-entdate="'+c.id+'"',IC.cal,'Fixer la date','Du rendez-vous avec '+c.nom,null,f==='appel'?'':'on')]);
+  if(f==='rappel'||f==='relance')A.unshift([1,tu('data-entsms="'+c.id+'|'+f+'"',IC.sms,'Envoyer '+(f==='rappel'?'le rappel':'la relance'),'Par SMS, à '+c.nom,null,'on')]),A[1][1]=A[1][1].replace(' on"','"');
+  if(numero(c)||c.tel)A[f==='appel'?'unshift':'push']([f==='appel',tu(numero(c)?'href="tel:'+numero(c)+'"':'href="#" data-entfaux',IC.tel,'Appeler '+c.nom,f==='appel'?'Pas de réponse aux SMS':'Le client',null,f==='appel'?'on':'')]);
+  A.forEach(function(x){TT.push(x[1])});
+  if(R&&R.length)TT.push(tu('data-entrap="'+c.id+'"',IC.sms,'Les rappels au client',e.k==='rdv'||e.k==='fait?'?'Terminé, rendez-vous fixé':ok.length?ok.length+' parti'+(ok.length>1?'s':'')+' · dernier : '+ok[ok.length-1][1].replace(/^.*?(le \S+)$/,'$1'):'Aucun parti pour l\'instant'));
+  TT.push(tu('data-entctr="'+c.id+'"',IC.clim,'Le contrat',nomApp(c.app)+' · '+(c.prix?eur(+c.prix)+' HT':'tous les '+freqTxt(c.freq))));
+  X.xopen('Entretien · '+c.nom,sousTitre(c),'<div class="rf-xhd" hidden data-k="'+esc(kk)+'" data-n="'+esc(nn)+'" data-u="" data-s="'+esc(quoi)+'"></div>'+'<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(TT.length,6)+'">'+TT.join('')+'</div></div>','<button class="btn" data-xclose>Fermer</button>',null,keep);return}
  X.xopen('Entretien · '+c.nom,sousTitre(c),h,'<button class="btn" data-xclose>Fermer</button>',null,keep);}
+function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
+function tu(at,ic,b,sm,det,cl){var t=/^href=/.test(at)?'a':at?'button':'div';return '<'+t+(t==='button'?' type="button" ':' ')+'class="rs-t rs-b'+(at?'':' iv-nb')+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+(det?'<span class="iv-d">'+det+'</span>':'')+'</'+t+'>'}
+function grilleE(T){return '<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(T.length,6)+'">'+T.join('')+'</div></div>'}
+function hdE(k,n,u,sub){return '<div class="rf-xhd" hidden data-k="'+esc(k)+'" data-n="'+esc(n)+'" data-u="'+esc(u||'')+'" data-s="'+esc(sub||'')+'"></div>'}
+/* 8/12 : les rappels = les 3 étapes numérotées (SMS, relance SMS, appel), ce qui est parti coché, l'étape du moment en noir */
+function rappelsT(c){var e=etat(c),f=aFaire(c,e),T=auj(),R=[],r=dernierMsg(c,'rappel'),l=dernierMsg(c,'relance'),G=[];
+ if(e.k==='rdv'||e.k==='fait?'){var m=dernierMsg(c,'rdv');G.push(tu('',IC.ok,'Rendez-vous fixé',(m?'Le '+court(m.d):'')+(c.rdv?' · pour '+jolie(c.rdv.d)+' à '+hh(c.rdv.s):'')));
+  X.xopen('Les rappels',c.nom,hdE('Rappels au client','Terminé','','Le rendez-vous est fixé, plus de rappel')+grilleE(G),'<button class="btn go" data-xclose>Retour</button>',null,true);return}
+ var lr=r?plusJours(r.d,RELANCE):plusJours(T,RELANCE),la=l?plusJours(l.d,RELANCE):plusJours(lr,RELANCE),nb=(r?1:0)+(l?1:0);
+ G.push(r?tu('',IC.ok,'1. Rappel par SMS','Parti le '+court(r.d)+(r.auto?', tout seul':', par vous')):tu(f==='rappel'?'data-entsms="'+c.id+'|rappel"':'',IC.sms,'1. Rappel par SMS',f==='rappel'?'À envoyer maintenant':'Partira tout seul le '+court(e.q.le),null,f==='rappel'?'on':''));
+ G.push(l?tu('',IC.ok,'2. Relance par SMS','Partie le '+court(l.d)+(l.auto?', toute seule':', par vous')):tu(f==='relance'?'data-entsms="'+c.id+'|relance"':'',IC.sms,'2. Relance par SMS',f==='relance'?'À envoyer maintenant':'Le '+court(lr)+' si pas de réponse',null,f==='relance'?'on':''));
+ var tel=numero(c);G.push(tu(f==='appel'&&tel?'href="tel:'+tel+'"':'',IC.tel,'3. Appeler le client',f==='appel'?'À faire maintenant':'Le '+court(la)+' si toujours rien',null,f==='appel'?'on':''));
+ X.xopen('Les rappels',c.nom,hdE('Rappels au client',nb+' sur 3','fait'+(nb>1?'s':''),f==='appel'?'Prochaine étape : appeler '+c.nom:f?'Prochaine étape : le SMS, maintenant':'Tout part seul, rien à faire')+grilleE(G),'<button class="btn go" data-xclose>Retour</button>',null,true)}
+/* 8/12 : le contrat = le prix dans le bloc noir, chaque tuile dit ce qu'elle est */
+function contratT(c){var t=teq(c),RG=regles(c),n=+c.nb||1,T=[tu('',IC.clim,nomApp(c.app),n+' unité'+(n>1?'s':'')+' à entretenir'),tu('',IC.cal,'Tous les '+freqTxt(c.freq),'Dernier le '+dateLongue(c.dernier)),tu('',IC.cal,'Prochain le '+dateLongue(prochain(c)).replace(/ \d{4}$/,''),dateLongue(prochain(c)).slice(-4))];
+ if(c.fluide)T.push(tu('',IC.clim,'Fluide '+c.fluide,(+c.charge?String(c.charge).replace('.',',')+' kg':'')+(t!=null?' · '+String(t).replace('.',',')+' t éq. CO₂':''),RG.length?'<em>'+esc(RG[0])+'</em>':null));
+ if(c.hist&&c.hist.length)T.push(tu('',IC.ok,c.hist.length+' entretien'+(c.hist.length>1?'s':'')+' déjà fait'+(c.hist.length>1?'s':''),c.hist.slice().reverse().slice(0,3).map(court2).join(', ')));
+ X.xopen('Le contrat',c.nom,hdE('Contrat d\'entretien',c.prix?eur(+c.prix):'Sans prix',c.prix?'HT par entretien':'',nomApp(c.app)+' · tous les '+freqTxt(c.freq))+grilleE(T),'<button type="button" class="btn" data-entfin="'+c.id+'">Arrêter</button><button type="button" class="btn go" data-entmod="'+c.id+'">Modifier</button>',null,true)}
 function court2(s){var t=dt(s);return t.getDate()+'/'+('0'+(t.getMonth()+1)).slice(-2)+'/'+t.getFullYear()}
 
 /* ---------- fixer la date ---------- */
@@ -226,7 +258,7 @@ function clients(){var L=[];
  return L.sort(function(a,b){return String(a.nom).replace(/^(M\.|Mme)\s+/,'').localeCompare(String(b.nom).replace(/^(M\.|Mme)\s+/,''),'fr')})}
 function client(k){return clients().filter(function(c){return c.cle===k})[0]}
 function choix(nom,val,L,sous){return '<div class="ent-ch" role="radiogroup">'+L.map(function(x){var on=String(val)===String(x[0]);return '<button type="button" class="btn ent-o" role="radio" aria-checked="'+on+'" data-ento="'+nom+'|'+esc(x[0])+'"><b>'+esc(x[1])+'</b>'+(x[2]&&sous!==false?'<small>'+esc(x[2])+'</small>':'')+'</button>'}).join('')+'</div>'}
-function corps(){var e=W.etapes[W.i],v=W.v,n=W.etapes.length,h='<div class="ent-wz"><div class="ent-bar"><i style="width:'+Math.round((W.i+1)/n*100)+'%"></i></div>';
+function corps(){if(rfT())return corps2();var e=W.etapes[W.i],v=W.v,n=W.etapes.length,h='<div class="ent-wz"><div class="ent-bar"><i style="width:'+Math.round((W.i+1)/n*100)+'%"></i></div>';
  if(e==='client')h+='<h3>Pour quel client ?</h3><label class="cf-cherche"><input type="search" id="ent-q" placeholder="Nom ou ville" autocomplete="off" aria-label="Chercher un client"></label><div class="card lst cf-l ent-cl" id="ent-cl">'+listeClients('')+'</div><p class="hint">Un nouveau client ? Ajoutez-le d\'abord dans Clients.</p>';
  else if(e==='app')h+='<h3>Quel appareil ?</h3>'+choix('app',v.app,APP);
  else if(e==='nb')h+='<h3>Combien d\'unités intérieures ?</h3>'+choix('nb',v.nb,[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5 ou plus']]);
@@ -241,7 +273,24 @@ function corps(){var e=W.etapes[W.i],v=W.v,n=W.etapes.length,h='<div class="ent-
    (v.dernier?'<p class="hint">Prochain entretien : <b>'+esc(dateLongue(prochain(c)))+'</b>. Le client recevra un rappel un mois avant.</p>':'')+
    (RG.length?'<div class="card ent-loi">'+RG.map(function(x){return '<p>'+esc(x)+'</p>'}).join('')+'</div>':'')}
  return h+'</div>'}
+/* 8/12 Cyril : le nouveau contrat en tuiles, une question à la fois (mêmes branchements data-ento / data-entgo / data-entcli) */
+function choixT(nom,val,L,ic){return grilleE(L.map(function(x){var on=String(val)===String(x[0]);return tu('role="radio" aria-checked="'+on+'" data-ento="'+nom+'|'+esc(x[0])+'"',ic||IC.ok,x[1],x[2]||'',null,on?'on':'')}))}
+function corps2(){var e=W.etapes[W.i],v=W.v,n=W.etapes.length,Q={client:'Pour quel client ?',app:'Quel appareil ?',nb:'Combien d\'unités intérieures ?',dernier:'Dernier entretien, ou date de pose ?',freq:'Tous les combien ?',prix:'Prix de la visite d\'entretien ?',fluide:'Le fluide frigorigène',recap:'On vérifie'},
+ h='<p>Étape '+(W.i+1)+' sur '+n+' · '+Q[e]+'</p>';
+ if(e==='client')h+='<label class="rs-t iv-in ent-q2"><small>Chercher un client</small><input type="search" id="ent-q" placeholder="Nom ou ville" autocomplete="off"></label><div class="iv-f iv-seul"><div class="iv-p rs-q n6" id="ent-cl">'+listeClients('')+'</div></div>';
+ else if(e==='app')h+=choixT('app',v.app,APP,IC.clim);
+ else if(e==='nb')h+=choixT('nb',v.nb,[[1,'1','unité'],[2,'2','unités'],[3,'3','unités'],[4,'4','unités'],[5,'5 ou plus','unités']],IC.clim);
+ else if(e==='dernier')h+='<div class="iv-fm">'+tu('role="radio" aria-checked="'+(v.dernier===auj())+'" data-ento="dernier|'+auj()+'"',IC.cal,'Aujourd\'hui','Posé ou entretenu aujourd\'hui',null,v.dernier===auj()?'on':'')+'<label class="rs-t iv-in"><small>Ou choisissez la date</small><input type="date" id="ent-dern" value="'+esc(v.dernier&&v.dernier!==auj()?v.dernier:'')+'" max="'+auj()+'"></label></div>';
+ else if(e==='freq')h+=choixT('freq',v.freq,[[12,'Tous les ans','Le plus courant'],[6,'Tous les 6 mois','Commerce, usage intensif'],[24,'Tous les 2 ans','Minimum légal d\'une pompe à chaleur']],IC.cal);
+ else if(e==='prix')h+='<div class="iv-fm"><label class="rs-t iv-in"><small>Montant HT, en euros (facultatif)</small><input id="ent-px" inputmode="decimal" autocomplete="off" placeholder="Par ex. 150" value="'+esc(v.prix)+'"></label></div>';
+ else if(e==='fluide')h+=choixT('fluide',v.fluide,[['R32','R32','Sur l\'étiquette du groupe'],['R410A','R410A','Sur l\'étiquette du groupe'],['R290','R290','Propane'],['?','Je ne sais pas','On le notera plus tard']],IC.clim).replace('</div></div>',(v.fluide&&v.fluide!=='?'?'<label class="rs-t iv-in"><small>Charge totale, en kg</small><input id="ent-kg" inputmode="decimal" autocomplete="off" placeholder="Par ex. 1,2" value="'+esc(v.charge)+'"></label>':'')+'</div></div>');
+ else if(e==='recap'){var c=Object.assign({},v);
+  h+=grilleE([['client','Client',v.nom],['app','Appareil',nomApp(v.app)],['nb','Unités',v.nb],['dernier','Dernier entretien',v.dernier?dateLongue(v.dernier):'—'],['freq','Entretien','Tous les '+freqTxt(v.freq)],['prix','Prix',v.prix?eur(+v.prix)+' HT':'—'],['fluide','Fluide',v.fluide&&v.fluide!=='?'?v.fluide+(+v.charge?' · '+String(v.charge).replace('.',',')+' kg':''):'Pas renseigné']]
+   .filter(function(x){return W.etapes.indexOf(x[0])>=0||x[0]==='client'}).map(function(x){var j=W.etapes.indexOf(x[0]);return tu(j>=0?'data-entgo="'+j+'"':'',x[0]==='dernier'||x[0]==='freq'?IC.cal:x[0]==='client'?IC.tel:IC.clim,String(x[2]),x[1])}));
+  if(v.dernier)h=h.replace(/^<p>[^<]*<\/p>/,'<p>Prochain entretien : '+esc(dateLongue(prochain(c)))+'. Le client recevra un rappel un mois avant.</p>')}
+ return h}
 function listeClients(q){q=String(q||'').toLowerCase();var L=clients().filter(function(c){return !q||(c.nom+' '+c.ville).toLowerCase().indexOf(q)>=0});
+ if(rfT())return L.length?L.slice(0,40).map(function(c){return tu('data-entcli="'+esc(c.cle)+'"','<em class="ent-ini">'+esc(init(c.nom))+'</em>',c.nom,c.ville||'')}).join(''):tu('',IC.ok,'Personne à ce nom','Un nouveau client ? Ajoutez-le dans Clients');
  return L.length?L.slice(0,40).map(function(c){return '<button type="button" class="cf-li" data-entcli="'+esc(c.cle)+'"><span class="cf-av">'+esc(init(c.nom))+'</span><span class="tx"><b>'+esc(c.nom)+'</b><small>'+esc(c.ville||'')+'</small></span><span class="go">›</span></button>'}).join(''):'<p class="hint" style="padding:10px">Personne à ce nom.</p>'}
 function pied(){var e=W.etapes[W.i],der=e==='recap';
  return '<button class="btn" type="button" data-entprev>'+(W.i?'‹ Retour':'Annuler')+'</button>'+(der?'<button class="btn go" type="button" data-entok>'+(W.id?'Enregistrer':'Enregistrer le contrat')+'</button>':
@@ -267,7 +316,7 @@ function enregistrer(){var v=W.v,c;
  fiche(c.id);}
 
 /* ---------- clics ---------- */
-d.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-entf],[data-entnew],[data-entdate],[data-entfait],[data-entsms],[data-entmod],[data-entfin],[data-entfinok],[data-entfac],[data-ento],[data-entcli],[data-entnext],[data-entprev],[data-entok],[data-entgo],[data-entfaux],[data-entseg]');if(!b)return;
+d.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-entf],[data-entnew],[data-entdate],[data-entfait],[data-entsms],[data-entrap],[data-entctr],[data-entmod],[data-entfin],[data-entfinok],[data-entfac],[data-ento],[data-entcli],[data-entnext],[data-entprev],[data-entok],[data-entgo],[data-entfaux],[data-entseg]');if(!b)return;
  var a=function(n){return b.getAttribute(n)};
  if(b.hasAttribute('data-entf')){ev.preventDefault();var dans=!!$('#xsheet.on');fiche(a('data-entf'),dans)}
  else if(b.hasAttribute('data-entnew'))nouveau(a('data-entnew')||'');
@@ -276,6 +325,8 @@ d.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.close
  else if(b.hasAttribute('data-entsms')){var p=a('data-entsms').split('|'),c=de(p[0]);if(!c)return;var parti=envoyer(c,p[1]);
   if(parti||!numero(c)){(c.msg=c.msg||[]).push({t:p[1],d:auj()});garder();setTimeout(function(){fiche(c.id);rafraichir()},parti?600:0)}}
  else if(b.hasAttribute('data-entfaux')){ev.preventDefault();X.toast('Numéro d\'exemple','Dans votre Espace, l\'appel part directement vers le client.')}
+ else if(b.hasAttribute('data-entrap')){var cr=de(a('data-entrap'));if(cr)rappelsT(cr)}
+ else if(b.hasAttribute('data-entctr')){var cc=de(a('data-entctr'));if(cc)contratT(cc)}
  else if(b.hasAttribute('data-entmod'))nouveau('',a('data-entmod'));
  else if(b.hasAttribute('data-entfin')){var c2=de(a('data-entfin'));if(!c2)return;
   X.xopen('Arrêter ce contrat ?',c2.nom,'<div class="card cl-sup-c"><b>Plus de rappels</b><p>'+esc(c2.nom)+' ne recevra plus de rappel d\'entretien pour '+esc(nomApp(c2.app).toLowerCase())+'. Ses coordonnées, devis et factures ne bougent pas.</p></div>',

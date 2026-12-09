@@ -37,6 +37,15 @@ function ligne(p){var c=client(p.cli),M=manque(p),o=p.rel?'depuis une prise de c
   (M.length?'<small class="pl-manque">Manque '+esc(M.join(', '))+'</small>':'')+'</span><span class="pl-sup" role="button" tabindex="0" data-plsup="'+esc(p.id)+'" aria-label="Supprimer ce plan" title="Supprimer ce plan">'+ICSUP+'</span><span class="go">›</span></button>'}
 function deClients(){var D=[];try{D=window.PCV&&PCV.demandes?PCV.demandes():[]}catch(e){}
  return D.filter(function(x){return x&&x.plan_client&&x.contact})}
+/* 8/12 21h13 Cyril « le mieux : un menu en boutons pour choisir le genre de plan » : une rangée de boutons (seulement les genres
+   qui ont des plans, avec leur nombre), les plans du genre choisi en tuiles dessous ; le choix reste quand on revient */
+var PLG='';
+function menuG(GG){var V=GG.filter(function(g){return g[2].length}),C={'Pour un pré-devis':'Pré-devis','Chez vos clients':'Clients','Sans client':'À ranger','Dessinés par vos clients':'Par vos clients'};
+ if(!V.some(function(g){return g[0]===PLG}))PLG=V[0][0];var cur=V.filter(function(g){return g[0]===PLG})[0];
+ return (V.length>1?'<div class="iv-fm ch-modes pl-genres"><div class="iv-4 rs-q" role="radiogroup" aria-label="Genre de plan" style="grid-template-columns:repeat('+V.length+',minmax(0,1fr))">'+V.map(function(g){var on=g[0]===PLG;
+   return '<button type="button" class="rs-t rs-b'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-plgen="'+esc(g[0])+'"><b>'+esc(C[g[0]]||g[0])+'</b><small>'+g[2].length+' plan'+(g[2].length>1?'s':'')+'</small></button>'}).join('')+'</div></div>':'')+
+  '<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(cur[2].length,6)+'">'+cur[2].join('')+'</div></div>'}
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#x-in [data-plgen]');if(!b)return;PLG=b.getAttribute('data-plgen');liste()});
 function liste(){var L=lire(),pd=function(p){return !!(p.nd||p.demande||p.ghl)};
  var G=[['Pour un pré-devis','faits avec les questions',L.filter(pd)],['Chez vos clients','',L.filter(function(p){return !pd(p)&&p.cli})],['Sans client','à ranger',L.filter(function(p){return !pd(p)&&!p.cli})]],DC=deClients();
  var grp=function(g){return g[2].length?'<div class="pl-gt"><b>'+esc(g[0])+'</b><span>'+g[2].length+(g[1]?' · '+esc(g[1]):'')+'</span></div><div class="card lst cf-l">'+g[2].map(ligne).join('')+'</div>':''};
@@ -46,21 +55,35 @@ function liste(){var L=lire(),pd=function(p){return !!(p.nd||p.demande||p.ghl)};
   (L.length||DC.length?G.map(grp).join('')+
    (DC.length?'<div class="pl-gt"><b>Dessinés par vos clients</b><span>'+DC.length+' · avec leur demande</span></div><div class="card lst cf-l">'+DC.map(function(x){
     return '<button class="cf-li" type="button" data-plcl="'+esc(x.contact)+'"><span class="cf-av cf-doc">'+ICO+'</span><span class="tx"><b>'+esc(x.client||'Client')+'</b><small>'+esc([x.ville,x.resume||x.titre].filter(Boolean).join(' · '))+'</small><span class="pl-cli-t">Dessiné par le client</span></span><span class="go">›</span></button>'}).join('')+'</div>':''):
-   (document.documentElement.classList.contains('rfpg-on')?
-   /* 8/12 idée 8 : pas encore de plan = les deux façons de commencer en grandes tuiles, dans la place libre */
-   '<div class="pl-tu"><button type="button" class="pl-t" data-plnew><span class="pl-ti">'+ICPLUS+'</span><b>Dessiner un plan</b><small>Pendant une visite, pièce par pièce</small></button>'+
-   '<button type="button" class="pl-t" data-plphoto><span class="pl-ti">'+ICPH+'</span><b>Photo d\'un plan</b><small>Un plan sur papier ? Cliky le dessine</small></button></div>':
-   '<div class="card cf-rien"><b>Pas encore de plan</b><span>Pendant une visite : « Dessiner un plan ». Vous avez un plan sur papier ? « Photo d\'un plan » : Cliky le dessine.</span></div>'));
- X.xopen('Mes plans','Tous vos plans, rangés par genre',h,'',null);}
+   '<div class="card cf-rien"><b>Pas encore de plan</b><span>Pendant une visite : « Dessiner un plan ». Vous avez un plan sur papier ? « Photo d\'un plan » : Cliky le dessine.</span></div>');
+ var pied='';
+ /* 8/12 20h49 Cyril « Mes plans : bien séparer » : les plans rangés en groupes titrés (pré-devis, chez vos clients, à ranger,
+    dessinés par vos clients) ; Dessiner / Photo d'un plan = les boutons en bas, plus mélangés aux plans */
+ if(rfT()){var tq=function(at,ic,b,sm,cl){return '<button type="button" class="rs-t rs-b'+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</button>'};
+  var GG=G.map(function(g){return [g[0],g[2].length+(g[1]?' · '+g[1]:''),g[2].map(function(p){var c=client(p.cli),M=manque(p);return tq('data-plo="'+esc(p.id)+'"'+(M.length?' data-pt="'+M.length+'"':''),ICO,c?c.n:(p.nom||'Plan sans client'),M.length?'Manque '+M.join(', '):quand(p.maj||p.cree),M.length?'al':'')})]});
+  GG.push(['Dessinés par vos clients',DC.length+' · avec leur demande',DC.map(function(x){return tq('data-plcl="'+esc(x.contact)+'"',ICO,x.client||'Client',x.ville||'Avec sa demande')})]);
+  var n=L.length+DC.length;h='<div class="rf-xhd" hidden data-k="Vos plans" data-n="'+(n?n+' plan'+(n>1?'s':''):'Aucun plan')+'" data-u="" data-s="'+esc(n?'Choisissez le genre en haut, puis touchez un plan':'Dessinez pendant une visite, ou prenez un plan papier en photo')+'"></div>'+
+   (n?menuG(GG):'<div class="pl-tu"><button type="button" class="pl-t" data-plnew><span class="pl-ti">'+ICPLUS+'</span><b>Dessiner un plan</b><small>Pendant une visite, pièce par pièce</small></button>'+
+   '<button type="button" class="pl-t" data-plphoto><span class="pl-ti">'+ICPH+'</span><b>Photo d\'un plan</b><small>Un plan sur papier ? Cliky le dessine</small></button></div>');
+  pied=n?'<button type="button" class="btn" data-plphoto>Photo d\'un plan</button><button type="button" class="btn go" data-plnew>Dessiner un plan</button>':''}
+ X.xopen('Mes plans','Tous vos plans, rangés par genre',h,pied,null);}
 
+function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
 /* « Pour quel client ? » juste après « Nouveau plan » (ou pour compléter un plan « plus tard ») */
 function choisir(id){var C=clients(),filtre='';
  var corps=function(){var F=C.filter(function(c){return !filtre||(c.n+' '+c.v).toLowerCase().indexOf(filtre)>=0});
+  /* 8/12 Cyril : en tuiles (rien ne défile) : la recherche, puis Nouveau client et les clients en tuiles ; trop nombreux = « Voir les N autres » */
+  if(rfT()){var ini=function(n){var w=String(n||'').replace(/^(M\.|Mme|Mlle|SCI|SARL|SAS)\s+/i,'').split(/\s+/).filter(Boolean);return ((w[0]||'?')[0]+(w[1]?w[1][0]:'')).toUpperCase()};
+   /* 8/12 20h44 Cyril « rien ne ressort » : le bloc noir pose la question, les tuiles = les clients seulement (initiales en grand),
+      « Nouveau client » passe en bouton en bas à côté de « Plus tard » (les actions ne se mélangent plus aux personnes) */
+   return '<label class="rs-t iv-in ent-q2"><small>Chercher</small><input id="pl-q" autocomplete="off" placeholder="Nom ou commune" value="'+esc(filtre)+'"></label>'+
+    '<div class="iv-f iv-seul"><div class="iv-p rs-q n6">'+
+    (F.length?F.slice(0,40).map(function(c){return '<button type="button" class="rs-t rs-b qv-pers" data-plcli="'+esc(c.k)+'" data-plid="'+esc(id||'')+'"><span class="rs-i"><span class="qv-ini">'+esc(ini(c.n))+'</span></span><b>'+esc(c.n)+'</b><small>'+esc(c.v||c.adr||'adresse à compléter')+'</small></button>'}).join(''):'<div class="rs-t rs-b iv-nb vide"><span class="rs-i">'+ICPLUS+'</span><b>'+(filtre?'Personne à ce nom':'Pas encore de client')+'</b><small>Créez-le avec « Nouveau client »</small></div>')+'</div></div>'}
   return '<div class="cf-form"><label class="pl-q"><span>Chercher</span><input id="pl-q" autocomplete="off" placeholder="Nom ou commune" value="'+esc(filtre)+'"></label></div>'+
    '<button type="button" class="btn pl-nc" data-plnc="'+esc(id||'')+'">'+ICPLUS+'<span>Nouveau client</span></button>'+
    (F.length?'<div class="card lst cf-l pl-cl">'+F.slice(0,40).map(function(c){return '<button class="cf-li" type="button" data-plcli="'+esc(c.k)+'" data-plid="'+esc(id||'')+'"><span class="tx"><b>'+esc(c.n)+'</b><small>'+esc(c.adr||'adresse à compléter')+'</small></span><span class="go">›</span></button>'}).join('')+'</div>':'<p class="hint">'+(filtre?'Personne à ce nom pour l\'instant.':'Pas encore de client dans l\'Espace.')+'</p>')};
- X.xopen('Pour quel client ?','Déjà dans l\'Espace, nouveau, ou plus tard',corps(),
-  '<button class="btn" type="button" data-pllater="'+esc(id||'')+'">Plus tard</button>',lier);
+ X.xopen('Pour quel client ?',rfT()?'Touchez-le, ou créez-en un nouveau en bas':'Déjà dans l\'Espace, nouveau, ou plus tard',corps(),
+  '<button class="btn" type="button" data-pllater="'+esc(id||'')+'">Plus tard</button>'+(rfT()?'<button class="btn go" type="button" data-plnc="'+esc(id||'')+'">Nouveau client</button>':''),lier);
  function lier(){var q=$('#pl-q');if(!q)return;q.addEventListener('input',function(){filtre=q.value.trim().toLowerCase();var pos=q.selectionStart;$('#x-in').innerHTML=corps();lier();var n=$('#pl-q');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}})}}
 function pour(id,cli){var p=id&&un(id);if(!p){p={id:'pl'+Date.now().toString(36),cree:Date.now(),plan:null};}
  p.cli=cli||null;var c=client(cli);if(c)p.nom=c.n;garder(p);if(c&&c.vrai&&p.plan)versPreDevis(p);
@@ -172,6 +195,7 @@ function versPreDevis(p){var c=client(p.cli);if(!c||!c.vrai||!p.plan)return;try{
    Part : le plan de Mes plans et sa sauvegarde sur l'appareil. Reste : la demande du client et le plan qu'il a dessiné lui-même. */
 function demanderSup(id){var p=un(id);if(!p)return liste();var c=client(p.cli),nom=c?c.n:(p.nom||'Plan sans client'),ouvert=COUR===id&&!!d.getElementById('pl-frame');
  X.xopen('Supprimer ce plan ?',nom,
+  rfT()?'<div class="iv-fm"><div class="rs-t rs-b iv-nb al"><b>Ce qui part</b><small>Ce plan, ses pièces, ses notes et ses photos.</small></div>'+(c&&c.vrai?'<div class="rs-t rs-b iv-nb"><b>Ce qui reste</b><small>Le client, sa demande et son propre plan. Le pré-devis déjà fait ne change pas.</small></div>':'')+'<div class="rs-t rs-b iv-nb"><b>C\'est définitif</b><small>Impossible de revenir en arrière.</small></div></div>':
   '<div class="cl-sup-p"><div class="card cl-sup-c"><b>Ce qui part</b><p>Le plan « '+esc(nom)+' »'+(p.cree?' (créé le '+esc(quand(p.cree))+')':'')+', avec ses pièces, ses notes et ses photos.</p></div>'+
   (c&&c.vrai?'<div class="card cl-sup-c"><b>Ce qui reste</b><p>Le client, sa demande et le plan qu\'il a dessiné lui-même. Le pré-devis déjà fait ne change pas.</p></div>':'')+
   '<p class="cl-sup-def">C\'est définitif : impossible de revenir en arrière.</p></div>',
@@ -239,5 +263,5 @@ function depuisCotes(rel,chantier){var n=nrmN(String(chantier||'').split(' · ')
 function photo(f){var np={id:'pl'+Date.now().toString(36),cree:Date.now(),cli:null,ph:1,plan:null};garder(np);if(f)window.PC_PLAN_PHOTO=f;ouvrirPlan(np.id,f?0:1);
  if(f)setTimeout(function(){var fr=d.getElementById('pl-frame');try{if(fr&&fr.contentWindow)fr.contentWindow.postMessage({pcPlanPhoto:1},'*')}catch(e){}},700)}
 function depuisDemande(nd,nom,lab,dem){var np={id:'pl'+Date.now().toString(36),cree:Date.now(),cli:null,nom:nom||'Nouveau plan',nd:nd||{},trav:lab||[],demande:dem||null,plan:null};garder(np);ouvrirPlan(np.id)}
-window.PCPLANS={liste:liste,depuisDemande:depuisDemande,nouveau:function(){choisir('')},photo:photo,ouvrirPour:ouvrirPour,depuisCotes:depuisCotes};
+window.PCPLANS={montrerPd:function(id,pd){var p=un(id);if(p)montrer(p,pd)},liste:liste,depuisDemande:depuisDemande,nouveau:function(){choisir('')},photo:photo,ouvrirPour:ouvrirPour,depuisCotes:depuisCotes};
 })();
