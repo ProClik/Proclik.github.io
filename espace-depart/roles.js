@@ -451,7 +451,7 @@ d.addEventListener('click',function(e){var b=e.target.closest('[data-v],[data-pb
   if(interdit(v)){e.preventDefault();e.stopPropagation();X.toast('Réservé','La Direction ne vous a pas donné accès à cet écran.')}},true);
 
 /* ---------- menu ☰ ---------- */
-var GARDER=['rl-m','rl-qv','m-simple','rg-aides','rg-barre','m-net','m-welcome','m-inst','rg-help','rg-pb'];
+var GARDER=['rl-m','rl-qv','m-simple','rg-aides','rg-fluide','rg-barre','m-net','m-welcome','m-inst','rg-help','rg-pb'];
 function filtreMenu(){var c=$('#x-in .card.menu');if(!c)return;
   if(!MB&&!$('#rl-m')){var b=d.createElement('button');b.id='rl-m';b.type='button';b.innerHTML='<span class="av">'+ic('gens')+'</span><span class="tx"><b>Voir l\'Espace comme…</b><small>Démo : un patron, le bureau ou un salarié · maintenant : '+moi().n+'</small></span><span class="go">›</span>';
     c.insertBefore(b,c.firstChild);b.onclick=function(){choisir()}}
