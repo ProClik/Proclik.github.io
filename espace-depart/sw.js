@@ -7,7 +7,7 @@
    - les fichiers avec ?v= : la copie directement (une nouvelle version change le ?v=, donc une nouvelle adresse) ;
    - les autres fichiers du site : la copie tout de suite, mise à jour en arrière-plan.
    Les données (service proclik-calcul, GHL, cartes…) ne passent JAMAIS par la copie : seulement les fichiers de ce site. */
-var COPIE = 'pc-espace-171'; /* 9/12 fluidité de base (sans bouton) ; 9/12 Réglages iPhone SE ; 9/12 interrupteur Mouvements fluides ; 9/12 fluidité (démo ?fluide=1, deux boucles sans fin coupées) ; 9/12 initiales + En même temps ; 9/12 Photos par pièce ; 26/11 : + pastille de l'icône (push) ; 5/12 : nouvelle copie, les téléphones gardaient une ancienne version (plantage du scan) */
+var COPIE = 'pc-espace-172'; /* 9/12 Réserves sans tuiles étirées ; 9/12 fluidité de base (sans bouton) ; 9/12 Réglages iPhone SE ; 9/12 interrupteur Mouvements fluides ; 9/12 fluidité (démo ?fluide=1, deux boucles sans fin coupées) ; 9/12 initiales + En même temps ; 9/12 Photos par pièce ; 26/11 : + pastille de l'icône (push) ; 5/12 : nouvelle copie, les téléphones gardaient une ancienne version (plantage du scan) */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   var maj = false;

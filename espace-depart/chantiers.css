@@ -1898,3 +1898,5 @@ html.rf .phx-sel{touch-action:none}
 html.rf .phx-t{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* 9/12 18h50 : Déplacer + Supprimer sous la photo en grand */
 #ch-phv .phv-pa{max-width:260px;margin-top:14px}
+/* 9/12 22h Cyril (vidéo, chantier sans réserve) : sans plan, les tuiles À valider / À corriger / Levées s'étiraient pour remplir la page (« jamais de blocs allongés ») → elles gardent leur hauteur et la page s'arrête là */
+html.rf.rfpg-on #chx .ch-pane>.cp-tg:not(:has(>.cp-tplan)){flex:0 0 auto;grid-template-rows:auto;align-content:start}
