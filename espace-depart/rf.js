@@ -901,7 +901,12 @@ page();if(window.PCF2Rendre)PCF2Rendre();
   /* bloc qui contient une photo ou un autre bloc arrondi : c'est l'intérieur qui se décale, pas lui (sinon un cadre blanc apparaît) */
   if(t.querySelector("img,.rs-im")||[].some.call(t.querySelectorAll("*"),function(e){return !(e instanceof SVGElement)&&plein(e)}))return;
   for(var i=0;i<4;i++){if(bas&&i===0)continue;var k="padding-"+S[i];if(P[i]<need){if(t["_rp"+i]!==need){t._rpo=t._rpo||[];t._rpo[i]=P[i];t["_rp"+i]=need;t.style.setProperty(k,need+"px","important")}}else if(t["_rp"+i]){t["_rp"+i]=0;t.style.removeProperty(k)}}}
+ /* 9/12 Cyril (« je ne veux pas de coin en haut ») : une fenêtre en pleine page (ex. « Voici votre journée ») n'est pas un bloc :
+    elle garde des bords droits, collés aux bords de l'écran. Sinon son grand arrondi (76 px) laissait voir l'écran du dessous dans les coins, et la marge ajoutée pour cet arrondi
+    décollait le bloc noir du haut et rognait la barre du bas (ex. dossier « Commandes et BL »). */
+ function page(t,w,h){return w>=innerWidth-2&&h>=innerHeight*.8}
  function pose(t){var o=lit(t),w=t.offsetWidth,h=t.offsetHeight,m=Math.min(w,h);if(m<8)return;
+  if(page(t,w,h)){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}for(var i=0;i<4;i++)if(t["_rp"+i]){t["_rp"+i]=0;t.style.removeProperty("padding-"+["top","right","bottom","left"][i])}return}
   if(!o.tu&&!vu(getComputedStyle(t))){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}return}
   var v,bas;if(o.tu)v=K*m;else{if(m<MIN||o.pc)return;var r=Math.max(o.tl,o.br);if(r<6||r>=m/2-1)return;if(o.tl>0&&o.br>0)v=K*m;else if(!o.tl&&o.br>0){v=KB*m;bas=1}else return}
   marge(t,o,v,bas);v=Math.round(v)+"px";var val=bas?"0 0 "+v+" "+v:v;if(t._rfK!==val){t._rfK=val;t.style.setProperty("border-radius",val,"important")}}
