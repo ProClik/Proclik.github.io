@@ -125,7 +125,8 @@ function morph(o,n,dep){
   if(o.nodeType!==1)return;
   var oc=[].slice.call(o.childNodes),nc=[].slice.call(n.childNodes);
   if(dep>5||o.className!==n.className||oc.length!==nc.length){if(!o.isEqualNode(n))o.parentNode.replaceChild(n,o);return}
-  [].slice.call(o.attributes).forEach(function(at){if(!n.hasAttribute(at.name))o.removeAttribute(at.name)});
+  /* data-fln = nom de passage posé par fluide.js : ne pas l'effacer pendant un changement de page */
+  [].slice.call(o.attributes).forEach(function(at){if(!n.hasAttribute(at.name)&&at.name!=="data-fln")o.removeAttribute(at.name)});
   [].slice.call(n.attributes).forEach(function(at){if(o.getAttribute(at.name)!==at.value)o.setAttribute(at.name,at.value)});
   for(var i=0;i<oc.length;i++)morph(oc[i],nc[i],dep+1)}
 function poser(app,h){

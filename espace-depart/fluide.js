@@ -3,9 +3,10 @@
    1. Un seul bloc noir qui ne disparaît jamais : d'une page à l'autre il reste en place, sa hauteur glisse
       et seul son contenu change, en fondu (même chose pour la barre du bas).
    2. La tuile touchée grandit et devient la page ; au retour, la page rentre dans sa tuile.
-   3. Un seul mouvement partout : même courbe douce, sans rebond, 0,38 s. Les pages arrivent de la droite
-      (retour : vers la droite), les fenêtres montent du bas et redescendent à la fermeture,
-      les onglets de la barre du bas se remplacent en fondu.
+   3. Un seul mouvement partout : même courbe douce, sans rebond, 0,38 s. Jamais deux pages visibles ensemble
+      (9/12 iPad) : l'ancienne s'efface, puis la nouvelle arrive avec un petit mouvement (28 px de la droite,
+      retour de la gauche ; depuis la tuile touchée ; 8 px vers le haut pour les onglets) ; les fenêtres
+      montent du bas (240 px au plus) et redescendent à la fermeture.
    4. Rien ne bouge après l'arrivée : l'écran suivant n'est montré qu'une fois à sa forme finale
       (photos comprises, gris léger tant qu'une photo charge).
    5. La tuile s'enfonce un peu sous le doigt ; petite vibration sur les actions importantes.
@@ -20,7 +21,7 @@ if(/[?&]fluide=0/.test(Q)){ON=false;try{localStorage.removeItem("pc-fluide")}cat
 if(!ON)return;
 root.classList.add("rf-fluide");
 var VT=typeof d.startViewTransition==="function";
-var EASE="cubic-bezier(.32,.72,0,1)",DUR=380;
+var EASE="cubic-bezier(.32,.72,0,1)",DUR=380,OUT=120,DEL=110,IN=DUR-DEL;
 var calme=function(){return !!(W.matchMedia&&W.matchMedia("(prefers-reduced-motion: reduce)").matches)};
 
 /* ---------- styles ---------- */
@@ -38,46 +39,53 @@ st.textContent=
  "html.rf-fluide .f2.f2m,html.rf-fluide .f2.f2ms{transition:none!important}html.rf-fluide .f2.f2ms{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"+
  /* les View Transitions */
  "::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}"+
+ /* entre l'ancienne page et la nouvelle, le fond de page (pas le noir du body, qui sert à la bande de l'heure) */
+ "::view-transition{background:var(--rf-bg,#F2F2F2)}"+
+ "[data-fln=rf-noir]{view-transition-name:rf-noir!important}[data-fln=rf-barre]{view-transition-name:rf-barre!important}[data-fln=rf-tuile]{view-transition-name:rf-tuile!important}[data-fln=rf-fen]{view-transition-name:rf-fen!important}"+
  "::view-transition-group(*){animation-duration:"+DUR+"ms;animation-timing-function:"+EASE+"}"+
  "::view-transition-old(*),::view-transition-new(*){animation-duration:"+DUR+"ms;animation-timing-function:"+EASE+"}"+
- /* 1. bloc noir : la boîte garde sa couleur pleine pendant que sa hauteur glisse, seul le contenu passe en fondu */
+ /* 9/12 iPad : plus jamais deux pages visibles ensemble. L'ancienne s'efface vite (OUT), puis la nouvelle
+    arrive (IN, après DEL) avec un tout petit mouvement, le même sur iPhone et sur iPad (en px, pas en % de l'écran) */
  "::view-transition-group(rf-noir){z-index:5}"+
  "::view-transition-image-pair(rf-noir){overflow:hidden;background:var(--fl-noir,#262628);border-radius:0 0 var(--fl-r,24px) var(--fl-r,24px)}"+
  "::view-transition-old(rf-noir),::view-transition-new(rf-noir){height:auto;object-fit:none;object-position:top}"+
- "::view-transition-old(rf-noir){animation:flOut "+Math.round(DUR*.55)+"ms ease-out both}"+
- "::view-transition-new(rf-noir){animation:flIn "+Math.round(DUR*.7)+"ms ease-out "+Math.round(DUR*.25)+"ms both}"+
+ "::view-transition-old(rf-noir){animation:flOut "+OUT+"ms ease-out both}"+
+ "::view-transition-new(rf-noir){animation:flIn "+IN+"ms ease-out "+DEL+"ms both}"+
  "::view-transition-group(rf-barre){z-index:6}"+
- "::view-transition-old(rf-barre){animation:flOut "+Math.round(DUR*.5)+"ms ease-out both}::view-transition-new(rf-barre){animation:flIn "+Math.round(DUR*.6)+"ms ease-out "+Math.round(DUR*.2)+"ms both}"+
+ "::view-transition-old(rf-barre){animation:flOut "+OUT+"ms ease-out both}::view-transition-new(rf-barre){animation:flIn "+IN+"ms ease-out "+DEL+"ms both}"+
  "@keyframes flOut{to{opacity:0}}@keyframes flIn{from{opacity:0}}"+
- /* 3. pages : arrivent de la droite, l'ancienne recule un peu et s'efface (retour : l'inverse) */
- "@keyframes flPgIn{from{transform:translateX(100%)}}@keyframes flPgOut{to{transform:translateX(-28%);opacity:.0}}"+
- "@keyframes flRtIn{from{transform:translateX(-28%);opacity:0}}@keyframes flRtOut{to{transform:translateX(100%)}}"+
- "html.fl-page::view-transition-new(root){animation:flPgIn "+DUR+"ms "+EASE+" both;box-shadow:-18px 0 40px rgba(0,0,0,.08)}"+
- "html.fl-page::view-transition-old(root){animation:flPgOut "+DUR+"ms "+EASE+" both}"+
- "html.fl-retour::view-transition-new(root){animation:flRtIn "+DUR+"ms "+EASE+" both}"+
- "html.fl-retour::view-transition-old(root){animation:flRtOut "+DUR+"ms "+EASE+" both;z-index:1;box-shadow:-18px 0 40px rgba(0,0,0,.08)}"+
- /* onglets de la barre du bas : fondu, sans glisser */
- "html.fl-onglet::view-transition-old(root){animation:none}"+
- "html.fl-onglet::view-transition-new(root){animation:flIn "+Math.round(DUR*.6)+"ms ease-out both}"+
- /* 2. tuile → page : la page s'ouvre depuis la tuile (découpe qui grandit), la tuile s'efface dedans */
- "html.fl-tuile::view-transition-old(root){animation:none}"+
- "html.fl-tuile::view-transition-new(root){animation:flTuile "+DUR+"ms "+EASE+" both,flIn "+Math.round(DUR*.3)+"ms ease-out both;transform-origin:0 0;z-index:1}"+
- "html.fl-tuile::view-transition-group(rf-tuile){animation:flTuileG "+DUR+"ms "+EASE+" both;z-index:2}"+
- "html.fl-tuile::view-transition-old(rf-tuile){animation:flOut "+Math.round(DUR*.45)+"ms ease-out both}"+
- /* page → tuile (retour) : la page rentre dans sa tuile */
- "html.fl-rentre::view-transition-old(root){animation:flRentre "+DUR+"ms "+EASE+" both;transform-origin:0 0;z-index:1}"+
- "html.fl-rentre::view-transition-new(root){animation:none}"+
- "html.fl-rentre::view-transition-new(rf-tuile){animation:flIn "+Math.round(DUR*.5)+"ms ease-out "+Math.round(DUR*.5)+"ms both}"+
+ /* pages : l'ancienne recule à peine en s'effaçant, la nouvelle arrive de 28 px */
+ "@keyframes flPgIn{from{opacity:0;transform:translateX(28px)}}@keyframes flPgOut{to{opacity:0;transform:translateX(-14px)}}"+
+ "@keyframes flRtIn{from{opacity:0;transform:translateX(-28px)}}@keyframes flRtOut{to{opacity:0;transform:translateX(14px)}}"+
+ "html.fl-page::view-transition-old(root){animation:flPgOut "+OUT+"ms ease-in both}"+
+ "html.fl-page::view-transition-new(root){animation:flPgIn "+IN+"ms "+EASE+" "+DEL+"ms both}"+
+ "html.fl-retour::view-transition-old(root){animation:flRtOut "+OUT+"ms ease-in both}"+
+ "html.fl-retour::view-transition-new(root){animation:flRtIn "+IN+"ms "+EASE+" "+DEL+"ms both}"+
+ /* onglets de la barre du bas : fondu, la nouvelle page monte de 8 px */
+ "@keyframes flOgIn{from{opacity:0;transform:translateY(8px)}}"+
+ "html.fl-onglet::view-transition-old(root){animation:flOut "+OUT+"ms ease-in both}"+
+ "html.fl-onglet::view-transition-new(root){animation:flOgIn "+IN+"ms "+EASE+" "+DEL+"ms both}"+
+ /* tuile : elle grossit à peine et s'efface, la page s'ouvre depuis elle (94 % -> 100 %), sans traverser l'écran */
+ "@keyframes flTlIn{from{opacity:0;transform:scale(.94)}}@keyframes flTlOut{to{opacity:0;transform:scale(1.04)}}@keyframes flRnOut{to{opacity:0;transform:scale(.95)}}"+
+ "html.fl-tuile::view-transition-old(root){animation:flOut "+OUT+"ms ease-in both}"+
+ "html.fl-tuile::view-transition-new(root){animation:flTlIn "+IN+"ms "+EASE+" "+DEL+"ms both;transform-origin:var(--fl-ox,50%) var(--fl-oy,30%)}"+
+ "html.fl-tuile::view-transition-group(rf-tuile){animation:none;z-index:2}"+
+ "html.fl-tuile::view-transition-old(rf-tuile){animation:flTlOut "+OUT+"ms ease-in both}"+
+ "html.fl-tuile::view-transition-new(rf-tuile){display:none}"+
+ /* retour vers la tuile : la page se referme vers elle, puis la tuile réapparaît */
+ "html.fl-rentre::view-transition-old(root){animation:flRnOut "+OUT+"ms ease-in both;transform-origin:var(--fl-ox,50%) var(--fl-oy,30%)}"+
+ "html.fl-rentre::view-transition-new(root){animation:flIn "+IN+"ms ease-out "+DEL+"ms both}"+
  "html.fl-rentre::view-transition-group(rf-tuile){animation:none}"+
- /* fenêtres : montent du bas, redescendent à la fermeture ; l'écran dessous ne bouge pas */
- "@keyframes flFenIn{from{transform:translateY(100%)}}@keyframes flFenOut{to{transform:translateY(100%)}}"+
+ "html.fl-rentre::view-transition-old(rf-tuile){display:none}"+
+ "html.fl-rentre::view-transition-new(rf-tuile){animation:flTlIn "+IN+"ms "+EASE+" "+DEL+"ms both}"+
+ /* fenêtres : montent du bas, mais de 240 px au plus (pas toute la hauteur d'un iPad), avec un fondu */
+ "@keyframes flFenIn{from{opacity:0;transform:translateY(min(100%,240px))}}@keyframes flFenOut{to{opacity:0;transform:translateY(min(100%,240px))}}"+
  "html.fl-fen::view-transition-old(root),html.fl-fen::view-transition-new(root),html.fl-ferme::view-transition-old(root),html.fl-ferme::view-transition-new(root){animation:none}"+
- "html.fl-fen::view-transition-group(rf-fen){animation:none;z-index:9}html.fl-fen::view-transition-new(rf-fen){animation:flFenIn "+Math.round(DUR*1.05)+"ms "+EASE+" both}html.fl-fen::view-transition-old(rf-fen){display:none}"+
- "html.fl-ferme::view-transition-group(rf-fen){animation:none;z-index:9}html.fl-ferme::view-transition-old(rf-fen){animation:flFenOut "+DUR+"ms "+EASE+" both}"+
- /* même écran retouché (rien n'a changé de place) : pas d'animation, juste le nouveau contenu */
+ "html.fl-fen::view-transition-group(rf-fen){animation:none;z-index:9}html.fl-fen::view-transition-new(rf-fen){animation:flFenIn "+DUR+"ms "+EASE+" both}html.fl-fen::view-transition-old(rf-fen){display:none}"+
+ "html.fl-ferme::view-transition-group(rf-fen){animation:none;z-index:9}html.fl-ferme::view-transition-old(rf-fen){animation:flFenOut "+Math.round(DUR*.8)+"ms ease-in both}html.fl-ferme::view-transition-new(rf-fen){display:none}"+
+ /* rien */
  "html.fl-rien::view-transition-group(*),html.fl-rien::view-transition-old(*),html.fl-rien::view-transition-new(*){animation:none!important}"+
  "html.fl-rien::view-transition-old(*){display:none}"+
- /* réduire les animations : un fondu court, rien ne bouge */
  "@media (prefers-reduced-motion: reduce){::view-transition-group(*){animation-duration:0s!important}"+
  "::view-transition-old(*),::view-transition-new(*){animation:flOut .18s ease-out both!important;transform:none!important;clip-path:none!important}"+
  "::view-transition-new(*){animation-name:flIn!important}}";
@@ -128,29 +136,25 @@ function signature(){var E=ecran(),s="";if(!E)return "";var L=E.querySelectorAll
 function pose(){return new Promise(function(res){var t0=performance.now(),der=t0,sig="";
   (function tic(){if(CAPT)roTic();var n=performance.now(),att=d.querySelector(".vp-att,.rfa-att"),g=signature();if(g!==sig){if(W.FLDBG&&sig){var i=0;while(i<g.length&&g[i]===sig[i])i++;console.log("FLDBG sig "+Math.round(n-t0)+" @"+i+" "+sig.slice(Math.max(0,i-30),i+30)+" => "+g.slice(Math.max(0,i-30),i+30))}sig=g;der=n}
     var photos=[].some.call(d.querySelectorAll("img"),function(i){return !i.complete&&i.src&&vis(i)});
-    if((n-t0>30&&n-der>=50&&!att&&(!photos||n-t0>400))||n-t0>900){res()}else setTimeout(tic,15)})()})}
+    if((n-t0>30&&n-der>=50&&!att&&(!photos||n-t0>400))||n-t0>600){res()}else setTimeout(tic,15)})()})}
 
 /* ---------- noms des morceaux qui traversent ---------- */
-var NOMS=[];function nomme(e,n){if(!e)return;e.style.viewTransitionName=n;NOMS.push(e)}
+/* nom posé par un attribut (pas dans style=) : rf.js réécrit le style des blocs juste avant la capture et effaçait le nom */
+var NOMS=[];function nomme(e,n){if(!e)return;e.setAttribute("data-fln",n);NOMS.push(e)}
 /* pendant le mouvement, un bloc nommé ne doit pas être redessiné (le navigateur arrêterait tout net le passage) :
    on retient les réécritures (innerHTML) du bloc et de ses parents, et on les applique à la fin, d'un coup */
 var DIH=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML"),GARDES=[];
 function garde(){NOMS.forEach(function(e){for(var x=e;x&&x!==d.body&&x!==root;x=x.parentElement){if(x._flG)continue;(function(x){x._flG=1;GARDES.push(x);
   Object.defineProperty(x,"innerHTML",{configurable:true,get:function(){return x.hasOwnProperty("_flH")?x._flH:DIH.get.call(x)},set:function(v){x._flH=v}})})(x)}})}
 function libere(){GARDES.forEach(function(x){delete x.innerHTML;x._flG=0;if(x.hasOwnProperty("_flH")){var v=x._flH;delete x._flH;DIH.set.call(x,v)}});GARDES=[]}
-function oublie(){NOMS.forEach(function(e){e.style.viewTransitionName=""});NOMS=[]}
+function oublie(){NOMS.forEach(function(e){e.removeAttribute("data-fln")});NOMS=[]}
 function classe(t){root.classList.remove("fl-page","fl-retour","fl-tuile","fl-rentre","fl-fen","fl-ferme","fl-onglet","fl-rien");if(t)root.classList.add("fl-"+t)}
 function rect(e){var r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height,r:parseFloat(getComputedStyle(e).borderTopLeftRadius)||0}}
 function noirVars(b){if(!b)return;var cs=getComputedStyle(b);root.style.setProperty("--fl-noir",cs.backgroundColor);root.style.setProperty("--fl-r",(parseFloat(cs.borderBottomLeftRadius)||0)+"px")}
 
 /* tuile qui devient page : la nouvelle page part de la taille et de la place de la tuile et grandit jusqu'à tout l'écran
    (seulement transform et opacity : le mouvement reste fluide même si le téléphone calcule encore) */
-function cleTuileAnim(T,bas){var W0=innerWidth,H0=innerHeight,s=T.w/W0;
-  var depart="translate("+T.x.toFixed(1)+"px,"+T.y.toFixed(1)+"px) scale("+s.toFixed(4)+")";
-  var dest={x:0,y:bas,w:W0,h:H0-bas},sx=dest.w/T.w,sy=Math.max(.2,dest.h/T.h);
-  dyn.textContent="@keyframes flTuile{from{transform:"+depart+"}to{transform:none}}"+
-   "@keyframes flTuileG{to{transform:translate("+(dest.x-T.x).toFixed(1)+"px,"+(dest.y-T.y).toFixed(1)+"px) scale("+sx.toFixed(3)+","+sy.toFixed(3)+");transform-origin:0 0}}"+
-   "@keyframes flRentre{from{transform:none;opacity:1}60%{opacity:1}to{transform:"+depart+";opacity:0}}"}
+function cleTuileAnim(T){root.style.setProperty("--fl-ox",(T.x+T.w/2).toFixed(0)+"px");root.style.setProperty("--fl-oy",(T.y+T.h/2).toFixed(0)+"px")}
 
 /* pendant la capture du passage, le navigateur ne dessine plus et ne lance plus les requestAnimationFrame :
    l'Espace en a besoin pour finir ses mises en forme, on les fait tourner sur une minuterie le temps de la capture */
@@ -195,7 +199,7 @@ function passe(e){var T0=performance.now(),t=e.target,av=etat(),tu=null,ret=estR
         nomme(bB,"rf-noir");nomme(barB,"rf-barre");noirVars(bB||bA)}
       if(type==="fen"||type==="ferme"){/* l'écran dessous ne bouge pas : seul la fenêtre glisse */}
       classe(type);W.PCFluide.dernier=type;if(W.FLDBG)console.log("FLDBG",type,av.k,"->",ap.k,Math.round(performance.now()-T0)+"ms")})})}catch(er){REJOUE=true;try{t.dispatchEvent(new MouseEvent("click",ev))}finally{REJOUE=false}return}
-  EN=true;W.PCFluide.vt=vt;vt.ready.then(function(){if(W.FLDBG)console.log('FLDBG ready n='+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).length+' noms='+NOMS.map(function(e){return e.style.viewTransitionName+':'+(e.id||e.className).slice(0,20)}).join(','))},function(er){if(W.FLDBG)console.log('FLDBG saute '+er.message)});var TR=0;vt.ready.then(function(){TR=performance.now();if(W.FLDBG)console.log('FLDBG taille '+root.className+' :: '+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).map(function(a){return a.effect.pseudoElement.replace('::view-transition-','')+'='+(a.animationName||'?')+'/'+Math.round(a.effect.getComputedTiming().endTime)}).join(' '))});vt.finished.then(function(){if(W.FLDBG)console.log('FLDBG fini apres '+Math.round(performance.now()-TR)+'ms '+innerWidth+'x'+innerHeight+' '+root.clientWidth+'x'+root.clientHeight+' '+(W.visualViewport?visualViewport.width+'x'+visualViewport.height:''))});if(W.FLDBG)vt.ready.then(function(){setTimeout(function(){console.log('FLDBG anims '+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).map(function(a){return a.effect.pseudoElement+':'+(a.animationName||'')+'@'+Math.round(a.currentTime)+'/'+a.playState}).join(' ')+' | '+dyn.textContent.slice(0,200))},120)});
+  EN=true;W.PCFluide.vt=vt;vt.ready.then(function(){if(W.FLDBG)console.log('FLDBG ready n='+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).length+' noms='+NOMS.map(function(e){return e.getAttribute('data-fln')+':'+(e.id||e.className).slice(0,20)}).join(','))},function(er){if(W.FLDBG)console.log('FLDBG saute '+er.message)});var TR=0;vt.ready.then(function(){TR=performance.now();if(W.FLDBG)console.log('FLDBG taille '+root.className+' :: '+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).map(function(a){return a.effect.pseudoElement.replace('::view-transition-','')+'='+(a.animationName||'?')+'/'+Math.round(a.effect.getComputedTiming().endTime)}).join(' '))});vt.finished.then(function(){if(W.FLDBG)console.log('FLDBG fini apres '+Math.round(performance.now()-TR)+'ms '+innerWidth+'x'+innerHeight+' '+root.clientWidth+'x'+root.clientHeight+' '+(W.visualViewport?visualViewport.width+'x'+visualViewport.height:''))});if(W.FLDBG)vt.ready.then(function(){setTimeout(function(){console.log('FLDBG anims '+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).map(function(a){return a.effect.pseudoElement+':'+(a.animationName||'')+'@'+Math.round(a.currentTime)+'/'+a.playState}).join(' ')+' | '+dyn.textContent.slice(0,200))},120)});
   /* fermeture : l'ancienne fenêtre est nommée avant la capture */
   vt.ready.then(garde,function(){});vt.finished.then(fin,fin);function fin(){libere();EN=false;CAPT=false;oublie();classe(null)}}
 var TUILES={};

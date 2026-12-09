@@ -927,25 +927,29 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  /* 8/12 16h Cyril « rien qui dépasse » : un texte collé au bord est rogné par un grand arrondi → la marge intérieure
     suit l'arrondi (au moins 30 % du rayon, la part du coin qui est coupée), seulement pour les blocs avec du texte et sans photo */
  function plein(e){var cs=getComputedStyle(e),r=parseFloat(cs.borderTopLeftRadius)||0;if(/%/.test(cs.borderTopLeftRadius)||r>=Math.min(e.offsetWidth,e.offsetHeight)/2-1||e.offsetHeight<40)return false;return r>6&&(cs.backgroundColor!=="rgba(0, 0, 0, 0)"||cs.backgroundImage!=="none")}
+ function dedans(t){return !!(t.querySelector("img,.rs-im")||[].some.call(t.querySelectorAll("*"),function(e){return !(e instanceof SVGElement)&&plein(e)}))}
  /* une étiquette posée dans un coin (position absolue) ne bouge pas avec la marge : on la décale du coin */
- function coins(t,need){var R=t.getBoundingClientRect();[].forEach.call(t.children,function(c){if(!/\S/.test(c.textContent||"")||getComputedStyle(c).position!=="absolute")return;var q=c.getBoundingClientRect();
+ function abso(t){var R=t.getBoundingClientRect(),A=[];[].forEach.call(t.children,function(c){if(/\S/.test(c.textContent||"")&&getComputedStyle(c).position==="absolute")A.push([c,c.getBoundingClientRect()])});return {R:R,A:A}}
+ function coins(t,need){var X=t._rfC||abso(t),R=X.R;X.A.forEach(function(cq){var c=cq[0],q=cq[1];
   var bo=Math.abs(q.bottom-R.bottom)<need,to=Math.abs(q.top-R.top)<need,le=Math.abs(q.left-R.left)<need,ri=Math.abs(R.right-q.right)<need;
   if((bo||to)&&(le||ri)){var k=need+"px";if(c._rfm!==k){c._rfm=k;if(le)c.style.setProperty("margin-left",k,"important");if(ri)c.style.setProperty("margin-right",k,"important");if(bo)c.style.setProperty("margin-bottom",Math.round(need/2)+"px","important");if(to)c.style.setProperty("margin-top",Math.round(need/2)+"px","important")}}})}
  function marge(t,o,r,bas){if(!/\S/.test(t.textContent||"")||t.querySelector("canvas,video,textarea"))return;var need=Math.ceil(r*.3)+2,P=o.p,S=["top","right","bottom","left"];
   coins(t,need);
   /* bloc qui contient une photo ou un autre bloc arrondi : c'est l'intérieur qui se décale, pas lui (sinon un cadre blanc apparaît) */
-  if(t.querySelector("img,.rs-im")||[].some.call(t.querySelectorAll("*"),function(e){return !(e instanceof SVGElement)&&plein(e)}))return;
+  if(t._rfIn!=null?t._rfIn:dedans(t))return;
   for(var i=0;i<4;i++){if(bas&&i===0)continue;var k="padding-"+S[i];if(P[i]<need){if(t["_rp"+i]!==need){t._rpo=t._rpo||[];t._rpo[i]=P[i];t["_rp"+i]=need;t.style.setProperty(k,need+"px","important")}}else if(t["_rp"+i]){t["_rp"+i]=0;t.style.removeProperty(k)}}}
  /* 9/12 Cyril (« je ne veux pas de coin en haut ») : une fenêtre en pleine page (ex. « Voici votre journée ») n'est pas un bloc :
     elle garde des bords droits, collés aux bords de l'écran. Sinon son grand arrondi (76 px) laissait voir l'écran du dessous dans les coins, et la marge ajoutée pour cet arrondi
     décollait le bloc noir du haut et rognait la barre du bas (ex. dossier « Commandes et BL »). */
- function page(t,w,h){return w>=innerWidth-2&&h>=innerHeight*.8}
+ var VW=0,VH=0;function page(t,w,h){var a=VW||innerWidth,b=VH||innerHeight;return w>=a-2&&h>=b*.8}
  function pose(t){var o=lit(t),w=t._rfw!=null?t._rfw:t.offsetWidth,h=t._rfh!=null?t._rfh:t.offsetHeight,m=Math.min(w,h);t._rfw=t._rfh=null;if(m<8)return;
   if(page(t,w,h)){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}for(var i=0;i<4;i++)if(t["_rp"+i]){t["_rp"+i]=0;t.style.removeProperty("padding-"+["top","right","bottom","left"][i])}return}
-  if(!o.tu&&!vu(getComputedStyle(t))){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}return}
+  var vv=t._rfV!=null?t._rfV:vu(getComputedStyle(t));t._rfV=null;if(!o.tu&&!vv){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}return}
   var v,bas;if(o.tu)v=K*m;else{if(m<MIN||o.pc)return;var r=Math.max(o.tl,o.br);if(r<6||r>=m/2-1)return;if(o.tl>0&&o.br>0)v=K*m;else if(!o.tl&&o.br>0){v=KB*m;bas=1}else return}
   marge(t,o,v,bas);v=Math.round(v)+"px";var val=bas?"0 0 "+v+" "+v:v;if(t._rfK!==val){t._rfK=val;t.style.setProperty("border-radius",val,"important")}}
- var RO=new ResizeObserver(function(E){E.forEach(function(e){pose(e.target)})});
+ /* 9/12 iPad : tout lire d'abord, puis écrire (même principe que scanL) */
+ var RO=new ResizeObserver(function(E){var L=E.map(function(e){return e.target}).filter(function(t){return t.isConnected});lis(L);L.forEach(pose);VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})});
+ function lis(L){VW=innerWidth;VH=innerHeight;L.forEach(function(t){t._rfw=t.offsetWidth;t._rfh=t.offsetHeight;t._rfV=vu(getComputedStyle(t));t._rfIn=/\S/.test(t.textContent||"")?dedans(t):null;t._rfC=t._rfIn!=null?abso(t):null})}
  /* 8/12 scan propre : l'image d'un document (aperçu du Scanner, document en grand, doubles côte à côte) garde ses coins :
     un grand arrondi cachait des chiffres dans les coins de la feuille (Cyril : « il ne manque aucune information ») */
  function prend(t,re){if(t._rfo){if(re)pose(t);return}if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return;var o=lit(t);if(!o.tu&&(o.pc||!o.vu||Math.max(o.tl,o.br)<6)){INF.delete(t);return}t._rfo=1;pose(t);RO.observe(t)}
@@ -953,7 +957,8 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  function scan(r,re){scanL([r],re)}
  function scanL(R,re){var L=[];R.forEach(function(r){if(!r||r.nodeType!==1||!r.isConnected)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;L.push(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))L.push(n)});
   L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
-  L.forEach(function(t){t._rfw=t.offsetWidth;t._rfh=t.offsetHeight});L.forEach(function(t){prend(t,re)});L.forEach(function(t){t._rfw=t._rfh=null})}
+  /* 9/12 iPad : « contient une photo ou un bloc arrondi » est lu aussi AVANT d'écrire (sinon ~0,3 s de recalculs à chaque page sur iPad) */
+  lis(L);L.forEach(function(t){prend(t,re)});VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})}
  /* les tuiles sont redessinées souvent : on les prend tout de suite (avant l'affichage), pas après coup */
  new MutationObserver(function(M){var R=[];M.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)R.push(n)});if(m.type==="attributes"&&m.target.nodeType===1){INF.delete(m.target);m.target._rfo=0;m.target.style.removeProperty("border-radius");m.target._rfK="";R.push(m.target)}});if(R.length)scanL(R)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
  /* un écran qui s'affiche (ou le style qui change) : on repasse sur tout, une fois, juste après */
