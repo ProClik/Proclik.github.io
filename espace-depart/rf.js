@@ -548,7 +548,7 @@ function ajusteP(){var sm=$(".rfps",pl);if(sm){sm.classList.remove("rf-cpt");if(
     g.style.gridTemplateRows=($(".rftl.rf-dk",g)?"minmax(96px,.75fr) ":"")+"repeat("+Math.max(1,n-($(".rftl.rf-dk",g)?1:0))+",1fr) 48px";g.style.height=Math.max(300,h)+"px";/* 7/12 : la page ne défile jamais (iPhone SE, petit écran) */var dp=document.scrollingElement.scrollHeight-innerHeight;if(dp>0)g.style.height=Math.max(220,Math.max(300,h)-dp)+"px"}
   var q=$(".rfeq",pl);if(q){q.classList.remove("rf-cpt","rf-cpt2","rf-cpt3");q.style.height="";var hb=Math.floor(bas()-q.getBoundingClientRect().top);q.style.height=Math.max(200,hb)+"px";
     var dp=document.scrollingElement.scrollHeight-innerHeight;if(dp>0)q.style.height=Math.max(200,hb-dp)+"px";
-    var dd=$(".rfeq-d",q)||q,deb=function(){return dd.scrollHeight>dd.clientHeight+1||$$(".rftl",q).some(function(t){return t.scrollHeight>t.clientHeight+1})};q.classList.remove("rf-dfl");if(deb())q.classList.add("rf-cpt");if(deb())q.classList.add("rf-cpt2");if(deb())q.classList.add("rf-cpt3");if(deb())q.classList.add("rf-dfl")}
+    var dd=$(".rfeq-d",q)||q,deb=function(){return dd.scrollHeight>dd.clientHeight+1||$$(".rftl",q).some(function(t){return t.scrollHeight>t.clientHeight+1})};q.classList.remove("rf-dfl");if(deb())q.classList.add("rf-cpt");if(deb())q.classList.add("rf-cpt2");if(deb())q.classList.add("rf-cpt3");if(deb()&&!$(".rf-pgr:not([hidden])",q))q.classList.add("rf-dfl")}
   var eg=$(".rfeg",pl);if(eg){eg.style.height="";eg.style.height=Math.max(260,Math.floor(bas()-eg.getBoundingClientRect().top))+"px"}
   var m=$(".rfpm .rfmg",pl);if(m){var top=m.getBoundingClientRect().top,cards=$(".rfpm>div:last-child:not(.rfmg)",pl),ch=cards?cards.offsetHeight+10:0,nbs=+m.dataset.n||5;
     var cell=Math.max(40,Math.min(200,Math.floor((bas()-top-ch-24-4*nbs)/nbs)));$$("button",m).forEach(function(b){b.style.height=cell+"px"});
@@ -949,8 +949,8 @@ page();if(window.PCF2Rendre)PCF2Rendre();
 /* 8/12 15h45 idée 1-2 (Cyril : « aucune page ne défile » ; « trop d'éléments → pages ‹ › plutôt que changer la forme »).
    Une liste trop longue pour sa place (Devis, Factures, Dépenses, Achats…) ne défile plus dans son cadre :
    elle est coupée en pages qui tiennent entières, avec ‹ 1 / 3 › en bas. La page choisie est gardée au retour. */
-(function(){var SEL=".dvw-l,#a-four,#chx .ch-top>.col",WR=".bk,.card.lst,.dvw-l,.grid2,.col",TT=".fvw-gt,.sec-h",PGS={};try{PGS=JSON.parse(sessionStorage.getItem("rf-pages")||"{}")}catch(e){}
- function cle(c){var v=c.closest("[id^=v-]"),s=v&&v.querySelector(".seg .on,[aria-selected=true],.rfpg-seg .on");return (v?v.id:"")+"|"+(c.id||c.className.split(" ").slice(-1)[0])+"|"+(s?s.textContent.trim():"")}
+(function(){var SEL=".dvw-l,#a-four,#chx .ch-top>.col,#rfpl .rfeq-d",WR=".bk,.card.lst,.dvw-l,.grid2,.col",TT=".fvw-gt,.sec-h",PGS={};try{PGS=JSON.parse(sessionStorage.getItem("rf-pages")||"{}")}catch(e){}
+ function cle(c){var v=c.closest("[id^=v-]"),s=v&&v.querySelector(".seg .on,[aria-selected=true],.rfpg-seg .on");return (v?v.id:"")+"|"+(c.id||c.className.replace(/\brf-pg-on\b/g,"").trim().split(/\s+/).slice(-1)[0])+"|"+(s?s.textContent.trim():"")}
  function unites(c){var U=[];(function f(el){[].forEach.call(el.children,function(k){if(k.classList.contains("rf-pgr"))return;if(k.matches(WR)&&k.children.length)f(k);else U.push(k)})})(c);return U}
  function bar(c){var b=c.querySelector(":scope>.rf-pgr");if(!b){b=document.createElement("div");b.className="rf-pgr";b.innerHTML='<button type="button" class="rf-pgp" aria-label="Page précédente">‹</button><span></span><button type="button" class="rf-pgs" aria-label="Page suivante">›</button>';
    b.addEventListener("click",function(e){var t=e.target.closest("button");if(!t||t.disabled)return;e.stopPropagation();var k=cle(c);PGS[k]=(PGS[k]||0)+(t.classList.contains("rf-pgs")?1:-1);try{sessionStorage.setItem("rf-pages",JSON.stringify(PGS))}catch(x){}c._rfpgSig="";cal(c)});c.appendChild(b)}return b}

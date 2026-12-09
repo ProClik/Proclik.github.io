@@ -2306,3 +2306,6 @@ html.rf .rfga.rf-cpt3 .rftl .rfic{width:24px!important;height:24px!important}htm
 html.rf .rfga.rf-cpt3 .rftl .rf-bot b,html.rf .rfa .rfga.rf-cpt3 .rf-pt b{font-size:13px!important;line-height:1.2!important}
 html.rf .rfa .rfga.rf-cpt3 .rf-pt .rfic{width:24px!important;height:24px!important}html.rf .rfa .rfga.rf-cpt3 .rf-pt .rfic svg{width:13px!important;height:13px!important}
 html.rf .rfa .rfga.rf-cpt3 .rf-pt .rf-top{height:24px;min-height:0}
+/* 9/12 Équipe (iPhone SE) : les cartes qui ne tiennent pas passent en pages ‹ 1 / 2 › (même mécanisme que Devis, Factures…), plus de carte coupée sous la barre */
+html.rf #rfpl .rfeq-d{position:relative}
+html.rf body:not(#z) #rfpl .rfeq-d .rf-pgr button{background:var(--rf-blk)!important;color:#fff!important}
