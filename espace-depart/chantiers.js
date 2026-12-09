@@ -283,7 +283,9 @@ function matFenetre(c,i){if(rfOn())return matFenetre2(c,i);var L=matL(c),m=L[i];
   $('#mat-del').addEventListener('click',function(){L.splice(i,1);saveCH();X.xclose();recharger('mat');X.toast('Enlevé',m.n)})})}
 function matTout(c){var L=matL(c);
  X.xopen('Tout le matériel',c.n,'<div class="mt-w"><div class="mt-g mt-sc">'+L.map(function(m,i){return '<button class="mt-t'+(m.st!=='ok'?' on':'')+'" type="button" data-matx="'+i+'"><span class="mt-i">'+matIc(m.k)+'</span><b>'+esc(m.n)+'</b><small>'+esc(matSt(m))+'</small></button>'}).join('')+'</div></div>',
-  '<button class="btn go" data-xclose>Fermer</button>',function(){$$('#xsheet [data-matx]').forEach(function(b){b.addEventListener('click',function(){matFenetre(c,+b.dataset.matx)})})})}
+  '<button class="btn" data-xclose>Fermer</button>'+(c.st!=='done'?'<button class="btn go" id="mt-tadd">Ajouter</button>':''),function(){$$('#xsheet [data-matx]').forEach(function(b){b.addEventListener('click',function(){matFenetre(c,+b.dataset.matx)})});
+  /* 8/12 RÈGLE Cyril : en bas, le geste principal de la fenêtre (ajouter du matériel), comme la barre de la page Matériel */
+  var ad=$('#mt-tadd');if(ad)ad.addEventListener('click',function(){X.xclose();setTimeout(function(){matAjout(c)},300)})})}
 /* Ajouter : plusieurs outils d'un coup ; d'abord ceux qui vont avec les travaux (marqués « conseillé ») */
 function matAjout(c){var S=matSug(c),deja={},pris={};matL(c).forEach(function(m){deja[m.k]=1});
  var R0=MATC.filter(function(x){return x[0]!=='autre'&&!deja[x[0]]}),rg=function(x){var sg=S.indexOf(x[0])>=0,mi=mmQ(x[0])>0;return sg&&mi?0:sg?1:mi?2:3};
@@ -643,11 +645,12 @@ function rapprocheFaire(c,R){c.four=c.four||[];
  R.plus.forEach(function(o){c.four.push([o.l.designation,fr(o.q)+' '+(o.l.conditionnement&&!/^\d/.test(o.l.conditionnement)?o.l.conditionnement:'u'),'livré','cliky'])})}
 
 /* ---------- le Scanner du chantier ---------- */
-var SCTY={bl:['Bon de livraison',PW.truck,'photo ou PDF'],ff:['Facture fournisseur',PW.fact,'va aussi dans Dépenses'],df:['Devis fournisseur',PW.dev,'prix à reporter'],autre:['Autre document',PW.docs,'PV, plan, photo…']};
+/* 8/12 23h44 Cyril : on scanne aussi la COMMANDE (prise chez le fournisseur avec la livraison), puis le BL à la réception */
+var SCTY={cmd:['Bon de commande','<circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/><path d="M3 4h2.5l2.2 11h10.6l2-8H6.4"/>','pris chez le fournisseur'],bl:['Bon de livraison',PW.truck,'photo ou PDF'],ff:['Facture fournisseur',PW.fact,'va aussi dans Dépenses'],df:['Devis fournisseur',PW.dev,'prix à reporter'],autre:['Autre document',PW.docs,'PV, plan, photo…']};
 var SCN=null;
 function scanChantier(c,ty){SCN={ty:ty||'bl',L:[],cid:c.id};SCQ=[];
  X.xopen('Scanner pour ce chantier','Rangé dans les Documents de '+c.n,
-  '<div class="chs-4">'+Object.keys(SCTY).map(function(k){var t=SCTY[k];return '<button type="button" class="chs-t" data-chst="'+k+'" aria-pressed="'+(k===SCN.ty)+'">'+SVG(t[1])+'<b>'+t[0]+'</b><i class="chs-c">'+({bl:'Livraison',ff:'Facture',df:'Devis',autre:'Autre'}[k])+'</i><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
+  '<div class="chs-4">'+Object.keys(SCTY).map(function(k){var t=SCTY[k];return '<button type="button" class="chs-t" data-chst="'+k+'" aria-pressed="'+(k===SCN.ty)+'">'+SVG(t[1])+'<b>'+t[0]+'</b><i class="chs-c">'+({cmd:'Commande',bl:'Livraison',ff:'Facture',df:'Devis',autre:'Autre'}[k])+'</i><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
   '<div id="chs-ff" class="chs-ff" hidden><label>Fournisseur<input id="chs-fo" autocomplete="off" aria-label="Fournisseur" placeholder="Fournisseur : Point P, Gedimat…"></label><label>Montant TTC<input id="chs-mt" inputmode="decimal" aria-label="Montant TTC" placeholder="Montant TTC"></label></div>'+
   '<div id="chs-ap" class="chs-ap"></div>'+
   (rfOn()?'':'<div class="chs-b"><button type="button" class="btn go chs-go" data-chsf="cam">'+SVG(PW.cam)+'<span>Prendre en photo</span></button>'+
@@ -1178,7 +1181,7 @@ function fourLstFit(){var t=document.querySelector('#ch-four .fo-tu.fo-lst');if(
   if(m&&k>0&&m.getBoundingClientRect().bottom>bas+2)m.hidden=true;
   while(k>1&&m&&!m.hidden&&m.getBoundingClientRect().bottom>bas+2){k--;L[k].hidden=true;m.textContent='+ '+(n-k)+' autres'}}}
 addEventListener('resize',function(){requestAnimationFrame(fourLstFit)});
-function fourTuiles(c){var BLs=(c.scans||[]).filter(function(d){return d.ty==='bl'}),reel=(c.reel||[]).reduce(function(s,r){return s+num(r[1])},0),L=window.PCPLAN&&PCPLAN.livraisons?PCPLAN.livraisons(c.id).filter(function(x){return !x.passe}):[],h='';
+function fourTuiles(c){var BLs=(c.scans||[]).filter(function(d){return d.ty==='bl'||d.ty==='cmd'}),reel=(c.reel||[]).reduce(function(s,r){return s+num(r[1])},0),L=window.PCPLAN&&PCPLAN.livraisons?PCPLAN.livraisons(c.id).filter(function(x){return !x.passe}):[],h='';
  if(c.prev)h+='<button type="button" class="fo-tu" data-fotu="ach"><span class="fo-ti">'+SVG(PW.eur)+'</span><b>Achats</b><small>'+(reel?eur(reel).replace(/,\d\d/,'')+' sur '+eur(c.prev).replace(/,\d\d/,''):'prévu '+eur(c.prev).replace(/,\d\d/,''))+'</small></button>';
  if((window.PCPLAN&&PCPLAN.livHTML)||BLs.length)h+='<button type="button" class="fo-tu" data-fotu="liv"><span class="fo-ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><b>Livraisons</b><small>'+(!L.length&&BLs.length?BLs.length+' bon'+(BLs.length>1?'s':'')+' scanné'+(BLs.length>1?'s':''):L.length?esc(String(L[0].quand||'').split(' à ')[0].replace(/^(\S{3})\S*\s+(\d+)\s+(\S{3,4})\S*.*$/,'$1. $2 $3.'))+(L.length>1?' · +'+(L.length-1):''):'aucune prévue')+'</small></button>';
  /* 7/12 Cyril : « Demander un prix » sort de la barre d'outils (boutons trop petits) → tuile */
@@ -1233,10 +1236,14 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  if(b.dataset.fotu==='mat'){MATF=1;ouvrir(cur,'mat');return}
  if(b.dataset.fotu==='liste'){if((c.four||[]).length){window.flistOn=true;recharger('four')}else{var fa=$('#ch-fadd');if(fa)fa.click()}return}
  if(b.dataset.fotu==='prix'){var fp=$('#ch-fdp');if(fp)fp.click();return}
- if(b.dataset.fotu==='ach')X.xopen('Achats réels face au prévu',c.n,achats(c)||'<p class="hint">Pas encore d\'achat.</p>','<button class="btn" data-xclose>Fermer</button>');
+ if(b.dataset.fotu==='ach')X.xopen('Achats réels face au prévu',c.n,achats(c)||'<p class="hint">Pas encore d\'achat.</p>','<button class="btn" data-xclose>Fermer</button>'+(c.st!=='done'?'<button class="btn go" id="ch-achsc">Scanner une facture</button>':''),function(){/* 8/12 RÈGLE Cyril : le bas de la fenêtre = son geste principal (ranger une facture fournisseur) */
+  var sc=$('#ch-achsc');if(sc)sc.addEventListener('click',function(){X.xclose();setTimeout(function(){scanChantier(c,'ff')},300)})});
  else{/* 7/12 Cyril : les bons de livraison scannés se retrouvent dans les Fournitures (Livraisons) */
-  var BL=(c.scans||[]).filter(function(d){return d.ty==='bl'}),bh=BL.length?'<div class="sec-h"><h2>Bons de livraison scannés</h2><span>'+BL.length+'</span></div>'+(rfOn()?rfCartes(BL.map(function(d){return {a:'data-chsv="'+d.id+'"',ic:SVG(PW.truck),t:d.t+(d.fo?' · '+d.fo:''),s:(d.num?'n° '+d.num+' · ':'')+d.d}})):'<div class="card lst">'+BL.map(function(d){return '<button class="cf-li" type="button" data-chsv="'+d.id+'"><span class="tx"><b>'+esc(d.fo||d.t)+'</b><small>'+esc(d.d)+'</small></span></button>'}).join('')+'</div>'):'';
-  X.xopen('Livraisons et délais',c.n+' · aussi dans le planning',bh+(window.PCPLAN&&PCPLAN.livHTML?PCPLAN.livHTML(c):''),'<button class="btn" data-xclose>Fermer</button>',function(){$$('#xsheet [data-chsv]').forEach(function(x){x.addEventListener('click',function(){scanVoir(c,x.dataset.chsv)})})});if(window.PCPLAN&&PCPLAN.lierLiv)PCPLAN.lierLiv(c)}});
+  var BL=(c.scans||[]).filter(function(d){return d.ty==='bl'||d.ty==='cmd'}),bh=BL.length?'<div class="sec-h"><h2>Commandes et BL scannés</h2><span>'+BL.length+'</span></div>'+(rfOn()?rfCartes(BL.map(function(d){return {a:'data-chsv="'+d.id+'"',ic:SVG((SCTY[d.ty]||SCTY.bl)[1]),t:d.t+(d.fo?' · '+d.fo:''),s:(d.num?'n° '+d.num+' · ':'')+d.d}})):'<div class="card lst">'+BL.map(function(d){return '<button class="cf-li" type="button" data-chsv="'+d.id+'"><span class="tx"><b>'+esc(d.fo||d.t)+'</b><small>'+esc(d.d)+'</small></span></button>'}).join('')+'</div>'):'';
+  X.xopen('Livraisons et délais',c.n+' · aussi dans le planning',bh+(window.PCPLAN&&PCPLAN.livHTML?PCPLAN.livHTML(c):''),'<button class="btn" data-xclose>Fermer</button>'+(c.st!=='done'?'<button class="btn" id="ch-livbl">'+SVG(PW.truck)+'<span>Un BL</span></button><button class="btn go" id="ch-livsc">Scanner la commande</button>':''),function(){$$('#xsheet [data-chsv]').forEach(function(x){x.addEventListener('click',function(){scanVoir(c,x.dataset.chsv)})});
+  /* 8/12 RÈGLE Cyril : en bas, le geste principal de la fenêtre ; 23h44 Cyril : d'abord la COMMANDE (prise chez le fournisseur), le BL à la réception */
+  var sc=$('#ch-livsc');if(sc)sc.addEventListener('click',function(){X.xclose();setTimeout(function(){scanChantier(c,'cmd')},300)});
+  var sb=$('#ch-livbl');if(sb)sb.addEventListener('click',function(){X.xclose();setTimeout(function(){scanChantier(c,'bl')},300)})});if(window.PCPLAN&&PCPLAN.lierLiv)PCPLAN.lierLiv(c)}});
 function achats(c){if(!c.prev)return '';var reel=(c.reel||[]).reduce(function(s,r){return s+num(r[1])},0);
  return '<div style="margin-top:14px"><b style="font-size:14px">Achats réels face au prévu</b><div class="cmp" style="margin-top:6px">'+(c.reel||[]).map(function(r){return '<span>'+esc(r[0])+'</span><b>'+esc(r[1])+' €</b><span></span>'}).join('')+'<span><b style="color:var(--fg)">Total réel</b></span><b>'+eur(reel)+'</b><span class="delta '+(reel<=c.prev?'ok':'')+'">'+(reel<=c.prev?'−':'+')+eur(Math.abs(reel-c.prev))+'</span><span>Prévu au devis</span><b>'+eur(c.prev)+'</b><span></span></div></div>';}
 
@@ -1393,15 +1400,17 @@ function documents(c){var o=dos(c),L=[],vd=dossierVrai(c);
   /* 7/12 23h18 Cyril : « la liste déroulante fait un peu brouillon, les classer dans des DOSSIERS à ouvrir » → la page = 5 dossiers
      en tuiles (nombre + dernier ajouté), pleine page sans défilement ; toucher un dossier = sa liste en fenêtre, le plus récent en haut.
      Le dossier du client (formulaire, pré-devis, devis VosFactures) se charge dans #ch-vdos (caché) et entre dans « Client ». */
-  var GR=[['cli','Devis et factures','devis, factures','<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/>',[]],['ff','Factures fournisseurs','',PW.fact,[]],['bl','Bons de livraison','',PW.truck,[]],['df','Devis fournisseurs','',PW.dev,[]],['autre','Autres','PV, plans…',PW.docs,[]]],gi=function(k){return GR.filter(function(g){return g[0]===k})[0]||GR[4]};
+  var GR=[['cli','Devis et factures','devis, factures','<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/>',[]],['ff','Factures fournisseurs','',PW.fact,[]],['bl','Commandes et BL','',PW.truck,[]],['df','Devis fournisseurs','',PW.dev,[]],['autre','Autres','PV, plans…',PW.docs,[]]],gi=function(k){if(k==='cmd')k='bl';return GR.filter(function(g){return g[0]===k})[0]||GR[4]};
   (c.scans||[]).forEach(function(d,i){gi(d.ty)[4].push(LS[i])});LD.forEach(function(x){gi('cli')[4].push(x)});c._dosG=GR;
   /* 7/12 23h26 Cyril OK : tuile Client = où en est l'argent avec le client ; pastille rouge = documents « à vérifier » (double possible) */
   var AV={};(c.scans||[]).forEach(function(d){if(d.adbl){var k=gi(d.ty)[0];AV[k]=(AV[k]||0)+1}});
   var GH=GR.map(function(g){var n=g[4].length,der=g[4][0],av=AV[g[0]]||0,st=g[0]==='cli'?cliEtat(c):'';return '<button type="button" class="ch-dos-t'+(n?'':' vide')+'" data-chdos="'+g[0]+'">'+(av?'<i class="ch-dos-b" aria-label="'+av+' à vérifier">'+av+'</i>':'')+'<span class="ch-dos-h"><span class="ch-dos-i">'+SVG(g[3])+'</span><span class="ch-dos-n"'+(g[0]==='cli'?' id="ch-dcn"':'')+'>'+(n||'')+'</span></span><b>'+g[1]+'</b><small'+(g[0]==='cli'?' id="ch-dcs"':'')+(av?' class="ch-dos-av"':'')+'>'+esc(av?av+' à vérifier':st?st:der?der.t.replace(/^(Facture fournisseur|Bon de livraison|Devis fournisseur|Autre document)( · | (?=n° ))/,''):n?g[2]:'vide')+'</small></button>'}).join('');
   /* 7/12 23h31 Cyril : le rond « › » du bloc noir doit se voir → bouton caché du dernier document (le bloc noir le touche) */
   var d0=(c.scans||[])[0],c0=(c.docs||[])[(c.docs||[]).length-1],dern=d0?'<button type="button" hidden data-chsv="'+d0.id+'"></button>':c0?'<button type="button" hidden data-cdoc="'+c0.id+'"></button>':'';
+  /* 8/12 23h16 RÈGLE Cyril : la barre du bas s'adapte VRAIMENT à la page. Ici on vient surtout ranger BL, factures et devis
+     fournisseurs → Scanner = grand bouton blanc ; Créer (devis, pré-devis, facture) devient le petit bouton « Devis » à gauche. */
   return '<div class="ch-dos">'+GH+'</div>'+dern+(vd?'<div hidden>'+vd+'</div>':'')+
-'<button type="button" hidden data-chscan data-outil data-oo="1" data-ol="Scanner" data-oi="scan">Scanner</button><button type="button" hidden data-chcreer="'+(vd?'v':'')+'" data-outil="p" data-ol="Créer" data-oi="plus">Créer</button>'}
+'<button type="button" hidden data-chscan data-outil="p" data-ol="Scanner" data-oi="scan">Scanner</button><button type="button" hidden data-chcreer="'+(vd?'v':'')+'" data-outil data-oo="1" data-ol="Devis" data-oi="doc">Devis</button>'}
  if(vd)return scanBtn()+scansHTML(c)+vd+creerVrai(c);
  if(rfOn())return scanBtn()+scansHTML(c)+tuilesRF(c,'Documents du chantier',L.map(function(x){return {a:x.a,ic:x.ic,t:x.t,s:String(x.s).split(' · ').pop(),s2:x.s}}),'docs',[tuileRF('data-chcreer=""',SVG('<path d="M12 5v14M5 12h14"/>'),'Créer','devis, facture…')])+(L.length||(c.scans||[]).length?'':'<p class="hint">Aucun document pour ce chantier.</p>');
  return scanBtn()+scansHTML(c)+vd+creerHTML(c)+

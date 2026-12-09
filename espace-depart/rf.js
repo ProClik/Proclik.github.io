@@ -442,7 +442,9 @@ function jourFen(k){var L=evs(k),h="",SV='<svg viewBox="0 0 24 24" width="16" he
     h+=rangeeJ(hh(e.s),e.e?hh(e.e):"",cd)});
   if(!L.length)h+='<div class="rfgap rf-l" style="margin:4px 0">Journée libre · rien de prévu</div>';
   h+='<button type="button" class="rfcd" data-mjj style="margin-top:4px"><span class="rf-x"><b>Voir la journée</b><small>Le Planning de ce jour, heure par heure</small></span><span class="rf-rb">'+SV+"</span></button>";
-  X.xopen(lab(k).replace(/^./,function(c){return c.toUpperCase()}),L.length?L.length+" rendez-vous":"Rien de prévu",'<div class="rfmj" style="display:flex;flex-direction:column;gap:8px">'+h+"</div>",'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
+  X.xopen(lab(k).replace(/^./,function(c){return c.toUpperCase()}),L.length?L.length+" rendez-vous":"Rien de prévu",'<div class="rfmj" style="display:flex;flex-direction:column;gap:8px">'+h+"</div>",'<button class="btn" data-xclose>Fermer</button>'+(window.PCPLAN&&PCPLAN.fiche&&k>=TOD()?'<button class="btn go" data-mja>Ajouter</button>':''),function(){
+    /* 8/12 RÈGLE Cyril : le bas de la fenêtre = son geste principal → ajouter un rendez-vous ce jour-là (pas seulement Fermer) */
+    var a=$("#xsheet [data-mja]");if(a)a.onclick=function(){X.xclose();setTimeout(function(){PCPLAN.fiche({d:k})},300)};
     $$("#x-in [data-mjc]").forEach(function(b){b.onclick=function(){PCCH.gerer(b.dataset.mjc,optCh(k,true))}});
     $$("#x-in [data-mjy]").forEach(function(b){b.onclick=function(){if(window.PCGPS)PCGPS.ouvrir(b.dataset.mjy)}});
     var j=$("#x-in [data-mjj]");if(j)j.onclick=function(){voirJour(k)}})}
