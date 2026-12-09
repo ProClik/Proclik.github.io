@@ -542,13 +542,15 @@ function carteH(){var m=$("#p-carte.rfon #pcmap")||$("#p-carte.rfon .pcm");if(!m
   var h=Math.max(260,Math.floor(bas()-m.getBoundingClientRect().top-fh-sib));if(Math.abs(m.offsetHeight-h)>2){m.style.height=h+"px";dispatchEvent(new Event("resize"))}}
 function ajusteP(){var sm=$(".rfps",pl);if(sm){sm.classList.remove("rf-cpt");if(sm.getBoundingClientRect().bottom>bas())sm.classList.add("rf-cpt");
     if(sm.getBoundingClientRect().bottom>bas()){var R=$$(".rfrw",sm),a1=R[5],a2=R[6];if(a1&&a2&&$(".rfgap",a1)&&$(".rfgap",a2)){var t=$(".rf-tc",a1);t.innerHTML='<small>Sam–Dim</small><b style="font-size:15px">'+$("b",t).textContent+"–"+$("b",$(".rf-tc",a2)).textContent+"</b>";a2.parentNode.removeChild(a2)}}
-    sm.classList.remove("rf-cpt2");if(sm.getBoundingClientRect().bottom>bas())sm.classList.add("rf-cpt2")}
+    sm.classList.remove("rf-cpt2");if(sm.getBoundingClientRect().bottom>bas())sm.classList.add("rf-cpt2");
+    /* 9/12 rien sous la barre (iPhone SE) : si le week-end est libre et ne tient plus, on ne garde que les jours utiles */
+    if(sm.getBoundingClientRect().bottom>bas()){var Rw=$$(".rfrw",sm),dw=Rw[Rw.length-1];if(dw&&/Sam/.test($(".rf-tc",dw)?$(".rf-tc",dw).textContent:"")&&$(".rfgap",dw)&&!$(".rfcd",dw))dw.parentNode.removeChild(dw)}}
   var j=$(".rfpj",pl);if(j){var o=$$(".rfopt.rf-xj",j).reverse().concat($$(".rfopt:not(.rf-xj)",j));while(j.getBoundingClientRect().bottom>bas()&&o.length){var x=o.shift();x.parentNode.removeChild(x)}}
   var g=$(".rfge",pl);if(g){g.style.height="";var h=Math.floor(bas()-g.getBoundingClientRect().top);var n=Math.ceil(($$(".rftl",g).length+($(".rftl.rf-dk",g)?1:0))/2);
     g.style.gridTemplateRows=($(".rftl.rf-dk",g)?"minmax(96px,.75fr) ":"")+"repeat("+Math.max(1,n-($(".rftl.rf-dk",g)?1:0))+",1fr) 48px";g.style.height=Math.max(300,h)+"px";/* 7/12 : la page ne défile jamais (iPhone SE, petit écran) */var dp=document.scrollingElement.scrollHeight-innerHeight;if(dp>0)g.style.height=Math.max(220,Math.max(300,h)-dp)+"px"}
   var q=$(".rfeq",pl);if(q){q.classList.remove("rf-cpt","rf-cpt2","rf-cpt3");q.style.height="";var hb=Math.floor(bas()-q.getBoundingClientRect().top);q.style.height=Math.max(200,hb)+"px";
     var dp=document.scrollingElement.scrollHeight-innerHeight;if(dp>0)q.style.height=Math.max(200,hb-dp)+"px";
-    var dd=$(".rfeq-d",q)||q,deb=function(){return dd.scrollHeight>dd.clientHeight+1||$$(".rftl",q).some(function(t){return t.scrollHeight>t.clientHeight+1})};q.classList.remove("rf-dfl");if(deb())q.classList.add("rf-cpt");if(deb())q.classList.add("rf-cpt2");if(deb())q.classList.add("rf-cpt3");if(deb())q.classList.add("rf-dfl")}
+    var dd=$(".rfeq-d",q)||q,deb=function(){return dd.scrollHeight>dd.clientHeight+1||$$(".rftl",q).some(function(t){return t.scrollHeight>t.clientHeight+1})};q.classList.remove("rf-dfl");if(deb())q.classList.add("rf-cpt");if(deb())q.classList.add("rf-cpt2");if(deb())q.classList.add("rf-cpt3");if(deb()&&!$(".rf-pgr:not([hidden])",q))q.classList.add("rf-dfl")}
   var eg=$(".rfeg",pl);if(eg){eg.style.height="";eg.style.height=Math.max(260,Math.floor(bas()-eg.getBoundingClientRect().top))+"px"}
   var m=$(".rfpm .rfmg",pl);if(m){var top=m.getBoundingClientRect().top,cards=$(".rfpm>div:last-child:not(.rfmg)",pl),ch=cards?cards.offsetHeight+10:0,nbs=+m.dataset.n||5;
     var cell=Math.max(40,Math.min(200,Math.floor((bas()-top-ch-24-4*nbs)/nbs)));$$("button",m).forEach(function(b){b.style.height=cell+"px"});
@@ -950,15 +952,20 @@ page();if(window.PCF2Rendre)PCF2Rendre();
 /* 8/12 15h45 idée 1-2 (Cyril : « aucune page ne défile » ; « trop d'éléments → pages ‹ › plutôt que changer la forme »).
    Une liste trop longue pour sa place (Devis, Factures, Dépenses, Achats…) ne défile plus dans son cadre :
    elle est coupée en pages qui tiennent entières, avec ‹ 1 / 3 › en bas. La page choisie est gardée au retour. */
-(function(){var SEL=".dvw-l,#a-four,#chx .ch-top>.col",WR=".bk,.card.lst,.dvw-l,.grid2,.col",TT=".fvw-gt,.sec-h",PGS={};try{PGS=JSON.parse(sessionStorage.getItem("rf-pages")||"{}")}catch(e){}
- function cle(c){var v=c.closest("[id^=v-]"),s=v&&v.querySelector(".seg .on,[aria-selected=true],.rfpg-seg .on");return (v?v.id:"")+"|"+(c.id||c.className.split(" ").slice(-1)[0])+"|"+(s?s.textContent.trim():"")}
- function unites(c){var U=[];(function f(el){[].forEach.call(el.children,function(k){if(k.classList.contains("rf-pgr"))return;if(k.matches(WR)&&k.children.length)f(k);else U.push(k)})})(c);return U}
+(function(){var CLIP="#chx .chw-sous .ch-ph,#chx .chw-sous>.ch-pane:has(>.trw-av)",SEL=".dvw-l,#a-four,#chx .ch-top>.col,#rfpl .rfeq-d,.prw-l,"+CLIP,WR=".bk,.card.lst,.dvw-l,.grid2,.col",TT=".fvw-gt,.sec-h",PGS={};try{PGS=JSON.parse(sessionStorage.getItem("rf-pages")||"{}")}catch(e){}
+ function cle(c){var v=c.closest("[id^=v-]"),s=v&&v.querySelector(".seg .on,[aria-selected=true],.rfpg-seg .on");return (v?v.id:"")+"|"+(c.id||c.className.replace(/\brf-pg-on\b/g,"").trim().split(/\s+/).slice(-1)[0])+"|"+(s?s.textContent.trim():"")}
+ function unites(c){var U=[];(function f(el){[].forEach.call(el.children,function(k){if(k.classList.contains("rf-pgr"))return;if(k.matches(WR)&&k.children.length&&!k.matches(".prw-l>.bk"))f(k);else U.push(k)})})(c);return U}
  function bar(c){var b=c.querySelector(":scope>.rf-pgr");if(!b){b=document.createElement("div");b.className="rf-pgr";b.innerHTML='<button type="button" class="rf-pgp" aria-label="Page précédente">‹</button><span></span><button type="button" class="rf-pgs" aria-label="Page suivante">›</button>';
    b.addEventListener("click",function(e){var t=e.target.closest("button");if(!t||t.disabled)return;e.stopPropagation();var k=cle(c);PGS[k]=(PGS[k]||0)+(t.classList.contains("rf-pgs")?1:-1);try{sessionStorage.setItem("rf-pages",JSON.stringify(PGS))}catch(x){}c._rfpgSig="";cal(c)});c.appendChild(b)}return b}
  function cal(c){if(!c.isConnected||!c.offsetParent)return;var U=unites(c).filter(function(u){return !u.hidden&&(u.style.display!=="none"||u._rfpgH)});
   U.forEach(function(u){if(u._rfpgH){u.style.removeProperty("display");u._rfpgH=0}});var b=c.querySelector(":scope>.rf-pgr");if(b)b.hidden=true;c.classList.remove("rf-pg-on");var w=c.closest(".dvw-lw");if(w)w.classList.remove("rf-pg-on");
-  var H=c.clientHeight;if(!H||c.scrollHeight<=H+2||U.length<2)return;
-  var avail=H-56,top0=c.getBoundingClientRect().top-c.scrollTop,P=[],deb=null,pi=0;
+  var H=c.clientHeight,lim=null;
+  /* 9/12 rien sous la barre : une liste qui ne déborde pas d'elle-même mais que son cadre (ou la barre du bas) coupe (Photos, Travaux du chantier sur iPhone SE) */
+  if(c.matches(CLIP)){for(var pp=c.parentElement;pp&&pp!==document.body;pp=pp.parentElement){if(/hidden|clip|auto|scroll/.test(getComputedStyle(pp).overflowY)){var pb=pp.getBoundingClientRect().bottom;lim=lim===null?pb:Math.min(lim,pb)}}
+   [].forEach.call(document.querySelectorAll("body *"),function(e){if(e.closest("#chx")===null&&!e.closest("nav"))return;var cs=getComputedStyle(e);if(cs.position!=="fixed"||!e.getClientRects().length)return;var r=e.getBoundingClientRect();if(r.top>innerHeight*.6&&r.height<140&&r.height>30&&r.width>innerWidth*.4)lim=lim===null?r.top-8:Math.min(lim,r.top-8)});
+   if(lim!==null&&c.getBoundingClientRect().bottom<=lim+1)lim=null}
+  if(lim===null&&(!H||c.scrollHeight<=H+2||U.length<2))return;if(U.length<2)return;
+  var avail=lim!==null?lim-c.getBoundingClientRect().top-56:H-56,top0=c.getBoundingClientRect().top-c.scrollTop,P=[],deb=null,pi=0;
   U.forEach(function(u,i){var r=u.getBoundingClientRect(),t=r.top-top0,bt=r.bottom-top0;if(deb===null)deb=t;
    if(bt-deb>avail&&i>0&&P[i-1]===pi){pi++;deb=t;var j=i-1;while(j>=0&&P[j]===pi-1&&U[j].matches(TT)&&j>0&&P[j-1]===pi-1){P[j]=pi;deb=U[j].getBoundingClientRect().top-top0;j--}}P[i]=pi});
   var np=pi+1;if(np<2)return;var k=cle(c),p=Math.max(0,Math.min(np-1,PGS[k]||0));PGS[k]=p;
