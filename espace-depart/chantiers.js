@@ -3195,9 +3195,18 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
  function pastilles(){[].forEach.call(xi.querySelectorAll('.rs-b.al:not(.on):not([data-pt])'),function(t){if(t.hidden)return;var x=(t.textContent||'').replace(/\s+/g,' '),
    m=x.match(/(\d+)\s+(?:nouvelles?|nouveaux?|en attente|à payer|à répondre|à faire|à vérifier|à valider|à corriger|à signer|à envoyer|points?|lignes? à|réserves?|manques?|retards?|alertes?|messages? non lus?)/i);
    t.setAttribute('data-pt',m?m[1]:'!')})}
- function ajuste(){pastilles();[].forEach.call(xi.querySelectorAll('.iv-grp'),grp);[].forEach.call(xi.querySelectorAll('.mt-sc'),pages);[].forEach.call(xi.querySelectorAll('.iv-p'),tient);[].forEach.call(xi.querySelectorAll('.iv-p'),carre);var L=[].slice.call(xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em')).concat([].slice.call(document.querySelectorAll('#chx .ch-st b,#chx .ch-st small,#chx .chw-rn,#chx .chw-l1 b')));var mi=99,red=0;for(var i=0;i<L.length;i++){var e=L[i];e.style.removeProperty('font-size');e.style.removeProperty('letter-spacing');if(!e.offsetParent)continue;
-   /* 8/12 nom de tuile de la fiche chantier coupé sur SE (« Fournitur… », « Conversatio ») : il rapetisse un peu, jusqu'à 9 px */
-   var f=parseFloat(getComputedStyle(e).fontSize),n=0,mn=/chw-/.test(e.className+e.parentElement.className)?8.5:10;var cp=mn===8.5?function(x){var r=document.createRange();r.selectNodeContents(x);return r.getBoundingClientRect().width>x.clientWidth-.5||x.scrollHeight>x.clientHeight+1}:coupe;if(mn===8.5&&cp(e))e.style.setProperty('letter-spacing','-.02em','important');while(cp(e)&&f>mn&&n<12){f-=.5;e.style.setProperty('font-size',f+'px','important');n++}if(mn===8.5){mi=Math.min(mi,f);if(n)red=1}}
+ function ajuste(){pastilles();[].forEach.call(xi.querySelectorAll('.iv-grp'),grp);[].forEach.call(xi.querySelectorAll('.mt-sc'),pages);[].forEach.call(xi.querySelectorAll('.iv-p'),tient);[].forEach.call(xi.querySelectorAll('.iv-p'),carre);var L=[].slice.call(xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em')).concat([].slice.call(document.querySelectorAll('#chx .ch-st b,#chx .ch-st small,#chx .chw-rn,#chx .chw-l1 b')));var mi=99,red=0;
+   /* 8/12 nom de tuile de la fiche chantier coupé sur SE (« Fournitur… », « Conversatio ») : il rapetisse un peu, jusqu'à 9 px
+      9/12 (fluidité) : en 3 temps (tout remettre, tout mesurer, tout écrire) puis on affine seulement ce qui dépasse encore ;
+      avant, chaque texte était essayé jusqu'à 12 fois en recalculant la page à chaque essai (0,4 s à chaque ouverture) */
+   var rw=function(x){var r=document.createRange();r.selectNodeContents(x);return r.getBoundingClientRect().width};
+   L.forEach(function(e){e.style.removeProperty('font-size');e.style.removeProperty('letter-spacing')});
+   var M=[];L.forEach(function(e){if(!e.offsetParent)return;var mn=/chw-/.test(e.className+e.parentElement.className)?8.5:10,f0=parseFloat(getComputedStyle(e).fontSize),w=mn===8.5?rw(e):e.scrollWidth,cw=e.clientWidth;
+     M.push({e:e,mn:mn,f0:f0,f:f0,dep:(mn===8.5?w>cw-.5:w>cw+1)||e.scrollHeight>e.clientHeight+1,w:w,cw:cw})});
+   M.forEach(function(m){if(!m.dep)return;if(m.mn===8.5)m.e.style.setProperty('letter-spacing','-.02em','important');if(m.w>m.cw&&m.cw>0){var g=Math.floor(m.f0*m.cw/m.w*2)/2+1;if(g<m.f0){m.f=Math.max(m.mn,g);m.e.style.setProperty('font-size',m.f+'px','important')}}});
+   /* on affine tous les textes ensemble : à chaque tour, on mesure tout puis on écrit tout (un seul calcul de page par tour) */
+   var A=M.filter(function(m){return m.dep}),tour=0;while(A.length&&tour<12){tour++;A=A.filter(function(m){var x=m.e;return m.f>m.mn&&(m.mn===8.5?rw(x)>x.clientWidth-.5||x.scrollHeight>x.clientHeight+1:coupe(x))});A.forEach(function(m){m.f-=.5;m.e.style.setProperty('font-size',m.f+'px','important')})}
+   M.forEach(function(m){if(m.mn===8.5){mi=Math.min(mi,m.f);if(m.f<m.f0)red=1}});
   /* même taille pour tous les noms de tuiles de la fiche (le plus petit) */
   if(red&&mi<99)L.forEach(function(e){if(/chw-/.test(e.className+e.parentElement.className)&&e.offsetParent){e.style.setProperty('font-size',mi+'px','important');e.style.setProperty('letter-spacing','-.02em','important')}})}
  function plus(){clearTimeout(t);t=setTimeout(ajuste,40)}

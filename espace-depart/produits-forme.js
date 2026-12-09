@@ -53,8 +53,9 @@ v.addEventListener("click",function(e){var c=$(":scope>.cf",v);if(!c)return;
   var p=e.target.closest&&e.target.closest("[data-f2p]");if(p){var r=$('.pr-li[data-prod="'+p.getAttribute("data-f2p")+'"]',v);if(r)r.click();return}
   if(e.target.closest&&e.target.closest("[data-prodseg]"))FAM=null});
 v.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.matches&&e.target.matches(".f2p-acc .sec-h.pr-fam"))e.target.click()});
-/* produits.js redessine tout (recherche, onglets, prix) : on range à chaque fois */
-var file=0;new MutationObserver(function(m){if(file)return;if(m.every(function(r){return [].every.call(r.addedNodes,function(n){return n.classList&&(n.classList.contains("f2p-x")||n.classList.contains("f2p-go")||n.classList.contains("f2p-mic"))})&&[].every.call(r.removedNodes,function(n){return n.classList&&n.classList.contains("f2p-x")})}))return;
+/* produits.js redessine tout (recherche, onglets, prix) : on range à chaque fois
+   9/12 (fluidité) : l'icône que titres.js pose devant « Familles » ne compte pas (avant : rangé → icône → rangé… sans fin, l'Espace calculait en continu) */
+var file=0;new MutationObserver(function(m){if(file)return;if(m.every(function(r){return [].every.call(r.addedNodes,function(n){return n.classList&&(n.classList.contains("f2p-x")||n.classList.contains("f2p-go")||n.classList.contains("f2p-mic")||n.classList.contains("ti-ic"))})&&[].every.call(r.removedNodes,function(n){return n.classList&&n.classList.contains("f2p-x")})}))return;
   file=1;requestAnimationFrame(function(){file=0;range()})}).observe(v,{childList:true,subtree:true});
 /* quitter Produits = revenir à la liste des familles */
 d.addEventListener("click",function(e){if(e.target.closest&&e.target.closest('.nav [data-v]:not([data-v="produits"]),#f2b [data-f2b]')){FAM=null;root.classList.remove("f2p-in")}},true);

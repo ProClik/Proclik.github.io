@@ -22,7 +22,8 @@ st.textContent='svg.pci{background:currentColor!important;fill:none!important;st
 document.head.appendChild(st);
 if(window.PCOPT&&PCOPT.liste)Object.keys(PCOPT.liste).forEach(function(k){if(M[k])PCOPT.liste[k].i=svg(k)});
 function nb(){[].forEach.call(document.querySelectorAll('nav.nav [id^="nb-"] .ico'),function(ic){var v=ic.parentNode.id.slice(3),k=ALIAS[v]||v;if(!M[k])return;
-  var s=ic.querySelector("svg");if(s&&s.getAttribute("data-pci")===k)return;var o=ic.querySelector(".pc-optm");ic.innerHTML=svg(k);if(o)ic.appendChild(o)})}
+  /* 9/12 (fluidité) : rf.js remplace l'icône pleine par sa version trait fin (data-rfi) : c'est la bonne icône, on n'y touche plus (avant : les deux se la renvoyaient sans fin, ~300 fois par seconde, l'Espace calculait en continu et tout saccadait) */
+  var s=ic.querySelector("svg");if(s&&(s.getAttribute("data-pci")===k||s.getAttribute("data-rfi")===k))return;var o=ic.querySelector(".pc-optm");ic.innerHTML=svg(k);if(o)ic.appendChild(o)})}
 nb();
 var B=window.PCBarre;if(B&&B.info){var i0=B.info;B.info=function(v){var r=i0.apply(this,arguments);if(r&&M[ALIAS[v]||v])r={ico:svg(ALIAS[v]||v),nom:r.nom};return r}}
 /* icônes dans les pages */

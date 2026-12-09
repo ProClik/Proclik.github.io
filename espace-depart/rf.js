@@ -153,7 +153,8 @@ nav.addEventListener("click",function(e){var b=e.target.closest("[data-rfb]");if
   if(PCBarre.ouvert&&PCBarre.ouvert())PCBarre.ferme();
   if(v==="plus"){PCEP.agir("ep-creer");return}
   var n=$("#nb-"+v);if(n)n.click();setTimeout(page,30)});
-new MutationObserver(function(){page()}).observe($("nav.nav"),{subtree:true,attributes:true,attributeFilter:["aria-selected","hidden"],childList:true,characterData:true});
+/* 9/12 (fluidité) : les pastilles et icônes de l'ancienne barre sont réécrites sans cesse ; seul un vrai changement d'onglet relance page() (qui redessine la page) — un chiffre qui change met juste la barre à jour */
+new MutationObserver(function(M){if(M.some(function(m){return m.type==="attributes"}))page();else barre()}).observe($("nav.nav"),{subtree:true,attributes:true,attributeFilter:["aria-selected","hidden"],childList:true,characterData:true});
 setInterval(barre,3000);
 
 /* 9/12 13h47 Cyril : la bande défile JOUR PAR JOUR (doigt() + vibre()), plus de saut d'une semaine */
@@ -845,9 +846,10 @@ function pgSync(v){var V=vue(v);if(!V||!tel()||!PG[v])return;/* 8/12 : l'Accueil
   var h=pgTete(v);if(t._h!==h){var fi=t.contains(d.activeElement)&&d.activeElement.dataset.rfgq;t._h=h;t.innerHTML=h;if(fi){var ni=$("[data-rfgq]",t);if(ni)ni.focus()}}
   if(c.corps){var cb=c.corps(V),k=$("#rfpgc",V);if(cb==null){if(k)k.parentNode.removeChild(k)}else{if(!k){k=d.createElement("div");k.id="rfpgc";k.className="rfx rfpgc rfpgc-"+v}if(t.nextSibling!==k)V.insertBefore(k,t.nextSibling);if(k._h!==cb){k._h=cb;k.innerHTML=cb}}}
   if(c.q){var qo2=$(c.q+" input",V),pi=$("[data-rfgq]",t);if(qo2&&pi&&d.activeElement!==pi&&pi.value!==qo2.value)pi.value=qo2.value}
-  if(v==="chantiers"&&$(".chw-tete.rf-cache",V))requestAnimationFrame(function(){var g=$(".chw-g",V),nb=$("#rfnav .rf-pil");if(!g||!g.offsetParent)return;
+  /* 9/12 fluidité : fait tout de suite (avant : à l'image suivante, les tuiles s'agrandissaient sous les yeux) */
+  if(v==="chantiers"&&$(".chw-tete.rf-cache",V))(function(){var g=$(".chw-g",V),nb=$("#rfnav .rf-pil");if(!g||!g.offsetParent)return;
     /* la fiche chantier : les tuiles prennent toute la place jusqu'à la barre (pas de vide en bas) */
-    var bas=(nb?nb.getBoundingClientRect().top:innerHeight-80)-12,h=Math.floor(bas-g.getBoundingClientRect().top);if(h>200&&Math.abs(h-g.offsetHeight)>2){g.style.height=h+"px";g.style.alignContent="stretch"}});
+    var bas=(nb?nb.getBoundingClientRect().top:innerHeight-80)-12,h=Math.floor(bas-g.getBoundingClientRect().top);if(h>200&&Math.abs(h-g.offsetHeight)>2){g.style.height=h+"px";g.style.alignContent="stretch"}})();
   if(!V.classList.contains("rfpg"))V.classList.add("rfpg");majBas(V)}
 /* 8/12 0h34 RÈGLE Cyril : s'adapter à toutes les tailles. Le bas de page suit la barre du bas, ou la barre d'outils d'une fenêtre
    (barre du bas cachée), et se recalcule quand la taille change (rotation, barre Safari, fenêtre PC) : rien ne passe dessous. */
@@ -857,7 +859,9 @@ var tBas=0;addEventListener("resize",function(){clearTimeout(tBas);tBas=setTimeo
 var PGOBS={};
 function pgVeille(v){var V=vue(v);if(!V||PGOBS[v])return;var tm=0;
   PGOBS[v]=new MutationObserver(function(rs){if(!rs.some(function(r){var t=r.target;return !(t.closest&&t.closest("#rfpgh,#rfpgc"))}))return;
-    if(tm)return;tm=requestAnimationFrame(function(){tm=0;if(root.classList.contains("rfp-"+v))pgSync(v)})});
+    /* 9/12 fluidité : le bloc noir de la page est posé tout de suite (même tâche que le dessin de la page), avant le premier affichage ;
+       avant, il attendait l'image suivante, et la fiche chantier se remettait en place ~0,3 s après l'ouverture (tuiles qui sautent) */
+    if(tm)return;tm=1;Promise.resolve().then(function(){tm=0;if(root.classList.contains("rfp-"+v))pgSync(v)})});
   PGOBS[v].observe(V,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-selected","disabled"]})}
 d.addEventListener("input",function(e){var pi=e.target;if(!pi.dataset||!pi.dataset.rfgq)return;var V=pi.closest(".view"),c=V&&PG[V.id.slice(2)];var o=c&&c.q?$(c.q+" input",V):null;if(!o)return;var val=pi.value,pos=pi.selectionStart;o.value=val;o.dispatchEvent(new Event("input",{bubbles:true}));
   /* la page se redessine (avec le bloc) : on garde le texte et le curseur dans le champ du bloc */
@@ -926,31 +930,40 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  /* 8/12 16h Cyril « rien qui dépasse » : un texte collé au bord est rogné par un grand arrondi → la marge intérieure
     suit l'arrondi (au moins 30 % du rayon, la part du coin qui est coupée), seulement pour les blocs avec du texte et sans photo */
  function plein(e){var cs=getComputedStyle(e),r=parseFloat(cs.borderTopLeftRadius)||0;if(/%/.test(cs.borderTopLeftRadius)||r>=Math.min(e.offsetWidth,e.offsetHeight)/2-1||e.offsetHeight<40)return false;return r>6&&(cs.backgroundColor!=="rgba(0, 0, 0, 0)"||cs.backgroundImage!=="none")}
+ function dedans(t){return !!(t.querySelector("img,.rs-im")||[].some.call(t.querySelectorAll("*"),function(e){return !(e instanceof SVGElement)&&plein(e)}))}
  /* une étiquette posée dans un coin (position absolue) ne bouge pas avec la marge : on la décale du coin */
- function coins(t,need){var R=t.getBoundingClientRect();[].forEach.call(t.children,function(c){if(!/\S/.test(c.textContent||"")||getComputedStyle(c).position!=="absolute")return;var q=c.getBoundingClientRect();
+ function abso(t){var R=t.getBoundingClientRect(),A=[];[].forEach.call(t.children,function(c){if(/\S/.test(c.textContent||"")&&getComputedStyle(c).position==="absolute")A.push([c,c.getBoundingClientRect()])});return {R:R,A:A}}
+ function coins(t,need){var X=t._rfC||abso(t),R=X.R;X.A.forEach(function(cq){var c=cq[0],q=cq[1];
   var bo=Math.abs(q.bottom-R.bottom)<need,to=Math.abs(q.top-R.top)<need,le=Math.abs(q.left-R.left)<need,ri=Math.abs(R.right-q.right)<need;
   if((bo||to)&&(le||ri)){var k=need+"px";if(c._rfm!==k){c._rfm=k;if(le)c.style.setProperty("margin-left",k,"important");if(ri)c.style.setProperty("margin-right",k,"important");if(bo)c.style.setProperty("margin-bottom",Math.round(need/2)+"px","important");if(to)c.style.setProperty("margin-top",Math.round(need/2)+"px","important")}}})}
  function marge(t,o,r,bas){if(!/\S/.test(t.textContent||"")||t.querySelector("canvas,video,textarea"))return;var need=Math.ceil(r*.3)+2,P=o.p,S=["top","right","bottom","left"];
   coins(t,need);
   /* bloc qui contient une photo ou un autre bloc arrondi : c'est l'intérieur qui se décale, pas lui (sinon un cadre blanc apparaît) */
-  if(t.querySelector("img,.rs-im")||[].some.call(t.querySelectorAll("*"),function(e){return !(e instanceof SVGElement)&&plein(e)}))return;
+  if(t._rfIn!=null?t._rfIn:dedans(t))return;
   for(var i=0;i<4;i++){if(bas&&i===0)continue;var k="padding-"+S[i];if(P[i]<need){if(t["_rp"+i]!==need){t._rpo=t._rpo||[];t._rpo[i]=P[i];t["_rp"+i]=need;t.style.setProperty(k,need+"px","important")}}else if(t["_rp"+i]){t["_rp"+i]=0;t.style.removeProperty(k)}}}
  /* 9/12 Cyril (« je ne veux pas de coin en haut ») : une fenêtre en pleine page (ex. « Voici votre journée ») n'est pas un bloc :
     elle garde des bords droits, collés aux bords de l'écran. Sinon son grand arrondi (76 px) laissait voir l'écran du dessous dans les coins, et la marge ajoutée pour cet arrondi
     décollait le bloc noir du haut et rognait la barre du bas (ex. dossier « Commandes et BL »). */
- function page(t,w,h){return w>=innerWidth-2&&h>=innerHeight*.8}
- function pose(t){var o=lit(t),w=t.offsetWidth,h=t.offsetHeight,m=Math.min(w,h);if(m<8)return;
+ var VW=0,VH=0;function page(t,w,h){var a=VW||innerWidth,b=VH||innerHeight;return w>=a-2&&h>=b*.8}
+ function pose(t){var o=lit(t),w=t._rfw!=null?t._rfw:t.offsetWidth,h=t._rfh!=null?t._rfh:t.offsetHeight,m=Math.min(w,h);t._rfw=t._rfh=null;if(m<8)return;
   if(page(t,w,h)){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}for(var i=0;i<4;i++)if(t["_rp"+i]){t["_rp"+i]=0;t.style.removeProperty("padding-"+["top","right","bottom","left"][i])}return}
-  if(!o.tu&&!vu(getComputedStyle(t))){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}return}
+  var vv=t._rfV!=null?t._rfV:vu(getComputedStyle(t));t._rfV=null;if(!o.tu&&!vv){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}return}
   var v,bas;if(o.tu)v=K*m;else{if(m<MIN||o.pc)return;var r=Math.max(o.tl,o.br);if(r<6||r>=m/2-1)return;if(o.tl>0&&o.br>0)v=K*m;else if(!o.tl&&o.br>0){v=KB*m;bas=1}else return}
   marge(t,o,v,bas);v=Math.round(v)+"px";var val=bas?"0 0 "+v+" "+v:v;if(t._rfK!==val){t._rfK=val;t.style.setProperty("border-radius",val,"important")}}
- var RO=new ResizeObserver(function(E){E.forEach(function(e){pose(e.target)})});
+ /* 9/12 iPad : tout lire d'abord, puis écrire (même principe que scanL) */
+ var RO=new ResizeObserver(function(E){var L=E.map(function(e){return e.target}).filter(function(t){return t.isConnected});lis(L);L.forEach(pose);VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})});
+ function lis(L){VW=innerWidth;VH=innerHeight;L.forEach(function(t){t._rfw=t.offsetWidth;t._rfh=t.offsetHeight;t._rfV=vu(getComputedStyle(t));t._rfIn=/\S/.test(t.textContent||"")?dedans(t):null;t._rfC=t._rfIn!=null?abso(t):null})}
  /* 8/12 scan propre : l'image d'un document (aperçu du Scanner, document en grand, doubles côte à côte) garde ses coins :
     un grand arrondi cachait des chiffres dans les coins de la feuille (Cyril : « il ne manque aucune information ») */
  function prend(t,re){if(t._rfo){if(re)pose(t);return}if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return;var o=lit(t);if(!o.tu&&(o.pc||!o.vu||Math.max(o.tl,o.br)<6)){INF.delete(t);return}t._rfo=1;pose(t);RO.observe(t)}
- function scan(r,re){if(!r||r.nodeType!==1)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;prend(r,re);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))prend(n,re)}
+ /* 9/12 (fluidité) : d'abord on LIT tous les styles, ensuite on écrit (avant : lire / écrire en alternance recalculait la page à chaque bloc, ~0,4 s à chaque ouverture) */
+ function scan(r,re){scanL([r],re)}
+ function scanL(R,re){var L=[];R.forEach(function(r){if(!r||r.nodeType!==1||!r.isConnected)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;L.push(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))L.push(n)});
+  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
+  /* 9/12 iPad : « contient une photo ou un bloc arrondi » est lu aussi AVANT d'écrire (sinon ~0,3 s de recalculs à chaque page sur iPad) */
+  lis(L);L.forEach(function(t){prend(t,re)});VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})}
  /* les tuiles sont redessinées souvent : on les prend tout de suite (avant l'affichage), pas après coup */
- new MutationObserver(function(M){M.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)scan(n)});if(m.type==="attributes"&&m.target.nodeType===1){INF.delete(m.target);m.target._rfo=0;m.target.style.removeProperty("border-radius");m.target._rfK="";prend(m.target)}})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+ new MutationObserver(function(M){var R=[];M.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)R.push(n)});if(m.type==="attributes"&&m.target.nodeType===1){INF.delete(m.target);m.target._rfo=0;m.target.style.removeProperty("border-radius");m.target._rfK="";R.push(m.target)}});if(R.length)scanL(R)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
  /* un écran qui s'affiche (ou le style qui change) : on repasse sur tout, une fois, juste après */
  var tp=0;function tout(){if(tp)return;tp=setTimeout(function(){tp=0;scan(document.body,1)},120)}
  new MutationObserver(tout).observe(document.documentElement,{attributes:true,attributeFilter:["class","data-theme"]});
