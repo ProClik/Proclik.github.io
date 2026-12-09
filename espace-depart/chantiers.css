@@ -1747,3 +1747,19 @@ html body:not(#z) #xsheet #x-in .cl-1p .cl-seg>.rs-t{flex-direction:row!importan
 #xsheet .chs-4>.chs-t:last-child:nth-child(odd){grid-column:1/-1}
 #xsheet #x-in:has(>.chs-ap:not(:empty))>.chs-4>.chs-t:last-child{grid-column:auto}
 @media (max-height:600px){#xsheet #x-in>.chs-4>.chs-t:last-child{grid-column:auto}}
+/* 8/12 19h16 Cyril : « le nombre sur la même ligne que le nom… non, avant » → « 12 Plaque BA13 », lignes de la liste plus petites */
+html.rf.rfpg-on #chx .chw-sous #ch-four .it.fo .tx b .fo-qn{font-style:normal;font-weight:700}
+/* 8/12 19h55 Cyril « montre-moi » (20h11 : tout barré, carte blanche gardée) : nom long coupé avec « … » → toutes les lignes ont la même hauteur */
+html.rf.rfpg-on #chx .chw-sous #ch-four .it.fo .tx{min-width:0;flex:1 1 auto;overflow:hidden}
+html.rf.rfpg-on #chx .chw-sous #ch-four .it.fo .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 8/12 20h14 Cyril « le numéro n'est pas grisé comme le texte » → le nombre prend toujours la couleur du nom */
+html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo .tx b .fo-qn{color:inherit!important}
+/* 8/12 20h18 Cyril : flèche pour déplier un nom de fourniture trop long (décale les lignes du dessous) */
+html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo .fo-ouv-b{flex:none;width:20px;height:20px;margin:0 4px 0 0;padding:0;border:0;border-radius:50%;background:#eeeef0;color:#3a3a3c;display:grid;place-items:center;cursor:pointer}
+html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo .fo-ouv-b svg{transition:transform .2s}
+html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo.fo-ouvert .fo-ouv-b svg{transform:rotate(180deg)}
+html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo.fo-ouvert .tx b{white-space:normal;overflow:visible;text-overflow:clip}
+/* 8/12 20h23 ESSAI « DA appli de notes » (attend l'avis de Cyril) : 1 nom long sur plusieurs lignes (plus de « … » ni de flèche) ; 2 articles pris en bas ; 3 statut en petit texte gris sans fond */
+html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo .tx b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .lst>.it.fo.done{order:1}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .it.fo [data-fst].pill:not(#zz):not(#zy){background:transparent!important;box-shadow:none!important;border:0!important;color:#8e8e93!important;font-weight:500!important;padding-right:2px!important}
