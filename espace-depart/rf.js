@@ -156,11 +156,25 @@ nav.addEventListener("click",function(e){var b=e.target.closest("[data-rfb]");if
 new MutationObserver(function(){page()}).observe($("nav.nav"),{subtree:true,attributes:true,attributeFilter:["aria-selected","hidden"],childList:true,characterData:true});
 setInterval(barre,3000);
 
+/* glisser sur la bande-ligne du Mois = semaine d'avant / d'après */
+(function(){var x0=null,y0=0,W=null;d.addEventListener("touchstart",function(e){W=e.target.closest&&e.target.closest(".rf-bm");if(W){x0=e.touches[0].clientX;y0=e.touches[0].clientY}},{passive:true});
+ d.addEventListener("touchend",function(e){if(!W||x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<40||Math.abs(dy)>Math.abs(dx))return;
+  var on=W.querySelector(".rfd.rf-on")||W.querySelector(".rfd"),i=+on.dataset.i+(dx<0?7:-7),act=W.dataset.act,t=W.querySelector('[data-i="'+i+'"]');
+  var b=d.createElement("button");b.type="button";b.dataset.rf=act+i;b.dataset.rfp=act+i;b.hidden=true;W.appendChild(b);if(act==="j:"&&(i<0||i>13)){b.remove();return}b.click();b.remove()},{passive:true})})();
 /* ================= l'Accueil ================= */
 var XT=6,SEL=XT,OUV=false,PILE=false;
 function jours14(){var t=auj(),R=[];for(var i=-XT;i<14-XT;i++){var x=plus(t,i),k=iso(x);R.push({k:k,x:x,ev:evs(k)})}return R}
 function points(L,on){var c=Math.min(3,L.length),ch=L.some(estCh),h="";for(var i=0;i<c;i++)h+='<i class="'+(ch&&i===0?"rf-c":"")+'"></i>';return '<span class="rf-pts">'+h+"</span>"}
-function bande(D,sel,act){return '<div class="rfwk">'+D.map(function(j,i){var t=j.k===TOD();
+/* 9/12 Cyril « un seul calendrier partout » : la bande des jours = une LIGNE du Mois validé (lundi → dimanche, mêmes cases,
+   aujourd'hui en case pleine, contour fin autour des jours d'un même chantier, mêmes points). Glisser = semaine d'avant / d'après. */
+function bande(D,sel,act){if(!D[sel])return bande0(D,sel,act);var s=D[sel].x,lu=plus(s,-((s.getDay()+6)%7)),i0=Math.round((lu-D[0].x)/864e5),h="",run={};
+  ["L","M","M","J","V","S","D"].forEach(function(j,c){h+='<span class="rf-wd" style="grid-column:'+(c+1)+'">'+j+"</span>"});
+  for(var c=0;c<7;c++){var i=i0+c,x=plus(lu,c),k=iso(x),j=D[i],L=j?j.ev:evs(k),t=k===TOD(),ok=!!j||act==="pd:";
+    chIds(k).forEach(function(id){var r=run[id];if(r&&r.b===c){r.b=c+1}else{run[id+"#"+c]=run[id]=r={a:c,b:c+1,id:id}}});
+    h+='<div class="rfd'+(t?" rf-tod":"")+(i===sel?" rf-on":"")+(c>4?" rf-we":"")+(ok?"":" rf-off")+'" style="grid-column:'+(c+1)+'" data-i="'+i+'"'+(ok?' data-rf="'+act+i+'" data-rfp="'+act+i+'"':"")+'><b>'+x.getDate()+"</b>"+points(L)+"</div>"}
+  var vu=[];Object.keys(run).forEach(function(n){var r=run[n];if(vu.indexOf(r)<0){vu.push(r);h+='<i class="rf-bmr" style="grid-column:'+(r.a+1)+"/"+(r.b+1)+'"></i>'}});
+  return '<div class="rfwk rf-bm" data-act="'+act+'" data-i0="'+i0+'">'+h+"</div>"}
+function bande0(D,sel,act){return '<div class="rfwk">'+D.map(function(j,i){var t=j.k===TOD();
   return '<div class="rfd'+(t?" rf-tod":"")+(i===sel?" rf-on":"")+'" data-i="'+i+'" data-rf="'+act+i+'"><div class="rf-l"><span class="rf-j">'+JC[j.x.getDay()]+"</span><b>"+j.x.getDate()+"</b></div>"+points(j.ev)+"</div>"}).join("")+"</div>"}
 /* le moment : en cours, sinon le prochain ; la journée finie montre demain */
 function moment(j){var L=j.ev,t=j.k===TOD(),n=now();if(!L.length)return {e:null};
@@ -284,7 +298,7 @@ function ouvre(o){var b=$(".rfa .rfblk");if(!b)return;var bl=$(".rfa .rfbelow");
   b.style.transition="height .5s cubic-bezier(.22,1,.36,1),margin-bottom .5s cubic-bezier(.22,1,.36,1),box-shadow .4s";b.style.height=H+"px";b.style.setProperty("margin-bottom",mt||(mb+"px"),"important");requestAnimationFrame(function(){if(OUV)b.classList.add("rf-in")});
   clearTimeout(b._t);b._t=setTimeout(function(){b.style.height="";b.style.transition="";if(!OUV)b.style.removeProperty("margin-bottom")},560);
   if(bl)bl.classList.toggle("rf-dn",OUV);dim(OUV)}
-function jour(i){if(i===SEL){ouvre(!OUV);return}var b=$(".rfa .rfblk");SEL=i;var D=jours14(),j=D[i],nw=$(".rfa .rfnow");
+function jour(i){if(i===SEL){ouvre(!OUV);return}var b=$(".rfa .rfblk");SEL=i;var D=jours14(),j=D[i],nw=$(".rfa .rfnow");var wb=$(".rfa .rfwk.rf-bm");if(wb&&j){var tmp=d.createElement("div");tmp.innerHTML=bande(D,i,"j:");wb.parentNode.replaceChild(tmp.firstChild,wb)}
   if(nw)nw.classList.add("rf-sw");
   setTimeout(function(){if(!b)return;$(".rfnow",b).innerHTML=carte(j);$(".rfmore",b).innerHTML=plusLigne(j);$(".rfrows",b).innerHTML=lignes(j);
     $$(".rfd",b).forEach(function(e){e.classList.toggle("rf-on",+e.dataset.i===i)});$(".rfnow",b).classList.remove("rf-sw");centre($(".rfwk",b),i,1);
