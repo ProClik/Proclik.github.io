@@ -1769,21 +1769,40 @@ html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xs
 html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t{grid-column:auto!important;min-height:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;padding:10px 14px 10px 10px!important;text-align:left!important}
 html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t b,html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t small{display:none!important}
 html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t .chs-c{display:block!important;font-size:15px!important;font-weight:600!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-/* 9/12 Finances « tout en un clin d'œil » : outils dans la barre (entre consommables et frais), nombre rouge = pièces à lire par Cliky */
+/* 9/12 Finances : outils dans la barre du bloc noir (entre consommables et frais) */
 html.rf .rfg-o{background:rgba(255,255,255,.78)}
 html.rf.rf-inv[data-theme=dark] .rfg-o{background:rgba(0,0,0,.72)}
 html.rf.rfpg-on #chx .chw-rg .rfg-o{background:rgba(38,38,40,.75)}
 html.rf.rfpg-on[data-theme=dark] #chx .chw-rg .rfg-o{background:rgba(244,244,245,.78)}
-html.rf.rfpg-on .ch-st{position:relative}
-html.rf.rfpg-on .ch-st>.ch-stn{position:absolute;top:clamp(10px,9%,22px);right:clamp(12px,10%,24px);font-style:normal;font-weight:800;font-size:clamp(17px,14cqw,30px);line-height:1;letter-spacing:-.02em;color:var(--rf-red,#E5484D)}
-html.rf.rfpg-on .sec-h>span.ch-sh-al{color:var(--rf-red,#E5484D)!important}
 #xsheet .rf-fin-est{margin:8px 4px 0;font-size:12px}
-/* 9/12 Finances sur petit téléphone (SE) : 3 rangées de tuiles → la légende de la barre (déjà dite sous le chiffre) se retire
-   et les titres de rangée se serrent, pour que les tuiles gardent leur forme */
-@media (max-height:700px){
-html.rf.rfpg-on:has(#chx .ch-pane>.rf-rg) body:not(#z):not(#y):not(#x) .rfhero .rfg-l{display:none!important}
-html.rf.rfpg-on body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) #chx .ch-pane:has(>.rf-rg) .sec-h{padding:4px 6px 0!important}
-html.rf.rfpg-on body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) #chx .ch-pane:has(>.rf-rg) .sec-h h2{font-size:15px!important}
-html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st .ch-sti{width:clamp(24px,min(26cqh,20cqw),80px)!important;height:clamp(24px,min(26cqh,20cqw),80px)!important}
-html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st b{padding-top:4px!important}
-}
+/* 9/12 10h30 Cyril : Finances = une LISTE, chaque ligne avec sa petite icône, son montant et un curseur, lisible d'un coup d'œil.
+   Les lignes se partagent la hauteur de la page (jamais de défilement), sans s'étirer au-delà de 92 px ; l'arrondi suit la hauteur. */
+.fnl{display:flex;flex-direction:column;gap:8px}
+.fnl-c{display:flex;align-items:center;gap:12px;width:100%;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);border:0;border-radius:24px;padding:10px 14px 10px 10px;text-align:left;font:inherit;font-family:'RFG',system-ui,-apple-system,sans-serif;letter-spacing:-.015em;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s;container-type:size;min-height:58px;position:relative}
+.fnl-c:active{transform:scale(.98)}
+.fnl-c[hidden]{display:none!important}
+.fnl-i{width:clamp(30px,62cqh,46px);height:clamp(30px,62cqh,46px);border-radius:50%;background:var(--rf-soft,#E9E9EB);display:grid;place-items:center;flex:none;color:inherit}
+.fnl-i svg{width:48%;height:48%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fnl-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:clamp(3px,7cqh,7px)}
+.fnl-l{display:flex;align-items:baseline;gap:8px;min-width:0}
+.fnl-l b{font-weight:600;font-size:clamp(14px,24cqh,19px);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnl-l strong{font-weight:700;font-size:clamp(14.5px,25cqh,20px);white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.fnl-t small{font-size:clamp(11px,17cqh,13.5px);color:var(--rf-mute,#8E8E93);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnl-b{display:block;height:clamp(5px,9cqh,8px);border-radius:99px;background:var(--rf-soft,#E9E9EB);overflow:hidden}
+.fnl-b i{display:block;height:100%;border-radius:99px;background:var(--rf-blk,#262628);transition:width .5s cubic-bezier(.3,.7,.2,1)}
+.fnl-b.fnl-v i{background:#2F7D5B}
+.fnl-b.fnl-n i{background:var(--rf-red,#E5484D)!important}
+.fnl-go{font-style:normal;color:var(--rf-mute,#8E8E93);font-size:20px;line-height:1;flex:none}
+.fnl-pt{font-style:normal;font-weight:800;font-size:clamp(15px,26cqh,20px);color:var(--rf-red,#E5484D);flex:none}
+.fnl-dk{background:var(--rf-blk,#262628);color:#fff}.fnl-dk .fnl-i{background:rgba(255,255,255,.12)}.fnl-dk small,.fnl-dk .fnl-go{color:rgba(255,255,255,.6)}
+.fnl-dk .fnl-b{background:rgba(255,255,255,.16)}.fnl-dk .fnl-b i{background:#fff}
+html[data-theme=dark] .fnl-dk{background:#F4F4F5;color:#111}html[data-theme=dark] .fnl-dk .fnl-i{background:rgba(0,0,0,.08)}html[data-theme=dark] .fnl-dk small,html[data-theme=dark] .fnl-dk .fnl-go{color:rgba(0,0,0,.55)}html[data-theme=dark] .fnl-dk .fnl-b{background:rgba(0,0,0,.1)}html[data-theme=dark] .fnl-dk .fnl-b i{background:#111}
+html[data-theme=dark] .fnl-b i{background:#F4F4F5}
+/* sur la page : la liste prend la place sous le bloc noir et les lignes se la partagent */
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg)>.fnl{flex:1 1 auto;min-height:0}
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg)>.fnl>.fnl-c{flex:1 1 0;min-height:44px;max-height:92px;border-radius:clamp(18px,32cqh,28px)}
+/* dans une fenêtre : hauteur fixe, « Voir les N » si trop (rflAjuste) */
+#xsheet .fnl{margin:0 0 12px}#xsheet .fnl>.fnl-c{flex:none;height:64px}
+#xsheet #x-in.rfl-s1 .fnl>.fnl-c{height:56px;min-height:0}#xsheet #x-in.rfl-s2 .fnl>.fnl-c{height:48px;min-height:0;padding-top:6px;padding-bottom:6px}#xsheet #x-in.rfl-s2 .rf-fin-est{display:none}#xsheet #x-in.rfl-s2 .fnl{gap:6px}
+/* petit téléphone (SE) : la légende de la barre (déjà dite sous le chiffre) se retire */
+@media (max-height:700px){html.rf.rfpg-on:has(#chx .ch-pane>.rf-rg) body:not(#z):not(#y):not(#x) .rfhero .rfg-l{display:none!important}}
