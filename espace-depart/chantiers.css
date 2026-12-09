@@ -1769,3 +1769,74 @@ html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xs
 html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t{grid-column:auto!important;min-height:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;padding:10px 14px 10px 10px!important;text-align:left!important}
 html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t b,html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t small{display:none!important}
 html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t .chs-c{display:block!important;font-size:15px!important;font-weight:600!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* 9/12 Cyril (choix C puis 2) : Photos du chantier = une tuile par pièce, puis la pièce en grand. Tuiles carrées comme l'Accueil (jamais allongées),
+   placées par chantiers.js phDessine() pour tenir sans défiler au-dessus de la barre du bas ; arrondi et textes proportionnels à la tuile (--s). */
+html.rf .phx{position:relative;width:100%;margin:0}
+html.rf body:not(#z) .phx .phx-t{position:absolute;box-sizing:border-box;overflow:hidden;padding:0!important;border-radius:calc(var(--s) * .14)!important;background:#D9D7D2;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent;transition:transform .15s}
+html.rf .phx-t:active{transform:scale(.98)}
+html.rf .phx-im{position:absolute;inset:0;background:linear-gradient(135deg,#3A4566,#232C4A) center/cover no-repeat}
+html.rf .phx-im[style]{background-color:#D9D7D2}
+html.rf .phx-t::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.62));pointer-events:none}
+html.rf .phx-c{position:absolute;left:0;right:0;bottom:0;z-index:1;display:grid;gap:2px;padding:0 calc(var(--s) * .08) calc(var(--s) * .08);color:#fff}
+html.rf .phx-c b{font-weight:600;font-size:clamp(12px,calc(var(--s) * .095),26px);letter-spacing:-.02em;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf .phx-c small{font-size:clamp(10.5px,calc(var(--s) * .06),16px);opacity:.85;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.rf .phx-go{position:absolute;z-index:1;top:calc(var(--s) * .07);right:calc(var(--s) * .07);width:max(26px,calc(var(--s) * .17));height:max(26px,calc(var(--s) * .17));border-radius:50%;background:rgba(255,255,255,.92);color:#1C1C1E;display:grid;place-items:center}
+html.rf .phx-go svg{width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.rf .phx-d{position:absolute;z-index:1;top:calc(var(--s) * .075);left:calc(var(--s) * .075);max-width:calc(var(--s) * .62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:999px;background:rgba(255,255,255,.92);color:#1C1C1E;font-weight:600;font-size:clamp(11px,calc(var(--s) * .05),15px);line-height:1;padding:.45em .75em}
+html.rf .phx-n{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;background:rgba(20,20,22,.55);color:#fff;font-weight:600;font-size:clamp(18px,calc(var(--s) * .2),34px);letter-spacing:-.02em;line-height:1}
+html.rf .phx-n small{font-size:.5em;font-weight:500;opacity:.85;margin-top:4px}
+html.rf .phx-t:has(.phx-n)::after{display:none}
+/* 9/12 Finances : outils dans la barre du bloc noir (entre consommables et frais) */
+html.rf .rfg-o{background:rgba(255,255,255,.78)}
+html.rf.rf-inv[data-theme=dark] .rfg-o{background:rgba(0,0,0,.72)}
+html.rf.rfpg-on #chx .chw-rg .rfg-o{background:rgba(38,38,40,.75)}
+html.rf.rfpg-on[data-theme=dark] #chx .chw-rg .rfg-o{background:rgba(244,244,245,.78)}
+#xsheet .rf-fin-est{margin:8px 4px 0;font-size:12px}
+/* 9/12 10h30 Cyril : Finances = une LISTE, chaque ligne avec sa petite icône, son montant et un curseur, lisible d'un coup d'œil.
+   Les lignes se partagent la hauteur de la page (jamais de défilement), sans s'étirer au-delà de 92 px ; l'arrondi suit la hauteur. */
+.fnl{display:flex;flex-direction:column;gap:8px}
+.fnl-c{display:flex;align-items:center;gap:12px;width:100%;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);border:0;border-radius:24px;padding:10px 14px 10px 10px;text-align:left;font:inherit;font-family:'RFG',system-ui,-apple-system,sans-serif;letter-spacing:-.015em;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s;container-type:size;min-height:58px;position:relative}
+.fnl-c:active{transform:scale(.98)}
+.fnl-c[hidden]{display:none!important}
+.fnl-i{width:clamp(30px,62cqh,46px);height:clamp(30px,62cqh,46px);border-radius:50%;background:var(--rf-soft,#E9E9EB);display:grid;place-items:center;flex:none;color:inherit}
+.fnl-i svg{width:48%;height:48%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fnl-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:clamp(3px,7cqh,7px)}
+.fnl-l{display:flex;align-items:baseline;gap:8px;min-width:0}
+.fnl-l b{font-weight:600;font-size:clamp(14px,24cqh,19px);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnl-l strong{font-weight:700;font-size:clamp(14.5px,25cqh,20px);white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.fnl-t small{font-size:clamp(11px,17cqh,13.5px);color:var(--rf-mute,#8E8E93);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnl-b{display:block;height:clamp(5px,9cqh,8px);border-radius:99px;background:var(--rf-soft,#E9E9EB);overflow:hidden}
+.fnl-b i{display:block;height:100%;border-radius:99px;background:var(--rf-blk,#262628);transition:width .5s cubic-bezier(.3,.7,.2,1)}
+.fnl-b.fnl-v i{background:#2F7D5B}
+.fnl-b.fnl-n i{background:var(--rf-red,#E5484D)!important}
+.fnl-go{font-style:normal;color:var(--rf-mute,#8E8E93);font-size:20px;line-height:1;flex:none}
+/* 9/12 13h19 CHOIX Cyril E : ligne qui attend quelque chose = icône noire + petit point rouge (pc-pt), le nombre est écrit dans la phrase */
+.fnl-hot .fnl-i{background:var(--rf-blk,#1C1C1E)!important;color:#fff}.fnl-hot .fnl-i svg{color:#fff;stroke:currentColor}
+.fnl-i{position:relative}
+.pc-pt{position:absolute;top:0;right:0;width:9px;height:9px;border-radius:50%;background:var(--rf-red,#E5484D);border:2px solid var(--rf-card,#fff);box-sizing:content-box;font-style:normal}
+html[data-theme=dark] .fnl-hot .fnl-i{background:#F4F4F5!important;color:#111}
+.fnl-dk{background:var(--rf-blk,#262628);color:#fff}.fnl-dk .fnl-i{background:rgba(255,255,255,.12)}.fnl-dk small,.fnl-dk .fnl-go{color:rgba(255,255,255,.6)}
+.fnl-dk .fnl-b{background:rgba(255,255,255,.16)}.fnl-dk .fnl-b i{background:#fff}
+html[data-theme=dark] .fnl-dk{background:#F4F4F5;color:#111}html[data-theme=dark] .fnl-dk .fnl-i{background:rgba(0,0,0,.08)}html[data-theme=dark] .fnl-dk small,html[data-theme=dark] .fnl-dk .fnl-go{color:rgba(0,0,0,.55)}html[data-theme=dark] .fnl-dk .fnl-b{background:rgba(0,0,0,.1)}html[data-theme=dark] .fnl-dk .fnl-b i{background:#111}
+html[data-theme=dark] .fnl-b i{background:#F4F4F5}
+/* sur la page : la liste prend la place sous le bloc noir et les lignes se la partagent */
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg)>.fnl{flex:1 1 auto;min-height:0}
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg)>.fnl>.fnl-c{flex:1 1 0;min-height:44px;max-height:92px;border-radius:clamp(18px,32cqh,28px)}
+/* dans une fenêtre : hauteur fixe, « Voir les N » si trop (rflAjuste) */
+#xsheet .fnl{margin:0 0 12px}#xsheet .fnl>.fnl-c{flex:none;height:64px}
+#xsheet #x-in.rfl-s1 .fnl>.fnl-c{height:56px;min-height:0}#xsheet #x-in.rfl-s2 .fnl>.fnl-c{height:48px;min-height:0;padding-top:6px;padding-bottom:6px}#xsheet #x-in.rfl-s2 .rf-fin-est{display:none}#xsheet #x-in.rfl-s2 .fnl{gap:6px}
+/* 9/12 11h : la légende redit la liste dessous → retirée sur toutes les tailles */
+html.rf.rfpg-on:has(#chx .ch-pane>.rf-rg) body:not(#z):not(#y):not(#x) .rfhero .rfg-l{display:none!important}
+.fnl-b.fnl-ko i{background:rgba(0,0,0,.6)}.fnl-b.fnl-kf i{background:rgba(0,0,0,.4)}
+html[data-theme=dark] .fnl-b.fnl-ko i{background:rgba(244,244,245,.72)}html[data-theme=dark] .fnl-b.fnl-kf i{background:rgba(244,244,245,.5)}
+/* 9/12 11h15 Finances « petit et simple » (façon banques / logiciels de chantier) : petites cartes par groupe, lignes courtes dedans */
+.fng-w{display:flex;flex-direction:column;gap:14px}
+.fng-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 6px 6px;font-family:'RFG',system-ui,-apple-system,sans-serif}
+.fng-h b{font-size:15px;font-weight:600;color:var(--rf-ink,#0F0F10)}.fng-h span{font-size:13px;color:var(--rf-mute,#8E8E93);white-space:nowrap}
+.fng .fnl{background:var(--rf-card,#fff);border-radius:22px;padding:4px 0;gap:0!important}
+.fng .fnl>.fnl-c{background:transparent!important;border-radius:0!important;height:54px;min-height:0;padding:6px 14px 6px 10px;container-type:normal}
+.fng .fnl-i{width:36px;height:36px}.fng .fnl-t{gap:4px}
+.fng .fnl-l b{font-size:15px}.fng .fnl-l strong{font-size:15.5px}.fng .fnl-t small{font-size:12px}.fng .fnl-b{height:5px}.fng .fnl-go{font-size:18px}
+@media (max-height:700px){.fng-w{gap:6px}.fng .fnl>.fnl-c{height:48px}.fng .fnl-i{width:32px;height:32px}.fng-h{padding-bottom:3px}.fng-h b{font-size:14px}.fng-h span{font-size:12px}}
+@media (min-width:701px){.fng .fnl>.fnl-c{height:64px}.fng .fnl-i{width:42px;height:42px}.fng .fnl-l b,.fng .fnl-l strong{font-size:17px}.fng .fnl-t small{font-size:13.5px}}
+.fng-fin .fnl>.fnl-c{height:46px!important}.fng-fin .fnl-i{width:30px!important;height:30px!important}
