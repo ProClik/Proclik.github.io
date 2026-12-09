@@ -1793,7 +1793,8 @@ html.rf.rfpg-on[data-theme=dark] #chx .chw-rg .rfg-o{background:rgba(244,244,245
 .fnl-b.fnl-v i{background:#2F7D5B}
 .fnl-b.fnl-n i{background:var(--rf-red,#E5484D)!important}
 .fnl-go{font-style:normal;color:var(--rf-mute,#8E8E93);font-size:20px;line-height:1;flex:none}
-.fnl-pt{font-style:normal;font-weight:800;font-size:clamp(15px,26cqh,20px);color:var(--rf-red,#E5484D);flex:none}
+/* 9/12 13h14 Cyril « les chiffres en rouge, ça rend pas bien » : rond rouge, chiffre blanc (comme les tuiles) */
+.fnl-pt{font-style:normal;font-weight:800;font-size:12px;line-height:1;color:#fff;background:var(--rf-red,#E5484D);min-width:20px;height:20px;border-radius:10px;padding:0 6px;display:inline-grid;place-items:center;flex:none;box-sizing:border-box}
 .fnl-dk{background:var(--rf-blk,#262628);color:#fff}.fnl-dk .fnl-i{background:rgba(255,255,255,.12)}.fnl-dk small,.fnl-dk .fnl-go{color:rgba(255,255,255,.6)}
 .fnl-dk .fnl-b{background:rgba(255,255,255,.16)}.fnl-dk .fnl-b i{background:#fff}
 html[data-theme=dark] .fnl-dk{background:#F4F4F5;color:#111}html[data-theme=dark] .fnl-dk .fnl-i{background:rgba(0,0,0,.08)}html[data-theme=dark] .fnl-dk small,html[data-theme=dark] .fnl-dk .fnl-go{color:rgba(0,0,0,.55)}html[data-theme=dark] .fnl-dk .fnl-b{background:rgba(0,0,0,.1)}html[data-theme=dark] .fnl-dk .fnl-b i{background:#111}
@@ -1816,7 +1817,7 @@ html[data-theme=dark] .fnl-b.fnl-ko i{background:rgba(244,244,245,.72)}html[data
 .fng .fnl>.fnl-c{background:transparent!important;border-radius:0!important;height:54px;min-height:0;padding:6px 14px 6px 10px;container-type:normal}
 .fng .fnl-i{width:36px;height:36px}.fng .fnl-t{gap:4px}
 .fng .fnl-l b{font-size:15px}.fng .fnl-l strong{font-size:15.5px}.fng .fnl-t small{font-size:12px}.fng .fnl-b{height:5px}.fng .fnl-go{font-size:18px}
-.fng .fnl-pt{font-size:16px}
+.fng .fnl-pt{font-size:12px}
 @media (max-height:700px){.fng-w{gap:6px}.fng .fnl>.fnl-c{height:48px}.fng .fnl-i{width:32px;height:32px}.fng-h{padding-bottom:3px}.fng-h b{font-size:14px}.fng-h span{font-size:12px}}
 @media (min-width:701px){.fng .fnl>.fnl-c{height:64px}.fng .fnl-i{width:42px;height:42px}.fng .fnl-l b,.fng .fnl-l strong{font-size:17px}.fng .fnl-t small{font-size:13.5px}}
 .fng-fin .fnl>.fnl-c{height:46px!important}.fng-fin .fnl-i{width:30px!important;height:30px!important}
