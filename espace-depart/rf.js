@@ -167,12 +167,16 @@ function jours14(){var t=auj(),R=[];for(var i=-XT;i<14-XT;i++){var x=plus(t,i),k
 function points(L,on){var c=Math.min(3,L.length),ch=L.some(estCh),h="";for(var i=0;i<c;i++)h+='<i class="'+(ch&&i===0?"rf-c":"")+'"></i>';return '<span class="rf-pts">'+h+"</span>"}
 /* 9/12 Cyril « un seul calendrier partout » : la bande des jours = une LIGNE du Mois validé (lundi → dimanche, mêmes cases,
    aujourd'hui en case pleine, contour fin autour des jours d'un même chantier, mêmes points). Glisser = semaine d'avant / d'après. */
-function bande(D,sel,act){if(!D[sel])return bande0(D,sel,act);var s=D[sel].x,lu=plus(s,-((s.getDay()+6)%7)),i0=Math.round((lu-D[0].x)/864e5),h="",run={};
+/* Plusieurs chantiers en même temps (9/12 Cyril) : comme dans le Mois validé, le 1er chantier (celui qui a commencé le plus tôt) = contour fin,
+   le 2e = trait fin sous les jours, à partir du 3e = point doré en plus sur le jour */
+function bande(D,sel,act){if(!D[sel])return bande0(D,sel,act);var s=D[sel].x,lu=plus(s,-((s.getDay()+6)%7)),i0=Math.round((lu-D[0].x)/864e5),h="",CI=[],SP={},ids=[];
   ["L","M","M","J","V","S","D"].forEach(function(j,c){h+='<span class="rf-wd" style="grid-column:'+(c+1)+'">'+j+"</span>"});
-  for(var c=0;c<7;c++){var i=i0+c,x=plus(lu,c),k=iso(x),j=D[i],L=j?j.ev:evs(k),t=k===TOD(),ok=!!j||act==="pd:";
-    chIds(k).forEach(function(id){var r=run[id];if(r&&r.b===c){r.b=c+1}else{run[id+"#"+c]=run[id]=r={a:c,b:c+1,id:id}}});
-    h+='<div class="rfd'+(t?" rf-tod":"")+(i===sel?" rf-on":"")+(c>4?" rf-we":"")+(ok?"":" rf-off")+'" style="grid-column:'+(c+1)+'" data-i="'+i+'"'+(ok?' data-rf="'+act+i+'" data-rfp="'+act+i+'"':"")+'><b>'+x.getDate()+"</b>"+points(L)+"</div>"}
-  var vu=[];Object.keys(run).forEach(function(n){var r=run[n];if(vu.indexOf(r)<0){vu.push(r);h+='<i class="rf-bmr" style="grid-column:'+(r.a+1)+"/"+(r.b+1)+'"></i>'}});
+  for(var c=0;c<7;c++){CI[c]=chIds(iso(plus(lu,c)));CI[c].forEach(function(id){if(!SP[id]){SP[id]={a:c,b:c};ids.push(id)}SP[id].b=c})}
+  var deb=function(id){var J=window.PCCH&&PCCH.jours?PCCH.jours(id):[];return J[0]||"~"};ids.sort(function(x,y){return deb(x)<deb(y)?-1:deb(x)>deb(y)?1:SP[x].a-SP[y].a});
+  var LN={},FIN=[];ids.forEach(function(id){var n=0;while(FIN[n]!==undefined&&FIN[n]>=SP[id].a)n++;LN[id]=n;FIN[n]=SP[id].b});
+  for(var c=0;c<7;c++){var i=i0+c,x=plus(lu,c),k=iso(x),j=D[i],L=j?j.ev:evs(k),t=k===TOD(),ok=!!j||act==="pd:",pl=CI[c].some(function(id){return LN[id]>=2});
+    h+='<div class="rfd'+(t?" rf-tod":"")+(i===sel?" rf-on":"")+(c>4?" rf-we":"")+(ok?"":" rf-off")+'" style="grid-column:'+(c+1)+'" data-i="'+i+'"'+(ok?' data-rf="'+act+i+'" data-rfp="'+act+i+'"':"")+'><b>'+x.getDate()+"</b>"+points(L).replace("</span>",pl?'<i class="rf-c"></i></span>':"</span>")+"</div>"}
+  ids.forEach(function(id){if(LN[id]>1)return;var r=null;for(var c=0;c<=7;c++){var on=c<7&&CI[c].indexOf(id)>-1;if(on&&!r)r={a:c};if(!on&&r){h+='<i class="rf-bmr l'+LN[id]+'" style="grid-column:'+(r.a+1)+"/"+(c+1)+'"></i>';r=null}}});
   return '<div class="rfwk rf-bm" data-act="'+act+'" data-i0="'+i0+'">'+h+"</div>"}
 function bande0(D,sel,act){return '<div class="rfwk">'+D.map(function(j,i){var t=j.k===TOD();
   return '<div class="rfd'+(t?" rf-tod":"")+(i===sel?" rf-on":"")+'" data-i="'+i+'" data-rf="'+act+i+'"><div class="rf-l"><span class="rf-j">'+JC[j.x.getDay()]+"</span><b>"+j.x.getDate()+"</b></div>"+points(j.ev)+"</div>"}).join("")+"</div>"}

@@ -2293,3 +2293,9 @@ html.rf .rf-bm .rfd{position:relative;z-index:2}
 html.rf .rf-bm .rf-bmr{z-index:1}
 html.rf .rf-bm .rfd.rf-tod{box-shadow:0 0 0 2px var(--rf-blk,#262628)!important}
 html.rf .rf-bm .rf-bmr{margin:-5px -4px;border-radius:19px;border-color:rgba(255,255,255,.45)}
+/* 2e chantier en même temps = trait fin sous les jours (comme le Mois validé) */
+html.rf .rf-bm .rf-bmr.l1{align-self:end;height:3px;margin:0 9px 3px;border:0;border-radius:2px;background:#8E8E93;z-index:3}
+@media (max-height:600px){html.rf .rf-bm .rf-bmr.l1{margin-bottom:2px;height:2px}html.rf .rf-bm .rfd:has(~.rf-bmr.l1){padding-bottom:3px}}
+html.rf .rf-bm:has(.rf-bmr.l1) .rfd{justify-content:flex-start;padding-top:9px}
+@media (max-height:700px){html.rf .rf-bm:has(.rf-bmr.l1) .rfd{padding-top:6px}}
+@media (max-height:600px){html.rf .rf-bm:has(.rf-bmr.l1) .rfd{padding-top:4px;gap:2px}}
