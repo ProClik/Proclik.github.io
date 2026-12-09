@@ -2310,3 +2310,10 @@ html.rf .rfa .rfga.rf-cpt3 .rf-pt .rf-top{height:24px;min-height:0}
 html.rf #rfpl .rfeq-d{position:relative}
 html.rf body:not(#z) #rfpl .rfeq-d .rf-pgr button{background:var(--rf-blk)!important;color:#fff!important}
 #v-produits .prw-l{position:relative}
+/* 9/12 Photos et Travaux du chantier coupés (iPhone SE) : en pages ‹ 1 / 2 ›, la barre des pages sous la grille */
+html.rf #chx .chw-sous .ch-ph,html.rf #chx .chw-sous>.ch-pane:has(>.trw-av){position:relative}
+html.rf #chx .chw-sous .ch-ph.rf-pg-on,html.rf #chx .chw-sous>.ch-pane.rf-pg-on{padding-bottom:52px}
+html.rf body:not(#z):not(#y) #chx .chw-sous>.ch-pane.rf-pg-on{flex:none;padding-top:0;padding-bottom:40px}html.rf body:not(#z):not(#y) #chx .chw-sous>.ch-pane.rf-pg-on>.card{margin-top:8px}html.rf body:not(#z):not(#y) #chx .chw-sous>.ch-pane.rf-pg-on>.rf-pgr{bottom:0}
+html.rf body:not(#z):not(#y) #chx .chw-sous>.ch-pane.rf-pg-on>.ch-hero,html.rf body:not(#z):not(#y) #chx .chw-sous>.ch-pane.rf-pg-on>.cf-go{display:none!important}
+html.rf body:not(#z):not(#y) #chx .chw-sous:has(>.ch-pane.rf-pg-on,.ch-ph.rf-pg-on){padding-bottom:0!important;-webkit-mask-image:none!important;mask-image:none!important}
+html.rf.rfp body:not(#z):not(#y) .view.rfpg.rf-act:not(#z):not(#y):not(#x) #chx>.cf.chw-sous:has(>.ch-pane.rf-pg-on,.ch-ph.rf-pg-on){padding-bottom:0!important;-webkit-mask-image:none!important;mask-image:none!important}
