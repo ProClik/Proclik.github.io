@@ -179,7 +179,8 @@ function ouvrir(id,o){var c=CH[id];if(!c)return;if(o==='four'&&(ong!=='four'||cu
  var h='<div class="cf chw-sous"><div class="chw-tete"><button class="chw-rd" id="ch-back" type="button" aria-label="Retour au chantier">'+SVG(PW.back)+'</button><div class="chw-t"><small><i class="chw-dot '+e[1]+'"></i>'+esc(e[0])+' · '+esc(c.v||'')+'</small><b>'+esc(c.n)+'</b></div></div>'+
   '<div class="ch-pane" id="ch-pane">'+partie(c,ong)+'</div></div>';
  $('#chx').innerHTML=h;window.scrollTo(0,0);
- $('#ch-back').addEventListener('click',function(){if(ong==='mat'&&MATF){MATF=0;ouvrir(id,'four')}else ouvrir(id)});
+ /* 8/12 19h06 Cyril : en-tête de la liste retiré → la flèche du bloc noir ramène de la liste aux tuiles Fournitures */
+ $('#ch-back').addEventListener('click',function(){if(ong==='mat'&&MATF){MATF=0;ouvrir(id,'four')}else if(ong==='four'&&window.flistOn){window.flistOn=false;recharger('four')}else ouvrir(id)});
  var rb=$('#ch-res');if(rb)rb.addEventListener('click',function(){ouvrir(id)});
  $$('#chx [data-ong]').forEach(function(b){b.addEventListener('click',function(){ouvrir(id,ong===b.dataset.ong?null:b.dataset.ong)})});
  lier(c);if(!ong||ong==='docs'||ong==='plan')chargerDossier(c);}
@@ -367,7 +368,7 @@ function heroSous(c,o){var at=function(k,v){return v==null||v===''?'':' data-'+k
  if(o==='trav'){var a=avc(c),su=c.ouv.filter(function(x){return x[2]<100})[0];return H({k:'Avancement',n:a,u:' %',s:c.st==='done'?'Chantier terminé':a>=100?'Travaux finis':su?'En ce moment : '+su[0].toLowerCase():'',bar:a,go:su?'[data-omod="'+c.ouv.indexOf(su)+'"]':'',cache:'#ch-trav>.trw-hd,#ch-trav>.prog'})}
  if(o==='four'){var F=c.four||[],ok=F.filter(function(x){return x[2]==='livré'||x[2]==='pris au dépôt'}).length,td=F.filter(function(x){return x[2]==='à prévoir'}).length,en=F.length-ok-td,ls=!!window.flistOn;
   if(!F.length)return H({k:'Fournitures',n:'Aucune',mot:1,s:'Ajoutez les articles de ce chantier'});
-  return H({k:ls?'Liste des fournitures':'Fournitures',n:F.length,u:' '+pl(F.length,'article'),s:[td?td+' à prévoir':'',en?en+' en cours':'',ok?ok+' '+pl(ok,'prêt'):''].filter(Boolean).join(' · '),bar:Math.round(ok/F.length*100),go:ls?'':'#ch-flist',cache:ls?'':'#ch-flist,#ch-four.fo-rs>.row'})}
+  return H({k:ls?'Liste des fournitures':'Fournitures',n:F.length,u:' '+pl(F.length,'article'),s:[td?td+' à prévoir':'',en?en+' en cours':'',ok?ok+' '+pl(ok,'prêt'):''].filter(Boolean).join(' · '),bar:Math.round(ok/F.length*100),go:ls?'':'#ch-flist',cache:ls?'#ch-four>.row':'#ch-flist,#ch-four.fo-rs>.row'})}
  if(o==='mat'){var M=matL(c),cnt=function(e){return M.filter(function(m){return m.st===e}).length},ok=cnt('ok');if(!M.length)return H({k:'Matériel du chantier',n:'Rien de prévu',mot:1,s:'Machines et outils à emporter'});
   return H({k:'Matériel du chantier',n:M.length,u:' '+pl(M.length,'outil'),s:[[cnt('pr'),'à prendre'],[cnt('lo'),'à louer'],[cnt('re'),cnt('re')>1?'loués':'loué'],[ok,'sur place']].filter(function(x){return x[0]}).map(function(x){return x[0]+' '+x[1]}).join(' · '),bar:Math.round(ok/M.length*100),cache:'.ch-mat>.sec-h'})}
  if(o==='notes'){var N=c.notes||[],l=N[N.length-1];return H({k:'Notes du chantier',n:N.length||'Aucune',u:N.length?' '+pl(N.length,'note'):'',mot:!N.length,s:l?'Dernière : '+String(l[1]).slice(0,60)+(String(l[1]).length>60?'…':''):'Touchez « Ajouter une note »'})}
@@ -1170,6 +1171,16 @@ function fourDet(c,h){var t=document.createElement('div');t.innerHTML=h;var li=f
  return t.innerHTML}
 /* 8/12 16h58 Cyril : « dans Fournitures je veux un bloc Fournitures, c'est le plus important pour que l'artisan note ce dont il a besoin »
    → 1re tuile, pleine largeur : la liste des articles (toucher = la liste ; vide = Ajouter un article) */
+/* 8/12 20h18 Cyril : nom de fourniture trop long (coupé avec « … ») → petite flèche qui déplie la ligne vers le bas et décale celles du dessous */
+var FOUV={};
+function fourOuv(){var L=document.querySelectorAll('#ch-four .it.fo');[].forEach.call(L,function(r){var b=r.querySelector('.tx b'),k=r.querySelector('[data-fchk]');if(!b||!k)return;k=cur+':'+k.dataset.fchk;
+  var o=!!FOUV[k],bt=r.querySelector('.fo-ouv-b');r.classList.toggle('fo-ouvert',o);
+  var coupe=o||b.scrollWidth>b.clientWidth+1;
+  if(coupe&&!bt){bt=document.createElement('button');bt.type='button';bt.className='fo-ouv-b';bt.dataset.k=k;bt.innerHTML='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';var tx=r.querySelector('.tx');tx.parentNode.insertBefore(bt,tx.nextSibling)}
+  else if(!coupe&&bt)bt.remove();
+  if(bt)bt.setAttribute('aria-label',o?'Replier le nom':'Voir tout le nom')})}
+document.addEventListener('click',function(e){var bt=e.target.closest&&e.target.closest('#ch-four .fo-ouv-b');if(!bt)return;e.preventDefault();e.stopPropagation();FOUV[bt.dataset.k]=!FOUV[bt.dataset.k];fourOuv()},true);
+addEventListener('resize',function(){requestAnimationFrame(fourOuv)});
 function fourLi(c){var F=c.four||[],td=F.filter(function(x){return x[2]==='à prévoir'}).length;
  return '<button type="button" class="fo-tu fo-lst" data-fotu="liste"><span class="fo-ti">'+SVG(PW.box)+'</span><b>Fournitures</b><small>'+(F.length?F.length+' article'+(F.length>1?'s':'')+(td?' · '+td+' à prévoir':''):'Notez ce dont vous avez besoin')+'</small></button>'}
 /* le bloc Fournitures montre autant d'articles entiers que la place permet (jamais une ligne coupée), puis « + N autres » */
@@ -1993,6 +2004,7 @@ function lier(c){var id=c.id;
   suggerer($('#ch-fa'),$('#ch-fsug'),function(p){$('#ch-fa').value=p.d;var q=$('#ch-fq');if(q){if(p.u&&!q.value)q.placeholder='Qté ('+p.u+')';q.focus()}});}
  var fc=$('#ch-fcalc');if(fc)fc.addEventListener('click',function(){window.fcalcOn=!window.fcalcOn;recharger('four','#ch-four')});
  requestAnimationFrame(fourLstFit);setTimeout(fourLstFit,350);
+ requestAnimationFrame(fourOuv);setTimeout(fourOuv,350);
  [['#ch-flist',true],['#ch-fback',false]].forEach(function(z){var e=$(z[0]);if(e)e.addEventListener('click',function(){window.flistOn=z[1];recharger('four')})});
  var fsc=$('#ch-fscan');if(fsc)fsc.addEventListener('click',function(){scanChantier(c,'bl')});/* 7/12 Cyril : avec Cliky, scanner le bon de livraison depuis les Fournitures */
  var fv=$('#ch-fv');if(fv&&X.dicter)fv.addEventListener('click',function(){X.dicter(3)});
