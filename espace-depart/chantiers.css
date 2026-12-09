@@ -1817,5 +1817,5 @@ html[data-theme=dark] .fnl-b.fnl-ko i{background:rgba(244,244,245,.72)}html[data
 .fng .fnl-i{width:36px;height:36px}.fng .fnl-t{gap:4px}
 .fng .fnl-l b{font-size:15px}.fng .fnl-l strong{font-size:15.5px}.fng .fnl-t small{font-size:12px}.fng .fnl-b{height:5px}.fng .fnl-go{font-size:18px}
 .fng .fnl-pt{font-size:16px}
-@media (max-height:700px){.fng-w{gap:8px}.fng .fnl>.fnl-c{height:51px}.fng .fnl-i{width:32px;height:32px}.fng-h{padding-bottom:4px}}
+@media (max-height:700px){.fng-w{gap:6px}.fng .fnl>.fnl-c{height:48px}.fng .fnl-i{width:32px;height:32px}.fng-h{padding-bottom:3px}.fng-h b{font-size:14px}.fng-h span{font-size:12px}}
 @media (min-width:701px){.fng .fnl>.fnl-c{height:64px}.fng .fnl-i{width:42px;height:42px}.fng .fnl-l b,.fng .fnl-l strong{font-size:17px}.fng .fnl-t small{font-size:13.5px}}
