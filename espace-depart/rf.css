@@ -2288,3 +2288,8 @@ html.rf .rf-bm .rf-bmr{grid-row:2;align-self:stretch;margin:-3px;border:1px soli
 html.rf .ev-dt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin-top:6px;padding:0 14px;border:0;border-radius:14px;background:var(--rf-card2,#F2F2F4);color:var(--rf-ink,#111);font:inherit;font-size:16px;text-align:left;cursor:pointer}
 html.rf .ev-dt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.rf .ev-dt svg{flex:none;opacity:.6}
 html.rf .ev-dtr{display:block;margin:6px auto 0;padding:8px 14px;border:0;background:none;color:var(--rf-mute);font:inherit;font-size:13px;cursor:pointer}
+/* 9/12 contour du chantier DERRIÈRE la case d'aujourd'hui : la case blanche garde un liseré de la couleur du bloc noir, le contour ne la touche plus */
+html.rf .rf-bm .rfd{position:relative;z-index:2}
+html.rf .rf-bm .rf-bmr{z-index:1}
+html.rf .rf-bm .rfd.rf-tod{box-shadow:0 0 0 2px var(--rf-blk,#262628)!important}
+html.rf .rf-bm .rf-bmr{margin:-5px -4px;border-radius:19px;border-color:rgba(255,255,255,.45)}
