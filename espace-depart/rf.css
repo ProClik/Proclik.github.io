@@ -303,7 +303,8 @@ html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfnu[disabled]{opac
 html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg button{white-space:nowrap;padding:9px 4px;overflow:hidden;text-overflow:ellipsis}
 html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg button em{font-style:normal;font-size:12px;color:#8E8E93;margin-left:2px}
 html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg button.rf-on em{color:#8E8E93}
-html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg button em.rf-r{color:var(--rf-red2)}
+/* 9/12 Cyril style E : plus de chiffre rouge, un petit point rouge devant le nombre */
+html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg button em.rf-r{color:inherit;display:inline-flex;align-items:center;gap:4px}html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rfseg button em.rf-r:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rf-red2,#FF6B6E);flex:none}
 html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rf-qs:not(:empty){margin-top:14px}
 html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rf-qs label{display:flex!important;align-items:center;gap:10px;height:48px!important;background:#333336!important;border:0!important;border-radius:999px!important;padding:0 8px 0 16px!important;margin:0!important;box-shadow:none!important;color:#AEAEB2}
 html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rf-qs label svg{width:20px;height:20px;color:#AEAEB2;flex:none}
@@ -326,6 +327,8 @@ html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .pill::before{di
 html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .pill.ko,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .pill.late,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .pill.retard{background:transparent!important;color:var(--rf-red)!important;padding-left:0!important}
 html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .fvw-gt,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .sec-h{background:transparent!important;border:0!important;padding:10px 6px 2px!important;margin:0!important}
 html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .fvw-gt b,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .sec-h h2{font-size:18px!important;font-weight:600!important;letter-spacing:-.02em;color:var(--rf-ink)!important}
+/* 9/12 Cyril style E (listes seulement, les tuiles gardent le rond) : titre de groupe = petit point rouge + nombre, plus de rond rouge plein */
+html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .fvw-gt i.rouge{background:none!important;color:inherit!important;min-width:0!important;height:auto!important;padding:0!important;border-radius:0!important;display:inline-flex!important;align-items:center;gap:6px;font:inherit!important;font-weight:600!important;margin-left:6px}html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .fvw-gt i.rouge:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--rf-red,#E5484D);flex:none}
 html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .fvw-gt span,html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .sec-h>span{font-size:13px!important;color:var(--rf-mute)!important}
 html.rf body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) .exemple{font-size:11px!important;color:var(--rf-mute)!important;opacity:.8}
 html.rf body:not(#z):not(#y) .rfpgh:not(#z):not(#y):not(#x) .rft h1{flex:none;max-width:62%}
