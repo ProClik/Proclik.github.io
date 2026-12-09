@@ -12,7 +12,7 @@
 var d=document,root=d.documentElement,W=window;
 var EASE="cubic-bezier(.32,.72,0,1)";
 var calme=W.matchMedia&&W.matchMedia("(prefers-reduced-motion: reduce)").matches;
-function actif(){return !calme&&root.classList.contains("rf")&&root.classList.contains("rfpg-on")&&root.classList.contains("rfp")}
+function actif(){return !calme&&!root.classList.contains("rf-fluide")&&root.classList.contains("rf")&&root.classList.contains("rfpg-on")&&root.classList.contains("rfp")}
 var st=d.createElement("style");
 /* l'ancien fondu (vue-prete.js / style-n1.css) partait d'un écran blanc puis d'un bloc gris : retiré en nouveau style */
 st.textContent="html.rf.rfp.rfpg-on body .view:not([hidden]),html.rf.rfp.rfpg-on body .view.vp-in{animation:none!important}"+

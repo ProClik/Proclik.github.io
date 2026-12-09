@@ -153,7 +153,8 @@ nav.addEventListener("click",function(e){var b=e.target.closest("[data-rfb]");if
   if(PCBarre.ouvert&&PCBarre.ouvert())PCBarre.ferme();
   if(v==="plus"){PCEP.agir("ep-creer");return}
   var n=$("#nb-"+v);if(n)n.click();setTimeout(page,30)});
-new MutationObserver(function(){page()}).observe($("nav.nav"),{subtree:true,attributes:true,attributeFilter:["aria-selected","hidden"],childList:true,characterData:true});
+/* 9/12 (fluidité) : les pastilles et icônes de l'ancienne barre sont réécrites sans cesse ; seul un vrai changement d'onglet relance page() (qui redessine la page) — un chiffre qui change met juste la barre à jour */
+new MutationObserver(function(M){if(M.some(function(m){return m.type==="attributes"}))page();else barre()}).observe($("nav.nav"),{subtree:true,attributes:true,attributeFilter:["aria-selected","hidden"],childList:true,characterData:true});
 setInterval(barre,3000);
 
 /* glisser sur la bande-ligne du Mois = semaine d'avant / d'après */
@@ -931,7 +932,7 @@ page();if(window.PCF2Rendre)PCF2Rendre();
     elle garde des bords droits, collés aux bords de l'écran. Sinon son grand arrondi (76 px) laissait voir l'écran du dessous dans les coins, et la marge ajoutée pour cet arrondi
     décollait le bloc noir du haut et rognait la barre du bas (ex. dossier « Commandes et BL »). */
  function page(t,w,h){return w>=innerWidth-2&&h>=innerHeight*.8}
- function pose(t){var o=lit(t),w=t.offsetWidth,h=t.offsetHeight,m=Math.min(w,h);if(m<8)return;
+ function pose(t){var o=lit(t),w=t._rfw!=null?t._rfw:t.offsetWidth,h=t._rfh!=null?t._rfh:t.offsetHeight,m=Math.min(w,h);t._rfw=t._rfh=null;if(m<8)return;
   if(page(t,w,h)){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}for(var i=0;i<4;i++)if(t["_rp"+i]){t["_rp"+i]=0;t.style.removeProperty("padding-"+["top","right","bottom","left"][i])}return}
   if(!o.tu&&!vu(getComputedStyle(t))){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}return}
   var v,bas;if(o.tu)v=K*m;else{if(m<MIN||o.pc)return;var r=Math.max(o.tl,o.br);if(r<6||r>=m/2-1)return;if(o.tl>0&&o.br>0)v=K*m;else if(!o.tl&&o.br>0){v=KB*m;bas=1}else return}
@@ -940,9 +941,13 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  /* 8/12 scan propre : l'image d'un document (aperçu du Scanner, document en grand, doubles côte à côte) garde ses coins :
     un grand arrondi cachait des chiffres dans les coins de la feuille (Cyril : « il ne manque aucune information ») */
  function prend(t,re){if(t._rfo){if(re)pose(t);return}if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return;var o=lit(t);if(!o.tu&&(o.pc||!o.vu||Math.max(o.tl,o.br)<6)){INF.delete(t);return}t._rfo=1;pose(t);RO.observe(t)}
- function scan(r,re){if(!r||r.nodeType!==1)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;prend(r,re);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))prend(n,re)}
+ /* 9/12 (fluidité) : d'abord on LIT tous les styles, ensuite on écrit (avant : lire / écrire en alternance recalculait la page à chaque bloc, ~0,4 s à chaque ouverture) */
+ function scan(r,re){scanL([r],re)}
+ function scanL(R,re){var L=[];R.forEach(function(r){if(!r||r.nodeType!==1||!r.isConnected)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;L.push(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))L.push(n)});
+  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
+  L.forEach(function(t){t._rfw=t.offsetWidth;t._rfh=t.offsetHeight});L.forEach(function(t){prend(t,re)});L.forEach(function(t){t._rfw=t._rfh=null})}
  /* les tuiles sont redessinées souvent : on les prend tout de suite (avant l'affichage), pas après coup */
- new MutationObserver(function(M){M.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)scan(n)});if(m.type==="attributes"&&m.target.nodeType===1){INF.delete(m.target);m.target._rfo=0;m.target.style.removeProperty("border-radius");m.target._rfK="";prend(m.target)}})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+ new MutationObserver(function(M){var R=[];M.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)R.push(n)});if(m.type==="attributes"&&m.target.nodeType===1){INF.delete(m.target);m.target._rfo=0;m.target.style.removeProperty("border-radius");m.target._rfK="";R.push(m.target)}});if(R.length)scanL(R)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
  /* un écran qui s'affiche (ou le style qui change) : on repasse sur tout, une fois, juste après */
  var tp=0;function tout(){if(tp)return;tp=setTimeout(function(){tp=0;scan(document.body,1)},120)}
  new MutationObserver(tout).observe(document.documentElement,{attributes:true,attributeFilter:["class","data-theme"]});

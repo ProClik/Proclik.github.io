@@ -1,0 +1,213 @@
+/* 9/12 Cyril : « quand on change de page on a l'impression que tout saute et bouge, je n'ai pas cette impression
+   d'application fluide et haut de gamme ». Démo (seulement avec ?fluide=1, ou localStorage pc-fluide=1) :
+   1. Un seul bloc noir qui ne disparaît jamais : d'une page à l'autre il reste en place, sa hauteur glisse
+      et seul son contenu change, en fondu (même chose pour la barre du bas).
+   2. La tuile touchée grandit et devient la page ; au retour, la page rentre dans sa tuile.
+   3. Un seul mouvement partout : même courbe douce, sans rebond, 0,38 s. Les pages arrivent de la droite
+      (retour : vers la droite), les fenêtres montent du bas et redescendent à la fermeture,
+      les onglets de la barre du bas se remplacent en fondu.
+   4. Rien ne bouge après l'arrivée : l'écran suivant n'est montré qu'une fois à sa forme finale
+      (photos comprises, gris léger tant qu'une photo charge).
+   5. La tuile s'enfonce un peu sous le doigt ; petite vibration sur les actions importantes.
+   Technique : View Transitions (Safari 18+, Chrome 111+). Sinon, ou avec « réduire les animations » : simple fondu court. */
+(function(){
+"use strict";
+var d=document,root=d.documentElement,W=window;
+var Q=location.search;
+var ON=/[?&]fluide=1/.test(Q)||(function(){try{return localStorage.getItem("pc-fluide")==="1"}catch(e){return false}})();
+if(/[?&]fluide=1/.test(Q))try{localStorage.setItem("pc-fluide","1")}catch(e){}
+if(/[?&]fluide=0/.test(Q)){ON=false;try{localStorage.removeItem("pc-fluide")}catch(e){}}
+if(!ON)return;
+root.classList.add("rf-fluide");
+var VT=typeof d.startViewTransition==="function";
+var EASE="cubic-bezier(.32,.72,0,1)",DUR=380;
+var calme=function(){return !!(W.matchMedia&&W.matchMedia("(prefers-reduced-motion: reduce)").matches)};
+
+/* ---------- styles ---------- */
+var st=d.createElement("style");st.id="fluide-css";
+st.textContent=
+ /* 5. appui : la tuile s'enfonce un peu, revient en douceur */
+ "html.rf-fluide :is(.rftl,.rfpile,.chw,.phx-t,.f2t,.f2 .tile,[data-rfb],.rf-go,.rfnu,.rf-plus,.pk){transition:transform .32s "+EASE+",background-color .25s,color .25s,width .3s}"+
+ "html.rf-fluide :is(.rftl,.rfpile,.chw,.phx-t,.f2t,.f2 .tile):active{transform:scale(.965)!important;transition-duration:.12s}"+
+ "html.rf-fluide :is([data-rfb],.rf-go,.rfnu,.rf-plus,button.pk):active{transform:scale(.92)!important;transition-duration:.12s}"+
+ /* 4. les photos : gris léger tant qu'elles chargent, puis fondu */
+ "html.rf-fluide img{background-color:rgba(120,120,128,.12)}"+
+ "html.rf-fluide img.fl-charge{opacity:0}html.rf-fluide img.fl-pret{transition:opacity .3s ease-out}"+
+ /* les anciennes animations d'ouverture (panneau Tout, fenêtres, pages) sont remplacées par le passage unique */
+ "html.rf-fluide .f2.f2m.in,html.rf-fluide :is(#xsheet,.pcov,#ch-phv,.view,.f2m){animation:none!important}"+
+ "html.rf-fluide .f2.f2m,html.rf-fluide .f2.f2ms{transition:none!important}html.rf-fluide .f2.f2ms{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"+
+ /* les View Transitions */
+ "::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}"+
+ "::view-transition-group(*){animation-duration:"+DUR+"ms;animation-timing-function:"+EASE+"}"+
+ "::view-transition-old(*),::view-transition-new(*){animation-duration:"+DUR+"ms;animation-timing-function:"+EASE+"}"+
+ /* 1. bloc noir : la boîte garde sa couleur pleine pendant que sa hauteur glisse, seul le contenu passe en fondu */
+ "::view-transition-group(rf-noir){z-index:5}"+
+ "::view-transition-image-pair(rf-noir){overflow:hidden;background:var(--fl-noir,#262628);border-radius:0 0 var(--fl-r,24px) var(--fl-r,24px)}"+
+ "::view-transition-old(rf-noir),::view-transition-new(rf-noir){height:auto;object-fit:none;object-position:top}"+
+ "::view-transition-old(rf-noir){animation:flOut "+Math.round(DUR*.55)+"ms ease-out both}"+
+ "::view-transition-new(rf-noir){animation:flIn "+Math.round(DUR*.7)+"ms ease-out "+Math.round(DUR*.25)+"ms both}"+
+ "::view-transition-group(rf-barre){z-index:6}"+
+ "::view-transition-old(rf-barre){animation:flOut "+Math.round(DUR*.5)+"ms ease-out both}::view-transition-new(rf-barre){animation:flIn "+Math.round(DUR*.6)+"ms ease-out "+Math.round(DUR*.2)+"ms both}"+
+ "@keyframes flOut{to{opacity:0}}@keyframes flIn{from{opacity:0}}"+
+ /* 3. pages : arrivent de la droite, l'ancienne recule un peu et s'efface (retour : l'inverse) */
+ "@keyframes flPgIn{from{transform:translateX(100%)}}@keyframes flPgOut{to{transform:translateX(-28%);opacity:.0}}"+
+ "@keyframes flRtIn{from{transform:translateX(-28%);opacity:0}}@keyframes flRtOut{to{transform:translateX(100%)}}"+
+ "html.fl-page::view-transition-new(root){animation:flPgIn "+DUR+"ms "+EASE+" both;box-shadow:-18px 0 40px rgba(0,0,0,.08)}"+
+ "html.fl-page::view-transition-old(root){animation:flPgOut "+DUR+"ms "+EASE+" both}"+
+ "html.fl-retour::view-transition-new(root){animation:flRtIn "+DUR+"ms "+EASE+" both}"+
+ "html.fl-retour::view-transition-old(root){animation:flRtOut "+DUR+"ms "+EASE+" both;z-index:1;box-shadow:-18px 0 40px rgba(0,0,0,.08)}"+
+ /* onglets de la barre du bas : fondu, sans glisser */
+ "html.fl-onglet::view-transition-old(root){animation:none}"+
+ "html.fl-onglet::view-transition-new(root){animation:flIn "+Math.round(DUR*.6)+"ms ease-out both}"+
+ /* 2. tuile → page : la page s'ouvre depuis la tuile (découpe qui grandit), la tuile s'efface dedans */
+ "html.fl-tuile::view-transition-old(root){animation:none}"+
+ "html.fl-tuile::view-transition-new(root){animation:flTuile "+DUR+"ms "+EASE+" both,flIn "+Math.round(DUR*.3)+"ms ease-out both;transform-origin:0 0;z-index:1}"+
+ "html.fl-tuile::view-transition-group(rf-tuile){animation:flTuileG "+DUR+"ms "+EASE+" both;z-index:2}"+
+ "html.fl-tuile::view-transition-old(rf-tuile){animation:flOut "+Math.round(DUR*.45)+"ms ease-out both}"+
+ /* page → tuile (retour) : la page rentre dans sa tuile */
+ "html.fl-rentre::view-transition-old(root){animation:flRentre "+DUR+"ms "+EASE+" both;transform-origin:0 0;z-index:1}"+
+ "html.fl-rentre::view-transition-new(root){animation:none}"+
+ "html.fl-rentre::view-transition-new(rf-tuile){animation:flIn "+Math.round(DUR*.5)+"ms ease-out "+Math.round(DUR*.5)+"ms both}"+
+ "html.fl-rentre::view-transition-group(rf-tuile){animation:none}"+
+ /* fenêtres : montent du bas, redescendent à la fermeture ; l'écran dessous ne bouge pas */
+ "@keyframes flFenIn{from{transform:translateY(100%)}}@keyframes flFenOut{to{transform:translateY(100%)}}"+
+ "html.fl-fen::view-transition-old(root),html.fl-fen::view-transition-new(root),html.fl-ferme::view-transition-old(root),html.fl-ferme::view-transition-new(root){animation:none}"+
+ "html.fl-fen::view-transition-group(rf-fen){animation:none;z-index:9}html.fl-fen::view-transition-new(rf-fen){animation:flFenIn "+Math.round(DUR*1.05)+"ms "+EASE+" both}html.fl-fen::view-transition-old(rf-fen){display:none}"+
+ "html.fl-ferme::view-transition-group(rf-fen){animation:none;z-index:9}html.fl-ferme::view-transition-old(rf-fen){animation:flFenOut "+DUR+"ms "+EASE+" both}"+
+ /* même écran retouché (rien n'a changé de place) : pas d'animation, juste le nouveau contenu */
+ "html.fl-rien::view-transition-group(*),html.fl-rien::view-transition-old(*),html.fl-rien::view-transition-new(*){animation:none!important}"+
+ "html.fl-rien::view-transition-old(*){display:none}"+
+ /* réduire les animations : un fondu court, rien ne bouge */
+ "@media (prefers-reduced-motion: reduce){::view-transition-group(*){animation-duration:0s!important}"+
+ "::view-transition-old(*),::view-transition-new(*){animation:flOut .18s ease-out both!important;transform:none!important;clip-path:none!important}"+
+ "::view-transition-new(*){animation-name:flIn!important}}";
+d.head.appendChild(st);
+var dyn=d.createElement("style");dyn.id="fluide-dyn";d.head.appendChild(dyn);
+
+/* ---------- ce qui est à l'écran ---------- */
+function vis(e){if(!e||!e.isConnected)return false;var r=e.getBoundingClientRect();if(r.width<2||r.height<2||r.bottom<=0||r.top>=innerHeight)return false;var cs=getComputedStyle(e);return cs.visibility!=="hidden"&&cs.display!=="none"&&+cs.opacity>.05}
+function sombre(e){var c=getComputedStyle(e).backgroundColor,m=c.match(/[\d.]+/g);if(!m||(m.length>3&&+m[3]<.9))return false;return (+m[0])+(+m[1])+(+m[2])<200}
+/* fenêtre ouverte : boîte fixe qui couvre presque tout l'écran, au-dessus de la page (pas le panneau « Tout », qui est un onglet) */
+function fenetre(){var L=d.querySelectorAll("#ch-phv,#xsheet.on,.pcov:not([hidden]),.mo-pan.on,[role=dialog],.ctov,#vov-b.pdw-on,body>div,body>section");
+  for(var i=L.length-1;i>=0;i--){var e=L[i];if(e.id==="f2m"||e.id==="rfnav"||e.id==="rfa-g"||e.id==="doigt"||/\bf2(ms|m|b)?\b/.test(e.className))continue;var cs=getComputedStyle(e);if(cs.position!=="fixed"||cs.display==="none"||cs.visibility==="hidden"||+cs.opacity<.5||e.hidden)continue;
+    var r=e.getBoundingClientRect();if(r.width>=innerWidth*.9&&r.height>=innerHeight*.6&&r.top<innerHeight*.4)return e}return null}
+/* le bloc noir du haut : boîte sombre collée en haut, sur toute la largeur */
+/* (pas de elementFromPoint : il ne répond plus pendant la capture du passage) */
+function tout(){var m=d.getElementById("f2m");return m&&!m.hidden&&root.classList.contains("f2m-on")?m:null}
+function ecran(){return fenetre()||tout()||d.querySelector(".view.rf-act:not([hidden])")||d.querySelector("section.view:not([hidden])")}
+function bloc(dans){var f=fenetre()||tout(),c=d.querySelectorAll(".rfb,.xhead,.rf-xhd,.f2m-h,.f2m header,#f2m>div");for(var i=0;i<c.length;i++){var e=c[i];if(!vis(e))continue;if(dans&&!dans.contains(e))continue;if(f&&!f.contains(e))continue;var r=e.getBoundingClientRect();
+    if(r.top<=6&&r.top>-60&&r.width>=innerWidth-4&&r.height>50&&r.height<innerHeight*.8&&sombre(e))return e}return null}
+function dessus(e){var f=fenetre();return !f||f.contains(e)}
+/* la barre du bas : #rfnav, ou la barre d'outils de la fenêtre (Choisir / Prendre une photo…) */
+function barre(){var f=fenetre();var c=[d.getElementById("rfout"),d.getElementById("rfnav")].concat([].slice.call(d.querySelectorAll(".rf-obar,.pcov-f,#vov-f")));
+  for(var i=0;i<c.length;i++){var e=c[i];if(!e||!vis(e))continue;if(f&&!f.contains(e))continue;var r=e.getBoundingClientRect();if(r.bottom>innerHeight-140&&r.height<140&&dessus(e))return e}return null}
+function titre(){var b=bloc();return b?b.textContent.replace(/\s+/g," ").replace(/[\d\s,.€%]+/g,"#").trim().slice(0,90):""}
+function etat(){var v=d.querySelector("nav.nav [aria-selected=true]"),f=fenetre(),m=tout();
+  return {v:v?v.dataset.v:"",f:f,fid:f?(f.id||f.className):"",t:titre(),m:!!m,k:(v?v.dataset.v:"")+"|"+(m?"tout":"")+"|"+titre()}}
+/* une clé pour retrouver une tuile après un retour */
+function cleTuile(e){var ds=e.dataset||{},k=[];for(var x in ds)if(x!=="pk"&&x!=="rfpx")k.push(x+"="+ds[x]);return k.length?k.join("&"):(e.textContent||"").replace(/\s+/g," ").trim().slice(0,40)}
+function trouveTuile(cle){var L=d.querySelectorAll(".rftl,.rfpile,.chw,.phx-t,.f2t,.f2 .tile,button,[data-php]");for(var i=0;i<L.length;i++){if(vis(L[i])&&grosse(L[i])&&cleTuile(L[i])===cle)return L[i]}return null}
+function grosse(e){var r=e.getBoundingClientRect();return r.width>=64&&r.height>=64&&!e.closest("#rfnav,.rfb")}
+function tuileDe(t){var e=t.closest(".rftl,.rfpile,.chw,.phx-t,.f2t,.f2 .tile,[data-php],.cf-card,.cl-card,li,button,.pk");while(e&&!grosse(e)){e=e.parentElement&&e.parentElement.closest(".rftl,.chw,.phx-t,.f2t,[data-php],li,button,.pk")}return e}
+function estRetour(t){var b=t.closest("button,a,[role=button],.pk");if(!b)return false;var s=((b.dataset&&(b.dataset.rfg||""))+" "+(b.getAttribute("aria-label")||"")+" "+b.className+" "+(b.title||"")).toLowerCase();
+  return /back|retour|pr[ée]c[ée]dent|xclose|fermer|close/.test(s)||/^[‹<×✕]$/.test((b.textContent||"").trim())}
+
+/* ---------- vibration (iPhone : petit retour du système par un interrupteur, Safari 18+) ---------- */
+var VIB=null;function vibre(){try{if(navigator.vibrate){navigator.vibrate(8);return}if(!VIB){VIB=d.createElement("label");VIB.setAttribute("aria-hidden","true");VIB.style.cssText="position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";VIB.innerHTML='<input type="checkbox" switch tabindex="-1">';d.body.appendChild(VIB)}VIB.click()}catch(e){}}
+function important(t){var b=t.closest("button,a,[role=button]");if(!b)return false;var s=(b.textContent||"")+" "+(b.getAttribute("aria-label")||"");return /valider|enregistrer|prendre|envoyer|signer|ranger|cr[ée]er|ajouter|terminer|c.est bon/i.test(s)}
+
+/* ---------- photos : gris léger puis fondu ---------- */
+function veillePhoto(i){if(i._fl||i.complete)return;i._fl=1;i.classList.add("fl-charge");var f=function(){i.classList.add("fl-pret");i.classList.remove("fl-charge")};i.addEventListener("load",f,{once:true});i.addEventListener("error",f,{once:true})}
+new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType!==1)return;if(n.tagName==="IMG")veillePhoto(n);else [].forEach.call(n.querySelectorAll?n.querySelectorAll("img"):[],veillePhoto)})})}).observe(d.documentElement,{childList:true,subtree:true});
+
+/* ---------- attendre que l'écran suivant soit à sa forme finale ---------- */
+/* l'app retouche sans cesse des écrans cachés : on regarde seulement ce qui se VOIT (grille de points : quel élément, où, quel texte) */
+var IDS=new WeakMap(),NID=0;function idDe(e){var i=IDS.get(e);if(!i){i=++NID;IDS.set(e,i)}return i}
+function signature(){var E=ecran(),s="";if(!E)return "";var L=E.querySelectorAll("*"),k=0;for(var i=0;i<L.length&&k<260;i++){var e=L[i];if(e.children.length>6)continue;var r=e.getBoundingClientRect();if(r.width<8||r.height<8||r.bottom<0||r.top>innerHeight)continue;k++;s+=Math.round(r.left)+","+Math.round(r.top)+","+Math.round(r.width)+","+Math.round(r.height)+";"}
+  var b=bloc();if(b){var rb=b.getBoundingClientRect();s+="|"+Math.round(rb.height)+":"+b.textContent.length}var ba=barre();return root.className+"|"+(ba?ba.id+ba.getBoundingClientRect().height:"")+"|"+(E.id||E.className)+k+s}
+function pose(){return new Promise(function(res){var t0=performance.now(),der=t0,sig="";
+  (function tic(){if(CAPT)roTic();var n=performance.now(),att=d.querySelector(".vp-att,.rfa-att"),g=signature();if(g!==sig){if(W.FLDBG&&sig){var i=0;while(i<g.length&&g[i]===sig[i])i++;console.log("FLDBG sig "+Math.round(n-t0)+" @"+i+" "+sig.slice(Math.max(0,i-30),i+30)+" => "+g.slice(Math.max(0,i-30),i+30))}sig=g;der=n}
+    var photos=[].some.call(d.querySelectorAll("img"),function(i){return !i.complete&&i.src&&vis(i)});
+    if((n-t0>30&&n-der>=50&&!att&&(!photos||n-t0>400))||n-t0>900){res()}else setTimeout(tic,15)})()})}
+
+/* ---------- noms des morceaux qui traversent ---------- */
+var NOMS=[];function nomme(e,n){if(!e)return;e.style.viewTransitionName=n;NOMS.push(e)}
+/* pendant le mouvement, un bloc nommé ne doit pas être redessiné (le navigateur arrêterait tout net le passage) :
+   on retient les réécritures (innerHTML) du bloc et de ses parents, et on les applique à la fin, d'un coup */
+var DIH=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML"),GARDES=[];
+function garde(){NOMS.forEach(function(e){for(var x=e;x&&x!==d.body&&x!==root;x=x.parentElement){if(x._flG)continue;(function(x){x._flG=1;GARDES.push(x);
+  Object.defineProperty(x,"innerHTML",{configurable:true,get:function(){return x.hasOwnProperty("_flH")?x._flH:DIH.get.call(x)},set:function(v){x._flH=v}})})(x)}})}
+function libere(){GARDES.forEach(function(x){delete x.innerHTML;x._flG=0;if(x.hasOwnProperty("_flH")){var v=x._flH;delete x._flH;DIH.set.call(x,v)}});GARDES=[]}
+function oublie(){NOMS.forEach(function(e){e.style.viewTransitionName=""});NOMS=[]}
+function classe(t){root.classList.remove("fl-page","fl-retour","fl-tuile","fl-rentre","fl-fen","fl-ferme","fl-onglet","fl-rien");if(t)root.classList.add("fl-"+t)}
+function rect(e){var r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height,r:parseFloat(getComputedStyle(e).borderTopLeftRadius)||0}}
+function noirVars(b){if(!b)return;var cs=getComputedStyle(b);root.style.setProperty("--fl-noir",cs.backgroundColor);root.style.setProperty("--fl-r",(parseFloat(cs.borderBottomLeftRadius)||0)+"px")}
+
+/* tuile qui devient page : la nouvelle page part de la taille et de la place de la tuile et grandit jusqu'à tout l'écran
+   (seulement transform et opacity : le mouvement reste fluide même si le téléphone calcule encore) */
+function cleTuileAnim(T,bas){var W0=innerWidth,H0=innerHeight,s=T.w/W0;
+  var depart="translate("+T.x.toFixed(1)+"px,"+T.y.toFixed(1)+"px) scale("+s.toFixed(4)+")";
+  var dest={x:0,y:bas,w:W0,h:H0-bas},sx=dest.w/T.w,sy=Math.max(.2,dest.h/T.h);
+  dyn.textContent="@keyframes flTuile{from{transform:"+depart+"}to{transform:none}}"+
+   "@keyframes flTuileG{to{transform:translate("+(dest.x-T.x).toFixed(1)+"px,"+(dest.y-T.y).toFixed(1)+"px) scale("+sx.toFixed(3)+","+sy.toFixed(3)+");transform-origin:0 0}}"+
+   "@keyframes flRentre{from{transform:none;opacity:1}60%{opacity:1}to{transform:"+depart+";opacity:0}}"}
+
+/* pendant la capture du passage, le navigateur ne dessine plus et ne lance plus les requestAnimationFrame :
+   l'Espace en a besoin pour finir ses mises en forme, on les fait tourner sur une minuterie le temps de la capture */
+var CAPT=false,rafO=W.requestAnimationFrame.bind(W),cafO=W.cancelAnimationFrame.bind(W),RAFP={},RAFN=0;
+function rafLance(id,t){var r=RAFP[id];if(!r)return;delete RAFP[id];r.cb(t||performance.now())}
+function rafMinu(id){var r=RAFP[id];if(r)r.t=setTimeout(function(){rafLance(id)},16)}
+W.requestAnimationFrame=function(cb){var id=++RAFN,r={cb:cb};RAFP[id]=r;if(CAPT)rafMinu(id);else r.n=rafO(function(t){rafLance(id,t)});return id};
+W.cancelAnimationFrame=function(id){var r=RAFP[id];if(!r)return;delete RAFP[id];if(r.n)cafO(r.n);if(r.t)clearTimeout(r.t)};
+/* au début de la capture, ce qui attendait la prochaine image passe aussi sur la minuterie */
+function rafCapture(){Object.keys(RAFP).forEach(function(id){var r=RAFP[id];if(r.n){cafO(r.n);r.n=0;rafMinu(id)}})}
+/* pareil pour les ResizeObserver (arrondis, tailles des tuiles…) : pendant la capture, une minuterie regarde les tailles */
+var RO0=W.ResizeObserver,ROS=[];
+if(RO0){W.ResizeObserver=function(cb){var T=new Map(),ro=new RO0(function(E,o){
+  /* après la capture, le navigateur renvoie les mêmes changements : on ne refait pas le travail déjà fait */
+  var F=[].filter.call(E,function(e){var t=e.target,k=t.offsetWidth+"x"+t.offsetHeight;if(T.get(t)===k&&t._flv){t._flv=0;return false}t._flv=0;T.set(t,k);return true});if(F.length)cb(F,o)}),s={observe:function(t,o){T.set(t,"");ro.observe(t,o)},unobserve:function(t){T.delete(t);ro.unobserve(t)},disconnect:function(){T.clear();ro.disconnect()},cb:cb,T:T};ROS.push(s);return s}}
+function roNote(){ROS.forEach(function(s){s.T.forEach(function(v,t){t._flv=0;s.T.set(t,t.isConnected?t.offsetWidth+"x"+t.offsetHeight:"")})})}
+function roTic(){ROS.forEach(function(s){var E=[];s.T.forEach(function(v,t){if(!t.isConnected)return;var w=t.offsetWidth,h=t.offsetHeight,k=w+"x"+h;if(v!==k){s.T.set(t,k);t._flv=1;var cw=t.clientWidth,ch=t.clientHeight;E.push({target:t,contentRect:{x:0,y:0,top:0,left:0,width:cw,height:ch,right:cw,bottom:ch},borderBoxSize:[{inlineSize:w,blockSize:h}],contentBoxSize:[{inlineSize:cw,blockSize:ch}]})}});if(E.length)try{s.cb(E,s)}catch(e){}})}
+/* ---------- le passage ---------- */
+var REJOUE=false,EN=false,PILE=[];
+function passe(e){var T0=performance.now(),t=e.target,av=etat(),tu=null,ret=estRetour(t),onglet=!!t.closest("#rfnav [data-rfb]")&&!t.closest("[data-rfb=plus]");
+  if(!ret&&!onglet&&!av.f){tu=tuileDe(t);if(tu&&!grosse(tu))tu=null}
+  if(important(t))vibre();
+  var bA=av.f?null:bloc(),barA=barre(),T=tu?rect(tu):null,cleT=tu?cleTuile(tu):null;
+  oublie();
+  if(av.f){nomme(av.f,"rf-fen")}else{nomme(bA,"rf-noir");nomme(barA,"rf-barre");if(tu)nomme(tu,"rf-tuile")}
+  noirVars(bA);classe("rien");
+  var x=e.clientX,y=e.clientY,ev={bubbles:true,cancelable:true,view:W,clientX:x,clientY:y,screenX:e.screenX,screenY:e.screenY,detail:1};
+  var vt;try{vt=d.startViewTransition(function(){
+    oublie();roNote();CAPT=true;rafCapture();if(W.FLDBG)console.log("FLDBG cb",Math.round(performance.now()-T0));
+    REJOUE=true;try{t.dispatchEvent(new MouseEvent("click",ev))}finally{REJOUE=false}
+    return pose().then(function(){CAPT=false;if(W.FLDBG)console.log("FLDBG pose",Math.round(performance.now()-T0),String(d.elementFromPoint(100,30)&&d.elementFromPoint(100,30).className));var ap=etat(),bB=ap.f?null:bloc(),barB=barre(),type;
+      if(ap.f&&ap.f!==av.f&&(!av.f||ap.fid!==av.fid)){type="fen";nomme(ap.f,"rf-fen")}
+      else if(av.f&&!ap.f){type="ferme"}
+      else if(ap.k===av.k&&!!ap.f===!!av.f){type="rien"}
+      else{
+        var i=PILE.lastIndexOf(ap.k);
+        if(onglet||(ap.m!==av.m&&!tu)){type="onglet";PILE=[ap.k]}
+        else if(ret||i>-1&&i===PILE.length-2){type="retour";var sv=PILE.length>1?PILE[PILE.length-1]:null;PILE=PILE.slice(0,i>-1?i+1:Math.max(1,PILE.length-1));if(!PILE.length)PILE=[ap.k];
+          var tt=sv&&TUILES[sv]?trouveTuile(TUILES[sv]):null;if(tt){type="rentre";cleTuileAnim(rect(tt),0);nomme(tt,"rf-tuile")}}
+        else{if(!PILE.length)PILE=[av.k];PILE.push(ap.k);type=tu?"tuile":"page";if(tu)TUILES[ap.k]=cleT}
+        if(type==="tuile")cleTuileAnim(T,bB?bB.getBoundingClientRect().bottom:0);
+        nomme(bB,"rf-noir");nomme(barB,"rf-barre");noirVars(bB||bA)}
+      if(type==="fen"||type==="ferme"){/* l'écran dessous ne bouge pas : seul la fenêtre glisse */}
+      classe(type);W.PCFluide.dernier=type;if(W.FLDBG)console.log("FLDBG",type,av.k,"->",ap.k,Math.round(performance.now()-T0)+"ms")})})}catch(er){REJOUE=true;try{t.dispatchEvent(new MouseEvent("click",ev))}finally{REJOUE=false}return}
+  EN=true;W.PCFluide.vt=vt;vt.ready.then(function(){if(W.FLDBG)console.log('FLDBG ready n='+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).length+' noms='+NOMS.map(function(e){return e.style.viewTransitionName+':'+(e.id||e.className).slice(0,20)}).join(','))},function(er){if(W.FLDBG)console.log('FLDBG saute '+er.message)});var TR=0;vt.ready.then(function(){TR=performance.now();if(W.FLDBG)console.log('FLDBG taille '+root.className+' :: '+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).map(function(a){return a.effect.pseudoElement.replace('::view-transition-','')+'='+(a.animationName||'?')+'/'+Math.round(a.effect.getComputedTiming().endTime)}).join(' '))});vt.finished.then(function(){if(W.FLDBG)console.log('FLDBG fini apres '+Math.round(performance.now()-TR)+'ms '+innerWidth+'x'+innerHeight+' '+root.clientWidth+'x'+root.clientHeight+' '+(W.visualViewport?visualViewport.width+'x'+visualViewport.height:''))});if(W.FLDBG)vt.ready.then(function(){setTimeout(function(){console.log('FLDBG anims '+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).map(function(a){return a.effect.pseudoElement+':'+(a.animationName||'')+'@'+Math.round(a.currentTime)+'/'+a.playState}).join(' ')+' | '+dyn.textContent.slice(0,200))},120)});
+  /* fermeture : l'ancienne fenêtre est nommée avant la capture */
+  vt.ready.then(garde,function(){});vt.finished.then(fin,fin);function fin(){libere();EN=false;CAPT=false;oublie();classe(null)}}
+var TUILES={};
+/* fermeture d'une fenêtre : nommer la fenêtre AVANT la capture de l'ancien écran */
+d.addEventListener("click",function(e){
+  if(W.FLDBG)console.log("FLDBG clic "+(e.target.className||e.target.tagName)+" rejoue="+REJOUE+" trusted="+e.isTrusted+" EN="+EN);
+  if(REJOUE||!e.isTrusted||!VT||calme()&&false)return;
+  if(!root.classList.contains("rf"))return;
+  var t=e.target;if(!t||!t.closest||t.closest("input,textarea,select,[contenteditable],label"))return;
+  var b=t.closest("button,a,[role=button],.pk,[data-rf],[data-rfp],[data-php],.rftl,.chw,.phx-t,.f2t");if(!b)return;
+  if(b.tagName==="A"&&b.target==="_blank")return;
+  if(EN){return}
+  e.preventDefault();e.stopImmediatePropagation();passe(e)},true);
+W.PCFluide={dernier:null,vt:null,vibre:vibre,en:function(){return EN},_etat:etat,_bloc:bloc,_barre:barre,_fen:fenetre};
+})();
