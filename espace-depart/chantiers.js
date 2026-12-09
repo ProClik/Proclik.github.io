@@ -153,6 +153,14 @@ var PIECES={alpes:['Salle d\'attente','Accueil','Couloir'],lopez:['Salle de bain
 function pieceNoms(c){var L=[];(PIECES[c.id]||[]).concat(c.pieces||[]).forEach(function(p){if(Array.isArray(p))p=p[0];if(p&&p!=='Tout le chantier'&&L.indexOf(p)<0)L.push(p)});
  lignesDevis(c).forEach(function(l){if(l.pc&&L.indexOf(l.pc)<0)L.push(l.pc)});return L}
 function aPrevoir(c){return ((c.four||[]).concat(c.extra||[])).filter(function(x){return x[2]==='à prévoir'}).length}
+/* 9/12 Cyril « la page Commandes, c'est la fonction des Fournitures » : les articles qui manquent à la livraison sont « à réclamer » */
+function fMq(x){return window.fourMq?fourMq(x):0}
+function aReclamer(c){return ((c.four||[]).concat(c.extra||[])).filter(function(x){return fMq(x)>0})}
+/* réclamer ce qui manque : la fenêtre des manquants (e-mail prêt au fournisseur ou livraison au planning) */
+function reclamer(c,L){L=L||aReclamer(c);if(!L.length)return;var BL=(c.scans||[]).filter(function(d){return d.ty==='bl'}),G={};
+ var mot=function(t){return normF2(t).split(' ')[0]||''},un=BL.length&&BL.every(function(d){return mot(d.fo)===mot(BL[0].fo)})?BL[0].fo:'';
+ L.forEach(function(x){var o=x[7]||{},k=(o.fo||un||'')+'|'+(o.num||'');(G[k]=G[k]||{fo:k.split('|')[0],num:o.num||'',L:[]}).L.push({n:x[0],q:fMq(x)})});
+ manquants(c,Object.keys(G).map(function(k){return G[k]}))}
 function liv(c){return window.PCPLAN&&PCPLAN.livraisons?PCPLAN.livraisons(c.id):[]}
 
 /* ---------- la liste ---------- */
@@ -174,7 +182,7 @@ function liste(){cur=null;ong=null;if(X.setCurCh)X.setCurCh(null);
 
 /* ---------- un chantier ---------- */
 function ouvrir(id,o){var c=CH[id];if(!c)return;if(o==='four'&&(ong!=='four'||cur!==id))window.flistOn=false;if(cur!==id){edit=null;prevenir=null;}cur=id;ong=o||null;if(X.setCurCh)X.setCurCh(id);
- var e=etat(c),bad={four:aPrevoir(c),trav:c.st==='run'&&!c.pointSent?1:0,equipe:ong==='equipe'||ong==='conv'?0:rfOn()?resL(c).filter(function(r){return r.st==='corr'}).length:nonLus(c)};/* nouveau style : la pastille des messages est sur la tuile Conversation, celle d'Entreprises = réserves corrigées à valider */
+ var e=etat(c),bad={four:aPrevoir(c)+aReclamer(c).length,trav:c.st==='run'&&!c.pointSent?1:0,equipe:ong==='equipe'||ong==='conv'?0:rfOn()?resL(c).filter(function(r){return r.st==='corr'}).length:nonLus(c)};/* nouveau style : la pastille des messages est sur la tuile Conversation, celle d'Entreprises = réserves corrigées à valider */
  if(!ong){$('#chx').innerHTML='<div class="cf chw-p">'+chwHTML(c,bad)+'</div>';window.scrollTo(0,0);$('#ch-back').addEventListener('click',function(){CHWE=false;document.documentElement.classList.toggle('chw-edition',false);liste()});chwLier(c);lier(c);return}
  var php=ong==='photo'&&rfOn()?phPiece(c):null;/* 9/12 Cyril : dans une pièce, son nom en grand dans le bloc noir */
  var h='<div class="cf chw-sous"><div class="chw-tete"><button class="chw-rd" id="ch-back" type="button" aria-label="'+(php?'Retour aux pièces':'Retour au chantier')+'">'+SVG(PW.back)+'</button><div class="chw-t"><small><i class="chw-dot '+e[1]+'"></i>'+(php?esc(c.n)+' · '+esc(c.v||''):esc(e[0])+' · '+esc(c.v||''))+'</small><b>'+esc(php||c.n)+'</b></div></div>'+
@@ -367,9 +375,9 @@ function cliCard(c,o,court){if(!o)return '<div class="card"><b>Client</b><p clas
    data-go = le vrai bouton touché quand on appuie sur le bloc, data-cache = ce qui ferait doublon dans la page. */
 function heroSous(c,o){var at=function(k,v){return v==null||v===''?'':' data-'+k+'="'+esc(String(v))+'"'},pl=function(n,m){return n>1?m+'s':m},H=function(x){return '<div class="ch-hero" hidden'+at('k',x.k)+at('n',x.n)+at('u',x.u)+at('s',x.s)+at('bar',x.bar)+at('go',x.go)+at('more',x.more)+at('cache',x.cache)+(x.mot?' data-mot="1"':'')+'></div>'};
  if(o==='trav'){var a=avc(c),su=c.ouv.filter(function(x){return x[2]<100})[0];return H({k:'Avancement',n:a,u:' %',s:c.st==='done'?'Chantier terminé':a>=100?'Travaux finis':su?'En ce moment : '+su[0].toLowerCase():'',bar:a,go:su?'[data-omod="'+c.ouv.indexOf(su)+'"]':'',cache:'#ch-trav>.trw-hd,#ch-trav>.prog'})}
- if(o==='four'){var F=c.four||[],ok=F.filter(function(x){return x[2]==='livré'||x[2]==='pris au dépôt'}).length,td=F.filter(function(x){return x[2]==='à prévoir'}).length,en=F.length-ok-td,ls=!!window.flistOn;
+ if(o==='four'){var F=c.four||[],ok=F.filter(function(x){return x[2]==='livré'||x[2]==='pris au dépôt'}).length,td=F.filter(function(x){return x[2]==='à prévoir'}).length,en=F.length-ok-td,ls=!!window.flistOn,rq=aReclamer(c).length;
   if(!F.length)return H({k:'Fournitures',n:'Aucune',mot:1,s:'Ajoutez les articles de ce chantier'});
-  return H({k:ls?'Liste des fournitures':'Fournitures',n:F.length,u:' '+pl(F.length,'article'),s:[td?td+' à prévoir':'',en?en+' en cours':'',ok?ok+' '+pl(ok,'prêt'):''].filter(Boolean).join(' · '),bar:Math.round(ok/F.length*100),go:ls?'':'#ch-flist',cache:ls?'#ch-four>.row':'#ch-flist,#ch-four.fo-rs>.row'})}
+  return H({k:ls?'Liste des fournitures':'Fournitures',n:F.length,u:' '+pl(F.length,'article'),s:[rq?rq+' à réclamer':'',td?td+' à prévoir':'',en?en+' en cours':'',ok?ok+' '+pl(ok,'prêt'):''].filter(Boolean).join(' · '),bar:Math.round(ok/F.length*100),go:ls?'':'#ch-flist',cache:ls?'#ch-four>.row':'#ch-flist,#ch-four.fo-rs>.row'})}
  if(o==='mat'){var M=matL(c),cnt=function(e){return M.filter(function(m){return m.st===e}).length},ok=cnt('ok');if(!M.length)return H({k:'Matériel du chantier',n:'Rien de prévu',mot:1,s:'Machines et outils à emporter'});
   return H({k:'Matériel du chantier',n:M.length,u:' '+pl(M.length,'outil'),s:[[cnt('pr'),'à prendre'],[cnt('lo'),'à louer'],[cnt('re'),cnt('re')>1?'loués':'loué'],[ok,'sur place']].filter(function(x){return x[0]}).map(function(x){return x[0]+' '+x[1]}).join(' · '),bar:Math.round(ok/M.length*100),cache:'.ch-mat>.sec-h'})}
  if(o==='notes'){var N=c.notes||[],l=N[N.length-1];return H({k:'Notes du chantier',n:N.length||'Aucune',u:N.length?' '+pl(N.length,'note'):'',mot:!N.length,s:l?'Dernière : '+String(l[1]).slice(0,60)+(String(l[1]).length>60?'…':''):'Touchez « Ajouter une note »'})}
@@ -473,14 +481,14 @@ function chwW(c,k,z,bad){var a=avc(c),f=cfin(c),n,h;
    '<span class="chw-bar"><i style="width:'+pe+'%"></i></span><span class="chw-kv"><span>À encaisser</span><b>'+eur(f.rest)+'</b></span><span class="chw-kv"><span>Achats</span><b>'+eur(reel)+(c.prev?' / '+eur(c.prev):'')+'</b></span>'+(window.PCMARGE?(function(){var m=PCMARGE.ch(c);return '<span class="chw-kv pcm-kv'+(m.reste<0?' neg':'')+'"><span>Il vous reste</span><b>'+eur(m.reste)+' HT</b></span>'})():''):'<small>Pas encore de devis</small>')+'</button>'}
  if(k==='four'&&z==='G'){var FL=((c.four||[]).concat(c.extra||[])).filter(function(x){return x[2]==='à prévoir'}),lv2=liv(c).filter(function(x){return !x.passe})[0];
   return '<button type="button" class="chw chw-G chw-gr" data-epk="four" data-chwgo="four"><span class="chw-l1"><b>Fournitures</b><span class="chw-i c2">'+SVG(PW.box)+'</span></span>'+
-   (FL.length?'<small>'+FL.length+' à prévoir</small>'+FL.slice(0,4).map(function(x){return '<span class="chw-kv"><span>'+esc(x[0])+'</span><b>'+esc(x[1]==null?'':String(x[1]))+'</b></span>'}).join(''):'<small>Rien à prévoir</small>')+
+   (aReclamer(c).length?'<small class="chw-rq">'+aReclamer(c).length+' à réclamer</small>':'')+(FL.length?'<small>'+FL.length+' à prévoir</small>'+FL.slice(0,4).map(function(x){return '<span class="chw-kv"><span>'+esc(x[0])+'</span><b>'+esc(x[1]==null?'':String(x[1]))+'</b></span>'}).join(''):'<small>Rien à prévoir</small>')+
    (lv2?'<span class="chw-kv chw-lv">'+SVG(PW.truck,16)+'<span>'+esc(lv2.t||'Livraison')+'</span><b>'+esc(lv2.quand||'')+'</b></span>':'')+'</button>'}
  if((k==='fin'||k==='four')&&z==='S'){var nb0=k==='four'?aPrevoir(c):(function(){var Z=window.PCMARGE&&PCMARGE.detail?PCMARGE.detail(c):null;return Z&&cliky()?Z.aLire.length:0})();/* 9/12 Finances : nombre = BL / factures à lire par Cliky */
   return '<button type="button" class="chw chw-S chw-r" data-epk="'+k+'" data-chwgo="'+k+'"><span class="chw-ri '+(k==='fin'?'c4':'c2')+'">'+(k==='fin'?SVG(PW.eur):SVG(PW.box))+'</span><span class="chw-rn">'+(k==='fin'?'Finances':'Fournitures')+'</span>'+(nb0?'<i class="chw-b">'+nb0+'</i>':'')+'</button>'}
  if(k==='fin'){n=c.fin.ht?Math.round(f.ttc-f.rest):null;
   return '<button type="button" class="chw chw-'+z+'" data-epk="fin" data-chwgo="fin"><span class="chw-h"><span class="chw-i c4">'+SVG(PW.eur)+'</span><span class="chw-n">'+(n==null?'—':n.toLocaleString('fr-FR')+'<small>€</small>')+'</span></span><span><b>Finances</b><small>'+(c.fin.ht?'encaissé sur '+eur(f.ttc).replace(/,\d\d/,''):(function(){var Z=window.PCMARGE&&PCMARGE.detail?PCMARGE.detail(c):null;return Z&&Z.tot?'dépensé '+eur(Z.tot).replace(/,\d\d/,'')+' HT':'pas encore de devis'})())+'</small>'+(c.fin.ht&&window.PCMARGE?(function(){var m=PCMARGE.ch(c);return '<small class="pcm-pt'+(m.reste<0?' neg':'')+'">il vous reste <b>'+eur(m.reste).replace(/,\d\d/,'')+' HT</b></small>'})():'')+'</span></button>'}
- if(k==='four'){n=aPrevoir(c);var lv=liv(c).filter(function(x){return !x.passe})[0];
-  return '<button type="button" class="chw chw-'+z+'" data-epk="four" data-chwgo="four"><span class="chw-h"><span class="chw-i c2">'+SVG(PW.box)+'</span><span class="chw-n">'+(n||(c.four||[]).length)+'</span></span><span><b>Fournitures</b><small>'+(n?'à prévoir':(c.four||[]).length?'tout est prêt':'rien à prévoir')+(lv?' · livr. '+esc(String(lv.quand||'').split(' ')[0].slice(0,3))+'.':'')+'</small>'+(function(){var M=matL(c),m=M.filter(function(x){return x.st!=='ok'}).length;/* 7/12 23h Cyril : différencier fournitures et matériel → ligne à part, le grand chiffre reste celui des fournitures */return M.length?'<small class="chw-mt">'+SVG(PW.tool,12)+(m?m+' outil'+(m>1?'s':'')+' à préparer':'matériel prêt')+'</small>':''})()+'</span></button>'}
+ if(k==='four'){n=aPrevoir(c);var lv=liv(c).filter(function(x){return !x.passe})[0],rq=aReclamer(c).length;
+  return '<button type="button" class="chw chw-'+z+'" data-epk="four" data-chwgo="four"'+(rq?' aria-label="Fournitures : '+rq+' à réclamer"':'')+'>'+(rq?'<i class="chw-b">'+rq+'</i>':'')+'<span class="chw-h"><span class="chw-i c2">'+SVG(PW.box)+'</span><span class="chw-n">'+(n||(c.four||[]).length)+'</span></span><span><b>Fournitures</b><small>'+(n?'à prévoir':(c.four||[]).length?'tout est prêt':'rien à prévoir')+(lv?' · livr. '+esc(String(lv.quand||'').split(' ')[0].slice(0,3))+'.':'')+'</small>'+(function(){var M=matL(c),m=M.filter(function(x){return x.st!=='ok'}).length;/* 7/12 23h Cyril : différencier fournitures et matériel → ligne à part, le grand chiffre reste celui des fournitures */return M.length?'<small class="chw-mt">'+SVG(PW.tool,12)+(m?m+' outil'+(m>1?'s':'')+' à préparer':'matériel prêt')+'</small>':''})()+'</span></button>'}
  if(k==='af'){var T=aFaireL(c),m=z==='G'?4:2;
   return '<div class="chw chw-'+z+' chw-af" data-epk="af"><span class="chw-l1"><b>À faire</b><button type="button" class="chw-tv" data-chwaf>'+(T.length>m?T.length+' · tout voir ›':T.length?'':'')+'</button></span>'+
    (T.length?T.slice(0,m).map(function(t){return '<button type="button" class="chw-li" data-aller="'+t[0]+'"><span class="k">'+t[1]+'</span><span class="tx">'+esc(t[2])+'</span><span class="go">›</span></button>'}).join(''):'<p class="chw-vide">Rien d\'urgent sur ce chantier.</p>')+'</div>'}
@@ -634,8 +642,8 @@ function procheF(a,b){var A=motsF(a),B=motsF(b);if(!A.length||!B.length)return 0
 function qteF(t){var m=String(t||'').replace(',','.').match(/[\d.]+/);return m?+m[0]:0}
 function rapproche(c,lignes){var F=c.four||[],pris={},R={ok:[],manque:[],plus:[]};
  (lignes||[]).filter(function(l){return +l.quantite>0&&!/livraison|transport|frais de port|\bport\b|eco-?participation|écoparticipation|remise|acompte/i.test(l.designation||'')}).forEach(function(l){
-  var nom=l.article||l.designation,best=-1,sc=0;F.forEach(function(x,i){if(pris[i])return;var v=Math.max(procheF(nom,x[0]),procheF(l.designation,x[0]));if(v>sc){sc=v;best=i}});
-  if(best>=0&&sc>=.6){pris[best]=1;var x=F[best],bes=qteF(x[1]),q=+l.quantite;if(bes&&q+1e-9<bes)R.manque.push({i:best,x:x,q:q,bes:bes,l:l});else R.ok.push({i:best,x:x,q:q,l:l})}
+  var nom=l.article||l.designation,best=-1,sc=0;F.forEach(function(x,i){if(pris[i])return;var v=Math.max(procheF(nom,x[0]),procheF(l.designation,x[0]))*(x[2]==='livré'||x[2]==='pris au dépôt'?.95:1);if(v>sc){sc=v;best=i}});
+  if(best>=0&&sc>=.6){pris[best]=1;var x=F[best],bes=qteF(x[1]),q=+l.quantite+fourDeja(x);if(bes&&q+1e-9<bes)R.manque.push({i:best,x:x,q:q,bes:bes,l:l});else R.ok.push({i:best,x:x,q:q,l:l})}
   else R.plus.push({l:l,q:+l.quantite})});
  return R}
 function rapprocheHTML(R,bl){var n=R.ok.length+R.manque.length+R.plus.length;if(!n)return '';var h='<br><b>Fournitures</b>';
@@ -643,9 +651,14 @@ function rapprocheHTML(R,bl){var n=R.ok.length+R.manque.length+R.plus.length;if(
  if(R.manque.length)h+='<br><span style="color:#B4632B">⚠ Il en manque : '+R.manque.map(function(o){return esc(o.x[0])+' ('+fr(o.q)+' sur '+fr(o.bes)+')'}).join(', ')+'</span>';
  if(R.plus.length)h+='<br>+ '+R.plus.length+' ajouté'+(R.plus.length>1?'s':'')+' aux Fournitures : '+R.plus.map(function(o){return esc(o.l.designation)}).join(', ');
  return h}
-function rapprocheFaire(c,R){c.four=c.four||[];
- R.ok.forEach(function(o){o.x[2]='livré'});
- R.manque.forEach(function(o){var m=Math.round((o.bes-o.q)*100)/100;o.x[1]=fr(o.bes)+' u · '+fr(o.q)+' livrée'+(o.q>1?'s':'')+', '+fr(m)+' manquante'+(m>1?'s':'');o.x[2]='commandé'});
+/* 9/12 « rester logique » : une 2e livraison complète la 1re (les quantités livrées s'additionnent) ; tout livré = « livré » et plus rien de manquant */
+function fourDeja(x){if(x[2]==='livré'||x[2]==='pris au dépôt')return 0;var m=String(x[1]||'').replace(',','.').match(/([\d.]+)\s*livrée/);return m?+m[1]:0}
+function fourComplet(x){var q=window.fourQ?fourQ(x):x[1];if(q!==x[1])x[1]=q;if(x.length>7)x.length=7}
+function rapprocheFaire(c,R,doc){c.four=c.four||[];
+ R.ok.forEach(function(o){o.x[2]='livré';fourComplet(o.x)});
+ R.manque.forEach(function(o){var m=Math.round((o.bes-o.q)*100)/100,q0=String(o.x[1]||'').split(' · ')[0];o.x[1]=(/^\s*[\d.,]+\s*\S/.test(q0)?q0:fr(o.bes)+' u')+' · '+fr(o.q)+' livrée'+(o.q>1?'s':'')+', '+fr(m)+' manquante'+(m>1?'s':'');o.x[2]='commandé';
+  /* d'où vient l'article (fournisseur, n° du bon) pour pouvoir le réclamer plus tard depuis les Fournitures */
+  if(doc){while(o.x.length<7)o.x.push(null);o.x[7]={fo:doc.fo||'',num:doc.num||''}}});
  R.plus.forEach(function(o){c.four.push([o.l.designation,fr(o.q)+' '+(o.l.conditionnement&&!/^\d/.test(o.l.conditionnement)?o.l.conditionnement:'u'),'livré','cliky'])})}
 
 /* ---------- le Scanner du chantier ---------- */
@@ -850,7 +863,7 @@ function scanApplique(c,d,ty,lu,ht,MQ,calme){var dd=lu&&lu.document||{},m=montan
     if(ty==='ff'&&!d.mt&&m.ttc>0)d.mt=m.ttc;
     finLignes(d,ty,lu,m);
     var hz=hausse(lu);if(hz>0.5)d.hausse=Math.round(hz*100)/100;
-    if(ty!=='df'){var R=rapproche(c,lu&&lu.lignes);if(R.ok.length||R.manque.length||R.plus.length){rapprocheFaire(c,R);d.four={ok:R.ok.length,manque:R.manque.length,plus:R.plus.length}}
+    if(ty!=='df'){var R=rapproche(c,lu&&lu.lignes);if(R.ok.length||R.manque.length||R.plus.length){rapprocheFaire(c,R,{fo:d.fo||dd.fournisseur||'',num:dd.numero||''});d.four={ok:R.ok.length,manque:R.manque.length,plus:R.plus.length}}
      if(R.manque.length)MQ.push({fo:d.fo||dd.fournisseur||'',num:dd.numero||'',L:R.manque.map(function(o){return {n:o.x[0],q:Math.round((o.bes-o.q)*100)/100}})})}
     try{saveCH()}catch(_){}
     if(ty==='ff'&&window.PCDEP){var p=(PCDEP.liste()||[]).filter(function(z){return z.doc===d.id})[0];if(p){if(!p.ttc&&m.ttc>0){p.ht=m.ht;p.ttc=m.ttc;p.tva=m.tva}if(dd.fournisseur&&(!p.ou||p.ou==='Facture fournisseur'))p.ou=dd.fournisseur;if(PCDEP.garde)PCDEP.garde()}}
@@ -958,7 +971,7 @@ function manquants(c,MQ){var tout=[];MQ.forEach(function(m){m.L.forEach(function
  var corps='Bonjour,\n\nSur '+(nums.length?'votre bon de livraison n° '+nums.join(', '):'votre dernière livraison')+' pour le chantier '+c.n+(c.v?' ('+c.v+')':'')+', il manque :\n'+tout.map(function(x){return '- '+x.n+' : '+fr(x.q)}).join('\n')+'\n\nPouvez-vous me dire quand ils seront livrés ?\n\nMerci,';
  X.xopen('Il manque '+tout.length+' article'+(tout.length>1?'s':''),(fo?fo+' · ':'')+c.n,
   '<div class="card lst">'+tout.map(function(x){return '<div class="it"><span class="tx"><b>'+esc(x.n)+'</b><small>'+fr(x.q)+' manquant'+(x.q>1?'s':'')+'</small></span></div>'}).join('')+'</div><p class="hint" style="margin-top:10px">Ils restent « commandé » dans les Fournitures du chantier.</p>',
-  '<button class="btn" id="mq-liv">Prévoir la livraison</button><a class="btn go" id="mq-mail" href="mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent('Articles manquants · '+c.n)+'&body='+encodeURIComponent(corps)+'">Relancer '+(fo?esc(fo.split(' ').slice(0,2).join(' ')):'le fournisseur')+'</a>',function(){
+  '<button class="btn" id="mq-liv">Livraison</button><a class="btn go" id="mq-mail" href="mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent('Articles manquants · '+c.n)+'&body='+encodeURIComponent(corps)+'">Relancer '+(fo?esc(fo.replace(/\s*[(\-–].*$/,'').split(' ').slice(0,2).join(' ')||fo):'le fournisseur')+'</a>',function(){
   $('#mq-liv').addEventListener('click',function(){X.xclose();var dm=new Date(X.TODAY);dm.setDate(dm.getDate()+1);var iso=dm.getFullYear()+'-'+('0'+(dm.getMonth()+1)).slice(-2)+'-'+('0'+dm.getDate()).slice(-2);
    setTimeout(function(){if(window.PCPLAN&&PCPLAN.fiche)PCPLAN.fiche({ty:'liv',ch:c.id,d:iso,s:'08:00'})},350)});
   $('#mq-mail').addEventListener('click',function(){setTimeout(function(){X.xclose()},300)})})}
@@ -1161,7 +1174,7 @@ function rentaRF(c){var R=rentaData(c),f=R.f,m=R.m;
     Ce que Cliky lit dans les BL et factures (outils / consommables par catégorie, 9/12) alimente les lignes Dépensé. */
  var Z=window.PCMARGE&&PCMARGE.detail&&c.fin?PCMARGE.detail(c):null,ht=+c.fin.ht||0,tot=Z?Z.tot:0,base=Math.max(ht,tot)||1;
  var top=function(z){return z.F.slice(0,2).map(function(x){return x.n+' '+e0(x.t)}).join(' · ')};
- var nLi=Z?Z.aLire.filter(function(d){return !lqEn(d.id)&&!d.adbl}).length:0,nQ=lqNb(c),nF=R.FF.length+R.FFs.length,nB=R.BL.length,nC=R.CMD.length;
+ var nLi=Z?Z.aLire.filter(function(d){return !lqEn(d.id)&&!d.adbl}).length:0,nQ=lqNb(c),nF=R.FF.length+R.FFs.length,nB=R.BL.length;
  /* 9/12 11h : une seule ligne pour Vendu + Encaissé (le curseur se remplit au fil des paiements) */
  /* 9/12 11h15 Cyril « regarde les concurrents… petit et simple, compris en un coup d'œil » :
     façon banques (Qonto, Revolut) et logiciels de chantier (prévu / dépensé par poste) : deux petites cartes, lignes courtes,
@@ -1213,8 +1226,7 @@ function rentaOuvre(c,k){LQW={c:c,k:k};var R=rentaData(c),f=R.f,m=R.m,h='',t='',
  else if(k==='pieces'){t='Documents';var nb=aLire('bl').length,nf=aLire('ff').length,ht=+c.fin.ht||0,encH=ht&&f.ttc?Math.round((f.ttc-f.rest)/f.ttc*ht*100)/100:0;
   h=rfTete('Documents du chantier',String(R.BL.length+R.FF.length+R.FFs.length),'',(aLire().length&&cliky()?aLire().length+' à lire par Cliky · ':'')+'tout ce qui prouve les dépenses')+
    fnList([{a:'data-rfr2="fact"',ic:IC.fact,t:'Devis et factures',m:ht?e0(encH)+' / '+e0(ht)+U():'',s:ht?(f.rest?'reste '+e0(ht-encH)+U()+' à encaisser':'tout est encaissé'):'pas encore de devis'},{a:'data-rfr2="bl"',ic:SVG(PW.truck),t:'Bons de livraison',m:m&&m.bl?e0(m.bl)+U():'',s:R.BL.length?R.BL.length+' bon'+(R.BL.length>1?'s':'')+(m&&m.nbl?' · '+m.nbl+' en attente de facture':''):'aucun pour l\'instant',pt:cliky()?nb:0},
-    {a:'data-rfr2="ff"',ic:SVG(PW.fact),t:'Factures fournisseur',m:R.FF.length?e0(R.FF.reduce(function(a2,x){return a2+(+x.mt||0)},0)):'',s:(R.FF.length+R.FFs.length)?(R.FF.length+R.FFs.length)+' facture'+((R.FF.length+R.FFs.length)>1?'s':'')+(R.FFs.length?' · '+R.FFs.length+' pas encore lue'+(R.FFs.length>1?'s':''):''):'aucune pour l\'instant',pt:cliky()?nf:0},
-    {a:'data-rfr2="cmd"',ic:IC.cart||SVG(PW.box),t:'Commandes',s:R.CMD.length?R.CMD.length+' en cours':'aucune'}],1);
+    {a:'data-rfr2="ff"',ic:SVG(PW.fact),t:'Factures fournisseur',m:R.FF.length?e0(R.FF.reduce(function(a2,x){return a2+(+x.mt||0)},0)):'',s:(R.FF.length+R.FFs.length)?(R.FF.length+R.FFs.length)+' facture'+((R.FF.length+R.FFs.length)>1?'s':'')+(R.FFs.length?' · '+R.FFs.length+' pas encore lue'+(R.FFs.length>1?'s':''):''):'aucune pour l\'instant',pt:cliky()?nf:0}],1);/* 9/12 Cyril : plus de « Commandes » ici, c'est le rôle des Fournitures (commandé, livré, à réclamer) */
   pied=relBtn(aLire())}
  else if(k==='bl'){t='Bons de livraison';var Lb=aLire('bl');
   h=rfTete('Livré',eur(m?m.bl:0),U().trim(),R.BL.length+' bon'+(R.BL.length>1?'s':'')+(m&&m.nbl?' · '+m.nbl+' en attente de facture':''))+
@@ -1249,10 +1261,6 @@ function rentaOuvre(c,k){LQW={c:c,k:k};var R=rentaData(c),f=R.f,m=R.m,h='',t='',
    ((R.FF.length+R.FFs.length)?fnList(R.FFs.map(function(d){return {a:'data-chsv="'+d.id+'"',ic:SVG(PW.fact),t:d.fo||d.n||d.t,m:lqEn(d.id)?'':'à lire',pt:cliky()&&!lqEn(d.id)?'!':0,s:(lqEn(d.id)?'Cliky la lit…':d.luKo?lqKo(d):'pas encore lue par Cliky')+' · '+String(d.d||'').split(' · ')[0]}})
     .concat(R.FF.map(function(x){var T=R.FF.reduce(function(a2,y){return a2+(+y.mt||0)},0);return {a:x.a||'',ic:SVG(PW.fact),t:x.t,s:x.s,m:eur(x.mt)+(x.ttc&&!AE()?' TTC':U()),p:T?(+x.mt||0)/T*100:0}})),1):'')+
    ((R.FF.length+R.FFs.length)?'':rfVide('Aucune facture fournisseur. Scannez-la depuis le chantier : elle arrive ici et dans le coût.'));pied=relBtn(aLire('ff'))}
- else if(k==='cmd'){t='Commandes';
-  h=rfTete('Fournitures commandées',String(R.CMD.length),'',R.BL.length+' bon'+(R.BL.length>1?'s':'')+' de livraison scanné'+(R.BL.length>1?'s':''))+
-   rfTu(R.BL.map(function(d){return {a:'data-chsv="'+d.id+'"',ic:SVG(PW.truck),t:d.fo||d.t,s:'Livré '+String(d.d||'').replace(/^\S+\s/,''),m:d.mt?eur(d.mt)+' TTC':null}}).concat(R.CMD.map(function(x){return {ic:SVG(PW.box),t:x[0],s:x[2]+(x[1]?' · '+x[1]:'')}})))+
-   (R.CMD.length||R.BL.length?'':rfVide('Rien de commandé pour l\'instant. Les fournitures commandées et les bons de livraison scannés arrivent ici.'))}
  else if(k==='facturer'){
   if(!c.fin.ht){X.toast('Créez d\'abord le devis','La facture reprend les lignes du devis.');return}
   if(!f.rest){X.toast('Tout est facturé','Ce chantier est entièrement facturé.');return}
@@ -1327,8 +1335,9 @@ function fourOuv(){var L=document.querySelectorAll('#ch-four .it.fo');[].forEach
   if(bt)bt.setAttribute('aria-label',o?'Replier le nom':'Voir tout le nom')})}
 document.addEventListener('click',function(e){var bt=e.target.closest&&e.target.closest('#ch-four .fo-ouv-b');if(!bt)return;e.preventDefault();e.stopPropagation();FOUV[bt.dataset.k]=!FOUV[bt.dataset.k];fourOuv()},true);
 addEventListener('resize',function(){requestAnimationFrame(fourOuv)});
-function fourLi(c){var F=c.four||[],td=F.filter(function(x){return x[2]==='à prévoir'}).length;
- return '<button type="button" class="fo-tu fo-lst" data-fotu="liste"><span class="fo-ti">'+SVG(PW.box)+'</span><b>Fournitures</b><small>'+(F.length?F.length+' article'+(F.length>1?'s':'')+(td?' · '+td+' à prévoir':''):'Notez ce dont vous avez besoin')+'</small></button>'}
+function fourLi(c){var F=c.four||[],td=F.filter(function(x){return x[2]==='à prévoir'}).length,rq=aReclamer(c).length;
+ /* 9/12 : rond rouge avec le nombre d'articles à réclamer (il en manque à la livraison) */
+ return '<button type="button" class="fo-tu fo-lst" data-fotu="liste"'+(rq?' aria-label="Fournitures : '+rq+' à réclamer"':'')+'><span class="fo-ti">'+SVG(PW.box)+'</span>'+(rq?'<i class="fo-pt">'+rq+'</i>':'')+'<b>Fournitures</b><small>'+(F.length?F.length+' article'+(F.length>1?'s':'')+(rq?' · '+rq+' à réclamer':'')+(td?' · '+td+' à prévoir':''):'Notez ce dont vous avez besoin')+'</small></button>'}
 /* le bloc Fournitures montre autant d'articles entiers que la place permet (jamais une ligne coupée), puis « + N autres » */
 function fourLstFit(){var t=document.querySelector('#ch-four .fo-tu.fo-lst');if(!t)return;var d=t.querySelector('.fo-det');if(!d)return;var L=[].slice.call(d.querySelectorAll('.fo-dl')),m=d.querySelector('.fo-dm'),n=L.length;if(!n)return;
  if(!m&&n){m=document.createElement('span');m.className='fo-dm';d.appendChild(m)}L.forEach(function(x){x.hidden=false});if(m)m.hidden=true;
@@ -2322,8 +2331,10 @@ function lier(c){var id=c.id;
  $$('#chx [data-addfact]').forEach(function(b){b.addEventListener('click',function(){var card=$('#ch-cout');card.insertAdjacentHTML('beforeend','<div class="airead" style="margin-top:10px"><span class="spin"></span>Lecture du bon de livraison…</div>');setTimeout(function(){c.fact.push({n:'Placo Dauphiné',ty:'Bon de livraison',ref:'[n° de BL]',d:'à l\'instant',tot:31.30,L:[['Enduit à joint · sac de 25 kg','1 u','1 u','ok'],['Bande armée d\'angle','1 rouleau','1 rouleau','ok']]});c.reel.push(['Placo Dauphiné · bon de livraison','31,30']);c.four.forEach(function(x){if(/Bande armée|Enduit/.test(x[0]))x[2]='livré'});saveCH();attente('fact');recharger('fin','#ch-cout');X.toast('Bon de livraison lu et rapproché','2 lignes livrées · coût du chantier mis à jour.');},1500)})});
  /* fournitures */
  var FST=X.FST||['à prévoir','prix demandé','commandé','livré','pris au dépôt'];
- $$('#chx [data-fchk]').forEach(function(b){b.addEventListener('change',function(){var x=c.four[+b.dataset.fchk];x[2]=b.checked?(x[2]==='pris au dépôt'?x[2]:'livré'):'à prévoir';if(x[5])c.fst[x[5]]=x[2];saveCH();attente('four');recharger('four','#ch-four')})});
- $$('#chx [data-fst]').forEach(function(b){b.addEventListener('click',function(){var x=c.four[+b.dataset.fst];x[2]=FST[(FST.indexOf(x[2])+1)%FST.length];if(x[5])c.fst[x[5]]=x[2];saveCH();recharger('four','#ch-four')})});
+ $$('#chx [data-fchk]').forEach(function(b){b.addEventListener('change',function(){var x=c.four[+b.dataset.fchk];x[2]=b.checked?(x[2]==='pris au dépôt'?x[2]:'livré'):'à prévoir';if(b.checked)fourComplet(x);if(x[5])c.fst[x[5]]=x[2];saveCH();attente('four');recharger('four','#ch-four')})});
+ $$('#chx [data-fst]').forEach(function(b){b.addEventListener('click',function(){var x=c.four[+b.dataset.fst];x[2]=FST[(FST.indexOf(x[2])+1)%FST.length];if(x[2]==='livré'||x[2]==='pris au dépôt')fourComplet(x);if(x[5])c.fst[x[5]]=x[2];saveCH();recharger('four','#ch-four')})});
+ /* 9/12 : « N manquantes · à réclamer » sous l'article = relancer le fournisseur ou prévoir la livraison */
+ $$('#chx [data-fmq]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var x=c.four[+b.dataset.fmq];if(x)reclamer(c,[x])})});
  var ff=$('#ch-ff');if(ff){ff.addEventListener('submit',function(e){e.preventDefault();var a=$('#ch-fa').value.trim(),q=$('#ch-fq').value.trim();if(!a)return;var fu=(($('#ch-fq').placeholder||'').match(/\(([^)]+)\)/)||[])[1];if(q&&fu&&/^[\d\s,.]+$/.test(q))q+=' '+fu;(c.cote?(c.extra=c.extra||[]):c.four).push([a,q||'1 u','à prévoir','main']);saveCH();attente('four');recharger('four','#ch-ff');X.toast('Ajouté aux fournitures',a+(q?' · '+q:''));});
   /* 7/12 Cyril : « Ajouter » de la barre d'outils = Article (produits proposés) puis Quantité à la molette, puis ajouté */
   var fa=$('#ch-fa'),fq=$('#ch-fq'),fad=$('#ch-fadd'),fAj=false;
