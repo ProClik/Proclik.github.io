@@ -229,16 +229,6 @@ if(menu&&X)menu.addEventListener('click',function(){
     aidesUI();var w=this.querySelector('.sw');w.classList.toggle('on',!sansAides);w.setAttribute('aria-checked',String(!sansAides));
     toast(sansAides?'Aides cachées':'Aides de retour',sansAides?'Vous pouvez les rallumer ici à tout moment.':'Les explications sont revenues dans chaque menu.');
   });
-  /* 9/12 (Cyril) : essai des mouvements fluides (fluide.js) depuis l'appli installée, où l'on ne peut pas taper ?fluide=1 */
-  var fl=true;try{fl=localStorage.getItem('pc-fluide')!=='0'}catch(e){}
-  var bf=d.createElement('button');bf.id='rg-fluide';
-  bf.innerHTML='<span class="av">'+IC.aide+'</span><span class="tx"><b>Fluidité</b><small>Les pages glissent comme sur iPhone</small></span><span class="sw'+(fl?' on':'')+'" role="switch" aria-checked="'+fl+'"></span>';
-  var ra=$('#rg-aides');ra.parentNode.insertBefore(bf,ra.nextSibling);
-  bf.addEventListener('click',function(){
-    fl=!fl;try{localStorage.setItem('pc-fluide',fl?'1':'0')}catch(e){}
-    var w=this.querySelector('.sw');w.classList.toggle('on',fl);w.setAttribute('aria-checked',String(fl));
-    setTimeout(function(){location.replace(location.pathname+(fl?'?fluide=1':'?fluide=0'))},250);
-  });
   var rb=$('#rg-barre');if(rb)rb.addEventListener('click',barre);
   /* « Une question ? » : devient un vrai message à Cyril (avant, il n'envoyait rien) */
   var h=$('#m-help',c);

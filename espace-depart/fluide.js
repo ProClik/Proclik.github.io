@@ -15,7 +15,7 @@
 "use strict";
 var d=document,root=d.documentElement,W=window;
 var Q=location.search;
-/* 9/12 21h46 Cyril « on peut pas le faire de base ? » : actif pour tout le monde ; Réglages › Fluidité (ou ?fluide=0) l'éteint sur l'appareil */
+/* 9/12 21h46 Cyril « on peut pas le faire de base ? » : actif pour tout le monde ; ?fluide=0 l'éteint sur l'appareil (pas de bouton : Cyril 21h48) */
 var ON=(function(){try{return localStorage.getItem("pc-fluide")!=="0"}catch(e){return true}})();
 if(/[?&]fluide=1/.test(Q)){ON=true;try{localStorage.setItem("pc-fluide","1")}catch(e){}}
 if(/[?&]fluide=0/.test(Q)){ON=false;try{localStorage.setItem("pc-fluide","0")}catch(e){}}

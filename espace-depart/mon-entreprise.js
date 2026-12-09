@@ -12,7 +12,7 @@ var d=document,$=function(s,r){return (r||d).querySelector(s)};
 var GROUPES=[['rg-moi','Mon entreprise',['m-id','rg-ftva','rg-coul']],
  ['rg-trav','Mon travail',['m-achats','rg-ent','hb-ligne','mm-ligne','mo-opt']],
  ['rg-equ','Mon équipe',['rl-qv']],
- ['rg-aff','Mon affichage',['m-simple','rg-aides','rg-fluide','rg-barre','m-inst','m-welcome']],
+ ['rg-aff','Mon affichage',['m-simple','rg-aides','rg-barre','m-inst','m-welcome']],
  ['rg-aide','Aide',['rg-help']]];
 var CACHES=['rg-beta','m-net','rl-m','rg-ecoul','rg-fcoul'];
 var ORDRE=[];GROUPES.forEach(function(g){ORDRE=ORDRE.concat(g[2])});
