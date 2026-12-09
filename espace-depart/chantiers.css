@@ -1896,3 +1896,5 @@ html.rf .phx-on::before{content:"";position:absolute;inset:0;z-index:2;border-ra
 #ch-cam .cam-pn{color:rgba(255,255,255,.55)}
 html.rf .phx-sel{touch-action:none}
 html.rf .phx-t{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* 9/12 18h50 : Déplacer + Supprimer sous la photo en grand */
+#ch-phv .phv-pa{max-width:260px;margin-top:14px}

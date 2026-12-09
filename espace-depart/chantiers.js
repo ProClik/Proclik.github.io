@@ -373,7 +373,7 @@ function heroSous(c,o){var at=function(k,v){return v==null||v===''?'':' data-'+k
  if(o==='mat'){var M=matL(c),cnt=function(e){return M.filter(function(m){return m.st===e}).length},ok=cnt('ok');if(!M.length)return H({k:'Matériel du chantier',n:'Rien de prévu',mot:1,s:'Machines et outils à emporter'});
   return H({k:'Matériel du chantier',n:M.length,u:' '+pl(M.length,'outil'),s:[[cnt('pr'),'à prendre'],[cnt('lo'),'à louer'],[cnt('re'),cnt('re')>1?'loués':'loué'],[ok,'sur place']].filter(function(x){return x[0]}).map(function(x){return x[0]+' '+x[1]}).join(' · '),bar:Math.round(ok/M.length*100),cache:'.ch-mat>.sec-h'})}
  if(o==='notes'){var N=c.notes||[],l=N[N.length-1];return H({k:'Notes du chantier',n:N.length||'Aucune',u:N.length?' '+pl(N.length,'note'):'',mot:!N.length,s:l?'Dernière : '+String(l[1]).slice(0,60)+(String(l[1]).length>60?'…':''):'Touchez « Ajouter une note »'})}
- if(o==='photo'&&rfOn()&&phPiece(c)){var pp=phPiece(c),PL=(c.ph||[]).filter(function(x){return phCle(x)===pp}),qq=PL[PL.length-1],SL=phSel(c);return H({k:'Photos de la pièce',n:PL.length,u:' '+pl(PL.length,'photo'),s:SL?(SL.S.length?SL.S.length+' photo'+(SL.S.length>1?'s':'')+' choisie'+(SL.S.length>1?'s':''):'Touchez les photos à déplacer'):'Dernière : '+phQuand(qq[3])})}
+ if(o==='photo'&&rfOn()&&phPiece(c)){var pp=phPiece(c),PL=(c.ph||[]).filter(function(x){return phCle(x)===pp}),qq=PL[PL.length-1],SL=phSel(c);return H({k:'Photos de la pièce',n:PL.length,u:' '+pl(PL.length,'photo'),s:SL?(SL.S.length?SL.S.length+' photo'+(SL.S.length>1?'s':'')+' choisie'+(SL.S.length>1?'s':''):'Touchez les photos à déplacer ou supprimer'):'Dernière : '+phQuand(qq[3])})}
  if(o==='photo'&&rfOn()){var P2=c.ph||[],q2=P2[P2.length-1];return H({k:'Photos du chantier',n:P2.length||'Aucune',u:P2.length?' '+pl(P2.length,'photo'):'',mot:!P2.length,s:q2?'Dernière : '+phCle(q2)+' · '+phHeure(q2[3]):'Touchez « Prendre une photo »',go:q2?'[data-php="'+esc(phCle(q2))+'"]':''})}
  if(o==='photo'){var P=c.ph||[],q=P[P.length-1];return H({k:'Photos du chantier',n:P.length||'Aucune',u:P.length?' '+pl(P.length,'photo'):'',mot:!P.length,s:q?'Dernière : '+q[0]:'Touchez « Ajouter une photo »',cache:'#ch-ph>.row',go:q?'[data-phv="'+(P.length-1)+'"]':''})}
  if(o==='plan')return H({k:'Plan du chantier',n:'Plan & cotes',mot:1,s:'Pièces, cotes et photos par mur',go:'[data-chplan],[data-openplan]'});
@@ -1363,7 +1363,8 @@ function dosOuvrir(c,k){var g=(c._dosG||[]).filter(function(x){return x[0]===k})
    X.xclose();setTimeout(function(){scanChantier(c,ty0,fx);setTimeout(function(){L.forEach(scanLire)},60)},300)})})})}
 /* 7/12 23h45 Cyril OK : la photo en grand (appui sur le bloc noir = la dernière ; appui sur une photo = celle-là), glisser ou ‹ › pour les autres */
 function phVoir(c,i,OP){var P=c.ph||[],bougee=0;if(!P.length)return;var o=document.getElementById('ch-phv');if(o)o.remove();o=document.createElement('div');o.id='ch-phv';o.setAttribute('role','dialog');o.setAttribute('aria-label','Photo en grand');
- o.innerHTML='<div class="phv-h"><span class="phv-t"><b></b><small></small>'+(OP&&OP.c?'<button type="button" class="phv-no phv-dep" data-phvd>Changer de pièce</button>':'')+'</span><button type="button" class="phv-r" data-phvx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button></div><div class="phv-im"><div class="phv-tr"><span></span><span></span><span></span></div></div><div class="phv-b"><button type="button" class="phv-r" data-phvp aria-label="Photo précédente">'+SVG('<path d="M15 5l-7 7 7 7"/>')+'</button><span class="phv-n"></span><button type="button" class="phv-r" data-phvn aria-label="Photo suivante">'+SVG('<path d="M9 5l7 7-7 7"/>')+'</button></div>';
+ o.innerHTML='<div class="phv-h"><span class="phv-t"><b></b><small></small></span><button type="button" class="phv-r" data-phvx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button></div><div class="phv-im"><div class="phv-tr"><span></span><span></span><span></span></div></div><div class="phv-b"><button type="button" class="phv-r" data-phvp aria-label="Photo précédente">'+SVG('<path d="M15 5l-7 7 7 7"/>')+'</button><span class="phv-n"></span><button type="button" class="phv-r" data-phvn aria-label="Photo suivante">'+SVG('<path d="M9 5l7 7-7 7"/>')+'</button></div>'+
+  (OP&&OP.c?'<div class="phv-act phv-pa"><button type="button" class="phv-a" data-phvd><span class="phv-r">'+SVG('<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/><path d="M9 13h6M12.5 10.5L15 13l-2.5 2.5"/>')+'</span><small>Déplacer</small></button><button type="button" class="phv-a" data-phvs><span class="phv-r">'+SVG('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5M14 11v5"/>')+'</span><small>Supprimer</small></button></div>':'');
  document.body.appendChild(o);var tr=o.querySelector('.phv-tr'),S=tr.children,bouge=false;
  function m(k){return (k%P.length+P.length)%P.length}
  function pose(x,anim){tr.style.transition=anim?'transform .26s cubic-bezier(.2,.8,.2,1)':'none';tr.style.transform='translateX(calc(-100% + '+x+'px))'}
@@ -1373,11 +1374,16 @@ function phVoir(c,i,OP){var P=c.ph||[],bougee=0;if(!P.length)return;var o=docume
   o.querySelector('.phv-n').textContent=(i+1)+' / '+P.length;o.querySelector('[data-phvp]').hidden=o.querySelector('[data-phvn]').hidden=P.length<2;pose(0,false)}
  function va(d){if(bouge||P.length<2)return;bouge=true;var w=tr.offsetWidth;pose(-d*w,true);setTimeout(function(){i+=d;vue();bouge=false},270)}
  function ferme(){document.removeEventListener('keydown',kb);o.remove();if(bougee)recharger('photo')}
+ /* 9/12 18h50 Cyril « on ne peut pas les supprimer » : Supprimer, deux appuis (rien n'est supprimé sans que l'artisan confirme) */
+ var arm=0,ta=0;function supprime(){var b=o.querySelector('[data-phvs]');
+  if(!arm){arm=1;b.classList.add('arm');b.querySelector('small').textContent='Encore pour supprimer';clearTimeout(ta);ta=setTimeout(function(){if(!o.isConnected)return;arm=0;b.classList.remove('arm');b.querySelector('small').textContent='Supprimer'},3500);return}
+  arm=0;clearTimeout(ta);b.classList.remove('arm');b.querySelector('small').textContent='Supprimer';
+  var k=OP.idx[i];phEnleve(OP.c,[k]);bougee=1;P.splice(i,1);OP.idx.splice(i,1);OP.idx=OP.idx.map(function(j){return j>k?j-1:j});X.toast('Photo supprimée','');if(!P.length){ferme();return}vue()}
  /* 9/12 Cyril : déplacer la photo vers une autre pièce d'un appui */
  function deplace(){var k=OP.idx[i],de=phCle(P[i]);phPanneau(o,OP.c,de,'Déplacer la photo vers…',function(p){if(p===de)return;phDeplace(OP.c,[k],p,de);bougee=1;P.splice(i,1);OP.idx.splice(i,1);if(!P.length){ferme();return}vue()})}
  function kb(e){if(e.key==='Escape')ferme();if(e.key==='ArrowLeft')va(-1);if(e.key==='ArrowRight')va(1)}
  document.addEventListener('keydown',kb);
- o.addEventListener('click',function(e){if(e.target.closest('.phd'))return;if(e.target.closest('[data-phvd]'))deplace();else if(e.target.closest('[data-phvx]'))ferme();else if(e.target.closest('[data-phvp]'))va(-1);else if(e.target.closest('[data-phvn]'))va(1)});
+ o.addEventListener('click',function(e){if(e.target.closest('.phd'))return;if(e.target.closest('[data-phvd]'))deplace();else if(e.target.closest('[data-phvs]'))supprime();else if(e.target.closest('[data-phvx]'))ferme();else if(e.target.closest('[data-phvp]'))va(-1);else if(e.target.closest('[data-phvn]'))va(1)});
  o.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true}); /* le glisser-retour de la page ne doit pas partir sous la photo */
  var x0=null,t0=0,dx=0,im=o.querySelector('.phv-im');
  im.addEventListener('pointerdown',function(e){if(bouge)return;x0=e.clientX;t0=Date.now();dx=0;try{im.setPointerCapture(e.pointerId)}catch(_){}});
@@ -1535,9 +1541,10 @@ function phGroupes(c){var G={},O=[];(c.ph||[]).forEach(function(p,i){var k=phCle
  O.sort(function(a,b){return G[b][G[b].length-1]-G[a][G[a].length-1]});return O.map(function(k){return {pc:k,L:G[k].slice().reverse()}})}
 function photosRF(c){var P=c.ph||[],pc=phPiece(c),S=phSel(c);
  return (S?'<button type="button" hidden id="ch-psx" data-outil data-ol="Annuler" data-oi="x">Annuler</button>'+
+  '<button type="button" hidden id="ch-psdel" data-outil data-ol="Supprimer" data-oi="del">Supprimer</button>'+
   '<button type="button" hidden id="ch-psok" data-outil="p" data-ol="Touchez les photos" data-oi="dep">Déplacer</button>':
   '<button type="button" hidden id="ch-pgal" data-outil data-ol="Choisir" data-oi="gal">Choisir des photos</button>'+
-  (pc?'<button type="button" hidden id="ch-psel" data-outil data-ol="Déplacer" data-oi="dep" data-oo="6">Déplacer des photos</button>':'')+
+  (pc?'<button type="button" hidden id="ch-psel" data-outil data-ol="Trier" data-oi="dep" data-oo="6">Trier les photos : déplacer ou supprimer</button>':'')+
   '<button type="button" hidden id="ch-pcam" data-outil="p" data-ol="Prendre des photos" data-oi="cam">Prendre des photos</button>')+
   (P.length?'<div class="phx" id="ch-phx"'+(pc?' data-pc="'+esc(pc)+'"':'')+'></div>':'');} /* sans photo : le bloc noir le dit déjà, rien d'autre */
 function phDessine(c){var box=$('#ch-phx');if(!box||!box.offsetParent)return;var P=c.ph||[],pc=phPiece(c);
@@ -1576,7 +1583,12 @@ function phLier(c){var box=$('#ch-phx'),pc=phPiece(c);
  var bs=$('#ch-psel'),bx=$('#ch-psx'),bk=$('#ch-psok');
  if(bs)bs.addEventListener('click',function(){PHSEL={id:c.id,pc:pc,S:[]};recharger('photo')});
  if(bx)bx.addEventListener('click',function(){PHSEL=null;recharger('photo')});
- if(bk)bk.addEventListener('click',function(){var S=phSel(c);if(!S||!S.S.length){X.toast('Touchez les photos à déplacer','');return}
+ var bd2=$('#ch-psdel'),arm2=0,ta2=0;
+ if(bd2)bd2.addEventListener('click',function(){var S=phSel(c);if(!S||!S.S.length){X.toast('Touchez les photos à supprimer','');return}
+  if(!arm2){arm2=1;bd2.setAttribute('data-ol','Confirmer');bd2.classList.add('arm');clearTimeout(ta2);ta2=setTimeout(function(){arm2=0;if(bd2.isConnected){bd2.setAttribute('data-ol','Supprimer');bd2.classList.remove('arm')}},3500);
+   X.toast('Touchez encore pour supprimer',S.S.length>1?S.S.length+' photos':'1 photo');return}
+  var n=S.S.length;phEnleve(c,S.S);PHSEL=null;recharger('photo');X.toast(n>1?n+' photos supprimées':'Photo supprimée','')});
+ if(bk)bk.addEventListener('click',function(){var S=phSel(c);if(!S||!S.S.length){X.toast('Touchez les photos à déplacer ou supprimer','');return}
   choixPc(c,pc,function(p){if(p===pc)return;var L=S.S.slice();setTimeout(function(){phDeplace(c,L,p,pc);phPose(c,p);recharger('photo')},0)},'Déplacer vers…')});
  if(!box)return;
  /* 9/12 18h10 : comme Photos d'Apple, un appui long sur une photo commence le choix ; ensuite on glisse le doigt sur les photos
@@ -1667,9 +1679,10 @@ function phRafale(c,pc0){var pc=pc0||'Tout le chantier',n=0,der=null,flux=null,o
 /* 9/12 17h51 Cyril : « les déplacer d'un clic » → dans une pièce, Déplacer = toucher les photos puis choisir la pièce */
 var PHSEL=null;
 function phSel(c){return PHSEL&&PHSEL.id===c.id&&PHSEL.pc===phPiece(c)?PHSEL:null}
-function phSelMaj(c){var S=phSel(c),b=document.getElementById('ch-psok');if(!S||!b)return;var k=S.S.length;b.setAttribute('data-ol',k?'Déplacer '+(k>1?'les '+k+' photos':'la photo'):'Touchez les photos');
- var hs=document.querySelector('#rfpgh .rf-s');if(hs)hs.textContent=k?k+' photo'+(k>1?'s':'')+' choisie'+(k>1?'s':''):'Touchez les photos à déplacer';
+function phSelMaj(c){var S=phSel(c),b=document.getElementById('ch-psok');if(!S||!b)return;var k=S.S.length;b.setAttribute('data-ol',k?'Déplacer'+(k>1?' ('+k+')':''):'Touchez les photos');
+ var hs=document.querySelector('#rfpgh .rf-s');if(hs)hs.textContent=k?k+' photo'+(k>1?'s':'')+' choisie'+(k>1?'s':''):'Touchez les photos à déplacer ou supprimer';
  $$('#ch-phx [data-phi]').forEach(function(t){var on=t.dataset.phi.split(',').every(function(i){return S.S.indexOf(+i)>=0});t.classList.toggle('phx-on',on)})}
+function phEnleve(c,L){L.slice().sort(function(a,b){return b-a}).forEach(function(i){if(c.ph&&c.ph[i])c.ph.splice(i,1)});saveCH();attente('photo')}
 function phDeplace(c,L,p,depuis){L.forEach(function(i){var x=c.ph[i];if(x)x[0]=p});saveCH();attente('photo');
  X.toast(L.length>1?L.length+' photos déplacées':'Photo déplacée',(depuis&&depuis!==p?depuis+' → ':'')+p)}
 function photos(c){if(rfOn())return photosRF(c);var ck=cliky();
