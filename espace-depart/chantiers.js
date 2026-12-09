@@ -1861,6 +1861,14 @@ function agRemet(c){var U=agJoursCh(c),N=U.length;
  (X.EV||[]).forEach(function(e){if(agEstCh(e)&&e.x&&e.x.ch===c.id&&/ · jour \d+ sur \d+/.test(e.w||''))e.w=e.w.replace(/ · jour \d+ sur \d+/,N>1?' · jour '+(U.indexOf(e.d)+1)+' sur '+N:'')});
  if(N){c.d1=U[0];c.d2=U[N-1];c.dates=dt(U[0])+(N>1?' → '+dt(U[N-1]):'')}else{c.d1='';c.d2='';c.dates='dates à fixer'}
  saveCH();if(PCPLAN.garde)PCPLAN.garde();if(cur===c.id&&ong==='agenda')try{recharger('agenda')}catch(_){}}
+/* 9/12 Cyril « quand on change les jours dans le planning, ça doit se changer tout seul dans le chantier » :
+   après chaque changement du planning, les dates de chaque chantier (début → fin) et « jour N sur M » suivent ses jours.
+   Un chantier qui n'a plus aucun jour au planning garde ses dates (rien n'est effacé tout seul). */
+/* seulement les chantiers dont les jours viennent de changer (on ne touche pas aux autres) */
+var AGSIG=null;function agDatesSuivent(){var ch=false,ev=false,prem=!AGSIG;AGSIG=AGSIG||{};Object.keys(CH).forEach(function(id){var c=CH[id];if(!c)return;var U=agJoursCh(c),N=U.length,sg=U.join(),av=AGSIG[id];AGSIG[id]=sg;if(prem||!av||av===sg||!N)return;
+  (X.EV||[]).forEach(function(e){if(agEstCh(e)&&e.x&&e.x.ch===c.id&&/ · jour \d+ sur \d+/.test(e.w||'')){var w=e.w.replace(/ · jour \d+ sur \d+/,N>1?' · jour '+(U.indexOf(e.d)+1)+' sur '+N:'');if(w!==e.w){e.w=w;ev=true}}});
+  var dd=dt(U[0])+(N>1?' → '+dt(U[N-1]):'');if(c.d1!==U[0]||c.d2!==U[N-1]||c.dates!==dd){c.d1=U[0];c.d2=U[N-1];c.dates=dd;ch=true}});
+ if(ch)saveCH();return ev}
 /* les présences et « prévenu » de ces jours ne valent plus (on redemandera) */
 function agOubliePres(c,K){var P=(c.part||{}).pres||{};Object.keys(P).forEach(function(q){K.forEach(function(k){delete P[q][k]})});
  if(c.prv)Object.keys(c.prv).forEach(function(q){c.prv[q]=c.prv[q].filter(function(k){return K.indexOf(k)<0})})}
@@ -3067,7 +3075,7 @@ X.fmPages=function(f){if(!f)return;var R=[].slice.call(f.children).filter(functi
  B[0].onclick=function(){if(f._pg>1)f._va(f._pg-1)};B[1].onclick=function(){if(f._pg<N)f._va(f._pg+1)};
  f.addEventListener('focusin',function(ev){var r=R.filter(function(e){return e.contains(ev.target)})[0];if(r&&+r.getAttribute('data-pg')!==f._pg)f._va(+r.getAttribute('data-pg'))});f._va(1)};
 X.fmPage=function(el){var f=el&&el.closest('.iv-fm'),r=el&&el.closest('[data-pg]');if(f&&r&&f._va)f._va(+r.getAttribute('data-pg'))};
-window.PCCH={docsALire:function(){return cliky()?docsALire():[]},relire:relireAttente,gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},bout:function(id,k,o){var c=CH[id];if(c)agBout(c,k,o)},jours:function(id){var c=CH[id];return c?agJoursCh(c):[]},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer,calH:agCalH,calLie:agCalLie};
+window.PCCH={datesSuivent:agDatesSuivent,docsALire:function(){return cliky()?docsALire():[]},relire:relireAttente,gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},bout:function(id,k,o){var c=CH[id];if(c)agBout(c,k,o)},jours:function(id){var c=CH[id];return c?agJoursCh(c):[]},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer,calH:agCalH,calLie:agCalLie};
 if(X.setCurCh)liste();
 setTimeout(scanReprendre,1200);
 })();
