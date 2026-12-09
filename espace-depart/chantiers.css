@@ -1025,7 +1025,7 @@ html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="corr"],html.rf.rfpg-on #chx .cp-tg.po
 #chx .cp-pop-a.go{background:var(--rf-blk,#262628);color:#fff}
 #chx .cp-pop-n{flex:none;width:40px;border:0;border-radius:16px;background:var(--rf-soft,#EBEBE7);color:inherit;font-size:20px;padding:0}
 @media (max-height:620px){html.rf.rfpg-on #chx .cp-tg .ch-st b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}}
-@media (max-height:700px){html.rf.rfpg-on #chx .cp-tg>.ch-st:not(.cp-tplan){min-height:0;padding:10px 12px;justify-content:center}html.rf.rfpg-on #chx .cp-tg>.ch-st:not(.cp-tplan) .ch-sti{display:none}html.rf.rfpg-on #chx .cp-tg>.ch-st:not(.cp-tplan) b{padding-top:0;margin:0}html.rf.rfpg-on #chx .cp-tg .cp-pl{margin-bottom:4px}#chx .cp-pop-a{padding:8px}}
+@media (max-height:700px){html.rf.rfpg-on #chx .cp-tg .cp-pl{margin-bottom:4px}#chx .cp-pop-a{padding:8px}}
 @media (max-height:620px){html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="rec"],html.rf.rfpg-on #chx .cp-tg.pop>[data-rtg="inv"]{display:none}}
 /* Fiche d'une réserve en tuiles (ficheRes2) : photos en grand, plan en petit ; tout tient sans défiler */
 #x-in>.rs-f{flex:1 1 auto;min-height:0;display:grid;grid-template-rows:minmax(110px,1fr) auto auto;gap:10px}
@@ -1910,3 +1910,14 @@ html[data-theme=dark] #ch-four .it.fo .fo-mq{color:#fff}
 html[data-theme=dark] #ch-four .it.fo .fo-mqi{background:#fff;color:#1C1C1E}
 .chw .chw-rq{color:var(--rf-red,#E5484D);font-weight:700}
 #chx .chw[data-epk="four"]:not(.chw-r)>.chw-b{right:auto;left:34px;top:6px} /* 9/12 rond « à réclamer » au coin de l icône, sans toucher le grand chiffre */
+/* 9/12 22h Cyril (vidéo, chantier sans réserve) : sans plan, les tuiles À valider / À corriger / Levées s'étiraient pour remplir la page (« jamais de blocs allongés ») → elles gardent leur hauteur et la page s'arrête là */
+html.rf.rfpg-on #chx .ch-pane>.cp-tg:not(:has(>.cp-tplan)){flex:0 0 auto;grid-template-rows:auto;align-content:start}
+/* 9/12 23h20 Cyril « le plan est beaucoup trop petit » (iPhone SE) : petit écran avec plan = les 4 tuiles sur UNE rangée (même forme, icône gardée), le plan garde la place */
+@media (max-height:700px){
+html.rf.rfpg-on #chx .ch-pane>.cp-tg:has(>.cp-tplan){grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(80px,1fr) auto}
+html.rf.rfpg-on #chx .cp-tg:has(>.cp-tplan)>.cp-tplan{grid-column:1/-1!important}
+html.rf.rfpg-on #chx .cp-tg:has(>.cp-tplan)>.ch-st:not(.cp-tplan){grid-column:span 1!important;min-height:0;padding:10px!important}
+html.rf.rfpg-on #chx .cp-tg:has(>.cp-tplan)>.ch-st:not(.cp-tplan) .ch-sti{width:26px!important;height:26px!important;min-width:26px}
+html.rf.rfpg-on #chx .cp-tg:has(>.cp-tplan)>.ch-st:not(.cp-tplan) b{font-size:12px!important;line-height:1.15;padding-top:8px!important;white-space:normal!important;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html.rf.rfpg-on #chx .cp-tg:has(>.cp-tplan)>.ch-st:not(.cp-tplan) small{font-size:10.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+}

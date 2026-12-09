@@ -1068,11 +1068,11 @@ html.rf.rfpg-on[data-theme=dark] .ch-st.ch-st-a .ch-sti{background:#F4F4F5;color
 html.rf.rfpg-on #chx.ch-s1 .ch-st{min-height:88px;padding:10px}html.rf.rfpg-on #chx.ch-s1 .ch-st .ch-sti{width:30px;height:30px}
 html.rf.rfpg-on #chx.ch-s1 .sec-h{margin-top:10px!important;margin-bottom:6px!important}
 html.rf.rfpg-on #chx.ch-s2 .ch-st small{display:none}html.rf.rfpg-on #chx.ch-s2 .ch-st{min-height:76px}
-html.rf.rfpg-on #chx.ch-s3 .ch-st .ch-sti{display:none}html.rf.rfpg-on #chx.ch-s3 .ch-st{min-height:56px;justify-content:center}html.rf.rfpg-on #chx.ch-s3 .ch-st b{padding-top:0;margin:0}
+html.rf.rfpg-on #chx.ch-s3 .ch-st .ch-sti{width:24px!important;height:24px!important;min-width:24px;flex:0 0 24px}html.rf.rfpg-on #chx.ch-s3 .ch-st{min-height:56px;justify-content:center}html.rf.rfpg-on #chx.ch-s3 .ch-st b{padding-top:0;margin:0}
 /* ===== 5/12 RENTABILITÉ DU CHANTIER (page Finances au nouveau style) ===== */
 html.rf.rfpg-on .ch-st.ch-st-m small{color:var(--rf-ink,#0F0F10);font-weight:600;font-size:12px}
 html.rf.rfpg-on[data-theme=dark] .ch-st.ch-st-m small{color:#F4F4F5}
-html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m small{display:block}html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m .ch-sti{display:none}html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m b{padding-top:0}
+html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m small{display:block}html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m .ch-sti{width:24px!important;height:24px!important;min-width:24px;flex:0 0 24px}html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m b{padding-top:0}
 html.rf.rfpg-on #chx.ch-s2 .ch-st.ch-st-m{justify-content:flex-end}
 html.rf.rfpg-on .ch-st[data-rffini] .ch-sti{background:var(--rf-soft,#E9E9EB)!important;color:var(--rf-mute,#8E8E93)!important}
 html.rf.rfpg-on .ch-st[data-rffini] b{color:var(--rf-mute,#8E8E93)}
@@ -1104,7 +1104,7 @@ html.rf.rfpg-on #xsheet #x-in.rfl-s2 .rfl-c small{display:none}html.rf.rfpg-on #
 html.rf.rfpg-on #xsheet #x-in.ch-s1 .ch-st{min-height:88px;padding:10px}html.rf.rfpg-on #xsheet #x-in.ch-s1 .ch-st .ch-sti{width:30px;height:30px}
 html.rf.rfpg-on #xsheet #x-in.ch-s1 .sec-h{margin-top:10px!important;margin-bottom:6px!important}
 html.rf.rfpg-on #xsheet #x-in.ch-s2 .ch-st small{display:none}html.rf.rfpg-on #xsheet #x-in.ch-s2 .ch-st{min-height:76px}
-html.rf.rfpg-on #xsheet #x-in.ch-s3 .ch-st .ch-sti{display:none}html.rf.rfpg-on #xsheet #x-in.ch-s3 .ch-st{min-height:56px;justify-content:center}html.rf.rfpg-on #xsheet #x-in.ch-s3 .ch-st b{padding-top:0;margin:0}
+html.rf.rfpg-on #xsheet #x-in.ch-s3 .ch-st .ch-sti{width:24px!important;height:24px!important;min-width:24px;flex:0 0 24px}html.rf.rfpg-on #xsheet #x-in.ch-s3 .ch-st{min-height:56px;justify-content:center}html.rf.rfpg-on #xsheet #x-in.ch-s3 .ch-st b{padding-top:0;margin:0}
 html.rf.rfpg-on #xsheet .ch-row + .ch-row{margin-top:6px}
 html.rf.rfpg-on body:not(#z) #xsheet .ch-row .sec-h .ti-ic{display:none!important}html.rf.rfpg-on body:not(#z) #xsheet .ch-row .sec-h{margin:2px 6px 8px!important}html.rf.rfpg-on body:not(#z) #xsheet .ch-row .sec-h h2{font-size:17px!important;font-weight:600!important;margin:0!important}
 html.rf.rfpg-on .ch-st.rf-dk{background:var(--rf-blk);color:#fff}html.rf.rfpg-on .ch-st.rf-dk .ch-sti{background:rgba(255,255,255,.12);color:#fff}html.rf.rfpg-on .ch-st.rf-dk small{color:rgba(255,255,255,.6)}html.rf.rfpg-on[data-theme=dark] .ch-st.rf-dk{background:#F4F4F5;color:#111}html.rf.rfpg-on[data-theme=dark] .ch-st.rf-dk .ch-sti{background:rgba(0,0,0,.08);color:#111}html.rf.rfpg-on[data-theme=dark] .ch-st.rf-dk small{color:rgba(0,0,0,.55)}
@@ -1129,18 +1129,18 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s1 .rg-gr.rg-on>*{min-height:88px;padding:10px!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s2 .rg-gr.rg-on>* small{display:none!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s2 .rg-gr.rg-on>*{min-height:76px}
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on .av{display:none!important}
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on>*{min-height:56px;justify-content:center}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on .av{width:26px!important;height:26px!important;min-width:26px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on>*{min-height:56px;justify-content:flex-start}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on .av{align-self:flex-start!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf .rg-gr.rg-on .tx>:not(b):not(small){display:none!important}
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on>*:has(.sw) .tx{padding-right:0;padding-top:28px}
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on .sw{top:10px;margin-top:0!important}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on>*:has(.sw) .tx{padding-right:0;padding-top:6px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on .sw{top:12px;right:8px;transform:scale(.6);margin-top:0!important}
 html.rf.rfpg-on #xsheet .rg-home .ch-st b{-webkit-hyphens:manual;hyphens:manual;overflow-wrap:normal}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s1 .rg-gr.rg-on .av{width:28px!important;height:28px!important;min-width:28px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s1 .rg-gr.rg-on .tx{padding-top:6px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s1 .rg-home{margin:0 0 6px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on>* .tx{padding-right:0}
-html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on>* .tx{padding-top:28px}
+html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on>* .tx{padding-top:6px}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on .tx b{font-size:11.5px!important;line-height:1.2!important}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t) #xsheet #x-in.rg-rf.ch-s3 .rg-gr.rg-on>*:not(:has(.sw)) .tx{padding-right:0}
 html.rf.rfpg-on #xsheet #x-in.ch-s1 .rg-home .ch-st .ch-sti{width:28px;height:28px}
