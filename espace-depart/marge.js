@@ -5,12 +5,16 @@
 (function(){'use strict';var X=window.PCX||{};
 var r2=function(v){return Math.round(v*100)/100},num=function(s){return typeof s==='number'?s:parseFloat(String(s||'').replace(/\s/g,'').replace(',','.'))||0};
 var eur=function(v){return (X.eur?X.eur(v):r2(v).toFixed(2).replace('.',',')+' €')};
-function depHT(x){return x&&x.ttc?r2(x.ttc/(1+(+x.tva||0)/100)):0}
+/* 9/12 Cyril « le TTC et le HT suivent bien l'artisan ? auto-entreprise ou entreprise ? » : un auto-entrepreneur (Réglages › Ma TVA = « je ne facture pas la TVA »)
+   ne récupère pas la TVA de ses achats : pour lui une dépense coûte son prix TTC (comme kM() du pré-devis, vrai.js). Une entreprise compte tout en HT. */
+function ae(){try{var v=localStorage.getItem('pc-form-tva');return v==='"non"'||v==='non'}catch(e){return false}}
+var TVA_ACH=20;function kA(){return ae()?1+TVA_ACH/100:1}
+function depHT(x){return x&&x.ttc?(ae()?r2(+x.ttc):r2(x.ttc/(1+(+x.tva||0)/100))):0}
 /* 9/12 : le HT d'un bon de livraison = celui lu par Cliky (total du BL, ou ses lignes au prix de votre base s'il n'a pas de prix) ; sinon TTC / 1,2 */
-function blHT(d){return d.ht>0?+d.ht:num(d.mt)>0?num(d.mt)/1.2:0}
+function blHT(d){return ae()?(num(d.mt)>0?num(d.mt):d.ht>0?r2(d.ht*kA()):0):d.ht>0?+d.ht:num(d.mt)>0?num(d.mt)/1.2:0}
 function ch(c){if(!c||!c.fin)return null;var id=c.id,D=(window.PCDEP&&PCDEP.liste()||[]).filter(function(x){return id&&x.ch===id});
  /* 9/12 : une dépense déjà comptée (ligne du chantier qui porte son id, r[2]) n'est plus comptée deux fois */
- var fact=(c.reel||[]).reduce(function(s,r){return r[2]&&D.some(function(x){return x.id===r[2]})?s:s+num(r[1])},0),dm=D.filter(function(x){return x.cat==='mat'}).reduce(function(s,x){return s+depHT(x)},0);
+ var fact=(c.reel||[]).reduce(function(s,r){return r[2]&&D.some(function(x){return x.id===r[2]})?s:s+num(r[1])*kA()},0),dm=D.filter(function(x){return x.cat==='mat'}).reduce(function(s,x){return s+depHT(x)},0);
  var df=D.filter(function(x){return x.cat!=='mat'}).reduce(function(s,x){return s+depHT(x)},0),tr=(c.trajets||[]).reduce(function(s,t){return s+(+t.eur||0)},0);
  /* 8/12 Cyril (carte « Oui, jusqu'à la facture ») : un bon de livraison scanné compte tout de suite dans les achats (HT = TTC / 1,2),
     « en attente de facture » ; dès qu'une facture du même fournisseur, datée du même jour ou après, est rangée dans ce chantier
@@ -33,9 +37,9 @@ function detail2(c){var m=ch(c);if(!m)return null;var id=c.id,D=(window.PCDEP&&P
  /* un achat (montant HT, document éventuel) : ses lignes lues, puis le reste en une ligne */
  var achat=function(mt,doc,lib,src){mt=r2(mt);if(!mt)return;var L=doc&&doc.lg||[],s=0;
   if(doc&&!doc.lg&&(doc.ty==='bl'||doc.ty==='ff'))aLire.push(doc);if(L.length)nbLu++;
-  L.forEach(function(l){var h=r2(+l.ht||0);if(!h)return;s=r2(s+h);met(genre(l),l.fam||'Divers',{n:l.n,q:l.q,u:l.u,ht:h,est:!!l.est,doc:doc.id,fo:doc.fo||'',num:doc.num||'',d:doc.d||'',ty:doc.ty})});
+  L.forEach(function(l){var h=r2((+l.ht||0)*kA());if(!h)return;s=r2(s+h);met(genre(l),l.fam||'Divers',{n:l.n,q:l.q,u:l.u,ht:h,est:!!l.est,doc:doc.id,fo:doc.fo||'',num:doc.num||'',d:doc.d||'',ty:doc.ty})});
   var r=r2(mt-s);if(Math.abs(r)>=0.5)met('c',L.length?'Port, remises et autres':'Pas encore détaillé',{n:L.length?(r<0?'Remise ':'Port et autres frais ')+(lib||''):lib||'Achat',ht:r,doc:doc?doc.id:'',fo:doc&&doc.fo||'',num:doc&&doc.num||'',d:doc&&doc.d||src||'',ty:doc?doc.ty:''})};
- (c.reel||[]).forEach(function(r){if(r[2]&&D.some(function(x){return x.id===r[2]}))return;achat(num(r[1]),null,String(r[0]).split(' · ')[0],'achat rangé')});
+ (c.reel||[]).forEach(function(r){if(r[2]&&D.some(function(x){return x.id===r[2]}))return;achat(num(r[1])*kA(),null,String(r[0]).split(' · ')[0],'achat rangé')});
  D.forEach(function(x){var h=depHT(x)||r2(+x.ht||0);if(x.cat==='mat'){achat(h,x.doc?S.filter(function(d){return d.id===x.doc})[0]:null,x.ou||'Facture fournisseur',x.d)}
   else if(x.cat==='outil')met('o','Achetés en Dépenses',{n:x.ou||'Outillage',ht:h,d:x.d||'',dep:x.id});else fr[x.cat==='carb'||x.cat==='repas'?x.cat:'autre']=r2(fr[x.cat==='carb'||x.cat==='repas'?x.cat:'autre']+h)});
  fr.traj=r2((c.trajets||[]).reduce(function(s,t){return s+(+t.eur||0)},0));
@@ -73,4 +77,4 @@ function detailRF(m,titre,c){var v=eur(m.reste).replace(/\s*€$/,'');
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pcm]');if(!b||!X.xopen)return;var k=b.getAttribute('data-pcm'),m,t;
  var c=null;if(/^cli:/.test(k)){m=cli(k.slice(4));t='Tous ses chantiers'}else{c=(X.CH||{})[k];m=ch(c);t=c?c.n:''}
  if(!m)return;X.xopen('Il vous reste',t,(rf()?detailRF:detail)(m,t,c),'<button class="btn go" data-xclose>Fermer</button>',null,!!(document.getElementById('xsheet')||{classList:{contains:function(){}}}).classList.contains('on'))});
-window.PCMARGE={ch:ch,cli:cli,somme:somme,html:html,detail:detail2,genre:genre,blHT:blHT};})();
+window.PCMARGE={ae:ae,ch:ch,cli:cli,somme:somme,html:html,detail:detail2,genre:genre,blHT:blHT};})();

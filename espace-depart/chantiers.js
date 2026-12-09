@@ -1075,6 +1075,8 @@ function sitReglages(c){if(rfOn())return sitReglages2(c);var R=sitReg();
 function rfCartes(L){return '<div class="rfl">'+L.map(function(x){var tag=x.a?'button':'div';return '<'+tag+(x.a?' type="button" '+x.a:'')+' class="rfl-c'+(x.dk?' rf-dk':'')+'"><span class="rfl-i">'+(x.ic||'')+'</span><span class="rfl-t"><b>'+esc(x.t)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span>'+(x.m!=null?'<strong>'+esc(x.m)+'</strong>':'')+(x.a?'<i class="rfl-go" aria-hidden="true">›</i>':'')+'</'+tag+'>'}).join('')+'</div>'}
 function rfSomme(L){return '<div class="rfl-s">'+L.map(function(l){return '<span>'+esc(l[0])+'</span><b'+(l[2]?' class="rfl-st"':'')+'>'+esc(l[1])+'</b>'}).join('')+'</div>'}
 function rfTete(k,n,u,s){return '<div class="rf-xhd" hidden data-k="'+esc(k)+'" data-n="'+esc(n)+'" data-u="'+esc(u||'')+'" data-s="'+esc(s||'')+'"></div>'}
+/* 9/12 Cyril « le TTC et le HT suivent bien l'artisan ? » : auto-entrepreneur (Ma TVA = non) → pas de « HT », dépenses comptées TTC */
+function AE(){return !!(window.PCMARGE&&PCMARGE.ae&&PCMARGE.ae())}function U(){return AE()?'':' HT'}
 function rentaData(c){var f=cfin(c),m=window.PCMARGE?PCMARGE.ch(c):null,D2=c.docs||[],dep=(window.PCDEP&&PCDEP.liste()||[]).filter(function(x){return c.id&&x.ch===c.id});
  var FC=D2.filter(function(d){return /^(ac|sit|solde|fact)$/.test(d.ty)}),DV=D2.filter(function(d){return d.ty==='devis'||d.ty==='pre'});
  var o=dos(c),dvo=o&&(o.docs||[]).indexOf('devis')>=0;
@@ -1112,7 +1114,7 @@ function rentaRF(c){var R=rentaData(c),f=R.f,m=R.m;
  /* 9/12 13h Cyril « ne mélange pas TTC et HT ; un moyen plus sympa d'afficher le prévu et l'encaissé ? » :
     une seule ligne en HT, un seul curseur : ce qui est encaissé sur ce qui est prévu au devis */
  var encH=ht&&f.ttc?Math.round((f.ttc-f.rest)/f.ttc*ht*100)/100:0;
- var LA=[{a:'data-rfr="fact"',ic:IC.fact,t:'Encaissé',m:ht?e0(encH)+' / '+e0(ht)+' HT':'—',s:ht?(f.rest?'reste '+e0(ht-encH)+' HT à encaisser':'tout est encaissé'):'pas encore de devis',p:ht?encH/ht*100:0,v:1}];
+ var LA=[{a:'data-rfr="fact"',ic:IC.fact,t:'Encaissé',m:ht?e0(encH)+' / '+e0(ht)+U():'—',s:ht?(f.rest?'reste '+e0(ht-encH)+U()+' à encaisser':'tout est encaissé'):'pas encore de devis',p:ht?encH/ht*100:0,v:1}];
  var LD=[{a:'data-rfr="cons"',ic:SVG(PW.box),t:'Consommables',m:e0(cs),s:pv?(cs>pv?e0(cs-pv)+' de plus que prévu':'sur '+e0(pv)+' prévus'):'',p:pv?cs/pv*100:cs/base*100,neg:pv&&cs>pv},
   {a:'data-rfr="out"',k:'o',ic:SVG(PW.cle2),t:'Outils',m:e0(ot),p:ot/base*100},
   {a:'data-rfr="frais"',k:'f',ic:SVG(PW.eur),t:'Frais',m:e0(fr2),p:fr2/base*100}];
@@ -1120,7 +1122,7 @@ function rentaRF(c){var R=rentaData(c),f=R.f,m=R.m;
  var grp=function(t,d,L){return '<div class="fng">'+(t?'<div class="fng-h"><b>'+esc(t)+'</b>'+(d?'<span>'+esc(d)+'</span>':'')+'</div>':'')+fnList(L)+'</div>'};
  return '<div class="rf-rg" hidden>'+rentaBarre(c)+'</div><div class="fng-w">'+grp('','',LA)+grp('Dépensé',e0(tot)+(ht?' · '+Math.round(tot/ht*100)+' % du prix':''),LD)+'<div class="fng fng-fin">'+fnList(LP)+'</div>'+'</div>'+'<button type="button" hidden data-rfr="cout"></button>'+
   /* bloc noir de la page : ce qui reste (avec devis) ou ce qui est dépensé (sans devis), et la barre en dessous */
-  '<div class="ch-hero" hidden data-chart="1" data-go="[data-rfr=&quot;cout&quot;]" data-k="'+(m&&ht?(m.reste<0?'Perte':'Il vous reste'):'Dépensé')+'" data-n="'+esc(m&&ht?e0(Math.abs(m.reste)).replace(/\s*€$/,''):e0(tot).replace(/\s*€$/,''))+'" data-u="€ HT" data-s="'+esc(m&&ht?'sur '+e0(ht)+' vendus · dépensé '+e0(tot):(tot?'consommables '+e0(Z.cons.t)+' · outils '+e0(Z.out.t):'Les BL et factures scannés arrivent ici'))+'"></div>'+
+  '<div class="ch-hero" hidden data-chart="1" data-go="[data-rfr=&quot;cout&quot;]" data-k="'+(m&&ht?(m.reste<0?'Perte':'Il vous reste'):'Dépensé')+'" data-n="'+esc(m&&ht?e0(Math.abs(m.reste)).replace(/\s*€$/,''):e0(tot).replace(/\s*€$/,''))+'" data-u="€'+U()+'" data-s="'+esc(m&&ht?'sur '+e0(ht)+' vendus · dépensé '+e0(tot):(tot?'consommables '+e0(Z.cons.t)+' · outils '+e0(Z.out.t):'Les BL et factures scannés arrivent ici'))+'"></div>'+
   '<button type="button" data-rfr="cout" hidden></button>'+
   /* barre du bas (geste principal de la page) : Scanner un BL ou une facture ; Facturer ; faire lire ce qui attend Cliky */
   '<button type="button" hidden data-chscan data-outil data-ol="Scanner" data-oi="scan"></button>'+
@@ -1140,44 +1142,44 @@ function rentaOuvre(c,k){var R=rentaData(c),f=R.f,m=R.m,h='',t='',st=function(x)
   return {a:l.doc?'data-chsv="'+l.doc+'"':'',ic:l.ty==='bl'?SVG(PW.truck):l.dep?SVG(PW.eur):SVG(PW.fact),t:l.n,m:eur(l.ht)+(l.est?' *':''),s:qn+[l.fo,l.num?'n° '+l.num:'',String(l.d||'').split(' · ')[0]].filter(Boolean).join(' · ')}};
  if(k==='cons'||k==='out'){var z=Z?(k==='cons'?Z.cons:Z.out):{t:0,F:[]};t=k==='cons'?'Consommables':'Outils';
   var nA=z.F.reduce(function(a,x){return a+x.L.length},0),est=z.F.some(function(x){return x.L.some(function(l){return l.est})});
-  h=rfTete(t,eur(z.t),'HT',nA?nA+' ligne'+(nA>1?'s':'')+' · '+z.F.length+' catégorie'+(z.F.length>1?'s':''):'')+
+  h=rfTete(t,eur(z.t),U().trim(),nA?nA+' ligne'+(nA>1?'s':'')+' · '+z.F.length+' catégorie'+(z.F.length>1?'s':''):'')+
    (z.F.length?fnList(z.F.map(function(x,i){return {a:'data-finfam="'+k+'|'+i+'"',ic:k==='out'?SVG(PW.cle2):x.n==='Pas encore détaillé'?SVG(PW.docs):SVG(PW.box),t:x.n,m:e0(x.t),p:z.t?x.t/z.t*100:0,s:x.L.length+' ligne'+(x.L.length>1?'s':'')+' · '+x.L.slice(0,3).map(function(l){return l.n}).join(', ')}}),1):
     rfVide(k==='cons'?'Scannez un BL ou une facture : Cliky range chaque ligne ici, par catégorie.':'Les outils et machines achetés ou loués pour ce chantier arrivent ici.'))+
    (est?'<p class="hint rf-fin-est">* BL sans prix : compté au prix de votre base, jusqu\'à la facture.</p>':'');
   pied=relBtn(aLire())}
  else if(/^fam:/.test(k)){var p2=k.slice(4).split('|'),z2=Z?(p2[0]==='cons'?Z.cons:Z.out):null,x2=z2&&z2.F[+p2[1]];if(!x2)return;t=x2.n;
-  h=rfTete(p2[0]==='out'?'Outils':'Consommables',eur(x2.t),'HT',x2.L.length+' ligne'+(x2.L.length>1?'s':''))+fnList(x2.L.map(function(l){var o=ligneT(l);o.p=x2.t?Math.abs(l.ht)/x2.t*100:0;return o}),1)+
+  h=rfTete(p2[0]==='out'?'Outils':'Consommables',eur(x2.t),U().trim(),x2.L.length+' ligne'+(x2.L.length>1?'s':''))+fnList(x2.L.map(function(l){var o=ligneT(l);o.p=x2.t?Math.abs(l.ht)/x2.t*100:0;return o}),1)+
    (x2.L.some(function(l){return l.est})?'<p class="hint rf-fin-est">* BL sans prix : compté au prix de votre base, jusqu\'à la facture.</p>':'')}
  else if(k==='frais'){t='Frais';var F2=Z?Z.frais:{t:0};
-  h=rfTete('Frais du chantier',eur((F2.t||0)+(Z?Z.sal:0)),'HT','carburant, repas, trajets, salariés')+
+  h=rfTete('Frais du chantier',eur((F2.t||0)+(Z?Z.sal:0)),U().trim(),'carburant, repas, trajets, salariés')+
    (function(){var T=(F2.t||0)+(Z?Z.sal:0)||1;return fnList([{ic:SVG(PW.eur),t:'Carburant',v:F2.carb||0},{ic:SVG(PW.eur),t:'Repas',v:F2.repas||0},{ic:SVG(PW.truck),t:'Trajets',v:F2.traj||0,s:'aller-retour au chantier'},{ic:SVG(PW.eur),t:'Autres',v:F2.autre||0},{ic:IC.equipe||SVG(PW.docs),t:'Salariés',v:Z?Z.sal:0,s:'heures comptées'}].filter(function(x,i){return i<2||x.v}).map(function(x){x.m=e0(x.v);x.p=x.v/T*100;delete x.v;return x}),1)})()}
  else if(k==='pieces'){t='Documents';var nb=aLire('bl').length,nf=aLire('ff').length;
   h=rfTete('Documents du chantier',String(R.BL.length+R.FF.length+R.FFs.length),'',(aLire().length&&cliky()?aLire().length+' à lire par Cliky · ':'')+'tout ce qui prouve les dépenses')+
-   fnList([{a:'data-rfr2="bl"',ic:SVG(PW.truck),t:'Bons de livraison',m:m&&m.bl?e0(m.bl)+' HT':'',s:R.BL.length?R.BL.length+' bon'+(R.BL.length>1?'s':'')+(m&&m.nbl?' · '+m.nbl+' en attente de facture':''):'aucun pour l\'instant',pt:cliky()?nb:0},
+   fnList([{a:'data-rfr2="bl"',ic:SVG(PW.truck),t:'Bons de livraison',m:m&&m.bl?e0(m.bl)+U():'',s:R.BL.length?R.BL.length+' bon'+(R.BL.length>1?'s':'')+(m&&m.nbl?' · '+m.nbl+' en attente de facture':''):'aucun pour l\'instant',pt:cliky()?nb:0},
     {a:'data-rfr2="ff"',ic:SVG(PW.fact),t:'Factures fournisseur',m:R.FF.length?e0(R.FF.reduce(function(a2,x){return a2+(+x.mt||0)},0)):'',s:(R.FF.length+R.FFs.length)?(R.FF.length+R.FFs.length)+' facture'+((R.FF.length+R.FFs.length)>1?'s':'')+(R.FFs.length?' · '+R.FFs.length+' pas encore lue'+(R.FFs.length>1?'s':''):''):'aucune pour l\'instant',pt:cliky()?nf:0},
     {a:'data-rfr2="cmd"',ic:IC.cart||SVG(PW.box),t:'Commandes',s:R.CMD.length?R.CMD.length+' en cours':'aucune'}],1);
   pied=relBtn(aLire())}
  else if(k==='bl'){t='Bons de livraison';var Lb=aLire('bl');
-  h=rfTete('Livré',eur(m?m.bl:0),'HT',R.BL.length+' bon'+(R.BL.length>1?'s':'')+(m&&m.nbl?' · '+m.nbl+' en attente de facture':''))+
+  h=rfTete('Livré',eur(m?m.bl:0),U().trim(),R.BL.length+' bon'+(R.BL.length>1?'s':'')+(m&&m.nbl?' · '+m.nbl+' en attente de facture':''))+
    (R.BL.length?fnList(R.BL.map(function(d){var L=d.lg||[],o=L.filter(function(l){return l.g==='o'}).length;return {a:'data-chsv="'+d.id+'"',ic:SVG(PW.truck),t:(d.fo||d.t)+(d.num?' n° '+d.num:''),p:m&&m.bl&&d.ht?d.ht/m.bl*100:0,pt:d.lg?0:'!',
      m:d.lg?(d.ht?eur(d.ht)+(d.est?' *':''):'sans prix'):'à lire',s:d.lg?L.length+' ligne'+(L.length>1?'s':'')+(o?' · dont '+o+' outil'+(o>1?'s':''):'')+' · '+String(d.d||'').split(' · ')[0]:(d.luKo?'Cliky n\'a pas pu le lire : réessayez':'pas encore lu par Cliky')+' · '+String(d.d||'').split(' · ')[0]}}),1):rfVide('Scannez un bon de livraison depuis le chantier : Cliky lit chaque ligne.'))+
    (R.BL.some(function(d){return d.est})?'<p class="hint rf-fin-est">* BL sans prix : compté au prix de votre base, jusqu\'à la facture.</p>':'');
   pied=relBtn(Lb)}
  var sous=c.n;
  if(k==='devis'){t='Devis';
-  h=rfTete('Devis signé',c.fin.ht?eur(c.fin.ht):'Pas encore',c.fin.ht?'HT':'',c.fin.ht?'TVA '+fr(c.fin.tva)+' % · '+eur(f.ttc)+' TTC':'Le devis signé apparaîtra ici.')+
+  h=rfTete('Devis signé',c.fin.ht?eur(c.fin.ht):'Pas encore',c.fin.ht?U().trim():'',c.fin.ht?'TVA '+fr(c.fin.tva)+' % · '+eur(f.ttc)+' TTC':'Le devis signé apparaîtra ici.')+
    rfTu(R.DV.map(function(d){return {a:'data-cdoc="'+d.id+'"',ic:IC.devis,t:TYD[d.ty]+(d.num?' '+d.num:''),s:(d.st==='brouillon'?'brouillon · ':'')+d.d,m:eur(d.ttc)+' TTC'}})
-    .concat(R.dvo?[{a:'data-odoc="'+c.dos+'|devis"',ic:IC.devis,t:'Devis'+(c.dv?' '+c.dv:''),s:'tel que le client l\'a signé',m:c.fin.ht?eur(c.fin.ht)+' HT':null}]:[]))+
+    .concat(R.dvo?[{a:'data-odoc="'+c.dos+'|devis"',ic:IC.devis,t:'Devis'+(c.dv?' '+c.dv:''),s:'tel que le client l\'a signé',m:c.fin.ht?eur(c.fin.ht)+U():null}]:[]))+
    (R.DV.length||R.dvo?'':rfVide('Aucun devis rangé dans ce chantier.'))}
  else if(k==='fact'){t='Factures';
   h=rfTete('Encaissé',eur(f.ttc-f.rest),'TTC',c.fin.ht?'reste à encaisser '+eur(f.rest)+' sur '+eur(f.ttc):'')+
-   rfTu((c.fin.ht?[{a:'data-rfr2="devis"',ic:IC.devis,t:'Devis signé',s:'TVA '+fr(c.fin.tva)+' %',m:eur(c.fin.ht)+' HT'}]:[]).concat([{ic:IC.acompte,t:'Acompte reçu',m:eur(c.fin.ac||0)}]).concat(c.fin.paid?[{ic:IC.coche||SVG(PW.eur),t:'Solde réglé',m:eur(f.ttc-(c.fin.ac||0))}]:[]).concat([{ic:SVG(PW.eur),t:'À encaisser',m:eur(f.rest),dk:1}])
+   rfTu((c.fin.ht?[{a:'data-rfr2="devis"',ic:IC.devis,t:'Devis signé',s:'TVA '+fr(c.fin.tva)+' %',m:eur(c.fin.ht)+U()}]:[]).concat([{ic:IC.acompte,t:'Acompte reçu',m:eur(c.fin.ac||0)}]).concat(c.fin.paid?[{ic:IC.coche||SVG(PW.eur),t:'Solde réglé',m:eur(f.ttc-(c.fin.ac||0))}]:[]).concat([{ic:SVG(PW.eur),t:'À encaisser',m:eur(f.rest),dk:1}])
     .concat(R.FC.map(function(d){return {a:'data-cdoc="'+d.id+'"',ic:d.ty==='ac'?IC.acompte:IC.fact,t:TYD[d.ty]+(d.num?' '+d.num:''),s:(d.st==='brouillon'?'brouillon, à finir · ':'')+d.d,m:eur(d.ttc)+' TTC'}}))
     .concat(f.rest&&c.fin.ht?[{a:'data-rfr2="facturer"',ic:IC.plus,t:'Facturer',s:R.FC.length?'la suite':'aucune facture encore'}]:[]))}
  else if(k==='cout'){t='Coût du chantier';
   if(!m){h=rfVide('Pas encore de devis : rien à calculer.')}else{
   var cout=r2(m.ach+m.frais+m.sal);
-  h=rfTete('Coût du chantier',eur(cout),'HT','sur '+eur(m.ht)+' vendus · il vous reste '+eur(m.reste)+' ('+m.pct+' %)')+
+  h=rfTete('Coût du chantier',eur(cout),U().trim(),'sur '+eur(m.ht)+' vendus · il vous reste '+eur(m.reste)+' ('+m.pct+' %)')+
    fnList([{a:'data-rfr2="cons"',ic:SVG(PW.box),t:'Consommables',s:m.nbl?'dont '+e0(m.bl)+' de BL en attente de facture':'matériaux, fournitures',m:mo(Z?Z.cons.t:m.ach),p:m.ht?(Z?Z.cons.t:m.ach)/m.ht*100:0},
     {a:'data-rfr2="out"',ic:SVG(PW.cle2),t:'Outils',s:'machines et outillage',m:mo(Z?Z.out.t:0),p:m.ht&&Z?Z.out.t/m.ht*100:0},
     {a:'data-rfr2="frais"',ic:SVG(PW.eur),t:'Frais',s:'carburant, repas, trajets, salariés',m:mo(Z?Z.frais.t+Z.sal:m.frais+m.sal),p:m.ht?(Z?Z.frais.t+Z.sal:m.frais+m.sal)/m.ht*100:0},
@@ -1186,9 +1188,9 @@ function rentaOuvre(c,k){var R=rentaData(c),f=R.f,m=R.m,h='',t='',st=function(x)
    ''}}
  else if(k==='cmp'){t='Comparé au devis';h='<div class="card pcm-d rfl-cmp">'+(X.coutHTML?X.coutHTML(c,true):'')+'</div>'}
  else if(k==='ff'){t='Factures fournisseur';
-  h=rfTete('Achats',eur(m?m.ach:0),'HT',R.FF.length+' facture'+(R.FF.length>1?'s':'')+' fournisseur'+(c.prev?' · prévu au devis '+eur(c.prev):''))+
+  h=rfTete('Achats',eur(m?m.ach:0),U().trim(),R.FF.length+' facture'+(R.FF.length>1?'s':'')+' fournisseur'+(c.prev?' · prévu au devis '+eur(c.prev):''))+
    ((R.FF.length+R.FFs.length)?fnList(R.FFs.map(function(d){return {a:'data-chsv="'+d.id+'"',ic:SVG(PW.fact),t:d.fo||d.n||d.t,m:'à lire',pt:cliky()?'!':0,s:(d.luKo?'Cliky n\'a pas pu la lire : réessayez':'pas encore lue par Cliky')+' · '+String(d.d||'').split(' · ')[0]}})
-    .concat(R.FF.map(function(x){var T=R.FF.reduce(function(a2,y){return a2+(+y.mt||0)},0);return {a:x.a||'',ic:SVG(PW.fact),t:x.t,s:x.s,m:eur(x.mt)+(x.ttc?' TTC':' HT'),p:T?(+x.mt||0)/T*100:0}})),1):'')+
+    .concat(R.FF.map(function(x){var T=R.FF.reduce(function(a2,y){return a2+(+y.mt||0)},0);return {a:x.a||'',ic:SVG(PW.fact),t:x.t,s:x.s,m:eur(x.mt)+(x.ttc&&!AE()?' TTC':U()),p:T?(+x.mt||0)/T*100:0}})),1):'')+
    ((R.FF.length+R.FFs.length)?'':rfVide('Aucune facture fournisseur. Scannez-la depuis le chantier : elle arrive ici et dans le coût.'));pied=relBtn(aLire('ff'))}
  else if(k==='cmd'){t='Commandes';
   h=rfTete('Fournitures commandées',String(R.CMD.length),'',R.BL.length+' bon'+(R.BL.length>1?'s':'')+' de livraison scanné'+(R.BL.length>1?'s':''))+
