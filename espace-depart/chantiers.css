@@ -1763,3 +1763,9 @@ html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo.fo-ouvert .tx b{whit
 html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .it.fo .tx b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 html.rf.rfpg-on body:not(#z) #chx .chw-sous #ch-four .lst>.it.fo.done{order:1}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w) #chx .chw-sous #ch-four#ch-four#ch-four .it.fo [data-fst].pill:not(#zz):not(#zy){background:transparent!important;box-shadow:none!important;border:0!important;color:#8e8e93!important;font-weight:500!important;padding-right:2px!important}
+
+/* 9/12 Cyril (« une étape en trop ») : depuis le dossier Commandes et BL, seulement 2 choix (déjà choisi) : 2 colonnes, icône et nom côte à côte, rien ne dépasse */
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2{grid-template-columns:1fr 1fr!important;flex:none!important;grid-auto-rows:auto!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t{grid-column:auto!important;min-height:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;padding:10px 14px 10px 10px!important;text-align:left!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t b,html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t small{display:none!important}
+html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t .chs-c{display:block!important;font-size:15px!important;font-weight:600!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
