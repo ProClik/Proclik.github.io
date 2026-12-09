@@ -390,7 +390,8 @@ function barreP(e){var a=A.hm(e.s),b=A.hm(e.e||e.s),pc=b>a?Math.max(3,Math.min(1
 function encours(e,k){if(k!==TOD())return false;var n=now();return A.hm(e.s)<=n&&n<A.hm(e.e||e.s)}
 /* 8/12 : les chantiers d'un jour (pour la fenêtre Déplacer / Retirer) */
 function chIds(k){var C=X.CH||{},R=[];evs(k).forEach(function(e){var id=e.x&&e.x.ch;if(estCh(e)&&id&&C[id]&&R.indexOf(id)<0)R.push(id)});return window.PCCH&&PCCH.gerer?R:[]}
-function jrAt(k){return chIds(k).length?'data-rfp="chp:'+k+'"':'data-rfp="jr:'+k+'"'}
+/* 9/12 Cyril (Semaine : la carte Jeanon ouvrait le chantier Commander) : plusieurs chantiers ce jour-là, ou un chantier sans fiche = la fenêtre du jour (chacun touchable) */
+function jrAt(k){var n=chIds(k).length,o=evs(k).some(function(e){return !!orphK(e)});return n===1&&!o?'data-rfp="chp:'+k+'"':n||o?'data-rfp="mo:'+k+'"':'data-rfp="jr:'+k+'"'}
 function vueJour(k){var L=evs(k),h="",prev=null;
   if(!L.length)h+=rangeeJ("","",'<div class="rfgap rf-l">Journée libre · rien de prévu</div>');
   L.forEach(function(e,i){if(prev&&prev.e&&A.hm(e.s)-A.hm(prev.e)>=45)h+='<div class="rfgap rfopt" style="margin:0 0 0 56px">Libre '+esc(hh(prev.e))+" – "+esc(hh(e.s))+"</div>";
@@ -409,7 +410,7 @@ function vueJour(k){var L=evs(k),h="",prev=null;
 /* 6/12 piste F (tablette couchée, PC) : le Jour montre le jour choisi et les deux suivants côte à côte */
 function vueJourGE(k){return '<div class="rfgr-pj">'+[0,1,2].map(function(i){var ki=iso(plus(dte(k),i)),t=lab(ki);
   return '<div class="rfgr-pc'+(i?"":" rf-on")+'"><div class="rfh2">'+esc(ki===iso(plus(auj(),1))?"Demain":t)+(ki===iso(plus(auj(),1))?'<small>'+esc(lab(ki))+"</small>":"")+"</div>"+vueJour(ki)+"</div>"}).join("")+"</div>"}
-function resume(L,k){var ch=L.filter(estCh)[0],o=L.filter(function(e){return e!==ch});
+function resume(L,k){var C=X.CH||{},ch=L.filter(function(e){return estCh(e)&&e.x&&C[e.x.ch]})[0]||L.filter(estCh)[0],o=L.filter(function(e){return e!==ch});
   if(ch)return [ch.t,(ch.w||"")+(o.length?" · puis "+hh(o[0].s)+" "+o[0].t:"")];
   if(L.length===1)return [L[0].t,hh(L[0].s)+(L[0].w?" · "+L[0].w:"")];
   return [L.length+" rendez-vous",L.slice(0,3).map(function(e){return hh(e.s)+" "+e.t}).join(" · ")]}
