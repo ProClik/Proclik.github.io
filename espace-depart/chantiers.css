@@ -1769,3 +1769,21 @@ html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xs
 html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t{grid-column:auto!important;min-height:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;padding:10px 14px 10px 10px!important;text-align:left!important}
 html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t b,html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t small{display:none!important}
 html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet #x-in>.chs-4.chs-2>.chs-t .chs-c{display:block!important;font-size:15px!important;font-weight:600!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* 9/12 Finances « tout en un clin d'œil » : outils dans la barre (entre consommables et frais), nombre rouge = pièces à lire par Cliky */
+html.rf .rfg-o{background:rgba(255,255,255,.78)}
+html.rf.rf-inv[data-theme=dark] .rfg-o{background:rgba(0,0,0,.72)}
+html.rf.rfpg-on #chx .chw-rg .rfg-o{background:rgba(38,38,40,.75)}
+html.rf.rfpg-on[data-theme=dark] #chx .chw-rg .rfg-o{background:rgba(244,244,245,.78)}
+html.rf.rfpg-on .ch-st{position:relative}
+html.rf.rfpg-on .ch-st>.ch-stn{position:absolute;top:clamp(10px,9%,22px);right:clamp(12px,10%,24px);font-style:normal;font-weight:800;font-size:clamp(17px,14cqw,30px);line-height:1;letter-spacing:-.02em;color:var(--rf-red,#E5484D)}
+html.rf.rfpg-on .sec-h>span.ch-sh-al{color:var(--rf-red,#E5484D)!important}
+#xsheet .rf-fin-est{margin:8px 4px 0;font-size:12px}
+/* 9/12 Finances sur petit téléphone (SE) : 3 rangées de tuiles → la légende de la barre (déjà dite sous le chiffre) se retire
+   et les titres de rangée se serrent, pour que les tuiles gardent leur forme */
+@media (max-height:700px){
+html.rf.rfpg-on:has(#chx .ch-pane>.rf-rg) body:not(#z):not(#y):not(#x) .rfhero .rfg-l{display:none!important}
+html.rf.rfpg-on body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) #chx .ch-pane:has(>.rf-rg) .sec-h{padding:4px 6px 0!important}
+html.rf.rfpg-on body:not(#z):not(#y) .view.rfpg:not(#z):not(#y):not(#x) #chx .ch-pane:has(>.rf-rg) .sec-h h2{font-size:15px!important}
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st .ch-sti{width:clamp(24px,min(26cqh,20cqw),80px)!important;height:clamp(24px,min(26cqh,20cqw),80px)!important}
+html.rf.rfpg-on #chx .ch-pane:has(>.rf-rg) .ch-st b{padding-top:4px!important}
+}
