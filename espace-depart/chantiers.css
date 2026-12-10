@@ -1959,3 +1959,6 @@ html[data-theme=dark] #xsheet .mt-bk{background:var(--rf-card,#1C1C1E);color:#ff
 #xsheet .mt-t[style*="--mk"] .mt-i{box-shadow:inset 0 0 0 2px var(--mk)}
 #xsheet .mt-t[style*="--mk"] .mt-mkd{display:none}
 #xsheet .mt-t[style*="--mk"] b::after{content:"";display:block;width:22px;height:3px;border-radius:2px;background:var(--mk);margin:6px auto 0}
+/* 10/12 nom de marque long : version courte seulement sur petit téléphone */
+#xsheet .mt-mkc{display:none}
+@media (max-width:340px){#xsheet .mt-mkl{display:none}#xsheet .mt-mkc{display:inline}}

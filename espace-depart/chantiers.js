@@ -316,7 +316,7 @@ function matAjout(c){var S=matSug(c),deja={},pris={},NV=[],PM={},PMo=[],MK=null;
     une tuile touchée = sa page (la recherche cherche dedans), ‹ ramène aux tuiles. La recherche marche aussi dès la 1re page (partout).
     MK : null = 1re page, 'outils', ou le nom de la marque. */
  var MKS=window.PCMACH?PCMACH.marques:[],
-  tk=function(x){return '<button type="button" class="mt-t mt-c mt-mkt" style="--mk:'+x.c+'" data-matmk="'+esc(x.m)+'"><span class="mt-i mt-mki">'+esc(x.m.charAt(0))+'<i class="mt-mkd"></i></span><b>'+esc(x.m)+'</b><small>'+x.n+' machines</small></button>'},
+  tk=function(x){return '<button type="button" class="mt-t mt-c mt-mkt" style="--mk:'+x.c+'" data-matmk="'+esc(x.m)+'"><span class="mt-i mt-mki">'+esc(x.m.charAt(0))+'<i class="mt-mkd"></i></span><b>'+(x.t?'<span class="mt-mkl">'+esc(x.m)+'</span><span class="mt-mkc">'+esc(x.t)+'</span>':esc(x.m))+'</b><small>'+x.n+' machines</small></button>'},
   to=function(){var n=S.filter(function(k){return !deja[k]}).length;return '<button type="button" class="mt-t mt-c mt-mkt" data-matmk="outils"><span class="mt-i">'+SVG(MATC[MATC.length-1][2])+'</span><b>Outils</b><small>'+(n?n+' conseillé'+(n>1?'s':''):A.length+' outils')+'</small></button>'};
  /* 9/12 Cyril : « quand j'écris dans la case ça devrait rechercher dedans et non créer un matériel ; il faudrait un bouton pour ça »
     → la case CHERCHE dans la liste (fenêtre de saisie de l'Espace, la liste se filtre en direct, ce qu'elle trouve est proposé dedans) ;
@@ -343,7 +343,7 @@ function matAjout(c){var S=matSug(c),deja={},pris={},NV=[],PM={},PMo=[],MK=null;
    if(b.dataset.matm!=null){var id=b.dataset.matm,o=!PM[id];prendM(id,o);b.classList.toggle('on',o);b.setAttribute('aria-pressed',String(o));maj();return}
    var k=b.dataset.matc,on=!pris[k];if(on)pris[k]=1;else delete pris[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));maj()});
   var s=$('#mat-s'),sx=$('#mat-sx');s.addEventListener('input',function(){sx.hidden=!s.value;grille()});
-  var bk=$('#mat-bk'),page=function(m){MK=m;bk.hidden=MK===null||!MKS.length;var pt0=innerWidth<=340;s.placeholder=pt0?'Chercher':MK==='outils'?'Chercher un outil':MK?'Dans '+MK:'Outil ou référence';
+  var bk=$('#mat-bk'),page=function(m){MK=m;bk.hidden=MK===null||!MKS.length;var pt0=innerWidth<=340;s.placeholder=pt0?'Chercher':MK==='outils'?'Chercher un outil':MK?(innerWidth>=700||MK.length<=7?'Dans '+MK:'Chercher'):'Outil ou référence';
    /* le bloc noir dit où l'on est : la marque choisie et son nombre de machines */
    var st=$('#x-s');if(st){if(st.dataset.mk0==null)st.dataset.mk0=st.textContent;var mo=MKS.filter(function(x){return x.m===MK})[0];st.textContent=mo?mo.m+' · '+mo.n+' machines':st.dataset.mk0}
    s.value='';sx.hidden=true;grille()};
