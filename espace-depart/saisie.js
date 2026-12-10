@@ -50,10 +50,10 @@ var st=d.createElement("style");st.textContent=
 '.sx-cible{box-shadow:0 0 0 2px #D2AE72!important;border-radius:12px!important;transition:box-shadow .2s}'+
 '.sx-monte{transition:transform .32s cubic-bezier(.22,1,.36,1)!important}'+
 '#sxo.on{opacity:1}'+
-'#sx{position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483001;background:#fff;color:#111;border-radius:38px;padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px));text-align:center;box-shadow:0 -6px 30px rgba(0,0,0,.16),0 0 0 1px rgba(0,0,0,.04);transform:translateY(110%);transition:transform .32s cubic-bezier(.22,1,.36,1);font-family:inherit;max-width:520px;margin:0 auto}'+
+'#sx{position:fixed;left:0;right:0;bottom:0;z-index:2147483001;background:#fff;color:#111;border-radius:28px 28px 0 0;padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px));text-align:center;box-shadow:0 -8px 28px rgba(0,0,0,.12);transform:translateY(110%);transition:transform .32s cubic-bezier(.22,1,.36,1);font-family:inherit;max-width:none;margin:0}'+
 '#sx.on{transform:none}'+
 /* 10/12 Cyril : sur iPad la fenêtre et le clavier prennent toute la largeur */
-'@media (min-width:701px){#sx{max-width:none;left:10px;right:10px;bottom:10px}#sx .sxlet button{max-width:none!important;font-size:24px}#sx.sxq .sxlet .rw{height:54px}#sx .sxlet .rw{gap:8px}#sx.sxq .sxlet button.sxmk{max-width:90px!important}#sx .sxpad button{font-size:30px;padding:12px 0}}'+
+'@media (min-width:701px){#sx{border-radius:34px 34px 0 0}#sx .sxlet button{max-width:none!important;font-size:24px}#sx.sxq .sxlet .rw{height:54px}#sx .sxlet .rw{gap:8px}#sx.sxq .sxlet button.sxmk{max-width:90px!important}#sx .sxpad button{font-size:30px;padding:12px 0}}'+
 '#sx,#sx *{box-sizing:border-box}#sx .sxbig,#sx .sxt,#sx .sxf{display:block!important;text-align:center!important}#sx .sxbig span{display:inline-block!important}'+
 '#sx:before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#DDDDE0;margin:0 auto 10px}'+
 '#sx .sxt{font-size:13px;color:#77777C;min-height:16px}'+
