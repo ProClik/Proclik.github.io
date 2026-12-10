@@ -241,6 +241,9 @@ var MATC=[
  ['rallo','Rallonge électrique','<circle cx="11" cy="11" r="7"/><circle cx="11" cy="11" r="2.5"/><path d="M18 11c2 0 3 2 3 4v3"/><path d="M8 20.5h6"/>','électri|sans courant|extérieur|neuf'],
  ['proj','Projecteur de chantier','<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M8 8h8M8 11h8"/><path d="M12 15v4M7 21l5-2 5 2"/>','sans courant|hiver|sous-sol|combles|cave|éclairage'],
  ['autre','Autre outil','<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V5.5h6V8M3 13.5h18"/>','']];
+/* 10/12 base des machines (machines.js, EXEMPLE Makita + Festool) : ses types de machines qui manquaient sont rangés ici avant « Autre »,
+   marqués 1 en 5e case = icône d'une machine de la base, pas proposés seuls dans la grille (on les trouve en cherchant la machine) */
+if(window.PCMACH)PCMACH.types.forEach(function(t){if(!MATC.some(function(x){return x[0]===t[0]}))MATC.splice(MATC.length-1,0,[t[0],t[1],t[2],'',1])});
 var MATE=[['pr','À prendre','au dépôt ou dans le camion'],['lo','À louer','pas encore réservé'],['re','Loué','réservé chez le loueur'],['ok','Sur le chantier','prêt']];
 function matCat(k){return MATC.filter(function(x){return x[0]===k})[0]||MATC[MATC.length-1]}
 function matIc(k){return SVG(matCat(k)[2])}
@@ -297,12 +300,16 @@ function matTout(c){var L=matL(c);
   /* 8/12 RÈGLE Cyril : en bas, le geste principal de la fenêtre (ajouter du matériel), comme la barre de la page Matériel */
   var ad=$('#mt-tadd');if(ad)ad.addEventListener('click',function(){X.xclose();setTimeout(function(){matAjout(c)},300)})})}
 /* Ajouter : plusieurs outils d'un coup ; d'abord ceux qui vont avec les travaux (marqués « conseillé ») */
-function matAjout(c){var S=matSug(c),deja={},pris={},NV=[];matL(c).forEach(function(m){deja[m.k]=1});
- var R0=MATC.filter(function(x){return x[0]!=='autre'&&!deja[x[0]]}),rg=function(x){var sg=S.indexOf(x[0])>=0,mi=mmQ(x[0])>0;return sg&&mi?0:sg?1:mi?2:3};
+function matAjout(c){var S=matSug(c),deja={},pris={},NV=[],PM={},PMo=[];matL(c).forEach(function(m){deja[m.k]=1});
+ var R0=MATC.filter(function(x){return x[0]!=='autre'&&!x[4]&&!deja[x[0]]}),rg=function(x){var sg=S.indexOf(x[0])>=0,mi=mmQ(x[0])>0;return sg&&mi?0:sg?1:mi?2:3};
  var A=R0.map(function(x,i){return [rg(x),i,x]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(y){return y[2]});
  var pt=function(x){var sg=S.indexOf(x[0])>=0,mi=mmQ(x[0])>0;return [mi?'à vous':'',sg?'conseillé':''].filter(Boolean).join(' · ')},
   tu=function(x){var on=!!pris[x[0]],t=pt(x);return '<button class="mt-t mt-c'+(on?' on':'')+'" type="button" data-matc="'+x[0]+'" aria-pressed="'+on+'"><span class="mt-i">'+SVG(x[2])+'</span><b>'+esc(x[1])+'</b>'+(t?'<small>'+t+'</small>':'')+'</button>'},
-  tn=function(n,i){return '<button class="mt-t mt-c on" type="button" data-matn="'+i+'" aria-pressed="true"><span class="mt-i">'+SVG(MATC[MATC.length-1][2])+'</span><b>'+esc(n)+'</b><small>nouveau</small></button>'};
+  tn=function(n,i){return '<button class="mt-t mt-c on" type="button" data-matn="'+i+'" aria-pressed="true"><span class="mt-i">'+SVG(MATC[MATC.length-1][2])+'</span><b>'+esc(n)+'</b><small>nouveau</small></button>'},
+  /* 10/12 une machine de la base des marques : l'icône de son type, « Makita DHR171 » et ce que c'est */
+  tm=function(x){var on=!!PM[x.id];return '<button class="mt-t mt-c mt-mq'+(on?' on':'')+'" type="button" data-matm="'+esc(x.id)+'" aria-pressed="'+on+'"><span class="mt-i">'+matIc(x.k)+'</span><b>'+esc(x.m+' '+x.r)+'</b><small>'+esc(x.p)+'</small></button>'},
+  MQ=window.PCMACH?PCMACH.liste:[],mq=function(id){return MQ.filter(function(x){return x.id===id})[0]},
+  trouveM=function(q){return window.PCMACH?PCMACH.cherche(q,function(k){return matCat(k)[1]}):[]};
  /* 9/12 Cyril : « quand j'écris dans la case ça devrait rechercher dedans et non créer un matériel ; il faudrait un bouton pour ça »
     → la case CHERCHE dans la liste (fenêtre de saisie de l'Espace, la liste se filtre en direct, ce qu'elle trouve est proposé dedans) ;
     créer un outil qui n'existe pas = bouton à part « Nouvel outil ». Un outil choisi depuis la recherche ou créé passe en tête de liste. */
@@ -310,23 +317,28 @@ function matAjout(c){var S=matSug(c),deja={},pris={},NV=[];matL(c).forEach(funct
   trouve=function(q){var W=mots(q);return W.length?A.filter(function(x){return va(x[1],W)}):A};
  var LOUPE='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
  X.xopen('Ajouter du matériel',c.n,'<div class="mt-w"><div class="mt-g mt-g4 mt-sc" id="mat-g">'+A.map(tu).join('')+'</div>'+
-  '<div class="mt-r"><div class="mt-s"><span class="mt-li">'+LOUPE+'</span><input id="mat-s" data-nogr data-sxq data-sxok="Chercher" data-sxvide="Aucun outil de ce nom : touchez « Nouvel outil » pour le créer" placeholder="Chercher un outil" aria-label="Chercher un outil" autocomplete="off"><button type="button" class="mt-sx" id="mat-sx" aria-label="Effacer la recherche" hidden>'+IC.croix+'</button></div>'+
+  '<div class="mt-r"><div class="mt-s"><span class="mt-li">'+LOUPE+'</span><input id="mat-s" data-nogr data-sxq data-sxok="Chercher" data-sxvide="Aucun outil ni machine de ce nom : touchez « Nouvel outil » pour le créer" placeholder="Outil ou référence" aria-label="Chercher un outil, une marque ou une référence" autocomplete="off"><button type="button" class="mt-sx" id="mat-sx" aria-label="Effacer la recherche" hidden>'+IC.croix+'</button></div>'+
   '<button type="button" class="mt-nv" id="mat-nv"><span class="mt-li">'+IC.plus+'</span><b>Nouvel outil</b></button>'+
   '<input id="mat-n" data-nogr style="display:none" aria-label="Nom du nouvel outil" placeholder="Ex. pompe de relevage" autocomplete="off"></div></div>',
   '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="mat-add">Ajouter</button>',function(){
-  var maj=function(){var n=Object.keys(pris).length+NV.length;$('#mat-add').textContent=n?'Ajouter ('+n+')':'Ajouter'};
+  var maj=function(){var n=Object.keys(pris).length+NV.length+PMo.length;$('#mat-add').textContent=n?'Ajouter ('+n+')':'Ajouter'};
   var grille=function(){var g=$('#mat-g');if(!g)return;var q=($('#mat-s')||{}).value||'',W=mots(q),L=trouve(q),N=NV.map(function(n,i){return [n,i]}).filter(function(y){return !W.length||va(y[0],W)});
    var nx=g.nextElementSibling;if(nx&&nx.classList.contains('iv-pg'))nx.remove();delete g.dataset.ivpg;g.style.gridTemplateRows='';
-   g.innerHTML=N.map(function(y){return tn(y[0],y[1])}).join('')+L.map(tu).join('')+(!L.length&&!N.length?'<div class="mt-vide"><b>Aucun outil « '+esc(q.trim())+' »</b><small>Touchez « Nouvel outil » pour le créer</small></div>':'')};
+   /* les machines choisies restent en tête ; en cherchant, les machines des marques viennent après les outils trouvés */
+   var Mt=W.length?trouveM(q):[],Mc=PMo.filter(function(id){return Mt.every(function(x){return x.id!==id})}).map(mq).filter(Boolean);
+   g.innerHTML=N.map(function(y){return tn(y[0],y[1])}).join('')+Mc.map(tm).join('')+L.map(tu).join('')+Mt.map(tm).join('')+(!L.length&&!N.length&&!Mt.length?'<div class="mt-vide"><b>Aucun outil « '+esc(q.trim())+' »</b><small>Touchez « Nouvel outil » pour le créer</small></div>':'')};
+  var prendM=function(id,on){if(on){if(!PM[id]){PM[id]=1;PMo.unshift(id)}}else{delete PM[id];PMo=PMo.filter(function(y){return y!==id})}};
   var devant=function(k){var i=-1;A.forEach(function(x,j){if(x[0]===k)i=j});if(i>0)A.unshift(A.splice(i,1)[0])};
-  $('#mat-g').addEventListener('click',function(ev){var b=ev.target.closest('[data-matc],[data-matn]');if(!b)return;
+  $('#mat-g').addEventListener('click',function(ev){var b=ev.target.closest('[data-matc],[data-matn],[data-matm]');if(!b)return;
    if(b.dataset.matn!=null){NV.splice(+b.dataset.matn,1);grille();maj();return}
+   if(b.dataset.matm!=null){var id=b.dataset.matm,o=!PM[id];prendM(id,o);b.classList.toggle('on',o);b.setAttribute('aria-pressed',String(o));maj();return}
    var k=b.dataset.matc,on=!pris[k];if(on)pris[k]=1;else delete pris[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));maj()});
   var s=$('#mat-s'),sx=$('#mat-sx');s.addEventListener('input',function(){sx.hidden=!s.value;grille()});
   sx.addEventListener('click',function(){s.value='';sx.hidden=true;grille()});
   /* ce que la recherche trouve est proposé dans la fenêtre du bas : le toucher le choisit */
-  s.pcListe=function(q){if(!mots(q).length)return [];return trouve(q).slice(0,8).map(function(x){var t=pt(x);return {d:x[1],s:pris[x[0]]?'déjà choisi':t||'outil',k:x[0]}})};
-  s.addEventListener('pc-sxchoix',function(ev){var x=ev.detail||{};if(!x.k)return;pris[x.k]=1;devant(x.k);grille();maj()});
+  s.pcListe=function(q){if(!mots(q).length)return [];var T=trouve(q).slice(0,8).map(function(x){var t=pt(x);return {d:x[1],s:pris[x[0]]?'déjà choisi':t||'outil',k:x[0]}});
+   return T.concat(trouveM(q).slice(0,Math.max(4,8-T.length)).map(function(x){return {d:x.m+' '+x.r,s:PM[x.id]?'déjà choisi':x.p,k:'m:'+x.id}}))};
+  s.addEventListener('pc-sxchoix',function(ev){var x=ev.detail||{};if(!x.k)return;if(x.k.indexOf('m:')===0){prendM(x.k.slice(2),1);s.value='';sx.hidden=true}else{pris[x.k]=1;devant(x.k)}grille();maj()});
   var nI=$('#mat-n'),nv=$('#mat-nv');
   nv.addEventListener('click',function(){nI.value=(s.value||'').trim();if(!(window.PCSaisie&&PCSaisie.ouvre(nI))){nI.style.display='';nI.focus()}});
   nI.addEventListener('change',function(){var t=(nI.value||'').trim();nI.value='';if(!t)return;t=t.charAt(0).toUpperCase()+t.slice(1);
@@ -334,12 +346,13 @@ function matAjout(c){var S=matSug(c),deja={},pris={},NV=[];matL(c).forEach(funct
    if(ex){pris[ex[0]]=1;devant(ex[0])}else if(NV.map(sansAc).indexOf(sansAc(t))<0)NV.unshift(t);
    s.value='';sx.hidden=true;grille();maj()});
   $('#mat-add').addEventListener('click',function(){var L=c.mat=matL(c).slice(),n0=L.length;
-   MATC.forEach(function(x){if(pris[x[0]])L.push({k:x[0],n:x[1],st:mmQ(x[0])>0?'pr':'lo',q:''})});NV.slice().reverse().forEach(function(t){L.push({k:'autre',n:t,st:'pr',q:''})});
+   MATC.forEach(function(x){if(pris[x[0]])L.push({k:x[0],n:x[1],st:mmQ(x[0])>0?'pr':'lo',q:''})});
+   PMo.slice().reverse().forEach(function(id){var x=mq(id);if(x)L.push({k:x.k,n:x.m+' '+x.r,ma:x.m,ref:x.r,st:mmQ(x.k)>0?'pr':'lo',q:''})});NV.slice().reverse().forEach(function(t){L.push({k:'autre',n:t,st:'pr',q:''})});
    if(L.length===n0){X.toast('Rien de choisi','Touchez les outils à ajouter, ou « Nouvel outil ».');return}
    saveCH();X.xclose();recharger('mat');var np=L.slice(n0).filter(function(m){return m.st==='pr'}).length,nl=L.length-n0-np;X.toast((L.length-n0)>1?(L.length-n0)+' outils ajoutés':'Outil ajouté',[np?np+' à prendre':'',nl?nl+' à louer':''].filter(Boolean).join(' · '))})})}
 function sansAc(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ­]/g,'').replace(/\s+/g,' ').trim()}
 /* Réglages › Mon travail › Mon matériel */
-function monMatOuvrir(){var S=JSON.parse(JSON.stringify(monMat())),sel=null,C=MATC.filter(function(x){return x[0]!=='autre'});
+function monMatOuvrir(){var S=JSON.parse(JSON.stringify(monMat())),sel=null,C=MATC.filter(function(x){return x[0]!=='autre'&&!x[4]});
  var tot=function(){return Object.keys(S).filter(function(k){return S[k]&&S[k].q>0})},
   tu=function(x){var o=S[x[0]],q=o&&o.q>0?o.q:0;return '<button class="mt-t mt-c'+(q?' on':'')+(sel===x[0]?' mm-sel':'')+'" type="button" data-mmk="'+x[0]+'" aria-pressed="'+(q>0)+'"><span class="mt-i">'+SVG(x[2])+'</span><b>'+esc(x[1])+'</b>'+(q?'<small>× '+q+(o.ou?' · '+esc(o.ou):'')+'</small>':'')+'</button>'},
   ed=function(){var o=sel&&S[sel];if(!o)return '<p class="mm-h">Touchez les outils que vous avez. Touchez-en un coché pour dire combien et où.</p>';var x=matCat(sel);
