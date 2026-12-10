@@ -1936,3 +1936,6 @@ html[data-theme=dark] #xsheet .mt-s,html[data-theme=dark] #xsheet .mt-nv{backgro
 html body:not(#z) #xsheet #x-in .mt-s input:not(#z):not(#y){border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:0 14px 0 0!important;height:48px!important;font-size:16px!important}
 #xsheet .mt-sx{flex:none;width:40px;height:40px;margin-right:4px;border:0;border-radius:50%;background:var(--rf-soft,#E9E9EB);color:inherit;display:grid;place-items:center;padding:0}#xsheet .mt-sx[hidden]{display:none}
 #xsheet .mt-sx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+/* 10/12 machines des marques (machines.js) : sur les petits iPhone (SE 1), le nom « Makita DHR171 » passe sur 2 lignes,
+   la précision dessous dépassait de la tuile → elle est cachée là (le nom et l'icône suffisent) */
+@media (max-width:340px),(max-height:600px){#xsheet .mt-mq small{display:none}}
