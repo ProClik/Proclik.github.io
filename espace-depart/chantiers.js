@@ -1150,7 +1150,7 @@ var SPU=['u','m²','ml','h','forfait'];
 function supVrai(c){var o=dos(c);return !!(enVrai()&&c.dos&&o&&o.vrai)}
 function supAvMaj(c){var D=(VD[c.dos]&&VD[c.dos].docs)||[],ch=false;supL(c).forEach(function(s){if(!s.av||s.ok)return;var d=D.filter(function(y){return String(y.id)===String(s.av.id)})[0];
  if(d&&(d.statut==='accepted'||d.statut==='paid')){s.ok=true;s.av.st='accepted';ch=true}else if(d&&d.statut==='rejected'&&s.av.st!=='rejected'){s.av.st='rejected';ch=true}});if(ch)saveCH()}
-function supFen(c,sp){var nv=!sp,S=sp?{d:sp.d,q:sp.q,u:sp.u||'u',p:sp.p,ok:!!sp.ok}:{d:'',q:1,u:'u',p:'',ok:true},vr=supVrai(c),enc=false;
+function supFen(c,sp){var nv=!sp,S=sp?{d:sp.d,q:sp.q,u:sp.u||'u',p:sp.p,ok:!!sp.ok}:{d:'',q:1,u:'u',p:'',ok:true,k:'prestation'},vr=supVrai(c),enc=false;
  var f=function(id,lab,v,ph,typ,x){return '<label class="rs-t iv-in"><small>'+lab+'</small><input id="'+id+'" value="'+esc(v==null?'':v)+'" placeholder="'+ph+'"'+(typ?' inputmode="'+typ+'"':'')+(x||'')+' autocomplete="off"></label>'};
  var tot=function(){return r2(num(S.q)*num(S.p))};
  var acc=function(){return '<span class="rs-i">'+(S.ok?IC.coche:IC.cli)+'</span><b>'+(S.ok?'D\'accord':'À demander')+'</b><small>accord du client</small>'};
@@ -1159,7 +1159,8 @@ function supFen(c,sp){var nv=!sp,S=sp?{d:sp.d,q:sp.q,u:sp.u||'u',p:sp.p,ok:!!sp.
   if(A.st==='rejected')return '<span class="rs-i">'+IC.croix+'</span><b>Avenant refusé</b><small>touchez pour en refaire un</small>';
   return '<span class="rs-i">'+IC.devis+'</span><b>Avenant envoyé</b><small>touchez s\'il est signé</small>'};
  X.xopen(nv?'Travaux en plus':'Travail en plus',c.n+(c.v?' · '+c.v:''),'<div class="iv-fm sp-fm">'+
-   f('sp-d','Le travail en plus',S.d,'Ex. habillage du coffre de volet','',' data-sxprod')+
+   (nv?'<label class="rs-t iv-in sp-dt"><div class="sp-dh"><small>Le travail en plus</small><span class="sp-k"><button type="button" data-spk="prestation" aria-pressed="true">Pose</button><button type="button" data-spk="produit" aria-pressed="false">Produit</button></span></div><input id="sp-d" value="" placeholder="Ex. habillage du coffre de volet" data-sxprod autocomplete="off"></label>':
+    f('sp-d','Le travail en plus',S.d,'Ex. habillage du coffre de volet','',' data-sxprod'))+
    '<div class="iv-2 iv-22">'+f('sp-q','Quantité',S.q===''?'':fr(S.q),'1','decimal')+
     '<button type="button" class="rs-t rs-b" id="sp-u"><span class="rs-i">'+IC.trav+'</span><b>'+esc(S.u)+'</b><small>unité</small></button></div>'+
    '<div class="iv-2 iv-22">'+f('sp-p','Prix HT par '+(S.u==='forfait'?'forfait':S.u),S.p===''?'':fr(S.p),'0,00','decimal')+
@@ -1171,6 +1172,10 @@ function supFen(c,sp){var nv=!sp,S=sp?{d:sp.d,q:sp.q,u:sp.u||'u',p:sp.p,ok:!!sp.
   var d=$('#xsheet #sp-d'),q=$('#xsheet #sp-q'),p=$('#xsheet #sp-p'),u=$('#xsheet #sp-u');
   var maj=function(){S.q=q.value;S.p=p.value;var t=$('#xsheet #sp-tt');if(t)t.textContent=eur(tot())};
   q.addEventListener('input',maj);p.addEventListener('input',maj);
+  /* nouvelle ligne : rangée dans Mes produits comme pose (par défaut) ou comme produit (Cyril 10/12) */
+  var dt=$('#xsheet .sp-dt');if(dt)dt.addEventListener('click',function(e){var k=e.target.closest('[data-spk]');
+   if(!k)return;e.preventDefault();S.k=k.getAttribute('data-spk');
+   dt.querySelectorAll('[data-spk]').forEach(function(x){x.setAttribute('aria-pressed',String(x===k))})});
   var pu=function(){u.querySelector('b').textContent=S.u;var lb=p.closest('label');if(lb)lb.querySelector('small').textContent='Prix HT par '+(S.u==='forfait'?'forfait':S.u)};
   u.addEventListener('click',function(){S.u=SPU[(SPU.indexOf(S.u)+1)%SPU.length];pu()});
   /* produit choisi dans les propositions : son unité et son prix (à vérifier) */
@@ -1186,7 +1191,7 @@ function supFen(c,sp){var nv=!sp,S=sp?{d:sp.d,q:sp.q,u:sp.u||'u',p:sp.p,ok:!!sp.
    if(!(num(S.q)>0)){X.toast('La quantité','Il faut au moins 1.');q.focus();return null}
    if(!(num(S.p)>0)){X.toast('Le prix HT','Il sert pour l\'avancement et la facture de fin.');p.focus();return null}
    var b=supBase(c);if(b)c.supB=b;c.sup=c.sup||[];
-   var o=sp||{id:'s'+Date.now().toString(36),v:0,le:maint()};o.d=t;o.q=num(S.q);o.u=S.u;o.p=num(S.p);o.ok=S.ok;if(nv){c.sup.push(o);sp=o;nv=false;try{if(X.ajoutBase)X.ajoutBase({d:t,u:S.u,p:num(S.p),k:'prestation',f:'Travaux en plus',x:'Ajouté depuis un chantier'})}catch(z){}}
+   var o=sp||{id:'s'+Date.now().toString(36),v:0,le:maint()};o.d=t;o.q=num(S.q);o.u=S.u;o.p=num(S.p);o.ok=S.ok;if(nv){c.sup.push(o);sp=o;nv=false;try{if(X.ajoutBase)X.ajoutBase({d:t,u:S.u,p:num(S.p),k:S.k==='produit'?'produit':'prestation',f:'Travaux en plus',x:'Ajouté depuis un chantier'})}catch(z){}}
    c.pointTxt=null;saveCH();attente('sup');var na=avc(c);if(X.updPin)X.updPin(c,na);return o};
   var av=$('#xsheet #sp-av');if(av)av.addEventListener('click',function(){if(enc)return;var A=sp&&sp.av;
    if(!en()){X.toast('Pas de réseau','L\'avenant part par internet : réessayez quand le réseau revient. Le travail en plus, lui, est gardé.');garder();return}

@@ -1943,3 +1943,7 @@ html body:not(#z) #xsheet #x-in .mt-s input:not(#z):not(#y){border:0!important;b
 #xsheet .sp-t{display:flex;flex-direction:column;justify-content:center;gap:2px}
 #xsheet .sp-t b{font-size:clamp(17px,5.2cqw,26px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #chx .trw-o .trw-nw{white-space:nowrap;font-weight:600;color:var(--fg,#1C1C1E)}
+
+/* 10/12 travail en plus : Pose / Produit dans la tuile du nom */
+#xsheet .sp-dt .sp-dh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#xsheet .sp-dt .sp-k{flex:none}
