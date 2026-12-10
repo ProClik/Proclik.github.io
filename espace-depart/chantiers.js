@@ -57,6 +57,13 @@ var vue=X.lsGet('pc-chv','cours');
 var cur=null,ong=null,edit=null,prevenir=null;
 var saveCH=function(){X.saveCH()};
 function avc(c){return X.avc?X.avc(c):0}
+/* 10/12 Cyril « travaux en plus » : lignes du devis puis travaux ajoutés en cours de chantier (c.sup), voir index.html avLignes */
+function avL(c){if(X.avLignes)return X.avLignes(c);return c.ouv.map(function(x,i){var r=x.slice();r.i=String(i);return r})}
+function enCours(c){return avL(c).filter(function(x){return x[2]<100})[0]}
+function supL(c){return (c.sup||[]).filter(function(s){return s&&!s.off})}
+function supHT(s){return r2(num(s.q)*num(s.p))}
+/* prix du devis signé pour la part de chaque travail en plus : celui du chantier, sinon le vrai devis du client (VosFactures) */
+function supBase(c){var b=+c.fin.ht||0;if(!b){var D=(VD[c.dos]&&VD[c.dos].docs)||[],d=D.filter(function(y){return y.type==='devis'&&y.statut==='accepted'})[0]||D.filter(function(y){return y.type==='devis'&&y.statut!=='rejected'})[0];if(d&&+d.ht>0)b=+d.ht}return b||+c.supB||0}
 function cfin(c){return X.cfin(c)}
 function etat(c){return c.st==='run'?['En cours','ok']:c.st==='start'?['À démarrer','todo']:['Terminé','grey']}
 function dos(c){var o=c.dos&&(DOS[c.dos]||vraiDos(c.dos));if((o&&o.vrai)||!monCh(c)||!enVrai())return o;
@@ -396,7 +403,7 @@ function aFaireL(c){var a=avc(c),f=cfin(c);
 /* Le résumé : l'essentiel, ce qu'il reste à faire, le client */
 function resume(c){var a=avc(c),f=cfin(c),o=dos(c),reel=(c.reel||[]).reduce(function(s,r){return s+num(r[1])},0);
  var T=aFaireL(c);
- var suite=c.st==='done'?'Chantier terminé.':a>=100?'Travaux finis : la facture de solde peut partir.':c.ouv.filter(function(x){return x[2]<100})[0];
+ var suite=c.st==='done'?'Chantier terminé.':a>=100?'Travaux finis : la facture de solde peut partir.':enCours(c);
  return '<div class="card ch-res"><span class="ring" style="--p:'+a+'"><span>'+a+'%</span></span><span class="tx"><b>Avancement</b><small>'+(typeof suite==='string'?suite:'En ce moment : '+esc(suite[0]).toLowerCase()+' ('+suite[2]+'\u00a0%)')+'</small></span></div>'+
   (c.fin.ht?'<div class="card"><div class="bar2"><span>Encaissé</span><div class="prog f"><i style="width:'+(f.ttc?Math.round((f.ttc-f.rest)/f.ttc*100):0)+'%"></i></div><b>'+eur(f.ttc-f.rest)+'</b><span>Achats</span><div class="prog f"><i style="width:'+(c.prev?Math.min(100,Math.round(reel/c.prev*100)):0)+'%"></i></div><b>'+eur(reel)+(c.prev?' / '+eur(c.prev):'')+'</b></div></div>':'')+
   (T.length?'<div><div class="sec-h"><h2>À faire</h2><span>touchez pour y aller</span></div><div class="ch-afaire">'+T.map(function(t){return '<button type="button" data-aller="'+t[0]+'"><span class="n">'+t[1]+'</span><span class="tx">'+esc(t[2])+'</span><span class="go">›</span></button>'}).join('')+'</div></div>':'')+
@@ -411,7 +418,7 @@ function cliCard(c,o,court){if(!o)return '<div class="card"><b>Client</b><p clas
    Chaque sous-page du chantier donne au bloc noir SON essentiel (lu par rf.js heroFiche via .ch-hero) ;
    data-go = le vrai bouton touché quand on appuie sur le bloc, data-cache = ce qui ferait doublon dans la page. */
 function heroSous(c,o){var at=function(k,v){return v==null||v===''?'':' data-'+k+'="'+esc(String(v))+'"'},pl=function(n,m){return n>1?m+'s':m},H=function(x){return '<div class="ch-hero" hidden'+at('k',x.k)+at('n',x.n)+at('u',x.u)+at('s',x.s)+at('bar',x.bar)+at('go',x.go)+at('more',x.more)+at('cache',x.cache)+(x.mot?' data-mot="1"':'')+'></div>'};
- if(o==='trav'){var a=avc(c),su=c.ouv.filter(function(x){return x[2]<100})[0];return H({k:'Avancement',n:a,u:' %',s:c.st==='done'?'Chantier terminé':a>=100?'Travaux finis':su?'En ce moment : '+su[0].toLowerCase():'',bar:a,go:su?'[data-omod="'+c.ouv.indexOf(su)+'"]':'',cache:'#ch-trav>.trw-hd,#ch-trav>.prog'})}
+ if(o==='trav'){var a=avc(c),su=enCours(c);return H({k:'Avancement',n:a,u:' %',s:c.st==='done'?'Chantier terminé':a>=100?'Travaux finis':su?'En ce moment : '+su[0].toLowerCase():'',bar:a,go:su?'[data-omod="'+su.i+'"]':'',cache:'#ch-trav>.trw-hd,#ch-trav>.prog'})}
  if(o==='four'){var F=c.four||[],ok=F.filter(function(x){return x[2]==='livré'||x[2]==='pris au dépôt'}).length,td=F.filter(function(x){return x[2]==='à prévoir'}).length,en=F.length-ok-td,ls=!!window.flistOn,rq=aReclamer(c).length;
   if(!F.length)return H({k:'Fournitures',n:'Aucune',mot:1,s:'Ajoutez les articles de ce chantier'});
   return H({k:ls?'Liste des fournitures':'Fournitures',n:F.length,u:' '+pl(F.length,'article'),s:[rq?rq+' à réclamer':'',td?td+' à prévoir':'',en?en+' en cours':'',ok?ok+' '+pl(ok,'prêt'):''].filter(Boolean).join(' · '),bar:Math.round(ok/F.length*100),go:ls?'':'#ch-flist',cache:ls?'#ch-four>.row':'#ch-flist,#ch-four.fo-rs>.row'})}
@@ -1115,11 +1122,11 @@ function scanVoir(c,id){var d=(c.scans||[]).filter(function(x){return x.id===id}
    scBlob(d).then(function(b){var u=URL.createObjectURL(b);if(w)w.location.href=u;else location.href=u}).catch(function(){if(w)w.close();X.toast('Ouverture impossible','Le document n\'a pas pu être lu. Vérifiez la connexion.')});return}})}
 
 /* ---------- Travaux : avancement, avancement par ouvrage modifiable, point client, avis Google ---------- */
-function travaux(c){var a=avc(c),run=c.st!=='done';
+function travaux(c){if(supL(c).length){var sb=supBase(c);if(sb&&sb!==c.supB){c.supB=sb;saveCH()}}var a=avc(c),run=c.st!=='done';
  var h='<div class="card trw-av" id="ch-trav"><div class="trw-hd"><b>Avancement</b><span class="trw-n">'+a+'<small>%</small></span></div><div class="prog"><i style="width:'+a+'%"></i></div>'+
- '<div class="ch-ouv trw-l">'+c.ouv.map(function(x,i){
-  var ed=edit&&edit.i===i,v=ed?edit.v:x[2];
-  return '<div class="ch-o trw-o'+(ed?' trw-ed':'')+(v>=100?' trw-fini':'')+'"><span class="nm">'+esc(x[0])+'<small>'+x[1]+' % du chantier</small></span><span class="pc">'+v+' %</span>'+(!ed&&run?'<span class="bt">'+(x[3]?'<button type="button" class="trw-rd trw-lk" data-odeb="'+i+'" title="Ligne validée, touchez deux fois pour la rouvrir" aria-label="Ligne validée, toucher deux fois pour débloquer">'+IC.cadenas+'<span class="trw-tip">Validée</span></button>':'<button type="button" class="trw-rd" data-omod="'+i+'" aria-label="Modifier '+esc(x[0])+'">'+IC.crayon+'</button>')+'</span>':'<span></span>')+'<div class="prog"><i style="width:'+v+'%"></i></div>'+
+ '<div class="ch-ouv trw-l">'+avL(c).map(function(x){var i=x.i,sp=x.sup;
+  var ed=edit&&String(edit.i)===i,v=ed?edit.v:x[2];
+  return '<div class="ch-o trw-o'+(ed?' trw-ed':'')+(v>=100?' trw-fini':'')+(sp?' trw-sup':'')+'"><span class="nm"'+(sp&&!sp.fac&&run?' role="button" tabindex="0" data-supm="'+esc(sp.id)+'" aria-label="Modifier ce travail en plus"':'')+'>'+esc(x[0])+'<small>'+(sp?(sp.ok||sp.fac?'<b class="trw-en">En plus</b>':'<span class="trw-nw"><i class="trw-pt" aria-hidden="true"></i>Accord à demander</span>')+' · '+eur(supHT(sp))+' HT'+(sp.fac?' · facturé':' · '+x[1]+' %'):x[1]+' % du chantier')+'</small></span><span class="pc">'+v+' %</span>'+(!ed&&run?'<span class="bt">'+(x[3]?'<button type="button" class="trw-rd trw-lk" data-odeb="'+i+'" title="Ligne validée, touchez deux fois pour la rouvrir" aria-label="Ligne validée, toucher deux fois pour débloquer">'+IC.cadenas+'<span class="trw-tip">Validée</span></button>':'<button type="button" class="trw-rd" data-omod="'+i+'" aria-label="Modifier '+esc(x[0])+'">'+IC.crayon+'</button>')+'</span>':'<span></span>')+'<div class="prog"><i style="width:'+v+'%"></i></div>'+
    (ed?'<div class="ch-ed trw-edb"><div class="v trw-big"><button type="button" class="trw-rd" data-ev="-5" aria-label="Moins 5 %">'+IC.moins+'</button><b>'+edit.v+' %</b><button type="button" class="trw-rd" data-ev="5" aria-label="Plus 5 %">'+IC.plus+'</button></div>'+
      '<input type="range" min="0" max="100" step="5" value="'+edit.v+'" id="ch-rg" class="trw-rg" style="--p:'+edit.v+'%" aria-label="Avancement de la ligne">'+
      '<div class="q">'+[0,25,50,75,100].map(function(w){return '<button type="button" class="trw-c" data-eq="'+w+'" aria-pressed="'+(edit.v===w)+'">'+w+' %</button>'}).join('')+'</div>'+
@@ -1129,9 +1136,47 @@ function travaux(c){var a=avc(c),run=c.st!=='done';
  if(prevenir!=null)h+='<div class="card ch-prev" id="ch-prev"><b>Prévenir le client ?</b><span class="hint">Avancement passé à '+a+' %. Un point du jour est prêt avec ce changement.</span><div class="ok"><button type="button" class="btn" id="ch-pno">Non, pas cette fois</button><button type="button" class="btn go" id="ch-poui">Oui, préparer le message</button></div></div>';
  if(run)h+=pointCard(c);
  h+=avisCard(c);
+ if(run)h+='<button type="button" class="btn go cf-go" id="ch-supadd" data-outil="p" data-ol="Travaux en plus" data-oi="plus"><span class="lab"><span class="ic">'+IC.plus+'</span><span>Travaux en plus</span></span></button>';
  return h;}
+/* 10/12 Cyril (capture de l'Avancement) : « on ne peut pas créer des travaux ici… qui s'ajouteraient au devis initial, et qu'on retrouvera sur la facture à la fin ».
+   Travaux en plus = c.sup [{id,d,q,u,p (prix HT par unité),ok (accord du client),v (% fait),k (ligne validée),le,fac (facturé),off (retiré)}].
+   La case du travail cherche dans vos produits et la base Cliky (fenêtre de saisie de l'Espace) ; on vérifie le prix.
+   Ils comptent dans l'avancement (au prorata du prix), dans le point du jour et vont sur la facture de fin (pré-facture de solde, ou facture finale VosFactures).
+   Retirer = demandé deux fois, et gardé en off:1 pour qu'une vieille copie ne le fasse pas revenir. */
+var SPU=['u','m²','ml','h','forfait'];
+function supFen(c,sp){var nv=!sp,S=sp?{d:sp.d,q:sp.q,u:sp.u||'u',p:sp.p,ok:!!sp.ok}:{d:'',q:1,u:'u',p:'',ok:true},arm=false;
+ var f=function(id,lab,v,ph,typ,x){return '<label class="rs-t iv-in"><small>'+lab+'</small><input id="'+id+'" value="'+esc(v==null?'':v)+'" placeholder="'+ph+'"'+(typ?' inputmode="'+typ+'"':'')+(x||'')+' autocomplete="off"></label>'};
+ var tot=function(){return r2(num(S.q)*num(S.p))};
+ var acc=function(){return '<span class="rs-i">'+(S.ok?IC.coche:IC.cli)+'</span><b>'+(S.ok?'D\'accord':'À demander')+'</b><small>accord du client</small>'};
+ X.xopen(nv?'Travaux en plus':'Travail en plus',c.n+(c.v?' · '+c.v:''),'<div class="iv-fm sp-fm">'+
+   f('sp-d','Le travail en plus',S.d,'Ex. habillage du coffre de volet','',' data-sxprod')+
+   '<div class="iv-2 iv-22">'+f('sp-q','Quantité',S.q===''?'':fr(S.q),'1','decimal')+
+    '<button type="button" class="rs-t rs-b" id="sp-u"><span class="rs-i">'+IC.trav+'</span><b>'+esc(S.u)+'</b><small>unité</small></button></div>'+
+   '<div class="iv-2 iv-22">'+f('sp-p','Prix HT par '+(S.u==='forfait'?'forfait':S.u),S.p===''?'':fr(S.p),'0,00','decimal')+
+    '<div class="rs-t sp-t"><small>Total HT</small><b id="sp-tt">'+eur(tot())+'</b></div></div>'+
+   '<div class="iv-2 iv-22"><button type="button" class="rs-t rs-b'+(S.ok?' on':'')+'" id="sp-ok">'+acc()+'</button>'+
+    (nv?'':'<button type="button" class="rs-t rs-b" id="sp-x"><span class="rs-i">'+IC.croix+'</span><b>Retirer</b><small>du chantier</small></button>')+'</div></div>',
+  '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="sp-go">'+(nv?'Ajouter':'Enregistrer')+'</button>',function(){
+  var d=$('#xsheet #sp-d'),q=$('#xsheet #sp-q'),p=$('#xsheet #sp-p'),u=$('#xsheet #sp-u');
+  var maj=function(){S.q=q.value;S.p=p.value;var t=$('#xsheet #sp-tt');if(t)t.textContent=eur(tot())};
+  q.addEventListener('input',maj);p.addEventListener('input',maj);
+  var pu=function(){u.querySelector('b').textContent=S.u;var lb=p.closest('label');if(lb)lb.querySelector('small').textContent='Prix HT par '+(S.u==='forfait'?'forfait':S.u)};
+  u.addEventListener('click',function(){S.u=SPU[(SPU.indexOf(S.u)+1)%SPU.length];pu()});
+  /* produit choisi dans les propositions : son unité et son prix (à vérifier) */
+  d.addEventListener('pc-sxprod',function(e){var x=e.detail||{};if(x.u){S.u=String(x.u).replace(/^m2$/,'m²');pu()}if(+x.p>0&&!num(p.value)){p.value=fr(x.p);maj()}});
+  $('#xsheet #sp-ok').addEventListener('click',function(){S.ok=!S.ok;this.classList.toggle('on',S.ok);this.innerHTML=acc()});
+  var bx=$('#xsheet #sp-x');if(bx)bx.addEventListener('click',function(){if(!bx.dataset.arm){bx.dataset.arm='1';bx.querySelector('b').textContent='Touchez encore';bx.querySelector('small').textContent='pour le retirer';setTimeout(function(){if(bx.isConnected){delete bx.dataset.arm;bx.querySelector('b').textContent='Retirer';bx.querySelector('small').textContent='du chantier'}},3500);return}
+   sp.off=1;sp.le=maint();c.pointTxt=null;saveCH();attente('sup');X.xclose();recharger('trav');X.toast('Travail en plus retiré',sp.d)});
+  $('#xsheet #sp-go').addEventListener('click',function(){var t=(d.value||'').trim();maj();
+   if(!t){X.toast('Le travail en plus','Écrivez ce qui est fait en plus.');d.focus();return}
+   if(!(num(S.q)>0)){X.toast('La quantité','Il faut au moins 1.');q.focus();return}
+   if(!(num(S.p)>0)){X.toast('Le prix HT','Il sert pour l\'avancement et la facture de fin.');p.focus();return}
+   var b=supBase(c);if(b)c.supB=b;c.sup=c.sup||[];
+   var o=sp||{id:'s'+Date.now().toString(36),v:0,le:maint()};o.d=t;o.q=num(S.q);o.u=S.u;o.p=num(S.p);o.ok=S.ok;if(nv)c.sup.push(o);
+   c.pointTxt=null;saveCH();attente('sup');var na=avc(c);if(X.updPin)X.updPin(c,na);X.xclose();recharger('trav');
+   X.toast(nv?'Travail en plus ajouté':'Travail en plus enregistré',eur(supHT(o))+' HT · il ira sur la facture de fin'+(o.ok?'':' · accord du client à demander'))})});}
 function salut(o){if(!o)return 'Bonjour,';var n=o.prenom?(o.civ?o.civ+' ':'')+o.nom:(o.contact||o.n||'').split(',')[0];return 'Bonjour '+n.replace(/^(SCI|SARL|SAS|Cabinet|Boulangerie)\s.*/,'').trim()+','}
-function pointTexte(c){var o=dos(c),fait=c.ouv.filter(function(x){return x[2]>=100}).map(function(x){return x[0].toLowerCase()}),enc=c.ouv.filter(function(x){return x[2]>0&&x[2]<100}),apres=c.ouv.filter(function(x){return x[2]===0})[0];
+function pointTexte(c){var o=dos(c),LA=avL(c),fait=LA.filter(function(x){return x[2]>=100}).map(function(x){return x[0].toLowerCase()}),enc=LA.filter(function(x){return x[2]>0&&x[2]<100}),apres=LA.filter(function(x){return x[2]===0})[0];
  var t=salut(o).replace(/ ,$/,',')+'\n\nPoint du jour sur votre chantier : '+avc(c)+' % des travaux sont faits.';
  if(fait.length)t+='\nTerminé : '+fait.join(', ')+'.';
  if(enc.length)t+='\nEn cours : '+enc.map(function(x){return x[0].toLowerCase()+' ('+x[2]+' %)'}).join(', ')+'.';
@@ -1209,7 +1254,7 @@ function rentaRF(c){var R=rentaData(c),f=R.f,m=R.m;
  /* 9/12 10h30 Cyril : « pour les finances je voyais plus ça comme une liste avec des curseurs et leur petit logo pour lire d'un coup d'œil »
     → une ligne par poste : petite icône, nom, montant, et un curseur (barre) qui montre sa part ; un appui ouvre le détail.
     Ce que Cliky lit dans les BL et factures (outils / consommables par catégorie, 9/12) alimente les lignes Dépensé. */
- var Z=window.PCMARGE&&PCMARGE.detail&&c.fin?PCMARGE.detail(c):null,ht=+c.fin.ht||0,tot=Z?Z.tot:0,base=Math.max(ht,tot)||1;
+ var Z=window.PCMARGE&&PCMARGE.detail&&c.fin?PCMARGE.detail(c):null,ht=X.venduHT?X.venduHT(c):+c.fin.ht||0,tot=Z?Z.tot:0,base=Math.max(ht,tot)||1;
  var top=function(z){return z.F.slice(0,2).map(function(x){return x.n+' '+e0(x.t)}).join(' · ')};
  var nLi=Z?Z.aLire.filter(function(d){return !lqEn(d.id)&&!d.adbl}).length:0,nQ=lqNb(c),nF=R.FF.length+R.FFs.length,nB=R.BL.length;
  /* 9/12 11h : une seule ligne pour Vendu + Encaissé (le curseur se remplit au fil des paiements) */
@@ -1260,7 +1305,7 @@ function rentaOuvre(c,k){LQW={c:c,k:k};var R=rentaData(c),f=R.f,m=R.m,h='',t='',
  else if(k==='frais'){t='Frais';var F2=Z?Z.frais:{t:0};
   h=rfTete('Frais du chantier',eur((F2.t||0)+(Z?Z.sal:0)),U().trim(),'carburant, repas, trajets, salariés')+
    (function(){var T=(F2.t||0)+(Z?Z.sal:0)||1;return fnList([{ic:SVG(PW.eur),t:'Carburant',v:F2.carb||0},{ic:SVG(PW.eur),t:'Repas',v:F2.repas||0},{ic:SVG(PW.truck),t:'Trajets',v:F2.traj||0,s:'aller-retour au chantier'},{ic:SVG(PW.eur),t:'Autres',v:F2.autre||0},{ic:IC.equipe||SVG(PW.docs),t:'Salariés',v:Z?Z.sal:0,s:'heures comptées'}].filter(function(x,i){return i<2||x.v}).map(function(x){x.m=e0(x.v);x.p=x.v/T*100;delete x.v;return x}),1)})()}
- else if(k==='pieces'){t='Documents';var nb=aLire('bl').length,nf=aLire('ff').length,ht=+c.fin.ht||0,encH=ht&&f.ttc?Math.round((f.ttc-f.rest)/f.ttc*ht*100)/100:0;
+ else if(k==='pieces'){t='Documents';var nb=aLire('bl').length,nf=aLire('ff').length,ht=X.venduHT?X.venduHT(c):+c.fin.ht||0,encH=ht&&f.ttc?Math.round((f.ttc-f.rest)/f.ttc*ht*100)/100:0;
   h=rfTete('Documents du chantier',String(R.BL.length+R.FF.length+R.FFs.length),'',(aLire().length&&cliky()?aLire().length+' à lire par Cliky · ':'')+'tout ce qui prouve les dépenses')+
    fnList([{a:'data-rfr2="fact"',ic:IC.fact,t:'Devis et factures',m:ht?e0(encH)+' / '+e0(ht)+U():'',s:ht?(f.rest?'reste '+e0(ht-encH)+U()+' à encaisser':'tout est encaissé'):'pas encore de devis'},{a:'data-rfr2="bl"',ic:SVG(PW.truck),t:'Bons de livraison',m:m&&m.bl?e0(m.bl)+U():'',s:R.BL.length?R.BL.length+' bon'+(R.BL.length>1?'s':'')+(m&&m.nbl?' · '+m.nbl+' en attente de facture':''):'aucun pour l\'instant',pt:cliky()?nb:0},
     {a:'data-rfr2="ff"',ic:SVG(PW.fact),t:'Factures fournisseur',m:R.FF.length?e0(R.FF.reduce(function(a2,x){return a2+(+x.mt||0)},0)):'',s:(R.FF.length+R.FFs.length)?(R.FF.length+R.FFs.length)+' facture'+((R.FF.length+R.FFs.length)>1?'s':'')+(R.FFs.length?' · '+R.FFs.length+' pas encore lue'+(R.FFs.length>1?'s':''):''):'aucune pour l\'instant',pt:cliky()?nf:0}],1);/* 9/12 Cyril : plus de « Commandes » ici, c'est le rôle des Fournitures (commandé, livré, à réclamer) */
@@ -1277,9 +1322,12 @@ function rentaOuvre(c,k){LQW={c:c,k:k};var R=rentaData(c),f=R.f,m=R.m,h='',t='',
    rfTu(R.DV.map(function(d){return {a:'data-cdoc="'+d.id+'"',ic:IC.devis,t:TYD[d.ty]+(d.num?' '+d.num:''),s:(d.st==='brouillon'?'brouillon · ':'')+d.d,m:eur(d.ttc)+' TTC'}})
     .concat(R.dvo?[{a:'data-odoc="'+c.dos+'|devis"',ic:IC.devis,t:'Devis'+(c.dv?' '+c.dv:''),s:'tel que le client l\'a signé',m:c.fin.ht?eur(c.fin.ht)+U():null}]:[]))+
    (R.DV.length||R.dvo?'':rfVide('Aucun devis rangé dans ce chantier.'))}
+ else if(k==='sup'){t='Travaux en plus';var SL=supL(c);
+  h=rfTete('Travaux en plus',eur(SL.reduce(function(a2,x){return a2+supHT(x)},0)),U().trim(),SL.length+(SL.length>1?' travaux ajoutés':' travail ajouté')+' au devis · '+(SL.every(function(x){return x.fac})?'facturés':'sur la facture de fin'))+
+   fnList(SL.map(function(x){return {ic:IC.plus,t:x.d,s:fr(x.q)+' '+(x.u||'u')+' × '+eur(x.p)+(x.fac?' · facturé':x.ok?' · accord du client':' · accord à demander'),m:eur(supHT(x))+U(),pt:x.ok||x.fac?0:'!'}}),1)}
  else if(k==='fact'){t='Factures';
   h=rfTete('Encaissé',eur(f.ttc-f.rest),'TTC',c.fin.ht?'reste à encaisser '+eur(f.rest)+' sur '+eur(f.ttc):'')+
-   rfTu((c.fin.ht?[{a:'data-rfr2="devis"',ic:IC.devis,t:'Devis signé',s:'TVA '+fr(c.fin.tva)+' %',m:eur(c.fin.ht)+U()}]:[]).concat([{ic:IC.acompte,t:'Acompte reçu',m:eur(c.fin.ac||0)}]).concat(c.fin.paid?[{ic:IC.coche||SVG(PW.eur),t:'Solde réglé',m:eur(f.ttc-(c.fin.ac||0))}]:[]).concat([{ic:SVG(PW.eur),t:'À encaisser',m:eur(f.rest),dk:1}])
+   rfTu((c.fin.ht?[{a:'data-rfr2="devis"',ic:IC.devis,t:'Devis signé',s:'TVA '+fr(c.fin.tva)+' %',m:eur(c.fin.ht)+U()}]:[]).concat(supL(c).length?[{a:'data-rfr2="sup"',ic:IC.plus,t:'Travaux en plus',s:supL(c).length+' · '+(supL(c).every(function(s){return s.fac})?'facturés':'sur la facture de fin'),m:eur(supL(c).reduce(function(a2,s){return a2+supHT(s)},0))+U()}]:[]).concat([{ic:IC.acompte,t:'Acompte reçu',m:eur(c.fin.ac||0)}]).concat(c.fin.paid?[{ic:IC.coche||SVG(PW.eur),t:'Solde réglé',m:eur(f.ttc-(c.fin.ac||0))}]:[]).concat([{ic:SVG(PW.eur),t:'À encaisser',m:eur(f.rest),dk:1}])
     .concat(R.FC.map(function(d){return {a:'data-cdoc="'+d.id+'"',ic:d.ty==='ac'?IC.acompte:IC.fact,t:TYD[d.ty]+(d.num?' '+d.num:''),s:(d.st==='brouillon'?'brouillon, à finir · ':'')+d.d,m:eur(d.ttc)+' TTC'}}))
     .concat(f.rest&&c.fin.ht?[{a:'data-rfr2="facturer"',ic:IC.plus,t:'Facturer',s:R.FC.length?'la suite':'aucune facture encore'}]:[]))}
  else if(k==='cout'){t='Coût du chantier';
@@ -1469,8 +1517,10 @@ function preFacture(c,ty,doc){var a=avc(c),L0=lignesDevis(c),tva=c.fin.tva||10,a
  if(doc){L=doc.L.map(function(l){return Object.assign({},l)});ded=(doc.ded||[]).slice();tva=doc.tva}
  else if(ty==='ac')L=[{d:'Acompte de 30 % sur le devis '+(c.dv||'')+' · '+c.t,u:'forfait',q:1,p:r2(c.fin.ht*.3)}];
  else if(ty==='sit'){var deja=(c.docs||[]).filter(function(d){return d.ty==='sit'}).reduce(function(s,d){return s+d.ht},0);
-  L=L0.map(function(l){return {d:l.d+' · '+a+' % réalisé',u:l.u,q:r2(l.q*a/100),p:l.p}});if(deja)ded.push(['Situations déjà facturées',-deja]);}
- else if(ty==='solde'){L=L0.map(function(l){return {d:l.d,u:l.u,q:l.q,p:l.p}});if(acHT)ded.push(['Acompte déjà versé (HT)',-acHT]);
+  /* 10/12 : les lignes du devis à l'avancement du devis seul, chaque travail en plus à son propre avancement */
+  var aB=Math.round(c.ouv.reduce(function(z,o){return z+o[1]*o[2]/100},0));
+  L=L0.map(function(l){return {d:l.d+' · '+aB+' % réalisé',u:l.u,q:r2(l.q*aB/100),p:l.p}}).concat(supL(c).filter(function(x){return !x.fac&&+x.v>0}).map(function(x){return {d:'Travaux en plus : '+x.d+' · '+x.v+' % réalisé',u:x.u||'u',q:r2(num(x.q)*x.v/100),p:x.p}}));if(deja)ded.push(['Situations déjà facturées',-deja]);}
+ else if(ty==='solde'){L=L0.map(function(l){return {d:l.d,u:l.u,q:l.q,p:l.p}}).concat(supL(c).filter(function(s){return !s.fac}).map(function(s){return {d:'Travaux en plus : '+s.d,u:s.u||'u',q:s.q,p:s.p,sup:s.id}}));if(acHT)ded.push(['Acompte déjà versé (HT)',-acHT]);
   var sits=(c.docs||[]).filter(function(d){return d.ty==='sit'}).reduce(function(s,d){return s+d.ht},0);if(sits)ded.push(['Situations déjà facturées',-sits]);}
  else if(ty==='devis'||ty==='pre')L=L0.length?L0.map(function(l){return {d:l.d,u:l.u,q:l.q,p:l.p}}):[];
  PF={c:c.id,ty:ty,L:L,ded:ded,tva:tva,doc:doc?doc.id:null,arm:false};pfOuvrir();}
@@ -1500,7 +1550,7 @@ function pfValider(){var b=$('#pf-ok'),c=CH[PF.c],t=pfTot();
  c.docs.unshift(d);
  if(PF.ty==='devis'){c.L=PF.L.map(function(l){return {d:l.d,u:l.u,q:num(l.q),p:num(l.p)}});c.fin.ht=r2(PF.L.reduce(function(s,l){return s+num(l.q)*num(l.p)},0));c.fin.tva=PF.tva;c.dv=c.dv||'(nouveau)';
   if(c.ouv.length<=1&&!c.ouv.some(function(x){return x[2]})){var tot=c.fin.ht||1,acc=0;c.ouv=c.L.map(function(l,i){var w=i===c.L.length-1?100-acc:Math.round(num(l.q)*num(l.p)/tot*100);acc+=w;return [l.d.split(/[,·(]/)[0].trim().slice(0,40),w,0]})}}
- if(PF.ty==='solde')c.soldeCree=true;
+ if(PF.ty==='solde'){c.soldeCree=true;PF.L.forEach(function(l){if(!l.sup)return;var s=(c.sup||[]).filter(function(x){return x.id===l.sup})[0];if(s)s.fac=d.id})}
  if(PF.ty!=='pre'&&PF.ty!=='devis'&&X.cf&&X.cf.ajoutFacture&&c.dos){try{X.cf.ajoutFacture(c.dos,PF.L.map(function(l){return [l.d,r2(num(l.q)*num(l.p))]}).concat(PF.ded.map(function(x){return [x[0],x[1]]})),PF.tva)}catch(e){}}
  saveCH();attente('facture');var ty=PF.ty;PF=null;X.xclose();ouvrir(c.id,'docs');
  X.toast(ty==='pre'?'Brouillon enregistré':TYD[ty]+' créé'+(ty==='devis'?'':'e')+' : '+eur(t.ttc)+' TTC',ty==='pre'?'Retrouvez-le dans Documents.':en()?'Démo : dans votre Espace, VosFactures renvoie le PDF, rangé ici et dans Factures.':'Elle partira au retour du réseau.');}
@@ -2345,20 +2395,24 @@ function lier(c){var id=c.id;
  $$('#chx [data-cact]').forEach(function(b){b.addEventListener('click',function(){action(c,b.dataset.cact)})});
  $$('#chx [data-chdos]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.chdos;if(X.cf&&X.cf.ficheClient)X.cf.ficheClient(k);else X.openDossier(k)})});
  /* travaux */
- $$('#chx [data-omod]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.omod;edit={i:i,v:c.ouv[i][2]};recharger('trav')})});
- $$('#chx [data-odeb]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.odeb;if(b.dataset.arm){c.ouv[i][3]=false;saveCH();edit={i:i,v:c.ouv[i][2]};recharger('trav');return}b.dataset.arm='1';b.lastChild.textContent='Encore pour débloquer';setTimeout(function(){if(b.isConnected){delete b.dataset.arm;b.lastChild.textContent='Validée'}},3500)})});
+ var LG=function(i){i=String(i);if(i.charAt(0)==='s'){var sp=(c.sup||[]).filter(function(x){return 's'+x.id===i})[0];return sp?{v:function(){return +sp.v||0},mv:function(v){sp.v=v},lk:function(k){sp.k=k}}:null}
+  var o=c.ouv[+i];return o?{v:function(){return o[2]},mv:function(v){o[2]=v},lk:function(k){o[3]=k}}:null};
+ $$('#chx [data-omod]').forEach(function(b){b.addEventListener('click',function(){var i=b.dataset.omod,L=LG(i);if(!L)return;edit={i:i,v:L.v()};recharger('trav')})});
+ $$('#chx [data-odeb]').forEach(function(b){b.addEventListener('click',function(){var i=b.dataset.odeb,L=LG(i);if(!L)return;if(b.dataset.arm){L.lk(false);saveCH();edit={i:i,v:L.v()};recharger('trav');return}b.dataset.arm='1';b.lastChild.textContent='Encore pour débloquer';setTimeout(function(){if(b.isConnected){delete b.dataset.arm;b.lastChild.textContent='Validée'}},3500)})});
  var setV=function(v){edit.v=Math.max(0,Math.min(100,v));var o=$('#chx .ch-ed');if(!o)return;var vb=o.querySelector('.v b');if(vb)vb.textContent=edit.v+' %';var row=o.closest('.ch-o');row.querySelector('.pc').textContent=edit.v+' %';row.querySelector('.prog i').style.width=edit.v+'%';$('#ch-rg').value=edit.v;$('#ch-rg').style.setProperty('--p',edit.v+'%');$$('#chx [data-eq]').forEach(function(x){x.setAttribute('aria-pressed',String(+x.dataset.eq===edit.v))})};
  $$('#chx [data-ev]').forEach(function(b){b.addEventListener('click',function(){setV(edit.v+(+b.dataset.ev))})});
  $$('#chx [data-eq]').forEach(function(b){b.addEventListener('click',function(){setV(+b.dataset.eq)})});
  var rg=$('#ch-rg');if(rg)rg.addEventListener('input',function(){setV(+rg.value)});
  var en1=$('#ch-eno');if(en1)en1.addEventListener('click',function(){edit=null;recharger('trav')});
- var ok=$('#ch-eok');if(ok)ok.addEventListener('click',function(){var o2=c.ouv[edit.i],av=o2[2];o2[2]=edit.v;o2[3]=true;edit=null;c.pointTxt=null;if(o2[2]!==av){c.pointSent=false;prevenir=1}saveCH();attente('av');var na=avc(c);if(X.updPin)X.updPin(c,na);if(c.st==='start'&&na>0){c.st='run';saveCH()}recharger('trav',prevenir!=null?'#ch-prev':null);X.toast('Avancement : '+na+' %','Ligne validée et bloquée.');});
+ var ok=$('#ch-eok');if(ok)ok.addEventListener('click',function(){var L2=LG(edit.i);if(!L2){edit=null;return recharger('trav')}var av=L2.v(),nv=edit.v;L2.mv(nv);L2.lk(true);edit=null;c.pointTxt=null;if(nv!==av){c.pointSent=false;prevenir=1}saveCH();attente('av');var na=avc(c);if(X.updPin)X.updPin(c,na);if(c.st==='start'&&na>0){c.st='run';saveCH()}recharger('trav',prevenir!=null?'#ch-prev':null);X.toast('Avancement : '+na+' %','Ligne validée et bloquée.');});
  var pn=$('#ch-pno');if(pn)pn.addEventListener('click',function(){prevenir=null;c.pointSent=true;saveCH();recharger('trav');X.toast('Client non prévenu','Vous pourrez lui envoyer un point plus tard.');});
  var po=$('#ch-poui');if(po)po.addEventListener('click',function(){prevenir=null;c.pointTxt=null;recharger('trav','#ch-pt');var t=$('#ch-ptt');if(t)t.focus();});
  var pt=$('#ch-ptt');if(pt)pt.addEventListener('input',function(){c.pointTxt=pt.value;saveCH()});
  var pr=$('#ch-ptr');if(pr)pr.addEventListener('click',function(){c.pointTxt=null;saveCH();recharger('trav','#ch-pt')});
  var ps=$('#ch-pts');if(ps)ps.addEventListener('click',function(){c.pointSent=true;c.pointTxt=$('#ch-ptt').value;saveCH();attente('sms');if(X.renderTodo)X.renderTodo();recharger('trav','#ch-pt');X.toast('Point du jour envoyé',en()?'SMS parti depuis le numéro de votre entreprise (démo).':'Il partira au retour du réseau.');});
  var at=$('#ch-avt');if(at)at.addEventListener('click',function(){c.avis.on=!c.avis.on;saveCH();recharger('trav','#ch-avis')});
+ var sa=$('#ch-supadd');if(sa)sa.addEventListener('click',function(){supFen(c,null)});
+ $$('#chx [data-supm]').forEach(function(b){var go=function(){var sp=(c.sup||[]).filter(function(x){return x.id===b.dataset.supm})[0];if(sp)supFen(c,sp)};b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key==='Enter')go()})});
  $$('#chx [data-avq]').forEach(function(b){b.addEventListener('click',function(){c.avis.quand=b.dataset.avq;saveCH();recharger('trav','#ch-avis');X.toast('Demande d\'avis Google',QUAND.filter(function(q){return q[0]===c.avis.quand})[0][1].replace(' (conseillé)','')+'.')})});
  /* finances */
  $$('#chx [data-pf]').forEach(function(b){b.addEventListener('click',function(){preFacture(c,b.dataset.pf)})});
@@ -3288,7 +3342,7 @@ X.fmPages=function(f){if(!f)return;var R=[].slice.call(f.children).filter(functi
  B[0].onclick=function(){if(f._pg>1)f._va(f._pg-1)};B[1].onclick=function(){if(f._pg<N)f._va(f._pg+1)};
  f.addEventListener('focusin',function(ev){var r=R.filter(function(e){return e.contains(ev.target)})[0];if(r&&+r.getAttribute('data-pg')!==f._pg)f._va(+r.getAttribute('data-pg'))});f._va(1)};
 X.fmPage=function(el){var f=el&&el.closest('.iv-fm'),r=el&&el.closest('[data-pg]');if(f&&r&&f._va)f._va(+r.getAttribute('data-pg'))};
-window.PCCH={datesSuivent:agDatesSuivent,docsALire:function(){return cliky()?docsALire():[]},relire:relireAttente,gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},bout:function(id,k,o){var c=CH[id];if(c)agBout(c,k,o)},jours:function(id){var c=CH[id];return c?agJoursCh(c):[]},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer,calH:agCalH,calLie:agCalLie};
+window.PCCH={supPour:function(k){var R=[];Object.keys(CH).forEach(function(id){var c=CH[id];if(c&&c.dos===k)supL(c).filter(function(s){return !s.fac}).forEach(function(s){R.push({c:id,id:s.id,d:s.d,q:s.q,u:s.u,p:s.p,ok:!!s.ok})})});return R},supFacture:function(L,doc){L.forEach(function(x){var c=CH[x.c],s=c&&(c.sup||[]).filter(function(y){return y.id===x.id})[0];if(s)s.fac=String(doc||'1')});saveCH()},datesSuivent:agDatesSuivent,docsALire:function(){return cliky()?docsALire():[]},relire:relireAttente,gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},bout:function(id,k,o){var c=CH[id];if(c)agBout(c,k,o)},jours:function(id){var c=CH[id];return c?agJoursCh(c):[]},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer,calH:agCalH,calLie:agCalLie};
 if(X.setCurCh)liste();
 setTimeout(scanReprendre,1200);
 })();

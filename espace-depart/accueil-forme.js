@@ -394,7 +394,7 @@ function pjContenu(){var D=A.donnees(),J=jour(),L=J.L,AF=aFaire(D),u=D.urgent,tu
   var p=prenom(),n=A.nowMin();
   L.slice(0,12).forEach(function(e,i){var key="rv"+i,l=A.lieu(e),c=chDe(e),nom=nomEv(e),sm=[e.k==="pc"?"ProClik":String(nom).replace(/^Cabinet\s+/,""),e.k==="pc"?"20 min":l].filter(Boolean).join(" · ");
     var now=i===J.on&&!J.soir,dl=[],ac="";
-    if(c){var et=c.ouv&&c.ouv.filter(function(o){return o[2]<100})[0];if(et)dl.push(["chantier","Aujourd’hui : <b>"+esc(et[0])+"</b> · "+et[2]+" % fait"]);
+    if(c){var et=c.ouv&&(window.PCX&&PCX.avLignes?PCX.avLignes(c):c.ouv).filter(function(o){return o[2]<100})[0];if(et)dl.push(["chantier","Aujourd’hui : <b>"+esc(et[0])+"</b> · "+et[2]+" % fait"]);
       var m=manque(c);if(m)dl.push(["camion","Commandé : <b>"+esc(m.art)+"</b> · "+esc(m.n?m.n+" manquante"+(m.n>1?"s":""):m.txt)]);
       if(c.dates)dl.push(["cal","En cours · "+esc(c.dates)])}
     else{if(e.w)dl.push([e.k==="visit"?"alerte":"bulle",esc(String(e.w).split(" · ").slice(e.k==="pc"?0:1).join(" · ")||e.w)]);

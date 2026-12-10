@@ -238,7 +238,7 @@
     if(e){var enc=!soir&&hm(e.s)<=n&&hm(e.e||e.s)>n,passe=!soir&&hm(e.e||e.s)<=n,lab=soir?jlab+" · "+hTxt(e.s)+(e.e?" → "+hTxt(e.e):""):enc?"En ce moment · jusqu'à "+hTxt(e.e):passe?"Fait · "+hTxt(e.s)+" → "+hTxt(e.e):(hm(e.s)>n?"À "+hTxt(e.s)+" · dans "+duree(hm(e.s)-n):hTxt(e.s));
       var CHs=(window.PCX&&PCX.CH)||{},c=null;Object.keys(CHs).forEach(function(k){var y=CHs[k];if(!c&&y&&(y.id===(e.x&&e.x.ch)||y.n===e.t||(y.n&&e.t.indexOf(y.n)>=0)))c=y});
       var det=[];
-      if(c&&c.ouv){var et=c.ouv.filter(function(o){return o[2]<100})[0];if(et)det.push(ligne(IC.chantier,"Aujourd'hui : <b>"+esc(et[0])+"</b> · "+et[2]+" % fait"))}
+      if(c&&c.ouv){var et=(window.PCX&&PCX.avLignes?PCX.avLignes(c):c.ouv).filter(function(o){return o[2]<100})[0];if(et)det.push(ligne(IC.chantier,"Aujourd'hui : <b>"+esc(et[0])+"</b> · "+et[2]+" % fait"))}
       if(c&&c.four){c.four.filter(function(m){return !/livr|pris/i.test(m[2])}).slice(0,2).forEach(function(m){det.push(ligne(IC.fournisseur,(/command/i.test(m[2])?"Commandé : ":"À prévoir : ")+"<b>"+esc(m[0])+"</b> · "+esc((String(m[1]).match(/\d+\s*manquantes?/)||[m[1]])[0])))})}
       if(!c&&e.w)det.push(ligne(e.k==="visit"?JI.visit:IC.agenda,esc(e.w)));
       var bt=(lieu(e)&&e.k!=="pc"?'<button type="button" class="fo-go" data-gps="'+esc(lieu(e))+'">'+GO+"Y aller</button>":"")+(c?'<button type="button" class="fo-go" data-chouv="'+esc(c.id)+'">Voir le chantier'+OUV+"</button>":"");
@@ -275,7 +275,7 @@
     var L=Object.keys(CH).map(function(k){return CH[k]}).filter(function(c){return c.st==="run"||c.st==="start"}).slice(0,t==="m"?3:5);
     var h=hd(IC.chantier,"Chantiers en cours",L.length?pil("",L.length+" en cours",'data-accv="chantiers"'):"");
     if(!L.length)return '<div class="pt">'+h+'<div class="fo"><small>Chantiers</small><div><span><b>Aucun chantier en cours</b><em>Le prochain devis signé arrive ici.</em></span></div></div></div>';
-    var c=L[0],p=av(c),et=c.ouv?c.ouv.filter(function(o){return o[2]<100})[0]:null,det=[];
+    var c=L[0],p=av(c),et=c.ouv?(window.PCX&&PCX.avLignes?PCX.avLignes(c):c.ouv).filter(function(o){return o[2]<100})[0]:null,det=[];
     if(et)det.push(li(IC.chantier,"Aujourd'hui : <b>"+esc(et[0])+"</b> · "+et[2]+" % fait"));
     if(c.four)c.four.filter(function(m){return !/livr|pris/i.test(m[2])}).slice(0,1).forEach(function(m){det.push(li(IC.fournisseur,(/command/i.test(m[2])?"Commandé : ":"À prévoir : ")+"<b>"+esc(m[0])+"</b> · "+esc((String(m[1]).match(/\d+\s*manquantes?/)||[m[1]])[0])))});
     var hero='<div class="fo"><small>'+(p?"En cours":"À démarrer")+(c.dates?" · "+esc(c.dates):"")+'</small><div><span><b>'+esc(c.n)+"</b><em>"+esc(c.v||"")+"</em></span>"+(p?anneau(p,"ch-an"):"")+"</div>"+(det.length?'<ul class="fo-d">'+det.join("")+"</ul>":"")+

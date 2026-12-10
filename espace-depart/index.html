@@ -1416,8 +1416,20 @@ var CH=lsGet('pc-ch9',null)||PCDEMO.deep({
   cote:{L:3.2,H:2.5,src:'mesurées en visite le mer. 14/10'},fmt:{pl:2.5,mt:2.5,rl:3},fst:{},four:[],prev:180,reel:[],notes:[['mer. 14/10 · 16 h 45','Pièce humide : plaques hydrofuges. Porte de 73 cm côté couloir.']],ph:[['Salle de bain avant travaux','Hauteur sous plafond mesurée : 2,50 m. Sol carrelé.']]},
  rey:{id:'rey',dos:null,n:'Boulangerie Rey',v:'Grenoble',t:'Faux plafond du fournil',st:'done',dv:'0034',dates:'lun. 5 → mer. 7/10',ouv:[['Faux plafond',100,100]],fin:{ht:2870,tva:20,ac:1033.2,paid:true},four:[],prev:0,reel:[],notes:[],ph:[]}});
 function saveCH(){lsSet('pc-ch9',CH);}
-function avc(c){var s=0;c.ouv.forEach(function(o){s+=o[1]*o[2]/100});return Math.round(s);}
-function cfin(c){var tv=r2(c.fin.ht*c.fin.tva/100),ttc=r2(c.fin.ht+tv);return{tv:tv,ttc:ttc,rest:c.fin.paid?0:r2(ttc-c.fin.ac)};}
+/* 10/12 Cyril « travaux en plus » : ajoutés en cours de chantier (c.sup), ils comptent dans l'avancement au prorata de leur prix
+   (le devis garde sa part, chaque travail en plus prend la sienne) et dans le total à encaisser. Retiré = gardé avec off:1 (ne revient pas). */
+function supL(c){return (c&&c.sup||[]).filter(function(s){return s&&!s.off})}
+function supHT(s){var n=function(v){v=parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.'));return isFinite(v)?v:0};return r2(n(s.q)*n(s.p))}
+function supPoids(c){var S=supL(c);if(!S.length)return null;var T=0;S.forEach(function(s){T+=supHT(s)});var B=+c.fin.ht||+c.supB||0;
+ if(!(B>0)||!(T>0)){var n=c.ouv.length+S.length;return {b:c.ouv.length/n,s:S.map(function(){return 100/n}),S:S,T:T}}
+ return {b:B/(B+T),s:S.map(function(s){return supHT(s)/(B+T)*100}),S:S,T:T}}
+function avc(c){var s=0;c.ouv.forEach(function(o){s+=o[1]*o[2]/100});var P=supPoids(c);if(P){s=s*P.b;P.S.forEach(function(x,i){s+=P.s[i]*(+x.v||0)/100})}return Math.round(s);}
+/* lignes d'avancement : celles du devis (part recalculée) puis les travaux en plus ; chaque ligne garde .i ('0','1'… ou 's'+id) */
+function avLignes(c){var P=supPoids(c),b=P?P.b:1,R=(c.ouv||[]).map(function(x,i){var r=[x[0],P?Math.round(x[1]*b):x[1],x[2],x[3]];r.i=String(i);return r});
+ if(P)P.S.forEach(function(s,j){var r=[s.d,Math.round(P.s[j]),+s.v||0,!!s.k];r.i='s'+s.id;r.sup=s;R.push(r)});return R}
+/* prix vendu HT = devis signé + travaux en plus */
+function venduHT(c){return c.fin.ht?r2(c.fin.ht+supL(c).reduce(function(a,s){return a+supHT(s)},0)):0}
+function cfin(c){var ht=venduHT(c),tv=r2(ht*c.fin.tva/100),ttc=r2(ht+tv);return{tv:tv,ttc:ttc,rest:c.fin.paid?0:r2(ttc-c.fin.ac)};}
 
 /* ---------- documents (aperçus) ---------- */
 function pdfDevis(d){var t=tot(d),st=d.statut==='sent'?['Envoyé','sent']:d.signed?['Signé','ok']:['Brouillon','draft'];
@@ -1697,7 +1709,7 @@ $$('.tip[data-tip]').forEach(function(t){if(tipsOff[t.dataset.tip])t.hidden=true
 renderFour();renderChList();relUI();renderList();
 /* Clients et Factures (clients.js) se servent des mêmes données et du même panneau */
 window.PCX={xopen:xopen,xclose:xclose,xretour:xretour,xparent:xparent,xgarde:xgarde,xsur:function(f){xonret=f},xrouvre:function(st){if(st&&st.length){xstack=st.slice();xrender()}},go:go,toast:toast,eur:eur,r2:r2,esc:esc2,find:find,tot:tot,D:D,DOS:DOS,CH:CH,openDossier:openDossier,pdfDevis:pdfDevis,cfin:cfin,lsGet:lsGet,lsSet:lsSet,saveD:save,renderList:renderList,SUP:SUP,curCh:function(){return curCh},saveCH:saveCH,showCh:showCh,VX:VX,EV:EV,DP:DP,wk:function(){return calWk}};
-Object.assign(window.PCX,{avc:avc,fourHTML:fourHTML,coutHTML:coutHTML,openFact:openFact,updPin:updPin,online:online,attente:function(t){Q.push({t:t});save();netUI();},renderFour:renderFour,renderTodo:renderTodo,dicter:function(n){vsel=n;listen();},SOON:SOON,CX:CX,FST:FST,CATA:CATA,DP:DP,saveDP:saveDP,openDoc:openDoc,DOCS:DOCS,pdfAcompte:pdfAcompte,setCurCh:function(v){curCh=v},EV:EV,CK:CK,calKey:calKey,renderCalWeek:renderCalWeek,renderCalMonth:renderCalMonth,calWeek:function(d){if(d)calWk=monday(d);return calWk},TODAY:TODAY,iso:iso,evDetail:evDetail,PINS:typeof PINS!=='undefined'?PINS:null});
+Object.assign(window.PCX,{avc:avc,venduHT:venduHT,avLignes:avLignes,supL:supL,supHT:supHT,supPoids:supPoids,fourHTML:fourHTML,coutHTML:coutHTML,openFact:openFact,updPin:updPin,online:online,attente:function(t){Q.push({t:t});save();netUI();},renderFour:renderFour,renderTodo:renderTodo,dicter:function(n){vsel=n;listen();},SOON:SOON,CX:CX,FST:FST,CATA:CATA,DP:DP,saveDP:saveDP,openDoc:openDoc,DOCS:DOCS,pdfAcompte:pdfAcompte,setCurCh:function(v){curCh=v},EV:EV,CK:CK,calKey:calKey,renderCalWeek:renderCalWeek,renderCalMonth:renderCalMonth,calWeek:function(d){if(d)calWk=monday(d);return calWk},TODAY:TODAY,iso:iso,evDetail:evDetail,PINS:typeof PINS!=='undefined'?PINS:null});
 /* présentation : seulement au tout premier lancement d'un visiteur pas encore connecté ; un artisan connecté ne la revoit que depuis le menu (Cyril, 4/11) */
 if(lsGet('pc-vrai-jeton',null))lsSet('pc-welcome',1);
 if(!lsGet('pc-welcome',0)){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(showWelcome,200)});else setTimeout(showWelcome,200);}
@@ -1827,20 +1839,20 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 
 <script src="config.js?v=2"></script><script src="sync.js?v=14"></script><script src="stock-img.js?v=2"></script><script src="produits-cliky.js?v=1"></script>
 <script src="options.js?v=3"></script>
-<script src="profil.js?v=1"></script><script src="notifs.js?v=8"></script><script src="vue-prete.js?v=1"></script><script src="vrai.js?v=221"></script><script src="devis-simple.js?v=10"></script>
+<script src="profil.js?v=1"></script><script src="notifs.js?v=8"></script><script src="vue-prete.js?v=1"></script><script src="vrai.js?v=222"></script><script src="devis-simple.js?v=10"></script>
 <link rel="stylesheet" href="relief.css?v=18">
 <link rel="stylesheet" href="intro.css?v=18"><script src="intro.js?v=15"></script>
 <link rel="stylesheet" href="planning.css?v=20">
 <link rel="stylesheet" href="accueil.css?v=5">
-<script src="accueil.js?v=42"></script>
+<script src="accueil.js?v=43"></script>
 <link rel="stylesheet" href="clients.css?v=24">
 <script src="gps.js?v=1"></script>
-<script src="clients.js?v=35"></script>
+<script src="clients.js?v=36"></script>
 <link rel="stylesheet" href="devis.css?v=20">
 <script src="devis.js?v=17"></script>
 <script src="commandes.js?v=8"></script>
-<link rel="stylesheet" href="chantiers.css?v=158">
-<script src="photos-demo.js?v=3"></script><link rel="stylesheet" href="marge.css?v=9"><script src="marge.js?v=8"></script><script src="scan-doc.js?v=1"></script><script src="chantiers.js?v=216"></script><script src="equipe.js?v=21"></script><script src="journee.js?v=27"></script><script src="adresse.js?v=3"></script><script src="plans.js?v=64"></script>
+<link rel="stylesheet" href="chantiers.css?v=159">
+<script src="photos-demo.js?v=3"></script><link rel="stylesheet" href="marge.css?v=9"><script src="marge.js?v=9"></script><script src="scan-doc.js?v=1"></script><script src="chantiers.js?v=217"></script><script src="equipe.js?v=22"></script><script src="journee.js?v=28"></script><script src="adresse.js?v=3"></script><script src="plans.js?v=64"></script>
 <script src="planning-ajout.js?v=14"></script><script src="entretiens.js?v=6"></script>
 <link rel="stylesheet" href="depenses.css?v=12">
 <script src="depenses.js?v=19"></script>
@@ -1866,13 +1878,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <script src="titres.js?v=3"></script>
 <link rel="stylesheet" href="blocs.css?v=5"><script src="blocs.js?v=11"></script>
 <link rel="stylesheet" href="../n1.css?v=2"><link rel="stylesheet" href="style-n1.css?v=52"><script src="couleurs.js?v=3"></script>
-<link rel="stylesheet" href="accueil-forme.css?v=22"><script src="accueil-forme.js?v=43"></script><link rel="stylesheet" href="accueil-epure.css?v=36"><script src="accueil-epure.js?v=86"></script><script src="couleur-espace.js?v=4"></script>
+<link rel="stylesheet" href="accueil-forme.css?v=22"><script src="accueil-forme.js?v=44"></script><link rel="stylesheet" href="accueil-epure.css?v=36"><script src="accueil-epure.js?v=86"></script><script src="couleur-espace.js?v=4"></script>
 <link rel="stylesheet" href="barre-forme.css?v=12"><script src="barre-forme.js?v=12"></script>
 <link rel="stylesheet" href="ecrans-forme.css?v=11"><script src="ecrans-forme.js?v=14"></script>
 <link rel="stylesheet" href="achats-forme.css?v=5"><script src="achats-forme.js?v=2"></script><link rel="stylesheet" href="produits-forme.css?v=2"><script src="produits-forme.js?v=3"></script><link rel="stylesheet" href="prodw.css?v=8"><script src="prodw.js?v=4"></script><link rel="stylesheet" href="rgw.css?v=7"><script src="rgw.js?v=2"></script><link rel="stylesheet" href="tuiles-b.css?v=6"><link rel="stylesheet" href="barre3.css?v=11"><link rel="stylesheet" href="cal-barre.css?v=16"><link rel="stylesheet" href="acc-e.css?v=48"><link rel="stylesheet" href="parler-forme.css?v=2"><script src="parler-forme.js?v=1"></script><script src="presentation-forme.js?v=4"></script>
 <link rel="stylesheet" href="pages-forme.css?v=21"><link rel="stylesheet" href="cadre.css?v=3"><link rel="stylesheet" href="choix-forme.css?v=6"><link rel="stylesheet" href="predevis.css?v=3"><link rel="stylesheet" href="icones-couleur.css?v=7"><script src="roles.js?v=37"></script><script src="predevis.js?v=1"></script><link rel="stylesheet" href="pdw.css?v=28"><script src="pdw.js?v=26"></script><link rel="stylesheet" href="vue-devis.css?v=13">
 <link rel="stylesheet" href="rf.css?v=168"><script src="vue-devis.js?v=12"></script>
-<script src="rf.js?v=106"></script><script src="outils.js?v=16"></script><script src="rf-anim.js?v=4"></script><script src="saisie.js?v=17"></script><script src="reprise.js?v=1"></script>
+<script src="rf.js?v=107"></script><script src="outils.js?v=17"></script><script src="rf-anim.js?v=4"></script><script src="saisie.js?v=17"></script><script src="reprise.js?v=1"></script>
 
 <script>/* 26/11 (Cyril) : copie de l'Espace sur l'appareil (sw.js), pour qu'il se rouvre tout de suite */if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){setTimeout(function(){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}},1500)});
 /* 7/12 : la copie ouverte n'était pas la dernière version : on recharge une fois, tout de suite (pas en pleine saisie : seulement dans les 20 premières secondes) */

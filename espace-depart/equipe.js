@@ -45,7 +45,7 @@ if(!S||!S.jr){S={jr:{},bes:{},env:{},prev:{}};if(window.PCSANSDEMO){}else{
   ecrit()}}
 ['jr','bes','env','prev'].forEach(function(k){if(!S[k])S[k]={}});
 /* tâches par personne et par jour (Cyril 24/11) : lignes de travaux du chantier ; exemple : travaux pas finis répartis sur les jours */
-if(!S.ta){S.ta={};if(!window.PCSANSDEMO)chantiers().forEach(function(c){var R=(c.ouv||[]).filter(function(o){return o[2]<100}).map(function(o){return o[0]}),i=0;if(!R.length)return;
+if(!S.ta){S.ta={};if(!window.PCSANSDEMO)chantiers().forEach(function(c){var R=(window.PCX&&PCX.avLignes&&c.ouv?PCX.avLignes(c):c.ouv||[]).filter(function(o){return o[2]<100}).map(function(o){return o[0]}),i=0;if(!R.length)return;
   Object.keys(S.jr).sort().forEach(function(k){EQ.forEach(function(p){if(get(k,p.n)===c.id){(S.ta[k]=S.ta[k]||{})[p.n]=[R[i%R.length]];i++}})})});if(!window.PCSANSDEMO)ecrit()}
 function taches(k,n){return ((S.ta[k]||{})[n]||[]).slice()}
 function togTache(k,n,t){var o=S.ta[k]=S.ta[k]||{},L=o[n]=o[n]||[],i=L.indexOf(t);if(i>-1)L.splice(i,1);else L.push(t);ecrit();bouge()}
@@ -268,7 +268,7 @@ function annuler(){if(!ANNUL)return;Object.keys(ANNUL.jr).forEach(function(k){S.
 function caseCh(id,k){var c=(X.CH||{})[id];
   function sous(){return jourLong(k)+' · '+qui(id,k).length+' sur '+besoin(id,k)+' prévus'}
   function corps(){return '<p class="hint" style="margin:0 0 10px">Touchez une personne pour la mettre sur ce chantier, ou l\'enlever. Puis touchez ce qu\'elle fait.</p><div class="eq-choix">'+EQ.map(function(p){var v=get(k,p.n),ici=v===id;
-    var T=taches(k,p.n),O=(c.ouv||[]).map(function(o){return o[0]});T.forEach(function(t){if(O.indexOf(t)<0)O.push(t)});
+    var T=taches(k,p.n),O=(window.PCX&&PCX.avLignes&&c.ouv?PCX.avLignes(c):c.ouv||[]).map(function(o){return o[0]});T.forEach(function(t){if(O.indexOf(t)<0)O.push(t)});
     var hT=ici&&O.length?'<div class="cheq-ta"><small>Ce qu\'il fait :</small>'+O.map(function(t){var on=T.indexOf(t)>-1;return '<button type="button" class="cheq-tc'+(on?' on':'')+'" data-ta="'+esc(t)+'" data-tp="'+p.n+'" aria-pressed="'+on+'">'+esc(t)+'</button>'}).join('')+'</div>':'';
     return '<div class="cheq-pw'+(ici?' on':'')+'"><button type="button" class="eq-o'+(ici?' on':'')+'" data-pp="'+p.n+'"><span class="eq-av"><i>'+ini(p.n)+'</i></span><span class="tx"><b>'+p.n+'</b><small>'+(ici?'Sur ce chantier':esc(nomCase(v)))+'</small></span><span class="eq-ck">'+(ici?'✓':'+')+'</span></button>'+hT+'</div>'}).join('')+'</div>'}
   X.xopen(c.n,sous(),corps(),'<button class="btn go" id="eq-ok" style="width:100%">C\'est bon</button>',lie);
@@ -297,7 +297,7 @@ function av(n,sm){return '<span class="eqa'+(sm?' sm':'')+'" style="background:'
 function estAbs(v){return !!ABS[v]||v==='repos'}
 function largeEcran(){return window.innerWidth>=700}
 function semK(){return [0,1,2,3,4].map(kj)}
-function tacheDef(v){var c=(X.CH||{})[v];if(!c)return [];var o=(c.ouv||[]).filter(function(x){return x[2]<100})[0];return o?[o[0]]:[]}
+function tacheDef(v){var c=(X.CH||{})[v];if(!c)return [];var o=(window.PCX&&PCX.avLignes&&c.ouv?PCX.avLignes(c):c.ouv||[]).filter(function(x){return x[2]<100})[0];return o?[o[0]]:[]}
 /* écrire une case sans tout redessiner à chaque fois (on appelle ecrit()+bouge() à la fin du geste) */
 function put(k,p,v,ta){(S.jr[k]=S.jr[k]||{})[p]=v;var o=S.ta[k]=S.ta[k]||{};if(ta&&ta.length&&(X.CH||{})[v])o[p]=ta.slice();else delete o[p]}
 function memo(){UNDO={jr:JSON.parse(JSON.stringify(S.jr)),ta:JSON.parse(JSON.stringify(S.ta))};clearTimeout(UNDOT);
@@ -389,7 +389,7 @@ function rendJour(K){var T=iso(auj());if(!JSEL||K.indexOf(JSEL)<0)JSEL=K.indexOf
 
 /* ---------- « Qui va chez… ? » ---------- */
 function quiVa(id,k){var c=(X.CH||{})[id];if(!c)return;var O=options(id,k),best=conseil(id,k),sel=best?best.n:null,ta=tacheDef(id)[0]||null,
-    T=(c.ouv||[]).map(function(o){return o[0]}),m=besoin(id,k)-qui(id,k).length;
+    T=(window.PCX&&PCX.avLignes&&c.ouv?PCX.avLignes(c):c.ouv||[]).map(function(o){return o[0]}),m=besoin(id,k)-qui(id,k).length;
   function corps(){return '<div class="eq-choix">'+O.map(function(o){var off=o.st==='ici'||o.st==='abs';
       return '<button type="button" class="eq-o eqq'+(sel===o.n?' on':'')+(off?' off':'')+'" data-qq="'+esc(o.n)+'"'+(off?' disabled':'')+'>'+av(o.n)+'<span class="tx"><b>'+esc(o.n)+'</b><small>'+esc(o.t)+'</small></span>'+(best&&best.n===o.n?'<span class="eqt2 nv">Conseillé</span>':'')+'</button>'}).join('')+
     stListe().slice(0,2).map(function(s){return '<button type="button" class="eq-o eqq" data-qs="'+esc(s.n)+'"><span class="eqa st" title="'+stTit(s)+'">'+stIc(s)+'</span><span class="tx"><b>'+esc(s.n)+'</b><small>'+esc(s.m||'Sous-traitant')+' · lui envoyer une demande</small></span></button>'}).join('')+'</div>'+

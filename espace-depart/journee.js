@@ -210,7 +210,7 @@ function fil(){var v=$('#v-accueil');if(!v)return;var f=$('#jr-fil');
 var RC=null;
 function recap(id){var c=CH[id];if(!c)return;var d=jourIso(0),j=journee(d,id,true);secoursCalendrier();
  if(j.dep==null&&j.four==null&&j.cal==null)j.cal=8*60;
- var a=arrivee(j,c),fi=finDe(j),O=c.ouv.map(function(o,i){return [i,o]}).filter(function(x){return x[1][2]<100||(j.fait&&j.fait[x[0]]!=null)});
+ var a=arrivee(j,c),fi=finDe(j),O=(window.PCX&&PCX.avLignes?PCX.avLignes(c):c.ouv).map(function(o,i){return [o.i!=null?o.i:String(i),o]}).filter(function(x){return x[1][2]<100||(j.fait&&j.fait[x[0]]!=null)});/* 10/12 travaux en plus compris (clé 's'+id) */
  RC={carb:null,id:id,k:0,arr:j.arr!=null?j.arr:a.m,arrSrc:j.arrSrc||a.src,det:a.det,fin:j.fin!=null?j.fin:fi.m,finSrc:j.finSrc||fi.src,pers:j.pers||REG.pers||1,pause:j.pause!=null?j.pause:REG.pause,
   fait:Object.assign({},j.fait||{}),O:O,av:{}};O.forEach(function(x){RC.av[x[0]]=x[1][2];if(RC.fait[x[0]]==null)RC.fait[x[0]]=x[1][2]});
  RC.vehs=(j.vehs||vehDefaut(c)).filter(vehDe);RC.cond=Object.assign({},j.cond||{});RC.vehs.forEach(function(id){var v=vehDe(id);if(!RC.cond[id]&&v&&(v.ass||[]).length===1)RC.cond[id]=v.ass[0]});
@@ -274,11 +274,11 @@ function rcRendre2(c,e){var T=[],H='',n=RC.E.length,pas='Étape '+(RC.k+1)+' sur
  X.xopen('Récap du jour',c.n+' · '+pas,H+grille(T).replace('class="iv-f iv-seul"','class="iv-f iv-seul" id="jr-rc"'),pied,rcLier)}
 function rcLier(){var b=$('#jr-rc');if(!b)return;
  var f=function(ev){var t=ev.target.closest('button');if(!t)return;var s=t.dataset;
-  if(s.jrcy!=null){var i=+s.jrcy,a=RC.av[i],V=[a].concat([25,50,75,100].filter(function(x){return x>a})),k=V.indexOf(RC.fait[i]);RC.fait[i]=V[(k+1)%V.length];return rcRendre()}
+  if(s.jrcy!=null){var i=s.jrcy,a=RC.av[i],V=[a].concat([25,50,75,100].filter(function(x){return x>a})),k=V.indexOf(RC.fait[i]);RC.fait[i]=V[(k+1)%V.length];return rcRendre()}
   if(s.jra){RC.arr+=+s.jra;RC.arrSrc='modifiee';return rcRendre()}
   if(s.jre){RC.fin=Math.min(23*60,RC.fin+(+s.jre));RC.finSrc='modifiee';return rcRendre()}
   if(s.jrz!=null){RC.pause=+s.jrz;return rcRendre()}
-  if(s.jrf!=null){RC.fait[+s.jrf]=+s.v;return rcRendre()}
+  if(s.jrf!=null){RC.fait[s.jrf]=+s.v;return rcRendre()}
   if(s.jrp){RC.pers=+s.jrp;RC.k++;return rcRendre()}
   if(s.jrk!=null){RC.k=+s.jrk;return rcRendre()}
   if(s.jrn!=null){if(RC.E[RC.k]==='veh')RC.carb=null;RC.k++;return rcRendre()}
@@ -298,7 +298,7 @@ function trajLigne(){var T=RC.carb;if(!T){var sync=true;coutTrajet(journee(jourI
   return lig(n+'Trajets · '+x.km+' km<small style="display:block;color:var(--muted);font-size:12px;font-weight:600">'+fr2(x.q)+' '+x.u+' × '+fr2(x.prix,3)+' € ('+esc(x.src)+')'+(RC.cond[x.veh]?' · '+esc(nomP(RC.cond[x.veh])):'')+'</small>',fr2(x.eur)+' €')}).join('')}
 function valider(){var c=CH[RC.id],d=jourIso(0),j=journee(d,RC.id,true),t=Math.max(0,RC.fin-RC.arr-RC.pause),tot=Math.round(t/60*RC.pers*4)/4;
  c.mo=c.mo||{prev:0,reel:0,taux:0};if(j.ok&&j.h)c.mo.reel=Math.max(0,Math.round((c.mo.reel-j.h)*100)/100);c.mo.reel=Math.round((c.mo.reel+tot)*100)/100;
- var cad=[];RC.O.forEach(function(x){var i=x[0],v=RC.fait[i];if(v!=null&&v!==c.ouv[i][2]){cad.push([x[1][0],c.ouv[i][2],v]);c.ouv[i][2]=v}});
+ var cad=[];RC.O.forEach(function(x){var i=String(x[0]),v=RC.fait[i],sp=i.charAt(0)==='s'?(c.sup||[]).filter(function(y){return 's'+y.id===i})[0]:null,o=sp?null:c.ouv[+i],av=sp?(+sp.v||0):o?o[2]:null;if(av==null)return;if(v!=null&&v!==av){cad.push([x[1][0],av,v]);if(sp)sp.v=v;else o[2]=v}});
  Object.assign(j,{arr:RC.arr,arrSrc:RC.arrSrc,fin:RC.fin,finSrc:RC.finSrc,pers:RC.pers,pause:RC.pause,fait:RC.fait,h:tot,ok:true,cad:cad});
  c.trajets=(c.trajets||[]).filter(function(x){return x.d!==d});j.traj=null;j.vehs=RC.vehs.slice();j.cond=Object.assign({},RC.cond);
  if(RC.carb&&RC.carb.L){var V=RC.carb.L.filter(function(x){return x.eur!=null}).map(function(x){return Object.assign({cond:RC.cond[x.veh]||null},x)});

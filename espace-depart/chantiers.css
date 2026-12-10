@@ -1936,3 +1936,10 @@ html[data-theme=dark] #xsheet .mt-s,html[data-theme=dark] #xsheet .mt-nv{backgro
 html body:not(#z) #xsheet #x-in .mt-s input:not(#z):not(#y){border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:0 14px 0 0!important;height:48px!important;font-size:16px!important}
 #xsheet .mt-sx{flex:none;width:40px;height:40px;margin-right:4px;border:0;border-radius:50%;background:var(--rf-soft,#E9E9EB);color:inherit;display:grid;place-items:center;padding:0}#xsheet .mt-sx[hidden]{display:none}
 #xsheet .mt-sx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+/* 10/12 travaux en plus : repère « En plus », point rouge (style E des listes), fenêtre */
+#chx .trw-o .trw-en{font-weight:700;color:var(--fg,#1C1C1E)}
+#chx .trw-o .trw-pt{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--rf-red,#E5484D);margin:0 4px 1px 0;vertical-align:middle}
+#chx .trw-o .nm[data-supm]{cursor:pointer}
+#xsheet .sp-t{display:flex;flex-direction:column;justify-content:center;gap:2px}
+#xsheet .sp-t b{font-size:clamp(17px,5.2cqw,26px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#chx .trw-o .trw-nw{white-space:nowrap;font-weight:600;color:var(--fg,#1C1C1E)}
