@@ -2018,3 +2018,9 @@ html[data-theme=dark] #xsheet .mt-bk{background:var(--rf-card,#1C1C1E);color:#ff
 /* 10/12 nom de marque long : version courte seulement sur petit téléphone */
 #xsheet .mt-mkc{display:none}
 @media (max-width:340px){#xsheet .mt-mkl{display:none}#xsheet .mt-mkc{display:inline}}
+/* 10/12 logos des marques (envoyés par Cyril) : le logo en une couleur prend la place du rond + nom ; le nom reste lu par VoiceOver */
+#xsheet .mt-mkl0 .mt-lg{display:block;width:80%;height:clamp(24px,30cqh,60px);margin:0 auto 4px;background:var(--rf-ink,#0F0F10);-webkit-mask:var(--lg) center/contain no-repeat;mask:var(--lg) center/contain no-repeat}
+html[data-theme=dark] #xsheet .mt-mkl0 .mt-lg{background:#F4F4F5}
+html[data-mklg=c] #xsheet .mt-mkl0 .mt-lg{background:var(--mk)}
+#xsheet .mt-mkl0>b{font-size:0;line-height:0}
+#xsheet .mt-mkl0>b .mt-mkl,#xsheet .mt-mkl0>b .mt-mkc{display:inline!important;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

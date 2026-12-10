@@ -604,6 +604,9 @@ function cherche(q,tn){var W=sa(q).split(' ').filter(Boolean);if(!W.length)retur
    Milwaukee = rouge #DB011C et Bosch Professional = bleu #005691 : couleurs connues, pas de code officiel trouvé → à confirmer. */
 var MARQ={'Bosch Professional':'#005691',DeWalt:'#EDA220',Fein:'#F2692D',Festool:'#57A639',HiKOKI:'#008457',Hilti:'#D2051E',Makita:'#008C95',Metabo:'#115B48',Milwaukee:'#DB011C'};
 /* nom court pour la tuile sur petit téléphone (iPhone SE 1re gén.), sinon « Bosch Professional » sur 2 lignes cache le nombre */
+/* 10/12 Cyril a envoyé les logos des marques (images) : découpés et passés en une seule couleur (marques/*.png = masque),
+   la tuile de la marque montre son logo au lieu de l'initiale. Hilti et HiKOKI envoyés ensuite. */
+var LOGO={'Bosch Professional':'bosch',DeWalt:'dewalt',Fein:'fein',Festool:'festool',HiKOKI:'hikoki',Hilti:'hilti',Makita:'makita',Metabo:'metabo',Milwaukee:'milwaukee'};
 var COURT={'Bosch Professional':'Bosch Pro'};
-window.PCMACH={types:TYPES,liste:L,cherche:cherche,marques:Object.keys(MARQ).map(function(m){return {m:m,t:COURT[m],c:MARQ[m],n:L.filter(function(x){return x.m===m}).length}}),couleur:function(m){return MARQ[m]||'#8E8E93'},nom:function(x){return x.m+' '+x.r}};
+window.PCMACH={types:TYPES,liste:L,cherche:cherche,marques:Object.keys(MARQ).map(function(m){return {m:m,l:LOGO[m]?'marques/'+LOGO[m]+'.png?v=1':'',t:COURT[m],c:MARQ[m],n:L.filter(function(x){return x.m===m}).length}}),couleur:function(m){return MARQ[m]||'#8E8E93'},nom:function(x){return x.m+' '+x.r}};
 })();
