@@ -296,17 +296,71 @@ function lireDoc(f){if(!f||!X)return;LU=null;var fo=fourDe(LF);
     var R=[{f:f}].concat(FQ.filter(function(g){return !g.__at}).map(function(g){return {f:g}}));FQ=[];
     atGarder(R).then(function(n){enAttente(z,n)},function(){if(z)z.innerHTML='<p class="hint">Pas de réseau, et le document n\'a pas pu être gardé sur cet appareil (plus de place ?). Réessayez quand la connexion revient.</p>'});return}
    if(z)z.innerHTML='<p class="hint">'+esc(e.message)+'</p>'})}
-function afficherLu(){var z=$('.bc-lu');if(!z||!LU)return;var d=LU.document||{},L=LU.lignes||[];var NL=L.length;/* toutes les lignes lues, même celles rangées plus bas (Cyril 22/11 : « 3 lignes lues » pour 7 produits) */
- /* document déposé chez un autre fournisseur que celui de l'article : son prix devient un article de CE fournisseur (on compare, on n'écrase pas) */
+/* 10/12 : le tri des lignes lues (prix qui changent / produits pas encore dans la base) sert aussi au récap des BL du chantier (chantiers.js) */
+function triLu(LU){var L=LU.lignes||[];
  var art=function(c){return (BC.articles||[]).filter(function(x){return x.c===c})[0]||{}},ailleurs=[];
  if(LU.fournisseur){L=L.filter(function(l){var a=art(l.code);if(l.code&&l.apres&&a.four&&a.four!==LU.fournisseur){var f0=fourDe(a.four);ailleurs.push({designation:l.article,quantite:l.quantite,cond_lu:l.conditionnement,famille:a.f,reference:l.reference,prix_ht:l.apres,compare:l.avant,chez:f0?f0.nom:'',sur:l.sur,note:l.note,u:a.u,pu:a.pu&&a.pc?Math.round(a.pu*l.apres/a.pc*1e6)/1e6:0});return false}return true})}
  var ch=L.filter(function(l){return l.code&&l.apres&&Math.abs(l.apres-l.avant)>=0.005}),pareil=L.filter(function(l){return l.code&&l.apres&&Math.abs(l.apres-l.avant)<0.005}).length,hors=L.filter(function(l){return !l.code});
+ var nv=ailleurs.concat(hors).filter(function(l){return l.prix_ht>0&&!/livraison|transport|frais de port|\bport\b|éco-?participation|remise|acompte/i.test(l.designation)}),autres=hors.filter(function(l){return nv.indexOf(l)<0});
+ return {ch:ch,pareil:pareil,hors:hors,ailleurs:ailleurs,nv:nv,autres:autres}}
+/* enregistre dans la base de Cliky les prix (M = lignes de ch) et produits (N = lignes de nv) gardés, sans fenêtre */
+function garderLu(lu,M,N){var d=lu.document||{},src=[d.type,d.fournisseur,d.numero].filter(Boolean).join(' ');
+ var mods=M.map(function(l){return {code:l.code,prix:l.apres}}),ajs=N.map(function(l){var cd=l.cond_lu||'unité';return {d:l.designation,cond:cd,u:l.u||uniteDe(cd),pu:l.pu||undefined,prix:l.prix_ht,f:l.famille||'Ajoutés par vous'}});
+ var LU0=LU,LF0=LF,four=function(){LU=lu;LF='';var p=fourPour();LU=LU0;LF=LF0;return p};
+ var a=mods.length?PCV.api('/espace/base',{method:'POST',body:{modifs:mods,source:src}}):Promise.resolve(null);
+ return a.then(function(x){if(x)majBC(x);if(!ajs.length)return x;return four().then(function(id){return PCV.api('/espace/base',{method:'POST',body:{ajouts:ajs,four:id}})}).then(function(y){majBC(y);return y})}).then(function(r){BC.etat='ok';setTimeout(function(){FOe='';chargerFO(true)},1200);return r})}
+/* 10/12 14h45 Cyril : « laisse en fond, mais il faut que ça s'affiche quelque part, par exemple dans Produits avec un message pour les prix
+   qui changent » + « ce ne sont pas forcément ceux qui gèrent les tarifs qui scannent ». Après chaque BL/facture lu par Cliky (chantier) :
+   prix sûrs et nouveaux produits rangés tout seuls ; prix dont Cliky doute = « à vérifier » (pas changés). Tout est noté dans un journal
+   (pc-cliky-maj) montré dans Produits : ancien → nouveau prix, le document, « Remettre l'ancien prix ». */
+var MJK='pc-cliky-maj';
+function mjGet(){var j=lsG(MJK,[]);return Array.isArray(j)?j:[]}
+function mjSet(j){lsS(MJK,j.slice(0,80))}
+function mjAVerif(){return mjGet().reduce(function(n,e){return n+(e.L||[]).filter(function(l){return l.e==='verif'}).length},0)}
+function majAuto(lu,src){if(!window.PCV||!PCV.api||!lu)return Promise.resolve(null);src=src||{};
+ return PCPROD.trier(lu).then(function(T){if(!T)return null;
+  var M=T.ch.filter(function(l){return l.sur}),V=T.ch.filter(function(l){return !l.sur}),N=T.nv.filter(function(l){return l.sur!==false&&!(+l.quantite<0)});
+  if(!M.length&&!N.length&&!V.length)return null;var dd=lu.document||{};
+  var e={id:'mj'+Date.now().toString(36),le:new Date().toISOString(),fo:dd.fournisseur||src.fo||'',num:dd.numero||src.num||'',ty:src.ty||'',ch:src.ch||'',
+   L:M.map(function(l){return {k:'m',code:l.code,n:l.article||l.designation,av:+l.avant,ap:+l.apres,c:l.conditionnement||'',e:'fait'}})
+    .concat(V.map(function(l){return {k:'m',code:l.code,n:l.article||l.designation,av:+l.avant,ap:+l.apres,c:l.conditionnement||'',lu:l.designation||'',note:l.note||'',e:'verif'}}))
+    .concat(N.map(function(l){return {k:'n',n:l.designation,ap:+l.prix_ht,c:l.cond_lu||'',e:'fait'}}))};
+  var garde=function(ok){if(!ok)e.L.forEach(function(l){if(l.e==='fait'){l.e='verif';l.pas=1}});var j=mjGet();j.unshift(e);mjSet(j);vue();
+   try{document.dispatchEvent(new CustomEvent('pc-prod-maj'))}catch(_){}return e};
+  if(!M.length&&!N.length)return garde(true);
+  return garderLu(lu,M,N).then(function(){return garde(true)},function(){return garde(false)})})}
+function mjPrix(code,prix){return PCV.api('/espace/base',{method:'POST',body:{modifs:[{code:code,prix:prix}],source:'Prix changé depuis Produits'}}).then(function(x){majBC(x);BC.etat='ok';return x})}
+function mjDate(iso){try{return new Date(iso).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}catch(_){return ''}}
+var MJA=null;
+function mjOuvrir(){var J=mjGet(),nV=mjAVerif(),R=[];
+ J.forEach(function(e,ei){(e.L||[]).forEach(function(l,li){if(l.e==='refuse')return;var de=[(e.ty==='ff'?'Facture ':'BL ')+(e.fo||'')+(e.num?' n° '+e.num:''),mjDate(e.le),e.ch].filter(Boolean).join(' · ');
+  var k=ei+':'+li,arm=MJA===k,st=l.k==='n'?'ajouté à vos produits':l.e==='verif'?(l.pas?'pas enregistré : touchez pour réessayer':'à vérifier : Cliky n\'est pas sûr'):l.e==='remis'?'ancien prix remis':'prix mis à jour';
+  var act=l.k==='m'&&l.code;
+  R.push('<'+(act?'button type="button" data-mjl="'+k+'"':'div')+' class="fnl-c'+(l.e==='verif'?' fnl-hot':'')+(arm?' mj-arm':'')+'"><span class="fnl-i">'+I(l.k==='n'?'<path d="M12 5v14M5 12h14"/>':'<path d="M4 7h16M4 12h10M4 17h7"/><path d="M17 14l3 3-3 3"/>')+(l.e==='verif'?'<i class="pc-pt" aria-label="à vérifier"></i>':'')+'</span><span class="fnl-t"><span class="fnl-l"><b>'+esc(l.n)+'</b><strong>'+(l.k==='n'?prix(l.ap):(l.e==='remis'?prix(l.ap)+' → '+prix(l.av):prix(l.av)+' → '+prix(l.ap)))+'</strong></span><small>'+esc(arm?(l.e==='fait'?'Encore pour remettre '+prix(l.av):'Encore pour prendre '+prix(l.ap)):st+' · '+de)+'</small></span>'+(act?'<i class="fnl-go" aria-hidden="true">›</i>':'')+'</'+(act?'button':'div')+'>')})});
+ var h='<div class="rf-xhd" hidden data-k="Depuis vos BL et factures" data-n="'+esc(String(R.length))+'" data-u="'+(R.length>1?'changements':'changement')+'" data-s="'+esc((nV?nV+' à vérifier · ':'')+'touchez un prix pour le changer')+'"></div>'+
+  (R.length?'<div class="fnl rfl">'+R.join('')+'</div>':'<p class="hint">Rien pour l\'instant.</p>');
+ var pied='<button class="btn" data-xclose>Fermer</button>'+(nV?'<button class="btn" id="mj-ign">Ne rien changer</button>':'');
+ X.xopen('Prix changés par Cliky','Mes produits',h,pied,function(){
+  var ig=$('#mj-ign');if(ig)ig.addEventListener('click',function(){var j=mjGet();j.forEach(function(e){(e.L||[]).forEach(function(l){if(l.e==='verif')l.e='refuse'})});mjSet(j);MJA=null;vue();X.xclose();X.toast('Anciens prix gardés','Cliky ne les change pas.');try{document.dispatchEvent(new CustomEvent('pc-prod-maj'))}catch(_){}});
+  $$('[data-mjl]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-mjl');if(MJA!==k){MJA=k;mjRe();return}MJA=null;
+   var x=k.split(':'),j=mjGet(),e=j[+x[0]],l=e&&e.L[+x[1]];if(!l)return;var nv=l.e==='fait'?l.av:l.ap;b.disabled=true;
+   mjPrix(l.code,nv).then(function(){l.e=l.e==='fait'?'remis':'fait';delete l.pas;mjSet(j);vue();mjRe();try{document.dispatchEvent(new CustomEvent('pc-prod-maj'))}catch(_){}},function(er){b.disabled=false;X.toast('Pas enregistré',er&&er.message||'Réessayez avec le réseau.')})})})},false)}
+/* même fenêtre redessinée sur place (pas une 2e fenêtre par-dessus avec ‹) */
+function mjRe(){try{if(X.xparent)X.xparent(true)}catch(_){}mjOuvrir()}
+function mjLigne(){var J=mjGet().filter(function(e){return Date.now()-Date.parse(e.le)<30*864e5});if(!J.length&&!mjAVerif())return '';
+ var nM=0,nN=0;J.forEach(function(e){(e.L||[]).forEach(function(l){if(l.k==='m'&&l.e!=='refuse')nM++;if(l.k==='n')nN++})});var nV=mjAVerif();
+ var t=[nM?nM+' prix changé'+(nM>1?'s':''):'',nN?nN+' produit'+(nN>1?'s':'')+' ajouté'+(nN>1?'s':''):''].filter(Boolean).join(' · ');
+ return '<div class="sec-h pr-fam pr-maj" data-prmaj role="button" tabindex="0"><h2><span class="pr-fi">'+I('<path d="M4 7h16M4 12h10M4 17h7"/><path d="M17 14l3 3-3 3"/>')+(nV?'<i class="pc-pt" aria-label="'+nV+' à vérifier"></i>':'')+'</span><span class="pr-mjt">Prix changés par Cliky<small>'+esc(nV?nV+' à vérifier · '+t:t)+'</small></span></h2><span></span></div>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-prmaj]');if(!b||!X)return;e.preventDefault();e.stopImmediatePropagation();MJA=null;mjOuvrir()},true);
+function afficherLu(){var z=$('.bc-lu');if(!z||!LU)return;var d=LU.document||{},L=LU.lignes||[];var NL=L.length;/* toutes les lignes lues, même celles rangées plus bas (Cyril 22/11 : « 3 lignes lues » pour 7 produits) */
+ /* document déposé chez un autre fournisseur que celui de l'article : son prix devient un article de CE fournisseur (on compare, on n'écrase pas) */
+ var T=triLu(LU),ch=T.ch,pareil=T.pareil,hors=T.hors,ailleurs=T.ailleurs;
  var h='<p class="bc-d"><b>'+esc((d.type||'Document').replace(/^./,function(c){return c.toUpperCase()})+(d.fournisseur?' '+d.fournisseur:''))+'</b><small>'+esc([d.numero?'n° '+d.numero:'',d.date].filter(Boolean).join(' · '))+' · '+NL+' ligne'+(NL>1?'s':'')+' lue'+(NL>1?'s':'')+'</small></p>';
  h+=chantierLu();
  if(ch.length)h+='<p class="hint">Cochez les prix à mettre à jour. Ceux qui demandent un œil ne sont pas cochés.</p>'+ch.map(function(l,i){return '<label class="bc-lp'+(l.sur?'':' doute')+'"><input type="checkbox" data-bclp="'+i+'"'+(l.sur?' checked':'')+'><span><b>'+esc(l.article)+'</b><small>'+esc(l.conditionnement)+' · lu : « '+esc(l.designation)+' »</small>'+(l.note?'<em>'+esc(l.note)+'</em>':'')+'</span><i>'+prix(l.avant)+' → <b>'+prix(l.apres)+'</b><small>'+(l.ecart_pct>0?'+':'')+String(l.ecart_pct).replace('.',',')+' %</small></i></label>'}).join('');
  else h+='<p class="hint">Aucun prix à changer'+(pareil?' : '+pareil+' prix déjà à jour.':'.')+'</p>';
  if(ch.length&&pareil)h+='<p class="hint">'+pareil+' prix déjà à jour.</p>';
- var fo=fourDe(LU.fournisseur),nv=ailleurs.concat(hors).filter(function(l){return l.prix_ht>0&&!/livraison|transport|frais de port|\bport\b|éco-?participation|remise|acompte/i.test(l.designation)}),autres=hors.filter(function(l){return nv.indexOf(l)<0});
+ var fo=fourDe(LU.fournisseur),nv=T.nv,autres=T.autres;
  if(nv.length)h+='<p class="bc-lab">'+nv.length+' produit'+(nv.length>1?'s':'')+' pas encore dans votre base</p><p class="hint">'+(fo?'Cochés : ils seront rangés chez '+esc(fo.nom)+'.':LO?'Cochés : ils entrent dans vos produits'+(d.fournisseur?', chez '+esc(d.fournisseur):'')+', quand vous validez. Décochez ceux à ne pas garder.':'Cochez ceux que vous reprenez souvent.')+'</p>'+
   nv.map(function(l,i){return '<label class="bc-lp"><input type="checkbox" data-bcln="'+i+'"'+((fo||LO)&&l.sur!==false&&!(+l.quantite<0)?' checked':'')+'><span><b>'+esc(l.designation)+'</b><small>'+esc([l.cond_lu,l.famille,l.reference?'réf. '+l.reference:''].filter(Boolean).join(' · '))+'</small>'+(+l.quantite<0?'<em>Retour de marchandise (rendu) : pas coché, cochez seulement pour garder ce prix</em>':'')+(l.compare?'<em class="bc-cmp">'+(Math.abs(l.prix_ht-l.compare)<0.005?'Même prix':l.prix_ht<l.compare?'Moins cher':'Plus cher')+' que chez '+esc(l.chez||'votre autre fournisseur')+' ('+prix(l.compare)+')</em>':'')+'</span><i><b>'+prix(l.prix_ht)+'</b><small>'+esc(l.cond_lu||'')+'</small></i></label>'}).join('');
  if(autres.length)h+='<details class="bc-hors"><summary>'+autres.length+' ligne'+(autres.length>1?'s':'')+' non reprise'+(autres.length>1?'s':'')+' (frais, lignes sans prix)</summary>'+autres.map(function(l){return '<p>'+esc(l.designation)+'</p>'}).join('')+'</details>';
@@ -373,6 +427,7 @@ function vue(){var v=$('#v-produits');if(!v)return;
    '<p class="hint">Un produit manque dans la base de Cliky ? Créez-le ici : il part tout seul chez ProClik pour être ajouté.</p>';
  }else{
   h+='<label class="pr-q">'+IC.cherche+'<input id="pr-q" type="search" autocomplete="off" placeholder="'+(seg==='prestation'?'Chercher : cloison, pose…':'Chercher : BA13, vis, laine…')+'" value="'+esc(q)+'"></label>';
+  if(seg==='produit'&&!q)h+=mjLigne();
   if(!P.length)h+='<p class="hint">'+(q?'Rien pour « '+esc(q)+' ». ':'Rien pour l\'instant. ')+'<button class="lnk" type="button" data-prodnew="'+esc(q)+'">Le créer</button></p>';
   else{var G={};P.forEach(function(p){var f=famille(p);(G[f]=G[f]||[]).push(p)});
    FAMS.concat(Object.keys(G).filter(function(f){return FAMS.indexOf(f)<0})).forEach(function(f){if(!G[f])return;var i=icoDe(G[f][0]);
@@ -468,7 +523,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  e.preventDefault();e.stopImmediatePropagation();editPrix(t.closest('.pr-li'),t.getAttribute('data-prpx'))},true);
 
 /* ---------- pour les autres écrans ---------- */
-window.PCPROD={b64:function(f){return fichierB64(f)},fourMail:function(nom){var f=fourNom(nom);return f&&f.email||''},deposer:function(contact){if(!X)return;chargerBC();deposer('',contact)},lire:function(f,four,o){if(!X||!f)return;chargerBC();LF=four||'';LO=o||null;LC=(o&&o.contact)||'';lireDoc(f);
+window.PCPROD={majAuto:majAuto,aVerifier:mjAVerif,trier:function(lu){return enDirect()&&BC.etat!=='ok'?PCV.api('/espace/base').then(function(x){majBC(x);BC.etat='ok';return triLu(lu)},function(){return triLu(lu)}):Promise.resolve(triLu(lu))},garderLu:garderLu,b64:function(f){return fichierB64(f)},fourMail:function(nom){var f=fourNom(nom);return f&&f.email||''},deposer:function(contact){if(!X)return;chargerBC();deposer('',contact)},lire:function(f,four,o){if(!X||!f)return;chargerBC();LF=four||'';LO=o||null;LC=(o&&o.contact)||'';lireDoc(f);
   /* 3/12 : la fenêtre de Cliky fermée (validée ou annulée) → document suivant */
   if(o&&o.fini){var ouverte=function(){var z=document.querySelector('.bc-lu'),sh=z&&z.closest('#xsheet');return !!z&&(!sh||sh.classList.contains('on'))};var mo=new MutationObserver(function(){if(ouverte())return;mo.disconnect();var fn=o.fini;o.fini=null;if(fn)setTimeout(fn,450)});setTimeout(function(){mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})},300)}},cliky:function(){chargerBC();return BC.articles||[]},parCond:parCond,icone:icone,icones:function(){return ORDRE.map(function(k){return {i:k,nom:ICO[k][0],famille:ICO[k][2]}})},liste:liste,chercher:chercher,ajouter:ajouter,famille:famille,iconeDe:function(p){return icone(icoDe(p))},editPrix:editPrix,
  creer:function(nom,rappel){if(!X)return;RAPPEL=typeof rappel==='function'?rappel:null;form(null,nom||'')}};
