@@ -69,7 +69,7 @@ function cles(){var sup=X.lsGet('pc-cl-sup',[])||[],k=ORDRE.filter(function(x){r
 function init(n){var w=String(n).replace(/^(M\.|Mme|Mlle|SCI|SARL|SAS)\s+/i,'').split(/\s+/).filter(function(x){return x&&!/^(les?|la|des|de|du)$/i.test(x)});return ((w[0]||'?').charAt(0)+(w[1]?w[1].charAt(0):'')).toUpperCase()}
 var RXPRO=/^(SCI|SARL|SAS|SASU|EURL|SA|Cabinet|Boulangerie|Société|Entreprise|Garage|Restaurant|Mairie|Copropriété)\b/i;
 function estPro(o){return o.type?o.type==='pro':RXPRO.test(o.n||'')}
-function avc(c){var s=0;c.ouv.forEach(function(o){s+=o[1]*o[2]/100});return Math.round(s)}
+function avc(c){if(X.avc)return X.avc(c);var s=0;c.ouv.forEach(function(o){s+=o[1]*o[2]/100});return Math.round(s)}
 function faDe(k){return FA.filter(function(f){return f.cli===k})}
 function dvDe(k){var L=[];D.forEach(function(d){if(DOS[k]&&DOS[k].dv===d.id)L.push({id:d.id,ht:X.tot(d).ht,st:d.statut==='signed'?'signe':d.statut==='sent'?'envoye':'avalider',d:d.signedAt||d.sentAt||d.recu,live:true})});
  DVX.forEach(function(v){if(v.cli===k)L.push(v)});DVN.forEach(function(v){if(v.cli===k)L.push(v)});return L}
