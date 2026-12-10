@@ -2029,3 +2029,13 @@ html[data-theme=dark] #xsheet .mt-bk{background:var(--rf-card,#1C1C1E);color:#ff
 #x-in>.mt-w>.mt-sc .mt-t .mt-mkm{font-size:clamp(8px,min(7cqh,6.5cqw),13px)}
 #xsheet .mt-t.on .mt-mkm{color:rgba(255,255,255,.6)}
 html[data-theme=dark] #xsheet .mt-t.on .mt-mkm{color:rgba(0,0,0,.55)}
+/* 10/12 Cyril : état des machines de Mon matériel = rond vert (fonctionne), jaune (en réparation), rouge (en panne) */
+#xsheet .mt-i .mm-et{position:absolute;right:-1px;top:-1px;width:28%;height:28%;min-width:9px;min-height:9px;border-radius:50%;box-shadow:0 0 0 2px var(--rf-card,#fff)}
+#xsheet .mt-t.on .mt-i .mm-et{box-shadow:0 0 0 2px var(--rf-blk,#262628)}
+html[data-theme=dark] #xsheet .mt-t.on .mt-i .mm-et{box-shadow:0 0 0 2px #F4F4F5}
+#xsheet .mm-et.mm-ok{background:#30A46C}#xsheet .mm-et.mm-rep{background:#F5B400}#xsheet .mm-et.mm-hs{background:var(--rf-red,#E5484D)}
+#xsheet .mm-eb .rs-i .mm-et{display:block;width:16px;height:16px;border-radius:50%}
+@media (max-width:340px),(max-height:600px){#xsheet .mm-add small{display:none}}
+#xsheet #mm-d{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+@media (max-width:340px){#xsheet #mm-d{font-size:14px!important}}
+@media (max-width:340px){html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet input#mm-d.sx-gr{font-size:14px!important;padding:6px 6px 6px 8px!important}}
