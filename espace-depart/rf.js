@@ -220,10 +220,11 @@ function pile(r){var n=r.length,f=r[0],m=Math.min(n,4)-1,st=2,b="";
   for(var k=m;k>=1;k--)b+='<div class="rf-pb" style="--k:'+k+";left:"+(k*st)+"px;top:"+(k*st)+"px;width:calc(100% - "+(m*st)+"px);height:calc(100% - "+(m*st)+"px);transform:rotate("+k+'deg)"></div>';
   return '<div class="rfpile'+(PILE?" rf-fan":"")+'" data-rf="pile">'+b+'<div class="rf-pt" style="right:'+(m*st)+"px;bottom:"+(m*st)+'px"><span class="rfic">'+I[f.ic]+'</span><em class="rf-nb rf-nbp" aria-label="'+n+' choses à faire">'+n+'</em><div style="margin-top:auto"><b>'+esc(f.t)+"</b><small>puis "+(n-1)+" autre"+(n>2?"s":"")+"</small>"+plusL(r.slice(1,4).map(function(a){return "· "+a.t}).concat(n>4?["· et "+(n-4)+" de plus"]:[])).replace("rf-mx","rf-mx rf-mxb")+"</div></div></div>"}
 function afaire(){var L=choses(),n=L.length,g;
-  if(!n){var dm=evs(iso(plus(auj(),1)))[0];
-    g='<div class="rftl" style="padding:22px;height:100%"><span class="rfic" style="width:48px;height:48px;background:var(--rf-blk);color:#fff">'+I.ok+'</span><div class="rf-bot"><b style="font-size:26px;letter-spacing:-.02em">Tout est à jour</b><small style="font-size:14px;margin-top:6px">Rien à faire de plus aujourd’hui.</small>'+
-     (dm?'<div style="display:flex;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid rgba(128,128,128,.16);font-size:13.5px;color:var(--rf-mute)"><span style="color:var(--rf-ink);font-weight:500">Demain</span> '+esc(hh(dm.s))+" · "+esc(dm.t)+"</div>":"")+"</div></div>";
-    return '<div class="rfg rfga" style="grid-template-columns:1fr">'+g+"</div>"}
+  /* 10/12 8h35 CHOIX Cyril : rien à faire = « Tout est à jour » en tuile NORMALE (plus de tuile géante), Demain à côté, place libre dessous */
+  if(!n){var dz=evs(iso(plus(auj(),1))),dz0=dz[0],calz='<svg viewBox="0 0 24 24" class="rfi" aria-hidden="true">'+(RFICM.planning||"")+"</svg>";
+    var tz='<div class="rftl"><span class="rf-top"><span class="rfic">'+I.ok+'</span></span><span class="rf-bot"><b>Tout est à jour</b><small>Rien à faire de plus aujourd’hui</small></span></div>';
+    var tdz='<button type="button" class="rftl" data-rfgo="planning"><span class="rf-top"><span class="rfic">'+calz+'</span></span><span class="rf-bot"><b>Demain</b><small>'+(dz0?esc(hh(dz0.s))+" · "+esc(dz0.t)+(dz.length>1?" · +"+(dz.length-1):""):"Rien de prévu")+"</small></span></button>";
+    return '<div class="rfg rfga rf-vide" style="grid-template-rows:1fr 1fr">'+tz+tdz+"</div>"}
   /* Cyril 4/12 13h20 (une seule chose à faire = une tuile géante, « écrasé, pas adapté ») : 1 ou 2 choses gardent une taille normale,
      la place restante montre demain et « le reste est à jour » */
   if(n<=2){var dm2=evs(iso(plus(auj(),1))),d0=dm2[0],cal='<svg viewBox="0 0 24 24" class="rfi" aria-hidden="true">'+(RFICM.planning||"")+"</svg>";

@@ -2334,3 +2334,10 @@ html.rf .rf-bm.rf-bs .rfd.rf-bxf::before{right:-4px;border-right:1px solid rgba(
 html.rf .rf-bm.rf-bs .rfd.rf-bxd.rf-bxf::before{border-radius:19px}
 @media (max-height:700px){html.rf .rfwk.rf-bm.rf-bs,html.rf .rfa .rfwk.rf-bm.rf-bs{padding-top:14px;margin-top:4px}html.rf .rf-bm.rf-bs .rfd .rf-wl{top:-13px;font-size:9px}}
 @media (max-height:600px){html.rf .rfwk.rf-bm.rf-bs,html.rf .rfa .rfwk.rf-bm.rf-bs{padding-top:13px;margin-top:2px}}
+/* 10/12 Cyril (« Tout est à jour » en tuile normale) : sur tablette, les 2 tuiles restent carrées, la place libre reste dessous */
+@media (min-width:700px){html.rf .rfga.rf-vide>.rftl{aspect-ratio:1/1;height:auto!important;align-self:start;min-height:0}}
+/* 10/12 8h35 Cyril (« oui ») : téléphone couché = l'Espace reste droit et demande de redresser le téléphone (comme les applis pro), au lieu d'une page couchée illisible */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+html.rf body>*{visibility:hidden!important}
+html.rf::after{content:"Tournez le téléphone\A pour utiliser l’Espace";white-space:pre;text-align:center;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--rf-bg,#F2F2F2);color:var(--rf-ink,#0F0F10);font:600 19px/1.35 'RFG',system-ui,-apple-system,sans-serif;letter-spacing:-.01em;z-index:2147483647;visibility:visible}
+}
