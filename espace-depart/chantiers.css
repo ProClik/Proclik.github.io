@@ -1954,3 +1954,8 @@ html[data-theme=dark] #xsheet .mt-bk{background:var(--rf-card,#1C1C1E);color:#ff
 /* 10/12 iPhone SE 1 : avec la flèche ‹ d'une marque, la case de recherche n'avait plus de place pour le texte tapé
    → « Nouvel outil » devient un rond + (même taille que ‹), son nom reste lu par VoiceOver */
 @media (max-width:340px){#xsheet .mt-bk:not([hidden])~.mt-nv{width:48px;padding:0;justify-content:center}#xsheet .mt-bk:not([hidden])~.mt-nv b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* 10/12 12h44 CHOIX Cyril (variante H) : la couleur de la marque = un fin cercle autour du rond de l'icône
+   + un petit trait sous le nom (tuiles des marques et de leurs machines) ; plus de point au coin */
+#xsheet .mt-t[style*="--mk"] .mt-i{box-shadow:inset 0 0 0 2px var(--mk)}
+#xsheet .mt-t[style*="--mk"] .mt-mkd{display:none}
+#xsheet .mt-t[style*="--mk"] b::after{content:"";display:block;width:22px;height:3px;border-radius:2px;background:var(--mk);margin:6px auto 0}
