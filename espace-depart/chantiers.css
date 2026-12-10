@@ -1921,3 +1921,18 @@ html.rf.rfpg-on #chx .cp-tg:has(>.cp-tplan)>.ch-st:not(.cp-tplan) .ch-sti{width:
 html.rf.rfpg-on #chx .cp-tg:has(>.cp-tplan)>.ch-st:not(.cp-tplan) b{font-size:12px!important;line-height:1.15;padding-top:8px!important;white-space:normal!important;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 html.rf.rfpg-on #chx .cp-tg:has(>.cp-tplan)>.ch-st:not(.cp-tplan) small{font-size:10.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 }
+/* 9/12 Ajouter du matériel : la case cherche dans la liste (fenêtre de saisie de l'Espace) + bouton à part « Nouvel outil » */
+#xsheet .mt-r{display:flex;gap:8px;align-items:stretch;flex:none}
+#xsheet .mt-s{flex:1 1 auto;min-width:0;display:flex;flex-direction:row;align-items:center;gap:8px;min-height:48px;border-radius:16px;background:var(--rf-card,#fff);padding:0 0 0 14px;box-sizing:border-box}
+#xsheet .mt-s input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;margin:0!important;padding:0 14px 0 0!important;font:inherit;font-size:16px;color:var(--rf-ink,#0F0F10);height:48px;background-image:none!important}
+#xsheet .mt-s input.sx-cible{box-shadow:none!important}#xsheet .mt-s:has(input.sx-cible){box-shadow:0 0 0 2px #D2AE72}
+#xsheet .mt-li{display:grid;place-items:center;flex:none;width:20px;height:20px}#xsheet .mt-li svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#xsheet .mt-s .mt-li{color:var(--rf-mute,#8E8E93)}
+#xsheet .mt-nv{flex:none;display:flex;align-items:center;gap:6px;min-height:48px;border:0;border-radius:16px;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);padding:0 14px;font:inherit;cursor:pointer}
+#xsheet .mt-nv b{font-size:14.5px;font-weight:600;white-space:nowrap}#xsheet .mt-nv:active{transform:scale(.97)}
+#xsheet .mt-vide{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;margin:18px 0 0}#xsheet .mt-vide b{font-size:15px}#xsheet .mt-vide small{font-size:13px;color:var(--rf-mute,#8E8E93)}
+html[data-theme=dark] #xsheet .mt-s,html[data-theme=dark] #xsheet .mt-nv{background:var(--rf-card,#1C1C1E)}
+@media (max-width:340px){#xsheet .mt-nv b{font-size:13px}#xsheet .mt-nv{padding:0 10px}}
+html body:not(#z) #xsheet #x-in .mt-s input:not(#z):not(#y){border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:0 14px 0 0!important;height:48px!important;font-size:16px!important}
+#xsheet .mt-sx{flex:none;width:40px;height:40px;margin-right:4px;border:0;border-radius:50%;background:var(--rf-soft,#E9E9EB);color:inherit;display:grid;place-items:center;padding:0}#xsheet .mt-sx[hidden]{display:none}
+#xsheet .mt-sx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
