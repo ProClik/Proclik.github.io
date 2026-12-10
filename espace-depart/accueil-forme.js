@@ -624,9 +624,12 @@ entreeMenu();setInterval(entreeMenu,3000);
 rendre();
 addEventListener("load",function(){CACHE.h=null;rendre()});
 /* l'ancien Accueil se redessine (badges, vraies demandes) : on suit */
-["#badge","#badge-f","#badge-d"].forEach(function(id){var b=$(id);if(b)new MutationObserver(function(){CACHE.h=null;rendre()}).observe(b,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["hidden"]})});
+/* 10/12 : les pastilles sont souvent réécrites avec le MÊME nombre ; on ne redessine que si elles changent vraiment
+   (sinon l'Accueil était refait à chaque appui et le bouton touché disparaissait avant son clic) */
+function empreinte(b){return (b.hidden?"h":"v")+"|"+b.textContent}
+["#badge","#badge-f","#badge-d"].forEach(function(id){var b=$(id);if(!b)return;var e0=empreinte(b);new MutationObserver(function(){var e1=empreinte(b);if(e1===e0)return;e0=e1;CACHE.h=null;rendre()}).observe(b,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["hidden"]})});
 d.addEventListener("pc-notifs",function(){CACHE.h=null;rendre()}); /* un pré-devis ouvert ou arrivé (notifs.js) */
-var hl=$("#hello");if(hl)new MutationObserver(function(){CACHE.h=null;rendre()}).observe(hl,{childList:true,characterData:true,subtree:true});
+var hl=$("#hello");if(hl){var hl0=hl.textContent;new MutationObserver(function(){if(hl.textContent===hl0)return;hl0=hl.textContent;CACHE.h=null;rendre()}).observe(hl,{childList:true,characterData:true,subtree:true})}
 /* 8/12 : la page du matin va s'ouvrir → le voile/logo d'ouverture l'attend (ouverture.js), pour ne jamais montrer l'Accueil une fraction de seconde avant */
 (function(){var t=new Date(),j=t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate();if(!/[?&]point=non/.test(location.search)&&(lsG("pc-f2-pj","")!==j||/[?&]point=oui/.test(location.search)))d.documentElement.classList.add("pj-attend")})();
 setTimeout(auDebut,0);
