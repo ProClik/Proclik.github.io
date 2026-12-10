@@ -606,5 +606,5 @@ var MARQ={'Bosch Professional':'#005691',DeWalt:'#EDA220',Fein:'#F2692D',Festool
 /* nom court pour la tuile sur petit téléphone (iPhone SE 1re gén.), sinon « Bosch Professional » sur 2 lignes cache le nombre */
 /* 10/12 CHOIX Cyril : pas de logos (marques déposées, appli payante) → le NOM de la marque écrit en grand au style de l'Espace + trait de couleur */
 var COURT={'Bosch Professional':'Bosch Pro'};
-window.PCMACH={types:TYPES,liste:L,cherche:cherche,marques:Object.keys(MARQ).map(function(m){return {m:m,t:COURT[m],c:MARQ[m],n:L.filter(function(x){return x.m===m}).length}}),couleur:function(m){return MARQ[m]||'#8E8E93'},nom:function(x){return x.m+' '+x.r}};
+window.PCMACH={types:TYPES,liste:L,cherche:cherche,marques:Object.keys(MARQ).map(function(m){return {m:m,t:COURT[m],c:MARQ[m],n:L.filter(function(x){return x.m===m}).length}}),couleur:function(m){return MARQ[m]||'#8E8E93'},nom:function(x){return x.m+' '+x.r},court:function(m){return COURT[m]||m}};
 })();

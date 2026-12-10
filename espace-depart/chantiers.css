@@ -2023,3 +2023,9 @@ html[data-theme=dark] #xsheet .mt-bk{background:var(--rf-card,#1C1C1E);color:#ff
 #xsheet .mt-t.mt-mkn>b,#x-in>.mt-w>.mt-sc .mt-t.mt-mkn>b{-webkit-hyphens:none;hyphens:none;margin-top:0;font-size:clamp(15px,min(5cqw,9cqh),32px)!important;font-weight:700;letter-spacing:-.02em;line-height:1.1}
 #xsheet .mt-t.mt-mkn>b::after{margin-top:9px}
 @media (min-width:700px){#xsheet .mt-t.mt-mkn>b,#x-in>.mt-w>.mt-sc .mt-t.mt-mkn>b{font-size:clamp(20px,2.8vw,32px)!important}}
+/* 10/12 Cyril « le logo en petit sur chaque machine » : le nom de la marque écrit en petit (même gras que les noms des marques) au-dessus de la référence */
+#xsheet .mt-t .mt-mkm{display:block;font-style:normal;font-weight:700;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--rf-mut,#8E8E93);line-height:1;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#xsheet .mt-t .mt-mkm+b{margin-top:3px}
+#x-in>.mt-w>.mt-sc .mt-t .mt-mkm{font-size:clamp(8px,min(7cqh,6.5cqw),13px)}
+#xsheet .mt-t.on .mt-mkm{color:rgba(255,255,255,.6)}
+html[data-theme=dark] #xsheet .mt-t.on .mt-mkm{color:rgba(0,0,0,.55)}
