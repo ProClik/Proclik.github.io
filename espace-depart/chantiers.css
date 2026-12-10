@@ -1990,3 +1990,5 @@ html[data-theme="dark"] #xsheet .chs-pgv.on{border-color:#fff}
 /* 10/12 Scanner : même appareil qui reste ouvert que les Photos du chantier ; une ligne d'aide au lieu des pièces */
 #ch-cam.cam-scan .cam-sc{justify-content:center;padding:2px 0;margin:0;-webkit-mask-image:none;mask-image:none}
 #ch-cam.cam-scan .cam-sc .cam-p{max-width:92vw;white-space:normal;text-align:center;line-height:1.25;font-size:14px;padding:9px 16px;background:rgba(28,28,30,.55);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#ch-cam .cam-fi{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(28,28,30,.55);color:#fff;font:600 14px/1 'RFG',system-ui,sans-serif;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#ch-cam .cam-fi svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

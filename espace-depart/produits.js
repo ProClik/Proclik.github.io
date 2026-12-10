@@ -209,9 +209,20 @@ function fichierB64(f){return new Promise(function(ok,ko){
    l'un après l'autre (le suivant s'ouvre quand on ferme le précédent). Le champ est dans la page (l'iPhone perd parfois le choix
    d'un champ détaché), et les options d'un ancien Scanner de chantier (LO) ne traînent plus sur un nouveau dépôt. */
 var FQ=[],FQn=0,FQobs=null;
-function deposer(four,contact){LF=four||'';LC=contact||'';LO=null;var inp=document.getElementById('bc-depot');
+/* 10/12 Cyril (« le même appareil que les Photos du chantier, là où on en a besoin ») : déposer un document = l'appareil de l'Espace
+   qui reste ouvert (une page à chaque appui, toutes les pages = un seul document lu d'un coup par Cliky) ; « Fichier » en haut
+   pour choisir un PDF ou des photos à la place. Sans accès à l'appareil : les fichiers du téléphone, comme avant. */
+function deposer(four,contact){LF=four||'';LC=contact||'';LO=null;
+ if(window.PCCAMDOC&&PCCAMDOC.ok()&&window.PCFICHIER){var F=[];
+  PCCAMDOC.ouvrir({titre:'Document du fournisseur',prise:function(f){F.push(f)},
+   fin:function(n){if(!F.length)return;var f=F[0];if(F.length>1){var R=F.slice(1);f.__pagesP=function(){return Promise.all(R.map(fichierB64))};f.__pagesN=F.length}FQ=[];FQn=1;setTimeout(function(){lireDoc(f)},50)},
+   fichier:function(b,ferme){PCFICHIER(b,'bc-depot2','image/*,application/pdf',false,true,function(L){ferme();choisis(L)})}});return}
+ var inp=document.getElementById('bc-depot');
  if(!inp){inp=document.createElement('input');inp.type='file';inp.id='bc-depot';inp.accept='image/*,application/pdf';inp.multiple=true;inp.setAttribute('aria-hidden','true');inp.tabIndex=-1;inp.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0';document.body.appendChild(inp)}
- inp.onchange=function(){var L=[].slice.call(inp.files||[]);inp.value='';if(!L.length)return;
+ inp.onchange=function(){var L=[].slice.call(inp.files||[]);inp.value='';choisis(L)};
+ try{inp.value=''}catch(_){}inp.click()}
+/* fichiers choisis (un ou plusieurs) : plusieurs photos → un seul document ou plusieurs ? */
+function choisis(L){if(!L.length)return;
   var go=function(L){FQ=L.slice(1);FQn=L.length;lireDoc(L[0]);if(FQn>1){var s0=document.getElementById('x-s');if(s0)s0.textContent='Document 1 sur '+FQn}suiteFQ()};
   /* 10/12 (Cyril : « plusieurs photos pour un document ») : plusieurs photos choisies d'un coup = souvent les pages d'une même facture */
   if(L.length>1&&L.length<=10&&L.every(function(f){return /^image\//.test(f.type)})){var fait=0;
@@ -220,8 +231,7 @@ function deposer(four,contact){LF=four||'';LC=contact||'';LO=null;var inp=docume
     '<button class="btn" id="bc-sep">'+L.length+' documents</button><button class="btn go" id="bc-un">Un seul document</button>',function(){
     document.getElementById('bc-un').addEventListener('click',function(){if(fait)return;fait=1;var f=L[0],R=L.slice(1);f.__pagesP=function(){return Promise.all(R.map(fichierB64))};f.__pagesN=L.length;X.xclose();setTimeout(function(){go([f])},300)});
     document.getElementById('bc-sep').addEventListener('click',function(){if(fait)return;fait=1;X.xclose();setTimeout(function(){go(L)},300)})});return}
-  go(L)};
- try{inp.value=''}catch(_){}inp.click()}
+  go(L)}
 function suiteFQ(){var xs=document.getElementById('xsheet');if(!xs||FQobs)return;
  FQobs=new MutationObserver(function(){if(xs.classList.contains('on'))return;if(!FQ.length){if(ATpuis){ATpuis=0;setTimeout(chRelire,500)}return}var f=FQ.shift(),k=FQn-FQ.length;setTimeout(function(){lireDoc(f);var s=document.getElementById('x-s');if(s)s.textContent='Document '+k+' sur '+FQn}, 350)});
  FQobs.observe(xs,{attributes:true,attributeFilter:['class']})}

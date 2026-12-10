@@ -786,35 +786,42 @@ function boutonCam(b,fn){var x0=0,y0=0,der=0;
  b.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
  b.addEventListener('touchend',function(e){var t=e.changedTouches&&e.changedTouches[0];if(!t||Math.abs(t.clientX-x0)>12||Math.abs(t.clientY-y0)>12)return;if(e.cancelable)e.preventDefault();der=Date.now();fn()},{passive:false});
  b.addEventListener('click',function(){if(Date.now()-der<1500)return;fn()})}
-function scanRafale(suite){if(!SCN)return;var n=0,flux=null,o=document.getElementById('ch-cam'),ty=(SCTY[SCN.ty]||SCTY.autre)[0];if(o)o.remove();
+function scanRafale(suite){if(!SCN)return;var ty=(SCTY[SCN.ty]||SCTY.autre)[0];
  /* « Page + » : la 1re photo va déjà avec le dernier document ; sinon elle commence un nouveau document */
  var base=suite&&SCN.L&&SCN.L.length?scanPages(SCN.L[SCN.L.length-1]).length:0;
- o=document.createElement('div');o.id='ch-cam';o.className='cam-scan';o.setAttribute('role','dialog');o.setAttribute('aria-label','Prendre les pages du document');
- o.innerHTML='<video playsinline muted autoplay></video><div class="cam-ko" hidden><b>Appareil photo</b><small>ProClik n\'a pas accès à l\'appareil photo. Utilisez celui du téléphone : une photo à chaque appui, chacune devient une page du document.</small><button type="button" class="cam-alt">Prendre une photo</button></div>'+
-  '<div class="cam-h"><button type="button" class="cam-r" data-camx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button><span class="cam-t"></span></div>'+
-  '<div class="cam-cadre" aria-hidden="true"></div>'+
+ camDoc({titre:ty,base:base,prise:function(f,n){if(SCN)scanLire(f,(suite||n)?1:0)}})}
+/* l'appareil qui reste ouvert pour les pages d'un document, réutilisé partout où l'on prend un document en photo
+   (Scanner du chantier, Scanner de l'Accueil, devis du fournisseur) : o = {titre, base (pages déjà prises), prise(fichier, n), fin(n), fichier(cb) facultatif} */
+function camDoc(o){var n=0,flux=null,base=o.base||0,el=document.getElementById('ch-cam');if(el)el.remove();
+ el=document.createElement('div');el.id='ch-cam';el.className='cam-scan';el.setAttribute('role','dialog');el.setAttribute('aria-label','Prendre les pages du document');
+ el.innerHTML='<video playsinline muted autoplay></video><div class="cam-ko" hidden><b>Appareil photo</b><small>ProClik n\'a pas accès à l\'appareil photo. Utilisez celui du téléphone : une photo à chaque appui, chacune devient une page du document.</small><button type="button" class="cam-alt">Prendre une photo</button></div>'+
+  '<div class="cam-h"><button type="button" class="cam-r" data-camx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button><span class="cam-t"></span>'+(o.fichier?'<button type="button" class="cam-fi">'+SVG(PW.dl,18)+'<span>Fichier</span></button>':'')+'</div>'+
   '<div class="cam-b"><div class="cam-pcs cam-sc"><span class="cam-p on"></span></div><span class="cam-der" aria-live="polite"></span><button type="button" class="cam-dec" data-camdec aria-label="Prendre la page"><i></i></button><button type="button" class="cam-ok" data-camok>Terminé</button></div><div class="cam-fl"></div>';
- document.body.appendChild(o);var vid=o.querySelector('video'),ko=o.querySelector('.cam-ko'),der=null;
- function vue(){var k=base+n;o.querySelector('.cam-t').textContent=ty+(k?' · '+k+' page'+(k>1?'s':''):'');
-  o.querySelector('.cam-sc .cam-p').textContent=k?'Page '+(k+1)+' : placez la feuille et touchez le bouton':'Placez la 1re page et touchez le bouton';
-  var d=o.querySelector('.cam-der');d.style.backgroundImage=der?'url('+der+')':'';d.innerHTML=n?'<em>'+(base+n)+'</em>':'';d.setAttribute('aria-label',n?(base+n)+' page'+(base+n>1?'s':''):'')}
- function prise(f,mini){if(!SCN)return;scanLire(f,(suite||n)?1:0);n++;der=mini||der;vue();
-  var fl=o.querySelector('.cam-fl');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
- function sansFlux(){ko.hidden=false;o.classList.add('cam-sans')}
+ document.body.appendChild(el);var vid=el.querySelector('video'),ko=el.querySelector('.cam-ko'),der=null,fini=0;
+ function vue(){var k=base+n;el.querySelector('.cam-t').textContent=o.titre+(k?' · '+k+' page'+(k>1?'s':''):'');
+  el.querySelector('.cam-sc .cam-p').textContent=k?'Page '+(k+1)+' : placez la feuille et touchez le bouton':'Placez la 1re page et touchez le bouton';
+  var d=el.querySelector('.cam-der');d.style.backgroundImage=der?'url('+der+')':'';d.innerHTML=n?'<em>'+k+'</em>':'';d.setAttribute('aria-label',n?k+' page'+(k>1?'s':''):'')}
+ function prise(f,mini){if(base+n>=SCPMAX){X.toast(SCPMAX+' pages au plus','Touchez « Terminé », puis prenez la suite dans un autre document.');return}o.prise(f,n);n++;der=mini||der;vue();
+  var fl=el.querySelector('.cam-fl');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
+ function sansFlux(){ko.hidden=false;el.classList.add('cam-sans')}
  function stop(){if(flux)flux.getTracks().forEach(function(t){t.stop()});flux=null}
- function fin(){stop();document.removeEventListener('keydown',kb);o.remove()}
+ function fin(){if(fini)return;fini=1;stop();document.removeEventListener('keydown',kb);el.remove();if(o.fin)o.fin(n)}
  function kb(e){if(e.key==='Escape')fin()}document.addEventListener('keydown',kb);
  var veut=0;vid.addEventListener('playing',function(){if(veut){veut=0;declenche()}});
  function declenche(){if(!flux||!vid.videoWidth){veut=1;return}var w=vid.videoWidth,h=vid.videoHeight,k=Math.min(1,2400/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);
   try{cv.getContext('2d').drawImage(vid,0,0,cv.width,cv.height)}catch(_){X.toast('Page pas prise','Réessayez.');return}
   var mc=document.createElement('canvas'),mk=120/Math.max(cv.width,cv.height);mc.width=Math.round(cv.width*mk);mc.height=Math.round(cv.height*mk);mc.getContext('2d').drawImage(cv,0,0,mc.width,mc.height);var mini=mc.toDataURL('image/jpeg',.6);
   cv.toBlob(function(b){cv.width=cv.height=0;if(!b){X.toast('Page pas prise','Réessayez.');return}var f;try{f=new File([b],'page-'+(base+n+1)+'.jpg',{type:'image/jpeg'})}catch(_){f=b;f.name='page.jpg'}prise(f,mini)},'image/jpeg',.9)}
- boutonFichier(o.querySelector('.cam-alt'),'scan-pg','image/*',true,false,function(L){L.forEach(function(f){prise(f,null)})});
- o.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
+ boutonFichier(el.querySelector('.cam-alt'),'scan-pg','image/*',true,false,function(L){L.forEach(function(f){prise(f,null)})});
+ /* « Fichier » (Scanner de l'Accueil) : l'appareil se ferme, on choisit dans les fichiers à la place */
+ var bf=el.querySelector('.cam-fi');if(bf)o.fichier(bf,function(){stop();document.removeEventListener('keydown',kb);fini=1;el.remove()});
+ el.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
   if(t.hasAttribute('data-camx')||t.hasAttribute('data-camok'))fin();else if(t.hasAttribute('data-camdec'))declenche()});
- o.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true});
+ el.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true});
  vue();
- navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false}).then(function(s){if(!o.isConnected){s.getTracks().forEach(function(t){t.stop()});return}flux=s;vid.srcObject=s;var p=vid.play();if(p&&p.catch)p.catch(function(){})},sansFlux)}
+ if(!scanCamOk())return sansFlux();
+ navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false}).then(function(s){if(!el.isConnected){s.getTracks().forEach(function(t){t.stop()});return}flux=s;vid.srcObject=s;var p=vid.play();if(p&&p.catch)p.catch(function(){})},sansFlux)}
+window.PCCAMDOC={ok:scanCamOk,ouvrir:camDoc,bouton:boutonCam};
 function scanLire(f,pg){if(pg)f.__pg=1;SCQ.push(f);scanSuite()}
 /* 10/12 un document de plusieurs pages : la 1re page = le document lui-même (data, sd, orig, vue), les suivantes dans x.pg (mêmes champs).
    Tout ce qui existait (aperçu, doubles, Cliky, rangement) continue avec la 1re page ; les pages suivantes vont avec. */
