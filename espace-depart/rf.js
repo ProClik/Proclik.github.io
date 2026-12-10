@@ -117,8 +117,25 @@ function prenom(){var s=String(F.salut()||"");return s.replace(/^Bon(jour|soir)\
 
 /* ---------------- quelle page est affichée ---------------- */
 function courant(){var b=$("nav.nav [aria-selected=true]");return b?b.dataset.v:"accueil"}
+/* 10/12 Cyril (page Chantiers ouverte depuis Tout l'Espace : « on ne peut pas revenir en arrière, vérifie sur toutes les pages comme celle-là ») :
+   chaque page retient d'où on l'a ouverte (Tout l'Espace, ou une autre page par une tuile). Son bloc noir porte alors le « ‹ » (même rond que la fiche chantier)
+   qui y ramène, dans l'état laissé. Ouverte par la barre du bas, une page est un menu principal : pas de « ‹ ». Gardé le temps de la session (reprise après rechargement). */
+var ORIG={},DERV=null,TCLIC=null,BCLIC={t:0},RETOUR=0;try{ORIG=JSON.parse(sessionStorage.getItem("pc-rf-orig")||"{}")||{}}catch(e){ORIG={}}
+function origSauve(){try{sessionStorage.setItem("pc-rf-orig",JSON.stringify(ORIG))}catch(e){}}
+function origSuit(v){if(v===DERV)return;var t=Date.now();
+  if(DERV===null){DERV=v;return} /* première page affichée : on garde ce qui a été retenu avant le rechargement */
+  if(RETOUR&&t-RETOUR<2500){}else if((BCLIC.v===v&&t-BCLIC.t<1500)||v==="accueil")delete ORIG[v];
+  else if(TCLIC&&t-TCLIC.t<2500)ORIG[v]={tout:1,base:TCLIC.base,q:TCLIC.q||""};
+  else ORIG[v]={v:DERV};
+  if(ORIG[v]&&ORIG[v].v===v)delete ORIG[v];
+  TCLIC=null;RETOUR=0;DERV=v;origSauve()}
+function origVa(v){var o=ORIG[v];if(!o)return;RETOUR=Date.now();
+  var base=o.tout?o.base:o.v,n=base&&base!==v?$("#nb-"+base):null;if(n)n.click();
+  if(o.tout)setTimeout(function(){var m=$('#rfnav [data-rfb="menu"]');if(m&&!(PCBarre.ouvert&&PCBarre.ouvert()))m.click();
+    /* Tout l'Espace revient comme on l'a laissé : la recherche tapée est remise */
+    if(o.q)setTimeout(function(){var q=$("#rfm-q");if(q&&!q.value){q.value=o.q;q.dispatchEvent(new Event("input",{bubbles:true}))}},80)},n?60:0)}
 var RFP={accueil:1,planning:1};
-function page(){var v=courant(),on=tel()&&RFP[v]&&!(v==="planning"&&PLORIG);
+function page(){var v=courant(),on=tel()&&RFP[v]&&!(v==="planning"&&PLORIG);origSuit(v);
   root.classList.toggle("rfp",!!on);Object.keys(RFP).forEach(function(k){root.classList.toggle("rfp-"+k,!!on&&k===v)});
   if(on&&v==="planning")plan();[].forEach.call(d.querySelectorAll(".view.rf-act"),function(x){if(x.id!=="v-"+v||!on)x.classList.remove("rf-act")});if(on&&PG&&PG[v]){pgVeille(v);pgSync(v);var V=d.getElementById("v-"+v);if(V&&!V.classList.contains("rf-act"))V.classList.add("rf-act")}barre()}
 
@@ -152,6 +169,7 @@ nav.addEventListener("click",function(e){var b=e.target.closest("[data-rfb]");if
   if(v==="menu"){PCBarre.ouvert()?PCBarre.ferme():PCBarre.ouvre();setTimeout(barre,30);return}
   if(PCBarre.ouvert&&PCBarre.ouvert())PCBarre.ferme();
   if(v==="plus"){PCEP.agir("ep-creer");return}
+  BCLIC={t:Date.now(),v:v};if(ORIG[v]&&v===courant()){delete ORIG[v];origSauve();if(PG[v])setTimeout(function(){pgSync(v)},40)}
   var n=$("#nb-"+v);if(n)n.click();setTimeout(page,30)});
 /* 9/12 (fluidité) : les pastilles et icônes de l'ancienne barre sont réécrites sans cesse ; seul un vrai changement d'onglet relance page() (qui redessine la page) — un chiffre qui change met juste la barre à jour */
 new MutationObserver(function(M){if(M.some(function(m){return m.type==="attributes"}))page();else barre()}).observe($("nav.nav"),{subtree:true,attributes:true,attributeFilter:["aria-selected","hidden"],childList:true,characterData:true});
@@ -341,15 +359,27 @@ setInterval(function(){if(tel()&&courant()==="accueil"&&!OUV&&window.PCF2Rendre)
 
 /* ================= Tout l'Espace en mosaïque ================= */
 var pan=$("#f2m");
-var GROS={predevis:["Pré‑devis",function(){var n=0;(F.aFaire(A.donnees())||[]).forEach(function(x){if(x[1]==="predevis")n+=x[0]||0});return n?[n+" à valider",1]:["Voir les pré‑devis"]}],
- factures:["Factures",function(){var r=enRetard().length;return r?["● "+r+" en retard",0,1]:[badge("factures")?badge("factures")+" à faire":"Voir les factures"]}],
- chantiers:["Chantiers",function(){var C=X.CH||{},n=Object.keys(C).filter(function(k){return C[k]&&C[k].st==="run"}).length;return [n?n+" en cours":"Voir les chantiers"]}],
- depenses:["Dépenses",function(){var n=badge("depenses");return [n?n+" à classer":"Voir les dépenses"]}]};
+/* 10/12 Cyril « voir le nombre de chantiers en cours sur le bloc Chantiers, et partout où il y a besoin : un chiffre ou un mot court qui dit le plus important » :
+   chaque grande tuile dit l'essentiel de SA page, avec les vraies données (plus de « Voir les … »). Ce qui est à faire ou en retard garde le rond rouge ;
+   le reste (en cours, en attente, ce mois) est une info calme, sans rond. Recalculé à chaque ouverture de Tout l'Espace. */
+function grosFa(){var L=window.PCV&&PCV.factures;if(L&&L.length)return L.filter(function(f){return f.statut==="sent"||f.statut==="partial"}).length;var n=0;try{(F.fa()||[]).forEach(function(f){if(f.st==="attente"||f.st==="apayer")n++})}catch(e){}return n}
+function grosFaN(){var L=window.PCV&&PCV.factures;if(L)return L.length;try{return (F.fa()||[]).length}catch(e){return 0}}
+function grosDep(){var L=(window.PCDEP&&PCDEP.liste())||[],t=new Date(),tot=0;L.forEach(function(x){var dx=/^\d{4}-\d\d-\d\d/.test(x.j||"")?new Date(x.j.slice(0,10)+"T12:00"):null;if(dx&&dx.getMonth()===t.getMonth()&&dx.getFullYear()===t.getFullYear())tot+=+x.ttc||0});return {n:L.length,tot:tot}}
+var GROS={predevis:["Pré‑devis",function(){var n=0;(F.aFaire(A.donnees())||[]).forEach(function(x){if(x[1]==="predevis")n+=x[0]||0});return n?[n+" à valider",1]:["Rien à valider"]}],
+ factures:["Factures",function(){var r=enRetard().length;if(r)return ["● "+r+" en retard",0,1];var e=badge("factures");if(e)return [e+" à envoyer"];var a=grosFa();return [a?a+" en attente":grosFaN()?"Tout est payé":"Aucune facture"]}],
+ chantiers:["Chantiers",function(){var C=X.CH||{},n=Object.keys(C).filter(function(k){return C[k]&&C[k].st!=="done"}).length;return [n?n+" en cours":"Aucun en cours"]}],
+ depenses:["Dépenses",function(){var n=badge("depenses");if(n)return [n+" à ranger"];var g=grosDep();return [g.tot?eur(g.tot)+" € ce mois":g.n?"Rien ce mois":"Aucune dépense"]}]};
+/* le rond rouge : seulement pour ce qui est à faire (à valider, en retard, à envoyer, à ranger) */
+function grosNb(s){var m=/(\d+) ((?:à valider|en retard|à envoyer|à ranger))/.exec(s);return m?'<em class="rf-nb" aria-label="'+m[1]+' '+m[2]+'">'+m[1]+"</em>":""}
+function grosMaj(){if(!pan||!tel())return;$$(".rfmo>.rf-bg[data-f2m]",pan).forEach(function(b){var v=b.dataset.f2m;if(!GROS[v])return;var s;try{s=GROS[v][1]()}catch(e){return}
+  var sm=$("small",b),nb=$(".rf-nb",b),h=grosNb(s[0]);b.classList.toggle("rf-dk",!!s[1]);
+  if(sm){if(sm.textContent!==s[0])sm.textContent=s[0];var cl=s[2]?"rf-red":"";if(sm.className!==cl)sm.className=cl}
+  if((nb?nb.outerHTML:"")!==h){if(nb)nb.parentNode.removeChild(nb);if(h)b.insertAdjacentHTML("afterbegin",h)}})}
 function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(function(b){return b.dataset.f2m!=="x"&&b.dataset.f2m!=="cliky"&&!b.closest(".rfmo")});if(!B.length)return;
   var nuit=root.getAttribute("data-theme")==="dark",sc=!!$('[data-f2m="cliky"]',pan),items=B.map(function(b){var r=$(".r",b),em=$("em",b);return {v:b.dataset.f2m,nom:(b.textContent||"").replace(em?em.textContent:"","").trim(),ico:r?r.innerHTML:"",n:em?+em.textContent||0:0}});
   var gros=["predevis","factures","chantiers","depenses"].filter(function(v){return items.some(function(x){return x.v===v})||$("#nb-"+v)}),
     big=gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},s=GROS[v][1]();
-      return '<button type="button" class="rf-bg'+(s[1]?" rf-dk":"")+'" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'">'+(function(){var m=/(\d+) (\S+ (?:valider|retard|faire|classer))/.exec(s[0]);return m?'<em class="rf-nb" aria-label="'+m[1]+' '+m[2]+'">'+m[1]+"</em>":""})()+'<span class="rfic"><span class="rf-ri">'+(it?it.ico:i.ico||"")+'</span></span><span style="min-width:0"><b>'+GROS[v][0]+'</b><small class="'+(s[2]?"rf-red":"")+'">'+esc(s[0])+"</small></span></button>"}).join(""),
+      return '<button type="button" class="rf-bg'+(s[1]?" rf-dk":"")+'" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'">'+grosNb(s[0])+'<span class="rfic"><span class="rf-ri">'+(it?it.ico:i.ico||"")+'</span></span><span style="min-width:0"><b>'+GROS[v][0]+'</b><small class="'+(s[2]?"rf-red":"")+'">'+esc(s[0])+"</small></span></button>"}).join(""),
     sm=items.filter(function(x){return gros.indexOf(x.v)<0}).map(function(x){return '<button type="button" class="rf-sm" data-f2m="'+esc(x.v)+'" data-nom="'+esc(x.nom.toLowerCase())+'">'+(x.n?"<em>"+x.n+"</em>":"")+'<span class="rf-ri">'+x.ico+"</span><span>"+esc(x.nom)+"</span></button>"}).join("");
   pan.classList.add("rfm","rfx");
   var demo=!!(A.donnees()||{}).demo;
@@ -376,7 +406,10 @@ addEventListener("resize",function(){requestAnimationFrame(calMo)});if(window.vi
 /* pas connecté (démo) : l'écran Pré-devis est vide (« Connectez-vous ») ; les pré-devis à valider sont dans Devis → on y va */
 if(pan)pan.addEventListener("click",function(e){var t=e.target.closest('[data-f2m="predevis"]');if(!t||$("#vpd .pdv-big"))return;var nd=$("#nb-devis");if(!nd)return;e.stopPropagation();e.preventDefault();PCBarre.ferme();setTimeout(function(){nd.click()},250)},true);
 if(pan)pan.addEventListener("click",function(e){if(!e.target.closest("[data-rfcx]"))return;e.stopPropagation();PCBarre.ferme();setTimeout(function(){var b=$("#vco button");if(b)b.click()},250)},true);
-if(pan){new MutationObserver(function(){if(tel()&&!pan.classList.contains("rfm-busy")&&$("[data-f2m]",pan)&&!$(".rfmo",pan)){pan.classList.add("rfm-busy");mosaique();pan.classList.remove("rfm-busy")}
+if(pan)pan.addEventListener("click",function(e){var t=e.target.closest(".rfmo [data-f2m]");if(!t)return;var v=t.dataset.f2m,c=courant(),q0=$("#rfm-q",pan);TCLIC={t:Date.now(),base:c,v:v,q:q0?q0.value.trim():""};
+  /* la page demandée est déjà celle du dessous : elle ne change pas, on retient tout de suite que Tout l'Espace est derrière */
+  if(v===c||(v==="predevis"&&c==="devis"&&!$("#vpd .pdv-big"))){ORIG[c]={tout:1,base:c,q:TCLIC.q};origSauve();TCLIC=null;setTimeout(function(){if(PG[c])pgSync(c)},300)}},true);
+if(pan){new MutationObserver(function(){if(tel()&&$(".rfmo",pan))grosMaj();if(tel()&&!pan.classList.contains("rfm-busy")&&$("[data-f2m]",pan)&&!$(".rfmo",pan)){pan.classList.add("rfm-busy");mosaique();pan.classList.remove("rfm-busy")}
     if(!tel())pan.classList.remove("rfm","rfx");setTimeout(barre,0)}).observe(pan,{childList:true,attributes:true,attributeFilter:["hidden","class"]})}
 
 /* ================= le Planning ================= */
@@ -785,7 +818,7 @@ function pgTete(v){var V=vue(v),c=PG[v];if(!V)return "";
    '<div style="min-width:0"><small class="rfh-k" style="display:block">'+esc(HR.sous)+'</small><h1 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(HR.titre)+'</h1></div><span style="margin-left:auto"></span>'+
    (HR.scan?'<button type="button" class="rfnu" data-rfg="'+esc(HR.scan)+'" aria-label="Scanner pour ce chantier">'+I.scan+"</button>":"")+"</div>"+heroH(HR)+
    (HR.ens?'<div class="rfmore rf-hgo" data-rfg="'+esc(HR.ensgo)+'" role="button"><span>'+esc(HR.ens)+"</span>"+(HR.em?"<em>"+esc(HR.em)+" "+I.chd+"</em>":"")+"</div>":"")+"</div>";
-  var ret=te?$(".rs-ret,[data-rs=home]",te):null;var h='<div class="rfb'+(HR?" rf-hb":"")+'"><div class="rft">'+(ret?'<button type="button" class="rfnu" data-rfg="ret" aria-label="Retour" style="margin-left:-10px">'+I.chg+"</button>":"")+"<h1>"+esc(titre)+"</h1>"+(st?"<small>"+esc(st)+"</small>":"")+'<span style="margin-left:auto"></span>'+
+  var ret=te?$(".rs-ret,[data-rs=home]",te):null,org=!ret&&ORIG[v]&&v!=="accueil";var h='<div class="rfb'+(HR?" rf-hb":"")+'"><div class="rft">'+(ret?'<button type="button" class="rfnu" data-rfg="ret" aria-label="Retour" style="margin-left:-10px">'+I.chg+"</button>":org?'<button type="button" class="rfnu" data-rfg="orig" aria-label="'+(ORIG[v].tout?"Retour à Tout l’Espace":"Retour")+'" style="margin-left:-10px">'+I.chg+"</button>":"")+"<h1>"+esc(titre)+"</h1>"+(st?"<small>"+esc(st)+"</small>":"")+'<span style="margin-left:auto"></span>'+
    (mo?'<button type="button" class="rfnu" data-rfg="m:-1" aria-label="Mois précédent">'+I.chg+'</button><button type="button" class="rfnu" data-rfg="m:1" aria-label="Mois suivant"'+($('[data-depmois="1"]',mo)&&$('[data-depmois="1"]',mo).disabled?" disabled":"")+">"+I.chd+"</button>":"")+
    (add?'<button type="button" class="rfw" data-rfg="add" aria-label="'+esc(txt(add)||"Ajouter")+'">'+I.plus+"</button>":"")+"</div>"+
    (c.ligne?'<p class="rf-mt">'+c.ligne(V)+"</p>":"")+
@@ -874,11 +907,17 @@ d.addEventListener("input",function(e){var pi=e.target;if(!pi.dataset||!pi.datas
  d.addEventListener("click",function(e){if(glis&&Date.now()-glis<400&&e.target.closest&&e.target.closest("#rfpgh .rf-agw")){e.preventDefault();e.stopPropagation();glis=0}},true)})();
 d.addEventListener("click",function(e){var a=e.target.closest("#rfpgh [data-rfg],#rfpgc [data-rfg]");if(!a)return;var V=a.closest(".view"),v=V&&V.id.slice(2),c=PG[v];if(!c)return;
   var g=a.dataset.rfg;e.preventDefault();
-  if(g==="add"){var b=$(c.add,V);if(b)b.click()}else if(g.indexOf("ch:")===0){e.stopPropagation();var gg=$(c.add,V);if(gg)gg.click();var nm=g.slice(3);setTimeout(function(){var cb=[].filter.call(d.querySelectorAll("[data-ct-c]"),function(x){return x.getAttribute("data-ct-c")===nm})[0];if(cb)cb.click()},60)}else if(g==="ret"){var rb=$(".rs-ret,[data-rs=home]",V);if(rb)rb.click()}else if(g.indexOf("px:")===0){var px=$$("[data-rfpx]",V).filter(function(x){return x.dataset.rfpx===g.slice(3)})[0];if(px)px.click()}else if(g==="qmic"){var mb=$(c.q+" .f2p-mic,"+c.q+" button",V);if(mb)mb.click()}
+  if(g==="add"){var b=$(c.add,V);if(b)b.click()}else if(g.indexOf("ch:")===0){e.stopPropagation();var gg=$(c.add,V);if(gg)gg.click();var nm=g.slice(3);setTimeout(function(){var cb=[].filter.call(d.querySelectorAll("[data-ct-c]"),function(x){return x.getAttribute("data-ct-c")===nm})[0];if(cb)cb.click()},60)}else if(g==="ret"){var rb=$(".rs-ret,[data-rs=home]",V);if(rb)rb.click()}else if(g==="orig"){e.stopPropagation();origVa(v);return}else if(g.indexOf("px:")===0){var px=$$("[data-rfpx]",V).filter(function(x){return x.dataset.rfpx===g.slice(3)})[0];if(px)px.click()}else if(g==="qmic"){var mb=$(c.q+" .f2p-mic,"+c.q+" button",V);if(mb)mb.click()}
   else if(g.indexOf("t:")===0){var tb=$$(c.tabs,V)[+g.slice(2)];if(tb)tb.click()}
   else if(g.indexOf("m:")===0){var m=$('[data-depmois="'+g.slice(2)+'"]',V);if(m&&!m.disabled)m.click()}
   setTimeout(function(){pgSync(v)},30)},true);
 
+/* 10/12 : « Mes options » ouvert depuis Tout l'Espace prend tout l'écran sans moyen d'en sortir : « ‹ » dans son bloc noir, qui ferme et ramène à Tout l'Espace
+   (ouvert depuis les Réglages, la fermeture ramène déjà aux Réglages) */
+new MutationObserver(function(M){if(!tel())return;M.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(!n.classList||!n.classList.contains("mo-pan"))return;var tt=$(".mq-tt",n);if(!tt||$(".rf-mqbk",tt))return;
+  var tout=!!(TCLIC&&TCLIC.v==="options"&&Date.now()-TCLIC.t<2500);TCLIC=null;
+  var b=d.createElement("button");b.type="button";b.className="rf-mqbk";b.setAttribute("aria-label",tout?"Retour à Tout l’Espace":"Retour");b.innerHTML=I.chg;tt.insertBefore(b,tt.firstChild);
+  b.addEventListener("click",function(e){e.stopPropagation();if(window.PCMesOptions)PCMesOptions.fermer();if(tout)setTimeout(function(){var mm=$('#rfnav [data-rfb="menu"]');if(mm&&!(PCBarre.ouvert&&PCBarre.ouvert()))mm.click()},240)})})})}).observe(d.body,{childList:true});
 page();if(window.PCF2Rendre)PCF2Rendre();
 })();
 /* 4/12 20h35 Cyril : le prénom (et chaque titre du bloc noir) s'adapte à la largeur du téléphone au lieu d'être coupé */
