@@ -1042,7 +1042,7 @@ page();if(window.PCF2Rendre)PCF2Rendre();
 /* 8/12 15h45 idée 1-2 (Cyril : « aucune page ne défile » ; « trop d'éléments → pages ‹ › plutôt que changer la forme »).
    Une liste trop longue pour sa place (Devis, Factures, Dépenses, Achats…) ne défile plus dans son cadre :
    elle est coupée en pages qui tiennent entières, avec ‹ 1 / 3 › en bas. La page choisie est gardée au retour. */
-(function(){var CLIP="#chx .chw-sous .ch-ph,#chx .chw-sous>.ch-pane:has(>.trw-av)",SEL=".dvw-l,#a-four,#chx .ch-top>.col,#rfpl .rfeq-d,.prw-l,"+CLIP,WR=".bk,.card.lst,.dvw-l,.grid2,.col,#chx .trw-av,#chx .trw-l"/* 10/12 : les lignes de l'Avancement se rangent en pages une à une */,TT=".fvw-gt,.sec-h",PGS={};try{PGS=JSON.parse(sessionStorage.getItem("rf-pages")||"{}")}catch(e){}
+(function(){var CLIP="#chx .chw-sous .ch-ph,#chx .chw-sous>.ch-pane:has(>.trw-av)",SEL="#vsheet #vex,.dvw-l,#a-four,#chx .ch-top>.col,#rfpl .rfeq-d,.prw-l,"+CLIP,WR=".bk,.card.lst,.dvw-l,.grid2,.col,#chx .trw-av,#chx .trw-l"/* 10/12 : les lignes de l'Avancement se rangent en pages une à une */,TT=".fvw-gt,.sec-h",PGS={};try{PGS=JSON.parse(sessionStorage.getItem("rf-pages")||"{}")}catch(e){}
  function cle(c){var v=c.closest("[id^=v-]"),s=v&&v.querySelector(".seg .on,[aria-selected=true],.rfpg-seg .on");return (v?v.id:"")+"|"+(c.id||c.className.replace(/\brf-pg-on\b/g,"").trim().split(/\s+/).slice(-1)[0])+"|"+(s?s.textContent.trim():"")}
  function unites(c){var U=[];(function f(el){[].forEach.call(el.children,function(k){if(k.classList.contains("rf-pgr"))return;if(k.matches(WR)&&k.children.length&&!k.matches(".prw-l>.bk"))f(k);else U.push(k)})})(c);return U}
  function bar(c){var b=c.querySelector(":scope>.rf-pgr");if(!b){b=document.createElement("div");b.className="rf-pgr";b.innerHTML='<button type="button" class="rf-pgp" aria-label="Page précédente">‹</button><span></span><button type="button" class="rf-pgs" aria-label="Page suivante">›</button>';
@@ -1074,12 +1074,14 @@ page();if(window.PCF2Rendre)PCF2Rendre();
 (function(){var SEL="#ep-creer,#xsheet .rg-home:not([data-o])>.ch-stg,#xsheet .pl-tu",R=222/174;
  function cal(g){if(!g.isConnected||!g.offsetParent)return;var n=[].filter.call(g.children,function(k){return !k.hidden}).length;
   var cs=getComputedStyle(g),gap=parseFloat(cs.columnGap)||10,rg=parseFloat(cs.rowGap)||gap;
-  g.style.removeProperty("grid-template-columns");g.style.removeProperty("grid-auto-rows");g.style.removeProperty("grid-template-rows");g.style.removeProperty("align-content");
+  g.style.removeProperty("grid-template-columns");g.style.removeProperty("grid-auto-rows");g.style.removeProperty("grid-template-rows");g.style.removeProperty("align-content");g.style.removeProperty("justify-content");
   var W=g.clientWidth,H=g.clientHeight;if(!W||!H||!n)return;
-  var best=0,bc=1,bh=0;for(var c=1;c<=Math.min(4,n);c++){var w=(W-gap*(c-1))/c,r=Math.ceil(n/c),h=(H-rg*(r-1))/r,s=-Math.abs(Math.log(h/w/R));if(c===1||s>best){best=s;bc=c;bh=Math.min(h,w*R)}}
+  /* 10/12 : jamais plus LARGE non plus (Créer sur iPad faisait 378 × 332) : la tuile garde toujours la forme 174 × 222 ;
+     on prend le nombre de colonnes qui donne la plus grande tuile de cette forme, la place en trop reste vide, de chaque côté */
+  var best=-1,bc=1,bh=0,bw=0;for(var c=1;c<=Math.min(4,n);c++){var w=(W-gap*(c-1))/c,r=Math.ceil(n/c),h=(H-rg*(r-1))/r,th=Math.min(h,w*R),tw=th/R,s=tw*th;if(s>best+1){best=s;bc=c;bh=th;bw=tw}}
   /* jamais plus haute que la forme de l'Accueil : s'il reste de la place, elle reste vide (Cyril : « tant pis ») */
-  g.style.setProperty("grid-template-columns","repeat("+bc+",minmax(0,1fr))","important");g.style.setProperty("grid-template-rows","none","important");
-  g.style.setProperty("grid-auto-rows",Math.floor(bh)+"px","important");g.style.setProperty("align-content","start","important");g.dataset.rfcol=bc}
+  g.style.setProperty("grid-template-columns","repeat("+bc+","+Math.floor(bw)+"px)","important");g.style.setProperty("grid-template-rows","none","important");
+  g.style.setProperty("grid-auto-rows",Math.floor(bh)+"px","important");g.style.setProperty("align-content","start","important");g.style.setProperty("justify-content","center","important");g.dataset.rfcol=bc}
  var RO=window.ResizeObserver?new ResizeObserver(function(E){E.forEach(function(e){var g=e.target,s=g.clientWidth+"x"+g.clientHeight;if(g._rffS!==s){g._rffS=s;cal(g)}})}):null;
  var t=0;function tous(){if(t)return;t=requestAnimationFrame(function(){t=0;document.querySelectorAll(SEL).forEach(function(g){if(!g._rff){g._rff=1;if(RO)RO.observe(g)}cal(g)})})}
  new MutationObserver(tous).observe(document.body,{childList:true,subtree:true});addEventListener("resize",tous);tous()})();

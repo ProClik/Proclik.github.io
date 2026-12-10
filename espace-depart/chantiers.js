@@ -1458,7 +1458,7 @@ function pointTexte(c){var o=dos(c),LA=avL(c),fait=LA.filter(function(x){return 
  if(fait.length)t+='\nTerminé : '+fait.join(', ')+'.';
  if(enc.length)t+='\nEn cours : '+enc.map(function(x){return x[0].toLowerCase()+' ('+x[2]+' %)'}).join(', ')+'.';
  if(apres)t+='\nEnsuite : '+apres[0].toLowerCase()+'.';
- return t+'\n\nBonne soirée,\nJulien · Dupont Rénovation';}
+ var sg=signature();return t+'\n\nBonne soirée,'+(sg?'\n'+sg:'');}
 function pointCard(c){var txt=c.pointTxt||pointTexte(c);
  return '<div class="card trw-pt" id="ch-pt"><div class="trw-hd"><b>Point du jour pour le client</b>'+(c.pointSent?'<span class="pill ok">Envoyé</span>':'<span class="pill todo">À valider</span>')+'</div>'+
   '<textarea class="ch-sms" id="ch-ptt" rows="4" aria-label="Message au client, à relire avant l\'envoi">'+esc(txt)+'</textarea>'+
@@ -2206,7 +2206,20 @@ function eqcPrev(c){var Q=PCEQ,J=Q.jours(c.id),par={};J.forEach(function(k){Q.qu
  var h='<p class="hint" style="margin:0 0 10px">Chacun reçoit ses jours, ce qu\'il a à faire et l\'adresse du chantier'+(c.v?' ('+esc(c.v)+')':'')+', par SMS et dans son Espace.</p><div class="cp-af-l">'+N.map(function(n){
   return '<div class="cp-rel"><span class="cheq-av"><i>'+(window.PCEQ&&PCEQ.ini?PCEQ.ini(n):esc(n.charAt(0)))+'</i></span><span class="tx"><b>'+esc(n)+'</b><small>'+par[n].join('<br>')+'</small></span></div>'}).join('')+'</div>';
  X.xopen('Prévenir l\'équipe',c.n,h,'<button class="btn" data-xclose>Annuler</button><button class="btn go" id="cheq-ok">Envoyer</button>',function(){
-  var ok=$('#cheq-ok');if(ok)ok.addEventListener('click',function(){Q.prevenir(c.id);X.xclose();X.toast('Équipe prévenue',N.length+(N.length>1?' personnes ont':' personne a')+' reçu ses jours (démo).');recharger('agenda','#ch-equipe')})})}
+  var ok=$('#cheq-ok');if(ok)ok.addEventListener('click',function(){Q.prevenir(c.id);X.xclose();recharger('agenda','#ch-equipe');agPrevTous(c,N.map(function(n){return {kind:'sal',n:n,jours:J.filter(function(k){return Q.qui(c.id,k).some(function(p){return p.n===n})})}}))})})}
+/* 10/12 : plusieurs personnes d'un coup, pour de vrai (notification, e-mail/SMS auto) ; ceux qui restent = message déjà écrit à envoyer soi-même */
+function agPrevTous(c,P){var A=window.PCACCES,R=window.PCROLE;
+ if(!(A&&A.reel&&A.reel()&&R&&R.api)){P.forEach(function(p){agPrvMarque(c,p)});X.toast('Équipe prévenue',P.length+(P.length>1?' personnes voient leurs':' personne voit ses')+' jours dans son Espace');return}
+ R.api('/espace/prevenir',{ch:c.id,chn:c.n,personnes:P}).then(function(x){var L=(x&&x.ok&&x.personnes)||[],ok=0,reste=[];
+  L.forEach(function(q,i){var p=P[i];if(!p)return;if(/^(notif|sms|mail|mail\+sms)$/.test(q.etat)){agPrvMarque(c,p);ok++}else reste.push([p,q])});
+  if(ok)X.toast(ok+(ok>1?' personnes prévenues':' personne prévenue'),reste.length?'Il en reste '+reste.length+' à prévenir vous-même':'Par notification, e-mail ou SMS');
+  if(!reste.length)return;
+  var T=reste.map(function(r,i){var e=r[1].etat;return '<button type="button" class="rs-t rs-b" data-apt="'+i+'"><span class="rs-i">'+IC.equipe+'</span><b>'+esc(r[0].n)+'</b><small>'+(e==='a-envoyer'?'Message déjà écrit':e==='sans-acces'?'Lui envoyer son lien':'Pas de numéro dans sa fiche')+'</small></button>'});
+  X.xopen('À prévenir vous-même',c.n,agGrilleT(T),'<button class="btn" data-xclose style="width:100%">Plus tard</button>',function(){
+   $$('#x-in [data-apt]').forEach(function(b){b.onclick=function(){var r=reste[+b.dataset.apt],p=r[0],q=r[1];
+    if(q.etat==='a-envoyer')envoiFen('Prévenir '+p.n,c.n,{tel:q.tel,mail:q.mail},c.n,q.texte||'',function(){agPrvMarque(c,p)},1);
+    else{X.xclose();agPrevenir(c,p)}}})})},
+  function(){X.toast('Pas de réseau','Réessayez quand vous aurez du réseau.')})}
 function agenda(c){if(rfOn())return agendaV(c);var T=X.iso?X.iso(X.TODAY||new Date()):'',L=evsCh(c),av=L.filter(function(e){return e.d>=T}),pa=L.filter(function(e){return e.d<T});
  function ligne(e){var d=new Date(e.d+'T12:00:00'),col=(window.PCCOUL&&PCCOUL.ev(e))||'var(--k-'+e.k+')',jour=e.x&&e.x.jour;
   return '<button type="button" class="cf-li ch-ag" data-agd="'+e.d+'" style="--c:'+col+'"><span class="ch-agd"><small>'+JC[d.getDay()]+'</small><b>'+d.getDate()+'</b><small>'+MC[d.getMonth()]+'</small></span>'+
@@ -2687,7 +2700,8 @@ function lier(c){var id=c.id;
  var po=$('#ch-poui');if(po)po.addEventListener('click',function(){prevenir=null;c.pointTxt=null;recharger('trav','#ch-pt');var t=$('#ch-ptt');if(t)t.focus();});
  var pt=$('#ch-ptt');if(pt)pt.addEventListener('input',function(){c.pointTxt=pt.value;saveCH()});
  var pr=$('#ch-ptr');if(pr)pr.addEventListener('click',function(){c.pointTxt=null;saveCH();recharger('trav','#ch-pt')});
- var ps=$('#ch-pts');if(ps)ps.addEventListener('click',function(){c.pointSent=true;c.pointTxt=$('#ch-ptt').value;saveCH();attente('sms');if(X.renderTodo)X.renderTodo();recharger('trav','#ch-pt');X.toast('Point du jour envoyé',en()?'SMS parti depuis le numéro de votre entreprise (démo).':'Il partira au retour du réseau.');});
+ var ps=$('#ch-pts');if(ps)ps.addEventListener('click',function(){var o=dos(c)||{};c.pointTxt=$('#ch-ptt').value;saveCH();
+  envoiFen('Point du jour',c.n,{tel:o.tel||'',mail:o.mail||''},'Point du jour · '+c.n,c.pointTxt,function(){c.pointSent=true;saveCH();if(X.renderTodo)X.renderTodo();setTimeout(function(){recharger('trav','#ch-pt')},400)})});
  var at=$('#ch-avt');if(at)at.addEventListener('click',function(){c.avis.on=!c.avis.on;saveCH();recharger('trav','#ch-avis')});
  var sa=$('#ch-supadd');if(sa)sa.addEventListener('click',function(){supFen(c,null)});
  $$('#chx [data-supm]').forEach(function(b){var go=function(){var sp=(c.sup||[]).filter(function(x){return x.id===b.dataset.supm})[0];if(sp)supFen(c,sp)};b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key==='Enter')go()})});
@@ -2907,7 +2921,7 @@ function invites(c){if(rfOn())return invites2(c);var P=part(c),nl=P.nl;ENTSEUL=1
    part(c).termine=1;saveCH();X.xclose();recharger('equipe');X.toast('Chantier terminé','Accès coupés.')})});
   var k=$('#xsheet #cp-cli');if(k)k.addEventListener('click',function(){ficheCli(c)});
   var ki=$('#xsheet #cp-clinv');if(ki)ki.addEventListener('click',function(){var o=dos({dos:c.dos});part(c).cli={n:(o&&o.n)||c.n,code:codeNeuf(),vu:'',commun:0,nl:0,msgs:[],tel:(o&&o.tel)||''};saveCH();X.xclose();recharger('equipe');
-   if(window.PCACCES&&PCACCES.reel()){var q=part(c).cli;setTimeout(function(){PCACCES.lienInvite({kind:'cli',ch:c.id,chn:c.n,n:q.n,tel:q.tel,mail:q.mail})},300);return}X.toast('Invitation envoyée',part(c).cli.n+' reçoit son lien par SMS (démo).')})})}
+   if(window.PCACCES&&PCACCES.reel()){var q=part(c).cli;setTimeout(function(){PCACCES.lienInvite({kind:'cli',ch:c.id,chn:c.n,n:q.n,tel:q.tel,mail:q.mail})},300);return}X.toast('Espace de démonstration','Avec votre compte connecté, son lien part vraiment par SMS ou e-mail.')})})}
 /* 8/12 8h18 Cyril : toucher une pastille du plan = le détail en un appui, le plan reste visible ; glisser = réserve suivante ;
    pièce sans pastille = Signaler dans cette pièce ; légende = filtre */
 function lierPlanRes(c){var T=$('#cp-tg'),pop=$('#cp-pop');if(!T||!pop||!$('#cp-tpl'))return;var R=resL(c),cur=-1,flt='';
@@ -3015,7 +3029,7 @@ function inviter(c){if(rfOn())return inviter2(c);var P=part(c),deja=P.ent.map(fu
    P.ent.push(e);saveCH();attente('sms');X.xclose();
    /* Espace connecté : le vrai lien + code SMS (service) */
    if(window.PCACCES&&PCACCES.reel()){recharger(ong==='conv'?'conv':'equipe');setTimeout(function(){PCACCES.lienInvite({kind:'ent',ch:c.id,chn:c.n,eid:e.id,n:e.n,tel:e.tel,mail:e.mail})},300);return}
-   recharger(ong==='conv'?'conv':'equipe');X.toast('Invitation envoyée',e.n+' reçoit son lien par '+(par==='sms'?'SMS':'e-mail')+', valable jusqu\'au '+dt(accesFin(c))+' (démo).')})})}
+   recharger(ong==='conv'?'conv':'equipe');X.toast('Espace de démonstration','Avec votre compte connecté, son lien part vraiment par SMS ou e-mail.')})})}
 /* Note privée de l'architecte sur chaque entreprise, à la fin du chantier (Cyril 19/11) : visible par lui seul, jamais par l'entreprise */
 var CRIT=[['ponct','Ponctualité'],['propre','Propreté du chantier'],['trav','Qualité du travail']];
 var ETO=I('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>');
@@ -3055,7 +3069,7 @@ function ficheEnt(c,i){if(rfOn())return ficheEnt2(c,i);var P=part(c),e=P.ent[i];
   lierPicker(function(k){e.ic=k;saveCH();var t=$('.cp-tete .cp-mi');if(t)t.innerHTML=metSvg(k);recharger(ong==='conv'?'conv':'equipe')});
   $$('[data-cpn]').forEach(function(b){b.addEventListener('click',function(){e.note=e.note||{};e.note[b.dataset.cpn]=+b.dataset.v;saveCH();
    $$('[data-cpn="'+b.dataset.cpn+'"]').forEach(function(x){x.setAttribute('aria-pressed',String(+x.dataset.v<=+b.dataset.v))});recharger(ong==='conv'?'conv':'equipe')})});
-  var r=$('#cp-ren');if(r)r.addEventListener('click',function(){if(window.PCACCES&&PCACCES.reel()){X.xclose();setTimeout(function(){PCACCES.lienInvite({kind:'ent',ch:c.id,chn:c.n,eid:e.id,n:e.n,tel:e.tel,mail:e.mail})},250);return}X.toast('Lien renvoyé',e.n+' le reçoit par '+(e.par==='mail'?'e-mail':'SMS')+' (démo).')});
+  var r=$('#cp-ren');if(r)r.addEventListener('click',function(){if(window.PCACCES&&PCACCES.reel()){X.xclose();setTimeout(function(){PCACCES.lienInvite({kind:'ent',ch:c.id,chn:c.n,eid:e.id,n:e.n,tel:e.tel,mail:e.mail})},250);return}X.toast('Espace de démonstration','Avec votre compte connecté, son lien part vraiment par SMS ou e-mail.')});
   if(window.PCACCES)PCACCES.codeInvite({kind:'ent',ch:c.id,eid:e.id,n:e.n},$('#x-in'));
   var k=$('#cp-cut');if(k)k.addEventListener('click',function(){if(!arm){arm=1;k.textContent='Touchez encore pour couper';setTimeout(function(){if(k.isConnected){arm=0;k.textContent='Couper son accès'}},3500);return}
    e.coupe=1;saveCH();if(window.PCACCES)PCACCES.couperInvite({kind:'ent',ch:c.id,eid:e.id});X.xclose();recharger(ong==='conv'?'conv':'equipe');X.toast('Accès coupé',e.n+' ne peut plus ouvrir ce chantier.')})})}
@@ -3080,14 +3094,14 @@ function lierEquipe(c){lierEqT(c);lierRes(c);$$('#chx [data-cvinv]').forEach(fun
  var v=$('#cp-voir');if(v)v.addEventListener('click',function(){apercu(c)});
  [['#cp-ppl','pPlan','Le plan'],['#cp-pph','pPh','Les photos']].forEach(function(x){var t=$(x[0]);if(t)t.addEventListener('click',function(){var P=part(c);P[x[1]]=P[x[1]]===0?1:0;saveCH();t.setAttribute('aria-checked',String(P[x[1]]!==0));X.toast(x[2]+(P[x[1]]?' : partagé':' : plus partagé'),P[x[1]]?'Vos invités le voient à leur prochaine ouverture.':'Vos invités ne le voient plus.')})});
  $$('#chx [data-cpe]').forEach(function(b){b.addEventListener('click',function(){ficheEnt(c,+b.dataset.cpe)})});
- var pr=$('#cp-pro');if(pr)pr.addEventListener('click',function(){var P=part(c);P.fin=addJ(accesFin(c)<auj()?auj():accesFin(c),7);saveCH();recharger(ong==='conv'?'conv':'equipe');X.toast('Accès prolongé','Jusqu\'au '+dt(P.fin)+'. Les entreprises sont prévenues (démo).')});
+ var pr=$('#cp-pro');if(pr)pr.addEventListener('click',function(){var P=part(c);P.fin=addJ(accesFin(c)<auj()?auj():accesFin(c),7);saveCH();recharger(ong==='conv'?'conv':'equipe');X.toast('Accès prolongé','Leur lien marche jusqu\'au '+dt(P.fin)+'.')});
  $$('#chx #cp-fin1,#chx #cp-fin2').forEach(function(f){var arm=0;f.addEventListener('click',function(){if(!arm){arm=1;f.textContent='Touchez encore : couper tous les accès';setTimeout(function(){if(f.isConnected){arm=0;f.textContent='Chantier terminé'}},3500);return}
-  part(c).termine=1;saveCH();recharger(ong==='conv'?'conv':'equipe');X.toast('Chantier terminé',resOuv(c)?'Accès coupés, sauf pour qui a encore une réserve à lever. Récapitulatif envoyé par e-mail (démo).':'Accès coupés. Chaque entreprise reçoit le récapitulatif par e-mail (démo).')})});
+  part(c).termine=1;saveCH();recharger(ong==='conv'?'conv':'equipe');X.toast('Chantier terminé',resOuv(c)?'Accès coupés, sauf pour qui a encore une réserve à lever.':'Accès coupés.')})});
  $$('#chx [data-cpepi]').forEach(function(x){x.addEventListener('click',function(){part(c).msgs[+x.dataset.cpepi].epi=1;saveCH();recharger(ong==='conv'?'conv':'equipe','#cp-fil');X.toast('Épinglé','Le message reste en haut de la conversation.')})});
  var t=$('#cp-t'),m=$('#cp-mic');if(t&&m)dictee2(m,t);
  if(t)t.addEventListener('input',function(){t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'});
  var s=$('#cp-send');if(s)s.addEventListener('click',function(){var v=(t.value||'').trim();if(!v){t.focus();return}
-  part(c).msgs.push({de:'moi',t:v,h:maint(),lu:0});saveCH();attente('sms');recharger(ong==='conv'?'conv':'equipe','#cp-fil');X.toast('Envoyé à tous',part(c).ent.length+' entreprises le reçoivent (démo).')})}
+  part(c).msgs.push({de:'moi',t:v,h:maint(),lu:0});saveCH();attente('sms');recharger(ong==='conv'?'conv':'equipe','#cp-fil');X.toast('Envoyé à tous',part(c).ent.length+(part(c).ent.length>1?' entreprises le voient':' entreprise le voit')+' dans leur page du chantier.')})}
 function dictee2(btn,ta){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  btn.addEventListener('click',function(){if(!SR){ta.focus();X.toast('Touchez le micro du clavier','Votre téléphone écrit ce que vous dites.');return}
   var R;try{R=new SR();R.lang='fr-FR';R.interimResults=true}catch(e){ta.focus();return}
@@ -3205,6 +3219,16 @@ function quiChoix(c){var L=part(c).ent.map(function(e){return [e.id,e]});if(equi
 function contactDe(c,id){var e=entDe(c,id),t=e.tel||'',m=e.mail||'';
  if(e.sal&&window.PCEQ&&PCEQ.EQ){var q=PCEQ.EQ.filter(function(x){return x.n===e.n})[0];if(q){t=t||q.tel||'';m=m||q.mail||''}}
  return {e:e,tel:t,mail:m}}
+/* 10/12 Cyril (règle : aucun faux bouton) : partout où l'Espace disait « envoyé (démo) », il ouvre le message déjà écrit,
+   qui part pour de vrai du téléphone de l'artisan (Par SMS / Par e-mail / Copier). fait() quand il a touché SMS ou e-mail. */
+function envoiFen(titre,sous,k,sujet,txt,fait,empile){k=k||{};var A=window.PCACCES;
+ var h='<p class="hint" style="margin:0 0 10px">'+(k.tel||k.mail?'Le message est déjà écrit, il part de votre téléphone :':'Pas de numéro ni d’e-mail dans sa fiche : choisissez-le dans vos contacts, le message est déjà écrit.')+'</p>'+
+  '<div class="card rs-msg">'+esc(txt).replace(/\n/g,'<br>')+'</div><div id="ef-env">'+(A&&A.boutonsEnvoi?A.boutonsEnvoi(k.tel||' ',k.mail||'',sujet,txt,'<button type="button" class="btn" id="ef-cp">Copier</button>'):'')+'</div>';
+ X.xopen(titre,sous,h,'<button class="btn" data-xclose>Plus tard</button>',function(){var z=$('#ef-env');if(!z)return;
+  z.addEventListener('click',function(ev){var t=ev.target.closest('a,button');if(!t)return;
+   if(t.id==='ef-cp'){ev.preventDefault();var ok=function(){X.toast('Message copié','Collez-le dans WhatsApp ou ailleurs.')};if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,ok);else ok();return}
+   if(/^(sms|mailto):/.test(t.getAttribute('href')||'')&&fait)fait()})},!!empile)}
+function signature(){var n=window.PCPDF&&PCPDF.entreprise?PCPDF.entreprise().n:'';return n&&n!=='Votre entreprise'?n:(window.PCSANSDEMO?'':'Julien · Dupont Rénovation')}
 function prevRes(c,L,mode,empile){L=(L||[]).filter(function(r){return r&&r.ent&&r.ent!=='moi'&&r.ent!=='cli'});if(!L.length)return;
  var k=contactDe(c,L[0].ent),e=k.e,n=L.length,li=L.map(function(r){return '- '+r.t+' ('+r.pc+(mode==='rel'&&resJours(r)>0?', depuis '+resJours(r)+' j':'')+')'}).join('\n');
  var txt='Bonjour '+e.n+',\n'+(mode==='rel'?'Petit rappel pour le chantier '+c.n+' : '+(n>1?'il reste '+n+' réserves à corriger':'il reste une réserve à corriger')+' :\n'+li:
@@ -3256,7 +3280,7 @@ function signaler(c,pc0,retour){if(rfOn())return signaler2(c,pc0,retour);var F={
   $('#rs-ok').addEventListener('click',function(){var t=($('#rs-t').value||'').trim();if(!t){$('#rs-t').focus();X.toast('Une phrase suffit','Par exemple : la porte frotte en bas.');return}
    if(!F.pc){X.toast('Où est-ce ?','Touchez la pièce.');return}if(!F.ent){X.toast('Qui doit corriger ?','Touchez une entreprise ou une personne.');return}
    resL(c).push({id:'r'+Date.now().toString(36),t:t,ent:F.ent,pc:F.pc,st:'ouv',par:'moi',d:jour(),ph:F.ph,phav:F.phs[0],phavs:F.phs.slice(1)});saveCH();var e=entDe(c,F.ent);
-   X.toast('Réserve envoyée',F.ent==='moi'?'Elle est dans votre liste.':e.n+' est prévenu'+(e.sal?'':'e')+' par SMS (démo).');if(retour)retour();else{X.xclose();recharger(ong==='conv'?'conv':'equipe','#cp-res')}})},!!retour)}
+   if(F.ent==='moi')X.toast('Réserve ajoutée','Elle est dans votre liste.');else setTimeout(function(){var L=resL(c);prevRes(c,[L[L.length-1]])},300);if(retour)retour();else{X.xclose();recharger(ong==='conv'?'conv':'equipe','#cp-res')}})},!!retour)}
 function ficheRes(c,i){if(rfOn())return ficheRes2(c,i);var r=resL(c)[i];if(!r)return;var e=entDe(c,r.ent),s=RST[r.st];
  var h=planRes(c,r.pc)+'<div class="cp-tete" style="margin-top:12px"><span class="cp-mi gros">'+icQ(e)+'</span><div><b>'+esc(r.t)+'</b><small>'+esc(e.n)+' · '+esc(r.pc)+'</small></div></div>'+
   '<p style="margin:10px 0"><span class="cp-pill '+s[1]+'">'+s[0]+'</span></p>'+
@@ -3272,12 +3296,12 @@ function ficheRes(c,i){if(rfOn())return ficheRes2(c,i);var r=resL(c)[i];if(!r)re
   r.st==='ouv'?(!r.ent?'<button class="btn go" data-xclose>Plus tard</button>':r.ent==='moi'?'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="rf-fait">C\'est corrigé</button>':'<button class="btn" data-xclose>Fermer</button><button class="btn go" id="rf-rel">Relancer '+esc(e.n)+'</button>'):'<button class="btn go" data-xclose>Fermer</button>';
  X.xopen('Réserve n° '+(i+1),c.n,h,f,function(){
   var ok=$('#rf-ok');if(ok)ok.addEventListener('click',function(){r.st='val';saveCH();X.xclose();recharger(ong==='conv'?'conv':'equipe','#cp-res');X.toast('Réserve levée',resOuv(c)?'Encore '+resOuv(c)+' en cours.':'Toutes les réserves sont levées.')});
-  var no=$('#rf-non');if(no)no.addEventListener('click',function(){r.st='ouv';saveCH();X.xclose();recharger(ong==='conv'?'conv':'equipe','#cp-res');X.toast('Renvoyée à '+e.n,'Il est prévenu par SMS (démo).')});
+  var no=$('#rf-non');if(no)no.addEventListener('click',function(){r.st='ouv';saveCH();X.xclose();recharger(ong==='conv'?'conv':'equipe','#cp-res');setTimeout(function(){prevRes(c,[r],'non')},300)});
   var fa=$('#rf-fait');if(fa)fa.addEventListener('click',function(){r.st='val';r.dc=jour();saveCH();X.xclose();recharger(ong==='conv'?'conv':'equipe','#cp-res');X.toast('Réserve levée','')});
   var ch=$('#rf-chg');if(ch)ch.addEventListener('click',function(){$('#rf-qui').hidden=!$('#rf-qui').hidden});
   var tn=$('#rf-t');if(tn){dictee2($('#rf-mic'),tn);$('#rf-add').addEventListener('click',function(){var v=(tn.value||'').trim();if(!v){tn.focus();return}r.notes=r.notes||[];r.notes.push([maint(),v]);saveCH();ficheRes(c,i)})}
-  $$('[data-rfent]').forEach(function(b){b.addEventListener('click',function(){r.ent=b.dataset.rfent;saveCH();var q=entDe(c,r.ent);X.xclose();recharger(ong==='conv'?'conv':'equipe','#cp-res');X.toast('Réserve confiée à '+q.n,r.ent==='moi'?'':'Prévenu par SMS (démo).')})});
-  var rl=$('#rf-rel');if(rl)rl.addEventListener('click',function(){X.toast('Relance envoyée',e.n+' reçoit un SMS (démo).')})})}
+  $$('[data-rfent]').forEach(function(b){b.addEventListener('click',function(){r.ent=b.dataset.rfent;saveCH();var q=entDe(c,r.ent);X.xclose();recharger(ong==='conv'?'conv':'equipe','#cp-res');if(r.ent!=='moi')setTimeout(function(){prevRes(c,[r])},300)})});
+  var rl=$('#rf-rel');if(rl)rl.addEventListener('click',function(){prevRes(c,[r],'rel')})})}
 /* Fiche d'une réserve au nouveau style : photos en grand (on valide sur photo), plan en petit, qui, notes ; sans défiler */
 function ficheRes2(c,i){var r=resL(c)[i];if(!r)return;var e=entDe(c,r.ent),s=RST[r.st],nn=(r.notes||[]).length;
  var ret=function(){recharger(ong==='conv'?'conv':'equipe')};
@@ -3431,7 +3455,7 @@ function ficheCli(c){if(rfOn())return ficheCli2(c);var k=cliDe(c);if(!k)return;
   $$('[data-cpavec]').forEach(function(b){b.addEventListener('click',function(){var n=b.dataset.cpavec,L=avecL(k),i=L.indexOf(n);if(i>=0)L.splice(i,1);else L.push(n);k.avec=L;k.commun=0;saveCH();b.setAttribute('aria-pressed',String(i<0));recharger(ong==='conv'?'conv':'equipe');
    X.toast(i<0?n+' est ajouté à la conversation':n+' est retiré de la conversation',i<0?'Il lit les messages de '+k.n+' et peut lui répondre.':'Il ne voit plus ses messages.')})});
   $$('[data-cpv]').forEach(function(t){t.addEventListener('click',function(){var f=t.dataset.cpv;k[f]=k[f]===1?0:1;saveCH();t.setAttribute('aria-checked',String(k[f]===1));X.toast(t.getAttribute('aria-label').replace(' visible par le client','')+(k[f]?' : '+k.n+' le voit':' : '+k.n+' ne le voit plus'),k[f]?'À sa prochaine ouverture.':'')})});
-  $('#cp-cren').addEventListener('click',function(){if(window.PCACCES&&PCACCES.reel()){X.xclose();setTimeout(function(){PCACCES.lienInvite({kind:'cli',ch:c.id,chn:c.n,n:k.n,tel:k.tel,mail:k.mail})},250);return}X.toast('Lien renvoyé',k.n+' le reçoit par SMS (démo).')});
+  $('#cp-cren').addEventListener('click',function(){if(window.PCACCES&&PCACCES.reel()){X.xclose();setTimeout(function(){PCACCES.lienInvite({kind:'cli',ch:c.id,chn:c.n,n:k.n,tel:k.tel,mail:k.mail})},250);return}X.toast('Espace de démonstration','Avec votre compte connecté, son lien part vraiment par SMS ou e-mail.')});
   if(window.PCACCES)PCACCES.codeInvite({kind:'cli',ch:c.id,n:k.n},$('#x-in'))})}
 /* TRÈS PRIVÉ (Cyril 19/11) : chaque conversation dit clairement qui la lit, juste au-dessus de la case où l'on écrit.
    Données séparées : la conversation du client (part.cli.msgs) n'est jamais envoyée aux entreprises ; à brancher côté service
@@ -3465,7 +3489,7 @@ function lierResCard(c){
 function lierRes(c){lierResCard(c);
  var k=$('#cp-cli');if(k)k.addEventListener('click',function(){ficheCli(c)});
  var ki=$('#cp-clinv');if(ki)ki.addEventListener('click',function(){var o=dos({dos:c.dos});part(c).cli={n:(o&&o.n)||c.n,code:codeNeuf(),vu:'',commun:0,nl:0,msgs:[],tel:(o&&o.tel)||''};saveCH();recharger(ong==='conv'?'conv':'equipe');
-  if(window.PCACCES&&PCACCES.reel()){var k=part(c).cli;setTimeout(function(){PCACCES.lienInvite({kind:'cli',ch:c.id,chn:c.n,n:k.n,tel:k.tel,mail:k.mail})},300);return}X.toast('Invitation envoyée',part(c).cli.n+' reçoit son lien par SMS (démo).')});
+  if(window.PCACCES&&PCACCES.reel()){var k=part(c).cli;setTimeout(function(){PCACCES.lienInvite({kind:'cli',ch:c.id,chn:c.n,n:k.n,tel:k.tel,mail:k.mail})},300);return}X.toast('Espace de démonstration','Avec votre compte connecté, son lien part vraiment par SMS ou e-mail.')});
  var t=$('#cp-ct'),se=$('#cp-csend');if(t)t.addEventListener('input',function(){t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'});
  if(se)se.addEventListener('click',function(){var v=(t.value||'').trim();if(!v){t.focus();return}var m=moiMembre(),h=maint();
   if(m){se.disabled=true;PCROLE.api('/espace/client-msg',{ch:c.id,t:v,h:h}).then(function(x){se.disabled=false;if(!x||!x.ok){X.toast('Pas envoyé',(x&&x.erreur)||'');return}cliDe(c).msgs.push({de:'moi',par:m.n,t:v,h:h});recharger(ong==='conv'?'conv':'equipe','#cp-cfil');X.toast('Envoyé à '+cliDe(c).n+' seulement','')},function(){se.disabled=false;X.toast('Pas de réseau','')});return}
@@ -3621,7 +3645,7 @@ X.fmPages=function(f){if(!f)return;var R=[].slice.call(f.children).filter(functi
  f.addEventListener('focusin',function(ev){var r=R.filter(function(e){return e.contains(ev.target)})[0];if(r&&+r.getAttribute('data-pg')!==f._pg)f._va(+r.getAttribute('data-pg'))});f._va(1)};
 X.fmPage=function(el){var f=el&&el.closest('.iv-fm'),r=el&&el.closest('[data-pg]');if(f&&r&&f._va)f._va(+r.getAttribute('data-pg'))};
 function aFact(s){return !s.fac&&!(s.av&&s.av.st==='rejected')}
-window.PCCH={estAvenant:function(id){id=String(id);return Object.keys(CH).some(function(k){return (CH[k].sup||[]).some(function(s){return s.av&&String(s.av.id)===id})})},supPour:function(k){var R=[];Object.keys(CH).forEach(function(id){var c=CH[id];if(c&&c.dos===k)supL(c).filter(aFact).forEach(function(s){R.push({c:id,id:s.id,d:s.d,q:s.q,u:s.u,p:s.p,ok:!!s.ok})})});return R},supFacture:function(L,doc){L.forEach(function(x){var c=CH[x.c],s=c&&(c.sup||[]).filter(function(y){return y.id===x.id})[0];if(s)s.fac=String(doc||'1')});saveCH()},datesSuivent:agDatesSuivent,docsALire:function(){return cliky()?docsALire():[]},relire:relireAttente,gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},bout:function(id,k,o){var c=CH[id];if(c)agBout(c,k,o)},jours:function(id){var c=CH[id];return c?agJoursCh(c):[]},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer,calH:agCalH,calLie:agCalLie};
+window.PCCH={envoiFen:function(){return envoiFen.apply(null,arguments)},estAvenant:function(id){id=String(id);return Object.keys(CH).some(function(k){return (CH[k].sup||[]).some(function(s){return s.av&&String(s.av.id)===id})})},supPour:function(k){var R=[];Object.keys(CH).forEach(function(id){var c=CH[id];if(c&&c.dos===k)supL(c).filter(aFact).forEach(function(s){R.push({c:id,id:s.id,d:s.d,q:s.q,u:s.u,p:s.p,ok:!!s.ok})})});return R},supFacture:function(L,doc){L.forEach(function(x){var c=CH[x.c],s=c&&(c.sup||[]).filter(function(y){return y.id===x.id})[0];if(s)s.fac=String(doc||'1')});saveCH()},datesSuivent:agDatesSuivent,docsALire:function(){return cliky()?docsALire():[]},relire:relireAttente,gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},bout:function(id,k,o){var c=CH[id];if(c)agBout(c,k,o)},jours:function(id){var c=CH[id];return c?agJoursCh(c):[]},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer,calH:agCalH,calLie:agCalLie};
 if(X.setCurCh)liste();
 setTimeout(scanReprendre,1200);
 })();

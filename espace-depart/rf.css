@@ -2358,3 +2358,5 @@ html.rf .rfmo .rf-sm .rf-cnt{position:absolute;top:7px;right:10px;font-style:nor
 html.rf #f2m.rfm .rfmo .rf-sm:has(.pc-optm) .rf-cnt{right:34px}
 html.rf.rfgr #f2m.rfm .rfmo .rf-sm .rf-cnt{top:14px;right:18px;font-size:15px}
 html.rf.rfgr #f2m.rfm .rfmo .rf-sm>em{top:12px;right:14px;min-width:24px;height:24px;border-radius:12px;font-size:14px}
+/* 10/12 Cyril « la dernière mise à jour, de partout » (8/12 23h54 : plus de rond rouge, juste le nombre en rouge) : aussi sur la barre du bas */
+html.rf #rfnav .rf-pil button em{background:none!important;color:var(--rf-red,#E5484D)!important;font-size:13px!important;font-weight:800!important;min-width:0!important;height:auto!important;padding:0!important;top:1px!important;left:calc(50% + 9px)!important;border-radius:0!important}
