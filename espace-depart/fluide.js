@@ -188,7 +188,17 @@ function roNote(){ROS.forEach(function(s){s.T.forEach(function(v,t){t._flv=0;s.T
 function roTic(){ROS.forEach(function(s){var E=[];s.T.forEach(function(v,t){if(!t.isConnected)return;var w=t.offsetWidth,h=t.offsetHeight,k=w+"x"+h;if(v!==k){s.T.set(t,k);t._flv=1;var cw=t.clientWidth,ch=t.clientHeight;E.push({target:t,contentRect:{x:0,y:0,top:0,left:0,width:cw,height:ch,right:cw,bottom:ch},borderBoxSize:[{inlineSize:w,blockSize:h}],contentBoxSize:[{inlineSize:cw,blockSize:ch}]})}});if(E.length)try{s.cb(E,s)}catch(e){}})}
 /* ---------- le passage ---------- */
 var REJOUE=false,EN=false,PILE=[];
-function passe(e){var T0=performance.now(),t=e.target,av=etat(),tu=null,ret=estRetour(t),onglet=!!t.closest("#rfnav [data-rfb]")&&!t.closest("[data-rfb=plus]");
+/* 10/12 (Cyril « rien ne marche », Scanner du bloc noir de l'Accueil) : entre l'appui et le clic rejoué, l'Accueil peut se redessiner
+   (pastilles remises à jour) : le bouton touché n'est plus dans la page et le clic se perdait. On rejoue alors sur le même bouton redessiné. */
+function signe(t){var b=t.closest&&t.closest("button,a,[role=button],[data-rf],[data-rfp],[data-php],.rftl,.chw,.phx-t,.f2t,.pk");if(!b)return null;
+  var A=[].filter.call(b.attributes,function(a){return a.name!=="class"&&a.name!=="style"&&a.name.indexOf("data-fln")!==0&&a.name!=="aria-pressed"&&a.name!=="aria-selected"&&a.name!=="tabindex"}).map(function(a){return a.name+"\u0001"+a.value});
+  return {b:b,tag:b.tagName,A:A,txt:(b.textContent||"").trim().slice(0,80)}}
+function cible(t,s){if(t.isConnected||!s)return t;if(s.b.isConnected)return s.b;
+  var L=[].filter.call(d.getElementsByTagName(s.tag),function(x){if(!x.getClientRects().length)return false;
+    for(var i=0;i<s.A.length;i++){var p=s.A[i].split("\u0001");if(x.getAttribute(p[0])!==p[1])return false}return true});
+  if(L.length>1)L=L.filter(function(x){return (x.textContent||"").trim().slice(0,80)===s.txt});
+  return L.length===1?L[0]:t}
+function passe(e){var T0=performance.now(),t=e.target,sig=signe(t),av=etat(),tu=null,ret=estRetour(t),onglet=!!t.closest("#rfnav [data-rfb]")&&!t.closest("[data-rfb=plus]");
   if(!ret&&!onglet&&!av.f){tu=tuileDe(t);if(tu&&!grosse(tu))tu=null}
   if(important(t))vibre();
   var bA=av.f?null:bloc(),barA=barre(),T=tu?rect(tu):null,cleT=tu?cleTuile(tu):null;
@@ -200,7 +210,7 @@ function passe(e){var T0=performance.now(),t=e.target,av=etat(),tu=null,ret=estR
   var x=e.clientX,y=e.clientY,ev={bubbles:true,cancelable:true,view:W,clientX:x,clientY:y,screenX:e.screenX,screenY:e.screenY,detail:1};
   var vt;try{vt=d.startViewTransition(function(){
     oublie();roNote();CAPT=true;rafCapture();if(W.FLDBG)console.log("FLDBG cb",Math.round(performance.now()-T0));
-    REJOUE=true;try{t.dispatchEvent(new MouseEvent("click",ev))}finally{REJOUE=false}
+    REJOUE=true;try{cible(t,sig).dispatchEvent(new MouseEvent("click",ev))}finally{REJOUE=false}
     return pose().then(function(){CAPT=false;if(W.FLDBG)console.log("FLDBG pose",Math.round(performance.now()-T0),String(d.elementFromPoint(100,30)&&d.elementFromPoint(100,30).className));var ap=etat(),bB=ap.f?null:bloc(),barB=barre(),type;
       if(ap.f&&ap.f!==av.f&&(!av.f||ap.fid!==av.fid)){type="fen";nomme(ap.f,"rf-fen")}
       else if(av.f&&!ap.f){type="ferme"}
@@ -214,7 +224,7 @@ function passe(e){var T0=performance.now(),t=e.target,av=etat(),tu=null,ret=estR
         if(type==="tuile")cleTuileAnim(T,bB?bB.getBoundingClientRect().bottom:0);
         nomme(barB,"rf-barre");if(bB&&bA){noirVars(bB);var rB=rayon(bB);nomme(bB,"rf-noir");bB.setAttribute("data-fln-f","1");noirR(rB)}}
       if(type==="fen"||type==="ferme"){/* l'écran dessous ne bouge pas : seul la fenêtre glisse */}
-      classe(type);root.classList.toggle("fl-mbar",!!barB&&barB===barA);W.PCFluide.dernier=type;if(W.FLDBG)console.log("FLDBG",type,av.k,"->",ap.k,Math.round(performance.now()-T0)+"ms")})})}catch(er){REJOUE=true;try{t.dispatchEvent(new MouseEvent("click",ev))}finally{REJOUE=false}return}
+      classe(type);root.classList.toggle("fl-mbar",!!barB&&barB===barA);W.PCFluide.dernier=type;if(W.FLDBG)console.log("FLDBG",type,av.k,"->",ap.k,Math.round(performance.now()-T0)+"ms")})})}catch(er){REJOUE=true;try{cible(t,sig).dispatchEvent(new MouseEvent("click",ev))}finally{REJOUE=false}return}
   EN=true;W.PCFluide.vt=vt;vt.ready.then(function(){if(W.FLDBG)console.log('FLDBG ready n='+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).length+' noms='+NOMS.map(function(e){return e.getAttribute('data-fln')+':'+(e.id||e.className).slice(0,20)}).join(','))},function(er){if(W.FLDBG)console.log('FLDBG saute '+er.message)});var TR=0;vt.ready.then(function(){TR=performance.now();if(W.FLDBG)console.log('FLDBG taille '+root.className+' :: '+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).map(function(a){return a.effect.pseudoElement.replace('::view-transition-','')+'='+(a.animationName||'?')+'/'+Math.round(a.effect.getComputedTiming().endTime)}).join(' '))});vt.finished.then(function(){if(W.FLDBG)console.log('FLDBG fini apres '+Math.round(performance.now()-TR)+'ms '+innerWidth+'x'+innerHeight+' '+root.clientWidth+'x'+root.clientHeight+' '+(W.visualViewport?visualViewport.width+'x'+visualViewport.height:''))});if(W.FLDBG)vt.ready.then(function(){setTimeout(function(){console.log('FLDBG anims '+d.getAnimations().filter(function(a){return a.effect&&a.effect.pseudoElement}).map(function(a){return a.effect.pseudoElement+':'+(a.animationName||'')+'@'+Math.round(a.currentTime)+'/'+a.playState}).join(' ')+' | '+dyn.textContent.slice(0,200))},120)});
   /* fermeture : l'ancienne fenêtre est nommée avant la capture */
   vt.ready.then(garde,function(){});vt.finished.then(fin,fin);function fin(){libere();EN=false;CAPT=false;oublie();classe(null)}}
