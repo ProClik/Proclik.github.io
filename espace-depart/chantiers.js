@@ -716,7 +716,7 @@ function scanChantier(c,ty,fixe){SCN={ty:ty||'bl',L:[],cid:c.id};SCQ=[];
  var TYK=fixe?(SCN.ty==='bl'||SCN.ty==='cmd')&&fixe.bl?['cmd','bl']:[]:Object.keys(SCTY);
  var DOSN={cmd:'Commandes et BL',bl:'Commandes et BL',ff:'Factures fournisseurs',df:'Devis fournisseurs',autre:'Autres'};
  X.xopen(fixe?(TYK.length?'Commande ou livraison':SCTY[SCN.ty][0]):'Scanner pour ce chantier',fixe?'Rangé dans « '+DOSN[SCN.ty]+' » · '+c.n:'Rangé dans les Documents de '+c.n,
-  (TYK.length?'<div class="chs-4'+(TYK.length===2?' chs-2':'')+'">':'<div class="chs-4" hidden>')+TYK.map(function(k){var t=SCTY[k];return '<button type="button" class="chs-t" data-chst="'+k+'" aria-pressed="'+(k===SCN.ty)+'">'+SVG(t[1])+'<b>'+t[0]+'</b><i class="chs-c">'+({cmd:'Commande',bl:'Livraison',ff:'Facture',df:'Devis',autre:'Autre'}[k])+'</i><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
+  (TYK.length?'<div class="chs-4'+(TYK.length===2?' chs-2':'')+'">':'<div class="chs-4" hidden>')+TYK.map(function(k){var t=SCTY[k];return '<button type="button" class="chs-t" data-chst="'+k+'" aria-pressed="'+(k===SCN.ty)+'">'+SVG(t[1])+'<b>'+t[0]+'</b><i class="chs-c">'+({cmd:'Commande',bl:'BL',ff:'Facture',df:'Devis',autre:'Autre'}[k])+'</i><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
   '<div id="chs-ff" class="chs-ff" hidden><label>Fournisseur<input id="chs-fo" autocomplete="off" aria-label="Fournisseur" placeholder="Fournisseur : Point P, Gedimat…"></label><label>Montant TTC<input id="chs-mt" inputmode="decimal" aria-label="Montant TTC" placeholder="Montant TTC"></label></div>'+
   '<div id="chs-ap" class="chs-ap"></div>'+
   (rfOn()?'':'<div class="chs-b"><button type="button" class="btn go chs-go" data-chsf="cam">'+SVG(PW.cam)+'<span>Prendre en photo</span></button>'+
