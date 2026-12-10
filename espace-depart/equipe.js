@@ -314,6 +314,11 @@ function options(id,k){var K5=semK();return EQ.map(function(p){var v=get(k,p.n),
   else{o.st='pris';o.t='Chez '+court(v)+' · on le déplace';o.s=0}
   o.venu=venu;return o}).sort(function(a,b){return b.s-a.s})}
 function conseil(id,k){var o=options(id,k)[0];return o&&o.s>=2?o:null}
+/* 10/12 (aucun faux bouton) : demander un jour à un sous-traitant = le message déjà écrit, il part du téléphone de l'artisan */
+function demSt(nom,k,c){var s=stListe().filter(function(x){return x.n===nom})[0]||{n:nom},tel=s.demo?'':(s.tel||'');c=c||{};
+ var txt='Bonjour, seriez-vous disponible '+jourLong(k)+(c.n?' sur le chantier '+c.n+(c.v?' à '+c.v:''):'')+' ? Merci de me dire.';
+ if(window.PCCH&&PCCH.envoiFen)PCCH.envoiFen('Demander à '+nom,cap(jourLong(k)),{tel:tel,mail:s.mail||''},'Disponible '+jourLong(k)+' ?',txt);
+ else if(tel)location.href='sms:'+tel.replace(/[^\d+]/g,'')+'?&body='+encodeURIComponent(txt)}
 function stListe(){try{return (window.PCPLAN&&PCPLAN.st&&PCPLAN.st.tous)?PCPLAN.st.tous():[]}catch(e){return []}}
 function trous(K){var R=[];K.forEach(function(k){chantiers().forEach(function(c){var m=besoin(c.id,k)-qui(c.id,k).length;if(m>0)R.push({id:c.id,k:k,m:m,c:conseil(c.id,k)})})});return R}
 function couv(k){var a=0,b=0;chantiers().forEach(function(c){var B=besoin(c.id,k);b+=B;a+=Math.min(B,qui(c.id,k).length)});return b?a/b:1}
@@ -398,7 +403,7 @@ function quiVa(id,k){var c=(X.CH||{})[id];if(!c)return;var O=options(id,k),best=
   X.xopen('Qui va chez '+c.n+' ?',jourLong(k)+(m>0?' · il manque '+m+' personne'+(m>1?'s':''):''),corps(),pied(),lie);
   function lie(){$$('#x-in [data-qq]').forEach(function(b){b.onclick=function(){sel=b.dataset.qq;re()}});
     $$('#x-in [data-qt]').forEach(function(b){b.onclick=function(){ta=ta===b.dataset.qt?null:b.dataset.qt;re()}});
-    $$('#x-in [data-qs]').forEach(function(b){b.onclick=function(){X.xclose();X.toast('Demande envoyée à '+b.dataset.qs,jourLong(k)+', '+c.n+' (démo).')}});
+    $$('#x-in [data-qs]').forEach(function(b){b.onclick=function(){X.xclose();demSt(b.dataset.qs,k,c)}});
     var ok=$('#eqq-ok');if(ok)ok.onclick=function(){if(!sel)return;memo();put(k,sel,id,ta?[ta]:tacheDef(id));ecrit();bouge();X.xclose();X.toast(sel+' va chez '+court(id),jourLong(k)+' · pas encore publié.')}}
   function re(){$('#x-in').innerHTML=corps();$('#x-foot').innerHTML=pied();lie()}}
 function pinceau(p,k){var v=PINC,cur=get(k,p);
@@ -553,7 +558,7 @@ pv.addEventListener('click',function(e){
   if('pinc' in b.dataset){var pv2=b.dataset.pinc;PINC=pv2==='x'?null:(PINC===pv2?null:pv2);return rend()}
   if(b.dataset.jsel){JSEL=b.dataset.jsel;return rend()}
   if(b.dataset.pl){var n=b.dataset.pl,id=b.dataset.plc,k=b.dataset.k;memo();put(k,n,id,tacheDef(id));ecrit();bouge();X.toast(n+' va chez '+court(id),jourLong(k)+' · pas encore publié.');return}
-  if(b.dataset.dst){X.toast('Demande envoyée à '+b.dataset.dst,jourLong(b.dataset.dk)+', '+(((X.CH||{})[b.dataset.dc]||{}).n||'')+' (démo).');return}
+  if(b.dataset.dst){demSt(b.dataset.dst,b.dataset.dk,(X.CH||{})[b.dataset.dc]||{});return}
   if(b.dataset.qv)return quiVa(b.dataset.qv,b.dataset.k);
   if(b.id==='eq-undo')return defaire();
 
@@ -562,8 +567,8 @@ pv.addEventListener('click',function(e){
   if(b.dataset.vue){VUE=b.dataset.vue;SEL=null;return rend()}
   if(b.dataset.mo!=null){MO=b.dataset.mo==='0'?0:MO+(+b.dataset.mo);SEL=null;return rend()}
   if(b.dataset.qui){QUI=b.dataset.qui;return rend()}
-  if(b.dataset.itin!=null){X.toast('Itinéraire','Ouvre Waze ou Plans vers '+(b.dataset.itin||'le chantier')+' (démo).');return}
-  if(b.classList.contains('eqs-ok')){b.textContent='Vu ✓';b.disabled=true;X.toast('Le patron voit que c\'est lu','« ✓ vu » à côté du prénom (démo).');return}
+  if(b.dataset.itin!=null){if(b.dataset.itin&&window.PCGPS)PCGPS.ouvrir(b.dataset.itin);else X.toast('Pas d\'adresse','Ajoutez l\'adresse du chantier dans sa fiche.');return}
+  if(b.classList.contains('eqs-ok')){b.textContent='Vu ✓';b.disabled=true;X.toast('C\'est un aperçu','Quand il touche « J\'ai vu » sur son téléphone, « a vu » s\'affiche à côté de son prénom.');return}
   if(b.dataset.eqc)return caseCh(b.dataset.eqc,b.dataset.k);
   if(b.dataset.eqp)return caseP(b.dataset.eqp,b.dataset.k);
   if(b.dataset.by){BY=b.dataset.by;return rend()}
