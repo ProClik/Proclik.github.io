@@ -171,13 +171,16 @@ function bande(D,sel,act){var h="",LT=["D","L","M","M","J","V","S"],on=D.map(fun
   D.forEach(function(j,i){var x=j.x,t=j.k===TOD(),w=x.getDay(),we=!w||w===6,bx=on[i]?" rf-bx"+(on[i-1]?"":" rf-bxd")+(on[i+1]?"":" rf-bxf"):"";
     h+='<div class="rfd'+(t?" rf-tod":"")+(i===sel?" rf-on":"")+(we?" rf-we":"")+bx+'" data-i="'+i+'" data-rf="'+act+i+'" data-rfp="'+act+i+'"><span class="rf-wl">'+LT[w]+"</span><b>"+x.getDate()+"</b>"+points(j.ev)+"</div>"});
   return '<div class="rfwk rf-bm rf-bs" data-act="'+act+'">'+h+"</div>"}
-function bmRedessine(){var D=jours14(),w=$(".rfa .rfwk.rf-bm");if(w){var sl=w.scrollLeft,t=d.createElement("div");t.innerHTML=bande(D,SEL,"j:");var nw=t.firstChild;w.parentNode.replaceChild(nw,w);nw.scrollLeft=sl;doigt(nw)}
+/* 10/12 (vidéo Cyril) : la bande n'est plus remplacée (elle disparaissait une image et sautait de semaine) : seules les classes du contour changent */
+function bmRedessine(){var D=jours14(),w=$(".rfa .rfwk.rf-bm");if(w){var t=d.createElement("div");t.innerHTML=bande(D,SEL,"j:");var nw=t.firstChild,A=w.querySelectorAll(".rfd"),B=nw.querySelectorAll(".rfd");
+    if(A.length===B.length)[].forEach.call(A,function(c,i){if(c.className!==B[i].className)c.className=B[i].className});
+    else{var sl=w.scrollLeft;w.parentNode.replaceChild(nw,w);nw.scrollLeft=sl;doigt(nw)}}
   if(typeof pl!=="undefined"&&pl&&$(".rfwk.rf-bm",pl)){pl._h="";try{plan()}catch(er){}}}
 d.addEventListener("click",function(e){var n=e.target.closest&&e.target.closest(".rfa .rfnow,.rfa .rfrow");if(!n||e.target.closest("button"))return;
   var j=jours14()[SEL];if(!j)return;var ev=null;if(n.classList.contains("rfnow"))ev=moment(j).e;else{var R=reste(j),ix=[].indexOf.call(n.parentNode.querySelectorAll(".rfrow"),n);ev=R[ix]}
   var C=X.CH||{},id=null;if(ev&&estCh(ev)){if(ev.x&&C[ev.x.ch])id=ev.x.ch;else Object.keys(C).forEach(function(k){if(!id&&C[k].n&&String(ev.t||"").indexOf(C[k].n)>-1)id=k})}if(!id)return;
-  BMC=BMC===id?null:id;bmRedessine();$$(".rfa .rfnow,.rfa .rfrow").forEach(function(x){x.classList.remove("rf-bmon")});if(BMC)n.classList.add("rf-bmon");
-  e.stopImmediatePropagation()},true);
+  /* 10/12 14h01 Cyril : « quand on touche un chantier, celui-ci s'ouvre » (avant : contour de ses jours sur la bande) */
+  e.stopImmediatePropagation();if(!window.PCCH)return;var nb=d.getElementById("nb-chantiers");if(nb)nb.click();setTimeout(function(){PCCH.ouvrir(id)},80)},true);
 function bande0(D,sel,act){return '<div class="rfwk">'+D.map(function(j,i){var t=j.k===TOD();
   return '<div class="rfd'+(t?" rf-tod":"")+(i===sel?" rf-on":"")+'" data-i="'+i+'" data-rf="'+act+i+'"><div class="rf-l"><span class="rf-j">'+JC[j.x.getDay()]+"</span><b>"+j.x.getDate()+"</b></div>"+points(j.ev)+"</div>"}).join("")+"</div>"}
 /* le moment : en cours, sinon le prochain ; la journée finie montre demain */
