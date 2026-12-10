@@ -804,7 +804,7 @@ function camDoc(o){var n=0,flux=null,base=o.base||0,el=document.getElementById('
  el.innerHTML='<video playsinline muted autoplay></video><div class="cam-ko" hidden><b>Appareil photo</b><small>ProClik n\'a pas accès à l\'appareil photo. Utilisez celui du téléphone : une photo à chaque appui, chacune devient une page du document.</small><button type="button" class="cam-alt">Prendre une photo</button></div>'+
   '<div class="cam-h"><button type="button" class="cam-r" data-camx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button><span class="cam-t"></span>'+(o.fichier?'<button type="button" class="cam-fi">'+SVG(PW.dl,18)+'<span>Fichier</span></button>':'')+'</div>'+
   '<div class="cam-b"><div class="cam-pcs cam-sc"><span class="cam-p on"></span></div><span class="cam-der" aria-live="polite"></span><button type="button" class="cam-dec" data-camdec aria-label="Prendre la page"><i></i></button><button type="button" class="cam-ok" data-camok>Terminé</button></div><div class="cam-fl"></div>';
- document.body.appendChild(el);var vid=el.querySelector('video'),ko=el.querySelector('.cam-ko'),der=null,fini=0;
+ document.body.appendChild(el);var vid=el.querySelector('video'),ko=el.querySelector('.cam-ko'),der=null,fini=0,att=0,finD=0;
  function vue(){var k=base+n;el.querySelector('.cam-t').textContent=o.titre+(k?' · '+k+' page'+(k>1?'s':''):'');
   el.querySelector('.cam-sc .cam-p').textContent=k?'Page '+(k+1)+' : placez la feuille et touchez le bouton':'Placez la 1re page et touchez le bouton';
   var d=el.querySelector('.cam-der');d.style.backgroundImage=der?'url('+der+')':'';d.innerHTML=n?'<em>'+k+'</em>':'';d.setAttribute('aria-label',n?k+' page'+(k>1?'s':''):'')}
@@ -812,18 +812,19 @@ function camDoc(o){var n=0,flux=null,base=o.base||0,el=document.getElementById('
   var fl=el.querySelector('.cam-fl');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
  function sansFlux(){ko.hidden=false;el.classList.add('cam-sans')}
  function stop(){if(flux)flux.getTracks().forEach(function(t){t.stop()});flux=null}
- function fin(){if(fini)return;fini=1;stop();document.removeEventListener('keydown',kb);el.remove();if(o.fin)o.fin(n)}
+ /* « Terminé » touché pendant qu'une page est encore en préparation : on attend qu'elle soit prise (rien ne se perd) */
+ function fin(force){if(fini)return;if(!force&&(att||(veut&&flux))){finD=1;return}fini=1;stop();document.removeEventListener('keydown',kb);el.remove();if(o.fin)o.fin(n)}
  function kb(e){if(e.key==='Escape')fin()}document.addEventListener('keydown',kb);
  var veut=0;vid.addEventListener('playing',function(){if(veut){veut=0;declenche()}});
  function declenche(){if(!flux||!vid.videoWidth){veut=1;return}var w=vid.videoWidth,h=vid.videoHeight,k=Math.min(1,2400/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);
   try{cv.getContext('2d').drawImage(vid,0,0,cv.width,cv.height)}catch(_){X.toast('Page pas prise','Réessayez.');return}
   var mc=document.createElement('canvas'),mk=120/Math.max(cv.width,cv.height);mc.width=Math.round(cv.width*mk);mc.height=Math.round(cv.height*mk);mc.getContext('2d').drawImage(cv,0,0,mc.width,mc.height);var mini=mc.toDataURL('image/jpeg',.6);
-  cv.toBlob(function(b){cv.width=cv.height=0;if(!b){X.toast('Page pas prise','Réessayez.');return}var f;try{f=new File([b],'page-'+(base+n+1)+'.jpg',{type:'image/jpeg'})}catch(_){f=b;f.name='page.jpg'}prise(f,mini)},'image/jpeg',.9)}
+  att++;cv.toBlob(function(b){att--;cv.width=cv.height=0;if(b){var f;try{f=new File([b],'page-'+(base+n+1)+'.jpg',{type:'image/jpeg'})}catch(_){f=b;f.name='page.jpg'}prise(f,mini)}else X.toast('Page pas prise','Réessayez.');if(finD&&!att)fin()},'image/jpeg',.9)}
  boutonFichier(el.querySelector('.cam-alt'),'scan-pg','image/*',true,false,function(L){L.forEach(function(f){prise(f,null)})});
  /* « Fichier » (Scanner de l'Accueil) : l'appareil se ferme, on choisit dans les fichiers à la place */
  var bf=el.querySelector('.cam-fi');if(bf)o.fichier(bf,function(){stop();document.removeEventListener('keydown',kb);fini=1;el.remove()});
  el.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
-  if(t.hasAttribute('data-camx')||t.hasAttribute('data-camok'))fin();else if(t.hasAttribute('data-camdec'))declenche()});
+  if(t.hasAttribute('data-camx'))fin(1);else if(t.hasAttribute('data-camok'))fin();else if(t.hasAttribute('data-camdec'))declenche()});
  el.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true});
  vue();
  if(!scanCamOk())return sansFlux();
