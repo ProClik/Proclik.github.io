@@ -307,7 +307,7 @@ function matTout(c){var L=matL(c);
   /* 8/12 RÈGLE Cyril : en bas, le geste principal de la fenêtre (ajouter du matériel), comme la barre de la page Matériel */
   var ad=$('#mt-tadd');if(ad)ad.addEventListener('click',function(){X.xclose();setTimeout(function(){matAjout(c)},300)})})}
 /* Ajouter : plusieurs outils d'un coup ; d'abord ceux qui vont avec les travaux (marqués « conseillé ») */
-function matAjout(c){var S=matSug(c),deja={},pris={},NV=[],PM={},PMo=[],MK=null;matL(c).forEach(function(m){deja[m.k]=1});
+function matAjout(c){var S=matSug(c),deja={},pris={},NV=[],PM={},PMo=[],MK=null,FAM=null;matL(c).forEach(function(m){deja[m.k]=1});
  var R0=MATC.filter(function(x){return x[0]!=='autre'&&!x[4]&&!deja[x[0]]}),rg=function(x){var sg=S.indexOf(x[0])>=0,mi=mmQ(x[0])>0;return sg&&mi?0:sg?1:mi?2:3};
  var A=R0.map(function(x,i){return [rg(x),i,x]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(y){return y[2]});
  var pt=function(x){var sg=S.indexOf(x[0])>=0,mi=mmQ(x[0])>0;return [mi?'à vous':'',sg?'conseillé':''].filter(Boolean).join(' · ')},
@@ -316,6 +316,11 @@ function matAjout(c){var S=matSug(c),deja={},pris={},NV=[],PM={},PMo=[],MK=null;
   /* 10/12 une machine de la base des marques : l'icône de son type, « Makita DHR171 » et ce que c'est */
   tm=function(x){var on=!!PM[x.id];return '<button class="mt-t mt-c mt-mq'+(on?' on':'')+'" style="--mk:'+PCMACH.couleur(x.m)+'" type="button" data-matm="'+esc(x.id)+'" aria-pressed="'+on+'"><span class="mt-i">'+matIc(x.k)+'<i class="mt-mkd"></i></span><b>'+esc(MK===x.m?x.r:x.m+' '+x.r)+'</b><small>'+esc(x.p)+'</small></button>'},
   MQ=window.PCMACH?PCMACH.liste:[],mq=function(id){return MQ.filter(function(x){return x.id===id})[0]},
+  /* 10/12 Cyril « oui » (idée 3) : dans une marque, d'abord les FAMILLES de machines (icône), puis les modèles de la famille */
+  FAMS=[['perc','Perçage','perfo',['perce','percu','pangl','perfo','piq','carot']],['viss','Vissage','visse',['visse','choc','boul','plaq','cliq']],['scie','Sciage','scie',['scie','plong','scsau','sabre','onglet','table','ruban','isol','tronc','decoup','carre','cisa','rainu']],['meul','Meulage','meul',['meul','mdroit','polis']],['ponc','Ponçage et rabot','exc',['exc','vibp','delta','bande','ponc','rabot']],['bois','Défonceuse et multi','defon',['defon','lamel','multi']],['fix','Fixation et sertissage','cloue',['cloue','rivet','mastic','sert','coupc']],['mes','Mesure et laser','laser',['laser','tele','detec']],['chan','Chantier','aspi',[]]],
+  famDe=function(k){for(var i=0;i<FAMS.length-1;i++)if(FAMS[i][3].indexOf(k)>=0)return FAMS[i][0];return 'chan'},
+  famNom=function(f){return (FAMS.filter(function(y){return y[0]===f})[0]||[])[1]||''},
+  tf=function(y,n){return '<button type="button" class="mt-t mt-c mt-mq mt-fam" style="--mk:'+PCMACH.couleur(MK)+'" data-matfam="'+y[0]+'"><span class="mt-i">'+matIc(y[2])+'<i class="mt-mkd"></i></span><b>'+esc(y[1])+'</b><small>'+n+' modèle'+(n>1?'s':'')+'</small></button>'},
   trouveM=function(q){return window.PCMACH?PCMACH.cherche(q,function(k){return matCat(k)[1]}).filter(function(x){return !MK||x.m===MK}):[]};
  /* 10/12 Cyril : « choisir sa marque et après chercher dedans », « qu'il puisse cliquer directement dessus, au début ce serait la première page »
     → 1re page = une tuile par marque seulement (Cyril : « que les marques au départ et ensuite les machines-outils »), petite touche de sa couleur ;
@@ -341,8 +346,8 @@ function matAjout(c){var S=matSug(c),deja={},pris={},NV=[],PM={},PMo=[],MK=null;
    var nx=g.nextElementSibling;if(nx&&nx.classList.contains('iv-pg'))nx.remove();delete g.dataset.ivpg;g.style.gridTemplateRows='';
    /* les machines choisies restent en tête ; en cherchant, les machines des marques viennent après les outils trouvés */
    if(!MKS.length&&MK===null)MK='outils';if(MK&&MK!=='outils')L=[];else if(MK===null&&!W.length)L=[];
-   var Mt=MK==='outils'?[]:W.length?trouveM(q):MK?MQ.filter(function(x){return x.m===MK}):[],Mc=PMo.filter(function(id){return Mt.every(function(x){return x.id!==id})}).map(mq).filter(Boolean);
-   g.innerHTML=N.map(function(y){return tn(y[0],y[1])}).join('')+Mc.map(tm).join('')+(MK===null&&!W.length?A.filter(function(x){return pris[x[0]]}).map(tu).join('')+MKS.map(tk).join(''):'')+L.map(tu).join('')+Mt.map(tm).join('')+(!L.length&&!N.length&&!Mt.length&&(W.length||MK)?'<div class="mt-vide"><b>'+(MK&&MK!=='outils'?'Aucune machine '+esc(MK)+' « ':'Aucun outil « ')+esc(q.trim())+' »</b><small>Touchez « Nouvel outil » pour le créer</small></div>':'')};
+   var Mt=MK==='outils'?[]:W.length?trouveM(q):MK?MQ.filter(function(x){return x.m===MK&&FAM&&famDe(x.k)===FAM}):[],Mc=PMo.filter(function(id){return Mt.every(function(x){return x.id!==id})}).map(mq).filter(Boolean);
+   g.innerHTML=N.map(function(y){return tn(y[0],y[1])}).join('')+Mc.map(tm).join('')+(MK===null&&!W.length?A.filter(function(x){return pris[x[0]]}).map(tu).join('')+MKS.map(tk).join(''):'')+(MK&&MK!=='outils'&&!FAM&&!W.length?FAMS.map(function(y){var n=MQ.filter(function(x){return x.m===MK&&famDe(x.k)===y[0]}).length;return n?tf(y,n):''}).join(''):'')+L.map(tu).join('')+Mt.map(tm).join('')+(!L.length&&!N.length&&!Mt.length&&(W.length||MK==='outils')?'<div class="mt-vide"><b>'+(MK&&MK!=='outils'?'Aucune machine '+esc(MK)+' « ':'Aucun outil « ')+esc(q.trim())+' »</b><small>Touchez « Nouvel outil » pour le créer</small></div>':'')};
   var prendM=function(id,on){if(on){if(!PM[id]){PM[id]=1;PMo.unshift(id)}}else{delete PM[id];PMo=PMo.filter(function(y){return y!==id})}};
   var devant=function(k){var i=-1;A.forEach(function(x,j){if(x[0]===k)i=j});if(i>0)A.unshift(A.splice(i,1)[0])};
   $('#mat-g').addEventListener('click',function(ev){var b=ev.target.closest('[data-matc],[data-matn],[data-matm]');if(!b)return;
@@ -350,12 +355,12 @@ function matAjout(c){var S=matSug(c),deja={},pris={},NV=[],PM={},PMo=[],MK=null;
    if(b.dataset.matm!=null){var id=b.dataset.matm,o=!PM[id];prendM(id,o);b.classList.toggle('on',o);b.setAttribute('aria-pressed',String(o));maj();return}
    var k=b.dataset.matc,on=!pris[k];if(on)pris[k]=1;else delete pris[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));maj()});
   var s=$('#mat-s'),sx=$('#mat-sx');s.addEventListener('input',function(){sx.hidden=!s.value;grille()});
-  var bk=$('#mat-bk'),page=function(m){MK=m;bk.hidden=MK===null||!MKS.length;var pt0=innerWidth<=340;s.placeholder=pt0?'Chercher':MK==='outils'?'Chercher un outil':MK?(innerWidth>=700||MK.length<=7?'Dans '+MK:'Chercher'):'Outil ou référence';
+  var bk=$('#mat-bk'),page=function(m,f){MK=m;FAM=f||null;bk.hidden=MK===null||!MKS.length;var pt0=innerWidth<=340;s.placeholder=pt0?'Chercher':MK==='outils'?'Chercher un outil':MK?(innerWidth>=700||innerWidth>=390&&MK.length<=7?'Dans '+MK:'Chercher'):'Outil ou référence';
    /* le bloc noir dit où l'on est : la marque choisie et son nombre de machines */
-   var st=$('#x-s');if(st){if(st.dataset.mk0==null)st.dataset.mk0=st.textContent;var mo=MKS.filter(function(x){return x.m===MK})[0];st.textContent=mo?mo.m+' · '+mo.n+' machines':st.dataset.mk0}
+   var st=$('#x-s');if(st){if(st.dataset.mk0==null)st.dataset.mk0=st.textContent;var mo=MKS.filter(function(x){return x.m===MK})[0];var nf=FAM?MQ.filter(function(x){return x.m===MK&&famDe(x.k)===FAM}).length:0;st.textContent=mo?(FAM?mo.m+' · '+famNom(FAM)+' · '+nf:mo.m+' · '+mo.n+' machines'):st.dataset.mk0}
    s.value='';sx.hidden=true;grille()};
-  bk.addEventListener('click',function(){page(null)});
-  $('#mat-g').addEventListener('click',function(ev){var b=ev.target.closest('[data-matmk]');if(b)page(b.dataset.matmk)});
+  bk.addEventListener('click',function(){page(FAM?MK:null)});
+  $('#mat-g').addEventListener('click',function(ev){var b=ev.target.closest('[data-matmk]');if(b)page(b.dataset.matmk);var f=ev.target.closest('[data-matfam]');if(f)page(MK,f.dataset.matfam)});
   page(MKS.length?null:'outils');
   sx.addEventListener('click',function(){s.value='';sx.hidden=true;grille()});
   /* ce que la recherche trouve est proposé dans la fenêtre du bas : le toucher le choisit */
