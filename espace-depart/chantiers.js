@@ -307,7 +307,7 @@ function matAjout(c){var S=matSug(c),deja={},pris={},NV=[],PM={},PMo=[],MK=null;
   tu=function(x){var on=!!pris[x[0]],t=pt(x);return '<button class="mt-t mt-c'+(on?' on':'')+'" type="button" data-matc="'+x[0]+'" aria-pressed="'+on+'"><span class="mt-i">'+SVG(x[2])+'</span><b>'+esc(x[1])+'</b>'+(t?'<small>'+t+'</small>':'')+'</button>'},
   tn=function(n,i){return '<button class="mt-t mt-c on" type="button" data-matn="'+i+'" aria-pressed="true"><span class="mt-i">'+SVG(MATC[MATC.length-1][2])+'</span><b>'+esc(n)+'</b><small>nouveau</small></button>'},
   /* 10/12 une machine de la base des marques : l'icône de son type, « Makita DHR171 » et ce que c'est */
-  tm=function(x){var on=!!PM[x.id];return '<button class="mt-t mt-c mt-mq'+(on?' on':'')+'" type="button" data-matm="'+esc(x.id)+'" aria-pressed="'+on+'"><span class="mt-i">'+matIc(x.k)+'<i class="mt-mkd" style="background:'+PCMACH.couleur(x.m)+'"></i></span><b>'+esc(MK===x.m?x.r:x.m+' '+x.r)+'</b><small>'+esc(x.p)+'</small></button>'},
+  tm=function(x){var on=!!PM[x.id];return '<button class="mt-t mt-c mt-mq'+(on?' on':'')+'" style="--mk:'+PCMACH.couleur(x.m)+'" type="button" data-matm="'+esc(x.id)+'" aria-pressed="'+on+'"><span class="mt-i">'+matIc(x.k)+'<i class="mt-mkd"></i></span><b>'+esc(MK===x.m?x.r:x.m+' '+x.r)+'</b><small>'+esc(x.p)+'</small></button>'},
   MQ=window.PCMACH?PCMACH.liste:[],mq=function(id){return MQ.filter(function(x){return x.id===id})[0]},
   trouveM=function(q){return window.PCMACH?PCMACH.cherche(q,function(k){return matCat(k)[1]}).filter(function(x){return !MK||x.m===MK}):[]};
  /* 10/12 Cyril : « choisir sa marque et après chercher dedans », « qu'il puisse cliquer directement dessus, au début ce serait la première page »
@@ -316,7 +316,7 @@ function matAjout(c){var S=matSug(c),deja={},pris={},NV=[],PM={},PMo=[],MK=null;
     une tuile touchée = sa page (la recherche cherche dedans), ‹ ramène aux tuiles. La recherche marche aussi dès la 1re page (partout).
     MK : null = 1re page, 'outils', ou le nom de la marque. */
  var MKS=window.PCMACH?PCMACH.marques:[],
-  tk=function(x){return '<button type="button" class="mt-t mt-c mt-mkt" data-matmk="'+esc(x.m)+'"><span class="mt-i mt-mki" style="background:'+x.c+'">'+esc(x.m.charAt(0))+'</span><b>'+esc(x.m)+'</b><small>'+x.n+' machines</small></button>'},
+  tk=function(x){return '<button type="button" class="mt-t mt-c mt-mkt" style="--mk:'+x.c+'" data-matmk="'+esc(x.m)+'"><span class="mt-i mt-mki">'+esc(x.m.charAt(0))+'<i class="mt-mkd"></i></span><b>'+esc(x.m)+'</b><small>'+x.n+' machines</small></button>'},
   to=function(){var n=S.filter(function(k){return !deja[k]}).length;return '<button type="button" class="mt-t mt-c mt-mkt" data-matmk="outils"><span class="mt-i">'+SVG(MATC[MATC.length-1][2])+'</span><b>Outils</b><small>'+(n?n+' conseillé'+(n>1?'s':''):A.length+' outils')+'</small></button>'};
  /* 9/12 Cyril : « quand j'écris dans la case ça devrait rechercher dedans et non créer un matériel ; il faudrait un bouton pour ça »
     → la case CHERCHE dans la liste (fenêtre de saisie de l'Espace, la liste se filtre en direct, ce qu'elle trouve est proposé dedans) ;

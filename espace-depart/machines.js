@@ -111,6 +111,9 @@ function cherche(q,tn){var W=sa(q).split(' ').filter(Boolean);if(!W.length)retur
   return W.every(function(w){return mo.some(function(m){return m.indexOf(w)===0})||(w.length>=3&&rf.indexOf(w)>=0)})})}
 /* 10/12 Cyril : « trouve un moyen pour différencier les marques, peut-être avec une petite touche de leurs couleurs »
    → la couleur de chaque marque (approchée de leur couleur connue), seulement en petit point : pastille de la marque et icône de ses machines */
-var MARQ={Festool:'#00A14B',Makita:'#00909E'};
+/* 10/12 Cyril « respecte bien les couleurs des marques, exactement les mêmes » : les marques ne publient pas de code écran officiel ;
+   on prend leurs références de couleur publiques : Festool = vert RAL 6018 (boutons et pièces vertes des machines),
+   Makita = bleu-vert Pantone 321 (corps des machines). */
+var MARQ={Festool:'#57A639',Makita:'#008C95'};
 window.PCMACH={types:TYPES,liste:L,cherche:cherche,marques:Object.keys(MARQ).map(function(m){return {m:m,c:MARQ[m],n:L.filter(function(x){return x.m===m}).length}}),couleur:function(m){return MARQ[m]||'#8E8E93'},nom:function(x){return x.m+' '+x.r}};
 })();

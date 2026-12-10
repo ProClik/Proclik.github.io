@@ -1942,9 +1942,9 @@ html body:not(#z) #xsheet #x-in .mt-s input:not(#z):not(#y){border:0!important;b
 /* 10/12 marques des machines (machines.js) : 1re page « Ajouter du matériel » = tuile Outils + une tuile par marque.
    Petite touche de la couleur de la marque : le rond de sa tuile (initiale blanche) et un point au coin de l'icône de ses machines. */
 #xsheet .mt-i{position:relative}
-#xsheet .mt-i.mt-mki{color:#fff;font-weight:700;font-size:15px;line-height:1}
+#xsheet .mt-i.mt-mki{color:inherit;font-weight:700;font-size:15px;line-height:1}
 #x-in>.mt-w>.mt-sc .mt-i.mt-mki{font-size:clamp(14px,min(13cqh,10cqw),30px)}
-#xsheet .mt-i .mt-mkd{position:absolute;right:0;bottom:0;width:26%;height:26%;min-width:8px;min-height:8px;border-radius:50%;box-shadow:0 0 0 2px var(--rf-card,#fff)}
+#xsheet .mt-i .mt-mkd{position:absolute;right:0;bottom:0;width:26%;height:26%;min-width:8px;min-height:8px;border-radius:50%;background:var(--mk,#8E8E93);box-shadow:0 0 0 2px var(--rf-card,#fff)}
 #xsheet .mt-t.on .mt-i .mt-mkd{box-shadow:0 0 0 2px var(--rf-blk,#262628)}
 html[data-theme=dark] #xsheet .mt-t.on .mt-i .mt-mkd{box-shadow:0 0 0 2px #F4F4F5}
 #xsheet .mt-bk{flex:none;width:48px;min-height:48px;border:0;border-radius:16px;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);display:grid;place-items:center;padding:0;cursor:pointer}
