@@ -760,9 +760,10 @@ function boutonFichier(b,k,accept,cam,multi,cb){var x0=0,y0=0,dernier=0;
  b.addEventListener('click',function(){if(Date.now()-dernier<1500)return;ouvre()})}
 window.PCFICHIER=boutonFichier;
 function scanBouton(b){var k=b.getAttribute('data-chsf');
+ if(k==='cam'&&scanCamOk()){boutonCam(b,function(){scanRafale(0)});return}
  boutonFichier(b,'scan-'+k,k==='cam'?'image/*':'image/*,application/pdf',k==='cam',k!=='cam',function(L){scanLot(L);L.forEach(function(f){scanLire(f)})})}
 /* « Page + » : l'appareil photo, la photo devient la page suivante du dernier document */
-function scanBoutonPage(b){boutonFichier(b,'scan-pg','image/*',true,false,function(L){if(SCN)SCN.lot=null;L.forEach(function(f){scanLire(f,1)})})}
+function scanBoutonPage(b){if(scanCamOk()){boutonCam(b,function(){scanRafale(1)});return}boutonFichier(b,'scan-pg','image/*',true,false,function(L){if(SCN)SCN.lot=null;L.forEach(function(f){scanLire(f,1)})})}
 /* plusieurs photos choisies d'un coup dans les fichiers : souvent les pages d'un même document → on propose « Un seul document » */
 function scanLot(L){if(!SCN)return;var n=L.filter(function(f){return /^image\//.test(f.type)||(!f.type&&/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name||''))}).length;
  SCN.lot=n>1&&n===L.length?{de:(SCN.L||[]).length+SCQ.length,n:n}:null}
@@ -775,6 +776,45 @@ function scanLot(L){if(!SCN)return;var n=L.filter(function(f){return /^image\//.
    2) tant qu'ils ne sont pas rangés, les documents sont gardés sur l'appareil (IndexedDB) : si la page se recharge quand même,
       le Scanner se rouvre tout seul sur le même chantier avec les mêmes documents. */
 var SCQ=[],SCQon=0;
+/* 10/12 Cyril (« le même style de prise de photos que dans les Photos du chantier, le système est vraiment bien et rapide ») :
+   l'appareil de l'Espace reste ouvert (même écran que les Photos du chantier) : une page à chaque appui, la dernière en petit avec
+   le nombre, « Terminé » revient au Scanner. Toutes les photos prises d'affilée = les pages du MÊME document.
+   Photos en grande taille (jusqu'à 2400 px) pour que Cliky lise bien ; chacune passe par le scan propre comme avant.
+   Sans accès à l'appareil (refusé, ordinateur) : l'appareil du téléphone, une photo à chaque appui, comme avant. */
+function scanCamOk(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)}
+function boutonCam(b,fn){var x0=0,y0=0,der=0;
+ b.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+ b.addEventListener('touchend',function(e){var t=e.changedTouches&&e.changedTouches[0];if(!t||Math.abs(t.clientX-x0)>12||Math.abs(t.clientY-y0)>12)return;if(e.cancelable)e.preventDefault();der=Date.now();fn()},{passive:false});
+ b.addEventListener('click',function(){if(Date.now()-der<1500)return;fn()})}
+function scanRafale(suite){if(!SCN)return;var n=0,flux=null,o=document.getElementById('ch-cam'),ty=(SCTY[SCN.ty]||SCTY.autre)[0];if(o)o.remove();
+ /* « Page + » : la 1re photo va déjà avec le dernier document ; sinon elle commence un nouveau document */
+ var base=suite&&SCN.L&&SCN.L.length?scanPages(SCN.L[SCN.L.length-1]).length:0;
+ o=document.createElement('div');o.id='ch-cam';o.className='cam-scan';o.setAttribute('role','dialog');o.setAttribute('aria-label','Prendre les pages du document');
+ o.innerHTML='<video playsinline muted autoplay></video><div class="cam-ko" hidden><b>Appareil photo</b><small>ProClik n\'a pas accès à l\'appareil photo. Utilisez celui du téléphone : une photo à chaque appui, chacune devient une page du document.</small><button type="button" class="cam-alt">Prendre une photo</button></div>'+
+  '<div class="cam-h"><button type="button" class="cam-r" data-camx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button><span class="cam-t"></span></div>'+
+  '<div class="cam-cadre" aria-hidden="true"></div>'+
+  '<div class="cam-b"><div class="cam-pcs cam-sc"><span class="cam-p on"></span></div><span class="cam-der" aria-live="polite"></span><button type="button" class="cam-dec" data-camdec aria-label="Prendre la page"><i></i></button><button type="button" class="cam-ok" data-camok>Terminé</button></div><div class="cam-fl"></div>';
+ document.body.appendChild(o);var vid=o.querySelector('video'),ko=o.querySelector('.cam-ko'),der=null;
+ function vue(){var k=base+n;o.querySelector('.cam-t').textContent=ty+(k?' · '+k+' page'+(k>1?'s':''):'');
+  o.querySelector('.cam-sc .cam-p').textContent=k?'Page '+(k+1)+' : placez la feuille et touchez le bouton':'Placez la 1re page et touchez le bouton';
+  var d=o.querySelector('.cam-der');d.style.backgroundImage=der?'url('+der+')':'';d.innerHTML=n?'<em>'+(base+n)+'</em>':'';d.setAttribute('aria-label',n?(base+n)+' page'+(base+n>1?'s':''):'')}
+ function prise(f,mini){if(!SCN)return;scanLire(f,(suite||n)?1:0);n++;der=mini||der;vue();
+  var fl=o.querySelector('.cam-fl');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
+ function sansFlux(){ko.hidden=false;o.classList.add('cam-sans')}
+ function stop(){if(flux)flux.getTracks().forEach(function(t){t.stop()});flux=null}
+ function fin(){stop();document.removeEventListener('keydown',kb);o.remove()}
+ function kb(e){if(e.key==='Escape')fin()}document.addEventListener('keydown',kb);
+ var veut=0;vid.addEventListener('playing',function(){if(veut){veut=0;declenche()}});
+ function declenche(){if(!flux||!vid.videoWidth){veut=1;return}var w=vid.videoWidth,h=vid.videoHeight,k=Math.min(1,2400/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+  try{cv.getContext('2d').drawImage(vid,0,0,cv.width,cv.height)}catch(_){X.toast('Page pas prise','Réessayez.');return}
+  var mc=document.createElement('canvas'),mk=120/Math.max(cv.width,cv.height);mc.width=Math.round(cv.width*mk);mc.height=Math.round(cv.height*mk);mc.getContext('2d').drawImage(cv,0,0,mc.width,mc.height);var mini=mc.toDataURL('image/jpeg',.6);
+  cv.toBlob(function(b){cv.width=cv.height=0;if(!b){X.toast('Page pas prise','Réessayez.');return}var f;try{f=new File([b],'page-'+(base+n+1)+'.jpg',{type:'image/jpeg'})}catch(_){f=b;f.name='page.jpg'}prise(f,mini)},'image/jpeg',.9)}
+ boutonFichier(o.querySelector('.cam-alt'),'scan-pg','image/*',true,false,function(L){L.forEach(function(f){prise(f,null)})});
+ o.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
+  if(t.hasAttribute('data-camx')||t.hasAttribute('data-camok'))fin();else if(t.hasAttribute('data-camdec'))declenche()});
+ o.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true});
+ vue();
+ navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false}).then(function(s){if(!o.isConnected){s.getTracks().forEach(function(t){t.stop()});return}flux=s;vid.srcObject=s;var p=vid.play();if(p&&p.catch)p.catch(function(){})},sansFlux)}
 function scanLire(f,pg){if(pg)f.__pg=1;SCQ.push(f);scanSuite()}
 /* 10/12 un document de plusieurs pages : la 1re page = le document lui-même (data, sd, orig, vue), les suivantes dans x.pg (mêmes champs).
    Tout ce qui existait (aperçu, doubles, Cliky, rangement) continue avec la 1re page ; les pages suivantes vont avec. */
@@ -881,7 +921,7 @@ function scanListe(){var L=SCN.L||[],ap=$('#chs-ap'),ok=$('#chs-ok'),plus=L.leng
   var P=scanPages(a).map(scanPageCopie).concat(scanPages(x).map(scanPageCopie));scanPagesMet(a,P);if(!a.mt&&x.mt)a.mt=x.mt;L.splice(k,1);SCN.lot=null;SCN.sel=0;scanListe();scanGarde()})});
  var lb=$('#chs-ap [data-chslot]');if(lb)lb.addEventListener('click',function(){scanMt();var de=SCN.lot.de,a=L[de],P=[];L.slice(de).forEach(function(x){P=P.concat(scanPages(x).map(scanPageCopie))});
   if(P.length>SCPMAX){X.toast(SCPMAX+' pages au plus','Rangez-les en deux documents.');return}scanPagesMet(a,P);L.splice(de+1);SCN.lot=null;SCN.sel=0;scanListe();scanGarde()});
- var nb=$('#chs-ap [data-chsnew]');if(nb)boutonFichier(nb,'scan-cam','image/*',true,false,function(F){if(SCN)SCN.lot=null;F.forEach(function(f){scanLire(f)})});
+ var nb=$('#chs-ap [data-chsnew]');if(nb&&scanCamOk())boutonCam(nb,function(){scanRafale(0)});else if(nb)boutonFichier(nb,'scan-cam','image/*',true,false,function(F){if(SCN)SCN.lot=null;F.forEach(function(f){scanLire(f)})});
  var dpg=L.length&&/^image\//.test(L[L.length-1].mime);
  if(ok){ok.disabled=!L.length;var oks=ok.querySelector('span'),okt=plus?(oks?'Ranger les '+L.length:'Ranger les '+L.length+' documents'):(oks?'Ranger':'Ranger dans le chantier');if(oks)oks.textContent=okt;else ok.textContent=okt;
   if(oks){ok.hidden=!L.length;$$('[data-chs1]').forEach(function(b){b.hidden=!!L.length})}}
@@ -1568,7 +1608,8 @@ function dosOuvrir(c,k){var g=(c._dosG||[]).filter(function(x){return x[0]===k})
   var ty0=k==='autre'?'autre':k,fx={bl:k==='bl'};
   var sc=$('#ch-dscan');if(sc)sc.addEventListener('click',function(){X.xclose();setTimeout(function(){scanChantier(c,ty0,fx)},300)});
   /* 9/12 : un appui = l'appareil photo (ou les fichiers) s'ouvre tout de suite ; la fenêtre d'aperçu + Ranger arrive avec les documents pris */
-  [['#ch-dcam','cam'],['#ch-dfi','fi']].forEach(function(q){var b=$(q[0]);if(b)boutonFichier(b,'scan-'+q[1],q[1]==='cam'?'image/*':'image/*,application/pdf',q[1]==='cam',q[1]!=='cam',function(L){
+  var dc=$('#ch-dcam');if(dc&&scanCamOk())boutonCam(dc,function(){X.xclose();setTimeout(function(){scanChantier(c,ty0,fx);setTimeout(function(){scanRafale(0)},60)},300)});
+  [['#ch-dcam','cam'],['#ch-dfi','fi']].forEach(function(q){var b=$(q[0]);if(b&&!(q[1]==='cam'&&scanCamOk()))boutonFichier(b,'scan-'+q[1],q[1]==='cam'?'image/*':'image/*,application/pdf',q[1]==='cam',q[1]!=='cam',function(L){
    X.xclose();setTimeout(function(){scanChantier(c,ty0,fx);setTimeout(function(){L.forEach(scanLire)},60)},300)})})})}
 /* 7/12 23h45 Cyril OK : la photo en grand (appui sur le bloc noir = la dernière ; appui sur une photo = celle-là), glisser ou ‹ › pour les autres */
 function phVoir(c,i,OP){var P=c.ph||[],bougee=0;if(!P.length)return;var o=document.getElementById('ch-phv');if(o)o.remove();o=document.createElement('div');o.id='ch-phv';o.setAttribute('role','dialog');o.setAttribute('aria-label','Photo en grand');
