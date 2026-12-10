@@ -1083,16 +1083,29 @@ function lqPages(d){return Promise.all((d&&d.pg||[]).map(function(p){return lqB6
 function lqLire(d,c){return Promise.all([lqB64(d),lqPages(d)]).then(function(R){var data=R[0],b={fichier:data,nom:d.n||'document',fournisseur:d.fo||''};if(R[1].length)b.pages=R[1];return window.PCV&&PCV.api?PCV.api('/espace/lire-document',{method:'POST',body:b}):Promise.reject(new Error('service'))})
   .then(function(lu){if(!lu||!lu.ok)throw new Error(lu&&lu.erreur||'lecture');var dd=lu.document||{};delete d.alire;delete d.luKo;
    /* 7/12 RÈGLE : un double possible est GARDÉ, l'artisan choisit en voyant les deux ; la lecture n'est appliquée que s'il garde les deux */
-   var dbl=doublon(c,d,dd);if(dbl){d.adbl=1;d.dblDe=dbl.s.id;d.dblCh=dbl.c.id;LQD.push({c:c,q:{d:d,dbl:dbl,go:function(){var M1=[];scanApplique(c,d,d.ty,lu,0,M1,1);lqDep(c,d);if(M1.length)LQM.push({c:c,M:M1})}}});return}
-   var M1=[];scanApplique(c,d,d.ty,lu,0,M1,1);lqDep(c,d);if(M1.length)LQM.push({c:c,M:M1})})}
-function lqQuestions(){if(!LQD.length&&!LQM.length)return;var xs=$('#xsheet');if(xs&&xs.classList.contains('open')){setTimeout(lqQuestions,3000);return}
+   var dbl=doublon(c,d,dd);if(dbl){d.adbl=1;d.dblDe=dbl.s.id;d.dblCh=dbl.c.id;LQD.push({c:c,q:{d:d,dbl:dbl,go:function(){var M1=[];scanApplique(c,d,d.ty,lu,0,M1,1);lqDep(c,d);LQR.push({c:c,d:d});if(M1.length)LQM.push({c:c,M:M1})}}});return}
+   var M1=[];scanApplique(c,d,d.ty,lu,0,M1,1);lqDep(c,d);LQR.push({c:c,d:d});if(M1.length)LQM.push({c:c,M:M1})})}
+/* 10/12 14h16 Cyril « Cliky a bien fait son travail mais il n'affiche plus le récap » → CHOIX « pour info » : Cliky range tout seul (9/12),
+   puis une fenêtre montre ce qu'il a lu (lignes, total), avec OK et Corriger (ouvre le document). Un document à la fois. */
+var LQR=[];
+function lqRecap(c,d,fin){var L=d.lg||[],o=L.filter(function(l){return l.g==='o'}).length,ti=(d.ty==='ff'?'Facture':'BL')+(d.fo?' '+d.fo:'')+(d.num?' n° '+d.num:''),tot=d.ty==='ff'?(d.ht||(d.mt?d.mt/1.2:0)):d.ht;
+ var h=rfTete('Lu par Cliky',tot?eur(tot)+(d.est?' *':''):'sans prix',tot?U().trim():'',L.length+' ligne'+(L.length>1?'s':'')+(o?' · dont '+o+' outil'+(o>1?'s':''):'')+' · rangé dans les Finances')+
+  (L.length?fnList(L.map(function(l){var qn=l.q?String(l.q).replace('.',',')+(l.u&&!/^pi[eè]ce|^u$|^unit/i.test(l.u)?' '+l.u:''):'';return {a:'data-lqrv="1"',ic:l.g==='o'?SVG(PW.cle2):SVG(PW.box),t:l.n,m:l.ht?eur(l.ht)+(l.est?' *':''):'',s:[qn,l.g==='o'?'outil':l.fam].filter(Boolean).join(' · ')}}),1):rfVide("Cliky n'a trouvé aucune ligne sur ce document."))+
+  (L.some(function(l){return l.est})?'<p class="hint rf-fin-est">* sans prix sur le BL : compté au prix de votre base, jusqu’à la facture.</p>':'');
+ X.xopen(ti,c.n,h,'<button class="btn" id="lqr-cor">Corriger</button><button class="btn go" id="lqr-ok">OK</button>',function(){
+  var voir=function(){X.xclose();setTimeout(function(){scanVoir(c,d.id)},350)};
+  $('#lqr-cor').addEventListener('click',voir);$$('#xsheet [data-lqrv]').forEach(function(b){b.addEventListener('click',voir)});
+  $('#lqr-ok').addEventListener('click',function(){X.xclose();fin()});
+  requestAnimationFrame(function(){rflAjuste(ti,c.n,function(){})})})}
+function lqQuestions(){if(!LQD.length&&!LQM.length&&!LQR.length)return;var xs=$('#xsheet');if(xs&&(xs.classList.contains('on')||xs.classList.contains('open'))){setTimeout(lqQuestions,3000);return}
+ if(LQR.length){var r=LQR.shift();if(!r.d||!(r.c.scans||[]).some(function(z){return z===r.d})){setTimeout(lqQuestions,100);return}lqRecap(r.c,r.d,function(){setTimeout(lqQuestions,600)});return}
  if(LQD.length){var g=LQD[0].c,Q=LQD.filter(function(z){return z.c===g}).map(function(z){return z.q});LQD=LQD.filter(function(z){return z.c!==g});doublesDemander(g,Q,function(){setTimeout(lqQuestions,600)});return}
  var z=LQM.shift();manquants(z.c,z.M);if(LQM.length)setTimeout(lqQuestions,3000)}
 /* la page se met à jour seulement si l'artisan est sur les Finances de ce chantier (page ou fenêtre) : on ne le déplace jamais */
 var LQW=null;
-function lqMaj(c){try{if(!c||cur!==c.id)return;var xs=$('#xsheet'),ouv=xs&&xs.classList.contains('open');if(ouv){if(LQW&&LQW.c===c&&xs.querySelector('.fnl'))rentaOuvre(c,LQW.k);return}if(ong==='fin'&&$('#chx'))recharger('fin')}catch(_){}}
+function lqMaj(c){try{if(!c||cur!==c.id)return;var xs=$('#xsheet'),ouv=xs&&(xs.classList.contains('on')||xs.classList.contains('open'));if(ouv){if(LQW&&LQW.c===c&&xs.querySelector('.fnl'))rentaOuvre(c,LQW.k);return}if(ong==='fin'&&$('#chx'))recharger('fin')}catch(_){}}
 function lqTourne(){if(LQon)return;var q=lqGet();
- if(!q.length){if(LQr.ok||LQr.ko){var o=LQr.ok,k2=LQr.ko;LQr={ok:0,ko:0};X.toast(o?(o>1?o+' documents lus par Cliky':'Document lu par Cliky'):'Rien n\'a pu être lu',k2?k2+' n\''+(k2>1?'ont':'a')+' pas pu être lu'+(k2>1?'s':'')+' : la raison est écrite sous le document.':'Les lignes sont rangées dans les Finances.')}setTimeout(lqQuestions,900);return}
+ if(!q.length){if(LQr.ok||LQr.ko){var o=LQr.ok,k2=LQr.ko;LQr={ok:0,ko:0};if(!k2&&LQR.length){}else X.toast(o?(o>1?o+' documents lus par Cliky':'Document lu par Cliky'):'Rien n\'a pu être lu',k2?k2+' n\''+(k2>1?'ont':'a')+' pas pu être lu'+(k2>1?'s':'')+' : la raison est écrite sous le document.':'Les lignes sont rangées dans les Finances.')}setTimeout(lqQuestions,900);return}
  if(navigator.onLine===false||!cliky())return;
  LQon=true;var e=q[0],x=lqDoc(e),fin=function(){LQon=false;setTimeout(lqTourne,250)},
   sors=function(){lqSet(lqGet().filter(function(z){return z.id!==e.id}))};
