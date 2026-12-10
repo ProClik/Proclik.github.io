@@ -1186,7 +1186,7 @@ function supFen(c,sp){var nv=!sp,S=sp?{d:sp.d,q:sp.q,u:sp.u||'u',p:sp.p,ok:!!sp.
    if(!(num(S.q)>0)){X.toast('La quantité','Il faut au moins 1.');q.focus();return null}
    if(!(num(S.p)>0)){X.toast('Le prix HT','Il sert pour l\'avancement et la facture de fin.');p.focus();return null}
    var b=supBase(c);if(b)c.supB=b;c.sup=c.sup||[];
-   var o=sp||{id:'s'+Date.now().toString(36),v:0,le:maint()};o.d=t;o.q=num(S.q);o.u=S.u;o.p=num(S.p);o.ok=S.ok;if(nv){c.sup.push(o);sp=o;nv=false}
+   var o=sp||{id:'s'+Date.now().toString(36),v:0,le:maint()};o.d=t;o.q=num(S.q);o.u=S.u;o.p=num(S.p);o.ok=S.ok;if(nv){c.sup.push(o);sp=o;nv=false;try{if(X.ajoutBase)X.ajoutBase({d:t,u:S.u,p:num(S.p),k:'prestation',f:'Travaux en plus',x:'Ajouté depuis un chantier'})}catch(z){}}
    c.pointTxt=null;saveCH();attente('sup');var na=avc(c);if(X.updPin)X.updPin(c,na);return o};
   var av=$('#xsheet #sp-av');if(av)av.addEventListener('click',function(){if(enc)return;var A=sp&&sp.av;
    if(!en()){X.toast('Pas de réseau','L\'avenant part par internet : réessayez quand le réseau revient. Le travail en plus, lui, est gardé.');garder();return}
