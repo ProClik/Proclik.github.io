@@ -1169,23 +1169,14 @@ function lqPages(d){return Promise.all((d&&d.pg||[]).map(function(p){return lqB6
 function lqLire(d,c){return Promise.all([lqB64(d),lqPages(d)]).then(function(R){var data=R[0],b={fichier:data,nom:d.n||'document',fournisseur:d.fo||''};if(R[1].length)b.pages=R[1];return window.PCV&&PCV.api?PCV.api('/espace/lire-document',{method:'POST',body:b}):Promise.reject(new Error('service'))})
   .then(function(lu){if(!lu||!lu.ok)throw new Error(lu&&lu.erreur||'lecture');var dd=lu.document||{};delete d.alire;delete d.luKo;
    /* 7/12 RÈGLE : un double possible est GARDÉ, l'artisan choisit en voyant les deux ; la lecture n'est appliquée que s'il garde les deux */
-   var dbl=doublon(c,d,dd);if(dbl){d.adbl=1;d.dblDe=dbl.s.id;d.dblCh=dbl.c.id;LQD.push({c:c,q:{d:d,dbl:dbl,go:function(){var M1=[];scanApplique(c,d,d.ty,lu,0,M1,1);lqDep(c,d);LQR.push({c:c,d:d,lu:lu});if(M1.length)LQM.push({c:c,M:M1})}}});return}
-   var M1=[];scanApplique(c,d,d.ty,lu,0,M1,1);lqDep(c,d);LQR.push({c:c,d:d,lu:lu});if(M1.length)LQM.push({c:c,M:M1})})}
+   var dbl=doublon(c,d,dd);if(dbl){d.adbl=1;d.dblDe=dbl.s.id;d.dblCh=dbl.c.id;LQD.push({c:c,q:{d:d,dbl:dbl,go:function(){var M1=[];scanApplique(c,d,d.ty,lu,0,M1,1);lqDep(c,d);lqBase(c,d,lu);LQR.push({c:c,d:d});if(M1.length)LQM.push({c:c,M:M1})}}});return}
+   var M1=[];scanApplique(c,d,d.ty,lu,0,M1,1);lqDep(c,d);lqBase(c,d,lu);LQR.push({c:c,d:d});if(M1.length)LQM.push({c:c,M:M1})})}
+/* 10/12 : prix et produits lus rangés en fond dans Mes produits (produits.js majAuto), visibles seulement dans Produits */
+function lqBase(c,d,lu){try{if((d.ty==='bl'||d.ty==='ff')&&window.PCPROD&&PCPROD.majAuto)PCPROD.majAuto(lu,{fo:d.fo,num:d.num,ty:d.ty,ch:c.n}).catch(function(){})}catch(_){}}
 /* 10/12 14h16 Cyril « Cliky a bien fait son travail mais il n'affiche plus le récap » → CHOIX « pour info » : Cliky range tout seul (9/12),
    puis une fenêtre montre ce qu'il a lu (lignes, total), avec OK et Corriger (ouvre le document). Un document à la fois. */
 var LQR=[];
-/* 10/12 14h45 Cyril « Cliky range tout seul dans les produits et les prix ? » → CHOIX : dans le récap, les prix qui changent et les produits
-   pas encore dans la base sont proposés DÉJÀ COCHÉS (sauf ceux dont Cliky doute et les retours) ; OK les range dans Mes produits, on peut décocher. */
-var LQP={};
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lqp]');if(!b)return;var k=b.getAttribute('data-lqp');LQP[k]=!LQP[k];
- $$('[data-lqp="'+k+'"]').forEach(function(x){x.setAttribute('aria-pressed',String(!!LQP[k]))})});
-function lqProd(T){if(!T)return '';var R=[];
- T.ch.forEach(function(l,i){LQP['m'+i]=!!l.sur;R.push({k:'m'+i,t:l.article||l.designation,m:eur(l.avant)+' → '+eur(l.apres),s:'prix qui change'+(l.sur?'':' · à vérifier')})});
- T.nv.forEach(function(l,i){LQP['n'+i]=l.sur!==false&&!(+l.quantite<0);R.push({k:'n'+i,t:l.designation,m:eur(l.prix_ht),s:+l.quantite<0?'retour de marchandise':l.compare?'nouveau ici · '+eur(l.compare)+' chez '+(l.chez||'un autre fournisseur'):'pas encore dans vos produits'})});
- if(!R.length)return '';
- return '<p class="rfl-hd lqp-hd"><b>Pour vos produits</b><span>'+R.length+' à ranger · décochez ce qui ne va pas</span></p><div class="fnl rfl lqp">'+R.map(function(x){return '<button type="button" class="fnl-c lqp-c" data-lqp="'+x.k+'" aria-pressed="'+!!LQP[x.k]+'"><span class="fnl-i lqp-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span><span class="fnl-t"><span class="fnl-l"><b>'+esc(x.t)+'</b><strong>'+esc(x.m)+'</strong></span><small>'+esc(x.s)+'</small></span></button>'}).join('')+'</div>'}
-function lqRecap(c,d,fin,lu){if(lu&&window.PCPROD&&PCPROD.trier&&!lu.__T){PCPROD.trier(lu).then(function(T){lu.__T=T||{ch:[],nv:[]};lqRecap(c,d,fin,lu)},function(){lu.__T={ch:[],nv:[]};lqRecap(c,d,fin,lu)});return}
- var T=lu&&lu.__T,hp=(function(){LQP={};return lqProd(T)})();var L=d.lg||[],o=L.filter(function(l){return l.g==='o'}).length,ti=(d.ty==='ff'?'Facture':'BL')+(d.fo?' '+d.fo:'')+(d.num?' n° '+d.num:''),tot=d.ty==='ff'?(d.ht||(d.mt?d.mt/1.2:0)):d.ht;
+function lqRecap(c,d,fin){var hp='';var L=d.lg||[],o=L.filter(function(l){return l.g==='o'}).length,ti=(d.ty==='ff'?'Facture':'BL')+(d.fo?' '+d.fo:'')+(d.num?' n° '+d.num:''),tot=d.ty==='ff'?(d.ht||(d.mt?d.mt/1.2:0)):d.ht;
  var h=rfTete('Lu par Cliky',tot?eur(tot)+(d.est?' *':''):'sans prix',tot?U().trim():'',L.length+' ligne'+(L.length>1?'s':'')+(o?' · dont '+o+' outil'+(o>1?'s':''):'')+' · rangé dans les Finances')+hp+
   (hp&&L.length?'<p class="rfl-hd lqp-hd"><b>Lignes lues</b><span>'+L.length+'</span></p>':'')+
   (L.length?fnList(L.map(function(l){var qn=l.q?String(l.q).replace('.',',')+(l.u&&!/^pi[eè]ce|^u$|^unit/i.test(l.u)?' '+l.u:''):'';return {a:'data-lqrv="1"',ic:l.g==='o'?SVG(PW.cle2):SVG(PW.box),t:l.n,m:l.ht?eur(l.ht)+(l.est?' *':''):'',s:[qn,l.g==='o'?'outil':l.fam].filter(Boolean).join(' · ')}}),1):rfVide("Cliky n'a trouvé aucune ligne sur ce document."))+
@@ -1193,12 +1184,10 @@ function lqRecap(c,d,fin,lu){if(lu&&window.PCPROD&&PCPROD.trier&&!lu.__T){PCPROD
  X.xopen(ti,c.n,h,'<button class="btn" id="lqr-cor">Corriger</button><button class="btn go" id="lqr-ok">OK</button>',function(){
   var voir=function(){X.xclose();setTimeout(function(){scanVoir(c,d.id)},350)};
   $('#lqr-cor').addEventListener('click',voir);$$('#xsheet [data-lqrv]').forEach(function(b){b.addEventListener('click',voir)});
-  $('#lqr-ok').addEventListener('click',function(){var M=T?T.ch.filter(function(l,i){return LQP['m'+i]}):[],N=T?T.nv.filter(function(l,i){return LQP['n'+i]}):[];X.xclose();
-   if((M.length||N.length)&&PCPROD.garderLu){PCPROD.garderLu(lu,M,N).then(function(){var t=[M.length?M.length+' prix mis à jour':'',N.length?N.length+' produit'+(N.length>1?'s':'')+' ajouté'+(N.length>1?'s':''):''].filter(Boolean).join(', ');X.toast(t.charAt(0).toUpperCase()+t.slice(1),'Cliky les prend dès le prochain pré-devis.')},function(e){X.toast('Produits pas enregistrés',(e&&e.message||'')+' · rouvrez le document plus tard avec le réseau.')})}
-   fin()});
+  $('#lqr-ok').addEventListener('click',function(){X.xclose();fin()});
   requestAnimationFrame(function(){rflAjuste(ti,c.n,function(){})})})}
 function lqQuestions(){if(!LQD.length&&!LQM.length&&!LQR.length)return;var xs=$('#xsheet');if(xs&&(xs.classList.contains('on')||xs.classList.contains('open'))){setTimeout(lqQuestions,3000);return}
- if(LQR.length){var r=LQR.shift();if(!r.d||!(r.c.scans||[]).some(function(z){return z===r.d})){setTimeout(lqQuestions,100);return}lqRecap(r.c,r.d,function(){setTimeout(lqQuestions,600)},r.lu);return}
+ if(LQR.length){var r=LQR.shift();if(!r.d||!(r.c.scans||[]).some(function(z){return z===r.d})){setTimeout(lqQuestions,100);return}lqRecap(r.c,r.d,function(){setTimeout(lqQuestions,600)});return}
  if(LQD.length){var g=LQD[0].c,Q=LQD.filter(function(z){return z.c===g}).map(function(z){return z.q});LQD=LQD.filter(function(z){return z.c!==g});doublesDemander(g,Q,function(){setTimeout(lqQuestions,600)});return}
  var z=LQM.shift();manquants(z.c,z.M);if(LQM.length)setTimeout(lqQuestions,3000)}
 /* la page se met à jour seulement si l'artisan est sur les Finances de ce chantier (page ou fenêtre) : on ne le déplace jamais */

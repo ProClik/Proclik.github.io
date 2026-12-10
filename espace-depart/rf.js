@@ -378,7 +378,7 @@ var GROS={predevis:["Pré‑devis",function(){var n=0;(F.aFaire(A.donnees())||[]
 function petitN(v){try{
   if(v==="plans"){var P=lsG("pc-plans",[]);return [Array.isArray(P)?P.length:0]}
   if(v==="cotes"){return [Object.keys(lsG("pc-cotes",{})||{}).length]}
-  if(v==="produits"){return [window.PCPROD&&PCPROD.liste?(PCPROD.liste()||[]).length:0]}
+  if(v==="produits"){var vf=window.PCPROD&&PCPROD.aVerifier&&(!window.PCROLE||!PCROLE.peut||PCROLE.peut("prix"))?PCPROD.aVerifier():0;if(vf)return [vf,1];return [window.PCPROD&&PCPROD.liste?(PCPROD.liste()||[]).length:0]}
   if(v==="monequipe"){return [window.PCEQ&&PCEQ.EQ?PCEQ.EQ.length:0]}
   if(v==="vehicules"){var R=lsG("pc-jr-reg",{})||{};return [(R.vehs||[]).length]}
   if(v==="clients"){return [Object.keys(X.DOS||{}).length]}

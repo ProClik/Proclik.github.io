@@ -1992,11 +1992,10 @@ html[data-theme="dark"] #xsheet .chs-pgv.on{border-color:#fff}
 #ch-cam.cam-scan .cam-sc .cam-p{max-width:92vw;white-space:normal;text-align:center;line-height:1.25;font-size:14px;padding:9px 16px;background:rgba(28,28,30,.55);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #ch-cam .cam-fi{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(28,28,30,.55);color:#fff;font:600 14px/1 'RFG',system-ui,sans-serif;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #ch-cam .cam-fi svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-/* 10/12 récap de Cliky : produits et prix à ranger dans Mes produits, cochés d'office (un appui = décocher) */
-.lqp-c .lqp-i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rf-mute,#8E8E93)}.lqp-c .lqp-i svg{opacity:0;stroke-width:2.2}
-.lqp-c[aria-pressed=true] .lqp-i{background:var(--rf-blk,#1C1C1E);box-shadow:none;color:#fff}.lqp-c[aria-pressed=true] .lqp-i svg{opacity:1}
-.lqp-c[aria-pressed=false] .fnl-l b,.lqp-c[aria-pressed=false] .fnl-l strong{color:var(--rf-mute,#8E8E93)}
-html[data-theme=dark] .lqp-c[aria-pressed=true] .lqp-i{background:#F4F4F5;color:#111}
+/* 10/12 Produits : ligne « Par Cliky » (prix changés en fond) et sa fenêtre */
+.pr-maj .pr-fi{position:relative}.pr-maj .pr-fi .pc-pt{position:absolute;top:2px;right:2px}
+.pr-maj .pr-mjt{display:flex;flex-direction:column;min-width:0;font:inherit}.pr-maj .pr-mjt small{font-size:12.5px;font-weight:400;color:var(--rf-mute,#8E8E93);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mj-arm{box-shadow:inset 0 0 0 2px var(--rf-blk,#1C1C1E)}html[data-theme=dark] .mj-arm{box-shadow:inset 0 0 0 2px #F4F4F5}
 /* 10/12 machines des marques (machines.js) : sur les petits iPhone (SE 1), le nom « Makita DHR171 » passe sur 2 lignes,
    la précision dessous dépassait de la tuile → elle est cachée là (le nom et l'icône suffisent) */
 @media (max-width:340px),(max-height:600px){#xsheet .mt-mq small{display:none}}
