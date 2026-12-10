@@ -20,7 +20,7 @@ function fenetre(){
  return null}
 function maj(){rq=0;if(!H.classList.contains("rf"))return;
  var f=fenetre(),T=f&&!f.classList.contains("sheet")?[].slice.call(f.querySelectorAll("[data-outil]")).filter(function(b){return !b.disabled&&!b.closest("[hidden]:not([data-outil])")}):[];
- H.classList.toggle("rf-fen",!!f);H.classList.toggle("rf-fen0",!!f&&!T.length);H.classList.toggle("rf-out",T.length>0);
+ /* 9/12 23h50 : on ne touche la classe de la page que si elle change (sinon devis.js, clients.js… se redessinaient sans fin) */var tg=function(k,v){if(H.classList.contains(k)!==v)H.classList.toggle(k,v)};tg("rf-fen",!!f);tg("rf-fen0",!!f&&!T.length);tg("rf-out",T.length>0);
  var s=T.map(function(b){return (b.id||"")+"|"+b.getAttribute("data-ol")}).join(",");
  if(!T.length){if(bar)bar.hidden=true;sig="";return}
  if(!bar){bar=d.createElement("div");bar.id="rfout";bar.setAttribute("role","toolbar");bar.setAttribute("aria-label","Outils de la fenêtre");d.body.appendChild(bar);
