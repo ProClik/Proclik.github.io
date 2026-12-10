@@ -1078,9 +1078,12 @@ page();if(window.PCF2Rendre)PCF2Rendre();
   var W=g.clientWidth,H=g.clientHeight;if(!W||!H||!n)return;
   /* 10/12 : jamais plus LARGE non plus (Créer sur iPad faisait 378 × 332) : la tuile garde toujours la forme 174 × 222 ;
      on prend le nombre de colonnes qui donne la plus grande tuile de cette forme, la place en trop reste vide, de chaque côté */
-  var best=-1,bc=1,bh=0,bw=0;for(var c=1;c<=Math.min(4,n);c++){var w=(W-gap*(c-1))/c,r=Math.ceil(n/c),h=(H-rg*(r-1))/r,th=Math.min(h,w*R),tw=th/R,s=tw*th;if(s>best+1){best=s;bc=c;bh=th;bw=tw}}
+  /* 10/12 19h05 Cyril « c'était mieux avant sur SE » : sur téléphone, comme avant (colonnes pleine largeur) ; tablette/PC seulement (html.rfgr) */
+  var tab=document.documentElement.classList.contains("rfgr"),best=-1,bc=1,bh=0,bw=0;
+  if(!tab){for(var c=1;c<=Math.min(4,n);c++){var w=(W-gap*(c-1))/c,r=Math.ceil(n/c),h=(H-rg*(r-1))/r,s=-Math.abs(Math.log(h/w/R));if(c===1||s>best){best=s;bc=c;bh=Math.min(h,w*R);bw=0}}}
+  else for(var c=1;c<=Math.min(4,n);c++){var w=(W-gap*(c-1))/c,r=Math.ceil(n/c),h=(H-rg*(r-1))/r,th=Math.min(h,w*R),tw=th/R,s=tw*th;if(s>best+1){best=s;bc=c;bh=th;bw=tw}}
   /* jamais plus haute que la forme de l'Accueil : s'il reste de la place, elle reste vide (Cyril : « tant pis ») */
-  g.style.setProperty("grid-template-columns","repeat("+bc+","+Math.floor(bw)+"px)","important");g.style.setProperty("grid-template-rows","none","important");
+  g.style.setProperty("grid-template-columns","repeat("+bc+","+(bw?Math.floor(bw)+"px":"minmax(0,1fr)")+")","important");g.style.setProperty("grid-template-rows","none","important");
   g.style.setProperty("grid-auto-rows",Math.floor(bh)+"px","important");g.style.setProperty("align-content","start","important");g.style.setProperty("justify-content","center","important");g.dataset.rfcol=bc}
  var RO=window.ResizeObserver?new ResizeObserver(function(E){E.forEach(function(e){var g=e.target,s=g.clientWidth+"x"+g.clientHeight;if(g._rffS!==s){g._rffS=s;cal(g)}})}):null;
  var t=0;function tous(){if(t)return;t=requestAnimationFrame(function(){t=0;document.querySelectorAll(SEL).forEach(function(g){if(!g._rff){g._rff=1;if(RO)RO.observe(g)}cal(g)})})}
