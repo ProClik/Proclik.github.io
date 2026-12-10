@@ -2018,9 +2018,8 @@ html[data-theme=dark] #xsheet .mt-bk{background:var(--rf-card,#1C1C1E);color:#ff
 /* 10/12 nom de marque long : version courte seulement sur petit téléphone */
 #xsheet .mt-mkc{display:none}
 @media (max-width:340px){#xsheet .mt-mkl{display:none}#xsheet .mt-mkc{display:inline}}
-/* 10/12 logos des marques (envoyés par Cyril) : le logo en une couleur prend la place du rond + nom ; le nom reste lu par VoiceOver */
-#xsheet .mt-mkl0 .mt-lg{display:block;width:80%;height:clamp(24px,30cqh,60px);margin:0 auto 4px;background:var(--rf-ink,#0F0F10);-webkit-mask:var(--lg) center/contain no-repeat;mask:var(--lg) center/contain no-repeat}
-html[data-theme=dark] #xsheet .mt-mkl0 .mt-lg{background:#F4F4F5}
-html[data-mklg=c] #xsheet .mt-mkl0 .mt-lg{background:var(--mk)}
-#xsheet .mt-mkl0>b{font-size:0;line-height:0}
-#xsheet .mt-mkl0>b .mt-mkl,#xsheet .mt-mkl0>b .mt-mkc{display:inline!important;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* 10/12 CHOIX Cyril : tuile de marque = le NOM écrit en grand (police de l'Espace) + trait de couleur + nombre de machines */
+#xsheet .mt-t.mt-mkn{justify-content:center}
+#xsheet .mt-t.mt-mkn>b,#x-in>.mt-w>.mt-sc .mt-t.mt-mkn>b{-webkit-hyphens:none;hyphens:none;margin-top:0;font-size:clamp(15px,min(5cqw,9cqh),32px)!important;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+#xsheet .mt-t.mt-mkn>b::after{margin-top:9px}
+@media (min-width:700px){#xsheet .mt-t.mt-mkn>b,#x-in>.mt-w>.mt-sc .mt-t.mt-mkn>b{font-size:clamp(20px,2.8vw,32px)!important}}

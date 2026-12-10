@@ -328,7 +328,7 @@ function matAjout(c){var S=matSug(c),deja={},pris={},NV=[],PM={},PMo=[],MK=null,
     une tuile touchée = sa page (la recherche cherche dedans), ‹ ramène aux tuiles. La recherche marche aussi dès la 1re page (partout).
     MK : null = 1re page, 'outils', ou le nom de la marque. */
  var MKS=window.PCMACH?PCMACH.marques:[],
-  tk=function(x){return '<button type="button" class="mt-t mt-c mt-mkt'+(x.l?' mt-mkl0':'')+'" style="--mk:'+x.c+(x.l?';--lg:url('+x.l+')':'')+'" data-matmk="'+esc(x.m)+'">'+(x.l?'<span class="mt-lg" aria-hidden="true"></span>':'<span class="mt-i mt-mki">'+esc(x.m.charAt(0))+'<i class="mt-mkd"></i></span>')+'<b>'+(x.t||x.l?'<span class="mt-mkl">'+esc(x.m)+'</span>'+(x.t?'<span class="mt-mkc">'+esc(x.t)+'</span>':''):esc(x.m))+'</b><small>'+x.n+' machines</small></button>'},
+  tk=function(x){return '<button type="button" class="mt-t mt-c mt-mkt mt-mkn" style="--mk:'+x.c+'" data-matmk="'+esc(x.m)+'"><b>'+(x.t?'<span class="mt-mkl">'+esc(x.m)+'</span><span class="mt-mkc">'+esc(x.t)+'</span>':esc(x.m))+'</b><small>'+x.n+' machines</small></button>'},
   to=function(){var n=S.filter(function(k){return !deja[k]}).length;return '<button type="button" class="mt-t mt-c mt-mkt" data-matmk="outils"><span class="mt-i">'+SVG(MATC[MATC.length-1][2])+'</span><b>Outils</b><small>'+(n?n+' conseillé'+(n>1?'s':''):A.length+' outils')+'</small></button>'};
  /* 9/12 Cyril : « quand j'écris dans la case ça devrait rechercher dedans et non créer un matériel ; il faudrait un bouton pour ça »
     → la case CHERCHE dans la liste (fenêtre de saisie de l'Espace, la liste se filtre en direct, ce qu'elle trouve est proposé dedans) ;
