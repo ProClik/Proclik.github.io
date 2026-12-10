@@ -63,7 +63,7 @@ function enCours(c){return avL(c).filter(function(x){return x[2]<100})[0]}
 function supL(c){return (c.sup||[]).filter(function(s){return s&&!s.off})}
 function supHT(s){return r2(num(s.q)*num(s.p))}
 /* prix du devis signé pour la part de chaque travail en plus : celui du chantier, sinon le vrai devis du client (VosFactures) */
-function supBase(c){var b=+c.fin.ht||0;if(!b){var D=(VD[c.dos]&&VD[c.dos].docs)||[],d=D.filter(function(y){return y.type==='devis'&&y.statut==='accepted'})[0]||D.filter(function(y){return y.type==='devis'&&y.statut!=='rejected'})[0];if(d&&+d.ht>0)b=+d.ht}return b||+c.supB||0}
+function supBase(c){var b=+c.fin.ht||0;if(!b){var D=(VD[c.dos]&&VD[c.dos].docs)||[],D=D.filter(function(y){return !PCCH.estAvenant(y.id)});var d=D.filter(function(y){return y.type==='devis'&&y.statut==='accepted'})[0]||D.filter(function(y){return y.type==='devis'&&y.statut!=='rejected'})[0];if(d&&+d.ht>0)b=+d.ht}return b||+c.supB||0}
 function cfin(c){return X.cfin(c)}
 function etat(c){return c.st==='run'?['En cours','ok']:c.st==='start'?['À démarrer','todo']:['Terminé','grey']}
 function dos(c){var o=c.dos&&(DOS[c.dos]||vraiDos(c.dos));if((o&&o.vrai)||!monCh(c)||!enVrai())return o;
@@ -1122,11 +1122,11 @@ function scanVoir(c,id){var d=(c.scans||[]).filter(function(x){return x.id===id}
    scBlob(d).then(function(b){var u=URL.createObjectURL(b);if(w)w.location.href=u;else location.href=u}).catch(function(){if(w)w.close();X.toast('Ouverture impossible','Le document n\'a pas pu être lu. Vérifiez la connexion.')});return}})}
 
 /* ---------- Travaux : avancement, avancement par ouvrage modifiable, point client, avis Google ---------- */
-function travaux(c){if(supL(c).length){var sb=supBase(c);if(sb&&sb!==c.supB){c.supB=sb;saveCH()}}var a=avc(c),run=c.st!=='done';
+function travaux(c){if(supL(c).length){var sb=supBase(c);if(sb&&sb!==c.supB){c.supB=sb;saveCH()}supAvMaj(c)}var a=avc(c),run=c.st!=='done';
  var h='<div class="card trw-av" id="ch-trav"><div class="trw-hd"><b>Avancement</b><span class="trw-n">'+a+'<small>%</small></span></div><div class="prog"><i style="width:'+a+'%"></i></div>'+
  '<div class="ch-ouv trw-l">'+avL(c).map(function(x){var i=x.i,sp=x.sup;
   var ed=edit&&String(edit.i)===i,v=ed?edit.v:x[2];
-  return '<div class="ch-o trw-o'+(ed?' trw-ed':'')+(v>=100?' trw-fini':'')+(sp?' trw-sup':'')+'"><span class="nm"'+(sp&&!sp.fac&&run?' role="button" tabindex="0" data-supm="'+esc(sp.id)+'" aria-label="Modifier ce travail en plus"':'')+'>'+esc(x[0])+'<small>'+(sp?(sp.ok||sp.fac?'<b class="trw-en">En plus</b>':'<span class="trw-nw"><i class="trw-pt" aria-hidden="true"></i>Accord à demander</span>')+' · '+eur(supHT(sp))+' HT'+(sp.fac?' · facturé':' · '+x[1]+' %'):x[1]+' % du chantier')+'</small></span><span class="pc">'+v+' %</span>'+(!ed&&run?'<span class="bt">'+(x[3]?'<button type="button" class="trw-rd trw-lk" data-odeb="'+i+'" title="Ligne validée, touchez deux fois pour la rouvrir" aria-label="Ligne validée, toucher deux fois pour débloquer">'+IC.cadenas+'<span class="trw-tip">Validée</span></button>':'<button type="button" class="trw-rd" data-omod="'+i+'" aria-label="Modifier '+esc(x[0])+'">'+IC.crayon+'</button>')+'</span>':'<span></span>')+'<div class="prog"><i style="width:'+v+'%"></i></div>'+
+  return '<div class="ch-o trw-o'+(ed?' trw-ed':'')+(v>=100?' trw-fini':'')+(sp?' trw-sup':'')+'"><span class="nm"'+(sp&&!sp.fac&&run?' role="button" tabindex="0" data-supm="'+esc(sp.id)+'" aria-label="Modifier ce travail en plus"':'')+'>'+esc(x[0])+'<small>'+(sp?(sp.ok||sp.fac?'<b class="trw-en">'+(sp.av?'Avenant signé':'En plus')+'</b>':'<span class="trw-nw"><i class="trw-pt" aria-hidden="true"></i>'+(sp.av&&sp.av.st==='rejected'?'Avenant refusé':sp.av?'Avenant envoyé':'Accord à demander')+'</span>')+' · '+eur(supHT(sp))+' HT'+(sp.fac?' · facturé':' · '+x[1]+' %'):x[1]+' % du chantier')+'</small></span><span class="pc">'+v+' %</span>'+(!ed&&run?'<span class="bt">'+(x[3]?'<button type="button" class="trw-rd trw-lk" data-odeb="'+i+'" title="Ligne validée, touchez deux fois pour la rouvrir" aria-label="Ligne validée, toucher deux fois pour débloquer">'+IC.cadenas+'<span class="trw-tip">Validée</span></button>':'<button type="button" class="trw-rd" data-omod="'+i+'" aria-label="Modifier '+esc(x[0])+'">'+IC.crayon+'</button>')+'</span>':'<span></span>')+'<div class="prog"><i style="width:'+v+'%"></i></div>'+
    (ed?'<div class="ch-ed trw-edb"><div class="v trw-big"><button type="button" class="trw-rd" data-ev="-5" aria-label="Moins 5 %">'+IC.moins+'</button><b>'+edit.v+' %</b><button type="button" class="trw-rd" data-ev="5" aria-label="Plus 5 %">'+IC.plus+'</button></div>'+
      '<input type="range" min="0" max="100" step="5" value="'+edit.v+'" id="ch-rg" class="trw-rg" style="--p:'+edit.v+'%" aria-label="Avancement de la ligne">'+
      '<div class="q">'+[0,25,50,75,100].map(function(w){return '<button type="button" class="trw-c" data-eq="'+w+'" aria-pressed="'+(edit.v===w)+'">'+w+' %</button>'}).join('')+'</div>'+
@@ -1144,10 +1144,20 @@ function travaux(c){if(supL(c).length){var sb=supBase(c);if(sb&&sb!==c.supB){c.s
    Ils comptent dans l'avancement (au prorata du prix), dans le point du jour et vont sur la facture de fin (pré-facture de solde, ou facture finale VosFactures).
    Retirer = demandé deux fois, et gardé en off:1 pour qu'une vieille copie ne le fasse pas revenir. */
 var SPU=['u','m²','ml','h','forfait'];
-function supFen(c,sp){var nv=!sp,S=sp?{d:sp.d,q:sp.q,u:sp.u||'u',p:sp.p,ok:!!sp.ok}:{d:'',q:1,u:'u',p:'',ok:true},arm=false;
+/* 10/12 8h27 CHOIX Cyril « les deux, au choix » : accord noté par défaut, et pour les gros montants une tuile « Avenant »
+   qui envoie au client un petit devis (VosFactures) à signer ; signé (par le client en ligne ou noté ici) = la ligne passe à D'accord.
+   L'avenant n'est jamais facturé à part : ses travaux vont sur la facture de fin comme les autres travaux en plus. */
+function supVrai(c){var o=dos(c);return !!(enVrai()&&c.dos&&o&&o.vrai)}
+function supAvMaj(c){var D=(VD[c.dos]&&VD[c.dos].docs)||[],ch=false;supL(c).forEach(function(s){if(!s.av||s.ok)return;var d=D.filter(function(y){return String(y.id)===String(s.av.id)})[0];
+ if(d&&(d.statut==='accepted'||d.statut==='paid')){s.ok=true;s.av.st='accepted';ch=true}else if(d&&d.statut==='rejected'&&s.av.st!=='rejected'){s.av.st='rejected';ch=true}});if(ch)saveCH()}
+function supFen(c,sp){var nv=!sp,S=sp?{d:sp.d,q:sp.q,u:sp.u||'u',p:sp.p,ok:!!sp.ok}:{d:'',q:1,u:'u',p:'',ok:true},vr=supVrai(c),enc=false;
  var f=function(id,lab,v,ph,typ,x){return '<label class="rs-t iv-in"><small>'+lab+'</small><input id="'+id+'" value="'+esc(v==null?'':v)+'" placeholder="'+ph+'"'+(typ?' inputmode="'+typ+'"':'')+(x||'')+' autocomplete="off"></label>'};
  var tot=function(){return r2(num(S.q)*num(S.p))};
  var acc=function(){return '<span class="rs-i">'+(S.ok?IC.coche:IC.cli)+'</span><b>'+(S.ok?'D\'accord':'À demander')+'</b><small>accord du client</small>'};
+ var avT=function(){var A=sp&&sp.av;if(!A)return '<span class="rs-i">'+IC.devis+'</span><b>Avenant</b><small>à faire signer</small>';
+  if(A.st==='accepted'||(sp.ok&&A.st!=='rejected'))return '<span class="rs-i">'+IC.coche+'</span><b>Avenant signé</b><small>n° '+esc(A.num||'')+'</small>';
+  if(A.st==='rejected')return '<span class="rs-i">'+IC.croix+'</span><b>Avenant refusé</b><small>touchez pour en refaire un</small>';
+  return '<span class="rs-i">'+IC.devis+'</span><b>Avenant envoyé</b><small>touchez s\'il est signé</small>'};
  X.xopen(nv?'Travaux en plus':'Travail en plus',c.n+(c.v?' · '+c.v:''),'<div class="iv-fm sp-fm">'+
    f('sp-d','Le travail en plus',S.d,'Ex. habillage du coffre de volet','',' data-sxprod')+
    '<div class="iv-2 iv-22">'+f('sp-q','Quantité',S.q===''?'':fr(S.q),'1','decimal')+
@@ -1155,8 +1165,9 @@ function supFen(c,sp){var nv=!sp,S=sp?{d:sp.d,q:sp.q,u:sp.u||'u',p:sp.p,ok:!!sp.
    '<div class="iv-2 iv-22">'+f('sp-p','Prix HT par '+(S.u==='forfait'?'forfait':S.u),S.p===''?'':fr(S.p),'0,00','decimal')+
     '<div class="rs-t sp-t"><small>Total HT</small><b id="sp-tt">'+eur(tot())+'</b></div></div>'+
    '<div class="iv-2 iv-22"><button type="button" class="rs-t rs-b'+(S.ok?' on':'')+'" id="sp-ok">'+acc()+'</button>'+
-    (nv?'':'<button type="button" class="rs-t rs-b" id="sp-x"><span class="rs-i">'+IC.croix+'</span><b>Retirer</b><small>du chantier</small></button>')+'</div></div>',
-  '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="sp-go">'+(nv?'Ajouter':'Enregistrer')+'</button>',function(){
+    (vr?'<button type="button" class="rs-t rs-b'+(sp&&sp.av&&sp.ok?' on':'')+'" id="sp-av">'+avT()+'</button>':
+     nv?'':'<button type="button" class="rs-t rs-b" id="sp-x"><span class="rs-i">'+IC.croix+'</span><b>Retirer</b><small>du chantier</small></button>')+'</div></div>',
+  (vr&&!nv?'<button class="btn" id="sp-x">Retirer</button>':'')+'<button class="btn" data-xclose>Annuler</button><button class="btn go" id="sp-go">'+(nv?'Ajouter':'Enregistrer')+'</button>',function(){
   var d=$('#xsheet #sp-d'),q=$('#xsheet #sp-q'),p=$('#xsheet #sp-p'),u=$('#xsheet #sp-u');
   var maj=function(){S.q=q.value;S.p=p.value;var t=$('#xsheet #sp-tt');if(t)t.textContent=eur(tot())};
   q.addEventListener('input',maj);p.addEventListener('input',maj);
@@ -1165,16 +1176,34 @@ function supFen(c,sp){var nv=!sp,S=sp?{d:sp.d,q:sp.q,u:sp.u||'u',p:sp.p,ok:!!sp.
   /* produit choisi dans les propositions : son unité et son prix (à vérifier) */
   d.addEventListener('pc-sxprod',function(e){var x=e.detail||{};if(x.u){S.u=String(x.u).replace(/^m2$/,'m²');pu()}if(+x.p>0&&!num(p.value)){p.value=fr(x.p);maj()}});
   $('#xsheet #sp-ok').addEventListener('click',function(){S.ok=!S.ok;this.classList.toggle('on',S.ok);this.innerHTML=acc()});
-  var bx=$('#xsheet #sp-x');if(bx)bx.addEventListener('click',function(){if(!bx.dataset.arm){bx.dataset.arm='1';bx.querySelector('b').textContent='Touchez encore';bx.querySelector('small').textContent='pour le retirer';setTimeout(function(){if(bx.isConnected){delete bx.dataset.arm;bx.querySelector('b').textContent='Retirer';bx.querySelector('small').textContent='du chantier'}},3500);return}
+  var arme=function(el,b2,s2,fin){if(el.dataset.arm)return true;var B=el.querySelector('b'),Sm=el.querySelector('small'),b0=B?B.textContent:el.textContent,s0=Sm?Sm.textContent:'';el.dataset.arm='1';
+   if(B){B.textContent=b2;if(Sm)Sm.textContent=s2}else el.textContent=b2;setTimeout(function(){if(el.isConnected&&el.dataset.arm){delete el.dataset.arm;if(B){B.textContent=b0;if(Sm)Sm.textContent=s0}else el.textContent=b0}},3500);return false};
+  var bx=$('#xsheet #sp-x');if(bx)bx.addEventListener('click',function(){if(!arme(bx,'Touchez encore','pour le retirer'))return;
    sp.off=1;sp.le=maint();c.pointTxt=null;saveCH();attente('sup');X.xclose();recharger('trav');X.toast('Travail en plus retiré',sp.d)});
-  $('#xsheet #sp-go').addEventListener('click',function(){var t=(d.value||'').trim();maj();
-   if(!t){X.toast('Le travail en plus','Écrivez ce qui est fait en plus.');d.focus();return}
-   if(!(num(S.q)>0)){X.toast('La quantité','Il faut au moins 1.');q.focus();return}
-   if(!(num(S.p)>0)){X.toast('Le prix HT','Il sert pour l\'avancement et la facture de fin.');p.focus();return}
+  /* lit et garde la fenêtre ; renvoie le travail en plus, ou rien s'il manque quelque chose */
+  var garder=function(){var t=(d.value||'').trim();maj();
+   if(!t){X.toast('Le travail en plus','Écrivez ce qui est fait en plus.');d.focus();return null}
+   if(!(num(S.q)>0)){X.toast('La quantité','Il faut au moins 1.');q.focus();return null}
+   if(!(num(S.p)>0)){X.toast('Le prix HT','Il sert pour l\'avancement et la facture de fin.');p.focus();return null}
    var b=supBase(c);if(b)c.supB=b;c.sup=c.sup||[];
-   var o=sp||{id:'s'+Date.now().toString(36),v:0,le:maint()};o.d=t;o.q=num(S.q);o.u=S.u;o.p=num(S.p);o.ok=S.ok;if(nv)c.sup.push(o);
-   c.pointTxt=null;saveCH();attente('sup');var na=avc(c);if(X.updPin)X.updPin(c,na);X.xclose();recharger('trav');
-   X.toast(nv?'Travail en plus ajouté':'Travail en plus enregistré',eur(supHT(o))+' HT · il ira sur la facture de fin'+(o.ok?'':' · accord du client à demander'))})});}
+   var o=sp||{id:'s'+Date.now().toString(36),v:0,le:maint()};o.d=t;o.q=num(S.q);o.u=S.u;o.p=num(S.p);o.ok=S.ok;if(nv){c.sup.push(o);sp=o;nv=false}
+   c.pointTxt=null;saveCH();attente('sup');var na=avc(c);if(X.updPin)X.updPin(c,na);return o};
+  var av=$('#xsheet #sp-av');if(av)av.addEventListener('click',function(){if(enc)return;var A=sp&&sp.av;
+   if(!en()){X.toast('Pas de réseau','L\'avenant part par internet : réessayez quand le réseau revient. Le travail en plus, lui, est gardé.');garder();return}
+   /* avenant envoyé : toucher deux fois = le client l'a signé (noté aussi dans VosFactures, sans acompte) */
+   if(A&&A.st!=='rejected'){if(sp.ok&&A.st==='accepted')return;if(!arme(av,'Touchez encore','le client l\'a signé'))return;enc=true;
+    PCV.api('/espace/statut',{method:'POST',body:{id:+A.id,statut:'accepted',pourcentage:0}}).then(function(){A.st='accepted';sp.ok=true;S.ok=true;saveCH();X.xclose();recharger('trav');X.toast('Avenant signé',sp.d+' · d\'accord')},
+     function(e){enc=false;X.toast('Pas fait',e.message)});return}
+   if(!arme(av,'Touchez encore','pour l\'envoyer au client'))return;
+   var o=garder();if(!o)return;enc=true;av.querySelector('b').textContent='Envoi…';
+   var L=[{libelle:'Travaux en plus : '+o.d,quantite:o.q,unite:o.u==='u'?'':o.u,total:supHT(o)}];
+   PCV.api('/espace/devis',{method:'POST',body:{contact:c.dos,main:true,titre:'Avenant · '+o.d,lignes:{materiaux:[],main_oeuvre:L}}}).then(function(x){
+     var dv=x&&x.devis;if(!dv||!dv.id)throw new Error('L\'avenant n\'a pas été créé.');o.av={id:String(dv.id),num:dv.numero||'',st:'issued',le:maint()};o.ok=false;saveCH();
+     return PCV.api('/espace/envoyer',{method:'POST',body:{id:+dv.id}}).then(function(){o.av.st='sent';saveCH();X.xclose();recharger('trav');X.toast('Avenant envoyé au client','n° '+o.av.num+' · '+eur(supHT(o))+' HT. Signé, la ligne passe à D\'accord.')},
+      function(e){saveCH();X.xclose();recharger('trav');X.toast('Avenant créé, pas envoyé',e.message+' · Il est dans Devis et factures du client.')})})
+    .catch(function(e){enc=false;X.toast('Avenant pas fait',e.message);var bb=av.querySelector('b');if(bb)bb.textContent='Avenant'})});
+  $('#xsheet #sp-go').addEventListener('click',function(){var n0=nv,o=garder();if(!o)return;X.xclose();recharger('trav');
+   X.toast(n0?'Travail en plus ajouté':'Travail en plus enregistré',eur(supHT(o))+' HT · il ira sur la facture de fin'+(o.ok?'':' · accord du client à demander'))})});}
 function salut(o){if(!o)return 'Bonjour,';var n=o.prenom?(o.civ?o.civ+' ':'')+o.nom:(o.contact||o.n||'').split(',')[0];return 'Bonjour '+n.replace(/^(SCI|SARL|SAS|Cabinet|Boulangerie)\s.*/,'').trim()+','}
 function pointTexte(c){var o=dos(c),LA=avL(c),fait=LA.filter(function(x){return x[2]>=100}).map(function(x){return x[0].toLowerCase()}),enc=LA.filter(function(x){return x[2]>0&&x[2]<100}),apres=LA.filter(function(x){return x[2]===0})[0];
  var t=salut(o).replace(/ ,$/,',')+'\n\nPoint du jour sur votre chantier : '+avc(c)+' % des travaux sont faits.';
@@ -3342,7 +3371,7 @@ X.fmPages=function(f){if(!f)return;var R=[].slice.call(f.children).filter(functi
  B[0].onclick=function(){if(f._pg>1)f._va(f._pg-1)};B[1].onclick=function(){if(f._pg<N)f._va(f._pg+1)};
  f.addEventListener('focusin',function(ev){var r=R.filter(function(e){return e.contains(ev.target)})[0];if(r&&+r.getAttribute('data-pg')!==f._pg)f._va(+r.getAttribute('data-pg'))});f._va(1)};
 X.fmPage=function(el){var f=el&&el.closest('.iv-fm'),r=el&&el.closest('[data-pg]');if(f&&r&&f._va)f._va(+r.getAttribute('data-pg'))};
-window.PCCH={supPour:function(k){var R=[];Object.keys(CH).forEach(function(id){var c=CH[id];if(c&&c.dos===k)supL(c).filter(function(s){return !s.fac}).forEach(function(s){R.push({c:id,id:s.id,d:s.d,q:s.q,u:s.u,p:s.p,ok:!!s.ok})})});return R},supFacture:function(L,doc){L.forEach(function(x){var c=CH[x.c],s=c&&(c.sup||[]).filter(function(y){return y.id===x.id})[0];if(s)s.fac=String(doc||'1')});saveCH()},datesSuivent:agDatesSuivent,docsALire:function(){return cliky()?docsALire():[]},relire:relireAttente,gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},bout:function(id,k,o){var c=CH[id];if(c)agBout(c,k,o)},jours:function(id){var c=CH[id];return c?agJoursCh(c):[]},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer,calH:agCalH,calLie:agCalLie};
+window.PCCH={estAvenant:function(id){id=String(id);return Object.keys(CH).some(function(k){return (CH[k].sup||[]).some(function(s){return s.av&&String(s.av.id)===id})})},supPour:function(k){var R=[];Object.keys(CH).forEach(function(id){var c=CH[id];if(c&&c.dos===k)supL(c).filter(function(s){return !s.fac}).forEach(function(s){R.push({c:id,id:s.id,d:s.d,q:s.q,u:s.u,p:s.p,ok:!!s.ok})})});return R},supFacture:function(L,doc){L.forEach(function(x){var c=CH[x.c],s=c&&(c.sup||[]).filter(function(y){return y.id===x.id})[0];if(s)s.fac=String(doc||'1')});saveCH()},datesSuivent:agDatesSuivent,docsALire:function(){return cliky()?docsALire():[]},relire:relireAttente,gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},bout:function(id,k,o){var c=CH[id];if(c)agBout(c,k,o)},jours:function(id){var c=CH[id];return c?agJoursCh(c):[]},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer,calH:agCalH,calLie:agCalLie};
 if(X.setCurCh)liste();
 setTimeout(scanReprendre,1200);
 })();
