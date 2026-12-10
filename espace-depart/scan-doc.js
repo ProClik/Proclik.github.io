@@ -70,6 +70,39 @@ function appui(Q,gr,w,h,seuil){var mins=1,tot=0;
 function dedans(Q,w,h){var m=0.04;return Q.every(function(p){return p[0]>-w*m&&p[1]>-h*m&&p[0]<w*(1+m)&&p[1]<h*(1+m)})}
 function serrer(Q,w,h){return Q.map(function(p){return [Math.min(w,Math.max(0,p[0])),Math.min(h,Math.max(0,p[1]))]})}
 
+/* 10/12 Cyril (« le scan cadre mal, qu'il prenne vraiment toute la page, parfaitement ») : un BL avec une bande noire en haut et en bas
+   (en-tête et pied de page foncés) sur un fond sombre : le haut ou le bas de la feuille était pris trop loin (fond gardé) ou trop court.
+   Les bords gauche et droit de la feuille, eux, se voient bien : on les suit dans les deux sens tant qu'il y a un vrai bord,
+   et la feuille s'arrête là où ils s'arrêtent tous les deux (ou au bord de la photo si la feuille dépasse). Même chose dans l'autre sens. */
+function suivre(a,b,gr,w,h,seuil){/* bord a→b prolongé : où il commence et finit vraiment (t : 0 = a, 1 = b) */
+ var L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<20)return null;var nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L,st=1/L,gap=Math.max(6,Math.round(L*0.035));
+ function hit(t){var x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;if(x<1||y<1||x>w-2||y>h-2)return -1;
+  for(var o=-2;o<=2;o++){var X=Math.round(x+nx*o),Y=Math.round(y+ny*o);if(X<1||Y<1||X>=w-1||Y>=h-1)continue;var i=Y*w+X;
+   if(gr.G[i]>seuil&&Math.abs(Math.cos(gr.A[i])*nx+Math.sin(gr.A[i])*ny)>0.85)return 1}return 0}
+ var n=0,ok=0,t;for(t=0.3;t<=0.7;t+=st){n++;if(hit(t)===1)ok++}if(!n||ok<n*0.5)return null;
+ function fin(dir){var der=0.5,bord=false;for(t=0.5;Math.abs(t-0.5)<=0.9;t+=dir*st){var v=hit(t);if(v<0){bord=true;der=t-dir*st;break}if(v===1)der=t;else if(Math.abs(t-der)*L>gap)break}return {t:der,bord:bord}}
+ /* part de vrai bord entre deux positions (pour un prolongement : un bord de feuille est continu, un pli du fond ne l'est pas) */
+ function part(t0,t1){var a0=Math.min(t0,t1),a1=Math.max(t0,t1),m=0,k=0;for(var u=a0;u<=a1;u+=st){var v=hit(u);if(v<0)continue;m++;if(v===1)k++}return m?k/m:1}
+ return {d:fin(-1),f:fin(1),part:part}}
+function bords(Q,gr,w,h,seuil){var R=Q.map(function(p){return p.slice()}),pt=function(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
+ /* paire 1 : gauche (0→3) et droite (1→2) règlent le haut et le bas ; paire 2 : haut (0→1) et bas (3→2) règlent la gauche et la droite */
+ [[0,3,1,2],[0,1,3,2]].forEach(function(P){var a1=R[P[0]],b1=R[P[1]],a2=R[P[2]],b2=R[P[3]],s1=suivre(a1,b1,gr,w,h,seuil),s2=suivre(a2,b2,gr,w,h,seuil);if(!s1||!s2)return;
+  [['d',P[0],P[2]],['f',P[1],P[3]]].forEach(function(z){var e1=s1[z[0]],e2=s2[z[0]],n1=pt(a1,b1,e1.t),n2=pt(a2,b2,e2.t);
+   var L1=Math.hypot(b1[0]-a1[0],b1[1]-a1[1]),L2=Math.hypot(b2[0]-a2[0],b2[1]-a2[1]),o1=z[0]==='d'?0:1;
+   /* les deux bords doivent s'arrêter à peu près au même endroit (sinon : un objet devant, on garde le côté trouvé avant) */
+   if(e1.bord!==e2.bord||(!e1.bord&&Math.abs((e1.t-o1)*L1-(e2.t-o1)*L2)>Math.max(3,0.012*Math.hypot(a2[0]-a1[0],a2[1]-a1[1]))))return;
+   if(Math.abs(e1.t-o1)*L1<3&&Math.abs(e2.t-o1)*L2<3)return;
+   /* prolonger au-delà de l'ancien côté : seulement si les deux bords continuent vraiment jusque-là */
+   if(((o1===0&&e1.t<0)||(o1===1&&e1.t>1))&&s1.part(o1,e1.t)<0.6)return;
+   if(((o1===0&&e2.t<0)||(o1===1&&e2.t>1))&&s2.part(o1,e2.t)<0.6)return;
+   var C=R.slice();C[z[1]]=n1;C[z[2]]=n2;if(!angleOk(C)||aire(C)<aire(Q)*0.55)return;
+   /* le nouveau côté doit être un vrai bord (ou le bord de la photo) */
+   var bordPhoto=e1.bord&&e2.bord;if(!bordPhoto){var s=appui([n1,n2,n2,n1],gr,w,h,seuil);if(s.moy<0.3)return;
+    var L3=Math.hypot(n2[0]-n1[0],n2[1]-n1[1]),nx=-(n2[1]-n1[1])/L3,ny=(n2[0]-n1[0])/L3,N=Math.max(12,Math.round(L3/3)),ok=0;
+    for(var j=0;j<N;j++){var tt=(j+.5)/N,x=n1[0]+(n2[0]-n1[0])*tt,y=n1[1]+(n2[1]-n1[1])*tt,hh=0;for(var o=-2;o<=2&&!hh;o++){var X=Math.round(x+nx*o),Y=Math.round(y+ny*o);if(X<1||Y<1||X>=w-1||Y>=h-1)continue;var i=Y*w+X;if(gr.G[i]>seuil&&Math.abs(Math.cos(gr.A[i])*nx+Math.sin(gr.A[i])*ny)>0.85)hh=1}if(hh)ok++}
+    if(ok<N*0.5)return}
+   R[z[1]]=n1;R[z[2]]=n2})});
+ return serrer(R,w,h)}
 function trouver(im){var W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,k=PETIT/Math.max(W,H),w=Math.max(8,Math.round(W*k)),h=Math.max(8,Math.round(H*k));
  var c=canvas(w,h),g=c.getContext('2d');g.drawImage(im,0,0,w,h);var d=g.getImageData(0,0,w,h).data,n=w*h,v=new Float32Array(n),lum=new Float32Array(n),i;c.width=c.height=0;
  for(i=0;i<n;i++){var r=d[4*i],gg=d[4*i+1],b=d[4*i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);lum[i]=0.299*r+0.587*gg+0.114*b;v[i]=Math.max(0,Math.min(255,lum[i]-(mx-mn)*0.6))}
@@ -115,6 +148,7 @@ function trouver(im){var W=im.naturalWidth||im.width,H=im.naturalHeight||im.heig
  if(plein){var pap=0;for(i=0;i<n;i++){var j4=4*i,mx2=Math.max(d[j4],d[j4+1],d[j4+2]),mn2=Math.min(d[j4],d[j4+1],d[j4+2]);if(lum[i]>140&&mx2-mn2<45)pap++}
   if(pap<n*0.55)return {ok:false,pourquoi:'feuille pas trouvée'}}
  if(!best)return {ok:false,pourquoi:'feuille pas trouvée'};
+ if(!plein){try{best=bords(best,gr,w,h,seuil*0.45)}catch(_){}}
  return {ok:true,plein:plein,coins:best.map(function(p){return [p[0]/k,p[1]/k]}),W:W,H:H}}
 
 /* ---------- 2. redresser ---------- */
@@ -146,17 +180,27 @@ function tourner(src,deg,q){/* image (data:) tournée d'un quart de tour (90 = s
 
 /* ---------- 4. papier blanc, texte net ---------- */
 function blanchir(R){var w=R.w,h=R.h,d=R.d.data,n=w*h,i,c;
- /* lumière du papier, couleur par couleur (enlève les ombres et la teinte jaune de la lampe) : le plus clair de chaque petit bloc */
- var B=Math.max(8,Math.round(Math.max(w,h)/72)),bw=Math.ceil(w/B),bh=Math.ceil(h/B),F=[];
- for(c=0;c<3;c++){var bl=new Float32Array(bw*bh);
-  for(var by=0;by<bh;by++)for(var bx=0;bx<bw;bx++){var hs=new Uint16Array(64),cnt=0;
-   for(var y=by*B;y<Math.min(h,by*B+B);y+=2)for(var x=bx*B;x<Math.min(w,bx*B+B);x+=2){hs[d[(y*w+x)*4+c]>>2]++;cnt++}
-   var lim=cnt*0.1,acc=0,v=63;for(;v>0;v--){acc+=hs[v];if(acc>=lim)break}bl[by*bw+bx]=v*4+2}
-  /* médiane 3x3 (un bloc plein d'encre prend la lumière de ses voisins, sans déborder sur une ombre) puis lissage */
-  var bm=new Float32Array(bw*bh);for(by=0;by<bh;by++)for(bx=0;bx<bw;bx++){var V9=[];for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var X=bx+dx,Y=by+dy;if(X>=0&&Y>=0&&X<bw&&Y<bh)V9.push(bl[Y*bw+X])}V9.sort(function(a,b){return a-b});bm[by*bw+bx]=Math.max(bl[by*bw+bx],V9[Math.floor(V9.length/2)])}
-  var bf=flou(bm,bw,bh,1),tri=Array.prototype.slice.call(bf).sort(function(a,b){return a-b}),papier=tri[Math.floor(tri.length*0.75)]||230;
-  /* une zone imprimée foncée (bandeau noir d'un bon) n'est pas une ombre : on n'éclaircit pas plus que 1,7 fois */
-  for(i=0;i<bf.length;i++)if(bf[i]<papier/1.7)bf[i]=papier/1.7;F.push(bf)}
+ /* 10/12 Cyril (« quand il y a de la couleur, qu'il la garde bien ») : avant, la lumière du papier était cherchée couleur par couleur
+    dans chaque petit bloc ; dans un logo jaune, le bleu le plus clair restait faible et était poussé vers le blanc → couleurs délavées.
+    Maintenant : UNE lumière (ombres, lampe) cherchée sur la clarté, et la teinte du papier (lumière jaune) corrigée pour toute la feuille.
+    Les couleurs gardent leur teinte : seul le papier devient blanc. */
+ var B=Math.max(8,Math.round(Math.max(w,h)/72)),bw=Math.ceil(w/B),bh=Math.ceil(h/B),F=[],PC=[0,0,0],nP=0;
+ var bl=new Float32Array(bw*bh);
+ for(var by=0;by<bh;by++)for(var bx=0;bx<bw;bx++){var hs=new Uint16Array(64),cnt=0,sr=0,sg=0,sb=0,ns=0;
+  for(var y=by*B;y<Math.min(h,by*B+B);y+=2)for(var x=bx*B;x<Math.min(w,bx*B+B);x+=2){var q4=(y*w+x)*4,lu=0.299*d[q4]+0.587*d[q4+1]+0.114*d[q4+2];hs[lu>>2]++;cnt++}
+  var lim=cnt*0.1,acc=0,v=63;for(;v>0;v--){acc+=hs[v];if(acc>=lim)break}bl[by*bw+bx]=v*4+2;
+  /* teinte du papier : moyenne des points les plus clairs et peu colorés du bloc */
+  for(y=by*B;y<Math.min(h,by*B+B);y+=2)for(x=bx*B;x<Math.min(w,bx*B+B);x+=2){q4=(y*w+x)*4;lu=0.299*d[q4]+0.587*d[q4+1]+0.114*d[q4+2];
+   if(lu>=v*4-6&&Math.max(d[q4],d[q4+1],d[q4+2])-Math.min(d[q4],d[q4+1],d[q4+2])<60){sr+=d[q4];sg+=d[q4+1];sb+=d[q4+2];ns++}}
+  if(ns&&v*4>120){PC[0]+=sr/ns/(v*4+2);PC[1]+=sg/ns/(v*4+2);PC[2]+=sb/ns/(v*4+2);nP++}}
+ if(nP){PC=PC.map(function(x){return x/nP})}else PC=[1,1,1];
+ var bm=new Float32Array(bw*bh);for(by=0;by<bh;by++)for(bx=0;bx<bw;bx++){var V9=[];for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var X=bx+dx,Y=by+dy;if(X>=0&&Y>=0&&X<bw&&Y<bh)V9.push(bl[Y*bw+X])}V9.sort(function(a,b){return a-b});bm[by*bw+bx]=Math.max(bl[by*bw+bx],V9[Math.floor(V9.length/2)])}
+ var tri=Array.prototype.slice.call(bm).sort(function(a,b){return a-b}),papier=tri[Math.floor(tri.length*0.75)]||230;
+ /* une zone imprimée foncée (bandeau noir d'un bon, aplat de couleur) n'est pas une ombre : une ombre assombrit rarement de plus de moitié.
+    Très foncé = encre : rien n'est éclairci (le noir reste noir, la couleur reste la couleur) ; entre les deux, on passe en douceur. */
+ for(i=0;i<bm.length;i++){var r=bm[i]/papier,om=Math.max(bm[i],papier/1.7);if(r<0.45)bm[i]=papier;else if(r<0.6){var fz=(r-0.45)/0.15;bm[i]=papier*(1-fz)+om*fz}else bm[i]=om}
+ var bf=flou(bm,bw,bh,1);
+ for(c=0;c<3;c++){var fc=new Float32Array(bf.length),k=Math.max(0.6,Math.min(1.4,PC[c]));for(i=0;i<bf.length;i++)fc[i]=bf[i]*k;F.push(fc)}
  var L=new Float32Array(n);
  for(var y2=0;y2<h;y2++){var fy=Math.min(bh-1.001,Math.max(0,y2/B-.5)),y0=fy|0,ty=fy-y0;
   for(var x2=0;x2<w;x2++){var fx=Math.min(bw-1.001,Math.max(0,x2/B-.5)),x0=fx|0,tx=fx-x0,k0=y0*bw+x0;i=(y2*w+x2)*4;
