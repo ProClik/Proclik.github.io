@@ -1997,3 +1997,51 @@ html[data-theme="dark"] #xsheet .chs-pgv.on{border-color:#fff}
 .lqp-c[aria-pressed=true] .lqp-i{background:var(--rf-blk,#1C1C1E);box-shadow:none;color:#fff}.lqp-c[aria-pressed=true] .lqp-i svg{opacity:1}
 .lqp-c[aria-pressed=false] .fnl-l b,.lqp-c[aria-pressed=false] .fnl-l strong{color:var(--rf-mute,#8E8E93)}
 html[data-theme=dark] .lqp-c[aria-pressed=true] .lqp-i{background:#F4F4F5;color:#111}
+/* 10/12 machines des marques (machines.js) : sur les petits iPhone (SE 1), le nom « Makita DHR171 » passe sur 2 lignes,
+   la précision dessous dépassait de la tuile → elle est cachée là (le nom et l'icône suffisent) */
+@media (max-width:340px),(max-height:600px){#xsheet .mt-mq small{display:none}}
+/* 10/12 marques des machines (machines.js) : 1re page « Ajouter du matériel » = tuile Outils + une tuile par marque.
+   Petite touche de la couleur de la marque : le rond de sa tuile (initiale blanche) et un point au coin de l'icône de ses machines. */
+#xsheet .mt-i{position:relative}
+#xsheet .mt-i.mt-mki{color:inherit;font-weight:700;font-size:15px;line-height:1}
+#x-in>.mt-w>.mt-sc .mt-i.mt-mki{font-size:clamp(14px,min(13cqh,10cqw),30px)}
+#xsheet .mt-i .mt-mkd{position:absolute;right:0;bottom:0;width:26%;height:26%;min-width:8px;min-height:8px;border-radius:50%;background:var(--mk,#8E8E93);box-shadow:0 0 0 2px var(--rf-card,#fff)}
+#xsheet .mt-t.on .mt-i .mt-mkd{box-shadow:0 0 0 2px var(--rf-blk,#262628)}
+html[data-theme=dark] #xsheet .mt-t.on .mt-i .mt-mkd{box-shadow:0 0 0 2px #F4F4F5}
+#xsheet .mt-bk{flex:none;width:48px;min-height:48px;border:0;border-radius:16px;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);display:grid;place-items:center;padding:0;cursor:pointer}
+#xsheet .mt-bk[hidden]{display:none}
+#xsheet .mt-bk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme=dark] #xsheet .mt-bk{background:var(--rf-card,#1C1C1E);color:#fff}
+/* 10/12 iPhone SE 1 : avec la flèche ‹ d'une marque, la case de recherche n'avait plus de place pour le texte tapé
+   → « Nouvel outil » devient un rond + (même taille que ‹), son nom reste lu par VoiceOver */
+@media (max-width:340px){#xsheet .mt-bk:not([hidden])~.mt-nv{width:48px;padding:0;justify-content:center}#xsheet .mt-bk:not([hidden])~.mt-nv b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* 10/12 12h44 CHOIX Cyril (variante H) : la couleur de la marque = un fin cercle autour du rond de l'icône
+   + un petit trait sous le nom (tuiles des marques et de leurs machines) ; plus de point au coin */
+#xsheet .mt-t[style*="--mk"] .mt-i{box-shadow:inset 0 0 0 2px var(--mk)}
+#xsheet .mt-t[style*="--mk"] .mt-mkd{display:none}
+#xsheet .mt-t[style*="--mk"] b::after{content:"";display:block;width:22px;height:3px;border-radius:2px;background:var(--mk);margin:6px auto 0}
+/* 10/12 nom de marque long : version courte seulement sur petit téléphone */
+#xsheet .mt-mkc{display:none}
+@media (max-width:340px){#xsheet .mt-mkl{display:none}#xsheet .mt-mkc{display:inline}}
+/* 10/12 CHOIX Cyril : tuile de marque = le NOM écrit en grand (police de l'Espace) + trait de couleur + nombre de machines */
+#xsheet .mt-t.mt-mkn{justify-content:center}
+#xsheet .mt-t.mt-mkn>b,#x-in>.mt-w>.mt-sc .mt-t.mt-mkn>b{-webkit-hyphens:none;hyphens:none;margin-top:0;font-size:clamp(15px,min(5cqw,9cqh),32px)!important;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+#xsheet .mt-t.mt-mkn>b::after{margin-top:9px}
+@media (min-width:700px){#xsheet .mt-t.mt-mkn>b,#x-in>.mt-w>.mt-sc .mt-t.mt-mkn>b{font-size:clamp(20px,2.8vw,32px)!important}}
+/* 10/12 Cyril « le logo en petit sur chaque machine » : le nom de la marque écrit en petit (même gras que les noms des marques) au-dessus de la référence */
+#xsheet .mt-t .mt-mkm{display:block;font-style:normal;font-weight:700;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--rf-mut,#8E8E93);line-height:1;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#xsheet .mt-t .mt-mkm+b{margin-top:3px}
+#x-in>.mt-w>.mt-sc .mt-t .mt-mkm{font-size:clamp(8px,min(7cqh,6.5cqw),13px)}
+#xsheet .mt-t.on .mt-mkm{color:rgba(255,255,255,.6)}
+html[data-theme=dark] #xsheet .mt-t.on .mt-mkm{color:rgba(0,0,0,.55)}
+/* 10/12 Cyril : état des machines de Mon matériel = rond vert (fonctionne), jaune (en réparation), rouge (en panne) */
+#xsheet .mt-i .mm-et{position:absolute;right:-1px;top:-1px;width:28%;height:28%;min-width:9px;min-height:9px;border-radius:50%;box-shadow:0 0 0 2px var(--rf-card,#fff)}
+#xsheet .mt-t.on .mt-i .mm-et{box-shadow:0 0 0 2px var(--rf-blk,#262628)}
+html[data-theme=dark] #xsheet .mt-t.on .mt-i .mm-et{box-shadow:0 0 0 2px #F4F4F5}
+#xsheet .mm-et.mm-ok{background:#30A46C}#xsheet .mm-et.mm-rep{background:#F5B400}#xsheet .mm-et.mm-hs{background:var(--rf-red,#E5484D)}
+#xsheet .mm-eb .rs-i .mm-et{display:block;width:16px;height:16px;border-radius:50%}
+@media (max-width:340px),(max-height:600px){#xsheet .mm-add small{display:none}}
+#xsheet #mm-d{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+@media (max-width:340px){#xsheet #mm-d{font-size:14px!important}}
+@media (max-width:340px){html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet input#mm-d.sx-gr{font-size:14px!important;padding:6px 6px 6px 8px!important}}
+#xsheet .mt-t .mt-mkm{margin-top:6px}
