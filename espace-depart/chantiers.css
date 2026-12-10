@@ -1992,3 +1992,8 @@ html[data-theme="dark"] #xsheet .chs-pgv.on{border-color:#fff}
 #ch-cam.cam-scan .cam-sc .cam-p{max-width:92vw;white-space:normal;text-align:center;line-height:1.25;font-size:14px;padding:9px 16px;background:rgba(28,28,30,.55);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #ch-cam .cam-fi{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(28,28,30,.55);color:#fff;font:600 14px/1 'RFG',system-ui,sans-serif;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #ch-cam .cam-fi svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* 10/12 récap de Cliky : produits et prix à ranger dans Mes produits, cochés d'office (un appui = décocher) */
+.lqp-c .lqp-i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rf-mute,#8E8E93)}.lqp-c .lqp-i svg{opacity:0;stroke-width:2.2}
+.lqp-c[aria-pressed=true] .lqp-i{background:var(--rf-blk,#1C1C1E);box-shadow:none;color:#fff}.lqp-c[aria-pressed=true] .lqp-i svg{opacity:1}
+.lqp-c[aria-pressed=false] .fnl-l b,.lqp-c[aria-pressed=false] .fnl-l strong{color:var(--rf-mute,#8E8E93)}
+html[data-theme=dark] .lqp-c[aria-pressed=true] .lqp-i{background:#F4F4F5;color:#111}
