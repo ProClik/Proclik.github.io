@@ -2039,3 +2039,4 @@ html[data-theme=dark] #xsheet .mt-t.on .mt-i .mm-et{box-shadow:0 0 0 2px #F4F4F5
 #xsheet #mm-d{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
 @media (max-width:340px){#xsheet #mm-d{font-size:14px!important}}
 @media (max-width:340px){html.rf body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #xsheet input#mm-d.sx-gr{font-size:14px!important;padding:6px 6px 6px 8px!important}}
+#xsheet .mt-t .mt-mkm{margin-top:6px}
