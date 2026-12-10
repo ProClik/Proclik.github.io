@@ -1939,3 +1939,18 @@ html body:not(#z) #xsheet #x-in .mt-s input:not(#z):not(#y){border:0!important;b
 /* 10/12 machines des marques (machines.js) : sur les petits iPhone (SE 1), le nom « Makita DHR171 » passe sur 2 lignes,
    la précision dessous dépassait de la tuile → elle est cachée là (le nom et l'icône suffisent) */
 @media (max-width:340px),(max-height:600px){#xsheet .mt-mq small{display:none}}
+/* 10/12 marques des machines (machines.js) : 1re page « Ajouter du matériel » = tuile Outils + une tuile par marque.
+   Petite touche de la couleur de la marque : le rond de sa tuile (initiale blanche) et un point au coin de l'icône de ses machines. */
+#xsheet .mt-i{position:relative}
+#xsheet .mt-i.mt-mki{color:#fff;font-weight:700;font-size:15px;line-height:1}
+#x-in>.mt-w>.mt-sc .mt-i.mt-mki{font-size:clamp(14px,min(13cqh,10cqw),30px)}
+#xsheet .mt-i .mt-mkd{position:absolute;right:0;bottom:0;width:26%;height:26%;min-width:8px;min-height:8px;border-radius:50%;box-shadow:0 0 0 2px var(--rf-card,#fff)}
+#xsheet .mt-t.on .mt-i .mt-mkd{box-shadow:0 0 0 2px var(--rf-blk,#262628)}
+html[data-theme=dark] #xsheet .mt-t.on .mt-i .mt-mkd{box-shadow:0 0 0 2px #F4F4F5}
+#xsheet .mt-bk{flex:none;width:48px;min-height:48px;border:0;border-radius:16px;background:var(--rf-card,#fff);color:var(--rf-ink,#0F0F10);display:grid;place-items:center;padding:0;cursor:pointer}
+#xsheet .mt-bk[hidden]{display:none}
+#xsheet .mt-bk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme=dark] #xsheet .mt-bk{background:var(--rf-card,#1C1C1E);color:#fff}
+/* 10/12 iPhone SE 1 : avec la flèche ‹ d'une marque, la case de recherche n'avait plus de place pour le texte tapé
+   → « Nouvel outil » devient un rond + (même taille que ‹), son nom reste lu par VoiceOver */
+@media (max-width:340px){#xsheet .mt-bk:not([hidden])~.mt-nv{width:48px;padding:0;justify-content:center}#xsheet .mt-bk:not([hidden])~.mt-nv b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}

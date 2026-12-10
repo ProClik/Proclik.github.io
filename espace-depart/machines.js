@@ -109,5 +109,8 @@ function cherche(q,tn){var W=sa(q).split(' ').filter(Boolean);if(!W.length)retur
  return L.filter(function(x){var mo=sa(x.m+' '+x.r+' '+(tn?tn(x.k):'')+' '+x.p).split(' '),rf=sa(x.r).replace(/[\s/+-]/g,''),rq=sa(q).replace(/[\s/+-]/g,'');
   if(rq.length>=3&&rf.indexOf(rq.replace(sa(x.m).replace(/\s/g,''),''))>=0&&rq.replace(sa(x.m).replace(/\s/g,''),'').length>=3)return true;
   return W.every(function(w){return mo.some(function(m){return m.indexOf(w)===0})||(w.length>=3&&rf.indexOf(w)>=0)})})}
-window.PCMACH={types:TYPES,liste:L,cherche:cherche,nom:function(x){return x.m+' '+x.r}};
+/* 10/12 Cyril : « trouve un moyen pour différencier les marques, peut-être avec une petite touche de leurs couleurs »
+   → la couleur de chaque marque (approchée de leur couleur connue), seulement en petit point : pastille de la marque et icône de ses machines */
+var MARQ={Festool:'#00A14B',Makita:'#00909E'};
+window.PCMACH={types:TYPES,liste:L,cherche:cherche,marques:Object.keys(MARQ).map(function(m){return {m:m,c:MARQ[m],n:L.filter(function(x){return x.m===m}).length}}),couleur:function(m){return MARQ[m]||'#8E8E93'},nom:function(x){return x.m+' '+x.r}};
 })();
