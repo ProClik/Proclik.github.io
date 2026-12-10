@@ -369,18 +369,32 @@ var GROS={predevis:["Pré‑devis",function(){var n=0;(F.aFaire(A.donnees())||[]
  factures:["Factures",function(){var r=enRetard().length;if(r)return ["● "+r+" en retard",0,1];var e=badge("factures");if(e)return [e+" à envoyer"];var a=grosFa();return [a?a+" en attente":grosFaN()?"Tout est payé":"Aucune facture"]}],
  chantiers:["Chantiers",function(){var C=X.CH||{},n=Object.keys(C).filter(function(k){return C[k]&&C[k].st!=="done"}).length;return [n?n+" en cours":"Aucun en cours"]}],
  depenses:["Dépenses",function(){var n=badge("depenses");if(n)return [n+" à ranger"];var g=grosDep();return [g.tot?eur(g.tot)+" € ce mois":g.n?"Rien ce mois":"Aucune dépense"]}]};
+/* 10/12 Cyril « un petit chiffre en haut à droite dans les petites tuiles aussi » : combien il y a dedans, en GRIS sans rond (info calme).
+   Le rond rouge des choses à faire passe avant : jamais les deux à la fois. Rien sur Créer, Mes widgets, Options, Réglages (rien à compter).
+   [nombre, à faire ?] ; 0 = rien d'affiché */
+function petitN(v){try{
+  if(v==="plans"){var P=lsG("pc-plans",[]);return [Array.isArray(P)?P.length:0]}
+  if(v==="cotes"){return [Object.keys(lsG("pc-cotes",{})||{}).length]}
+  if(v==="produits"){return [window.PCPROD&&PCPROD.liste?(PCPROD.liste()||[]).length:0]}
+  if(v==="monequipe"){return [window.PCEQ&&PCEQ.EQ?PCEQ.EQ.length:0]}
+  if(v==="vehicules"){var R=lsG("pc-jr-reg",{})||{};return [(R.vehs||[]).length]}
+  if(v==="clients"){return [Object.keys(X.DOS||{}).length]}
+  if(v==="prix"){var D=X.DP||[],r=D.filter(function(x){return x.st==="recu"}).length;return r?[r,1]:[D.filter(function(x){return x.st==="wait"}).length]}
+ }catch(e){}return [0]}
+function petitH(v,n0){var k=petitN(v);if(n0)return "<em>"+n0+"</em>";if(!k[0])return "";return k[1]?"<em>"+k[0]+"</em>":'<i class="rf-cnt" aria-label="'+k[0]+'">'+k[0]+"</i>"}
 /* le rond rouge : seulement pour ce qui est à faire (à valider, en retard, à envoyer, à ranger) */
 function grosNb(s){var m=/(\d+) ((?:à valider|en retard|à envoyer|à ranger))/.exec(s);return m?'<em class="rf-nb" aria-label="'+m[1]+' '+m[2]+'">'+m[1]+"</em>":""}
 function grosMaj(){if(!pan||!tel())return;$$(".rfmo>.rf-bg[data-f2m]",pan).forEach(function(b){var v=b.dataset.f2m;if(!GROS[v])return;var s;try{s=GROS[v][1]()}catch(e){return}
   var sm=$("small",b),nb=$(".rf-nb",b),h=grosNb(s[0]);b.classList.toggle("rf-dk",!!s[1]);
   if(sm){if(sm.textContent!==s[0])sm.textContent=s[0];var cl=s[2]?"rf-red":"";if(sm.className!==cl)sm.className=cl}
-  if((nb?nb.outerHTML:"")!==h){if(nb)nb.parentNode.removeChild(nb);if(h)b.insertAdjacentHTML("afterbegin",h)}})}
+  if((nb?nb.outerHTML:"")!==h){if(nb)nb.parentNode.removeChild(nb);if(h)b.insertAdjacentHTML("afterbegin",h)}});
+  $$(".rfmo>.rf-sm[data-f2m]",pan).forEach(function(b){var h=petitH(b.dataset.f2m,+b.dataset.n0||0),o=$(":scope>em,:scope>.rf-cnt",b);if((o?o.outerHTML:"")===h)return;if(o)b.removeChild(o);if(h)b.insertAdjacentHTML("afterbegin",h)})}
 function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(function(b){return b.dataset.f2m!=="x"&&b.dataset.f2m!=="cliky"&&!b.closest(".rfmo")});if(!B.length)return;
   var nuit=root.getAttribute("data-theme")==="dark",sc=!!$('[data-f2m="cliky"]',pan),items=B.map(function(b){var r=$(".r",b),em=$("em",b);return {v:b.dataset.f2m,nom:(b.textContent||"").replace(em?em.textContent:"","").trim(),ico:r?r.innerHTML:"",n:em?+em.textContent||0:0}});
   var gros=["predevis","factures","chantiers","depenses"].filter(function(v){return items.some(function(x){return x.v===v})||$("#nb-"+v)}),
     big=gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},s=GROS[v][1]();
       return '<button type="button" class="rf-bg'+(s[1]?" rf-dk":"")+'" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'">'+grosNb(s[0])+'<span class="rfic"><span class="rf-ri">'+(it?it.ico:i.ico||"")+'</span></span><span style="min-width:0"><b>'+GROS[v][0]+'</b><small class="'+(s[2]?"rf-red":"")+'">'+esc(s[0])+"</small></span></button>"}).join(""),
-    sm=items.filter(function(x){return gros.indexOf(x.v)<0}).map(function(x){return '<button type="button" class="rf-sm" data-f2m="'+esc(x.v)+'" data-nom="'+esc(x.nom.toLowerCase())+'">'+(x.n?"<em>"+x.n+"</em>":"")+'<span class="rf-ri">'+x.ico+"</span><span>"+esc(x.nom)+"</span></button>"}).join("");
+    sm=items.filter(function(x){return gros.indexOf(x.v)<0}).map(function(x){return '<button type="button" class="rf-sm" data-f2m="'+esc(x.v)+'" data-n0="'+(x.n||0)+'" data-nom="'+esc(x.nom.toLowerCase())+'">'+petitH(x.v,x.n)+'<span class="rf-ri">'+x.ico+"</span><span>"+esc(x.nom)+"</span></button>"}).join("");
   pan.classList.add("rfm","rfx");
   var demo=!!(A.donnees()||{}).demo;
   pan.innerHTML='<div class="rfb"><div class="rft"><h1>Tout l’Espace</h1>'+(demo?'<button type="button" class="rfdemo" data-rfcx="1" aria-label="Mode démo : se connecter">Démo</button>':"")+'<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2th="1" aria-label="'+(INV()?"Passer en jour":nuit?"Passer en inversé":"Passer en nuit")+'">'+(INV()?I.soleil:nuit?I.inv:I.lune)+
@@ -918,6 +932,18 @@ new MutationObserver(function(M){if(!tel())return;M.forEach(function(m){[].forEa
   var tout=!!(TCLIC&&TCLIC.v==="options"&&Date.now()-TCLIC.t<2500);TCLIC=null;
   var b=d.createElement("button");b.type="button";b.className="rf-mqbk";b.setAttribute("aria-label",tout?"Retour à Tout l’Espace":"Retour");b.innerHTML=I.chg;tt.insertBefore(b,tt.firstChild);
   b.addEventListener("click",function(e){e.stopPropagation();if(window.PCMesOptions)PCMesOptions.fermer();if(tout)setTimeout(function(){var mm=$('#rfnav [data-rfb="menu"]');if(mm&&!(PCBarre.ouvert&&PCBarre.ouvert()))mm.click()},240)})})})}).observe(d.body,{childList:true});
+/* 10/12 Cyril (« oui pour ton idée ») : une fenêtre ouverte depuis Tout l'Espace (Réglages, Plans, Créer, Véhicules, Équipe…) se ferme à la main
+   (✕, Fermer, Retour du bas, toucher à côté, glisser) et ramène à Tout l'Espace, comme on l'avait laissé. Fermée parce qu'on va ailleurs (un choix dans Créer,
+   la barre du bas), elle ne ramène pas à Tout. */
+(function(){var xs=d.getElementById("xsheet");if(!xs)return;var XT=null,MAN=0,NAV=0,on=xs.classList.contains("on");
+ nav.addEventListener("click",function(){NAV=Date.now()},true);
+ d.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#x-close,#xscrim,#xsheet [data-xclose],#xsheet .xclose")&&Date.now()-NAV>400)MAN=Date.now()},true);
+ d.addEventListener("keydown",function(e){if(e.key==="Escape")MAN=Date.now()},true);
+ new MutationObserver(function(){var o=xs.classList.contains("on");if(o===on)return;on=o;
+  if(o){if(!XT&&TCLIC&&Date.now()-TCLIC.t<2500)XT={q:TCLIC.q||""};return}
+  var x=XT;XT=null;if(!x||!tel()||Date.now()-MAN>800)return;
+  setTimeout(function(){if(xs.classList.contains("on"))return;var m=$('#rfnav [data-rfb="menu"]');if(m&&!(PCBarre.ouvert&&PCBarre.ouvert()))m.click();
+   if(x.q)setTimeout(function(){var q=$("#rfm-q");if(q&&!q.value){q.value=x.q;q.dispatchEvent(new Event("input",{bubbles:true}))}},80)},220)}).observe(xs,{attributes:true,attributeFilter:["class"]})})();
 page();if(window.PCF2Rendre)PCF2Rendre();
 })();
 /* 4/12 20h35 Cyril : le prénom (et chaque titre du bloc noir) s'adapte à la largeur du téléphone au lieu d'être coupé */

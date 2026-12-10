@@ -2352,3 +2352,9 @@ html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mq-tt .rf-mqbk+div{margin-right:auto!important;text-align:left!important;min-width:0}
 html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mq-tt .rf-mqbk+div b{white-space:nowrap}
 @media (max-width:350px){html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mq-tt .rf-mqbk{width:38px}html.rf.rfpg-on body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) .mo-pan .mq-tt .rf-mqbk+div b{font-size:21px!important}}
+
+/* 10/12 petit chiffre gris des petites tuiles (combien il y a dedans), même place que le rond rouge, sans rond */
+html.rf .rfmo .rf-sm .rf-cnt{position:absolute;top:7px;right:10px;font-style:normal;font-size:12px;font-weight:600;color:#8E8E93;line-height:17px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+html.rf #f2m.rfm .rfmo .rf-sm:has(.pc-optm) .rf-cnt{right:34px}
+html.rf.rfgr #f2m.rfm .rfmo .rf-sm .rf-cnt{top:14px;right:18px;font-size:15px}
+html.rf.rfgr #f2m.rfm .rfmo .rf-sm>em{top:12px;right:14px;min-width:24px;height:24px;border-radius:12px;font-size:14px}
