@@ -586,7 +586,24 @@ var M=[
  ['Milwaukee','AS 30 LAC','aspi','aspirateur de chantier'],
  ['Milwaukee','AS 42 MAC','aspi','aspirateur de chantier']];
 function sa(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ­]/g,'').replace(/[^a-z0-9+/]+/g,' ').trim()}
-var L=M.map(function(x){return {m:x[0],r:x[1],k:x[2],p:x[3],id:(x[0]+' '+x[1]).replace(/\s+/g,'-').toLowerCase()}});
+/* 10/12 Cyril « ok » : sur la tuile, la précision coupée (« perforateur SDS-P… ») devient un mot court et utile
+   (« SDS-Plus · 18 V », « 125 mm », « sans fil ») ; l'icône dit déjà le type. La précision entière reste dans la recherche. */
+function court(p){var t=[],s=' '+p+' ',m;
+ m=s.match(/SDS-?(Plus|max)/i);if(m)t.push('SDS-'+(m[1].toLowerCase()==='plus'?'Plus':'max'));
+ if(/ métal /.test(s))t.push('métal');
+ m=s.match(/(\d+(?:[.,]\d+)?) ?mm\b/);if(m)t.push(m[1]+' mm');
+ m=s.match(/(\d+(?:[.,\/]\d+)?) ?V\b/);if(m)t.push(m[1]+' V');else if(/sans fil/.test(s))t.push('sans fil');
+ m=s.match(/(\d+) ?W\b/);if(m&&!t.length)t.push(m[1]+' W');
+ m=s.match(/classe ([LMH])\b/);if(m)t.push('classe '+m[1]);
+ m=s.match(/ (\d+) ?L\b/);if(m)t.push(m[1]+' L');
+ m=s.match(/ (\d+) ?m\b/);if(m)t.push(m[1]+' m');
+ if(/ONE-KEY/.test(s))t.push('ONE-KEY');
+ if(t.length)return t.slice(0,2).join(' · ');
+ if(p.length<=18)return p;
+ var Q=['MX FUEL','ultra compacte','grande capacité','compacte','à chargeur','3 vitesses','eau et poussière','secteur ou batterie','tous usages','vis autoperceuses','mandrin amovible','portative','à sciures','renvoi d\'angle','dégauchisseuse','vert'];
+ for(var i=0;i<Q.length;i++)if(s.indexOf(Q[i])>=0)return Q[i];
+ return p}
+var L=M.map(function(x){return {m:x[0],r:x[1],k:x[2],p:x[3],c:court(x[3]),id:(x[0]+' '+x[1]).replace(/\s+/g,'-').toLowerCase()}});
 /* recherche : chaque mot tapé doit être le DÉBUT d'un mot de « marque modèle type précision » (« sc » = scie, pas « osc »),
    ou un morceau de la référence collée (« dhr 171 », « dhr171 » ou « 171 » trouvent la DHR171) */
 function cherche(q,tn){var W=sa(q).split(' ').filter(Boolean);if(!W.length)return [];
