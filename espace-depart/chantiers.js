@@ -828,7 +828,12 @@ function scanRafale(suite,direct){if(!SCN)return;var ty=(SCTY[SCN.ty]||SCTY.autr
 function scanDirect(c,ty,fixe){scanChantier(c,ty,fixe);if(scanCamOk())setTimeout(function(){scanRafale(0,1)},60)}
 /* l'appareil qui reste ouvert pour les pages d'un document, réutilisé partout où l'on prend un document en photo
    (Scanner du chantier, Scanner de l'Accueil, devis du fournisseur) : o = {titre, base (pages déjà prises), prise(fichier, n), fin(n), fichier(cb) facultatif} */
-function camDoc(o){var n=0,flux=null,base=o.base||0,el=document.getElementById('ch-cam');if(el)el.remove();
+function camDoc(o){
+ /* 10/12 Cyril (« le scan de l'Accueil ne fonctionne pas ») : un 2e appui (ou un appui doublé par l'iPhone) rouvrait l'appareil par-dessus
+    le premier, encore en train de s'allumer → sur iPhone, l'image restait noire. Un 2e appel tout de suite après est ignoré ; sinon
+    l'ancien appareil est bien éteint avant d'ouvrir le nouveau. */
+ var A=window.__camA;if(A&&A.el.isConnected){if(Date.now()-A.t<1500)return;A.ferme()}
+ var n=0,flux=null,base=o.base||0,el=document.getElementById('ch-cam');if(el)el.remove();
  el=document.createElement('div');el.id='ch-cam';el.className='cam-scan';el.setAttribute('role','dialog');el.setAttribute('aria-label','Prendre les pages du document');
  el.innerHTML='<video playsinline muted autoplay></video><div class="cam-ko" hidden><b>Appareil photo</b><small>ProClik n\'a pas accès à l\'appareil photo. Utilisez celui du téléphone : une photo à chaque appui, chacune devient une page du document.</small><button type="button" class="cam-alt">Prendre une photo</button></div>'+
   '<div class="cam-h"><button type="button" class="cam-r" data-camx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button><span class="cam-t"></span>'+(o.fichier?'<button type="button" class="cam-fi">'+SVG(PW.dl,18)+'<span>Fichier</span></button>':'')+'</div>'+
@@ -857,7 +862,12 @@ function camDoc(o){var n=0,flux=null,base=o.base||0,el=document.getElementById('
  el.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true});
  vue();
  if(!scanCamOk())return sansFlux();
- navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false}).then(function(s){if(!el.isConnected){s.getTracks().forEach(function(t){t.stop()});return}flux=s;vid.srcObject=s;var p=vid.play();if(p&&p.catch)p.catch(function(){})},sansFlux)}
+ window.__camA={el:el,t:Date.now(),ferme:function(){stop();document.removeEventListener('keydown',kb);fini=1;el.remove()}};
+ /* l'image n'arrive pas (appareil occupé, refusé sans message) : au bout de 5 s, l'appareil du téléphone à la place, jamais un écran noir */
+ vid.muted=true;
+ function demarre(essai){navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false}).then(function(s){if(!el.isConnected){s.getTracks().forEach(function(t){t.stop()});return}flux=s;vid.srcObject=s;var p=vid.play();if(p&&p.catch)p.catch(function(){});
+  s.getVideoTracks().forEach(function(t){t.addEventListener('ended',function(){if(el.isConnected&&flux===s&&!fini){flux=null;if(essai<2)demarre(essai+1);else sansFlux()}})})},sansFlux)}
+ demarre(0);setTimeout(function(){if(el.isConnected&&!fini&&!vid.videoWidth)sansFlux()},5000)}
 window.PCCAMDOC={ok:scanCamOk,ouvrir:camDoc,bouton:boutonCam};
 function scanLire(f,pg){if(pg)f.__pg=1;SCQ.push(f);scanSuite()}
 /* 10/12 un document de plusieurs pages : la 1re page = le document lui-même (data, sd, orig, vue), les suivantes dans x.pg (mêmes champs).
