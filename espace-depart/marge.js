@@ -23,7 +23,7 @@ function ch(c){if(!c||!c.fin)return null;var id=c.id,D=(window.PCDEP&&PCDEP.list
  var BLA=S.filter(function(d){if(d.ty!=='bl'||!blHT(d))return false;var f=no(d.fo);if(!f)return true;
   return !FF.some(function(z){return no(z.fo)===f&&(!z.j||!d.j||z.j>=d.j)})&&!D.some(function(x){return x.cat==='mat'&&!x.doc&&no(x.ou)===f})});
  var bl=r2(BLA.reduce(function(s2,d){return s2+blHT(d)},0));
- var sal=+c.sal||0,ht=+c.fin.ht||0,ach=r2(fact+dm+bl),fr=r2(df+tr),reste=r2(ht-ach-fr-sal);
+ var sal=+c.sal||0,ht=X.venduHT?X.venduHT(c):(+c.fin.ht||0),ach=r2(fact+dm+bl),fr=r2(df+tr),reste=r2(ht-ach-fr-sal);
  return {bl:bl,nbl:BLA.length,ht:ht,ach:ach,frais:fr,sal:sal,reste:reste,pct:ht?Math.round(reste/ht*100):0,n:D.length,fini:c.st==='done'||!!c.closed}}
 /* 9/12 Cyril : « Cliky fait la différence entre les outils et le consommable dans chaque BL ou facture, et les range par catégorie » +
    « pour les finances, un endroit qui détaille tout en un clin d'œil ». PCMARGE.detail(c) découpe EXACTEMENT les mêmes montants que ch(c) :
