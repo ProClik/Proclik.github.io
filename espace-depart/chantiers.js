@@ -3622,7 +3622,34 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
  function pastilles(){[].forEach.call(xi.querySelectorAll('.rs-b.al:not(.on):not([data-pt])'),function(t){if(t.hidden)return;var x=(t.textContent||'').replace(/\s+/g,' '),
    m=x.match(/(\d+)\s+(?:nouvelles?|nouveaux?|en attente|à payer|à répondre|à faire|à vérifier|à valider|à corriger|à signer|à envoyer|points?|lignes? à|réserves?|manques?|retards?|alertes?|messages? non lus?)/i);
    t.setAttribute('data-pt',m?m[1]:'!')})}
- function ajuste(){pastilles();[].forEach.call(xi.querySelectorAll('.iv-grp'),grp);[].forEach.call(xi.querySelectorAll('.mt-sc'),pages);[].forEach.call(xi.querySelectorAll('.iv-p'),tient);[].forEach.call(xi.querySelectorAll('.iv-p'),carre);var L=[].slice.call(xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em')).concat([].slice.call(document.querySelectorAll('#chx .ch-st b,#chx .ch-st small,#chx .chw-rn,#chx .chw-l1 b')));var mi=99,red=0;
+ /* 11/12 RÈGLE Cyril « JAMAIS de blocs allongés » : les tuiles des pages du chantier gardent la forme de celles de l'Accueil
+    (à peu près carrées) sur toutes les tailles. Si elles sont trop hautes (iPad) la grille est moins haute, si elles sont trop
+    larges (PC) la grille est moins large et centrée : il reste du vide, tant pis. Les tuiles qui en couvrent plusieurs suivent. */
+ function forme(){var nav=document.getElementById('rfnav'),nb=nav&&nav.offsetParent?nav.getBoundingClientRect().top-8:innerHeight;
+  [].forEach.call(document.querySelectorAll('#chx .chw-g,#chx .fo-tus,#chx .ch-dos,#chx .ch-stg:not(.chag2)'),function(g){
+  if(g.dataset.nsf){['height','flex','width','max-width','margin-left','margin-right','align-self','grid-template-rows','grid-auto-rows','align-content'].forEach(function(k){g.style.removeProperty(k)});delete g.dataset.nsf}
+  if(!g.offsetParent||getComputedStyle(g).display!=='grid')return;
+  var T=[].filter.call(g.children,function(c){return c.offsetParent&&!c.hidden&&c.offsetWidth>30&&c.offsetHeight>30});if(T.length<2)return;
+  var mw=Math.min.apply(null,T.map(function(c){return c.offsetWidth})),U=T.filter(function(c){return c.offsetWidth<mw+2}),
+   h=U.reduce(function(a,c){return a+c.offsetHeight},0)/U.length,r=mw/h,R=g.getBoundingClientRect();if(r>=.75&&r<=1.3)return;
+  var tr=getComputedStyle(g).gridTemplateRows.split(' ').map(parseFloat).filter(function(x){return x>0}),rows=function(f){var L=tr.map(function(x){return Math.floor(x*f)+'px'}).join(' ');
+   g.style.setProperty('grid-template-rows',L,'important');g.style.setProperty('grid-auto-rows',Math.floor(h*f)+'px','important');g.style.setProperty('align-content','start','important');
+   g.style.setProperty('flex','none','important');g.style.setProperty('height','auto','important');g.dataset.nsf=1};
+  if(!tr.length)return;
+  if(r<.75){var f0=Math.max(mw/.9,Math.min(h,96))/h;if(f0<.97)rows(f0);return}/* jamais moins de 96 px de haut : les textes doivent tenir (SE) */
+  /* trop larges : d'abord plus hautes, avec la place libre dessous (rien sous la barre) puis en prenant un peu sur les grandes
+     rangées (plan, grande tuile) ; s'il en manque encore, la grille est moins large et centrée */
+  var bas=nb,gb=R.bottom,pn=g.closest('.ch-pane')||g.parentElement;
+  for(var an=g.parentElement;an&&an!==document.body;an=an.parentElement){var ac=getComputedStyle(an);if(ac.overflowY!=='visible'||(ac.webkitMaskImage||ac.maskImage||'none')!=='none'){var aq=an.getBoundingClientRect();bas=Math.min(bas,aq.bottom-parseFloat(ac.paddingBottom||0)-((ac.webkitMaskImage||ac.maskImage||'none')!=='none'?28:0))}}
+  [].forEach.call(document.querySelectorAll('#rfout,#rfnav'),function(c){var q=c.getBoundingClientRect();if(q.height&&q.top>gb)bas=Math.min(bas,q.top-8)});
+  [].forEach.call(pn.querySelectorAll('*'),function(c){if(!c.offsetParent||g.contains(c)||c.contains(g))return;var q=c.getBoundingClientRect();if(q.height&&q.top>=gb-1&&getComputedStyle(c).position!=='absolute')bas=Math.min(bas,q.top)});
+  var free=Math.max(0,bas-gb-12),u=mw/1.1,un=tr.filter(function(x){return Math.abs(x-h)<h*.25}),bg=tr.filter(function(x){return x>=h*1.25}),sb=bg.reduce(function(a,x){return a+x},0);
+  if(un.length){var take=Math.min(un.length*(u-h),free+sb*.4),fb=Math.max(0,take-free),nu=h+take/un.length,kb=sb?1-fb/sb:1;
+   if(nu>h*1.05){g.style.setProperty('grid-template-rows',tr.map(function(x){return Math.floor(Math.abs(x-h)<h*.25?nu:x>=h*1.25?x*kb:x)+'px'}).join(' '),'important');
+    g.style.setProperty('grid-auto-rows',Math.floor(nu)+'px','important');g.style.setProperty('align-content','start','important');g.style.setProperty('flex','none','important');g.style.setProperty('height','auto','important');g.dataset.nsf=1;h=nu;r=mw/h}}
+  if(r>1.3&&mw>130){var nw=Math.floor(R.width*Math.max(h*1.1,130)/mw);/* jamais moins de 130 px de large : les noms doivent tenir */g.style.setProperty('width',nw+'px','important');g.style.setProperty('max-width',nw+'px','important');
+   g.style.setProperty('margin-left','auto','important');g.style.setProperty('margin-right','auto','important');g.style.setProperty('align-self','center','important');g.dataset.nsf=1}})}
+ function ajuste(){pastilles();forme();[].forEach.call(xi.querySelectorAll('.iv-grp'),grp);[].forEach.call(xi.querySelectorAll('.mt-sc'),pages);[].forEach.call(xi.querySelectorAll('.iv-p'),tient);[].forEach.call(xi.querySelectorAll('.iv-p'),carre);var L=[].slice.call(xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em')).concat([].slice.call(document.querySelectorAll('#chx .ch-st b,#chx .ch-st small,#chx .chw-rn,#chx .chw-l1 b')));var mi=99,red=0;
    /* 8/12 nom de tuile de la fiche chantier coupé sur SE (« Fournitur… », « Conversatio ») : il rapetisse un peu, jusqu'à 9 px
       9/12 (fluidité) : en 3 temps (tout remettre, tout mesurer, tout écrire) puis on affine seulement ce qui dépasse encore ;
       avant, chaque texte était essayé jusqu'à 12 fois en recalculant la page à chaque essai (0,4 s à chaque ouverture) */
