@@ -990,12 +990,12 @@ function sugHTML(cle){var q=(($('#vl-s')||{}).value||'').trim(),L=SUG,h='';
 var SUG=[],NOUVP=false;
 var SUGEX='',SUGC='materiaux';function majSug(cle){var z=$('#vl-sug');if(!z)return;SUGC=cle;SUG=suggestions(($('#vl-s')||{}).value,cle,SUGEX);z.innerHTML=sugHTML(cle);SUGP=0;requestAnimationFrame(sugFit)}
 /* 11/12 nouveau style : la fenêtre ne défile jamais → les produits proposés se rangent en pages ‹ › (autant qu'il en tient) */
-var SUGP=0;function sugFit(){var z=$('#vl-sug'),b=$('#vov-b');if(!z||!b||!b.querySelector('.vla'))return;var I=[].slice.call(z.querySelectorAll('.vsug-i')),o=z.querySelector('.vsug-pg');if(o)o.remove();I.forEach(function(x){x.style.removeProperty('display')});
- var ch=z.closest('.vchg')||z,av=b.clientHeight-96;/* la carte « Chercher un produit » doit tenir seule sur une page ‹ › de la fenêtre */
- if(I.length<2||ch.offsetHeight<=av)return;var over=ch.offsetHeight-av+50,k=I.length;while(k>1&&over>0){k--;over-=I[k].offsetHeight}
+var SUGP=0;function sugFit(){var z=$('#vl-sug'),b=document.querySelector('#vov-b .vla-z');if(!z||!b)return;var I=[].slice.call(z.querySelectorAll('.vsug-i')),o=z.querySelector('.vsug-pg');if(o)o.remove();I.forEach(function(x){x.style.removeProperty('display')});
+ var ch=z.closest('.vchg')||z,av=b.clientHeight-150;/* la carte « Chercher un produit » doit tenir seule sur une page ‹ › de la fenêtre */
+ if(I.length<2||ch.offsetHeight<=av){if(window.NSL&&NSL.recoupe)NSL.recoupe(b);return}var over=ch.offsetHeight-av+50,k=I.length;while(k>1&&over>0){k--;over-=I[k].offsetHeight}
  var np=Math.ceil(I.length/k);if(np<2)return;SUGP=Math.max(0,Math.min(SUGP,np-1));I.forEach(function(x,i){if(Math.floor(i/k)!==SUGP)x.style.setProperty('display','none','important')});
  var g=document.createElement('div');g.className='vsug-pg';g.innerHTML='<button type="button" class="rf-pgp" data-vsugp="-1" aria-label="Produits précédents"'+(SUGP?'':' disabled')+'>‹</button><span>'+(SUGP+1)+' / '+np+'</span><button type="button" class="rf-pgs" data-vsugp="1" aria-label="Produits suivants"'+(SUGP<np-1?'':' disabled')+'>›</button>';
- var n=z.querySelector('.vsug-new');z.insertBefore(g,n&&n.parentNode===z?n:null)}
+ var n=z.querySelector('.vsug-new');z.insertBefore(g,n&&n.parentNode===z?n:null);if(window.NSL&&NSL.recoupe)NSL.recoupe(b)}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-vsugp]');if(!t||t.disabled)return;e.preventDefault();e.stopPropagation();SUGP+=+t.getAttribute('data-vsugp');sugFit()},true);
 /* 3/12 Cyril : « quand on change de produit (laine plus épaisse, moins de m² par rouleau), la quantité se calcule toute seule par rapport
    aux m² / ml, et rien d'autre ; je veux voir les m² calculés ». Le besoin vient du calcul de Cliky (« 34,5 m² + 5 % »), sinon des m² achetés. */
@@ -1018,24 +1018,29 @@ var NOUVG=null;function ligneV(ref){var p=MODE==='nd'?{attente:[]}:COUR&&COUR.pr
  if(!l)return;VLAV=null;VLB=fo!=null?null:besoinL(l,c);VLPU=VLB?(VLB.u==='m²'&&+l.m2>0&&+l.quantite>0?Math.round(l.m2/l.quantite*1000)/1000:/^(m²|ml)$/.test(l.unite||'')&&l.unite===VLB.u?1:parU(l.libelle,VLB.u)):0;VLAV={d:l.libelle,q:+l.quantite||0,u:l.unite||'',p1:VLPU,pu:+l.pu||0,chg:false};
  /* 1/12 Cyril : « Modifier la ligne » au style A (carte sombre : produit + total ; quantité en grand, unité et travail en pastilles). Mêmes champs, mêmes id. */
  var UN=['m²','ml','u','h','forfait'],GR=fo!=null||MODE==='nd'||!titresGroupes().length?[]:titresGroupes().concat(titresGroupes().indexOf(AUTRE_G)<0?[AUTRE_G]:[]),gc=l.groupe||AUTRE_G;
- var h='<div class="vla">'+
-  '<div class="vla-dk'+(nv||fo!=null?'':' vla-ro')+'">'+(fo!=null?'':'<button type="button" class="vla-chg" data-vlachg>'+svgMd('<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>')+'Changer</button>')+'<span class="vla-cap" id="vl-cap">'+(c==='materiaux'?'Matériau':'Main-d\'œuvre')+'</span>'+
+ /* 11/12 consigne Cyril : plus de tuiles dans les fenêtres → en haut la carte blanche (produit + total), puis les lignes de la brique commune (lignes.js, NSL) :
+    Quantité (− +), Unité, Prix, Travail ; les choix (unité, travail) se déplient en lignes ; pages ‹ › si l'écran est trop petit. Mêmes id, mêmes data-… : tout reste branché. */
+ var N=window.NSL,IQ=svgMd('<path d="M3 17l14-14 4 4L7 21H3z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>'),IP=svgMd('<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10h9M4 14h9"/>'),IT=svgMd('<path d="M3 20h18M6 20V10l6-4 6 4v10"/><path d="M9 14l2 2 4-4"/>'),IU=svgMd('<path d="M4 7h16M4 12h10M4 17h6"/>');
+ var ferme=function(x){return x.replace('<div class="nsl-g','<div data-nslc="0" hidden class="nsl-g')};
+ var rQ='<div class="nsl-r nsl-st vla-q"><span class="nsl-i">'+IQ+'</span><span class="nsl-x"><b>Quantité</b><small id="vl-m2" hidden></small></span><span class="nsl-v vla-num"><input id="vl-q" class="vla-big" inputmode="decimal" value="'+qte(l.quantite)+'" aria-label="Quantité"><span class="vla-u" id="vl-qu"></span></span><span class="nsl-pm"><button type="button" data-vlaq="-1" aria-label="Moins">−</button><button type="button" data-vlaq="1" aria-label="Plus">+</button></span><input id="vl-u" type="hidden" value="'+esc(l.unite||'')+'"></div>';
+ var rU=N.li({at:'data-vlauo aria-label="Changer l\'unité"',ic:IU,b:'Unité',v:'<span id="vl-ub"></span>',html:true});
+ var rP='<label class="nsl-r nsl-f vla-prl"><span class="nsl-i">'+IP+'</span><span class="nsl-x"><b>Prix HT'+(c==='materiaux'?' (achat)':MODE==='nd'?' (vente)':'')+'</b><small><i id="vl-pu"></i> HT</small></span><span class="nsl-v vla-num"><input id="vl-p" class="vla-big" inputmode="decimal" value="'+(l.pu?String(Math.round(l.pu*10000)/10000).replace('.',','):'')+'" placeholder="0,00" aria-label="Prix unitaire HT"><span class="vla-u">€</span></span></label>';
+ var rT=GR.length?N.li({at:'data-vlago',ic:IT,b:'Travail',v:'<span id="vl-gb"></span>',html:true}):'';
+ var h='<div class="vla-dk'+(nv||fo!=null?'':' vla-ro')+'">'+(fo!=null?'':'<button type="button" class="vla-chg" data-vlachg>'+svgMd('<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>')+'Changer</button>')+'<span class="vla-cap" id="vl-cap">'+(c==='materiaux'?'Matériau':'Main-d\'œuvre')+'</span>'+
    '<textarea id="vl-l" class="vla-nm" rows="1" autocomplete="off"'+(nv||fo!=null?'':' readonly')+' placeholder="'+(c==='materiaux'?'Tapez : ba13, rail, laine…':'Tapez : pose, cloison, joints…')+'">'+esc(l.libelle)+'</textarea>'+
    '<div class="vla-tot" id="vl-t">'+eur((+l.quantite||0)*(+l.pu||0))+'</div><div class="vla-eq"><span id="vl-eq"></span> · HT</div>'+
   '</div>'+
-  (fo!=null?'<p class="vst vla-n">Recopiez le prix d\'achat HT écrit sur le devis du fournisseur, ou laissez Cliky le lire :</p>'+lirePrixHTML():'')+
-  /* 3/12 Cyril « on devrait pouvoir choisir une pose aussi » : en ajoutant une ligne, Matériau ou Pose */
-  (nv&&fo==null&&MODE!=='nd'?'<div class="vla-ty" role="group" aria-label="Type de ligne"><button type="button" data-vlty="+materiaux" aria-pressed="'+(c==='materiaux')+'">Matériau</button><button type="button" data-vlty="+main_oeuvre" aria-pressed="'+(c!=='materiaux')+'">Pose</button></div>':'')+
-  '<div class="card vla-c vla-w"><span class="vla-l2"><span class="vla-wh"><i class="vla-ic">'+svgMd('<path d="M3 17l14-14 4 4L7 21H3z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>')+'</i>Quantité</span><button type="button" class="vla-ub" data-vlauo aria-label="Changer l\'unité"><span id="vl-ub"></span> ›</button></span><div class="vla-st"><button type="button" class="vla-sb" data-vlaq="-1" aria-label="Moins">−</button><span class="vla-num"><input id="vl-q" class="vla-big" inputmode="decimal" value="'+qte(l.quantite)+'" aria-label="Quantité"><span class="vla-u" id="vl-qu"></span></span><button type="button" class="vla-sb" data-vlaq="1" aria-label="Plus">+</button></div><div class="vla-m2" id="vl-m2" hidden></div>'+
-   '<div class="vla-ch vla-un" hidden>'+UN.map(function(x){return '<button type="button" class="vla-p" data-vlau="'+x+'">'+x+'</button>'}).join('')+'<input id="vl-ua" class="vla-ua" placeholder="autre" aria-label="Autre unité"><input id="vl-u" type="hidden" value="'+esc(l.unite||'')+'"></div></div>'+
-  '<div class="vla-2"><div class="card vla-c vla-w"><span class="vla-wh"><i class="vla-ic c4">'+svgMd('<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10h9M4 14h9"/>')+'</i>Prix HT'+(c==='materiaux'?' (achat)':MODE==='nd'?' (vente)':'')+'</span><div class="vla-pr"><span class="vla-num"><input id="vl-p" class="vla-big" inputmode="decimal" value="'+(l.pu?String(Math.round(l.pu*10000)/10000).replace('.',','):'')+'" placeholder="0,00" aria-label="Prix unitaire HT"><span class="vla-u">€</span></span><span class="vla-pu"><i id="vl-pu"></i> HT</span></div>'+
-   '</div>'+
-  (GR.length?'<button type="button" class="card vla-c vla-w vla-trl" data-vlago><span class="vla-wh"><i class="vla-ic c2">'+svgMd('<path d="M3 20h18M6 20V10l6-4 6 4v10"/><path d="M9 14l2 2 4-4"/>')+'</i>Travail<span class="vla-go">›</span></span><b id="vl-gb"></b></button>':'')+'</div>'+
-  (GR.length?'<div class="vla-ch vla-gr" hidden>'+GR.map(function(g){return '<button type="button" class="vla-p" data-vlag="'+esc(g)+'">'+esc(g)+'</button>'}).join('')+'</div>'+
-   '<select id="vl-g" hidden>'+GR.map(function(g){return '<option'+(gc===g?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'</select>':'')+
-  (fo!=null?'':'<div class="card vla-c vchg'+(nv?' vla-ouv':'')+'"><label class="vla-c2" for="vl-s">'+(nv?'Chercher un produit':'Changer de produit')+'</label><input id="vl-s" class="vla-s" type="search" autocomplete="off" enterkeyhint="search" placeholder="'+(c==='materiaux'?'Un mot : laine, rail, ba13…':'Un mot : pose, joints, dépose…')+'" value="'+esc(nv?'':motsCle(l.libelle,c))+'"><div class="vsug" id="vl-sug"></div></div>')+
-  (nv?'':'<button type="button" class="vla-sup" data-vlsup="'+c+'|'+i+'">Enlever cette ligne</button>')+
-  '</div>';
+  N.zone(
+   (fo!=null?N.grp('',['<div class="nsl-r nsl-txt"><p class="vst vla-n">Recopiez le prix d\'achat HT écrit sur le devis du fournisseur, ou laissez Cliky le lire :</p>'+lirePrixHTML()+'</div>']):'')+
+   /* 3/12 Cyril « on devrait pouvoir choisir une pose aussi » : en ajoutant une ligne, Matériau ou Pose */
+   (nv&&fo==null&&MODE!=='nd'?N.choix(['<button type="button" data-vlty="+materiaux" aria-pressed="'+(c==='materiaux')+'">Matériau</button>','<button type="button" data-vlty="+main_oeuvre" aria-pressed="'+(c!=='materiaux')+'">Pose</button>']):'')+
+   N.grp('',[rQ,rU,rP,rT])+
+   ferme(N.grp('Unité',UN.map(function(x){return N.li({at:'data-vlau="'+x+'"',b:x,go:false,cl:''})}).concat([N.champ({b:'Autre',in:'<input id="vl-ua" class="vla-ua" placeholder="ex. plaque" aria-label="Autre unité">'})]),'vlz-ch vlz-un'))+
+   (GR.length?ferme(N.grp('Quel travail ?',GR.map(function(g){return N.li({at:'data-vlag="'+esc(g)+'"',b:g,go:false,cl:gc===g?'on':''})}),'vlz-ch vlz-gr'))+
+    '<select id="vl-g" hidden>'+GR.map(function(g){return '<option'+(gc===g?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'</select>':'')+
+   (fo!=null?'':(nv?function(x){return x}:ferme)(N.grp(nv?'Chercher un produit':'Changer de produit',['<div class="nsl-r nsl-txt vchg'+(nv?' vla-ouv':'')+'"><input id="vl-s" class="vla-s" type="search" autocomplete="off" enterkeyhint="search" aria-label="Chercher un produit" placeholder="'+(c==='materiaux'?'Un mot : laine, rail, ba13…':'Un mot : pose, joints, dépose…')+'" value="'+esc(nv?'':motsCle(l.libelle,c))+'"><div class="vsug" id="vl-sug"></div></div>'],'vlz-ch vlz-chg')))+
+   (nv?'':N.grp('',[N.li({at:'data-vlsup="'+c+'|'+i+'"',b:'Enlever cette ligne',go:false,cl:'nsl-rouge'})]))
+  ,'','vla-z');
  var r=fo!=null?'f|'+fo:nv?'+'+c:c+'|'+i;
  ouvrir((MODE==='nd'&&nv?'Ajouter une ligne':fo!=null?'Prix du fournisseur':nv?(c==='materiaux'?'Ajouter un matériau':'Ajouter de la main-d\'œuvre'):'Modifier la ligne')+'<small>'+esc(MODE==='nd'?'Nouveau devis':k0())+'</small>',h,'<div class="vla-ft"><button class="vbtn" type="button" data-vretour>‹ Retour</button><button class="vbtn go" type="button" data-vlok="'+r+'">Enregistrer</button></div>');
  ['#vl-q','#vl-p','#vl-l'].forEach(function(s){$(s).addEventListener('input',vlMaj)});$('#vl-ua').addEventListener('input',function(){$('#vl-u').value=this.value.trim();vlMaj(1)});vlMaj();
@@ -1066,12 +1071,15 @@ function prendrePrixLu(l,fo){var p=$('#vl-p'),z=$('#vl-lr');if(!p)return;p.value
  if(z){z.hidden=false;z.innerHTML='<p class="vst vla-ok">✓ Cliky a lu <b>'+esc(l.designation||'la ligne')+'</b>'+(fo?' chez '+esc(fo):'')+' : <b>'+eur(+l.prix_ht)+' HT</b>. Vérifiez, puis « Enregistrer ».</p>'}}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vlsl]');if(!b)return;var z=$('#vl-lr'),l=z&&z._L&&z._L[+b.getAttribute('data-vlsl')];if(l)prendrePrixLu(l,'')});
 (function(){var c=document.createElement('style');c.textContent='.vla-lu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 10px}.vla-lu button{appearance:none;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 4px;border-radius:16px;border:1px solid var(--pdw-line,rgba(20,24,42,.1));background:var(--surface,#fff);color:inherit;font:700 13px var(--f);cursor:pointer}.vla-lu button svg,.vla-lu button .pci,.vla-lu button i{width:18px!important;height:18px!important;flex:none}.vla-lr{margin:0 0 10px}.vla-lr .vst{padding:0}.vla-ok{color:var(--ok,#2F7D4F)}.vla-lch{appearance:none;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 12px;margin-top:6px;border-radius:12px;border:1px solid var(--pdw-line,rgba(20,24,42,.1));background:var(--surface,#fff);color:inherit;font:600 13.5px var(--f);cursor:pointer}.vla-lch span{min-width:0}.vla-sp{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:vlasp .8s linear infinite;vertical-align:-1px}@keyframes vlasp{to{transform:rotate(360deg)}}:root[data-theme="dark"] .vla-lu button,:root[data-theme="dark"] .vla-lch{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}';document.head.appendChild(c)})();
+/* 11/12 : ouvrir / fermer un choix (unité, travail) en lignes ; la fenêtre se recoupe en pages ‹ › et va à la page du choix */
+function vlCh(g,ouv){if(!g)return;document.querySelectorAll('.vlz-ch').forEach(function(x){if(x!==g&&!x.classList.contains('vlz-chg')){x.setAttribute('data-nslc','0');x.hidden=true}});g.setAttribute('data-nslc',ouv?'1':'0');g.hidden=!ouv;
+ var z=document.querySelector('#vov-b .vla-z');if(z&&window.NSL&&NSL.recoupe){NSL.recoupe(z);if(ouv&&z.nslPage){var r=g.querySelector('.nsl-r');for(var i=0;i<9;i++){z.nslPage(i);if(r&&!r.hidden)break}}}}
 function vlMaj(tape){var q=$('#vl-q'),p=$('#vl-p'),u=$('#vl-u'),ua=$('#vl-ua'),nm=$('#vl-l');if(!q||!p)return;var uv=(u&&u.value.trim())||'',std=['m²','ml','u','h','forfait'].indexOf(uv)>=0;
  if(nm){nm.style.height='auto';nm.style.height=nm.scrollHeight+'px'}
  if(ua&&tape!==1)ua.value=std?'':uv;
  $('#vl-t').textContent=eur(nb(q.value)*nb(p.value));var e=$('#vl-eq');if(e)e.textContent=(q.value||'0')+(uv?' '+uv:'')+' × '+(p.value||'0')+' €';
  var pu=$('#vl-pu');if(pu)pu.textContent=uv?'/ '+uv:'';var qu=$('#vl-qu');if(qu)qu.textContent=uv==='forfait'?'':uv;
- [q,p].forEach(function(x){x.style.width=Math.max(1,(x.value||x.placeholder||'').length)+.4+'ch'});
+ [q,p].forEach(function(x){x.style.setProperty('width',Math.max(1,(x.value||x.placeholder||'').length)+.4+'ch','important')});
  var cp=$('#vl-cap'),g0=$('#vl-g');if(cp)cp.textContent=(cp.textContent.split(' · ')[0])+(g0&&g0.value?' · '+g0.value:'');var ub=$('#vl-ub');if(ub)ub.textContent=uv?'en '+uv:'unité';
  document.querySelectorAll('[data-vlau]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-vlau')===uv)});
  if(ua)ua.classList.toggle('on',!!uv&&!std);
@@ -1084,11 +1092,11 @@ function vlMaj(tape){var q=$('#vl-q'),p=$('#vl-p'),u=$('#vl-u'),ua=$('#vl-ua'),n
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vlau],[data-vlag],[data-vlachg],[data-vlaq],[data-vlauo],[data-vlago],[data-vlty],.vla-dk.vla-ro');if(!b)return;
  if(b.classList&&b.classList.contains('vla-ro')){if(!e.target.closest('button'))b.querySelector('[data-vlachg]').click();return}
  if(b.hasAttribute('data-vlty')){if(b.getAttribute('aria-pressed')!=='true')ligneV(b.getAttribute('data-vlty'));return}
- if(b.hasAttribute('data-vlauo')||b.hasAttribute('data-vlago')){var zz=document.querySelector(b.hasAttribute('data-vlauo')?'.vla-un':'.vla-gr');if(zz){zz.hidden=!zz.hidden;b.classList.toggle('on',!zz.hidden)}return}
+ if(b.hasAttribute('data-vlauo')||b.hasAttribute('data-vlago')){var zz=document.querySelector(b.hasAttribute('data-vlauo')?'.vlz-un':'.vlz-gr');if(zz){vlCh(zz,zz.getAttribute('data-nslc')!=='1')}return}
  if(b.hasAttribute('data-vlaq')){var q=$('#vl-q');q.value=qte(Math.max(0,Math.round((nb(q.value)+(+b.getAttribute('data-vlaq')))*100)/100));vlMaj()}
- else if(b.hasAttribute('data-vlau')){$('#vl-u').value=b.getAttribute('data-vlau');vlMaj();var un=document.querySelector('.vla-un');if(un)un.hidden=true}
- else if(b.hasAttribute('data-vlag')){var g=$('#vl-g');if(g){g.value=b.getAttribute('data-vlag');vlMaj()}var gr=document.querySelector('.vla-gr');if(gr)gr.hidden=true}
- else{var z=$('#vl-s');if(z){z.closest('.vchg').classList.add('vla-ouv');z.closest('.vchg').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){try{z.focus({preventScroll:true});z.select()}catch(x){}},350)}}});
+ else if(b.hasAttribute('data-vlau')){$('#vl-u').value=b.getAttribute('data-vlau');vlMaj();vlCh(document.querySelector('.vlz-un'),false)}
+ else if(b.hasAttribute('data-vlag')){var g=$('#vl-g');if(g){g.value=b.getAttribute('data-vlag');vlMaj()}vlCh(document.querySelector('.vlz-gr'),false)}
+ else{var z=$('#vl-s');if(z){z.closest('.vchg').classList.add('vla-ouv');vlCh(z.closest('.vlz-chg'),true);z.closest('.vchg').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){try{z.focus({preventScroll:true});z.select()}catch(x){}},350)}}});
 var SUGM2=null;function choisirSug(i){var b=SUG[i];if(!b)return;var mm=/([\d]+(?:[.,]\d+)?)\s*m²/.exec(b.t||'')||/([\d]+(?:[.,]\d+)?)\s*m²/.exec(b.d||'');SUGM2=mm?parseFloat(mm[1].replace(',','.')):0;$('#vl-l').value=b.d;$('#vl-u').value=b.u||'u';if(b.p)$('#vl-p').value=String(b.p).replace('.',',');
  /* la quantité suit les m² (ou ml) à couvrir : nouveau produit = nouvelle surface par rouleau, plaque, barre… */
  var qa=false;if(VLB){var u1=(b.u||'')===VLB.u?1:parU((b.t||'')+' '+b.d,VLB.u)||(VLB.u==='m²'?SUGM2:0);VLPU=u1;if(u1>0){$('#vl-q').value=qte(u1===1?VLB.v:Math.ceil(VLB.v/u1-1e-9));qa=true}}

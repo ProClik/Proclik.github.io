@@ -29,9 +29,9 @@
  function zone(h,id,cl){return '<div class="nsl'+(cl?' '+cl:'')+'"'+(id?' id="'+id+'"':'')+'>'+h+'</div>'}
 
  /* arrondis : la première et la dernière ligne VISIBLE de chaque groupe (les lignes cachées par les pages ne comptent pas) */
- function bouts(z){[].forEach.call(z.querySelectorAll('.nsl-c'),function(c){var V=[].filter.call(c.children,function(r){return !r.hidden});
+ function bouts(z){[].forEach.call(z.querySelectorAll('.nsl-c'),function(c){var V=[].filter.call(c.children,function(r){return !r.hidden&&r.style.display!=='none'});
   [].forEach.call(c.children,function(r){r.classList.remove('nsl-1','nsl-n')});if(V.length){V[0].classList.add('nsl-1');V[V.length-1].classList.add('nsl-n')}
-  var g=c.parentNode;g.hidden=!V.length})}
+  var g=c.parentNode;g.hidden=!V.length||g.getAttribute('data-nslc')==='0'})}
  /* pages ‹ › : chaque ligne (ou rangée de choix) va sur une page ; un groupe coupé garde son titre sur sa première page seulement */
  function pages(z){if(!z.offsetParent||z.dataset.nslp)return;z.dataset.nslp=1;bouts(z);
   if(!z.clientHeight||z.scrollHeight<=z.clientHeight+1)return;
@@ -39,7 +39,7 @@
   var b=d.createElement('div');b.className='iv-pg nsl-pg';b.innerHTML='<button type="button" aria-label="Page précédente">‹</button><span>1 sur 2</span><button type="button" aria-label="Page suivante">›</button>';
   z.parentNode.insertBefore(b,z.nextSibling);var H=z.clientHeight;
   /* la carte du haut (.nsl-h) et les petites phrases (.nsl-p) comptent aussi dans la hauteur des pages */
-  var U=[].slice.call(z.querySelectorAll(':scope>.nsl-h,.nsl-c>*,.nsl-q,:scope>.nsl-p')),zt=z.getBoundingClientRect().top,bar=0,P=[[]],y0=null;
+  var U=[].slice.call(z.querySelectorAll(':scope>.nsl-h,.nsl-c>*,.nsl-q,:scope>.nsl-p')).filter(function(u){return !u.closest('[data-nslc="0"]')})/* 11/12 : un choix replié (data-nslc="0") ne compte pas */,zt=z.getBoundingClientRect().top,bar=0,P=[[]],y0=null;
   U.forEach(function(u){var g=u.closest('.nsl-g');if(!g){var tp=u.getBoundingClientRect().top-zt,bt=u.getBoundingClientRect().bottom-zt;if(y0===null)y0=tp;if(bt-y0>H-bar&&P[P.length-1].length){P.push([]);y0=tp}P[P.length-1].push(u);return}
    var t=g.querySelector(':scope>.nsl-t'),first=u.classList.contains('nsl-q')||u===g.querySelector('.nsl-c').firstElementChild;
    var top=(first&&t?t.getBoundingClientRect().top:u.getBoundingClientRect().top)-zt,bot=u.getBoundingClientRect().bottom-zt;
@@ -54,10 +54,15 @@
   /* une case remplie avec le clavier passe à la page où elle est */
   z.addEventListener('focusin',function(ev){for(var i=0;i<P.length;i++)if(P[i].some(function(u){return u.contains(ev.target)})){if(i!==k){k=i;va()}break}});
   z.nslPage=function(i){k=Math.max(0,Math.min(P.length-1,i));va()};va()}
- var t=0;function tout(){clearTimeout(t);t=setTimeout(function(){[].forEach.call(d.querySelectorAll('#x-in .nsl'),pages)},30)}
+ /* 11/12 : aussi la fenêtre du pré-devis (.vov) et Créer un devis (#dsv) */
+ var Z='#x-in .nsl,.vov .nsl,#dsv .nsl';
+ var t=0;function tout(){clearTimeout(t);t=setTimeout(function(){[].forEach.call(d.querySelectorAll(Z),pages)},30)}
  function go(){var xi=d.getElementById('x-in');if(!xi)return setTimeout(go,300);new MutationObserver(tout).observe(xi,{childList:true,subtree:true});
+  new MutationObserver(function(M){if(M.some(function(m){var t=m.target;return t.closest&&t.closest('.vov,#dsv')}))tout()}).observe(d.body,{childList:true,subtree:true});
   /* nouvelle taille d'écran (iPad tourné) : on recoupe les pages */
-  addEventListener('resize',function(){[].forEach.call(d.querySelectorAll('#x-in .nsl'),function(z){delete z.dataset.nslp;var n=z.nextElementSibling;if(n&&n.classList.contains('nsl-pg'))n.remove();[].forEach.call(z.querySelectorAll('[hidden]'),function(u){if(u.matches('.nsl-c>*,.nsl-q,.nsl-g,.nsl-t,.nsl-h,.nsl-p'))u.hidden=false})});tout()})}
+  addEventListener('resize',function(){[].forEach.call(d.querySelectorAll(Z),function(z){delete z.dataset.nslp;var n=z.nextElementSibling;if(n&&n.classList.contains('nsl-pg'))n.remove();[].forEach.call(z.querySelectorAll('[hidden]'),function(u){if(u.matches('.nsl-c>*,.nsl-q,.nsl-g,.nsl-t,.nsl-h,.nsl-p')&&!u.hasAttribute('data-nslc'))u.hidden=false})});tout()})}
  if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',go);else go();
- window.NSL={li:li,champ:champ,grp:grp,choix:choix,zone:zone,haut:haut,e:e,pages:function(){tout()}};
+ /* recouper une zone dont le contenu a changé de taille (liste de produits proposés…) */
+ function recoupe(z){if(!z)return;delete z.dataset.nslp;var n=z.nextElementSibling;if(n&&n.classList.contains('nsl-pg'))n.remove();[].forEach.call(z.querySelectorAll('[hidden]'),function(u){if(u.matches('.nsl-c>*,.nsl-q,.nsl-g,.nsl-t,.nsl-h,.nsl-p')&&!u.hasAttribute('data-nslc'))u.hidden=false});pages(z)}
+ window.NSL={li:li,champ:champ,grp:grp,choix:choix,zone:zone,haut:haut,e:e,pages:function(){tout()},recoupe:recoupe,bouts:bouts};
 })();

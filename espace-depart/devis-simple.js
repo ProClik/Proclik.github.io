@@ -293,6 +293,8 @@ function rendre(){if(!S||!ov)return;var y=ov.querySelector('.ds-liste'),sy=y?y.s
  else h=S.etape===2?ecranBase(false):ecranLignes(false);
  ov.innerHTML='<div class="ds-in">'+h+'</div>'+(S.feuille?'<div class="ds-voile" data-ds="ferf"></div><div class="ds-feuille" role="dialog">'+S.feuille+'</div>':'');
  var y2=ov.querySelector('.ds-liste');if(y2&&sy)y2.scrollTop=sy;var f2=ov.querySelector('.ds-feuille');if(f2&&fsy)f2.scrollTop=fsy;
+ /* 11/12 : les lignes (brique commune) prennent leur hauteur après coup → les pages ‹ › de la liste se recalculent */
+ if(window.RFPG)setTimeout(window.RFPG,300);
  /* la feuille d’un travail garde le prix à jour même si l’écran se redessine pendant le calcul */
  var zp=f2&&F&&F.o&&f2.querySelector('[data-dsp]');if(zp)zp.innerHTML=zonePrix();garder()}
 function bandeauReprise(){var r=S.reprise;if(!r)return '';var n=(r.lignes||[]).length,o=(r.ouvrages||[]).length;
@@ -325,7 +327,7 @@ function ecranBase(cote){var G=groupes(),nT=G.reduce(function(s,g){return s+g.n}
 function aConfirmer(){return B.articles.filter(function(a){return a.provisoire&&a.pc>0}).sort(function(a,b){return (a.k==='prestation'?0:1)-(b.k==='prestation'?0:1)})}
 function haut(){var h='',P=aConfirmer().length;
  if(P)h+='<button type="button" class="ds-alerte" data-ds="prix"><span class="ds-ic">'+IC.prix+'</span><span class="ds-tx"><b>'+P+' prix à confirmer</b><small>Vérifiez-les une fois : vos devis seront justes. Un toucher par prix.</small></span><span class="ds-rond p">'+IC.ch+'</span></button>';
- h+='<div class="ds-sec">TRAVAUX COMPLETS <span>· Cliky compte tout : fournitures, vis, bandes, pose</span></div><div class="ds-tuiles">'+ORDRE.map(function(t){return '<button type="button" class="ds-tuile" data-ds="ouv" data-id="'+t+'"><span>'+ICT[t]+'</span>'+esc(OUV[t].nom.replace(' d’un mur','').replace(' (pose)',''))+'</button>'}).join('')+'</div>';
+ h+='<div class="ds-sec">TRAVAUX COMPLETS <span>· Cliky compte tout : fournitures, vis, bandes, pose</span></div>'+tuilesN()+'';
  var H=habituels();if(H.length)h+='<div class="ds-sec">'+IC.etoile+' VOS HABITUELS</div><div class="ds-card">'+H.map(article).join('')+'</div>';
  var A=anciens();if(A.length)h+='<button type="button" class="ds-btn cl ds-anc" data-ds="anciens">'+IC.hist+' Repartir d’un devis déjà fait</button>';
  return h}
@@ -349,6 +351,16 @@ function depart2(v){var np=nPoses(),nr=nProd(),nf=nFour(),h='';
  else{h+='<div class="ds-hero"><small>ÉTAPE 2</small><b>Qu’ajoutez-vous<br>au devis ?</b></div><div class="ds-pils">'+C.map(function(c,k){return '<button type="button" class="ds-pl'+(k===0?' plein':'')+'" data-ds="grp" data-id="'+c[0]+'"><span class="ds-pi">'+c[1]+'</span><span class="ds-bt"><b>'+c[2]+'</b><small>'+esc(c[3])+'</small></span>'+IC.ch+'</button>'}).join('')+'</div><div class="ds-cree"><button type="button" class="ds-pil" data-ds="main" data-id="pose">'+IC.plus+' Créer une pose</button><button type="button" class="ds-pil" data-ds="main" data-id="prod">'+IC.plus+' Créer un produit</button></div>'}
  return '<div class="ds-dep v'+v+'">'+h+'</div>'+suiteDep()}
 function departA(){var np=nPoses(),nr=nProd(),nf=nFour(),h='<div class="ds-dep">';
+ /* 11/12 nouveau style (consigne Cyril : plus de tuiles dans les fenêtres) : le départ en lignes de la brique commune (NSL) */
+ var N=window.NSL;if(N&&document.documentElement.classList.contains('ns')){var P0=aConfirmer().length;
+  h='<div class="ds-dep ds-depn">'+N.zone(N.grp('',[N.li({at:'data-ds="grp" data-id="trav"',ic:IC.tr,b:'Un travail complet',s:'Cloison, sol, peinture… Cliky compte tout'}),
+    N.li({at:'data-ds="grp" data-id="mo"',ic:IC.pose,b:'Une pose',s:np+' prix de main-d’œuvre'}),
+    N.li({at:'data-ds="grp" data-id="prod"',ic:IC.prod,b:'Un produit',s:nr+' produits'+(nf>1?' · '+nf+' fournisseurs':'')})])+
+   N.grp('',[N.li({at:'data-ds="main" data-id="pose"',ic:IC.plus,b:'Créer une pose'}),N.li({at:'data-ds="main" data-id="prod"',ic:IC.plus,b:'Créer un produit'})])+
+   (P0?N.grp('',[N.li({at:'data-ds="prix"',ic:IC.prix,b:P0+' prix à confirmer',s:'Vérifiez-les une fois : vos devis seront justes.',al:true})]):''),'','ds-z')+'</div>';
+  var H0=habituels();if(H0.length)h+='<div class="ds-sec">'+IC.etoile+' VOS HABITUELS</div><div class="ds-card">'+H0.map(article).join('')+'</div>';
+  if(anciens().length)h+='<button type="button" class="ds-btn cl ds-anc" data-ds="anciens">'+IC.hist+' Repartir d’un devis déjà fait</button>';
+  return h}
  h+='<button type="button" class="ds-big sombre" data-ds="grp" data-id="trav"><span class="ds-bi">'+IC.tr+'</span><span class="ds-bt"><b>Un travail complet</b><small>Cloison, sol, peinture… Cliky compte tout : fournitures, vis et pose.</small></span><span class="ds-bmini">'+['cloison','plafond','sol','peinture','elec'].map(function(t){return '<i>'+ICT[t]+'</i>'}).join('')+'</span><span class="ds-bgo">'+IC.ch+'</span></button>';
  h+='<div class="ds-duo">'+
   '<button type="button" class="ds-big" data-ds="grp" data-id="mo"><span class="ds-bi">'+IC.pose+'</span><b>Une pose</b><small>'+np+' prix de main-d’œuvre</small><span class="ds-bgo">'+IC.ch+'</span></button>'+
@@ -358,7 +370,11 @@ function departA(){var np=nPoses(),nr=nProd(),nf=nFour(),h='<div class="ds-dep">
  var A=anciens();if(A.length)h+='<button type="button" class="ds-btn cl ds-anc" data-ds="anciens">'+IC.hist+' Repartir d’un devis déjà fait</button>';
  var P=aConfirmer().length;if(P)h+='<button type="button" class="ds-alerte" data-ds="prix"><span class="ds-ic">'+IC.prix+'</span><span class="ds-tx"><b>'+P+' prix à confirmer</b><small>Vérifiez-les une fois : vos devis seront justes.</small></span><span class="ds-rond p">'+IC.ch+'</span></button>';
  return h}
-function tuilesTravaux(){return '<div class="ds-sec">UN TRAVAIL COMPLET <span>· Cliky compte tout : fournitures, vis, bandes, pose</span></div><div class="ds-tuiles">'+ORDRE.map(function(t){return '<button type="button" class="ds-tuile" data-ds="ouv" data-id="'+t+'"><span>'+ICT[t]+'</span>'+esc(OUV[t].nom.replace(' d’un mur','').replace(' (pose)',''))+'</button>'}).join('')+'</div>'}
+/* 11/12 nouveau style : les travaux complets en lignes (brique commune NSL), plus en tuiles */
+function tuilesN(){var N=window.NSL,nm=function(t){return OUV[t].nom.replace(' d’un mur','').replace(' (pose)','')};
+ if(N&&document.documentElement.classList.contains('ns'))return N.zone(N.grp('',ORDRE.map(function(t){return N.li({at:'data-ds="ouv" data-id="'+t+'"',ic:ICT[t],b:nm(t)})})),'','ds-z');
+ return '<div class="ds-tuiles">'+ORDRE.map(function(t){return '<button type="button" class="ds-tuile" data-ds="ouv" data-id="'+t+'"><span>'+ICT[t]+'</span>'+esc(nm(t))+'</button>'}).join('')+'</div>'}
+function tuilesTravaux(){return '<div class="ds-sec">UN TRAVAIL COMPLET <span>· Cliky compte tout : fournitures, vis, bandes, pose</span></div>'+tuilesN()+''}
 function listeBase(){var G=groupes(),q=sans(S.q).trim(),W=q.split(/\s+/).filter(Boolean),nT=G.reduce(function(s,g){return s+g.n},0),h='';
  if(!W.length&&S.g==='tous')return depart();
  if(!W.length&&S.g==='trav')return tuilesTravaux();
@@ -445,7 +461,7 @@ function dessinerF(){if(!F.pu0)F.pu0=F.pu;var a=F.a,man=F.main,tot=r2(F.q*F.pu);
  if(man)h+='<div class="ds-fq">'+(F.i!=null?'La ligne':F.kind==='pose'?'Créer une pose':F.kind==='prod'?'Créer un produit':'Écrire ma ligne')+'</div><label class="ds-champ">Ce que vous faites ou fournissez<textarea data-dsf="lib" rows="2" placeholder="Ex. : Dépose de l’ancien placard">'+esc(F.lib)+'</textarea></label>';
  else h+='<div class="ds-row ds-fhd"><span class="ds-ic">'+(F.ic||'')+'</span><span class="ds-tx"><b>'+esc(F.lib)+'</b><small>'+esc(a?nomDe(a):'')+(F.prov?' <em class="ds-tag">prix à confirmer</em>':'')+'</small></span></div>';
  h+='<div class="ds-fq">Combien ?</div><div class="ds-st"><button type="button" class="ds-mb" data-ds="moins" aria-label="Un de moins">−</button><label class="ds-qv"><input data-dsf="q" inputmode="decimal" value="'+qf(F.q)+'" aria-label="Quantité"><small>'+(man?'':esc(pluriel(F.u,F.q)))+(F.m2?' · soit '+qf(r2(F.q*F.m2))+' '+F.mu:'')+'</small></label><button type="button" class="ds-mb" data-ds="plus" aria-label="Un de plus">＋</button></div>';
- if(man)h+='<div class="ds-2"><label class="ds-champ">Unité<input data-dsf="u" value="'+esc(F.u)+'" placeholder="m², u, h…"></label><label class="ds-champ">Prix de vente HT<input data-dsf="pu" inputmode="decimal" value="'+(F.pu?qf(F.pu):'')+'" placeholder="0,00"></label></div>';
+ if(man)h+=(window.NSL&&document.documentElement.classList.contains('ns')?NSL.zone(NSL.grp('',[NSL.champ({b:'Unité',in:'<input data-dsf="u" value="'+esc(F.u)+'" placeholder="m², u, h…">'}),NSL.champ({b:'Prix de vente HT',in:'<input data-dsf="pu" inputmode="decimal" value="'+(F.pu?qf(F.pu):'')+'" placeholder="0,00">'})]),'','ds-z'):'<div class="ds-2"><label class="ds-champ">Unité<input data-dsf="u" value="'+esc(F.u)+'" placeholder="m², u, h…"></label><label class="ds-champ">Prix de vente HT<input data-dsf="pu" inputmode="decimal" value="'+(F.pu?qf(F.pu):'')+'" placeholder="0,00"></label></div>');
  else{h+='<div class="ds-ln"><span>Prix de vente HT</span>'+(F.edp?'<input class="ds-pin" data-dsf="pu" inputmode="decimal" value="'+qf(F.pu)+'">':'<b>'+eur(F.pu)+' <button type="button" class="ds-mod" data-ds="edp">Changer</button></b>')+'</div>'+
   (F.m2&&F.mu!=='pièce'?'<div class="ds-ln s"><span>Soit <b data-dsm>'+eurF(F.pu/F.m2)+'</b> HT '+esc(parU(F.mu))+'</span><label class="ds-enm">ou en '+esc(F.mu)+' <input data-dsf="m2q" inputmode="decimal" placeholder="'+esc(F.mu)+'"></label></div>':F.m2?'<div class="ds-ln s"><span>Soit <b data-dsm>'+eurF(F.pu/F.m2)+'</b> HT la pièce</span></div>':'');
   /* d'où vient le prix */

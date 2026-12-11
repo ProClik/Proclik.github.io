@@ -1220,7 +1220,7 @@ page();if(window.PCF2Rendre)PCF2Rendre();
 /* 8/12 15h45 idée 1-2 (Cyril : « aucune page ne défile » ; « trop d'éléments → pages ‹ › plutôt que changer la forme »).
    Une liste trop longue pour sa place (Devis, Factures, Dépenses, Achats…) ne défile plus dans son cadre :
    elle est coupée en pages qui tiennent entières, avec ‹ 1 / 3 › en bas. La page choisie est gardée au retour. */
-(function(){var CLIP="#chx .chw-sous .ch-ph,#chx .chw-sous>.ch-pane:has(>.trw-av)",SEL="#vsheet #vex,.dvw-l,#vpd,#a-four,#chx .ch-top>.col,.view .clw-l,#rfpl .rfeq-d,.prw-l,.pdw-l.pdw-pl-on,#vov-b:has(>.cl-sup-p),#vov-b:has(>.vla),.ds-liste.ds-lb,"+CLIP/* 11/12 fil Devis : grande liste du pré-devis, corbeille, Créer un devis en pages ‹ › */,WR=".bk,.card.lst,.dvw-l,.grid2,.col,#chx .trw-av,#chx .trw-l,.dvw-l .vl,#vpd>.vl,.pdw-l .vtrv,.pdw-l details.vtrv-g[open],#vov-b .cl-sup-p,.ds-dep,.ds-dep>.ds-duo,#dsv .ds-tuiles,#vov-b>.vla,#vov-b .vla-2"/* 10/12 : les lignes de l'Avancement se rangent en pages une à une */,TT=".fvw-gt,.sec-h,.ns-gt,.pdv-gt,.vtrv-g>summary",PGS={};try{PGS=JSON.parse(sessionStorage.getItem("rf-pages")||"{}")}catch(e){}
+(function(){var CLIP="#chx .chw-sous .ch-ph,#chx .chw-sous>.ch-pane:has(>.trw-av)",SEL="#vsheet #vex,.dvw-l,#vpd,#a-four,#chx .ch-top>.col,.view .clw-l,#rfpl .rfeq-d,.prw-l,.pdw-l.pdw-pl-on,#vov-b:has(>.cl-sup-p),.ds-liste.ds-lb,"+CLIP/* 11/12 fil Devis : grande liste du pré-devis, corbeille, Créer un devis en pages ‹ › */,WR=".bk,.card.lst,.dvw-l,.grid2,.col,#chx .trw-av,#chx .trw-l,.dvw-l .vl,#vpd>.vl,.pdw-l .vtrv,.pdw-l details.vtrv-g[open],#vov-b .cl-sup-p,#dsv .ds-dep,#dsv .nsl,#dsv .nsl-g,#dsv .nsl-c"/* 10/12 : les lignes de l'Avancement se rangent en pages une à une */,TT=".fvw-gt,.sec-h,.ns-gt,.pdv-gt,.vtrv-g>summary,#dsv .nsl-t",PGS={};try{PGS=JSON.parse(sessionStorage.getItem("rf-pages")||"{}")}catch(e){}
  /* 11/12 : une fenêtre en position fixe (grande liste du pré-devis) n'a pas d'offsetParent */
  function vu(c){return !!(c.offsetParent||(c.isConnected&&c.getClientRects().length))}
  function cle(c){var v=c.closest("[id^=v-]"),s=v&&v.querySelector(".seg .on,[aria-selected=true],.rfpg-seg .on");return (v?v.id:"")+"|"+(c.id||c.className.replace(/\brf-pg-on\b/g,"").trim().split(/\s+/).slice(-1)[0])+"|"+(s?s.textContent.trim():"")}
@@ -1229,15 +1229,15 @@ page();if(window.PCF2Rendre)PCF2Rendre();
    b.addEventListener("click",function(e){var t=e.target.closest("button");if(!t||t.disabled)return;e.stopPropagation();var k=cle(c);PGS[k]=(PGS[k]||0)+(t.classList.contains("rf-pgs")?1:-1);try{sessionStorage.setItem("rf-pages",JSON.stringify(PGS))}catch(x){}c._rfpgSig="";cal(c)});c.appendChild(b)}return b}
  /* 11/12 nouveau style : les rangées qui se suivent forment un groupe blanc arrondi (coins en haut sur la 1re, en bas sur la dernière),
     recalculé à chaque changement de page ‹ › (les rangées des autres pages sont cachées) */
- function nsRuns(c){if(!document.documentElement.classList.contains("ns"))return;var U=unites(c).filter(function(u){return u.getClientRects().length&&!u.classList.contains("rf-pgr")}),tt=function(u){return !u||u.matches(TT)||!u.matches(".cf-li,.chrow,.card.lst>.pk,button,a,.vcw,.vla-w")};
+ function nsRuns(c){if(!document.documentElement.classList.contains("ns"))return;var U=unites(c).filter(function(u){return u.getClientRects().length&&!u.classList.contains("rf-pgr")}),tt=function(u){return !u||u.matches(TT)||!u.matches(".cf-li,.chrow,.card.lst>.pk,button,a,.vcw")};
   /* une suite de lignes entre deux titres ; sur iPad / PC la liste peut être en 2 colonnes : chaque colonne arrondie en haut et en bas */
   var run=[],fin=function(){var R=run.map(function(u){return [u,u.getBoundingClientRect()]});R.forEach(function(a){var au=false,de=false;
     R.forEach(function(b){if(b===a||Math.abs(b[1].left-a[1].left)>4)return;if(b[1].top<a[1].top-2)au=true;if(b[1].top>a[1].top+2)de=true});
     a[0].classList.toggle("ns-rf",!au);a[0].classList.toggle("ns-rl",!de)});run=[]};
   U.forEach(function(u){if(tt(u)){fin();return}run.push(u)});fin()}
  window.RFNSRUNS=function(){document.querySelectorAll(SEL).forEach(nsRuns)};
- function cal(c){cal0(c);nsRuns(c)}
- function cal0(c){if(!c.isConnected||!vu(c))return;var U=unites(c).filter(function(u){return !u.hidden&&(u.style.display!=="none"||u._rfpgH)});
+ function cal(c){cal0(c);nsRuns(c);/* 11/12 lignes de la brique commune coupées en pages : coins de la 1re et de la dernière ligne visibles */if(window.NSL&&NSL.bouts)[].forEach.call(c.querySelectorAll(".nsl"),NSL.bouts)}
+ function cal0(c){if(!c.isConnected||!vu(c))return;/* 11/12 : un groupe de lignes caché par les pages d'avant (NSL.bouts) se remontre avant de recompter */[].forEach.call(c.querySelectorAll(".nsl-g[hidden]:not([data-nslc='0'])"),function(g){var z=g.closest(".nsl"),n=z&&z.nextElementSibling;if(!(n&&n.classList.contains("nsl-pg")))g.hidden=false});var U=unites(c).filter(function(u){return !u.hidden&&(u.style.display!=="none"||u._rfpgH)});
   U.forEach(function(u){if(u._rfpgH){u.style.removeProperty("display");u._rfpgH=0}});U=U.filter(function(u){return u.getClientRects().length});var b=c.querySelector(":scope>.rf-pgr");if(b)b.hidden=true;c.classList.remove("rf-pg-on");var w=c.closest(".dvw-lw");if(w)w.classList.remove("rf-pg-on");
   var H=c.clientHeight,lim=null;
   /* 9/12 rien sous la barre : une liste qui ne déborde pas d'elle-même mais que son cadre (ou la barre du bas) coupe (Photos, Travaux du chantier sur iPhone SE) */
