@@ -532,7 +532,7 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
     sm=TLV==="a"?SO+SC+SA:TLV==="b"?SO+SC:SA+SO+SC}
   pan.classList.add("rfm","rfx");pan.classList.toggle("ns-tout",NS);
   /* 11/12 21h54 Cyril « les mettre rouge comme ça j'aime pas du tout » : MAQUETTES ?tlr=a point rouge / b phrase sous le nom / c pastille iPhone */
-  ["a","b","c"].forEach(function(k){pan.classList.toggle("ns-tlr-"+k,new RegExp("[?&]tlr="+k).test(location.search))});
+  ["a","b","c"].forEach(function(k){pan.classList.toggle("ns-tlr-"+k,new RegExp("[?&]tlr="+k).test(location.search))});pan.classList.toggle("ns-tlp-s",/[?&]tlp=s/.test(location.search));
   var demo=!!(A.donnees()||{}).demo;
   pan.innerHTML='<div class="rfb"><div class="rft"><h1>Tout l’Espace</h1>'+(demo?'<button type="button" class="rfdemo" data-rfcx="1" aria-label="Mode démo : se connecter">Démo</button>':"")+'<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2th="1" aria-label="'+(INV()?"Passer en jour":nuit?"Passer en inversé":"Passer en nuit")+'">'+(INV()?I.soleil:nuit?I.inv:I.lune)+
     '</button><button type="button" class="rfav" data-f2m="reglages" aria-label="Mon compte et réglages">'+esc((prenom()||"?").slice(0,2).toUpperCase())+"</button></div>"+
