@@ -541,7 +541,8 @@ function mosaique(){if(!pan||!tel())return;var RGI="",B=$$("[data-f2m]",pan).fil
          les options prises en icônes normales, puis la rangée se complète avec des options à découvrir, en plus clair (vitrine) */
       if(oit){var OL=window.PCOPT&&PCOPT.liste?Object.keys(PCOPT.liste):[],ON=OL.filter(function(k){return PCOPT.actif(k)===true}),
           DEC=OL.filter(function(k){return ON.indexOf(k)<0&&PCOPT.liste[k]&&PCOPT.liste[k].i}),
-          sOpt=[ON.length?ON.length+(ON.length>1?" branchées":" branchée"):"",DEC.length?DEC.length+" à découvrir":""].filter(Boolean).join(" · ");
+          CPT=window.PCMesOptions&&PCMesOptions.compte?PCMesOptions.compte():null,nOn=CPT?CPT.on.length:ON.length,nOff=CPT?CPT.off.length:DEC.length,
+          sOpt=[nOn?nOn+(nOn>1?" branchées":" branchée"):"",nOff?nOff+" à découvrir":""].filter(Boolean).join(" · ");
         SC=SC.replace(/<button[^>]*data-f2m="options"[\s\S]*?<\/button>/,"");
         var reste=(4-tO.length%4)%4||(tO.length?0:4),dec=DEC.slice(0,reste).map(function(k){var o=PCOPT.liste[k];
           return '<button type="button" class="ns-tgi ns-tgdec" data-f2m="options" data-nom="'+esc((o.n+" options").toLowerCase())+'" aria-label="'+esc(o.n)+' : à découvrir"><span class="ns-tgr">'+o.i+'</span><span class="ns-tgn">'+esc(o.n)+"</span></button>"});
