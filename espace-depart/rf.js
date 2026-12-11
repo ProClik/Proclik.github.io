@@ -496,14 +496,17 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
     var cpt=["options","reglages"],ord=["creer","cotes","plans","prix","produits"];
     sm=items.filter(function(x){return gros.indexOf(x.v)<0});
     var o1=sm.filter(function(x){return cpt.indexOf(x.v)<0}).sort(function(a,b){var i=ord.indexOf(a.v),j=ord.indexOf(b.v);return (i<0?99:i)-(j<0?99:j)}),o2=sm.filter(function(x){return cpt.indexOf(x.v)>=0});
-    sm=(o1.length?'<div class="ns-grp">'+o1.map(rang).join("")+"</div>":"")+(o2.length?'<div class="ns-grp">'+o2.map(rang).join("")+"</div>":"")}
+    /* « Mon compte » comme l'identifiant Apple en tête des Réglages : la personne (initiales, prénom), puis Options */
+    var moi=function(x){return x.v!=="reglages"?rang(x):'<button type="button" class="ns-r ns-moi" data-f2m="reglages" data-nom="réglages compte entreprise"><span class="ns-av">'+esc((prenom()||"?").slice(0,2).toUpperCase())+'</span><span class="ns-tx"><b>'+esc(prenom()||"Mon compte")+'</b><small>Mon entreprise, mon compte, réglages</small></span>'+NSCH+"</button>"};
+    o2.sort(function(a){return a.v==="reglages"?-1:1});
+    sm=(o1.length?'<div class="ns-h ns-th">Outils</div><div class="ns-grp">'+o1.map(rang).join("")+"</div>":"")+(o2.length?'<div class="ns-h ns-th">Mon compte</div><div class="ns-grp">'+o2.map(moi).join("")+"</div>":"")}
   pan.classList.add("rfm","rfx");pan.classList.toggle("ns-tout",NS);
   var demo=!!(A.donnees()||{}).demo;
   pan.innerHTML='<div class="rfb"><div class="rft"><h1>Tout l’Espace</h1>'+(demo?'<button type="button" class="rfdemo" data-rfcx="1" aria-label="Mode démo : se connecter">Démo</button>':"")+'<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2th="1" aria-label="'+(INV()?"Passer en jour":nuit?"Passer en inversé":"Passer en nuit")+'">'+(INV()?I.soleil:nuit?I.inv:I.lune)+
     '</button><button type="button" class="rfav" data-f2m="reglages" aria-label="Mon compte et réglages">'+esc((prenom()||"?").slice(0,2).toUpperCase())+"</button></div>"+
     '<label class="rfq">'+I.loupe+'<input type="search" id="rfm-q" autocomplete="off" enterkeyhint="go" placeholder="Chercher ou dire un écran…"><button type="button" class="rf-mi" data-f2m="micro" aria-label="Parler">'+I.mic+"</button></label>"+
     (sc?'<button type="button" class="rfsc" data-f2m="cliky"><span style="min-width:0;text-align:left"><b>Scanner</b><small>Un prix, un plan, une facture…'+(NS?" ":"<br>")+'Cliky s’en occupe</small></span><span class="rf-go">'+I.scan+"</span>"+(NS?NSCH:"")+"</button>":"")+
-    '</div><div class="rfmo'+(NS?" ns-tl":"")+'">'+(NS?'<div class="ns-tcs">'+big+"</div>":big)+sm+'<p class="rf-vide" hidden>Aucun écran ne porte ce nom.</p></div>';
+    '</div><div class="rfmo'+(NS?" ns-tl":"")+'">'+(NS?'<div class="ns-h ns-th">Aujourd’hui</div><div class="ns-tcs">'+big+"</div>":big)+sm+'<p class="rf-vide" hidden>Aucun écran ne porte ce nom.</p></div>';
   /* 4/12 16h56 « Cliky ne rend pas bien » : la marque d'option sort du coin (rond laiton qui débordait) et se range DANS la tuile, en haut à droite, au trait fin gris */
   $$(".rfmo .pc-optm",pan).forEach(function(o){var t=o.closest(".rf-bg,.rf-sm");if(t&&o.parentNode!==t){t.appendChild(o);o.classList.add("rf-opt")}});
   calMo();requestAnimationFrame(calMo);
