@@ -495,17 +495,27 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
     var rang=function(x){var k=petitN(x.v),n=x.n||k[0]||"",al=!!x.n||!!(k[0]&&k[1]);
       return '<button type="button" class="ns-r" data-f2m="'+esc(x.v)+'" data-nom="'+esc(x.nom.toLowerCase())+'"><span class="ns-ic">'+x.ico+(al?'<i class="ns-dot"></i>':"")+'</span><span class="ns-tx"><b>'+esc(x.nom)+"</b></span>"+(n?'<span class="ns-tl-n">'+n+"</span>":"")+NSCH+"</button>"};
     /* les outils d'abord, puis le compte (Options, Réglages) dans un groupe à part, comme les Réglages de l'iPhone */
-    var cpt=["options","reglages"],ord=["creer","cotes","plans","prix","produits"];
+    var cpt=["options","reglages"],ord=["creer","cotes","plans","prix","produits","monequipe"];
     sm=items.filter(function(x){return gros.indexOf(x.v)<0});
     var o1=sm.filter(function(x){return cpt.indexOf(x.v)<0}).sort(function(a,b){var i=ord.indexOf(a.v),j=ord.indexOf(b.v);return (i<0?99:i)-(j<0?99:j)}),o2=sm.filter(function(x){return cpt.indexOf(x.v)>=0});
     /* « Mon compte » comme l'identifiant Apple en tête des Réglages : la personne (initiales, prénom), puis Options */
-    var moi=function(x){return x.v!=="reglages"?rang(x):'<button type="button" class="ns-r ns-moi" data-f2m="reglages" data-nom="réglages compte entreprise"><span class="ns-av">'+esc((prenom()||"?").slice(0,2).toUpperCase())+'</span><span class="ns-tx"><b>'+esc(prenom()||"Mon compte")+'</b><small>Mon entreprise, mon compte, réglages</small></span>'+NSCH+"</button>"};
+    var moi=function(x){if(x.v!=="reglages")return rang(x).replace('<span class="ns-ic">','<span class="ns-av ns-avi">');return '<button type="button" class="ns-r ns-moi" data-f2m="reglages" data-nom="réglages compte entreprise"><span class="ns-av">'+esc((prenom()||"?").slice(0,2).toUpperCase())+'</span><span class="ns-tx"><b>'+esc(prenom()||"Mon compte")+'</b><small>Mon entreprise, mon compte, réglages</small></span>'+NSCH+"</button>"};
     o2.sort(function(a){return a.v==="reglages"?-1:1});
     /* 11/12 20h50 Cyril « un endroit où l'artisan sera souvent pour chercher les outils ? » : MAQUETTE à comparer (?tlg=1 ou pc-tl-grille=1),
        les outils en grille comme l'écran d'accueil de l'iPhone : rond gris clair, icône au trait fin, nom dessous, toujours à la même place */
-    var TLG=/[?&]tlg=1/.test(location.search)||localStorage.getItem("pc-tl-grille")==="1",
+    /* 11/12 21h15 CHOIX Cyril : la grille devient la version normale (?tlg=0 = ancienne liste, pour comparer) ;
+       1) Créer sort de la grille (le « + » de la barre du bas l'ouvre déjà) : Mon équipe prend la place quand l'option est prise, sinon 4 icônes ;
+       3) un outil qui a quelque chose à faire (Achats : réponse à lire, Produits : à vérifier) monte dans « Aujourd'hui » avec sa phrase,
+          et revient dans la grille quand c'est réglé */
+    var TLG=!/[?&]tlg=0/.test(location.search),
+      afaire=function(x){var k=petitN(x.v);return x.n?[x.n,1]:(k[0]&&k[1]?k:null)},
+      phr=function(v,n){return v==="prix"?n+(n>1?" réponses à lire":" réponse à lire"):v==="produits"?n+" à vérifier":n+" à faire"};
+    if(TLG){var urg=o1.filter(function(x){return x.v!=="creer"&&afaire(x)});
+      o1=o1.filter(function(x){return x.v!=="creer"&&urg.indexOf(x)<0});
+      if(urg.length)big=big.replace(/<\/div>$/,urg.map(function(x){return '<button type="button" class="ns-r ns-r2" data-f2m="'+esc(x.v)+'" data-nom="'+esc(x.nom.toLowerCase())+'"><span class="ns-ic">'+x.ico+'<i class="ns-dot"></i></span><span class="ns-tx"><b>'+esc(x.nom)+'</b></span><span class="ns-tl-n ns-tl-v">'+phr(x.v,afaire(x)[0])+"</span>"+NSCH+"</button>"}).join("")+"</div>")}
+    var
       cas=function(x){var k=petitN(x.v),al=!!x.n||!!(k[0]&&k[1]);return '<button type="button" class="ns-tgi" data-f2m="'+esc(x.v)+'" data-nom="'+esc(x.nom.toLowerCase())+'"><span class="ns-tgr">'+x.ico+(al?'<i class="ns-dot"></i>':"")+'</span><span class="ns-tgn">'+esc(x.nom)+"</span></button>"};
-    sm=(o1.length?'<div class="ns-h ns-th">Outils</div>'+(TLG?'<div class="ns-grp ns-tg">'+o1.map(cas).join("")+"</div>":'<div class="ns-grp">'+o1.map(rang).join("")+"</div>"):"")+(o2.length?'<div class="ns-h ns-th">Mon compte</div><div class="ns-grp">'+o2.map(moi).join("")+"</div>":"")}
+    sm=(o1.length?'<div class="ns-h ns-th">Outils</div>'+(TLG?'<div class="ns-grp ns-tg" style="--n:'+Math.max(4,Math.min(o1.length,5))+'">'+o1.map(cas).join("")+"</div>":'<div class="ns-grp">'+o1.map(rang).join("")+"</div>"):"")+(o2.length?'<div class="ns-h ns-th">Mon compte</div><div class="ns-grp">'+o2.map(moi).join("")+"</div>":"")}
   pan.classList.add("rfm","rfx");pan.classList.toggle("ns-tout",NS);
   var demo=!!(A.donnees()||{}).demo;
   pan.innerHTML='<div class="rfb"><div class="rft"><h1>Tout l’Espace</h1>'+(demo?'<button type="button" class="rfdemo" data-rfcx="1" aria-label="Mode démo : se connecter">Démo</button>':"")+'<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2th="1" aria-label="'+(INV()?"Passer en jour":nuit?"Passer en inversé":"Passer en nuit")+'">'+(INV()?I.soleil:nuit?I.inv:I.lune)+
