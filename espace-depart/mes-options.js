@@ -100,7 +100,9 @@ function ouvrir(){
 }
 function fermer(){clearInterval(tic);if(!pan)return;var p=pan;pan=null;bt.setAttribute('aria-pressed','false');p.classList.remove('on');setTimeout(function(){p.remove()},220);/* 29/11 : ouvert depuis Réglages → on y revient */if(p._par&&X.xrouvre&&!fermer.sansRetour)X.xrouvre(p._par)}
 d.addEventListener('keydown',function(e){if(e.key==='Escape'&&pan)fermer()});
-window.PCMesOptions={ouvrir:ouvrir,fermer:fermer};
+window.PCMesOptions={ouvrir:ouvrir,fermer:fermer,
+ /* 11/12 (fil Tout l'Espace) : le même compte que la fenêtre, pour la carte Mes options de Tout l'Espace (lien négoce compris) */
+ compte:function(){var L=liste();return {on:L.filter(function(k){return etat(k)===true}),off:L.filter(function(k){return etat(k)!==true})}}};
 
 /* ---------- dans les Réglages : une ligne qui ouvre le même panneau ---------- */
 var menu=$('#menu');
