@@ -988,7 +988,15 @@ function sugHTML(cle){var q=(($('#vl-s')||{}).value||'').trim(),L=SUG,h='';
  if(!h)h='<small class="vsug-t">'+(q?'Rien trouvé pour « '+esc(q)+' ». Essayez un autre mot, ou créez le produit.':'Tapez un mot pour chercher.')+'</small>';
  return h+'<button type="button" class="vbtn sm vsug-new" data-vsugnew>＋ Créer un nouveau produit</button>'}
 var SUG=[],NOUVP=false;
-var SUGEX='',SUGC='materiaux';function majSug(cle){var z=$('#vl-sug');if(!z)return;SUGC=cle;SUG=suggestions(($('#vl-s')||{}).value,cle,SUGEX);z.innerHTML=sugHTML(cle)}
+var SUGEX='',SUGC='materiaux';function majSug(cle){var z=$('#vl-sug');if(!z)return;SUGC=cle;SUG=suggestions(($('#vl-s')||{}).value,cle,SUGEX);z.innerHTML=sugHTML(cle);SUGP=0;requestAnimationFrame(sugFit)}
+/* 11/12 nouveau style : la fenêtre ne défile jamais → les produits proposés se rangent en pages ‹ › (autant qu'il en tient) */
+var SUGP=0;function sugFit(){var z=$('#vl-sug'),b=$('#vov-b');if(!z||!b||!b.querySelector('.vla'))return;var I=[].slice.call(z.querySelectorAll('.vsug-i')),o=z.querySelector('.vsug-pg');if(o)o.remove();I.forEach(function(x){x.style.removeProperty('display')});
+ var ch=z.closest('.vchg')||z,av=b.clientHeight-96;/* la carte « Chercher un produit » doit tenir seule sur une page ‹ › de la fenêtre */
+ if(I.length<2||ch.offsetHeight<=av)return;var over=ch.offsetHeight-av+50,k=I.length;while(k>1&&over>0){k--;over-=I[k].offsetHeight}
+ var np=Math.ceil(I.length/k);if(np<2)return;SUGP=Math.max(0,Math.min(SUGP,np-1));I.forEach(function(x,i){if(Math.floor(i/k)!==SUGP)x.style.setProperty('display','none','important')});
+ var g=document.createElement('div');g.className='vsug-pg';g.innerHTML='<button type="button" class="rf-pgp" data-vsugp="-1" aria-label="Produits précédents"'+(SUGP?'':' disabled')+'>‹</button><span>'+(SUGP+1)+' / '+np+'</span><button type="button" class="rf-pgs" data-vsugp="1" aria-label="Produits suivants"'+(SUGP<np-1?'':' disabled')+'>›</button>';
+ var n=z.querySelector('.vsug-new');z.insertBefore(g,n&&n.parentNode===z?n:null)}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-vsugp]');if(!t||t.disabled)return;e.preventDefault();e.stopPropagation();SUGP+=+t.getAttribute('data-vsugp');sugFit()},true);
 /* 3/12 Cyril : « quand on change de produit (laine plus épaisse, moins de m² par rouleau), la quantité se calcule toute seule par rapport
    aux m² / ml, et rien d'autre ; je veux voir les m² calculés ». Le besoin vient du calcul de Cliky (« 34,5 m² + 5 % »), sinon des m² achetés. */
 var VLB=null,VLPU=0,VLAV=null;
