@@ -113,11 +113,11 @@ function dossierHTML(k){var x=VD[k];
   return '<button class="cf-li" type="button" data-vc="'+esc(k)+'"><span class="cf-av cf-doc">'+IC.devis+'</span><span class="tx"><b>'+(i?'Pré-devis plus ancien':'Pré-devis de la demande')+'</b><small>'+esc([jr(p.le),p.resume].filter(Boolean).join(' · '))+'</small></span><span class="cf-m"><b>'+tot+'</b><span class="pill '+(i?'grey':nv?'warn':'todo')+'">'+(i?'Ancien':nv?'À vérifier ('+nv+')':'Ouvrir')+'</span></span></button>'}).join('');
  var vide=!P.length&&!D.length&&!d;
  return '<div class="sec-h"><h2>Dossier du client</h2><span>formulaire, pré-devis, devis, factures</span></div>'+
-  (vide?'<div class="card"><p class="hint" style="margin:0">'+(x.err?'Dossier pas chargé : '+esc(x.err):'Pas encore de demande du formulaire ni de devis pour ce client.')+'</p></div>':
+  (vide?'<div class="card"><p class="hint'+(x.err?' ng-err" role="alert':'')+'" style="margin:0">'+(x.err?'Dossier pas chargé : '+esc(x.err):'Pas encore de demande du formulaire ni de devis pour ce client.')+'</p></div>':
   '<div class="card lst cf-l ch-docs">'+
    (d?'<button class="cf-li" type="button" data-vc="'+esc(k)+'"><span class="cf-av cf-doc">'+IC.docs+'</span><span class="tx"><b>Sa demande du formulaire</b><small>réponses, photos'+(planDemande(d)?', plan dessiné':'')+'</small></span><span class="go">›</span></button>':'')+
    pre+Dv.map(lv).join('')+Fa.map(lv).join('')+'</div>')+
-  (x.err&&!vide?'<p class="hint">'+esc(x.err)+'</p>':'')}
+  (x.err&&!vide?'<p class="hint ng-err" role="alert">'+esc(x.err)+'</p>':'')}
 /* Espace réel : les boutons « Créer » du chantier passent par les vrais documents (VosFactures), pas par des brouillons d'exemple */
 function creerVrai(c){return '<div class="card"><b style="font-size:14px">Créer</b><div class="ch-new" style="margin-top:10px">'+[['pre','Pré-devis',IC.devis],['devis','Devis',IC.devis],['ac','Facture d\'acompte',IC.acompte],['fact','Facture',IC.fact]].map(function(x){return '<button type="button" class="btn" data-chvrai="'+x[0]+'">'+x[2]+x[1]+'</button>'}).join('')+'</div>'+
  '<p class="hint" style="margin-top:8px">Le devis part dans VosFactures. Les factures d\'acompte et de fin se créent depuis le devis, dans le dossier du client.</p></div>'}
@@ -3696,7 +3696,10 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
    /* une seule fiche en haut d'une fenêtre (ex. une réserve) : la carte du haut, en grand */
    if(T.length===1&&c.closest('.iv-seul')&&!c.matches('.iv-fm')&&T[0].matches('button,.rs-b')){var h=T[0],hb=h.querySelector('b'),hs=h.querySelector('small'),he=[].map.call(h.querySelectorAll('.iv-d em'),function(e){return e.textContent});
     var sp=mk('span');sp.textContent=[hs?hs.textContent:''].concat(he).filter(Boolean).join(' · ');h.innerHTML='';if(hb)h.appendChild(hb);h.appendChild(sp);VIS.forEach(function(k){h.classList.remove(k)});h.classList.add('nsl-h');zone.appendChild(h);return}
-   var g=mk('div','nsl-g'),cc=mk('div','nsl-c');g.appendChild(cc);T.forEach(function(t){cc.appendChild(ligne(t))});zone.appendChild(g)});
+   var g=mk('div','nsl-g'),cc=mk('div','nsl-c');g.appendChild(cc);T.forEach(function(t){
+    /* iPhone SE : « Lun → ven · 4 jours » passe sous la date de fin (le calendrier dessous doit tenir en entier) */
+    if(t.matches('.ag-dn')&&innerHeight<=600&&cc.lastElementChild){var px=cc.lastElementChild.querySelector('.nsl-x');if(px){t.className='ns-chd';px.appendChild(t);return}}
+    cc.appendChild(ligne(t))});zone.appendChild(g)});
   if(!zone.children.length){place.remove();return}
   [].forEach.call(zone.querySelectorAll('.nsl-r'),function(r){r.style.removeProperty('display')});
   if(root.matches('.iv-fm')){place.remove();root.insertBefore(zone,root.firstChild);[].slice.call(root.children).forEach(function(k){if(k!==zone&&!k.textContent.trim()&&!k.querySelector('input,select,textarea,img,canvas,svg'))k.remove()});
