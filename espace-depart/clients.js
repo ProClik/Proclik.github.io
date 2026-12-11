@@ -370,16 +370,20 @@ function pdfFa(f){var t=ftot(f),c=DOS[f.cli],st=f.st==='payee'?['Payée','ok']:f
    bloc noir = l'essentiel (montant, client, où elle en est), tuiles Voir la facture / Il vous reste, le geste du moment en bas.
    Plus rien ne défile : l'aperçu de la facture s'ouvre au-dessus (Retour revient ici). Mêmes boutons, mêmes branchements. */
 function nsT(){return rfT()&&document.documentElement.classList.contains('ns')}
-function ficheFaNs(f){var c=DOS[f.cli]||{n:''},t=ftot(f),r=resteCh(f.cli),pile=$('#xsheet').classList.contains('on'),
-  et=f.st==='pret'?'créée '+(f.cree||'à l\'instant')+' · à vérifier':f.st==='attente'?'envoyée '+(f.env||'')+(f.rel?' · relance auto '+f.rel:''):'payée '+(f.paye||''),
-  tu=function(at,ic,b,sm){return '<button type="button" class="rs-t rs-b" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</button>'};
- var T=[tu('data-cfapdf="'+f.id+'"',IC.fact,'Voir la facture','Telle que le client la reçoit'),
-  r?tu('data-pcm="'+esc(r.k)+'"',IC.acompte||IC.fact,'Il vous reste',eur(r.m.reste).replace(/,\d\d/,'')+' HT · '+r.m.pct+' %'):tu('data-cli="'+esc(f.cli)+'"',IC.perso||IC.fact,c.n||'Le client','Sa fiche, ses documents')];
+function ficheFaNs(f){var c=DOS[f.cli]||{n:''},t=ftot(f),r=resteCh(f.cli),pile=$('#xsheet').classList.contains('on'),G=window.PCFG,
+  et=f.st==='pret'?'créée '+(f.cree||'à l\'instant')+' · à vérifier':f.st==='attente'?'envoyée '+(f.env||'')+(f.rel?' · relance auto '+f.rel:''):'payée '+(f.paye||'');
+ /* 11/12 consigne Cyril : des lignes comme les listes (plus de tuiles) — mêmes boutons, mêmes branchements */
+ var h=G.G([{at:'data-cfapdf="'+f.id+'"',ic:IC.fact,b:'Voir la facture',s:'Telle que le client la reçoit'},
+   r?{at:'data-pcm="'+esc(r.k)+'"',ic:IC.acompte||IC.fact,b:'Il vous reste',s:r.m.pct+' % de la vente',v:eur(r.m.reste).replace(/,\d\d/,'')+' HT'}:null])+
+  G.G([{at:'data-cli="'+esc(f.cli)+'"',ic:G.I.pers,b:c.n||'Le client',s:'Sa fiche, ses documents'},
+   f.dv?{ic:IC.fact,b:'Devis '+f.dv,s:'La facture reprend ses lignes'}:null,
+   {ic:G.I.cal,al:f.st==='pret',b:f.st==='pret'?'À vérifier':f.st==='attente'?'Envoyée':'Payée',s:f.st==='pret'?'Créée '+(f.cree||'à l\'instant'):f.st==='attente'?(f.rel?'Relance auto '+f.rel:'En attente du paiement'):'Rien à faire',v:f.st==='attente'?f.env||'':f.st==='payee'?f.paye||'':''},
+   {ic:G.I.eur,b:'Montant',s:eur(t.ht)+' HT',v:eur(t.ttc)}],'Détails');
  var foot=f.st==='pret'?'<button class="btn" data-cfedit="'+f.id+'">Modifier</button><button class="btn go" data-cfsend="'+f.id+'">Envoyer au client</button>':
   f.st==='attente'?'<button class="btn" data-cfrel="'+f.id+'">Relancer</button><button class="btn go" data-cfpay="'+f.id+'">Marquer payée</button>':
   '<button class="btn" data-xclose>'+(pile?'Retour':'Fermer')+'</button><button class="btn go" data-cfapdf="'+f.id+'">Voir la facture</button>';
  X.xopen(TY[f.ty],c.n+(f.dv?' · devis '+f.dv:''),'<div class="rf-xhd" hidden data-k="'+esc(TY[f.ty]+(f.dv?' · devis '+f.dv:''))+'" data-n="'+esc(eur(t.ttc))+'" data-u="TTC" data-s="'+esc(c.n+' · '+et)+'"></div>'+
-  '<div class="iv-f iv-seul fa-w"><div class="iv-p rs-q n2">'+T.join('')+'</div></div>',foot,null,pile)}
+  '<div class="fg-w fa-w">'+h+'</div>',foot,G.apres,pile);G.apres()}
 /* l'aperçu (démo : le vrai PDF viendra de VosFactures), par-dessus la fenêtre de la facture */
 function apercuFa(id){var f=fa(id);if(!f)return;var t=ftot(f);
  X.xopen('Aperçu de la facture','Exemple · en vrai, le PDF de VosFactures','<div class="fa-ap">'+pdfFa(f)+'</div>','<button class="btn go" data-xclose>Retour</button>',faZoom,true);setTimeout(faZoom,350)}
@@ -411,11 +415,12 @@ function ficheRc(id){var r=RC.filter(function(x){return x.id===id})[0];if(!r)ret
    le chantier où elle est rangée (il s'ouvre d'un appui), puis ses lignes. Rien ne défile : si les lignes ne tiennent pas,
    « Voir les N autres » ouvre la liste entière au-dessus (Retour revient ici). */
 function ligneRcL(l){return '<div class="it"><span class="tx"><b>'+esc(l[0])+'</b><small>commandé '+esc(l[1])+' · facturé '+esc(l[2])+'</small></span><span class="pill '+(l[3]==='ok'?'ok':'warn')+'">'+(l[3]==='ok'?'OK':esc(l[3]))+'</span></div>'}
-function ficheRcNs(r,c,f){var L=f?f.L:[],man=L.filter(function(l){return l[3]!=='ok'}).length,pile=$('#xsheet').classList.contains('on');
+function ficheRcNs(r,c,f){var L=f?f.L:[],man=L.filter(function(l){return l[3]!=='ok'}).length,pile=$('#xsheet').classList.contains('on'),G=window.PCFG;
  var h='<div class="rf-xhd" hidden data-k="'+esc('Reçue '+r.d)+'" data-n="'+esc(eur(r.ht))+'" data-u="HT" data-s="'+esc((r.st==='payee'?'Payée':'À payer')+(man?' · '+man+' ligne'+(man>1?'s':'')+' à vérifier':' · tout correspond à la livraison'))+'"></div>'+
-  '<div class="fa-rc">'+(c?'<div class="card lst"><button type="button" class="it fa-rcch" data-crcch="'+esc(r.ch)+'"><span class="tx"><b>'+esc(c.n||c.nom||'Le chantier')+'</b><small>Rangée dans ce chantier</small></span><span class="go" aria-hidden="true">›</span></button></div>':'')+
-  (L.length?'<div class="xsec"><h3>Ce qu\'elle contient</h3><div class="card lst fa-rcl">'+L.map(ligneRcL).join('')+'</div></div>':'')+'</div>';
- X.xopen(r.four,'Facture reçue '+r.d,h,(r.st==='payee'?'<button class="btn" data-xclose>'+(pile?'Retour':'Fermer')+'</button>':'<button class="btn" data-xclose>Plus tard</button><button class="btn go" data-crcpay="'+r.id+'">Marquer payée</button>'),function(){setTimeout(function(){rcTient(r.id)},60)},pile);setTimeout(function(){rcTient(r.id)},400)}
+  /* 11/12 consigne Cyril : des lignes comme les listes (icône noire, point rouge = ce qui manque), pages ‹ › si ça ne tient pas */
+  '<div class="fg-w fa-rc">'+(c?G.G([{at:'data-crcch="'+esc(r.ch)+'"',ic:G.I.ch,b:c.n||c.nom||'Le chantier',s:'Rangée dans ce chantier'}]):'')+
+  G.G(L.map(function(l){var ok=l[3]==='ok';return {ic:G.I.colis,al:!ok,b:l[0],s:'commandé '+l[1]+' · facturé '+l[2],v:ok?'OK':l[3]}}),'Ce qu\'elle contient')+'</div>';
+ X.xopen(r.four,'Facture reçue '+r.d,h,(r.st==='payee'?'<button class="btn" data-xclose>'+(pile?'Retour':'Fermer')+'</button>':'<button class="btn" data-xclose>Plus tard</button><button class="btn go" data-crcpay="'+r.id+'">Marquer payée</button>'),G.apres,pile);G.apres()}
 function rcTient(id){var xi=$('#x-in'),l=xi&&$('.fa-rcl',xi);if(!l)return;var ft=$('#x-foot'),lim=function(){var r=ft&&ft.getBoundingClientRect(),b=r&&r.height?r.top-8:Math.min(innerHeight,xi.getBoundingClientRect().bottom);return l.getBoundingClientRect().bottom>b+1||xi.scrollHeight>xi.clientHeight+1};var v=$('.fa-rcv',xi);if(v)v.remove();var sec=l.closest('.xsec');if(sec)sec.style.removeProperty('display');var I=[].slice.call(l.children);I.forEach(function(x){x.style.removeProperty('display')});
  var n=0;while(lim()&&n<I.length){n++;I[I.length-n].style.setProperty('display','none','important')}
  if(!n)return;if(n===1&&I.length>1){n++;I[I.length-n].style.setProperty('display','none','important')}

@@ -1305,16 +1305,50 @@ function faPdf(id){if(FVB[id])return FVB[id];var j=lsG(KJ);
  FVB[id]=fetch(SERVICE+'/espace/document/pdf?id='+encodeURIComponent(id),{headers:j?{Authorization:'Bearer '+j}:{}}).then(function(r){if(!r.ok)throw new Error('PDF indisponible ('+r.status+')');return r.blob()});
  FVB[id].catch(function(){delete FVB[id]});return FVB[id]}
 function faTu(at,ic,b,sm){return '<button type="button" class="rs-t rs-b" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</button>'}
+/* 11/12 consigne Cyril (toutes les fenêtres) : plus de tuiles dans les fenêtres, des LIGNES comme les listes des pages :
+   groupes arrondis en carte blanche, icône carrée noire à gauche (point rouge = problème), nom en gras + petite phrase grise,
+   valeur ou chevron à droite. Trop de lignes pour l'écran = pages ‹ 1 / 2 › (rien ne défile, rien sous la barre). */
+var FGI={cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+ eur:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 6.5A7 7 0 1 0 17.5 17.5"/><path d="M4.5 10.5h9M4.5 13.5h9"/></svg>',
+ pers:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.5 2.5 5-5.2"/></svg>',
+ ch:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>',
+ colis:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>'};
+function fgL(o){var t=o.at?'button':'div';return '<'+t+(o.at?' type="button" '+o.at:'')+' class="fg-r'+(o.al?' al':'')+'"><span class="fg-i">'+(o.ic||'')+'</span><span class="tx"><b>'+esc(o.b)+'</b>'+(o.s?'<small>'+esc(o.s)+'</small>':'')+'</span>'+(o.v!=null&&o.v!==''?'<span class="fg-v">'+esc(o.v)+'</span>':'')+(o.at?'<span class="fg-c" aria-hidden="true"></span>':'')+'</'+t+'>'}
+function fgG(L,tit){L=L.filter(Boolean);return L.length?'<div class="fg-s">'+(tit?'<h3 class="fg-t">'+esc(tit)+'</h3>':'')+'<div class="fg-g">'+L.map(fgL).join('')+'</div></div>':''}
+/* pages ‹ 1 / 2 › quand les lignes ne tiennent pas au-dessus de la barre du bas */
+function fgTient(){var xi=document.getElementById('x-in'),w=xi&&xi.querySelector('.fg-w');if(!w)return;var R=[].slice.call(w.querySelectorAll('.fg-r')),S=[].slice.call(w.querySelectorAll('.fg-s')),bar=w.querySelector('.fg-pg'),ft=document.getElementById('x-foot');
+ var vis=function(){S.forEach(function(s){var on=[].some.call(s.querySelectorAll('.fg-r'),function(r){return r.style.display!=='none'});if(on)s.style.removeProperty('display');else s.style.setProperty('display','none','important');
+   var g=s.querySelector('.fg-g'),v=[].filter.call(s.querySelectorAll('.fg-r'),function(r){return r.style.display!=='none'});[].forEach.call(s.querySelectorAll('.fg-r'),function(r){r.classList.remove('fg-1','fg-n')});if(v.length){v[0].classList.add('fg-1');v[v.length-1].classList.add('fg-n')}})};
+ var trop=function(){var r=ft&&ft.getBoundingClientRect(),lim=r&&r.height?r.top-8:xi.getBoundingClientRect().bottom,k=[].filter.call(w.children,function(e){return e.getClientRects().length}),last=k[k.length-1];return !!last&&last.getBoundingClientRect().bottom>lim+1};
+ R.forEach(function(r){r.style.removeProperty('display')});if(bar)bar.hidden=true;vis();if(!trop()||R.length<2)return;
+ if(!bar){bar=document.createElement('div');bar.className='fg-pg';bar.innerHTML='<button type="button" class="fg-pp" aria-label="Lignes précédentes">‹</button><span></span><button type="button" class="fg-ps" aria-label="Lignes suivantes">›</button>';w.appendChild(bar);
+  bar.addEventListener('click',function(e){var k=e.target.closest('button');if(!k||k.disabled)return;e.stopPropagation();w._pg=(w._pg||0)+(k.classList.contains('fg-ps')?1:-1);fgTient()})}
+ bar.hidden=false;var per=R.length;while(per>1){per--;R.forEach(function(x,i){if(i<per)x.style.removeProperty('display');else x.style.setProperty('display','none','important')});vis();if(!trop())break}
+ var np=Math.ceil(R.length/per),p=Math.max(0,Math.min(np-1,w._pg||0));w._pg=p;
+ R.forEach(function(x,i){if(i>=p*per&&i<p*per+per)x.style.removeProperty('display');else x.style.setProperty('display','none','important')});vis();
+ bar.querySelector('span').textContent=(p+1)+' / '+np;bar.querySelector('.fg-pp').disabled=p===0;bar.querySelector('.fg-ps').disabled=p>=np-1}
+function fgApres(){setTimeout(fgTient,60);setTimeout(fgTient,400);setTimeout(fgTient,800)}
+window.PCFG={L:fgL,G:fgG,tient:fgTient,apres:fgApres,I:FGI};
+addEventListener('resize',function(){clearTimeout(fgApres.t);fgApres.t=setTimeout(fgTient,120)});
 function ficheFa2(id,garde){var d=faDoc(id),X=window.PCX;if(!d||!X||!X.xopen)return pdfDoc(id);FVARME='';
  var j5=function(s){return jourDoc(s).slice(0,5)},ret=faRetard(d),ty=TYPL[d.type]||'Facture',
   st=d.statut==='issued'?'prête, pas encore envoyée':d.statut==='paid'?'payée'+(d.paye_le?' le '+j5(d.paye_le):''):ret?'en retard depuis le '+j5(d.echeance):d.statut==='partial'?'payée en partie'+(d.paye!=null?' · '+eur(d.paye)+' reçus':''):d.statut==='sent'?'envoyée'+(d.echeance?' · à payer avant le '+j5(d.echeance):''):(d.statut_libelle||d.statut||'');
- var T=[faTu('data-vfpdf="'+esc(d.id)+'"',ICS.pre,'Voir la facture','Le PDF que reçoit le client'),faTu('data-vfpart="'+esc(d.id)+'"',ICPART,'Partager le PDF','Mail, Messages, Fichiers…')];
+ var ttc=d.ttc!=null?d.ttc:d.ht,reste=d.statut==='partial'&&d.paye!=null?ttc-d.paye:null;
+ var h=fgG([{at:'data-vfpdf="'+esc(d.id)+'"',ic:ICS.pre,b:'Voir la facture',s:'Le PDF que reçoit le client'},
+   {at:'data-vfpart="'+esc(d.id)+'"',ic:ICPART,b:'Partager le PDF',s:'Mail, Messages, Fichiers…'}])+
+  fgG([d.client?{ic:FGI.pers,b:d.client,s:'Le client',v:''}:null,
+   {ic:FGI.cal,b:'Faite le',s:d.statut==='issued'?'Pas encore envoyée':'Envoyée au client',v:d.date?jourDoc(d.date):''},
+   d.echeance&&d.statut!=='paid'?{ic:FGI.cal,al:ret,b:'À payer avant',s:ret?'En retard : à relancer':'Échéance',v:jourDoc(d.echeance)}:null,
+   {ic:FGI.eur,b:'Montant',s:d.ttc!=null?eur(d.ht)+' HT':'Hors taxes',v:eur(ttc)},
+   reste!=null?{ic:FGI.eur,b:'Reste à payer',s:eur(d.paye)+' déjà reçus',v:eur(reste)}:null,
+   d.statut==='paid'?{ic:FGI.ok,b:'Payée',s:d.paye_le?'le '+jourDoc(d.paye_le):'Rien à faire',v:''}:null],'Détails');
  var foot=d.statut==='issued'?'<button class="btn" data-xclose>Plus tard</button><button class="btn go" data-vfenv="'+esc(d.id)+'">Envoyer au client</button>':
   (d.statut==='sent'||d.statut==='partial')?'<button class="btn" data-vfrel="'+esc(d.id)+'">Relancer</button><button class="btn go" data-vfpay="'+esc(d.id)+'">Marquer payée</button>':
   '<button class="btn go" data-xclose>Fermer</button>';
  X.xopen(ty,(d.client||'')+' · '+eur(d.ht)+' HT',
-  '<div class="rf-xhd" hidden data-k="'+esc(d.numero?'N° '+d.numero:ty)+'" data-n="'+esc(eur(d.ttc!=null?d.ttc:d.ht))+'" data-u="'+(d.ttc!=null?'TTC':'HT')+'" data-s="'+esc((d.client||'')+' · '+st)+'"></div>'+
-  '<div class="iv-f iv-seul fv2-w fa-w"><div class="iv-p rs-q n2">'+T.join('')+'</div></div>',foot,null,!!garde);
+  '<div class="rf-xhd" hidden data-k="'+esc(d.numero?'N° '+d.numero:ty)+'" data-n="'+esc(eur(ttc))+'" data-u="'+(d.ttc!=null?'TTC':'HT')+'" data-s="'+esc((d.client||'')+' · '+st)+'"></div>'+
+  '<div class="fg-w fv2-w fa-w">'+h+'</div>',foot,fgApres,!!garde);fgApres();
  faPdf(d.id)}/* le PDF est déjà prêt quand on touche « Partager » (Safari refuse le partage s'il arrive trop tard après l'appui) */
 /* vrai.js passe avant rf.js : si la liste s'est dessinée avant le nouveau style, on la redessine une fois qu'il est posé */
 try{new MutationObserver(function(){if(nsFa()&&FAL&&$('#vfa .fvr'))rendreFa()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}catch(e){}
