@@ -2430,14 +2430,16 @@ function agGerer(c,o){o=o||{};var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=
  var carte=function(a,ic,t,s,x){return '<button type="button" class="rfcd agg-c'+(x||'')+'" data-agg="'+a+'"><span class="chag-pa plus agg-i">'+ic+'</span><span class="rf-x"><b>'+t+'</b><small>'+s+'</small></span><span class="rf-rb">'+GIC.go+'</span></button>'};
  /* 8/12 Cyril « toutes les fenêtres en tuiles » : mêmes choix, en tuiles ; pas encore de jours → « Mettre au planning » (avant : fenêtre vide) */
  if(rfOn()){carte=function(a,ic,t,s,x){return '<button type="button" class="rs-t rs-b'+(x===' agg-rg'?' agg-rg':'')+'" data-agg="'+a+'"><span class="rs-i">'+ic+'</span><b>'+t+'</b><small>'+s+'</small></button>'};if(!U.length)o.dates=1}
- var h='<div class="'+(rfOn()?'rs-q iv-p agg2':'chag-pp agg')+'">'+
+ /* 11/12 Cyril « fenêtres en lignes, plus de tuiles » (nouveau style) : mêmes choix, en lignes */
+ var NSL=rfOn()&&window.PCNS&&PCNS.on&&PCNS.on();if(NSL)carte=function(a,ic,t,s,x){return PCNS.ri('data-agg="'+a+'"',ic,t,s,null,x===' agg-rg'?'agg-rg':'')};
+ var h=(NSL?'<div class="nsf"><div class="ns-grp">':'<div class="'+(rfOn()?'rs-q iv-p agg2':'chag-pp agg')+'">')+
   (o.k&&F.indexOf(o.k)>-1?carte('sui',GSV('<path d="M5 12h9M10 7l5 5-5 5M19 6v12"/>'),'Décaler la suite','La suite avance d’un jour'):'')+
   (F.length?carte('dep',GIC.dep,'Déplacer le chantier','Décaler ses jours, d’un jour ou plus'):'')+
   (F.length?carte('jr',GIC.jr,'Choisir les jours à retirer','Touchez les jours, puis Retirer'):'')+
   (U.length?carte('tout',GIC.tout,'Retirer tout le chantier','Du planning · '+(F.length||U.length)+' jour'+((F.length||U.length)>1?'s':''),' agg-rg'):'')+
   (o.dates?carte('dat',GIC.vue,U.length?'Changer le début et la fin':'Mettre au planning',U.length?'Rentrer de nouvelles dates':'Choisir le début et la fin'):'')+
   (o.equipe?carte('eq',GSV('<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.6a6 6 0 0 1 3 5.4"/>'),'L’équipe de ce jour','Placer quelqu’un, voir qui vient'):'')+
-  (o.jour?carte('vue',GIC.vue,'Voir la journée',esc(o.jourLab||'')):'')+'</div>';
+  (o.jour?carte('vue',GIC.vue,'Voir la journée',NSL?o.jourLab||'':esc(o.jourLab||'')):'')+'</div>'+(NSL?'</div>':'');
  X.xopen(c.n,sous,h,'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
   $$('#x-in [data-agg]').forEach(function(b){b.onclick=function(){var a=b.dataset.agg;
    if(a==='vue'){X.xclose();o.jour();return}
@@ -2457,6 +2459,15 @@ function agDeplacer(c,o){var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=U.fil
  var CH4=[[1,'1 jour plus tard'],[5,'1 semaine plus tard'],[-1,'1 jour plus tôt'],[-5,'1 semaine plus tôt']];
  function ok(m){return !F.length||agOuvPlus(F[0],m)>=T}
  function corps(){var a=F.length?agOuvPlus(F[0],n):'',b=F.length?agOuvPlus(F[F.length-1],n):'';
+  /* 11/12 Cyril « fenêtres en lignes » (nouveau style) : le résultat en haut dans la carte blanche, puis Plus tard / Plus tôt / Premier jour en lignes */
+  if(window.PCNS&&PCNS.on&&PCNS.on()){var sg=function(L){return '<span class="nsf-sg">'+L.map(function(x){return '<button type="button" class="agg-p'+(n===x[0]?' on':'')+'" data-agn="'+x[0]+'"'+(ok(x[0])?'':' disabled')+'>'+x[1]+'</button>'}).join('')+'</span>'};
+   return '<div class="nsf nsfm">'+
+    '<div class="rfcd rf-dk agg-ap"><span class="rf-x"><small>'+(n?'Après':'Aujourd’hui')+'</small><b>'+(F.length?agPer(n?a:F[0],n?b:F[F.length-1]):'')+'</b><small>'+F.length+' jour'+(F.length>1?'s':'')+(U.length>F.length?' à venir · les '+(U.length-F.length)+' jours passés ne bougent pas':'')+'</small></span></div>'+
+    '<div class="ns-grp">'+
+    '<div class="ns-r nsfi"><span class="ns-ic">'+GSV('<path d="M4 12h15M14 7l5 5-5 5"/>')+'</span><span class="ns-tx"><b>Plus tard</b></span>'+sg([[1,'1 jour'],[5,'1 semaine']])+'</div>'+
+    '<div class="ns-r nsfi"><span class="ns-ic">'+GSV('<path d="M20 12H5M10 7l-5 5 5 5"/>')+'</span><span class="ns-tx"><b>Plus tôt</b></span>'+sg([[-1,'1 jour'],[-5,'1 semaine']])+'</div>'+
+    '<label class="ns-r nsfi"><span class="ns-ic">'+GIC.vue+'</span><span class="ns-tx"><b>Premier jour</b><small>Ou choisir la date</small></span><span class="nsfi-v nsfi-dv">'+(n?esc(agMoisC(a)):'Choisir')+'<input type="date" id="agg-d" min="'+T+'" value="'+(n?a:'')+'" aria-label="Premier jour"></span></label>'+
+    '</div></div>'}
   return '<div class="agg-dp">'+CH4.map(function(x){return '<button type="button" class="agg-p'+(n===x[0]?' on':'')+'" data-agn="'+x[0]+'"'+(ok(x[0])?'':' disabled')+'>'+x[1]+'</button>'}).join('')+'</div>'+
    '<label class="chag-fd agg-fd"><span>Ou choisir le 1er jour</span><input type="date" id="agg-d" min="'+T+'" value="'+(n?a:'')+'"></label>'+
    '<div class="rfcd rf-dk agg-ap"><span class="rf-x"><small>'+(n?'Après':'Aujourd’hui')+'</small><b>'+(F.length?agPer(n?a:F[0],n?b:F[F.length-1]):'')+'</b><small>'+F.length+' jour'+(F.length>1?'s':'')+(U.length>F.length?' à venir · les '+(U.length-F.length)+' jours passés ne bougent pas':'')+'</small></span></div>'}
@@ -2517,7 +2528,8 @@ function agChoisirJours(c,o){var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=U
 function agToutRetirer(c,o){var T=agIso(X.TODAY||new Date()),U=agJoursCh(c),F=U.filter(function(k){return k>=T}),P=U.filter(function(k){return k<T}),aussi=!F.length;
  function L(){return aussi?U:F}
  function corps(){var l=L();return '<div class="rfcd rf-dk agg-ap"><span class="rf-x"><small>Vérifiez avant de retirer</small><b>'+l.length+' jour'+(l.length>1?'s':'')+(l.length?' · '+agPer(l[0],l[l.length-1]):'')+'</b><small>'+(!F.length?'Les jours déjà passés':aussi?'Tous ses jours, les passés compris':'Tous les jours à venir de ce chantier')+'</small></span></div>'+
-  (P.length&&F.length?'<div class="ch-sw agg-sw"><span>Aussi les '+P.length+' jour'+(P.length>1?'s':'')+' déjà passé'+(P.length>1?'s':'')+'</span><button type="button" class="ch-tg" role="switch" aria-checked="'+aussi+'" id="agg-ps" aria-label="Aussi les jours passés"></button></div>':'')+
+  (P.length&&F.length&&window.PCNS&&PCNS.on&&PCNS.on()?'<div class="nsf nsfm"><div class="ns-grp"><div class="ns-r nsfi"><span class="ns-ic">'+GIC.vue+'</span><span class="ns-tx"><b>Aussi les '+P.length+' jour'+(P.length>1?'s':'')+' déjà passé'+(P.length>1?'s':'')+'</b><small>'+esc(agPer(P[0],P[P.length-1]))+'</small></span><button type="button" class="ch-tg" role="switch" aria-checked="'+aussi+'" id="agg-ps" aria-label="Aussi les jours passés"></button></div></div></div>':
+   P.length&&F.length?'<div class="ch-sw agg-sw"><span>Aussi les '+P.length+' jour'+(P.length>1?'s':'')+' déjà passé'+(P.length>1?'s':'')+'</span><button type="button" class="ch-tg" role="switch" aria-checked="'+aussi+'" id="agg-ps" aria-label="Aussi les jours passés"></button></div>':'')+
   '<p class="agg-aide">Le chantier n’est pas supprimé : sa fiche, ses devis et ses documents restent. Seuls ses jours partent du planning, avec les salariés et sous-traitants prévus ces jours-là.</p>'}
  function lie(){var s=$('#agg-ps');if(s)s.onclick=function(){aussi=!aussi;$('#x-in').innerHTML=corps();lie()}}
  X.xopen('Retirer du planning',c.n,corps(),'<button class="btn" id="agg-rv">Non, revenir</button><button class="btn go" id="agg-ok">Oui, retirer</button>',function(){lie();

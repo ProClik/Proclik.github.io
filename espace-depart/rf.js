@@ -412,7 +412,7 @@ var NSFT=0;function nsFit(){var a=$(".nsa:not(.nsp)");if(!a)return;if(!a.offsetP
   var rh=R[0].offsetHeight||58,par=Math.max(1,Math.floor((dispo-44)/rh)),np=Math.ceil(R.length/par);NSPG=Math.max(0,Math.min(np-1,NSPG));
   R.forEach(function(r,i){if(Math.floor(i/par)!==NSPG)r.hidden=true});
   g.insertAdjacentHTML("beforeend",'<div class="ns-pg"><button type="button" data-ns="pg:-1" aria-label="Page précédente"'+(NSPG?"":" disabled")+'>‹</button><span>'+(NSPG+1)+" / "+np+'</span><button type="button" data-ns="pg:1" aria-label="Page suivante"'+(NSPG<np-1?"":" disabled")+">›</button></div>");nsGrFit(a)}
-addEventListener("resize",function(){if(nsOn())nsFit()});window.PCNS={fit:function(){nsFit()}};
+addEventListener("resize",function(){if(nsOn())nsFit()});window.PCNS={fit:function(){nsFit()},on:function(){return nsOn()},ri:function(a,i,b,s2,r,c){return nsfRI(a,i,b,s2,r,c)},ch:function(){return NSCH}};
 function nsVaMois(k){try{PT="mois";lsS("pc-rf-pl","mois");PSEL=k}catch(e){}var n=d.getElementById("nb-planning");if(n)n.click();setTimeout(function(){try{page()}catch(e){}},60)}
 d.addEventListener("click",function(e){if(!nsOn())return;var a=e.target.closest(".nsa:not(.nsp) [data-ns],.nsa:not(.nsp) [data-rf],.nsp [data-ns]");if(!a)return;var v=a.dataset.ns||a.dataset.rf||"";
   if(v.indexOf("n:")===0){e.stopPropagation();nsJourSel(+v.slice(2));return}
@@ -604,6 +604,8 @@ function voirJour(k){if(X.xclose)X.xclose();PSEL=k;PT="jour";lsS("pc-rf-pl",PT);
 function optCh(kj,keep){return {keep:keep,k:kj,equipe:null,jourLab:lab(kj),jour:function(){voirJour(kj)},apres:function(){pl._h="";plan()}}}
 /* 11/12 Planning au nouveau style : les fenêtres du Planning en listes groupées (comme le Planning Jour), mêmes gestes qu'avant */
 function nsfR(at,tm,b,sm,right,cls){return '<div class="ns-r'+(cls?" "+cls:"")+'" role="button" tabindex="0" '+(at||"")+">"+(tm!=null?'<span class="ns-tm">'+tm+"</span>":"")+'<span class="ns-tx"><b>'+esc(b)+"</b>"+(sm?"<small>"+esc(sm)+"</small>":"")+"</span>"+(right==null?NSCH:right)+"</div>"}
+/* 11/12 Cyril « fenêtres en lignes » : une ligne = icône carrée noire, nom en gras + petite phrase grise, valeur ou › à droite */
+function nsfRI(at,ic,b,sm,right,cls){return '<button type="button" class="ns-r'+(cls?" "+cls:"")+'" '+(at||"")+'><span class="ns-ic">'+ic+'</span><span class="ns-tx"><b>'+esc(b)+"</b>"+(sm?"<small>"+esc(sm)+"</small>":"")+"</span>"+(right==null?NSCH:right)+"</button>"}
 function nsfJour(k){var L=evs(k),h="";
   L.forEach(function(e){var l=A.lieu(e),cur=encours(e,k),cid=estCh(e)&&e.x&&e.x.ch&&(X.CH||{})[e.x.ch]&&window.PCCH&&PCCH.gerer?e.x.ch:"",ok=cid?"":orphK(e),
     at=cid?'data-mjc="'+esc(cid)+'"':ok?'data-mjo="'+esc(ok)+'"':l?'data-mjy="'+esc(l)+'"':"",
@@ -629,10 +631,15 @@ function jourFen0(k,NSH){var L=evs(k),h="",SV='<svg viewBox="0 0 24 24" width="1
 /* 7/12 Cyril « Planning équipe reste vague sur où sont les salariés » : comme les grandes applis (tableau de répartition) = le jour rangé PAR LIEU (chantier, ville, heures, qui y est), puis la semaine de chacun en couleurs de chantier. Plus de bouton pointillé : on ajoute par le « + » du haut. */
 var EQPIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 /* « + » de la vue Équipe : ajouter quelqu'un (comme le « + » des grandes applis) */
-function eqAjout(k){var h='<div class="chag-pp"><button type="button" class="rfcd" data-eqa="sal"><span class="chag-pa plus rfeq-ai"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M19 8v6M16 11h6"/></svg></span><span class="rf-x"><b>Une personne de l’équipe</b><small>Un salarié, un apprenti</small></span></button>'+
+function eqAjout(k){if(nsOn()){var SVa=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+"</svg>"};
+  var hn='<div class="nsf"><div class="ns-grp">'+nsfRI('data-eqa="sal"',SVa('<circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M19 8v6M16 11h6"/>'),"Une personne de l’équipe","Un salarié, un apprenti")+
+   nsfRI('data-eqa="st"',SVa('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7 7.3 20l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.6-.7-.7-2.6z"/>'),"Un sous-traitant","Électricien, plombier… sur un chantier")+
+   nsfRI('data-eqa="pl"',SVa('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/>'),"Placer quelqu’un sur un chantier","Le planning de toute l’équipe")+"</div></div>";
+  return eqAjout0(k,hn)}return eqAjout0(k)}
+function eqAjout0(k,HN){var h='<div class="chag-pp"><button type="button" class="rfcd" data-eqa="sal"><span class="chag-pa plus rfeq-ai"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M19 8v6M16 11h6"/></svg></span><span class="rf-x"><b>Une personne de l’équipe</b><small>Un salarié, un apprenti</small></span></button>'+
   '<button type="button" class="rfcd" data-eqa="st"><span class="chag-pa plus rfeq-ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7 7.3 20l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.6-.7-.7-2.6z"/></svg></span><span class="rf-x"><b>Un sous-traitant</b><small>Électricien, plombier… sur un chantier</small></span></button>'+
   '<button type="button" class="rfcd" data-eqa="pl"><span class="chag-pa plus rfeq-ai"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg></span><span class="rf-x"><b>Placer quelqu’un sur un chantier</b><small>Le planning de toute l’équipe</small></span></button></div>';
-  X.xopen("Ajouter","Semaine "+semaineNo(dte(k)),h,'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
+  X.xopen("Ajouter","Semaine "+semaineNo(dte(k)),HN||h,'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
     $$("#x-in [data-eqa]").forEach(function(b){b.onclick=function(){var a=b.dataset.eqa;X.xclose();setTimeout(function(){
       if(a==="sal"){var t=document.getElementById("rfeq-jreq");if(!t){t=document.createElement("button");t.id="rfeq-jreq";t.setAttribute("data-jreq","");t.hidden=true;document.body.appendChild(t)}t.click()}
       else if(a==="st"){if(window.PCPLAN&&PCPLAN.fiche)PCPLAN.fiche({ty:"st",st:"+",d:k})}
