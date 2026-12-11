@@ -366,7 +366,27 @@ function pdfFa(f){var t=ftot(f),c=DOS[f.cli],st=f.st==='payee'?['Payée','ok']:f
  '<table><thead><tr><th>Désignation</th><th class="r">Montant HT</th></tr></thead><tbody>'+f.L.map(function(l){return '<tr><td>'+esc(l[0])+'</td><td class="r">'+eur(l[1])+'</td></tr>'}).join('')+(f.ac?'<tr><td>Acompte déjà facturé</td><td class="r">− '+eur(f.ac)+'</td></tr>':'')+'</tbody></table>'+
  '<div class="pdf-tot"><div><span>Total HT</span><b>'+eur(t.ht)+'</b></div><div><span>TVA '+tva(f.tva)+'</span><span>'+eur(t.tv)+'</span></div><div class="ttc"><span>'+(f.ty==='fin'?'Reste à payer TTC':'Total TTC')+'</span><b>'+eur(t.ttc)+'</b></div></div>'+
  '<div class="pdf-s">'+(f.tva<20?'<p>[Mention TVA à taux réduit, selon l\'attestation du client.]</p>':'')+'<p>[Échéance et moyens de paiement] · [Pénalités de retard et indemnité forfaitaire de recouvrement] · [Assurance décennale]</p></div></div>'}
-function ficheFa(id){var f=fa(id);if(!f)return;var c=DOS[f.cli],t=ftot(f),s=['Créée','Vérifiée','Envoyée','Payée'],i=f.st==='payee'?3:f.st==='attente'?2:0;
+/* 11/12 nouveau style (fil Factures) : la fenêtre d'une facture comme celles du compte connecté (vrai.js ficheFa2) :
+   bloc noir = l'essentiel (montant, client, où elle en est), tuiles Voir la facture / Il vous reste, le geste du moment en bas.
+   Plus rien ne défile : l'aperçu de la facture s'ouvre au-dessus (Retour revient ici). Mêmes boutons, mêmes branchements. */
+function nsT(){return rfT()&&document.documentElement.classList.contains('ns')}
+function ficheFaNs(f){var c=DOS[f.cli]||{n:''},t=ftot(f),r=resteCh(f.cli),pile=$('#xsheet').classList.contains('on'),
+  et=f.st==='pret'?'créée '+(f.cree||'à l\'instant')+' · à vérifier':f.st==='attente'?'envoyée '+(f.env||'')+(f.rel?' · relance auto '+f.rel:''):'payée '+(f.paye||''),
+  tu=function(at,ic,b,sm){return '<button type="button" class="rs-t rs-b" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</button>'};
+ var T=[tu('data-cfapdf="'+f.id+'"',IC.fact,'Voir la facture','Telle que le client la reçoit'),
+  r?tu('data-pcm="'+esc(r.k)+'"',IC.acompte||IC.fact,'Il vous reste',eur(r.m.reste).replace(/,\d\d/,'')+' HT · '+r.m.pct+' %'):tu('data-cli="'+esc(f.cli)+'"',IC.perso||IC.fact,c.n||'Le client','Sa fiche, ses documents')];
+ var foot=f.st==='pret'?'<button class="btn" data-cfedit="'+f.id+'">Modifier</button><button class="btn go" data-cfsend="'+f.id+'">Envoyer au client</button>':
+  f.st==='attente'?'<button class="btn" data-cfrel="'+f.id+'">Relancer</button><button class="btn go" data-cfpay="'+f.id+'">Marquer payée</button>':
+  '<button class="btn" data-xclose>'+(pile?'Retour':'Fermer')+'</button><button class="btn go" data-cfapdf="'+f.id+'">Voir la facture</button>';
+ X.xopen(TY[f.ty],c.n+(f.dv?' · devis '+f.dv:''),'<div class="rf-xhd" hidden data-k="'+esc(TY[f.ty]+(f.dv?' · devis '+f.dv:''))+'" data-n="'+esc(eur(t.ttc))+'" data-u="TTC" data-s="'+esc(c.n+' · '+et)+'"></div>'+
+  '<div class="iv-f iv-seul fa-w"><div class="iv-p rs-q n2">'+T.join('')+'</div></div>',foot,null,pile)}
+/* l'aperçu (démo : le vrai PDF viendra de VosFactures), par-dessus la fenêtre de la facture */
+function apercuFa(id){var f=fa(id);if(!f)return;var t=ftot(f);
+ X.xopen('Aperçu de la facture','Exemple · en vrai, le PDF de VosFactures','<div class="fa-ap">'+pdfFa(f)+'</div>','<button class="btn go" data-xclose>Retour</button>',faZoom,true);setTimeout(faZoom,350)}
+/* rien ne défile : l'aperçu se réduit juste ce qu'il faut pour tenir entier au-dessus de la barre */
+function faZoom(){var a=$('#x-in .fa-ap'),xi=$('#x-in');if(!a||!xi)return;a.style.zoom='';var over=xi.scrollHeight-xi.clientHeight;if(over>1)a.style.zoom=String(Math.max(.5,(a.offsetHeight-over-6)/a.offsetHeight))}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cfapdf]');if(!b)return;e.preventDefault();e.stopPropagation();apercuFa(b.getAttribute('data-cfapdf'))},true);
+function ficheFa(id){var f=fa(id);if(!f)return;if(nsT())return ficheFaNs(f);var c=DOS[f.cli],t=ftot(f),s=['Créée','Vérifiée','Envoyée','Payée'],i=f.st==='payee'?3:f.st==='attente'?2:0;
  var h=resteFi(f.cli)+'<div class="card"><div class="colis">'+s.map(function(x,k){return '<div class="'+(k<=i?'on':'')+'">'+x+'</div>'}).join('')+'</div></div>'+
   (f.st==='pret'?'<p class="cf-aide">Rien ne part sans vous. Si tout est juste, un appui sur <b>Envoyer au client</b> : il la reçoit par e-mail, avec le lien pour payer.</p>':'')+
   (f.st==='attente'?'<p class="cf-aide">Envoyée '+esc(f.env)+'. '+(f.rel?'Relance automatique '+esc(f.rel)+', elle s\'arrête dès que le client paie.':'')+'</p>':'')+
@@ -380,10 +400,50 @@ function ficheDv(id){var v=tousDevis().filter(function(x){return x.id===id})[0];
  X.xopen('Devis '+v.id,c.n+' · '+(DST[v.st]||DST.brouillon)[0],(v.st==='signe'?resteFi(v.cli):'')+X.pdfDevis(d)+'<p class="note-demo" style="margin-top:12px">Démo : dans la vraie appli, c\'est le PDF produit par VosFactures qui s\'affiche ici.</p>',
   v.st==='brouillon'?'<button class="btn" data-xclose>Plus tard</button><button class="btn go" data-cdvsend="'+esc(v.id)+'">Envoyer au client</button>':'<button class="btn" data-xclose>Fermer</button><button class="btn go" data-share>Partager le PDF</button>',null,$('#xsheet').classList.contains('on'));}
 function ficheRc(id){var r=RC.filter(function(x){return x.id===id})[0];if(!r)return;var c=CH[r.ch],f=c&&c.fact&&c.fact[0];
- var h='<div class="card cf-ou"><small>Rangement</small><b>'+esc(r.note)+'</b></div>'+
+ if(nsT())return ficheRcNs(r,c,f);
+ var h=(nsT()?'<div class="rf-xhd" hidden data-k="'+esc('Reçue '+r.d)+'" data-n="'+esc(eur(r.ht))+'" data-u="HT" data-s="'+esc(r.four+' · '+(r.st==='payee'?'payée':'à payer'))+'"></div>':'')+/* 11/12 fil Factures : l'essentiel dans le bloc du haut, comme les autres fenêtres */
+  '<div class="card cf-ou"><small>Rangement</small><b>'+esc(r.note)+'</b></div>'+
   (f?'<div class="xsec"><h3>Ce qu\'elle contient</h3><div class="card lst">'+f.L.map(function(l){return '<div class="it"><span class="tx"><b style="font-size:14px">'+esc(l[0])+'</b><small>commandé '+esc(l[1])+' · facturé '+esc(l[2])+'</small></span><span class="pill '+(l[3]==='ok'?'ok':'warn')+'">'+(l[3]==='ok'?'OK':esc(l[3]))+'</span></div>'}).join('')+'</div></div>':'')+
   '<p class="note-demo">Une facture électronique arrive avec ses données : rien à recopier. Elle reste archivée avec le chantier.</p>';
  X.xopen('Facture '+r.four,'reçue '+r.d+' · '+eur(r.ht)+' HT',h,(r.st==='payee'?'<button class="btn" data-xclose>Fermer</button>':'<button class="btn" data-xclose>Plus tard</button><button class="btn go" data-crcpay="'+r.id+'">Marquer payée</button>')+(c?'':''),null,$('#xsheet').classList.contains('on'));}
+
+/* 11/12 nouveau style (fil Factures) : facture d'un fournisseur = bloc noir (montant, fournisseur, à payer, lignes à vérifier),
+   le chantier où elle est rangée (il s'ouvre d'un appui), puis ses lignes. Rien ne défile : si les lignes ne tiennent pas,
+   « Voir les N autres » ouvre la liste entière au-dessus (Retour revient ici). */
+function ligneRcL(l){return '<div class="it"><span class="tx"><b>'+esc(l[0])+'</b><small>commandé '+esc(l[1])+' · facturé '+esc(l[2])+'</small></span><span class="pill '+(l[3]==='ok'?'ok':'warn')+'">'+(l[3]==='ok'?'OK':esc(l[3]))+'</span></div>'}
+function ficheRcNs(r,c,f){var L=f?f.L:[],man=L.filter(function(l){return l[3]!=='ok'}).length,pile=$('#xsheet').classList.contains('on');
+ var h='<div class="rf-xhd" hidden data-k="'+esc('Reçue '+r.d)+'" data-n="'+esc(eur(r.ht))+'" data-u="HT" data-s="'+esc((r.st==='payee'?'Payée':'À payer')+(man?' · '+man+' ligne'+(man>1?'s':'')+' à vérifier':' · tout correspond à la livraison'))+'"></div>'+
+  '<div class="fa-rc">'+(c?'<div class="card lst"><button type="button" class="it fa-rcch" data-crcch="'+esc(r.ch)+'"><span class="tx"><b>'+esc(c.n||c.nom||'Le chantier')+'</b><small>Rangée dans ce chantier</small></span><span class="go" aria-hidden="true">›</span></button></div>':'')+
+  (L.length?'<div class="xsec"><h3>Ce qu\'elle contient</h3><div class="card lst fa-rcl">'+L.map(ligneRcL).join('')+'</div></div>':'')+'</div>';
+ X.xopen(r.four,'Facture reçue '+r.d,h,(r.st==='payee'?'<button class="btn" data-xclose>'+(pile?'Retour':'Fermer')+'</button>':'<button class="btn" data-xclose>Plus tard</button><button class="btn go" data-crcpay="'+r.id+'">Marquer payée</button>'),function(){setTimeout(function(){rcTient(r.id)},60)},pile);setTimeout(function(){rcTient(r.id)},400)}
+function rcTient(id){var xi=$('#x-in'),l=xi&&$('.fa-rcl',xi);if(!l)return;var ft=$('#x-foot'),lim=function(){var r=ft&&ft.getBoundingClientRect(),b=r&&r.height?r.top-8:Math.min(innerHeight,xi.getBoundingClientRect().bottom);return l.getBoundingClientRect().bottom>b+1||xi.scrollHeight>xi.clientHeight+1};var v=$('.fa-rcv',xi);if(v)v.remove();var sec=l.closest('.xsec');if(sec)sec.style.removeProperty('display');var I=[].slice.call(l.children);I.forEach(function(x){x.style.removeProperty('display')});
+ var n=0;while(lim()&&n<I.length){n++;I[I.length-n].style.setProperty('display','none','important')}
+ if(!n)return;if(n===1&&I.length>1){n++;I[I.length-n].style.setProperty('display','none','important')}
+ var b=document.createElement('button');b.type='button';b.className='it fa-rcv';b.dataset.crcall=id;b.innerHTML='<span class="tx"><b>Voir les '+I.length+' lignes</b><small>'+n+' de plus</small></span><span class="go" aria-hidden="true">›</span>';l.appendChild(b);
+ /* petit écran : même « Voir les lignes » ne tient pas sous le titre → il rejoint la carte du chantier (une rangée de plus), le titre s'efface */
+ if(n===I.length||lim()){var c0=$('.fa-rc>.card.lst',xi);if(c0&&sec){n=I.length;I.forEach(function(x){x.style.setProperty('display','none','important')});sec.style.setProperty('display','none','important');c0.appendChild(b);b.querySelector('b').textContent='Ce qu\'elle contient';b.querySelector('small').textContent=I.length+' ligne'+(I.length>1?'s':'')+' · touchez pour les voir';return}}
+ while(lim()&&n<I.length){n++;I[I.length-n].style.setProperty('display','none','important');b.querySelector('small').textContent=n===I.length?'touchez pour les voir':n+' de plus'}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-crcch],[data-crcall]');if(!b)return;e.preventDefault();e.stopPropagation();
+ if(b.hasAttribute('data-crcch')){var k=b.getAttribute('data-crcch');X.xclose();if(window.PCCH&&PCCH.ouvrir){var t=document.querySelector('[role=tab][data-v=chantiers]');if(t)t.click();setTimeout(function(){PCCH.ouvrir(k)},60)}}
+ else{var r=RC.filter(function(x){return x.id===b.getAttribute('data-crcall')})[0],c=r&&CH[r.ch],f=c&&c.fact&&c.fact[0];if(!f)return;
+  X.xopen('Ce qu\'elle contient',r.four+' · '+f.L.length+' lignes','<div class="card lst">'+f.L.map(ligneRcL).join('')+'</div>','<button class="btn go" data-xclose>Retour</button>',null,true)}},true);
+
+/* 11/12 fil Factures — Facturer › pré-facture (chantiers.js preFacture, pas modifié) : sur petit téléphone la fenêtre défilait
+   (lignes du devis). Règle « aucune page ne défile » : les lignes qui ne tiennent pas passent en pages ‹ 1 / 2 › ;
+   totaux, ajout d'une ligne et Valider restent visibles. Rien ne change dans les lignes ni dans leurs branchements. */
+(function(){var t=0;
+ function pages(){var xi=$('#x-in'),l=xi&&$('#pf .pf-l',xi);if(!l||!nsT()||!l.offsetParent)return;var L=[].slice.call(l.children).filter(function(x){return x.classList.contains('pf-li')});
+  var bar=$('.pf-pg',xi);L.forEach(function(x){x.style.removeProperty('display')});if(bar)bar.hidden=true;
+  var pf=$('#pf',xi),ft=$('#x-foot'),trop=function(){var r=ft&&ft.getBoundingClientRect(),lim=r&&r.height?r.top-6:xi.getBoundingClientRect().bottom,k=[].slice.call(pf.children).filter(function(e){return e.getClientRects().length}),last=k[k.length-1];return !!last&&last.getBoundingClientRect().bottom>lim};if(!trop()||L.length<2)return;
+  if(!bar){bar=document.createElement('div');bar.className='pf-pg';bar.innerHTML='<button type="button" class="rf-pgp" aria-label="Lignes précédentes">‹</button><span></span><button type="button" class="rf-pgs" aria-label="Lignes suivantes">›</button>';l.parentNode.insertBefore(bar,l.nextSibling);
+   bar.addEventListener('click',function(e){var k=e.target.closest('button');if(!k||k.disabled)return;e.stopPropagation();l._pg=(l._pg||0)+(k.classList.contains('rf-pgs')?1:-1);pages()})}
+  bar.hidden=false;var per=L.length;while(per>1){per--;L.forEach(function(x,i){x.style.setProperty('display',i<per?'':'none','important');if(i<per)x.style.removeProperty('display')});if(!trop())break}
+  var np=Math.ceil(L.length/per),p=Math.max(0,Math.min(np-1,l._pg||0));l._pg=p;
+  L.forEach(function(x,i){if(i>=p*per&&i<p*per+per)x.style.removeProperty('display');else x.style.setProperty('display','none','important')});
+  bar.querySelector('span').textContent=(p+1)+' / '+np;bar.querySelector('.rf-pgp').disabled=p===0;bar.querySelector('.rf-pgs').disabled=p>=np-1}
+ function go(){clearTimeout(t);t=setTimeout(pages,80)}
+ try{new MutationObserver(function(M){if(M.some(function(m){return [].some.call(m.addedNodes,function(n){return n.nodeType===1&&!n.classList.contains('pf-pg')&&(n.id==='pf'||n.querySelector&&n.querySelector('.pf-li')||n.classList.contains('pf-li'))})}))go()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ addEventListener('resize',go)})();
 
 /* ---------- à la main : un client, une facture, un devis ---------- */
 /* Nouveau client : particulier (en premier) ou professionnel ; le formulaire change selon la case cochée.
@@ -517,7 +577,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  else if(b.hasAttribute('data-ctva')){nTva=+a('data-ctva');$$('[data-ctva]').forEach(function(x){x.setAttribute('aria-selected',String(x===b))});ttc();}
  else if(b.hasAttribute('data-cfsend')){var f=fa(a('data-cfsend'));f.st='attente';f.env='aujourd\'hui';f.rel='dans 7 jours si besoin';save();X.xclose();vueFactures();vueClients();X.toast('Facture envoyée à '+DOS[f.cli].n,'Démo : rien n\'est parti. En vrai, par e-mail via VosFactures, avec le lien pour payer.');}
  else if(b.hasAttribute('data-cfpay')){var g=fa(a('data-cfpay'));g.st='payee';g.paye='aujourd\'hui';save();X.xclose();vueFactures();vueClients();X.toast('Facture payée','Bien joué. Le chiffre d\'affaires de l\'accueil suivra quand l\'argent viendra de VosFactures.');}
- else if(b.hasAttribute('data-cfrel')){X.toast('Relance prête','Démo : un message poli, envoyé seulement si vous le validez.');}
+ else if(b.hasAttribute('data-cfrel')){/* 11/12 fil Factures : Relancer était un faux bouton (toast) → le message poli, déjà écrit, part du téléphone (SMS / e-mail / Copier) */var fr=fa(a('data-cfrel')),cr=fr&&DOS[fr.cli]||{},tr=fr?ftot(fr):null;if(fr&&window.PCCH&&PCCH.envoiFen)PCCH.envoiFen('Relancer '+(cr.n||'le client'),TY[fr.ty]+' · '+eur(tr.ttc)+' TTC',{tel:cr.tel||'',mail:cr.mail||cr.email||''},TY[fr.ty]+(fr.dv?' · devis '+fr.dv:''),'Bonjour,\n\nPetit rappel : votre '+TY[fr.ty].toLowerCase()+' de '+eur(tr.ttc)+' TTC'+(fr.env?' (envoyée '+fr.env+')':'')+' n\'est pas encore réglée. Le lien pour payer est dans l\'e-mail de la facture.\n\nMerci et bonne journée.',function(){fr.rel='faite aujourd\'hui';save()},true);else X.toast('Relance prête','Un message poli, envoyé seulement si vous le validez.');}
  else if(b.hasAttribute('data-cfedit')){X.toast('Modifier la facture','Touchez une ligne pour la changer : cette retouche arrive avec le branchement de VosFactures.');}
  else if(b.hasAttribute('data-crcpay')){RCs[a('data-crcpay')]='payee';X.lsSet('pc-rc1',RCs);RC.forEach(function(r){if(RCs[r.id])r.st=RCs[r.id]});X.xclose();vueFactures();X.toast('Facture fournisseur payée','Elle reste rangée avec le chantier.');}
  else if(b.hasAttribute('data-cdvsend')){var v=DVN.filter(function(x){return x.id===a('data-cdvsend')})[0];if(v){v.st='envoye';v.d='envoyé à l\'instant';save();}X.xclose();vueFactures();X.toast('Devis envoyé','Démo : rien n\'est parti. En vrai, le client le reçoit et le signe en ligne.');}

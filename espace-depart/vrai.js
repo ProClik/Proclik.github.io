@@ -1275,7 +1275,7 @@ var FAL=null,FSEG='';
 function rendreFa(){var z=$('#vfa');if(!z||!FAL)return;
  /* 1/12 23h45 : une ligne = icône de couleur, client en gros, montant à droite ; toute la ligne ouvre le PDF */
  var somme=function(L){return L.reduce(function(t,d){return t+(+d.ht||0)},0)},
- li=ligneFv;
+ li=nsFa()?ligneFa2:ligneFv; /* 11/12 nouveau style : rangées blanches comme les autres pages */
  if(!FSEG||!FAL.some(function(g){return g[0]===FSEG}))FSEG=(FAL.filter(function(g){return g[2].length})[0]||FAL[0])[0];
  var g=FAL.filter(function(x){return x[0]===FSEG})[0],IFA={env:ICS.mail,att:ICS.pre,pay:ICS.val,aut:ICS.pre};
  z.className='vsec fvw';
@@ -1283,6 +1283,59 @@ function rendreFa(){var z=$('#vfa');if(!z||!FAL)return;
   '<div class="dvw-lw"><div class="card vsec dvw-l">'+(FAL.some(function(x){return x[2].length})?(g[2].length?g[2].map(li).join('')+'<div class="fvr-tot"><span>Total '+g[1].toLowerCase()+'</span><b>'+eur(somme(g[2]))+' HT</b></div>':'<p class="vst">'+{env:'Rien à envoyer. Tout est parti.',att:'Aucune facture en attente de paiement.',pay:'Pas encore de facture payée.',aut:''}[FSEG]+'</p>'):'<p class="vst">Pas encore de facture. Elles se créent depuis la fiche d\'une demande, ou toutes seules quand le client signe.</p>')+'</div>'+
   '<i class="dvw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="dvw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div>';
  if(window.PCFAF)setTimeout(PCFAF,30)}
+/* ---------- 11/12 NOUVEAU STYLE : page Factures du compte connecté (fil « Passer Factures au nouveau style ») ----------
+   Cyril 11/12 : « page par page, tout ce qui s'ouvre, en gardant tout ce qui est branché ».
+   - une vraie facture = une rangée comme les autres listes (icône noire, point rouge si à envoyer, montant + où elle en est) ;
+   - la toucher ouvre SA fenêtre dans l'Espace (avant : le PDF partait dans un autre onglet, sans retour) : bloc noir avec
+     l'essentiel, Voir la facture (le vrai PDF VosFactures), Partager le PDF, et le geste du moment en bas :
+     Envoyer au client (à envoyer), Relancer / Marquer payée (en attente). Mêmes routes que la fiche d'une demande
+     (/espace/envoyer, /espace/statut) ; rien ne part sans un 2e appui de confirmation. */
+function nsFa(){return document.documentElement.classList.contains('ns')}
+var ICFA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-2.2-1.4-2.1 1.4-2.2-1.4-2.2 1.4-2.3-1.4z"/><path d="M14.2 9.3a2.8 2.8 0 1 0 0 3.6M8.6 10.3h4.2M8.6 12h4.2"/></svg>',
+ ICPART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>',
+ ICREL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/><path d="M12 8v4.2l2.8 1.8"/></svg>';
+function isoJ(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function faRetard(d){return (d.statut==='sent'||d.statut==='partial')&&!!d.echeance&&d.echeance<isoJ()}
+var TYPF={acompte:'Acompte',solde:'Finale',facture:'Facture',avoir:'Avoir'},TYPL={acompte:'Facture d’acompte',solde:'Facture finale',facture:'Facture',avoir:'Avoir'};
+function ligneFa2(d){var p=d.statut==='issued'?'<span class="pill todo">À envoyer</span>':faRetard(d)?'<span class="pill late">En retard</span>':d.statut==='partial'?'<span class="pill">En partie</span>':d.statut==='sent'?'<span class="pill">Envoyée</span>':d.statut==='paid'?'<span class="pill">Payée</span>':'';
+ return '<button type="button" class="cf-li fv2" data-vfac="'+esc(d.id)+'"><span class="cf-av cf-doc">'+ICFA+'</span><span class="tx"><b>'+esc(d.client||'Client')+'</b><small>'+esc((TYPF[d.type]||TYP[d.type]||d.type||'')+(d.numero?' '+d.numero:'')+(d.date?' · '+jourDoc(d.date).slice(0,5):''))+'</small></span><span class="cf-m"><b>'+eur(d.ht)+'</b>'+p+'</span></button>'}
+var FVB={},FVARME='';
+function faDoc(id){return ((window.PCV&&PCV.factures)||[]).filter(function(x){return String(x.id)===String(id)})[0]}
+function faPdf(id){if(FVB[id])return FVB[id];var j=lsG(KJ);
+ FVB[id]=fetch(SERVICE+'/espace/document/pdf?id='+encodeURIComponent(id),{headers:j?{Authorization:'Bearer '+j}:{}}).then(function(r){if(!r.ok)throw new Error('PDF indisponible ('+r.status+')');return r.blob()});
+ FVB[id].catch(function(){delete FVB[id]});return FVB[id]}
+function faTu(at,ic,b,sm){return '<button type="button" class="rs-t rs-b" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</button>'}
+function ficheFa2(id,garde){var d=faDoc(id),X=window.PCX;if(!d||!X||!X.xopen)return pdfDoc(id);FVARME='';
+ var j5=function(s){return jourDoc(s).slice(0,5)},ret=faRetard(d),ty=TYPL[d.type]||'Facture',
+  st=d.statut==='issued'?'prête, pas encore envoyée':d.statut==='paid'?'payée'+(d.paye_le?' le '+j5(d.paye_le):''):ret?'en retard depuis le '+j5(d.echeance):d.statut==='partial'?'payée en partie'+(d.paye!=null?' · '+eur(d.paye)+' reçus':''):d.statut==='sent'?'envoyée'+(d.echeance?' · à payer avant le '+j5(d.echeance):''):(d.statut_libelle||d.statut||'');
+ var T=[faTu('data-vfpdf="'+esc(d.id)+'"',ICS.pre,'Voir la facture','Le PDF que reçoit le client'),faTu('data-vfpart="'+esc(d.id)+'"',ICPART,'Partager le PDF','Mail, Messages, Fichiers…')];
+ var foot=d.statut==='issued'?'<button class="btn" data-xclose>Plus tard</button><button class="btn go" data-vfenv="'+esc(d.id)+'">Envoyer au client</button>':
+  (d.statut==='sent'||d.statut==='partial')?'<button class="btn" data-vfrel="'+esc(d.id)+'">Relancer</button><button class="btn go" data-vfpay="'+esc(d.id)+'">Marquer payée</button>':
+  '<button class="btn go" data-xclose>Fermer</button>';
+ X.xopen(ty,(d.client||'')+' · '+eur(d.ht)+' HT',
+  '<div class="rf-xhd" hidden data-k="'+esc(d.numero?'N° '+d.numero:ty)+'" data-n="'+esc(eur(d.ttc!=null?d.ttc:d.ht))+'" data-u="'+(d.ttc!=null?'TTC':'HT')+'" data-s="'+esc((d.client||'')+' · '+st)+'"></div>'+
+  '<div class="iv-f iv-seul fv2-w fa-w"><div class="iv-p rs-q n2">'+T.join('')+'</div></div>',foot,null,!!garde);
+ faPdf(d.id)}/* le PDF est déjà prêt quand on touche « Partager » (Safari refuse le partage s'il arrive trop tard après l'appui) */
+/* vrai.js passe avant rf.js : si la liste s'est dessinée avant le nouveau style, on la redessine une fois qu'il est posé */
+try{new MutationObserver(function(){if(nsFa()&&FAL&&$('#vfa .fvr'))rendreFa()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}catch(e){}
+function faGeste(b,a,id){var d=faDoc(id),k=a+id;
+ if(FVARME!==k){FVARME=k;b.dataset.t0=b.dataset.t0||b.textContent;b.textContent=a==='env'?'Touchez encore pour envoyer':a==='rel'?'Touchez encore pour relancer':'Touchez encore : payée';b.classList.add('varm');
+  clearTimeout(faGeste.t);faGeste.t=setTimeout(function(){if(FVARME===k){FVARME='';b.textContent=b.dataset.t0;b.classList.remove('varm')}},5000);return}
+ FVARME='';b.disabled=true;b.textContent='En cours…';
+ var p=a==='pay'?api('/espace/statut',{method:'POST',body:{id:+id,statut:'paid'}}):api('/espace/envoyer',{method:'POST',body:{id:+id}});
+ p.then(function(x){toastV(a==='env'?'Envoyée au client':a==='rel'?'Relance envoyée':x&&x.deja?'Déjà fait':'Facture payée',d?d.client:'');if(window.PCX&&PCX.xclose)PCX.xclose();chargerFa()},
+  function(err){b.disabled=false;b.textContent=b.dataset.t0||'Réessayer';b.classList.remove('varm');toastV('Pas fait',err.message)})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vfac],[data-vfpdf],[data-vfpart],[data-vfenv],[data-vfrel],[data-vfpay]');if(!b)return;e.preventDefault();e.stopPropagation();
+ var g=function(n){return b.getAttribute(n)};
+ if(b.hasAttribute('data-vfac'))ficheFa2(g('data-vfac'),b.closest('#xsheet'));
+ else if(b.hasAttribute('data-vfpdf'))pdfDoc(g('data-vfpdf'));
+ else if(b.hasAttribute('data-vfpart')){var d=faDoc(g('data-vfpart')),id=g('data-vfpart'),nom=(TYPL[d&&d.type]||'Facture')+' '+(d&&d.numero||'');
+  faPdf(id).then(function(bl){if(!window.PCPDF)throw new Error('Partage indisponible');return PCPDF.partager(bl,{nom:PCPDF.nomFichier(nom),titre:nom,texte:nom+(d&&d.client?' · '+d.client:'')})})
+   .then(function(r){if(r==='refuse')toastV('Le PDF est prêt','Touchez encore « Partager le PDF ».')},function(err){toastV('PDF non partagé',err.message)})}
+ else if(b.hasAttribute('data-vfenv'))faGeste(b,'env',g('data-vfenv'));
+ else if(b.hasAttribute('data-vfrel'))faGeste(b,'rel',g('data-vfrel'));
+ else if(b.hasAttribute('data-vfpay'))faGeste(b,'pay',g('data-vfpay'));
+},true);
 function chargerFa(){var v=$('#v-factures');if(!v)return;var z=$('#vfa');if(!z){z=document.createElement('div');z.id='vfa';z.className='card vsec';var b=v.querySelector('.vexemple');v.insertBefore(z,b?b.nextSibling:v.firstChild)}
  api('/espace/documents').then(function(x){var L=(x.documents||[]).filter(function(d){return d.type!=='devis'}).slice(0,60),li=function(d){return ligneDoc(d).replace('<span>','<span>'+esc(d.client)+' · ')};
   /* Trois groupes, celles à envoyer en premier avec la pastille rouge (Cyril, 2/11) ; 1/12 : en tuiles carrées + une liste dans son bloc */

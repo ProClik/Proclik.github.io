@@ -893,9 +893,13 @@ function heroDevisVrai(V){var vd=$("#vd",V);if(!vd||!$(".dvw-lw",vd))return null
   if(!n&&!pd)return {k:lab||"Devis",n:"Rien pour l’instant",mot:1,s:"Touchez + pour créer un devis"};
   return {k:(lab||"Devis")+(n?" · "+n+" devis":""),n:n?tot.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €":(pd+" pré‑devis"),u:n?"HT":"",mot:!n,s:pd?pd+" pré‑devis en cours":""}}
 /* Factures du compte connecté (vrai.js #vfa) : l'essentiel vient des vraies factures, jamais de l'exemple (Cyril 4/12 19h06 « Facture ne va pas du tout ») */
-function heroFacturesVrai(V){var z=$("#vfa",V);if(!z)return null;var t=$(".dvw-t[aria-selected=true]",z),lab=t?txt($("b",t)):"Factures";
-  var tot=$(".fvr-tot b",z),vst=$(".vst",z),n=$$(".dvw-l>:not(.fvr-tot):not(.vst)",z).length;if(vst)cache(vst);
-  if(tot)return {k:lab+" · "+n+" facture"+(n>1?"s":""),n:txt(tot).replace(/\s*HT$/,""),u:"HT"};
+function heroFacturesVrai(V){var z=$("#vfa",V);if(!z)return null;var t=$(".dvw-t[aria-selected=true]",z),lab=t?txt($("b",t)).replace(/\s*\d+$/,""):"Factures";
+  /* 11/12 fil Factures : le nombre n'est plus collé au titre (« À envoyer 2 · 2 factures »), on compte les vraies lignes (pas la barre ‹ 1 / 2 ›),
+     le bloc dit à qui, et son rond « › » ouvre la 1re facture de la liste (comme la démo) */
+  var tot=$(".fvr-tot b",z),vst=$(".vst",z),R=$$(".dvw-l>[data-vfac],.dvw-l>.fvr",z),n=R.length;if(vst)cache(vst);
+  if(tot){var nm=R.map(function(r){return txt($(".tx b,.fvr-t b",r))}).filter(function(x,i,a){return x&&a.indexOf(x)===i}),f0=R[0]&&R[0].matches("[data-vfac]")?R[0]:null,
+    late=$$(".pill.late",z).length;
+    return {k:lab+" · "+n+" facture"+(n>1?"s":""),n:txt(tot).replace(/\s*HT$/,""),u:"HT",s:late?late+" en retard · à relancer":nm.slice(0,2).join(", ")+(nm.length>2?" et "+(nm.length-2)+" autre"+(nm.length>3?"s":""):""),go:f0?px(f0,"hvfa"):"",ic:lab==="À envoyer"?I.env:late?I.rel:I.chd}}
   return {k:lab,n:/^Pas encore/.test(txt(vst))?"Aucune facture":txt(vst).replace(/\.$/,""),mot:1,s:/^Pas encore/.test(txt(vst))?"Elles se créent depuis la fiche d’une demande, ou toutes seules quand le client signe.":""}}
 /* Pré-devis : l'essentiel = combien attendent dans l'onglet choisi (4/12 19h05) */
 function heroPredevis(V){var z=$("#vpd",V);if(!z)return null;var t=$(".pdv-pills [aria-pressed=true]",z),lab=t?txt(t):"À valider",n=$$(".vcard[data-vc]",z).length,vst=$(".vst",z);
