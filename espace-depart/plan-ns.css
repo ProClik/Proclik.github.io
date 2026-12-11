@@ -1,0 +1,82 @@
+/* 11/12 ÉDITEUR DE PLAN AU NOUVEAU STYLE (fil « Passer Prise de cotes et Mes plans au nouveau style »).
+   Seulement quand le plan est ouvert depuis l'Espace au nouveau style (&ns=1 → html.nsp), chargé après plan-forme.css.
+   Gardé tel quel (validé) : la consigne en carte bleu nuit (style C 23/11), le bandeau en paysage, « À vérifier », le dessin du plan, le fonctionnement.
+   Change seulement l'habit autour : fond de la page (transparent), sélecteur Plan / Les cotes / Pré-devis, étages en pastilles,
+   plan dans une carte blanche, « Outils » en pilule noire, boîte à outils, barre de la pièce, fiches, Les cotes, Pré-devis, fenêtre de confirmation. */
+html.nsp{--ns-fg:#000;--ns-mu:#8A8A8E;--ns-card:#fff;--ns-sep:rgba(60,60,67,.14);--ns-icb:#1C1C1E;--ns-icf:#fff;--ns-icb2:#EFEFF4;--ns-trk:rgba(118,118,128,.12);
+  --ns-edge:0 4px 14px rgba(0,0,0,.06);--ns-pill:#000;--ns-pillf:#fff;--ns-font:-apple-system,"SF Pro Text",system-ui,sans-serif;color-scheme:light}
+html.nsp[data-theme=dark]{--ns-fg:#fff;--ns-mu:#8D8D93;--ns-card:#1D1D1F;--ns-sep:rgba(255,255,255,.1);--ns-icb:#F2F2F2;--ns-icf:#000;--ns-icb2:#2C2C2E;--ns-trk:rgba(118,118,128,.24);
+  --ns-edge:none;--ns-pill:#fff;--ns-pillf:#000;color-scheme:dark}
+/* la page du plan laisse voir le fond de l'Espace (même dégradé que les autres pages) */
+html.nsp,html.nsp body:not(#z):not(#y){background:transparent!important;background-image:none!important}
+html.nsp body:not(#z):not(#y){padding-left:0!important;padding-right:0!important;font-family:var(--ns-font)}
+html.nsp body:not(#z):not(#y) .wrap{padding-top:2px!important}
+/* ---------- Plan / Les cotes / Pré-devis : sélecteur comme les pages de l'Espace ---------- */
+html.nsp body:not(#z):not(#y) .pro-menu{background:var(--ns-trk)!important;border:0!important;box-shadow:none!important;padding:3px!important;border-radius:12px!important;min-height:0!important}
+html.nsp body:not(#z):not(#y) .pro-menu>button{border-radius:9px!important;background:transparent!important;color:var(--ns-fg)!important;box-shadow:none!important;font:600 14px var(--ns-font)!important;min-height:36px!important;height:36px!important;opacity:.9}
+html.nsp body:not(#z):not(#y) .pro-menu>button:is([aria-selected=true],[aria-pressed=true],.on,.sel){background:var(--ns-card)!important;opacity:1;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)!important}
+html.nsp[data-theme=dark] body:not(#z):not(#y) .pro-menu>button:is([aria-selected=true],[aria-pressed=true],.on,.sel){background:#636366!important}
+html.nsp body:not(#z):not(#y) .pro-menu>button svg{color:var(--ns-fg)!important;stroke:currentColor}
+/* ---------- étages : pastilles (étage affiché = noire) ---------- */
+html.nsp body:not(#z):not(#y) #floors .chip{background:var(--ns-card)!important;color:var(--ns-fg)!important;border:0!important;box-shadow:var(--ns-edge),0 0 0 .5px rgba(0,0,0,.05)!important;border-radius:999px!important;font:600 13px var(--ns-font)!important}
+html.nsp body:not(#z):not(#y) #floors .chip:is([aria-pressed=true],[aria-selected=true],.on){background:var(--ns-pill)!important;color:var(--ns-pillf)!important;box-shadow:none!important}
+html.nsp body:not(#z):not(#y) #floors .chip.add{background:transparent!important;box-shadow:inset 0 0 0 1px var(--ns-sep)!important}
+/* ---------- le plan dans une carte blanche (coins de 14 px comme les cartes de l'Espace) ---------- */
+html.nsp body:not(#z):not(#y) #board{background:var(--ns-card)!important;border:0!important;border-radius:14px!important;box-shadow:var(--ns-edge),0 0 0 .5px rgba(0,0,0,.04)!important}
+/* ---------- « Outils » : pilule noire (blanche la nuit), comme le geste principal de l'Espace ---------- */
+html.nsp body:not(#z):not(#y) #pl-bul{background:var(--ns-pill)!important;color:var(--ns-pillf)!important;border:0!important;box-shadow:0 8px 22px rgba(0,0,0,.22)!important;font:600 16px var(--ns-font)!important}
+html.nsp body:not(#z):not(#y) #pl-bul svg{stroke:currentColor!important;color:var(--ns-pillf)!important}
+html.nsp body:not(#z):not(#y) #pl-bul[aria-expanded=true]{background:var(--ns-card)!important;color:var(--ns-fg)!important}
+html.nsp body:not(#z):not(#y) #pl-bul[aria-expanded=true] svg{color:var(--ns-fg)!important}
+/* ---------- boîte à outils : carte blanche, outils = rond gris + icône noire + nom ---------- */
+html.nsp body:not(#z):not(#y) #pl-box{background:var(--ns-card)!important;border:0!important;border-radius:16px!important;box-shadow:0 12px 34px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.05)!important}
+html.nsp[data-theme=dark] body:not(#z):not(#y) #pl-box{box-shadow:0 12px 34px rgba(0,0,0,.5),0 0 0 .5px rgba(255,255,255,.1)!important}
+html.nsp body:not(#z):not(#y) #pl-box .plb-t{color:var(--ns-mu)!important;font:600 12px var(--ns-font)!important;letter-spacing:0!important;text-transform:none!important}
+html.nsp body:not(#z):not(#y) #pl-box .cltool{color:var(--ns-fg)!important;font:500 12px var(--ns-font)!important}
+html.nsp body:not(#z):not(#y) #pl-box .cltool>svg,html.nsp body:not(#z):not(#y) #pl-box .cltool>i{background:var(--ns-icb2)!important;color:var(--ns-fg)!important;border:0!important;box-shadow:none!important}
+html.nsp body:not(#z):not(#y) #pl-box .cltool[aria-pressed=true]>svg,html.nsp body:not(#z):not(#y) #pl-box .cltool[aria-pressed=true]>i{background:var(--ns-icb)!important;color:var(--ns-icf)!important}
+html.nsp body:not(#z):not(#y) #pl-box .pill{background:var(--ns-trk)!important;border:0!important;box-shadow:none!important;border-radius:12px!important}
+html.nsp body:not(#z):not(#y) #pl-box .pill button{color:var(--ns-fg)!important;border-radius:9px!important;font:600 13px var(--ns-font)!important;box-shadow:none!important;background:transparent!important}
+html.nsp body:not(#z):not(#y) #pl-box .pill button:is([aria-pressed=true],.on){background:var(--ns-card)!important;box-shadow:0 3px 8px rgba(0,0,0,.12)!important}
+html.nsp body:not(#z):not(#y) #pl-box :is(.pro-rond,#z-lock,#cltrace button){background:var(--ns-icb2)!important;color:var(--ns-fg)!important;border:0!important;box-shadow:none!important}
+/* ---------- barre de la pièce touchée (Régler, Déplacer, Supprimer, OK) : carte blanche, nom entier ---------- */
+html.nsp body:not(#z):not(#y) #opp{background:var(--ns-card)!important;border:0!important;border-radius:16px!important;box-shadow:0 10px 30px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.05)!important;color:var(--ns-fg)!important}
+html.nsp body:not(#z):not(#y) #opp .rs-t{min-width:0;flex:1 1 auto}
+html.nsp body:not(#z):not(#y) #opp .rs-t b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;font:700 15px/1.15 var(--ns-font)!important;color:var(--ns-fg)!important;display:block}
+html.nsp body:not(#z):not(#y) #opp .rs-t small{color:var(--ns-mu)!important;font:500 12px var(--ns-font)!important;white-space:nowrap}
+html.nsp body:not(#z):not(#y) #opp .rs-b{color:var(--ns-fg)!important;font:500 12px var(--ns-font)!important;background:transparent!important;box-shadow:none!important;border-color:var(--ns-sep)!important}
+html.nsp body:not(#z):not(#y) #opp .rs-b.rs-del{color:#FF3B30!important}
+html.nsp body:not(#z):not(#y) #opp .rs-ok{background:var(--ns-pill)!important;color:var(--ns-pillf)!important;border:0!important;box-shadow:none!important;font:600 15px var(--ns-font)!important}
+/* ---------- fiches (pièce, mur, fenêtre…) qui montent du bas ---------- */
+html.nsp body:not(#z):not(#y) #sheet{background:var(--ns-card)!important;color:var(--ns-fg)!important;border:0!important;box-shadow:0 -10px 34px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.05)!important;font-family:var(--ns-font)}
+html.nsp body:not(#z):not(#y) #sheet h2{color:var(--ns-fg)!important;font:700 19px var(--ns-font)!important;letter-spacing:-.01em}
+html.nsp body:not(#z):not(#y) #sheet :is(small,.muted){color:var(--ns-mu)!important}
+html.nsp body:not(#z):not(#y) #sheet .sec>span{color:var(--ns-mu)!important;font:600 12px var(--ns-font)!important;text-transform:none!important;letter-spacing:0!important}
+html.nsp body:not(#z):not(#y) #sheet :is(.btn,.lnk,button.opt,.seg button,.ch){font-family:var(--ns-font)!important}
+html.nsp body:not(#z):not(#y) #sheet .btn{background:var(--ns-icb2)!important;color:var(--ns-fg)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;font-weight:600!important}
+html.nsp body:not(#z):not(#y) #sheet .btn.solid{background:var(--ns-pill)!important;color:var(--ns-pillf)!important}
+html.nsp body:not(#z):not(#y) #sheet :is(input,select,textarea){background:var(--ns-icb2)!important;color:var(--ns-fg)!important;border:0!important;box-shadow:none!important;border-radius:10px!important}
+/* ---------- Les cotes / Pré-devis : cartes blanches, chiffres dans la police de l'Espace ---------- */
+html.nsp body:not(#z):not(#y) .panel{background:var(--ns-card)!important;color:var(--ns-fg)!important;border:0!important;border-radius:14px!important;box-shadow:var(--ns-edge),0 0 0 .5px rgba(0,0,0,.04)!important;font-family:var(--ns-font)}
+html.nsp body:not(#z):not(#y) .panel h2{color:var(--ns-fg)!important;font:700 17px var(--ns-font)!important;letter-spacing:-.01em}
+html.nsp body:not(#z):not(#y) .panel :is(small,.muted,#list-sub){color:var(--ns-mu)!important}
+html.nsp body:not(#z):not(#y) #list>div:not(.r){background:var(--ns-icb2)!important;border:0!important;box-shadow:none!important;border-radius:12px!important}
+html.nsp body:not(#z):not(#y) #list .r{border-color:var(--ns-sep)!important}
+html.nsp body:not(#z):not(#y) #list :is(input){background:var(--ns-card)!important;color:var(--ns-fg)!important;border:0!important;box-shadow:inset 0 0 0 .5px var(--ns-sep)!important;border-radius:9px!important;font:600 15px var(--ns-font)!important;font-variant-numeric:tabular-nums}
+html.nsp body:not(#z):not(#y) #list :is(.det,button){background:var(--ns-card)!important;color:var(--ns-fg)!important;border:0!important;box-shadow:inset 0 0 0 .5px var(--ns-sep)!important;border-radius:999px!important;font:600 13px var(--ns-font)!important}
+html.nsp body:not(#z):not(#y) #tot .tot,html.nsp body:not(#z):not(#y) #pn-devis .tot{background:var(--ns-icb2)!important;border:0!important;box-shadow:none!important;border-radius:12px!important}
+html.nsp body:not(#z):not(#y) :is(#tot,#pn-devis) b{font-family:var(--ns-font)!important;font-weight:700!important;color:var(--ns-fg)!important;font-variant-numeric:tabular-nums}
+html.nsp body:not(#z):not(#y) :is(#tot,#pn-devis) span{color:var(--ns-mu)!important;font-family:var(--ns-font)!important}
+html.nsp body:not(#z):not(#y) #pn-devis .btn,html.nsp body:not(#z):not(#y) #open-comb{background:var(--ns-icb2)!important;color:var(--ns-fg)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;font:600 14px var(--ns-font)!important}
+/* ---------- fenêtre de confirmation (Lancer la démo ?, Supprimer ?) ---------- */
+html.nsp body:not(#z):not(#y) #bigconf .bc-in{background:var(--ns-card)!important;color:var(--ns-fg)!important;border:0!important;border-radius:20px!important;box-shadow:0 20px 50px rgba(0,0,0,.25)!important;font-family:var(--ns-font)}
+html.nsp body:not(#z):not(#y) #bigconf h2{color:var(--ns-fg)!important;font:700 19px var(--ns-font)!important}
+html.nsp body:not(#z):not(#y) #bigconf p{color:var(--ns-mu)!important}
+html.nsp body:not(#z):not(#y) #bigconf .bc-ic{font-size:0!important;width:44px;height:44px;margin:0 auto 6px;border-radius:12px;background:var(--ns-icb);position:relative}
+html.nsp body:not(#z):not(#y) #bigconf .bc-ic::after{content:"!";position:absolute;inset:0;display:grid;place-items:center;color:var(--ns-icf);font:800 24px var(--ns-font)}
+html.nsp body:not(#z):not(#y) #bigconf .bc-no{background:var(--ns-pill)!important;color:var(--ns-pillf)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;font:600 16px var(--ns-font)!important}
+html.nsp body:not(#z):not(#y) #bigconf .bc-ok{background:var(--ns-icb2)!important;color:#FF3B30!important;border:0!important;box-shadow:none!important;border-radius:999px!important;font:600 16px var(--ns-font)!important}
+/* ---------- petits ronds du plan (zoom, verrou, annuler) : blancs, icône noire ---------- */
+html.nsp body:not(#z):not(#y) #board :is(#z-in,#z-out,#z-fit,#z-lock,.ud,.pro-rond):not(#pl-box *){background:var(--ns-card)!important;color:var(--ns-fg)!important;border:0!important;box-shadow:var(--ns-edge),0 0 0 .5px rgba(0,0,0,.06)!important}
+html.nsp body:not(#z):not(#y) #toast{font-family:var(--ns-font)}
+html.nsp body:not(#z):not(#y) #sheet :is(h3,h4,p,b,span,label,button,div){font-family:var(--ns-font)!important}
