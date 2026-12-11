@@ -82,7 +82,27 @@ function vHome(){
  if(!vrai())h+='<p class="rs-demo">Démo : rien n\'est publié pour de vrai.</p>';
  return h}
 
-function vWrite(){var C=comptes();
+/* 11/12 nouveau style (fil « Passer Réseaux, Équipe et Véhicules au nouveau style ») : Écrire un post tient sur un écran,
+   même sur iPhone SE (règle « aucune page ne défile ») : le texte, puis Dicter / Cliky / Photos sur une ligne, les réseaux en
+   4 ronds (touchez pour l'allumer ou l'éteindre, « Relier » s'il n'est pas relié), Quand en sélecteur, Publier en pilule noire.
+   Mêmes boutons et mêmes actions qu'avant (data-rs, #rs-f, #rs-t, #rs-dt). */
+function ns(){return document.documentElement.classList.contains('ns')}
+function vWriteNS(){var C=comptes(),cliky=window.PCOPT?PCOPT.cliky:true,q=jeudi18();
+ return tete('Écrire un post','Une fois, il part partout',1)+
+  '<div class="card rs-bl rs-n1"><textarea id="rs-t" rows="3" aria-label="Votre texte" placeholder="Votre texte. Ex. : Salle de bain terminée à Crolles, avant / après.">'+esc(F.t)+'</textarea>'+
+  (F.cl?'<small class="rs-clh">Écrit par Cliky d\'après votre dernier chantier : relisez-le, changez ce que vous voulez.</small>':'')+
+  (F.ph.length?'<div class="rs-ph">'+F.ph.map(function(u,i){return '<span class="rs-th"><img alt="Photo '+(i+1)+'" src="'+u+'"><button type="button" data-rs="phx" data-i="'+i+'" aria-label="Retirer la photo">×</button></span>'}).join('')+'</div>':'')+
+  '<div class="rs-act"><button type="button" class="btn" data-rs="dicter">'+IC.mic+'<span>Dicter</span></button>'+
+  (cliky?'<button type="button" class="btn" data-rs="cliky">'+IC.cliky+'<span>Cliky l\'écrit</span></button>':'')+
+  (F.ph.length<4?'<button type="button" class="btn rs-add" id="rs-f">'+IC.photo+'<span>Photos</span></button>':'')+'</div></div>'+
+  '<div class="rs-gl">Où publier</div><div class="card rs-bl rs-ou">'+RS.map(function(r){var on=F.r.indexOf(r.k)>=0,li=!!C[r.k];
+   return '<div class="rs-o'+(li?(on?' on':''):' rs-nl')+'">'+pastille(r.k)+'<small>'+(li?r.nom:'Relier')+'</small>'+
+    (li?'<button type="button" class="ch-tg" role="switch" aria-checked="'+on+'" data-rs="rs" data-k="'+r.k+'" aria-label="Publier sur '+r.nom+'"></button>':'<button type="button" class="rs-ob" data-rs="relier" data-k="'+r.k+'" aria-label="Relier '+r.nom+'"></button>')+'</div>'}).join('')+'</div>'+
+  '<div class="rs-gl">Quand</div><div class="rs-q" role="radiogroup" aria-label="Quand">'+
+   [['now','Maintenant'],['jeudi',JOURS[q.getDay()].replace(/^./,function(c){return c.toUpperCase()})+' 18 h'],['autre','Choisir']].map(function(x){return '<button type="button" role="radio" aria-checked="'+(F.quand===x[0])+'" data-rs="quand" data-k="'+x[0]+'"><b>'+x[1]+'</b></button>'}).join('')+'</div>'+
+   (F.quand==='autre'?'<label class="rs-dt"><span>Jour et heure</span><input type="datetime-local" id="rs-dt" value="'+esc(F.dt)+'"></label>':(F.quand==='jeudi'?'<small class="rs-qh">Le meilleur moment de la semaine pour être vu</small>':''))+
+  '<button class="btn go cf-go" type="button" data-rs="publier"><span class="lab"><span>'+(F.quand==='now'?'Publier maintenant':'Prévoir le post')+(vrai()?'':' · démo')+'</span></span></button>'}
+function vWrite(){if(ns()){var C0=comptes();if(!F)F={t:'',cl:0,r:RS.filter(function(r){return C0[r.k]}).map(function(r){return r.k}),quand:'jeudi',dt:'',ph:[]};return vWriteNS()}var C=comptes();
  if(!F){var q=jeudi18();F={t:'',cl:0,r:RS.filter(function(r){return C[r.k]}).map(function(r){return r.k}),quand:'jeudi',dt:'',ph:[]}}
  var cliky=window.PCOPT?PCOPT.cliky:true,q=jeudi18();
  var h=tete('Écrire un post','Une fois, il part partout',1)+
@@ -175,7 +195,7 @@ function majBadge(){var n=prise()?messages().filter(function(m){return m.neuf&&!
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rs]');if(!b)return;
  var a=b.getAttribute('data-rs'),k=b.getAttribute('data-k'),id=b.getAttribute('data-id');
  if(a==='home'||a==='write'||a==='messages'||a==='comptes')aller(a);
- else if(a==='rs'){var i=F.r.indexOf(k);if(i>=0)F.r.splice(i,1);else F.r.push(k);b.setAttribute('aria-checked',String(i<0))}
+ else if(a==='rs'){var i=F.r.indexOf(k);if(i>=0)F.r.splice(i,1);else F.r.push(k);b.setAttribute('aria-checked',String(i<0));var oo=b.closest('.rs-o');if(oo)oo.classList.toggle('on',i<0)}
  else if(a==='quand'){F.quand=k;if(k==='autre'&&!F.dt){var d=jeudi18();d.setDate(d.getDate()+1);d.setHours(10);F.dt=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)}vue()}
  else if(a==='cliky'){F.t=texteCliky();F.cl=1;vue()}
  else if(a==='dicter')dicter();

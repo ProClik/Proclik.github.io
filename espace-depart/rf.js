@@ -938,7 +938,7 @@ var PG={
  produits:{tabs:".prw-t .prw-d",add:".cf-go[data-prodnew]",q:".pr-q",hero:heroProduits},
  prix:{tabs:"#achseg button",add:".f2a-plus",tete:".f2a-hd",hero:heroPrix},
  cotes:{add:".ct-go",tete:".row",ligne:function(V){return "Fenêtres, portes et volets · une question à la fois"},corps:corpsCotes},
- reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete",ligne:function(V){var o=$(".rs-tag .opt-s",V),c=$("[data-rs=comptes] small",V);return o?esc(txt(o))+(c?" · "+esc(txt(c)):""):""},corps:corpsReseaux},
+ reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete",ligne:function(V){if(nsOn())return "";var o=$(".rs-tag .opt-s",V),c=$("[data-rs=comptes] small",V);return o?esc(txt(o))+(c?" · "+esc(txt(c)):""):""},corps:function(V){return nsOn()?corpsReseauxNS(V):corpsReseaux(V)},hero:function(V){return nsOn()?heroReseaux(V):null}},
  predevis:{tabs:"#vpd .pdv-pills button",add:"#vpd .pdv-big",hero:heroPredevis}
 };
 /* go de Cyril 4/12 14h17 : tout l'Espace au nouveau style pour tout le monde (6/12 : l'ancien n'existe plus) */
@@ -1068,6 +1068,29 @@ function corpsReseaux(V){var sem=$(".rs-sem",V);if(!sem)return null;
     var n=bd&&txt(bd);return '<button type="button" class="rftl" data-rfg="px:rs'+esc(k)+'"><span class="rf-top"><span class="rfic">'+(ic?ic.outerHTML:"")+'</span>'+(n?'<span class="rf-cnt">'+esc(n)+'</span>':"")+'</span><span class="rf-bot"><b>'+esc(txt(b))+'</b><small>'+esc(txt(sm))+'</small></span></button>'}).join("")+'</div>';
   var dm=$(".rs-demo",V);if(dm&&!dm.classList.contains("rf-cache"))dm.classList.add("rf-cache");
   if(dm)h+='<p class="rf-dm">'+esc(txt(dm))+'</p>';
+  return h}
+/* 11/12 nouveau style — Réseaux (fil « Passer Réseaux, Équipe et Véhicules au nouveau style ») :
+   le haut = le prochain post dans la carte blanche (comme Chantiers / Clients), dessous « Vos posts » en rangées groupées
+   (icône noire = le jour ; l'idée de Cliky à relire = point rouge), puis Messages reçus et Vos comptes en rangées (style E :
+   point rouge sur l'icône + « 2 à lire »). Mêmes boutons qu'avant (data-rfpx : on touche le vrai bouton de reseaux.js). */
+var RSJ={lundi:"lun.",mardi:"mar.",mercredi:"mer.",jeudi:"jeu.",vendredi:"ven.",samedi:"sam.",dimanche:"dim."};
+function rsPosts(V){var sem=$(".rs-sem",V);return sem?$$(".rs-post",sem).map(function(p){var sm=txt($(".tx small",p)),q=sm.split(" · "),m=/^(\S+)\s+(\d+)\s+(\S+)/.exec(q[0]||""),et=$(".rs-et",p),jk=m&&m[1].toLowerCase();
+  return {t:txt($(".tx b",p)),j:jk&&RSJ[jk]?{j:RSJ[jk],n:m[2],m:m[3],jl:m[1]}:null,h:m?(q[1]||""):"",r:m?q.slice(2).join(" · "):"",sm:sm,br:!!(et&&et.classList.contains("br")),et:et?txt(et):""}}):[]}
+function heroReseaux(V){if(!$(".rs-sem",V))return null;var P=rsPosts(V),n1=P.filter(function(p){return p.j&&!/publié/i.test(p.et)})[0],c=$("[data-rs=comptes] small",V),o=$(".rs-tag .opt-s",V);
+  var more=(c?txt(c):"")+(o?(c?" · ":"")+txt(o).toLowerCase():"");
+  if(n1)return {k:"Prochain post",n:n1.j.jl+" "+n1.j.n+(n1.h?" · "+n1.h:""),mot:1,s:n1.t+(n1.r?" · "+n1.r:"")};
+  return {k:"Vos posts",n:"Rien de prévu",mot:1,s:"Un chantier fini fait un très bon post",go:"add",ic:I.plus,more:more}}
+function corpsReseauxNS(V){var sem=$(".rs-sem",V);if(!sem)return null;
+  [$(".rs-tag",V),sem,$(".rs-demo",V)].concat($$(".rs-row",V)).forEach(function(e){if(e&&!e.classList.contains("rf-cache"))e.classList.add("rf-cache")});
+  var P=rsPosts(V),ex=$(".rs-h .exemple",sem),CL='<svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="4"/><path d="M12 4.8V8"/><circle cx="9.5" cy="13.4" r="1.1"/><circle cx="14.5" cy="13.4" r="1.1"/></svg>';
+  var rw=function(i,n){return " ns-rsr"+(i===0?" ns-rf":"")+(i===n-1?" ns-rl":"")};
+  var dm=$(".rs-demo",V),h='<div class="ns-gt ns-rsg"><b>Vos posts</b>'+(ex||dm?"<span>"+esc((ex?txt(ex):"Démo")+(dm?" · rien n’est publié":""))+"</span>":"")+'</div>';
+  if(!P.length)h+='<button type="button" class="cf-li ns-rsr ns-rf ns-rl" data-rfg="add"><span class="cf-av">'+I.plus+'</span><span class="tx"><b>Écrire un post</b><small>'+esc(txt($(".hint",sem))||"Rien de prévu.")+'</small></span><span class="go"></span></button>';
+  P.forEach(function(p,i){h+='<div class="cf-li'+rw(i,P.length)+'"><span class="cf-av'+(p.j?" ns-rsd":"")+'">'+(p.j?"<small>"+esc(p.j.j)+"</small><b>"+esc(p.j.n)+"</b>":CL)+'</span><span class="tx"><b>'+esc(p.t)+'</b><small>'+esc(p.j?(p.h?p.h+" · ":"")+p.r:p.sm)+'</small></span>'+
+   '<span class="cf-m"><span class="pill'+(p.br?" todo":"")+'">'+esc(p.br?"À relire":p.et.replace(" de Cliky",""))+'</span></span></div>'});
+  var R=$$(".rs-row",V);h+='<div class="ns-gt ns-rsg ns-rsg2"></div>';
+  R.forEach(function(r,i){var k=r.dataset.rs;r.dataset.rfpx="rs"+k;var ic=$(".rs-ri svg",r),bd=$(".rs-bd",r),n=bd?txt(bd):"",sm=txt($(".tx small",r));
+    h+='<button type="button" class="cf-li'+rw(i,R.length)+'" data-rfg="px:rs'+esc(k)+'"><span class="cf-av">'+(ic?ic.outerHTML:"")+'</span><span class="tx"><b>'+esc(txt($(".tx b",r)))+'</b><small>'+(n?"<em>"+esc(n)+" à lire</em> · ":"")+esc(n&&k==="messages"?"aussi dans la fiche du client":sm)+'</small></span>'+(n?'<span class="pill todo ns-rsh"></span>':"")+'<span class="go"></span></button>'});
   return h}
 function pgSync(v){var V=vue(v);if(!V||!tel()||!PG[v])return;/* 8/12 : l'Accueil n'a pas de fiche PG (erreur « tete » à chaque changement de taille) */ var c=PG[v],t=$("#rfpgh",V);
   if(!t){t=d.createElement("div");t.id="rfpgh";t.className="rfx rfpgh";V.insertBefore(t,V.firstChild)}
@@ -1206,7 +1229,7 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  /* 9/12 (fluidité) : d'abord on LIT tous les styles, ensuite on écrit (avant : lire / écrire en alternance recalculait la page à chaque bloc, ~0,4 s à chaque ouverture) */
  function scan(r,re){scanL([r],re)}
  function scanL(R,re){var L=[];R.forEach(function(r){if(!r||r.nodeType!==1||!r.isConnected)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;L.push(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))L.push(n)});
-  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;/* 11/12 nouveau style : les listes groupées gardent l'arrondi des maquettes validées (14 px, façon Apple) */if(t.closest(".nsa"))return false;/* 11/12 : même règle pour tout ce qui est passé au nouveau style (haut des pages, listes, Carte du Planning, Mois du chantier, haut des fenêtres) : coins de 14 px des maquettes */if(document.documentElement.classList.contains("ns")&&(t.closest(".ns-pb,#p-carte,#chag-mo,.rf-xh")||t.matches(".cf-li,.chrow,.ns-gt,.dp-bas,.fvw-gt")))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
+  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;/* 11/12 nouveau style : les listes groupées gardent l'arrondi des maquettes validées (14 px, façon Apple) */if(t.closest(".nsa"))return false;/* 11/12 : même règle pour tout ce qui est passé au nouveau style (haut des pages, listes, Carte du Planning, Mois du chantier, haut des fenêtres) : coins de 14 px des maquettes */if(document.documentElement.classList.contains("ns")&&(t.closest(".ns-pb,#p-carte,#chag-mo,.rf-xh,#v-reseaux .rs,.rfpgc-reseaux")||t.matches(".cf-li,.chrow,.ns-gt,.dp-bas,.fvw-gt")))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
   /* 9/12 iPad : « contient une photo ou un bloc arrondi » est lu aussi AVANT d'écrire (sinon ~0,3 s de recalculs à chaque page sur iPad) */
   lis(L);L.forEach(function(t){prend(t,re)});VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})}
  /* les tuiles sont redessinées souvent : on les prend tout de suite (avant l'affichage), pas après coup */
@@ -1220,7 +1243,7 @@ page();if(window.PCF2Rendre)PCF2Rendre();
 /* 8/12 15h45 idée 1-2 (Cyril : « aucune page ne défile » ; « trop d'éléments → pages ‹ › plutôt que changer la forme »).
    Une liste trop longue pour sa place (Devis, Factures, Dépenses, Achats…) ne défile plus dans son cadre :
    elle est coupée en pages qui tiennent entières, avec ‹ 1 / 3 › en bas. La page choisie est gardée au retour. */
-(function(){var CLIP="#chx .chw-sous .ch-ph,#chx .chw-sous>.ch-pane:has(>.trw-av)",SEL="#vsheet #vex,.dvw-l,#a-four,#chx .ch-top>.col,.view .clw-l,#rfpl .rfeq-d,.prw-l,"+CLIP,WR=".bk,.card.lst,.dvw-l,.grid2,.col,#chx .trw-av,#chx .trw-l"/* 10/12 : les lignes de l'Avancement se rangent en pages une à une */,TT=".fvw-gt,.sec-h,.ns-gt",PGS={};try{PGS=JSON.parse(sessionStorage.getItem("rf-pages")||"{}")}catch(e){}
+(function(){var CLIP="#chx .chw-sous .ch-ph,#chx .chw-sous>.ch-pane:has(>.trw-av)",SEL="#vsheet #vex,.rfpgc-reseaux,#v-reseaux>.cf.rs,.dvw-l,#a-four,#chx .ch-top>.col,.view .clw-l,#rfpl .rfeq-d,.prw-l,"+CLIP,WR=".bk,.card.lst,.dvw-l,.grid2,.col,#chx .trw-av,#chx .trw-l"/* 10/12 : les lignes de l'Avancement se rangent en pages une à une */,TT=".fvw-gt,.sec-h,.ns-gt",PGS={};try{PGS=JSON.parse(sessionStorage.getItem("rf-pages")||"{}")}catch(e){}
  function cle(c){var v=c.closest("[id^=v-]"),s=v&&v.querySelector(".seg .on,[aria-selected=true],.rfpg-seg .on");return (v?v.id:"")+"|"+(c.id||c.className.replace(/\brf-pg-on\b/g,"").trim().split(/\s+/).slice(-1)[0])+"|"+(s?s.textContent.trim():"")}
  function unites(c){var U=[];(function f(el){[].forEach.call(el.children,function(k){if(k.classList.contains("rf-pgr"))return;if(k.matches(WR)&&k.children.length&&!k.matches(".prw-l>.bk"))f(k);else U.push(k)})})(c);return U}
  function bar(c){var b=c.querySelector(":scope>.rf-pgr");if(!b){b=document.createElement("div");b.className="rf-pgr";b.innerHTML='<button type="button" class="rf-pgp" aria-label="Page précédente">‹</button><span></span><button type="button" class="rf-pgs" aria-label="Page suivante">›</button>';
