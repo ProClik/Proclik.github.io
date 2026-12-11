@@ -32,7 +32,7 @@ var F=null;
 function form(k){var K=Object.keys(CH).filter(function(x){return CH[x].st!=='done'});k=k||chantiersA()[0]||K[0];
  F={ch:k,sup:F&&F.sup||'pd',liv:'Sur le chantier',arme:0,plus:[]};rendre();}
 function rendre(){var L=aPrevoir(F.ch);
- var h='<div class="cf-form"><label>Pour quel chantier<select id="cm-ch">'+Object.keys(CH).filter(function(x){return CH[x].st!=='done'}).map(function(x){return '<option value="'+x+'"'+(x===F.ch?' selected':'')+'>'+esc(CH[x].n)+'</option>'}).join('')+'</select></label>'+
+ var h='<i class="ns-achw" hidden></i><div class="cf-form"><label>Pour quel chantier<select id="cm-ch">'+Object.keys(CH).filter(function(x){return CH[x].st!=='done'}).map(function(x){return '<option value="'+x+'"'+(x===F.ch?' selected':'')+'>'+esc(CH[x].n)+'</option>'}).join('')+'</select></label>'+
   '<div><b style="font-size:13.5px">Les articles</b><div class="card lst cf-l" style="margin-top:6px">'+(L.length||F.plus.length?L.map(function(x,i){return '<label class="cm-it"><input type="checkbox" data-cmi="'+i+'" checked><span class="tx"><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></span></label>'}).join('')+F.plus.map(function(x){return '<label class="cm-it"><input type="checkbox" checked disabled><span class="tx"><b>'+esc(x[0])+'</b><small>'+esc(x[1])+' · ajouté</small></span></label>'}).join(''):'<p class="hint" style="padding:10px 0">Rien à prévoir sur ce chantier : ajoutez un article ci-dessous.</p>')+'</div></div>'+
   '<div class="cm-add"><input id="cm-a" autocomplete="off" placeholder="Ajouter un article"><input id="cm-q" autocomplete="off" placeholder="Qté" class="cm-q"><button type="button" class="btn sm" data-cmadd aria-label="Ajouter">'+IC.plus+'</button></div>'+
   '<label>Chez quel fournisseur<select id="cm-s">'+Object.keys(SUP).map(function(s){return '<option value="'+s+'"'+(s===F.sup?' selected':'')+'>'+esc(SUP[s].n)+'</option>'}).join('')+'</select></label>'+
@@ -47,7 +47,7 @@ function envoyer(){var L=aPrevoir(F.ch),coche=$$('[data-cmi]').filter(function(b
  CMD.unshift({id:id,sup:F.sup,ch:F.ch,d:'aujourd\'hui',st:'envoyee',liv:F.liv,L:art});save();X.xclose();vue();
  X.toast('Commande envoyée à '+SUP[F.sup].n,'Démo : rien n\'est parti. '+art.length+' article'+(art.length>1?'s':'')+', livraison '+F.liv.toLowerCase()+'.');}
 function fiche(id){var c=CMD.filter(function(x){return x.id===id})[0];if(!c)return;var s=ST[c.st];
- X.xopen('Commande '+c.id,SUP[c.sup].n+' · '+s[0].toLowerCase(),'<div class="card"><div class="kv"><span>Chantier</span><b>'+esc(CH[c.ch]?CH[c.ch].n:'')+'</b><span>Envoyée</span><b>'+esc(c.d)+'</b><span>Livraison</span><b>'+esc(c.liv)+(c.quand?' · '+esc(c.quand):'')+'</b></div></div>'+
+ X.xopen('Commande '+c.id,SUP[c.sup].n+' · '+s[0].toLowerCase(),'<i class="ns-achw" hidden></i><div class="card"><div class="kv"><span>Chantier</span><b>'+esc(CH[c.ch]?CH[c.ch].n:'')+'</b><span>Envoyée</span><b>'+esc(c.d)+'</b><span>Livraison</span><b>'+esc(c.liv)+(c.quand?' · '+esc(c.quand):'')+'</b></div></div>'+
   '<div class="xsec"><h3>Les articles</h3><div class="card lst cf-l">'+c.L.map(function(x){return '<div class="cf-li"><span class="tx"><b>'+esc(x[0])+'</b></span><span class="cf-m"><b>'+esc(x[1])+'</b></span></div>'}).join('')+'</div></div>',
   c.st==='livree'?'<button class="btn" data-xclose>Fermer</button>':'<button class="btn" data-xclose>Fermer</button><button class="btn go" data-cmliv2="'+c.id+'">Marquer livrée</button>');}
 

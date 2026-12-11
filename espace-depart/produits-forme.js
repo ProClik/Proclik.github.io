@@ -30,7 +30,7 @@ function range(){var c=$(":scope>.cf",v);if(!c)return;var s=seg(),fams=$$(".sec-
   if(!liste)return;
   var inp=$("#pr-q",c);
   if(FAM){/* page d'une famille */
-    var n=0;fams.forEach(function(f){var on=nomF(f)===FAM;f.classList.toggle("f2p-sel",on);var l=f.nextElementSibling;if(l)l.classList.toggle("f2p-sel",on);if(on&&l)n=$$(".pr-li",l).length});
+    var n=0;fams.forEach(function(f){var on=nomF(f)===FAM;f.classList.toggle("f2p-sel",on);var l=f.nextElementSibling;if(l)l.classList.toggle("f2p-sel",on);if(on&&l)n=$$(".pr-li,.pr-ed",l).length/* 11/12 : le produit dont on change le prix compte aussi */});
     var hd=d.createElement("div");hd.className="f2p-x f2p-hd";hd.innerHTML='<button type="button" class="f2p-bk">‹ Produits</button><small>'+n+' produit'+(n>1?'s':'')+'</small><h2>'+esc(FAM)+'</h2>';
     c.insertBefore(hd,c.firstChild);$(".f2p-bk",hd).addEventListener("click",function(){FAM=null;var i=$("#pr-q",v);if(i&&i.value){i.value="";i.dispatchEvent(new Event("input",{bubbles:true}))}else range();window.scrollTo(0,0)});
     if(inp)inp.placeholder="Chercher dans "+FAM;

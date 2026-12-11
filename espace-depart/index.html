@@ -1547,7 +1547,7 @@ function renderFour(){
 }
 function openDP(id){var x=DP.filter(function(y){return y.id===id})[0];if(!x)return;var s=SUP[x.sup],o=DOS[x.dos];
  var mail='<div class="mail"><div class="mh"><span>À : <b>'+s.m+'</b></span><span>De : <b>julien@dupont-renovation.fr</b> (votre adresse)</span><span>Objet : <b>Demande de prix · '+o.t+' · réf. '+x.id+'</b></span></div>Bonjour,\n\nPourriez-vous me faire un prix pour :\n'+x.items.map(function(i){return '• '+i[0]+' · '+i[1]}).join('\n')+'\n\nLivraison : [dépôt ou chantier], '+o.v+'.\nMerci de m\'indiquer le délai.\n\nJulien · Dupont Rénovation</div><p class="hint" style="margin-top:6px">🔒 Vos prix de vente et votre marge ne figurent jamais dans la demande.</p>';
- var h='<div class="card"><div class="kv"><span>Fournisseur</span><b>'+s.n+'</b><span>Dossier</span><b>'+o.n+' · '+o.t+'</b><span>Envoyée</span><b>'+x.sent+' · par vous</b></div><div style="margin-top:10px"><button class="btn sm" data-dos="'+x.dos+'">Voir le dossier</button></div></div>';
+ var h='<i class="ns-achw" hidden></i><div class="card"><div class="kv"><span>Fournisseur</span><b>'+s.n+'</b><span>Dossier</span><b>'+o.n+' · '+o.t+'</b><span>Envoyée</span><b>'+x.sent+' · par vous</b></div><div style="margin-top:10px"><button class="btn sm" data-dos="'+x.dos+'">Voir le dossier</button></div></div>';
  var foot='<button class="btn" data-xclose>Fermer</button>';
  if(x.st==='wait'){
   h+='<div class="note-demo" style="background:var(--warn-bg);color:var(--warn)"><b>Sans réponse depuis '+x.since+'.</b> Une relance est prête : vous la relisez, puis elle part de votre adresse.</div>';
@@ -1566,18 +1566,20 @@ function openDP(id){var x=DP.filter(function(y){return y.id===id})[0];if(!x)retu
   h+='<div class="xsec"><h3>Demande envoyée</h3>'+mail+'</div>';}
  xopen(x.id+' · '+s.n,o.n+' · '+o.t,h,foot,function(){
   $$('#x-in [data-recv]').forEach(function(b){b.addEventListener('click',function(){recvFour(x.id)})});
+  /* 11/12 nouveau style : la demande envoyée tient dans la fenêtre (coupée en bas) ; un appui la montre en entier */
+  $$('#x-in .mail').forEach(function(m){m.setAttribute('role','button');m.setAttribute('tabindex','0');m.addEventListener('click',function(){m.classList.toggle('ns-ouv')})});
   var cc=$$('#x-in .cc');cc.forEach(function(c){c.addEventListener('change',function(){if(cc.every(function(z){return z.checked}))toast('Commande prête','Démo : l\'e-mail de commande s\'ouvre, vous l\'envoyez vous-même.');})});
   var r=$('#x-foot [data-relfour]');if(r)r.addEventListener('click',function(){toast('Relance envoyée à '+s.n,online()?'Depuis votre adresse e-mail.':'Elle partira au retour du réseau.');if(!online()){Q.push({t:'relf'});save();netUI();}x.since='0 h · relancé';saveDP();renderFour();renderTodo();xclose();});
  });}
 function recvFour(id){var x=DP.filter(function(y){return y.id===id})[0];
- $('#x-in').innerHTML='<div class="airead"><span class="spin"></span>Lecture du devis fournisseur par l\'IA…</div>';$('#x-foot').hidden=true;
+ $('#x-in').innerHTML='<i class="ns-achw" hidden></i><div class="airead"><span class="spin"></span>Lecture du devis fournisseur par l\'IA…</div>';$('#x-foot').hidden=true;
  setTimeout(function(){x.st='recu';x.got='à l\'instant';x.ia=[['Plaque BA13 standard','2,79 € (avant : 2,62 €, +6,5 %)'],['Rail R48','3,10 € le mètre · nouvelle référence'],['Montant M48','inchangé'],['Bande + enduit','inchangé']];saveDP();renderFour();renderTodo();
-  $('#x-in').innerHTML='<div class="airead">✓ Lu par l\'IA : 4 lignes, 1 hausse, 1 nouvel article</div><div class="card"><div class="kv">'+x.ia.map(function(a){return '<span>'+a[0]+'</span><b>'+a[1]+'</b>'}).join('')+'</div></div><p class="hint">⚠ Hausse de plus de 5 % : à vous de décider. Les changements vous attendent dans « Mes prix ».</p>';
+  $('#x-in').innerHTML='<i class="ns-achw" hidden></i><div class="airead">✓ Lu par l\'IA : 4 lignes, 1 hausse, 1 nouvel article</div><div class="card"><div class="kv">'+x.ia.map(function(a){return '<span>'+a[0]+'</span><b>'+a[1]+'</b>'}).join('')+'</div></div><p class="hint">⚠ Hausse de plus de 5 % : à vous de décider. Les changements vous attendent dans « Mes prix ».</p>';
   $('#x-foot').hidden=false;$('#x-foot').innerHTML='<button class="btn" data-xclose>Fermer</button><button class="btn go" data-ach="prix">Voir dans Mes prix</button>';
   $('#x-foot [data-ach]').addEventListener('click',xclose);},1600);}
 $('#newdp').addEventListener('click',function(){
  xopen('Nouvelle demande de prix','Préparée par ProClik, envoyée par vous',
- '<label class="field">Dossier<select id="nd-dos"><option value="tilleuls">SCI Les Tilleuls · 3 bureaux</option><option value="bernard">M. Bernard · étage</option></select></label>'+
+ '<i class="ns-achw" hidden></i><label class="field">Dossier<select id="nd-dos"><option value="tilleuls">SCI Les Tilleuls · 3 bureaux</option><option value="bernard">M. Bernard · étage</option></select></label>'+
  '<label class="field">Fournisseur<select id="nd-sup"><option value="pd">Placo Dauphiné</option><option value="nim">Négoce Isère Matériaux</option><option value="mda">Menuiseries des Alpes</option></select></label>'+
  '<label class="field">Articles (repris du pré-devis, modifiables)<textarea id="nd-it">Plaque BA13 phonique · 40 u\nRail R48 · 60 m\nMontant M48 · 90 u\nLaine minérale 45 mm · 70 m²</textarea></label>'+
  '<p class="hint">🔒 La demande ne contient ni vos prix de vente ni votre marge.</p>',
@@ -1850,7 +1852,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <script src="clients.js?v=36"></script>
 <link rel="stylesheet" href="devis.css?v=20">
 <script src="devis.js?v=17"></script>
-<script src="commandes.js?v=8"></script>
+<script src="commandes.js?v=9"></script>
 <link rel="stylesheet" href="chantiers.css?v=170">
 <script src="photos-demo.js?v=3"></script><link rel="stylesheet" href="marge.css?v=9"><script src="marge.js?v=9"></script><script src="scan-doc.js?v=2"></script><script src="machines.js?v=7"></script><script src="chantiers.js?v=237"></script><script src="equipe.js?v=23"></script><script src="journee.js?v=28"></script><script src="adresse.js?v=3"></script><script src="plans.js?v=64"></script>
 <script src="planning-ajout.js?v=14"></script><script src="entretiens.js?v=6"></script>
@@ -1881,10 +1883,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 <link rel="stylesheet" href="accueil-forme.css?v=22"><script src="accueil-forme.js?v=45"></script><link rel="stylesheet" href="accueil-epure.css?v=36"><script src="accueil-epure.js?v=86"></script><script src="couleur-espace.js?v=4"></script>
 <link rel="stylesheet" href="barre-forme.css?v=12"><script src="barre-forme.js?v=12"></script>
 <link rel="stylesheet" href="ecrans-forme.css?v=11"><script src="ecrans-forme.js?v=14"></script>
-<link rel="stylesheet" href="achats-forme.css?v=5"><script src="achats-forme.js?v=2"></script><link rel="stylesheet" href="produits-forme.css?v=2"><script src="produits-forme.js?v=3"></script><link rel="stylesheet" href="prodw.css?v=8"><script src="prodw.js?v=4"></script><link rel="stylesheet" href="rgw.css?v=7"><script src="rgw.js?v=2"></script><link rel="stylesheet" href="tuiles-b.css?v=6"><link rel="stylesheet" href="barre3.css?v=11"><link rel="stylesheet" href="cal-barre.css?v=16"><link rel="stylesheet" href="acc-e.css?v=48"><link rel="stylesheet" href="parler-forme.css?v=2"><script src="parler-forme.js?v=1"></script><script src="presentation-forme.js?v=4"></script>
+<link rel="stylesheet" href="achats-forme.css?v=5"><script src="achats-forme.js?v=3"></script><link rel="stylesheet" href="produits-forme.css?v=2"><script src="produits-forme.js?v=4"></script><link rel="stylesheet" href="prodw.css?v=8"><script src="prodw.js?v=5"></script><link rel="stylesheet" href="rgw.css?v=7"><script src="rgw.js?v=2"></script><link rel="stylesheet" href="tuiles-b.css?v=6"><link rel="stylesheet" href="barre3.css?v=11"><link rel="stylesheet" href="cal-barre.css?v=16"><link rel="stylesheet" href="acc-e.css?v=48"><link rel="stylesheet" href="parler-forme.css?v=2"><script src="parler-forme.js?v=1"></script><script src="presentation-forme.js?v=4"></script>
 <link rel="stylesheet" href="pages-forme.css?v=21"><link rel="stylesheet" href="cadre.css?v=3"><link rel="stylesheet" href="choix-forme.css?v=6"><link rel="stylesheet" href="predevis.css?v=3"><link rel="stylesheet" href="icones-couleur.css?v=7"><script src="roles.js?v=37"></script><script src="predevis.js?v=1"></script><link rel="stylesheet" href="pdw.css?v=28"><script src="pdw.js?v=26"></script><link rel="stylesheet" href="vue-devis.css?v=13">
-<link rel="stylesheet" href="rf.css?v=172"><link rel="stylesheet" href="ns.css?v=11"><script src="vue-devis.js?v=12"></script>
-<script src="rf.js?v=122"></script><script src="outils.js?v=17"></script><script src="rf-anim.js?v=4"></script><script src="saisie.js?v=19"></script><script src="glisse-pages.js?v=1"></script><script src="reprise.js?v=1"></script>
+<link rel="stylesheet" href="rf.css?v=172"><link rel="stylesheet" href="ns.css?v=12"><script src="vue-devis.js?v=12"></script>
+<script src="rf.js?v=123"></script><script src="outils.js?v=17"></script><script src="rf-anim.js?v=4"></script><script src="saisie.js?v=19"></script><script src="glisse-pages.js?v=1"></script><script src="reprise.js?v=1"></script>
 
 <script>/* 26/11 (Cyril) : copie de l'Espace sur l'appareil (sw.js), pour qu'il se rouvre tout de suite */if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){setTimeout(function(){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}},1500)});
 /* 7/12 : la copie ouverte n'était pas la dernière version : on recharge une fois, tout de suite (pas en pleine saisie : seulement dans les 20 premières secondes) */

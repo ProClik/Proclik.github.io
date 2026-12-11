@@ -64,6 +64,8 @@ d.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(
 
 /* ---- Mes prix : un seul bouton, toucher une ligne = la garder ou la refuser ---- */
 function prix(){var U=$("#upd");if(!U)return;
+  /* 11/12 nouveau style : « Mises à jour proposées » d'abord AUSSI dans la page (pas seulement à l'écran), sinon les pages ‹ › se coupaient mal */
+  var g2=$("#a-prix>.grid2");if(g2&&d.documentElement.classList.contains("ns")&&g2.children.length===2&&g2.children[1].contains(U))g2.insertBefore(g2.children[1],g2.children[0]);
   $$(".upd",U).forEach(function(u){if(u.dataset.f2a)return;u.dataset.f2a="1";u.setAttribute("tabindex","0");
     u.addEventListener("click",function(e){if(e.target.closest("button"))return;if(u.classList.contains("done"))return;$$(".upd.f2a-ouv",U).forEach(function(z){if(z!==u)z.classList.remove("f2a-ouv")});u.classList.toggle("f2a-ouv")})});
   var n=$$(".upd:not(.done)",U).length,ok=$("#okall");if(ok){var t=n>1?"Accepter les "+n+" prix":"Accepter ce prix";if(ok.textContent!==t)ok.textContent=t}

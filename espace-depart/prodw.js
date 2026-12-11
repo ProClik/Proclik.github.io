@@ -31,7 +31,8 @@ function net(c){var hd=$(":scope>.f2p-hd h2",c),fam=hd?hd.textContent.trim():"";
 function fl(w){var l=w.firstChild;w.classList.toggle("peut-h",l.scrollTop>4);w.classList.toggle("peut-b",l.scrollTop+l.clientHeight<l.scrollHeight-4)}
 function hauteur(w){var l=w.firstChild;l.style.height="";if(!l.offsetParent)return;
  var nav=[d.getElementById("f2b"),$("nav.nav")].filter(function(x){return x&&x.getBoundingClientRect().height>0})[0],nr=nav&&nav.getBoundingClientRect(),bas=nr&&nr.top>100?nr.top:innerHeight;
- var c=w.parentNode,ex=$(":scope>.exemple",c),t=l.getBoundingClientRect().top,h=Math.floor(bas-t-12-(ex?ex.offsetHeight+8:0));
+ var c=w.parentNode;/* 11/12 PC : la liste s'arrête aussi au bas de son cadre (sinon le haut de la liste était rogné) */var cb=c.getBoundingClientRect().bottom;if(getComputedStyle(c).overflowY!=="visible"&&cb>0&&cb<bas)bas=cb+12;
+ var ex=$(":scope>.exemple",c),t=l.getBoundingClientRect().top,h=Math.floor(bas-t-12-(ex?ex.offsetHeight+8:0));
  if(h>140){l.style.height=h+"px";var trop=d.documentElement.scrollHeight-innerHeight;if(trop>0&&h-trop>140)l.style.height=(h-trop)+"px"}fl(w)}
 var occ=0;
 function ranger(){v=$("#v-produits")||v;var c=$(":scope>.cf",v);if(!c||v.hidden)return;occ=1;
