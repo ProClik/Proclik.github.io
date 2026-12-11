@@ -561,7 +561,7 @@ function orphJ(id){var L=[];(X.EV||[]).forEach(function(e){if(orphK(e)===id&&L.i
 function orphI(id){var e=(X.EV||[]).filter(function(x){return orphK(x)===id})[0]||{},n=String(e.t||"").split(" · ")[0];return {n:n,court:eqCourt(n),v:String(e.w||"").split(" · ")[0]}}
 function orphFen(id,k){var J=orphJ(id),c=orphI(id),T=TOD(),F=J.filter(function(x){return x>=T});
   X.xopen(c.court||c.n||"Chantier",J.length+" jour"+(J.length>1?"s":"")+" au planning",
-   nsOn()?'<div class="nsf"><div class="ns-grp">'+nsfR("",null,"Pas de fiche chantier sur ce téléphone",(c.v?c.v+" · ":"")+(J.length?lab(J[0])+(J.length>1?" → "+lab(J[J.length-1]):""):""),"","nsf-fixe")+"</div>"+'<div class="ns-grp">'+(F.length?nsfR('data-orf="f"',null,"Retirer les jours à venir",F.length+" jour"+(F.length>1?"s":"")+" à partir d’aujourd’hui"):"")+nsfR('data-orf="t"',null,"Retirer tous les jours",J.length+" jour"+(J.length>1?"s":"")+", passés compris")+"</div></div>":
+   nsOn()?NSL.zone(NSL.grp("",[NSL.li({ic:NSIC.ch,b:"Pas de fiche chantier sur ce téléphone",s:(c.v?c.v+" · ":"")+(J.length?lab(J[0])+(J.length>1?" → "+lab(J[J.length-1]):""):"")})])+NSL.grp("",[F.length?NSL.li({at:'data-orf="f"',ic:NSIC.cal,b:"Retirer les jours à venir",s:F.length+" jour"+(F.length>1?"s":"")+" à partir d’aujourd’hui",cl:"nsl-rouge"}):"",NSL.li({at:'data-orf="t"',ic:NSIC.del,b:"Retirer tous les jours",s:J.length+" jour"+(J.length>1?"s":"")+", passés compris",cl:"nsl-rouge"})])):
    '<div class="rfmj" style="display:flex;flex-direction:column;gap:8px"><div class="rfcd" style="cursor:default"><span class="rf-x"><b>Pas de fiche chantier sur ce téléphone</b><small>'+esc((c.v?c.v+" · ":"")+(J.length?lab(J[0])+(J.length>1?" → "+lab(J[J.length-1]):""):""))+"</small></span></div>"+
    (F.length?'<button type="button" class="rfcd" data-orf="f"><span class="rf-x"><b>Retirer les jours à venir</b><small>'+F.length+" jour"+(F.length>1?"s":"")+" à partir d’aujourd’hui</small></span></button>":"")+
    '<button type="button" class="rfcd" data-orf="t"><span class="rf-x"><b>Retirer tous les jours</b><small>'+J.length+" jour"+(J.length>1?"s":"")+", passés compris</small></span></button></div>",
@@ -605,7 +605,11 @@ function optCh(kj,keep){return {keep:keep,k:kj,equipe:null,jourLab:lab(kj),jour:
 /* 11/12 Planning au nouveau style : les fenêtres du Planning en listes groupées (comme le Planning Jour), mêmes gestes qu'avant */
 function nsfR(at,tm,b,sm,right,cls){return '<div class="ns-r'+(cls?" "+cls:"")+'" role="button" tabindex="0" '+(at||"")+">"+(tm!=null?'<span class="ns-tm">'+tm+"</span>":"")+'<span class="ns-tx"><b>'+esc(b)+"</b>"+(sm?"<small>"+esc(sm)+"</small>":"")+"</span>"+(right==null?NSCH:right)+"</div>"}
 /* 11/12 Cyril « fenêtres en lignes » : une ligne = icône carrée noire, nom en gras + petite phrase grise, valeur ou › à droite */
-function nsfRI(at,ic,b,sm,right,cls){return '<button type="button" class="ns-r'+(cls?" "+cls:"")+'" '+(at||"")+'><span class="ns-ic">'+ic+'</span><span class="ns-tx"><b>'+esc(b)+"</b>"+(sm?"<small>"+esc(sm)+"</small>":"")+"</span>"+(right==null?NSCH:right)+"</button>"}
+function nsfRI(at,ic,b,sm,right,cls){return NSL.li({at:at,ic:ic,b:b,s:sm,cl:cls})}
+function nslZ(R,t){return NSL.zone(NSL.grp(t||"",R))}
+var NSV=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+"</svg>"},
+ NSIC={ch:NSV('<path d="M3.5 20.5h17M5.5 20.5V10l6.5-5 6.5 5v10.5M10 20.5v-5h4v5"/>'),p:NSV('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.6 3.4-5.6 7-5.6s6.4 2 7 5.6"/>'),
+ del:NSV('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/>'),cal:NSV('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')};
 function nsfJour(k){var L=evs(k),h="";
   L.forEach(function(e){var l=A.lieu(e),cur=encours(e,k),cid=estCh(e)&&e.x&&e.x.ch&&(X.CH||{})[e.x.ch]&&window.PCCH&&PCCH.gerer?e.x.ch:"",ok=cid?"":orphK(e),
     at=cid?'data-mjc="'+esc(cid)+'"':ok?'data-mjo="'+esc(ok)+'"':l?'data-mjy="'+esc(l)+'"':"",
@@ -632,9 +636,9 @@ function jourFen0(k,NSH){var L=evs(k),h="",SV='<svg viewBox="0 0 24 24" width="1
 var EQPIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 /* « + » de la vue Équipe : ajouter quelqu'un (comme le « + » des grandes applis) */
 function eqAjout(k){if(nsOn()){var SVa=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+"</svg>"};
-  var hn='<div class="nsf"><div class="ns-grp">'+nsfRI('data-eqa="sal"',SVa('<circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M19 8v6M16 11h6"/>'),"Une personne de l’équipe","Un salarié, un apprenti")+
+  var hn=nslZ([nsfRI('data-eqa="sal"',SVa('<circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M19 8v6M16 11h6"/>'),"Une personne de l’équipe","Un salarié, un apprenti")+
    nsfRI('data-eqa="st"',SVa('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7 7.3 20l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.6-.7-.7-2.6z"/>'),"Un sous-traitant","Électricien, plombier… sur un chantier")+
-   nsfRI('data-eqa="pl"',SVa('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/>'),"Placer quelqu’un sur un chantier","Le planning de toute l’équipe")+"</div></div>";
+   nsfRI('data-eqa="pl"',SVa('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/>'),"Placer quelqu’un sur un chantier","Le planning de toute l’équipe")]);
   return eqAjout0(k,hn)}return eqAjout0(k)}
 function eqAjout0(k,HN){var h='<div class="chag-pp"><button type="button" class="rfcd" data-eqa="sal"><span class="chag-pa plus rfeq-ai"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M19 8v6M16 11h6"/></svg></span><span class="rf-x"><b>Une personne de l’équipe</b><small>Un salarié, un apprenti</small></span></button>'+
   '<button type="button" class="rfcd" data-eqa="st"><span class="chag-pa plus rfeq-ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7 7.3 20l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.6-.7-.7-2.6z"/></svg></span><span class="rf-x"><b>Un sous-traitant</b><small>Électricien, plombier… sur un chantier</small></span></button>'+
@@ -738,8 +742,8 @@ function nsEqReg(k){var E=window.PCEQ,h="";if(!E)return "";
   return h}
 /* la liste des personnes d'un jour : toucher quelqu'un = où il va ce jour-là */
 function nsEqGens(k){var E=window.PCEQ;if(!E||!E.caseP){orig(true);return}
-  var h=E.EQ.map(function(p){var v=E.get(k,p.n);return nsfR('data-eqp="'+esc(p.n)+'"',null,p.n,v?E.nomCase(v):"Libre ce jour-là")}).join("");
-  X.xopen(lab(k).replace(/^./,function(c){return c.toUpperCase()}),"Touchez quelqu’un pour le placer",'<div class="nsf"><div class="ns-grp">'+h+"</div></div>",'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
+  var h=E.EQ.map(function(p){var v=E.get(k,p.n);return NSL.li({at:'data-eqp="'+esc(p.n)+'"',ic:NSIC.p,b:p.n,s:v?E.nomCase(v):"Libre ce jour-là"})});
+  X.xopen(lab(k).replace(/^./,function(c){return c.toUpperCase()}),"Touchez quelqu’un pour le placer",nslZ(h),'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
     $$("#x-in [data-eqp]").forEach(function(b){b.onclick=function(){E.caseP(b.dataset.eqp,k)}})})}
 function nsEqCh(id,k){var E=window.PCEQ;if(E&&E.caseCh&&(X.CH||{})[id])E.caseCh(id,k);else orig(true)}
 function nsEqCase(n,k){var E=window.PCEQ;if(E&&E.caseP)E.caseP(n,k);else orig(true)}
@@ -852,7 +856,7 @@ pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(
   if(v.indexOf("chp:")===0){var q2=v.split(":"),kj=q2[1],ids=q2[2]?[q2[2]]:chIds(kj),deJ=PT!=="jour";
     var opt=function(keep){return {keep:keep,k:kj,equipe:PT==="equipe"?function(){if(nsOn()&&ids.length===1)nsEqCh(ids[0],kj);else orig(true)}:null,jourLab:deJ&&PT!=="equipe"?lab(kj):"",jour:deJ&&PT!=="equipe"?function(){PSEL=kj;PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan()}:null,apres:function(){pl._h="";plan()}}};
     if(ids.length===1){PCCH.gerer(ids[0],opt(false));return}
-    X.xopen(lab(kj),"Quel chantier ?",nsOn()?'<div class="nsf"><div class="ns-grp">'+ids.map(function(id){var c=X.CH[id];return nsfR('data-rfch="'+esc(id)+'"',null,c.n,[c.v,c.t].filter(Boolean).join(" · "))}).join("")+"</div></div>":'<div class="chag-pp agg">'+ids.map(function(id){var c=X.CH[id];return '<button type="button" class="rfcd" data-rfch="'+esc(id)+'"><span class="rf-x"><b>'+esc(c.n)+"</b><small>"+esc([c.v,c.t].filter(Boolean).join(" · "))+'</small></span><span class="rf-rb">'+I.chd+"</span></button>"}).join("")+"</div>",'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
+    X.xopen(lab(kj),"Quel chantier ?",nsOn()?nslZ(ids.map(function(id){var c=X.CH[id];return NSL.li({at:'data-rfch="'+esc(id)+'"',ic:NSIC.ch,b:c.n,s:[c.v,c.t].filter(Boolean).join(" · ")})})):'<div class="chag-pp agg">'+ids.map(function(id){var c=X.CH[id];return '<button type="button" class="rfcd" data-rfch="'+esc(id)+'"><span class="rf-x"><b>'+esc(c.n)+"</b><small>"+esc([c.v,c.t].filter(Boolean).join(" · "))+'</small></span><span class="rf-rb">'+I.chd+"</span></button>"}).join("")+"</div>",'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
       $$("#x-in [data-rfch]").forEach(function(b){b.onclick=function(){PCCH.gerer(b.dataset.rfch,opt(true))}})});return}
   if(v.indexOf("mo:")===0){PSEL=v.slice(3);pl._h="";plan();jourFen(PSEL);return}
   if(v.indexOf("ya:")===0){if(window.PCGPS)PCGPS.ouvrir(v.slice(3));return}
