@@ -526,7 +526,9 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
     if(TLV==="b"&&TLG){var ess=gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},st=GROS[v][1](),al=st[1]||st[2]||/valider|retard|envoyer|ranger/.test(st[0]),n=NB(st[0]);
         return '<button type="button" class="ns-tgi" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'"><span class="ns-tgr">'+(it?it.ico:i.ico||"")+(al&&n?'<em class="ns-tgnb">'+n+"</em>":"")+'</span><span class="ns-tgn">'+GROS[v][0]+"</span></button>"}),
         tb=ess.concat(o1.map(function(x){var h=cas(x),k=afaire(x);return k?h.replace('<i class="ns-dot"></i>','<em class="ns-tgnb">'+k[0]+"</em>"):h}));
-      SA="";SO='<div class="ns-grp ns-tg" style="--n:'+(tb.length<=5?Math.max(4,tb.length):tb.length<=8?4:5)+'">'+tb.join("")+"</div>"}
+      /* 21h53 Cyril « montre-moi » : fin trait entre le travail du jour et les outils, ronds plus grands, plus de titre « Mon compte » */
+      tb=ess.concat(o1.length?['<i class="ns-tgsep" aria-hidden="true"></i>']:[],tb.slice(ess.length));
+      SA="";SC=SC.replace('<div class="ns-h ns-th">Mon compte</div>',"");SO='<div class="ns-grp ns-tg ns-tgb" style="--n:'+(tb.length-1<=5?Math.max(4,tb.length-1):tb.length-1<=8?4:5)+'">'+tb.join("")+"</div>"}
     sm=TLV==="a"?SO+SC+SA:TLV==="b"?SO+SC:SA+SO+SC}
   pan.classList.add("rfm","rfx");pan.classList.toggle("ns-tout",NS);
   var demo=!!(A.donnees()||{}).demo;
