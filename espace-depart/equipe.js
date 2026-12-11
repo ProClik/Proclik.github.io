@@ -281,6 +281,13 @@ function caseP(p,k){var CHs=chantiers(),L=CHs.map(function(c){return [c.id,c.n]}
     $$('#x-in [data-v]').forEach(function(b){b.onclick=function(){set(k,p,b.dataset.v);X.xclose();X.toast(p+' : '+nomCase(b.dataset.v),jourLong(k))}})})}
 
 /* 11/12 Planning au nouveau style : la vue Équipe du Planning ouvre directement ces fenêtres (plus la page d'avant) */
+/* « Copier la semaine d'avant » pour n'importe quelle semaine (lundi→vendredi), avec « Annuler la copie » : même règle qu'avant (rien n'est envoyé avant Publier) */
+function copierK(K){var A=K.map(function(k){return iso(plus(dte(k),-7))});
+  if(!A.some(function(a){return EQ.some(function(p){return get(a,p.n)})})){X.toast('Rien à copier','La semaine d\'avant est vide.');return false}
+  ANNUL={wk:'k'+K[0],jr:{},ta:{}};K.forEach(function(k,i){ANNUL.jr[k]=JSON.parse(JSON.stringify(S.jr[k]||{}));ANNUL.ta[k]=JSON.parse(JSON.stringify(S.ta[k]||{}));
+    var o=S.jr[k]={},t=S.ta[k]={};EQ.forEach(function(p){o[p.n]=get(A[i],p.n);var x=(S.ta[A[i]]||{})[p.n];if(x)t[p.n]=x.slice()})});
+  ecrit();bouge();try{rend()}catch(_){}return true}
+window.PCEQ.copierSem=copierK;window.PCEQ.copieDe=function(k){return !!(ANNUL&&ANNUL.wk==='k'+k)};window.PCEQ.annulerCopie=function(){if(!ANNUL)return;Object.keys(ANNUL.jr).forEach(function(k){S.jr[k]=ANNUL.jr[k];S.ta[k]=ANNUL.ta[k]});ANNUL=null;ecrit();bouge();try{rend()}catch(_){}};
 window.PCEQ.caseCh=caseCh;window.PCEQ.caseP=caseP;window.PCEQ.changes=changes;window.PCEQ.publier=publier;window.PCEQ.demandesAbs=function(){return S.abs.filter(function(a){return a.st==='att'})};
 /* ===================== 24/11 soir : planning d'équipe « joli et incroyable à utiliser » (Cyril : « go » sur la maquette adoucie) =====================
    Inspiré de ce qui marche chez Skello, Connecteam, Deputy, Obat :

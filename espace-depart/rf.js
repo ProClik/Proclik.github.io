@@ -758,8 +758,23 @@ function nsEqSem(k){var E=window.PCEQ,C=X.CH||{},P=E.EQ.slice(),x=dte(k),lun=plu
   P.forEach(function(p){h+='<div class="ns-qr" data-rfp="cp:'+esc(p.n)+":"+k+'"><span class="ns-qn">'+esc(p.n)+"</span>"+J.map(function(y){var kk=iso(y),v=E.get(kk,p.n),cl=!v?"ns-ql":v==="repos"||E.ABS&&E.ABS[v]?"ns-qc":C[v]?"":"ns-qb";
       return '<span class="ns-qd'+(kk===TOD()?" ns-tc":"")+'" data-rfp="cp:'+esc(p.n)+":"+kk+'"><i class="'+cl+'">'+esc(v?court(v):(y.getDay()%6?"Libre":""))+"</i></span>"}).join("")+"</div>"});
   h+='<div class="ns-qr ns-qm"><span class="ns-qn">Manque</span>'+J.map(function(y){var kk=iso(y),m=0;Object.keys(C).forEach(function(id){var c=C[id];if(c&&c.st!=="done"){var d0=E.besoin(id,kk)-E.qui(id,kk).length;if(d0>0)m+=d0}});return '<span class="ns-qd'+(kk===TOD()?" ns-tc":"")+'"><b>'+(m||"")+"</b></span>"}).join("")+"</div>";
-  var rg=nsEqReg(k);
-  return (rg?'<div class="ns-h">À régler · '+(rg.match(/ns-rd/g)||[]).length+'</div><div class="ns-grp ns-reg">'+rg+"</div>":"")+'<div class="ns-grp ns-main ns-eqs">'+h+"</div>"}
+  var rg=nsEqReg(k),lu=nsSemK(k)[0],cp=E.copieDe&&E.copieDe(lu);
+  /* 11/12 (Cyril : garder tout ce qui est branché) : les outils de la page d'Équipe d'avant, au nouveau style */
+  var ou=(E.copierSem?(cp?'<button type="button" class="ns-bt ns-bt2" data-rfp="anc:'+k+'">Annuler la copie</button>':'<button type="button" class="ns-bt ns-bt2" data-rfp="cop:'+k+'">Copier la semaine d’avant</button>'):"")+(E.pGet?'<button type="button" class="ns-bt ns-bt2" data-rfp="sal:">Vue salarié</button>':"");
+  return (rg?'<div class="ns-h">À régler · '+(rg.match(/ns-rd/g)||[]).length+'</div><div class="ns-grp ns-reg">'+rg+"</div>":"")+'<div class="ns-grp ns-main ns-eqs">'+h+"</div>"+(ou?'<div class="ns-eqo">'+ou+"</div>":"")}
+/* « Ce que voit un salarié » : la semaine qu'il reçoit sur son téléphone (version publiée seulement, jamais le planning de toute l'équipe ni l'agenda perso de qui que ce soit) */
+var NSQUI="";
+function nsEqSal(){var E=window.PCEQ;if(!E||!E.pGet)return;if(!NSQUI||!E.EQ.some(function(p){return p.n===NSQUI}))NSQUI=(E.EQ[0]||{}).n||"";
+  function corps(){var T=TOD(),J=[],x=auj(),C=X.CH||{};while(J.length<5){if(x.getDay()%6)J.push(iso(x));x=plus(x,1)}
+    var h='<div class="ns-seg ns-seg2 nsf-qui">'+E.EQ.map(function(p){return '<button type="button" class="'+(p.n===NSQUI?"ns-on":"")+'" data-salq="'+esc(p.n)+'">'+esc(p.n)+"</button>"}).join("")+"</div>";
+    h+='<div class="ns-grp nsf-l">'+J.map(function(k){var v=E.pGet(k,NSQUI),c=C[v],t=E.pTaches(k,NSQUI),y=dte(k),jt=k===T?"Auj.":k===iso(plus(auj(),1))?"Dem.":JL[y.getDay()].slice(0,3)+".",tm=esc(jt)+"<small>"+y.getDate()+"</small>";
+      if(!c)return nsfR("",tm,v==="bureau"?"Au bureau":v==="repos"||(E.ABS||{})[v]?((E.ABS||{})[v]||"Repos"):"Rien de prévu pour l’instant",v?"":"Votre patron vous préviendra","","nsf-fixe");
+      var avec=E.pQui(v,k).filter(function(p){return p.n!==NSQUI}).map(function(p){return p.n});
+      return '<div class="ns-r nsf-fixe"><span class="ns-tm">'+tm+'</span><span class="ns-tx"><b>'+esc(c.n)+"</b><small>"+esc([c.v,E.heures?eqH(E.heures(v,k)):""].filter(Boolean).join(" · "))+"</small><small>"+esc((t.length?t.join(", "):"Voir avec le chef")+" · "+(avec.length?"avec "+avec.join(", "):"seul"))+"</small></span></div>"}).join("")+"</div>";
+    var br=E.changes?E.changes(J).filter(function(z){return z[1]===NSQUI}).length:0;
+    return '<div class="nsf">'+h+'<p class="agg-aide nsf-aide">C’est l’écran que reçoit '+esc(NSQUI)+" sur son téléphone : seulement ses jours"+(br?", et seulement ce qui est publié ("+br+" changement"+(br>1?"s":"")+" pas encore envoyé"+(br>1?"s":"")+")":"")+".</p></div>"}
+  function lie(){$$("#x-in [data-salq]").forEach(function(b){b.onclick=function(){NSQUI=b.dataset.salq;var z=$("#x-in");if(z){z.innerHTML=corps();lie()}}})}
+  X.xopen("Vue salarié","Sa semaine sur son téléphone",corps(),'<button class="btn" data-xclose style="width:100%">Fermer</button>',lie)}
 function nsEqMois(k){var E=window.PCEQ,C=X.CH||{},g=vueMois(k),reg="";
   /* « −1 » rouge à droite du numéro quand il manque quelqu'un ce jour-là */
   g=g.replace(/data-rfp="mo:(\d{4}-\d\d-\d\d)"><span>(\d+)<\/span>/g,function(all,kk,n){var m=0;Object.keys(C).forEach(function(id){var c=C[id];if(c&&c.st!=="done"){var d0=E.besoin(id,kk)-E.qui(id,kk).length;if(d0>0)m+=d0}});
@@ -841,9 +856,33 @@ pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(
   if(v.indexOf("cc:")===0){var q3=v.split(":");nsEqCh(q3[1],q3[2]);return}
   if(v.indexOf("cp:")===0){var q4=v.slice(3),i4=q4.lastIndexOf(":");nsEqCase(q4.slice(0,i4),q4.slice(i4+1));return}
   if(v.indexOf("pp:")===0){nsEqGens(v.slice(3));return}
+  if(v.indexOf("cop:")===0){if(window.PCEQ&&PCEQ.copierSem&&PCEQ.copierSem(nsSemK(v.slice(4)))){pl._h="";plan();if(X.toast)X.toast("Semaine d’avant copiée","Rien n’est envoyé tant que vous n’avez pas publié.")}return}
+  if(v.indexOf("anc:")===0){if(window.PCEQ&&PCEQ.annulerCopie){PCEQ.annulerCopie();pl._h="";plan();if(X.toast)X.toast("Copie annulée","La semaine est revenue comme avant.")}return}
+  if(v==="sal:"){nsEqSal();return}
   if(v.indexOf("abo:")===0||v.indexOf("abn:")===0){var ok=v.indexOf("abo:")===0,ab=window.PCEQ&&PCEQ.repondreAbs?PCEQ.repondreAbs(v.slice(4),ok):null;pl._h="";plan();if(ab&&X.toast)X.toast(ok?"Absence acceptée":"Absence refusée",ok?ab.qui+" le voit sur son téléphone.":ab.qui+" est prévenu.");return}
   if(v.indexOf("pub:")===0){if(window.PCEQ&&PCEQ.publier){var N=PCEQ.publier(nsSemK(v.slice(4)));pl._h="";plan();if(X.toast)X.toast("Planning publié","Prévenu"+(N.length>1?"s":"")+" : "+N.join(", "))}return}
   if(v==="orig"){orig(true);return}});
+/* 11/12 (Cyril : garder le glisser de la page d'Équipe d'avant) : sur iPad / PC, dans le tableau Semaine de l'Équipe,
+   on attrape une case (une personne, un jour) et on la lâche sur un autre jour ou une autre personne. Refus si la personne visée est absente.
+   Souris : tout de suite ; doigt : appui long 400 ms. « Annuler » dans le message juste après. Rien n'est envoyé avant « Publier ». */
+(function(){var G=null;
+ function grand(){return innerWidth>=700}
+ function cel(x,y){var el=d.elementFromPoint(x,y);return el&&el.closest&&el.closest("#rfpl .ns-eqs .ns-qd[data-rfp^='cp:']")}
+ function lit(c){var v=c.dataset.rfp.slice(3),i=v.lastIndexOf(":");return {n:v.slice(0,i),k:v.slice(i+1)}}
+ function fin(){if(!G)return;clearTimeout(G.t);if(G.gh)G.gh.remove();$$("#rfpl .ns-qd.nsg-v,#rfpl .ns-qd.nsg-s").forEach(function(z){z.classList.remove("nsg-v","nsg-s")});G=null}
+ pl.addEventListener("pointerdown",function(e){fin();if(!grand()||PT!=="equipe"||EQV!=="semaine"||!window.PCEQ)return;var c=e.target.closest&&e.target.closest(".ns-eqs .ns-qd[data-rfp^='cp:']");if(!c)return;
+   var a=lit(c),v=PCEQ.get(a.k,a.n);if(!v)return;G={c:c,a:a,v:v,x:e.clientX,y:e.clientY,on:false,id:e.pointerId,mouse:e.pointerType==="mouse"};
+   if(!G.mouse)G.t=setTimeout(function(){if(G)dep(e.clientX,e.clientY)},400)});
+ function dep(x,y){G.on=true;G.c.classList.add("nsg-s");var i=G.c.querySelector("i"),g=d.createElement("div");g.className="nsg-gh";g.textContent=i?i.textContent:"";d.body.appendChild(g);G.gh=g;bouge(x,y);if(navigator.vibrate)navigator.vibrate(8)}
+ function bouge(x,y){if(G.gh){G.gh.style.left=x+"px";G.gh.style.top=y+"px"}$$("#rfpl .ns-qd.nsg-v").forEach(function(z){z.classList.remove("nsg-v")});var t=cel(x,y);if(t&&t!==G.c)t.classList.add("nsg-v")}
+ addEventListener("pointermove",function(e){if(!G)return;var dx=e.clientX-G.x,dy=e.clientY-G.y;if(!G.on){if(G.mouse&&dx*dx+dy*dy>36)dep(e.clientX,e.clientY);else if(!G.mouse&&dx*dx+dy*dy>100){fin();return}else return}e.preventDefault();bouge(e.clientX,e.clientY)},{passive:false});
+ addEventListener("pointerup",function(e){if(!G)return;if(!G.on){fin();return}var t=cel(e.clientX,e.clientY),A=G.a,v=G.v;fin();pl._nsgClic=Date.now();if(!t)return;var B=lit(t);if(B.n===A.n&&B.k===A.k)return;
+   var E=PCEQ,vb=E.get(B.k,B.n)||"";if(vb==="repos"||(E.ABS||{})[vb]){if(X.toast)X.toast(B.n+" est absent ce jour-là","Rien n’a bougé.");return}
+   var av={a:E.get(A.k,A.n)||"",b:vb};E.set(B.k,B.n,v);if(B.n!==A.n||B.k!==A.k)E.set(A.k,A.n,B.n===A.n?vb:"");pl._h="";plan();
+   if(X.toast)X.toast(B.n+" : "+E.nomCase(v),E.jourLong(B.k)+" · Touchez ici pour annuler",function(){E.set(B.k,B.n,av.b);E.set(A.k,A.n,av.a);pl._h="";plan()})});
+ addEventListener("pointercancel",fin);
+ pl.addEventListener("click",function(e){if(pl._nsgClic&&Date.now()-pl._nsgClic<400){e.stopPropagation();e.preventDefault()}},true);
+ pl.addEventListener("contextmenu",function(e){if(G&&G.on)e.preventDefault()})})();
 /* 8/12 Cyril « d'accord » : sur iPad et PC, on GLISSE un jour du chantier dans le Mois pour le déplacer (comme les grandes applis).
    Prendre le 1er jour = tout le chantier bouge ; prendre un jour du milieu = ce jour et la suite bougent. Aperçu avant de lâcher, « Annuler » après.
    Un simple appui reste un appui (choisir le jour). Sur téléphone : la fenêtre du chantier (le glisser s'y déclencherait par erreur). */

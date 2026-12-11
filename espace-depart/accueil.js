@@ -187,7 +187,8 @@
   var AUJ=function(){return PCDEMO.today()};
   function hm(s){var p=String(s||"").split(":");return (+p[0]||0)*60+(+p[1]||0)}
   function hTxt(s){var p=String(s||"").split(":");return (+p[0])+"\u00a0h"+(p[1]&&p[1]!=="00"?"\u00a0"+p[1]:"")}
-  function lieu(e){return String(e.w||"").split(" · ")[0].trim()}
+  /* 11/12 : un Point ProClik (appel / visio) ou une durée (« 20 min avec Cyril ») n'est pas une adresse : pas de « Y aller » */
+  function lieu(e){if(!e||e.k==="pc"||e.k==="free")return "";var l=String(e.w||"").split(" · ")[0].trim();return /^\d+\s*(min|h)\b/i.test(l)||/^(toute la journée|appel|visio|téléphone)\b/i.test(l)?"":l}
   function prochain(){var d=new Date(AUJ());for(var k=0;k<10;k++){d.setDate(d.getDate()+1);if(evs(iso(d)).length)return d}return null}
   /* une icône par moment de la journée (Cyril, 19/11) : café pour commencer, fournisseur, chantier, visite… */
   var JI={cafe:I('<path d="M5 10h11v4.5A4.5 4.5 0 0 1 11.5 19h-2A4.5 4.5 0 0 1 5 14.5z"/><path d="M16 11.5h1.5a2.2 2.2 0 0 1 0 4.4H16"/><path d="M8.5 3.5c-.6 1 .6 1.8 0 3M12 3.5c-.6 1 .6 1.8 0 3"/>'),
