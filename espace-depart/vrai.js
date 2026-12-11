@@ -162,7 +162,7 @@ function connexion(msg){
   '<input id="vmail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Votre e-mail" aria-label="Votre e-mail" value="'+esc(lsG(KM)||'')+'">'+
   '<input id="vcode" type="password" inputmode="text" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Mot de passe (ou code provisoire)" aria-label="Mot de passe">'+
   '<label style="font-size:13.5px;color:var(--muted);display:flex;gap:8px;align-items:center"><input type="checkbox" id="vvoir" style="width:auto"> Afficher le mot de passe</label>'+
-  '<div class="verr" id="verr"></div><button class="vbtn go" id="vgo" type="button">Se connecter</button></div>'+
+  '<div class="verr" role="alert" id="verr"></div><button class="vbtn go" id="vgo" type="button">Se connecter</button></div>'+
   '<p class="hint vlog-h" style="margin:0;color:var(--muted);font-size:13px"><b>Mot de passe oublié ?</b> Demandez à Cyril un nouveau lien : votre Espace et vos données ne bougent pas.</p>'+
   '<p class="hint vlog-h" style="margin:0;color:var(--muted);font-size:13px"><b>Ancien code d\'accès ?</b> Laissez l\'e-mail vide et tapez votre code. Sans connexion, l\'Espace reste en démonstration (exemples fictifs).</p>');
  var inp=$('#vcode'),mail=$('#vmail');setTimeout(function(){try{(mail.value?inp:mail).focus()}catch(e){}},200);
@@ -180,7 +180,7 @@ function choisir(o,ent){
   '<input id="vn1" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Nouveau mot de passe" aria-label="Nouveau mot de passe">'+
   '<input id="vn2" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Retapez-le" aria-label="Retapez le mot de passe">'+
   '<label style="font-size:13.5px;color:var(--muted);display:flex;gap:8px;align-items:center"><input type="checkbox" id="vvoir" style="width:auto"> Afficher</label>'+
-  '<div class="verr" id="verr"></div><button class="vbtn go" id="vgo" type="button">Valider et ouvrir mon Espace</button></div>');
+  '<div class="verr" role="alert" id="verr"></div><button class="vbtn go" id="vgo" type="button">Valider et ouvrir mon Espace</button></div>');
  var a=$('#vn1'),b2=$('#vn2');setTimeout(function(){try{a.focus()}catch(e){}},200);oeil('#vvoir',[a,b2]);
  function go(){var v=a.value,b=$('#vgo');if(v!==b2.value){$('#verr').textContent='Les deux ne sont pas pareils.';return}
   if(v.length<10||!/[A-Za-zÀ-ÿ]/.test(v)||!/\d/.test(v)){$('#verr').textContent=REGLE;return}
@@ -198,7 +198,7 @@ function compte(){var art=lsG(KA)||{};
   '<input id="vn1" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Nouveau mot de passe" aria-label="Nouveau mot de passe">'+
   '<input id="vn2" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Retapez le nouveau" aria-label="Retapez le nouveau">'+
   '<p style="margin:0;font-size:13px;color:var(--muted)">'+REGLE+' Vos autres appareils seront déconnectés.</p>'+
-  '<div class="verr" id="verr"></div><button class="vbtn go" id="vgo" type="button">Changer le mot de passe</button></div>'+
+  '<div class="verr" role="alert" id="verr"></div><button class="vbtn go" id="vgo" type="button">Changer le mot de passe</button></div>'+
   '<div class="card vlog"><p style="margin:0"><b>Un téléphone perdu ?</b> Déconnectez tous vos autres appareils. Celui-ci reste connecté.</p><button class="vbtn" id="vpart" type="button">Déconnecter mes autres appareils</button></div>'+
   '<div class="card vlog"><button class="vbtn" type="button" id="vsort">Me déconnecter de cet appareil</button><p style="margin:0;font-size:13px;color:var(--muted)">Les demandes gardées sur cet appareil sont effacées.</p></div>');
  $('#vgo').addEventListener('click',function(){var b=this,v=$('#vn1').value;if(v!==$('#vn2').value){$('#verr').textContent='Les deux nouveaux ne sont pas pareils.';return}
@@ -311,7 +311,7 @@ function rendre(){var L=(LISTE&&LISTE.demandes)||[],a=L.filter(function(d){retur
 }
 function charger(){if(!lsG(KJ))return;charge=Date.now();
  api('/espace/demandes').then(function(x){x._le=new Date().toISOString();LISTE=x;if(x.artisan&&x.artisan.options){var ka=lsG(KA)||{},av=JSON.stringify(ka.menus||{});ka.options=x.artisan.options;if(x.artisan.menus)ka.menus=x.artisan.menus;if(x.artisan.effectif!==undefined)ka.effectif=x.artisan.effectif;if(x.artisan.activite!==undefined)ka.activite=x.artisan.activite;if(x.artisan.profil!==undefined)ka.profil=x.artisan.profil;lsS(KA,ka);if(window.PCProfil)PCProfil.pose(ka);if(av!==JSON.stringify(ka.menus)&&window.PCMenus)window.PCMenus.applique()}ETAPES=x.etapes||[];lsS(KL,x);rendre();chargerDv()},
-  function(e){var c=lsG(KL);if(c){c._cache=true;LISTE=c;ETAPES=c.etapes||[]}rendre();var vd=$('#vd');if(vd&&lsG(KJ))vd.insertAdjacentHTML('afterbegin','<div class="verr" style="margin-bottom:10px">'+esc(e.message)+'</div>')})}
+  function(e){var c=lsG(KL);if(c){c._cache=true;LISTE=c;ETAPES=c.etapes||[]}rendre();var vd=$('#vd');if(vd&&lsG(KJ))vd.insertAdjacentHTML('afterbegin','<div class="verr" role="alert" style="margin-bottom:10px">'+esc(e.message)+'</div>')})}
 
 /* les vrais devis (documents VosFactures) pour l'écran Devis (Cyril 29/11) */
 function chargerDv(){if(!lsG(KJ))return;api('/espace/documents').then(function(x){DVD=(x.documents||[]).filter(function(d){return d.type==='devis'});DVERR='';rendre()},function(e){DVERR=/pas encore branché/i.test(e.message)?'Bientôt ici : vos devis (branchement en cours).':e.message;if(!DVD)DVD=[];rendre()})}
@@ -350,11 +350,30 @@ function icF(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICF[n]+'</
 function ficheCliHTML(k,o,d,aP){var nom=String(k.nom||'Client'),ini=nom.split(/\s+/).filter(Boolean).slice(0,2).map(function(x){return x.charAt(0).toUpperCase()}).join('')||'?',adr=[k.adresse,k.cp,k.ville].filter(Boolean).join(' ');
  var A=function(href,ic,t,gps){return href?(gps?'<button type="button" class="vfc-a" data-gps="'+esc(href)+'">':'<a class="vfc-a" href="'+esc(href)+'">')+icF(ic)+'<span>'+t+'</span>'+(gps?'</button>':'</a>'):'<span class="vfc-a off">'+icF(ic)+'<span>'+t+'</span></span>'};
  var L=function(t,v,href){return v?'<div><small>'+t+'</small>'+(href?'<a href="'+esc(href)+'">'+esc(v)+'</a>':'<b>'+esc(v)+'</b>')+'</div>':''};
+ /* 11/12 consigne de Cyril (fenêtres en lignes, façon Réglages de l'iPhone) : nouveau style = l'essentiel dans la carte blanche du haut,
+    les 4 actions sur une rangée, puis des groupes de lignes de la brique commune (NSL), coupés en pages ‹ › s'il y en a trop */
+ var N=window.NSL;if(N&&document.documentElement.classList.contains('ns')){
+  var co=N.grp('Coordonnées',[N.li({at:k.telephone?'href="tel:'+esc(k.telephone)+'"':'',ic:icF('tel'),b:'Téléphone',v:k.telephone||'non renseigné',go:false}),
+   N.li({at:k.email?'href="mailto:'+esc(k.email)+'"':'',ic:icF('mail'),b:'E-mail',v:k.email||'non renseigné',go:false}),
+   N.li({at:adr?'data-gps="'+esc(adr)+'"':'',ic:icF('route'),b:'Adresse',s:adr||'non renseignée'})]);
+  var np=aP?'':N.grp('',[N.li({at:'data-vplannew',ic:ICPLAN,b:'Créer le plan',s:'Pas de plan pour ce client. Dessinez-le, par exemple pendant la visite.'})]);
+  return '<div class="vfc vfc-n"><div class="vfc-h"><span class="vfc-i">'+esc(ini)+'</span><b>'+esc(nom)+'</b><small>'+esc([k.ville,quand(k.cree_le)?'demande du '+quand(k.cree_le):''].filter(Boolean).join(' · '))+'</small>'+(o&&o.etape?'<em>'+esc(o.etape)+'</em>':'')+'</div>'+
+   '<div class="vfc-acts">'+A(k.telephone?'tel:'+k.telephone:'','tel','Appeler')+A(k.telephone?'sms:'+k.telephone:'','sms','SMS')+A(k.email?'mailto:'+k.email:'','mail','E-mail')+A(adr,'route','Itinéraire',1)+'</div>'+
+   N.zone(co+np+demandeN(d.demande),'','vfc-z')+'</div>'}
  return '<div class="vfc"><div class="vfc-h"><span class="vfc-i">'+esc(ini)+'</span><b>'+esc(nom)+'</b><small>'+esc([k.ville,quand(k.cree_le)?'demande du '+quand(k.cree_le):''].filter(Boolean).join(' · '))+'</small>'+(o&&o.etape?'<em>'+esc(o.etape)+'</em>':'')+'</div>'+
   '<div class="vfc-acts">'+A(k.telephone?'tel:'+k.telephone:'','tel','Appeler')+A(k.telephone?'sms:'+k.telephone:'','sms','SMS')+A(k.email?'mailto:'+k.email:'','mail','E-mail')+A(adr,'route','Itinéraire',1)+'</div>'+
   '<div class="vfc-c vfc-kv">'+L('Téléphone',k.telephone,k.telephone?'tel:'+k.telephone:'')+L('E-mail',k.email,k.email?'mailto:'+k.email:'')+L('Adresse',adr||'non renseignée')+'</div>'+
   (aP?'':'<button type="button" class="vfc-c vfc-np" data-vplannew>'+ICPLAN+'<span><b>Créer le plan</b><small>Pas de plan pour ce client. Dessinez-le, par exemple pendant la visite.</small></span><i aria-hidden="true">+</i></button>')+
   demandeHTML(d.demande)+'</div>'}
+/* 11/12 : « Sa demande » en lignes (nom en gras, réponse en petite phrase grise) pour le nouveau style */
+function demandeN(D){var N=window.NSL,ICQ='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8l3 3v13H5V4z"/><path d="M8 11h8M8 15h6"/></svg>';
+ if(!D)return N.grp('Sa demande',[N.li({ic:ICQ,b:'Pas encore rangée ici',s:'Les réponses du formulaire ne sont pas encore rangées ici. Le pré-devis en tient déjà compte.'})]);
+ var tmp=document.createElement('div');tmp.innerHTML=demandeHTML(D);
+ var R=[].map.call(tmp.querySelectorAll('.vfc-kv>div'),function(x){return N.li({ic:ICQ,b:(x.querySelector('small')||{}).textContent||'',s:(x.querySelector('b')||{}).textContent||''})});
+ var g=tmp.querySelector('.vfc-g'),pl=g&&g.querySelector('[data-vplan]');if(pl)pl.remove();
+ var h=N.grp('Sa demande',(pl?[N.li({at:'data-vplan',ic:ICPLAN,b:'Le plan dessiné par le client',s:'Le voir en grand'})]:[]).concat(R));
+ /* murs vus de face, photos et plans joints : gardés tels quels, sous les lignes */
+ if(g&&g.innerHTML.trim())h+='<div class="nsl-p vfc-g">'+g.innerHTML+'</div>';return h}
 function demandeHTML(D){if(!D)return '<p class="vfc-t">Sa demande</p><div class="vfc-c"><p class="vfc-v">Les réponses du formulaire ne sont pas encore rangées ici. Le pré-devis en tient déjà compte.</p></div>';
  var r=[];if(D.travaux&&D.travaux.length)r.push(['Travaux',D.travaux.map(function(t){return TRAV[t]||t}).join(', ')]);
  var lg=D.logement||{};var lo=[lg.type,[lg.cp,lg.commune].filter(Boolean).join(' '),Array.isArray(lg.ou)&&lg.ou.length?lg.ou.join(', '):null,lg.niveau!=null&&lg.niveau!==''?(+lg.niveau?'étage '+lg.niveau:'rez-de-chaussée'):null,lg.ascenseur?'ascenseur : '+lg.ascenseur:null].filter(Boolean).join(' · ');if(lo)r.push(['Logement',lo]);if(lg.age)r.push(['Plus de 2 ans',lg.age]);if(lg.occupe)r.push(['Habité pendant les travaux',lg.occupe]);if(Array.isArray(lg.pcs)&&lg.pcs.length)r.push(['Pièces en travaux',lg.pcs.join(', ')]);if(lg.mur)r.push(['Murs',lg.mur+(lg.isocote?' · isolation '+String(lg.isocote).toLowerCase():'')]);if(lg.cuis)r.push(['Cuisine',lg.cuis]);if(lg.sdb)r.push(['Salle de bain',lg.sdb+(Array.isArray(lg.sdbeq)&&lg.sdbeq.length?' : '+lg.sdbeq.join(', '):'')]);if(lg.elec)r.push(['Électricité',lg.elec]);if(lg.plomb)r.push(['Plomberie',lg.plomb]);if(lg.chauf)r.push(['Chauffage',lg.chauf]);
@@ -404,7 +423,7 @@ function okLien(x){return x&&typeof x.url==='string'&&/^https:\/\/[^\s"'<>]+$/.t
 function ouvrirDemande(c,fin){if(!c)return;
  if(!lsG(KJ)){apres=function(){ouvrirDemande(c,fin)};connexion();return}
  ouvrir('Demande<small>Chargement…</small>','<p class="vst">Lecture de la fiche du client…</p>');
- api('/espace/demande?c='+encodeURIComponent(c)).then(function(x){afficher(x.demande);if(typeof fin==='function')try{fin()}catch(e){}},function(e){if(!lsG(KJ))return;ouvrir('Demande<small>Impossible de l\'ouvrir</small>','<div class="verr">'+esc(e.message)+'</div>','<button class="vbtn" type="button" data-vfermer>Fermer</button><button class="vbtn go" type="button" data-vc="'+esc(c)+'">Réessayer</button>')})}
+ api('/espace/demande?c='+encodeURIComponent(c)).then(function(x){afficher(x.demande);if(typeof fin==='function')try{fin()}catch(e){}},function(e){if(!lsG(KJ))return;ouvrir('Demande<small>Impossible de l\'ouvrir</small>','<div class="verr" role="alert">'+esc(e.message)+'</div>','<button class="vbtn" type="button" data-vfermer>Fermer</button><button class="vbtn go" type="button" data-vc="'+esc(c)+'">Réessayer</button>')})}
 var COUR=null;
 /* Plan dessiné par le client : le module Plan s'ouvre en mode artisan et reçoit le plan de la demande.
    Les retouches de l'artisan restent sur cet appareil (une sauvegarde par client). */
@@ -507,7 +526,7 @@ function appliquerRt(L,r,choix,k,cf){if(!r)return L;L=L.slice();var fait={};r.ch
 var RC=null;
 /* garder (Cyril 26/11 « ne rien supprimer en recalculant ») : lignes retirées que l'artisan choisit de garder ; on redemande l'aperçu avec elles */
 function recalc(re){var k=COUR&&COUR.contact;if(!k)return;var pm=lsG(clePm()),rm=lsG(cleRm()),old=re&&RC;if(!old)ouvrir(icv('recalc')+'Recalcul<small>Un instant…</small>','<p class="vst">Le calcul est refait avec '+(pm||rm?'vos modifications':'vos prix à jour')+'…</p>');
- api('/espace/recalcul',{method:'POST',body:{contact:k.id,plan:pm&&pm.plan||undefined,reponses:rm&&rm.rep||undefined,garder:old?old.garder:undefined}}).then(function(x){RC=x;RC.pm=!!(pm||rm);if(old){RC.ret=old.ret;RC.garder=old.garder;RC.choix=old.choix}else{RC.ret=(x.changements&&x.changements.retirees)||[];RC.garder=[]}rendreRc()},function(e){ouvrir(icv('recalc')+'Recalcul<small>Impossible pour l\'instant</small>','<div class="verr">'+esc(e.message)+'</div>','<button class="vbtn" type="button" data-vretour>← Retour</button>')})}
+ api('/espace/recalcul',{method:'POST',body:{contact:k.id,plan:pm&&pm.plan||undefined,reponses:rm&&rm.rep||undefined,garder:old?old.garder:undefined}}).then(function(x){RC=x;RC.pm=!!(pm||rm);if(old){RC.ret=old.ret;RC.garder=old.garder;RC.choix=old.choix}else{RC.ret=(x.changements&&x.changements.retirees)||[];RC.garder=[]}rendreRc()},function(e){ouvrir(icv('recalc')+'Recalcul<small>Impossible pour l\'instant</small>','<div class="verr" role="alert">'+esc(e.message)+'</div>','<button class="vbtn" type="button" data-vretour>← Retour</button>')})}
 function rendreRc(){var x=RC,ch=x.changements||{},R=retouches(COUR.pre_devis[0]),np=x.pre_devis,
  /* Avec des retouches : on compare ce que l'artisan voit (ses retouches comprises), avant et après */
  cf=[],pg=0,TA=R&&ED?totauxEd(COUR.pre_devis[0]):(COUR.pre_devis[0].totaux||{}),TP=R&&np?totauxEd(np,{materiaux:appliquerRt(np.materiaux,R.materiaux,x.choix,'materiaux',cf),main_oeuvre:appliquerRt(np.main_oeuvre,R.main_oeuvre,x.choix,'main_oeuvre',cf)}):(np&&np.totaux||{}),av=R&&ED?TA.total_ht:x.avant.total_ht,ap=R&&np?TP.total_ht:x.apres.total_ht,d=ap-av,q=function(n){return String(n).replace('.',',')};
@@ -938,11 +957,11 @@ function pdSupOk(b){if(!SUP)return;var c=SUP.c,nom=SUP.nom;b.disabled=true;b.las
   if(LISTE&&LISTE.demandes){LISTE.demandes=LISTE.demandes.filter(function(x){return x.contact!==c});lsS(KL,LISTE)}
   if(COUR&&COUR.contact&&COUR.contact.id===c)COUR=null;ov.hidden=true;document.body.style.overflow='';rendre();try{document.dispatchEvent(new CustomEvent('pc-notifs'))}catch(e){}/* Accueil (accueil-forme.js) */
   toast2('Pré-devis supprimé',(nom?nom+' : ':'')+'il attend dans la corbeille, en bas de l\'onglet Devis.')},
-  function(e){b.disabled=false;b.lastChild.textContent='Réessayer';var z=$('#vov-b .cl-sup-p'),v=z&&z.querySelector('.cl-sup-err');if(v)v.remove();if(z)z.insertAdjacentHTML('afterbegin','<div class="card cl-sup-c cl-sup-err"><b>Pas supprimé</b><p>'+esc(e.message)+'</p></div>')})}
+  function(e){b.disabled=false;b.lastChild.textContent='Réessayer';var z=$('#vov-b .cl-sup-p'),v=z&&z.querySelector('.cl-sup-err');if(v)v.remove();if(z)z.insertAdjacentHTML('afterbegin','<div class="card cl-sup-c cl-sup-err" role="alert"><b>Pas supprimé</b><p>'+esc(e.message)+'</p></div>')})}
 var CORB=null;
 function corbCompte(){api('/espace/pre-devis/corbeille').then(function(x){var n=(x.demandes||[]).length,av=CORB?CORB.length:-1;CORB=x.demandes||[];if(n!==av)rendre()},function(){})}
 function corbeille(){ouvrir('Corbeille des pré-devis<small>Chargement…</small>','<p class="vst">Lecture de la corbeille…</p>','<button class="vbtn" type="button" data-vfermer>Fermer</button>');
- api('/espace/pre-devis/corbeille').then(function(x){CORB=x.demandes||[];rendreCorb()},function(e){ouvrir('Corbeille des pré-devis<small>Impossible de l\'ouvrir</small>','<div class="verr">'+esc(e.message)+'</div>','<button class="vbtn" type="button" data-vfermer>Fermer</button><button class="vbtn go" type="button" data-vcorb>Réessayer</button>')})}
+ api('/espace/pre-devis/corbeille').then(function(x){CORB=x.demandes||[];rendreCorb()},function(e){ouvrir('Corbeille des pré-devis<small>Impossible de l\'ouvrir</small>','<div class="verr" role="alert">'+esc(e.message)+'</div>','<button class="vbtn" type="button" data-vfermer>Fermer</button><button class="vbtn go" type="button" data-vcorb>Réessayer</button>')})}
 function rendreCorb(msg){var L=CORB||[];
  ouvrir('Corbeille des pré-devis<small>'+(L.length?L.length+' pré-devis supprimé'+(L.length>1?'s':''):'Vide')+'</small>',(msg||'')+
   (L.length?'<p class="vst" style="padding:0 0 8px">« Remettre » le fait revenir dans votre liste de devis. « Effacer » le retire pour de bon (le client reste dans Clients).</p><div class="cl-sup-p">'+L.map(function(d,i){
@@ -955,7 +974,7 @@ function corbAction(b,re){var i=+b.getAttribute(re?'data-vcorbre':'data-vcorbef'
  b.disabled=true;b.textContent=re?'Remise…':'Effacement…';
  api('/espace/pre-devis/'+(re?'remettre':'effacer'),{method:'POST',body:{opportunite:d.opportunite}}).then(function(){CORB.splice(i,1);try{rendre()}catch(x){}
   rendreCorb('<div class="card" style="margin-bottom:10px"><b>'+esc(d.client)+(re?' est revenu dans vos devis.':' est effacé pour de bon.')+'</b></div>');if(re)charger()},
-  function(e){delete d._ef;rendreCorb('<div class="verr" style="margin-bottom:10px">'+esc(e.message)+'</div>')})}
+  function(e){delete d._ef;rendreCorb('<div class="verr" role="alert" style="margin-bottom:10px">'+esc(e.message)+'</div>')})}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vpdsup],[data-vpdsupl],[data-vpdsupok],[data-vcorb],[data-vcorbre],[data-vcorbef]');if(!b)return;e.preventDefault();e.stopPropagation();
  if(b.hasAttribute('data-vpdsup'))pdSupDemander();
  else if(b.hasAttribute('data-vpdsupl'))pdSupDemander(b.getAttribute('data-vpdsupl'));
@@ -1398,7 +1417,7 @@ window.PCV={ligneMod:function(r,c,v){return lgMod(r,c,v)},ligneSim:function(r,c,
  creerDevis:function(){return creerDepuisVue()},verifier:function(){var b=document.createElement('button');b.setAttribute('data-vwzgo','1');b.hidden=true;document.body.appendChild(b);b.click();b.remove()},achatTtc:function(){return kM()>1},marge:function(n){mgSet(n)},mgBase:function(){return mgBase()},mgO:function(){return mgO()},mgC:function(){return mgC()},fg:function(n){fgSet(n)},fgBase:function(){return fgBase()},fgO:function(){return fgO()},fgC:function(){return fgC()},ficheLien:function(corps){/* 4/12 : la fiche envoyée par lien (service fiche-lien.js) */if(!SERVICE)return Promise.reject(new Error('Le lien se crée seulement depuis votre Espace connecté.'));return api('/espace/fiche-lien',{method:'POST',body:Object.assign({ref:String(COUR&&COUR.contact&&COUR.contact.id||'')},corps)})},prixJour:function(n){if(!ED)return;var bs=pjBase();n=n==null||n==='m'?null:+n;if(n!=null&&(!(n>0)||Math.abs(n-bs)<.005))n=null;lsS(clePj(),n);pjAppl(ED,pjF());garderEd();refaireResume(ajC())},pjBase:function(){return pjBase()},pjO:function(){return pjO()},devisDonnees:function(){try{return devisDonnees()}catch(e){console.error('devisDonnees',e);return null}},nouveauDevis:function(k,t){nouveauDevis(k,t)},planCharge:function(){var D=COUR&&COUR.demande,k=COUR&&COUR.contact||{};return {plan:vfPlan(D),prenom:k.prenom||'',id:k.id||'',nom:k.nom||''}},planCour:function(){var D=COUR&&COUR.demande,P=D&&D.details&&D.details.plan,pm=lsG(clePm());return {plan:(pm&&pm.plan)||P||null,modif:!!(pm&&pm.plan),corrige:!!(D&&D.plan_corrige_le),client:!!(D&&D.details&&D.details.plan_client)}},hausseVue:hausseVue,prendrePrix:prendrePrix,clients:function(){return clientsListe()},apresDevis:function(){DSEG='env';charger();chargerFa()},api:function(c,o){return SERVICE?api(c,o):Promise.reject(new Error('Service ProClik pas encore réglé.'))},ouvrirDemande:ouvrirDemande,pdf:pdfDoc,
  /* 30/11 Cyril « modifier les produits ou la pose quand on veut » depuis le pré-devis du plan : ouvre la demande puis « Modifier la ligne » (changer de produit, base, nouveau produit) */
  modifierLigne:function(c,lib){ouvrirDemande(c,function(){if(!ED)return;var r=null;['materiaux','main_oeuvre'].forEach(function(k){ED[k].forEach(function(l,i){if(!r&&l.libelle===lib)r=k+'|'+i})});if(r)ligneV(r)})},
- planClient:function(c){if(!c)return;if(!lsG(KJ)){connexion();return}ouvrir(icv('plan')+'Plan du client<small>Chargement…</small>','<p class="vst">Lecture du plan dessiné par le client…</p>');api('/espace/demande?c='+encodeURIComponent(c)).then(function(x){afficher(x.demande);voirPlan()},function(e){ouvrir('Plan du client<small>Impossible de l\'ouvrir</small>','<div class="verr">'+esc(e.message)+'</div>','<button class="vbtn" type="button" data-vfermer>Fermer</button>')})},
+ planClient:function(c){if(!c)return;if(!lsG(KJ)){connexion();return}ouvrir(icv('plan')+'Plan du client<small>Chargement…</small>','<p class="vst">Lecture du plan dessiné par le client…</p>');api('/espace/demande?c='+encodeURIComponent(c)).then(function(x){afficher(x.demande);voirPlan()},function(e){ouvrir('Plan du client<small>Impossible de l\'ouvrir</small>','<div class="verr" role="alert">'+esc(e.message)+'</div>','<button class="vbtn" type="button" data-vfermer>Fermer</button>')})},
  demandes:function(){return (LISTE&&LISTE.demandes)||[]},cour:function(){return COUR},recalc:function(){recalc()},toast:function(a,b){toastV(a,b)},
  questionsClient:function(p){var ok=lsG(vokCle(p))||[];return (p.a_verifier||[]).map(vcourt).map(function(x,i){return [x,i]}).filter(function(z){return z[0].g==='cli'&&ok.indexOf(z[1])<0}).map(function(z){return z[0].q})},artisan:function(){return lsG(KA)||{}},
  prendre:function(np){if(!ED||!COUR||!np)return;var c=function(L){return (L||[]).map(function(l){var o={libelle:l.libelle,quantite:l.quantite,unite:l.unite,pu:l.pu,total:l.total,a_verifier:l.a_verifier};if(l.off)o.off=true;if(l.groupe)o.groupe=l.groupe;if(l.m2)o.m2=l.m2;return o})};ED.materiaux=c(np.materiaux);ED.main_oeuvre=c(np.main_oeuvre);garderEd();afficher(COUR)}};

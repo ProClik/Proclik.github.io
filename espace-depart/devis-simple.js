@@ -378,7 +378,7 @@ function tuilesTravaux(){return '<div class="ds-sec">UN TRAVAIL COMPLET <span>·
 function listeBase(){var G=groupes(),q=sans(S.q).trim(),W=q.split(/\s+/).filter(Boolean),nT=G.reduce(function(s,g){return s+g.n},0),h='';
  if(!W.length&&S.g==='tous')return depart();
  if(!W.length&&S.g==='trav')return tuilesTravaux();
- if(!nT)h+='<p class="ds-note">'+(etatB==='charge'||!etatB?'Chargement de votre base…':/^err/.test(etatB)?'La base n’a pas pu être chargée : '+esc(etatB.slice(4))+'. Vous pouvez quand même écrire votre ligne.':'Votre base est vide pour l’instant.')+'</p>';
+ if(!nT)h+='<p class="ds-note"'+(/^err/.test(etatB||'')?' role="alert"':'')+'>'+(etatB==='charge'||!etatB?'Chargement de votre base…':/^err/.test(etatB)?'La base n’a pas pu être chargée : '+esc(etatB.slice(4))+'. Vous pouvez quand même écrire votre ligne.':'Votre base est vide pour l’instant.')+'</p>';
  var trouve=0;
  G.filter(function(g){return S.g==='tous'||S.g==='trav'||S.g===g.id||(S.g==='prod'&&g.id!=='mo')}).forEach(function(g){
   var fams=g.nf.map(function(f){var A=g.fam[f];if(W.length)A=A.filter(function(a){var t=sans(lisible(a.d)+' '+a.d+' '+f+' '+(a.cond||''));return W.every(function(w){return t.indexOf(w)>=0})});

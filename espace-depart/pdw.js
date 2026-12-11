@@ -150,7 +150,10 @@ function ranger(){B=$('#vov-b');if(!B)return;var pans=$$(':scope > .vpan',B);
  if(B.getAttribute('data-pdw')==='1')return;B.setAttribute('data-pdw','1');B.classList.add('pdw-on');
  var id=cid();if(id!==MEM.id){MEM={id:id,top:{}}}
  TD='';pans.forEach(function(z){var k=z.getAttribute('data-vpan');if(k==='devis')resume(z);else{var l0=bloc(z);if(k==='mat'||k==='mo')partie(z,k,l0);else{l0.parentNode.classList.add('pdw-cut');l0.parentNode.insertAdjacentHTML('beforeend','<button type="button" class="pdw-tout" data-pdw="plein" hidden>Tout voir<i aria-hidden="true">›</i></button>')}}});
- var zc=TD&&$('.vpan[data-vpan="client"]',B);if(zc){var dt=document.createElement('div');dt.className='pdw-tr pdw-tr-cli';dt.innerHTML='<b class="pdw-tr-t">La demande du client</b>'+TD;zc.insertBefore(dt,zc.firstChild)}
+ var zc=TD&&$('.vpan[data-vpan="client"]',B),zn=zc&&$('.vfc-z',zc);
+ /* 11/12 nouveau style : Formulaire et Vos murs = premier groupe de lignes de la fiche (mêmes boutons, toujours branchés) */
+ if(zn&&window.NSL){var tq=document.createElement('div');tq.innerHTML=TD;zn.insertAdjacentHTML('afterbegin',NSL.grp('La demande du client',[].map.call(tq.querySelectorAll('.pdw-t'),function(t){return NSL.li({at:'data-pdw="'+t.getAttribute('data-pdw')+'"'+(t.disabled?' disabled':''),ic:$('.pdw-i',t).innerHTML,b:$('b',t).textContent})}),'pdw-tr-cli'));zc=null}
+ if(zc){var dt=document.createElement('div');dt.className='pdw-tr pdw-tr-cli';dt.innerHTML='<b class="pdw-tr-t">La demande du client</b>'+TD;zc.insertBefore(dt,zc.firstChild)}
  /* ce qui reste sous les onglets (pas de Résumé) rejoint le 1er bloc */
  var l1=$('.vpan .pdw-l',B);$$('#vov-b > p.vst, #vov-b > .cl-sup').forEach(function(x){if(l1)l1.appendChild(x)});
  /* « + Ajouter un matériau / de la main-d'œuvre » : rond cerclé avec la croix + le texte (Cyril 2/12) */
