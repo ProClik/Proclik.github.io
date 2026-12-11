@@ -235,3 +235,7 @@ html.ns.rf body:not(#z):not(#y):not(#x):not(#w) .rfpgh:not(#z):not(#y):not(#x):n
 html.ns.rf body:not(#z):not(#y):not(#x):not(#w) .rfpgh:not(#z):not(#y):not(#x):not(#w) .ns-pb .rf-qs label svg{color:var(--ns-mu)!important}
 html.ns.rf body:not(#z):not(#y):not(#x):not(#w) .rfpgh:not(#z):not(#y):not(#x):not(#w) .ns-pb .rf-qs input{color:var(--ns-fg)!important;background:none!important}
 html.ns.rf body:not(#z):not(#y):not(#x):not(#w) .rfpgh:not(#z):not(#y):not(#x):not(#w) .ns-pb .rf-qs button{background:var(--ns-icb2)!important;color:var(--ns-fg)!important}
+.ns-eqt b{display:flex;align-items:center;gap:6px}
+.ns-fl{width:30px;height:30px;border-radius:50%!important;background:var(--ns-card)!important;color:var(--ns-fg)!important;font-size:20px!important;line-height:1;display:flex!important;align-items:center;justify-content:center;font-weight:500!important}
+.ns-eqt b{white-space:nowrap;font-size:18px!important}.ns-eqt .ns-seg2{flex:none}
+.ns-eqt{padding-left:16px!important;padding-right:16px!important;gap:6px}.ns-seg2 button{padding:0 8px!important}@media (max-width:380px){.ns-eqt b{font-size:17px!important}.ns-fl{width:26px;height:26px}}

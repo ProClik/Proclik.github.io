@@ -718,9 +718,9 @@ function nsPlan(k){var h='<div class="rfx nsa nsp nsp-'+PT+'">'+nsPlTop(k),eq=PT
   else if(PT==="mois"){h+=nsPMois(k)+nsPlMois(k)}
   else if(PT==="carte"){h+=""}
   else if(PT==="equipe"){if(!eq)h+='<div class="ns-h ns-h1">Équipe</div><div class="ns-grp"><div class="ns-r" data-rfp="eqadd"><span class="ns-tx"><b>Votre équipe est vide</b><small>Touchez pour ajouter une personne ou un sous-traitant</small></span>'+NSCH+"</div></div>";
-    else{var t=EQV==="semaine"?"Semaine "+semaineNo(dte(k)):EQV==="mois"?nsCap(MO[dte(k).getMonth()]):nsLab(k);
-      h+='<div class="ns-eqt"><b>'+esc(t)+"</b>"+nsSeg2([["jour","Jour"],["semaine","Semaine"],["mois","Mois"]],EQV,"ev:")+"</div>";
-      h+=EQV==="semaine"?nsEqSem(k):EQV==="mois"?nsEqMois(k):nsBande(k)+nsEqJour(k).replace('<div class="ns-h ns-h1">'+esc(nsLab(k))+"</div>",'<div class="ns-h ns-h1">'+esc(nsLab(k))+"</div>")}}
+    else{var t=EQV==="semaine"?"Semaine "+semaineNo(dte(k)):EQV==="mois"?"Équipe":nsLab(k),fl=function(n,l){return EQV==="semaine"?'<button type="button" class="ns-fl" data-rfp="wk:'+n+'" aria-label="'+l+'">'+(n<0?"‹":"›")+"</button>":""};
+      h+='<div class="ns-eqt"><b>'+fl(-7,"Semaine d’avant")+esc(t)+fl(7,"Semaine d’après")+"</b>"+nsSeg2([["jour","Jour"],["semaine","Semaine"],["mois","Mois"]],EQV,"ev:")+"</div>";
+      h+=EQV==="semaine"?nsEqSem(k):EQV==="mois"?nsPMois(k)+nsEqMois(k):nsBande(k)+nsEqJour(k).replace('<div class="ns-h ns-h1">'+esc(nsLab(k))+"</div>",'<div class="ns-h ns-h1">'+esc(nsLab(k))+"</div>")}}
   return h+"</div>"}
 /* rien sous la barre : d'abord on retire « Demain » / la liste du jour du Mois, puis la liste principale passe en pages ‹ 1 / 2 › */
 function nsPlFit(){var a=$(".nsp",pl);if(!a||!a.offsetParent)return;var b=bas()-2;
@@ -767,6 +767,7 @@ function ajusteP(){var sm=$(".rfps",pl);if(sm){sm.classList.remove("rf-cpt");if(
 pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(!a)return;var v=a.dataset.rfp;
   if(v.indexOf("t:")===0){PT=v.slice(2);lsS("pc-rf-pl",PT);var s=$('[data-seg="'+PT+'"]');if(PT==="carte"&&s)s.click();pl._h="";plan();return}
   if(v.indexOf("nm:")===0){PSEL=v.slice(3);if(PSEL.slice(0,7)===TOD().slice(0,7))PSEL=TOD();pl._h="";plan();return}
+  if(v.indexOf("wk:")===0){PSEL=iso(plus(dte(psel()),+v.slice(3)));pl._h="";plan();return}
   if(v.indexOf("ev:")===0){EQV=v.slice(3);lsS("pc-rf-eqv",EQV);pl._h="";plan();return}
   if(v.indexOf("pg:")===0){var cl=PT+EQV;NSPP[cl]=(NSPP[cl]||0)+(+v.slice(3));nsPlFit();return}
   if(v.indexOf("pd:")===0){var t=auj(),i=+v.slice(3);PSEL=iso(plus(t,i-XT));pl._h="";plan();return}
