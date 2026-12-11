@@ -232,6 +232,12 @@ function memoT(p,ht){var k=COUR&&COUR.contact&&COUR.contact.id;if(!k||!p||!p.le)
 function dvOk(d){return !!(d.devis&&d.devis.ht!=null&&(!d.pre_devis_le||String(d.devis.le||'')>=String(d.pre_devis_le)))}
 function montant(d){if(dvOk(d))return {ht:d.devis.ht,av:0,dv:d.devis.numero};var m=d.contact&&lsG('pc-lt-'+d.contact);if(m&&m.le&&m.le===d.pre_devis_le)return {ht:m.ht,av:m.av};return {ht:d.total_ht,av:d.a_verifier}}
 function carte0(d){var av=valider(d.etape),M=montant(d);
+ /* 11/12 fil Devis, nouveau style : la même rangée que « À faire » de l'Accueil (icône carrée noire, point rouge = à valider,
+    courte phrase qui dit le nombre, montant à droite, statut en petit gris). Même bouton data-vc : tout reste branché. */
+ if(document.documentElement.classList.contains('ns')){var nv=av&&window.PCNotif&&PCNotif.estNouveau(d.contact),ph=av?(M.av?M.av+' à vérifier':'à valider'):'';
+  return '<button class="vcard ns-vc'+(av?' vav':'')+'" type="button" data-vc="'+esc(d.contact||'')+'"><span class="ns-vc-i">'+ICS.pre+(av?'<i class="ns-vc-d"></i>':'')+'</span>'+
+   '<span class="ns-vc-t"><b>'+esc(d.client)+'</b><small>'+(nv?'<em>Nouveau</em> · ':'')+esc(d.resume||d.titre||'')+'</small></span>'+
+   '<span class="ns-vc-m"><b>'+(M.ht!=null?eur(M.ht):'—')+'</b><small>'+esc(ph||(M.dv?'Devis '+M.dv:(d.etape||'')))+'</small></span><i class="ns-vc-c" aria-hidden="true"></i></button>'}
  return '<button class="vcard'+(av?' vav':'')+'" type="button" data-vc="'+esc(d.contact||'')+'"><div class="r"><span><b>'+esc(d.client)+'</b>'+(av&&window.PCNotif&&PCNotif.estNouveau(d.contact)?PCNotif.pastille():'')+'<small>'+esc(d.resume||d.titre||'')+'</small></span><span class="vp '+(av?'t':'')+'">'+esc(d.etape||'—')+'</span></div>'+
   '<div class="r"><span class="vamt">'+(M.ht!=null?eur(M.ht)+'<small>HT</small>':'<small style="margin:0">pré-devis pas encore prêt</small>')+'</span><small style="text-align:right">'+esc(quand(M.dv?d.devis.le:d.pre_devis_le||d.cree_le))+(M.dv?'<br><span class="vp t">Devis '+esc(M.dv)+'</span>':M.av?'<br><span class="vp w">'+M.av+' à vérifier</span>':'')+'</small></div></button>'}
 /* 27/11 (signalement n°87, Cyril : « les icônes n'ont rien à voir avec le style ProClik ») : plus d'émojis en couleur
@@ -606,7 +612,7 @@ function devisDonnees(){var d=COUR,p=d&&d.pre_devis&&d.pre_devis[0];if(!p||!p.lu
  var jN=jrs(ED.main_oeuvre.filter(function(l){return !l.off})),rc=resteCalc(ht,ach,jN),te=totauxEd(p);
  var ok=lsG(vokCle(p))||[],av=(p.a_verifier||[]).map(function(x,i){return ok.indexOf(i)<0?vcourt(x).q:null}).filter(Boolean);
  return {entreprise:art.entreprise||'Votre entreprise',artisan:{prenom:art.prenom||'',nom:art.nom||'',tel:idt.telephone||idt.tel||art.tel||'',email:idt.email||art.email||'',adresse:[idt.adresse,idt.cp||idt.codePostal,idt.ville].filter(Boolean).join(' '),siret:idt.siret||''},
-  client:{nom:k.nom||'',prenom:k.prenom||'',ville:k.ville||'',adresse:[k.adresse,k.cp,k.ville].filter(Boolean).join(' '),tel:k.telephone||k.tel||'',email:k.email||''},
+  client:{nom:/* 11/12 : le nom du service contient déjà le prénom (« Sophie Durand ») → la fenêtre disait « Sophie Sophie Durand » */(k.prenom&&(k.nom||'').indexOf(k.prenom+' ')===0?k.nom.slice(k.prenom.length+1):k.nom||''),prenom:k.prenom||'',ville:k.ville||'',adresse:[k.adresse,k.cp,k.ville].filter(Boolean).join(' '),tel:k.telephone||k.tel||'',email:k.email||''},
   titre:o.titre||'',le:p.le||'',date:new Date(),travaux:G,deplacement:dep,ht:ht,ht0:ht0,aj:aj,tva:tva,ttc:r(ht+tva),tauxTva:VT.sans?0:1,achatTtc:kM()>1,tvaTxt:VT.txt,tvaL:VT.L,
   artisanDetail:{achats:ach,marge:r(te.marge*K+(ht-ht0)),pose:te.main_oeuvre,frais_generaux:te.frais_generaux,deplacement:te.deplacement,jours:jN,reste:rc,prixJour:prixJour,tf:tf,tm:tm,av:av,hyp:(p.hypotheses||[]).slice(0,12)},
   plan:PCV.planCharge()}}
@@ -1395,6 +1401,8 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&lsG
 /* 25/11 (Cyril) : un nouveau pré-devis arrive aussi pendant que l'Espace reste ouvert (toutes les 5 min, écran allumé) */
 setInterval(function(){if(!document.hidden&&lsG(KJ)&&!lsG('pc-membre')&&Date.now()-charge>300000)charger()},60000);
 document.addEventListener('pc-notifs',function(){if(LISTE)rendre()});
+/* 11/12 fil Devis : le nouveau style se pose quand rf.js arrive (parfois après la liste) : les rangées se refont à son habit */
+document.addEventListener('pc-ns',function(){if(LISTE)rendre()});
 /* « Vérifier un par un » (Cyril 12/11) : les points à vérifier du pré-devis en un seul parcours, une question à la fois,
    dans la même petite fenêtre que le plan ; à la fin, on rappelle les points du plan (bouton « À vérifier » du plan). */
 var PLANCHK=0,VWZ=null;window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='proclik-plan-chk')PLANCHK=+d.n||0});
