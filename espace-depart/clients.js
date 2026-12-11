@@ -155,14 +155,18 @@ function clientsVrais(){chargerVC();var R=vraisClients(),C=R.liste;
  poser('#v-clients',h);ecoute();listeFixeV();}
 function poser(sel,h){var v=$(sel);if(!v)return;var c=v.querySelector(':scope>.cf');if(!c){c=document.createElement('div');c.className='cf';v.appendChild(c)}c.innerHTML=h}
 /* 1/12 Cyril : sur téléphone, la page Clients tient sur un écran ; seule la liste des clients défile */
-function listeFixe(){var l=$('#v-clients .clw-l');if(!l)return;l.style.maxHeight=l.style.minHeight='';if(!l.offsetParent)return;
+function listeFixe(){var l=$('#v-clients .clw-l:not(.clw-le)');/* 11/12 : la liste des contrats suit sa place (pages ‹ › de rf.js) */if(!l)return;l.style.maxHeight=l.style.minHeight='';if(!l.offsetParent)return;
  var nav=[document.getElementById('f2b'),document.querySelector('nav.nav')].filter(function(x){return x&&x.getBoundingClientRect().height>0})[0],nr=nav&&nav.getBoundingClientRect(),bas=nr&&nr.height>0&&nr.top>100?nr.top:innerHeight,t=l.getBoundingClientRect().top+(window.scrollY||0);
  var ex=$('#v-clients .cl>.exemple'),h=Math.floor(bas-t-12-(ex?ex.offsetHeight+10:0));if(h<=160)return;l.style.maxHeight=l.style.minHeight=h+'px';var de=document.documentElement,trop=de.scrollHeight-innerHeight;if(trop>0&&h-trop>160)l.style.maxHeight=l.style.minHeight=(h-trop)+'px'}
 /* petite flèche + léger flou en haut / en bas quand on peut encore monter / descendre (Cyril 1/12 20h57) */
 function listeFl(){var l=$('#v-clients .clw-l'),w=l&&l.parentNode;if(!l||!w.classList.contains('clw-lw'))return;
  w.classList.toggle('peut-h',l.scrollTop>4);w.classList.toggle('peut-b',l.scrollTop+l.clientHeight<l.scrollHeight-4);
  if(!l._fl){l._fl=1;l.addEventListener('scroll',listeFl,{passive:true})}}
-var lfT;function listeFixeV(){clearTimeout(lfT);lfT=setTimeout(function(){listeFixe();listeFl()},60)}
+/* 11/12 : la liste des contrats s'arrête au-dessus de la barre du bas, sur toutes les tailles (sur PC le dernier contrat passait dessous) ; le reste va en pages ‹ › */
+function listeEnt(){var l=$('#v-clients .clw-le');if(!l||!l.offsetParent)return;l.style.removeProperty('height');l.style.removeProperty('max-height');
+ var nv=$('#rfnav .rf-pil')||$('#rfnav'),b=nv&&nv.getBoundingClientRect().height?nv.getBoundingClientRect().top-12:innerHeight-12,h=Math.floor(b-l.getBoundingClientRect().top);
+ if(h>120&&l.getBoundingClientRect().bottom>b){l.style.setProperty('height',h+'px','important');l.style.setProperty('max-height',h+'px','important')}}
+var lfT;function listeFixeV(){clearTimeout(lfT);lfT=setTimeout(function(){listeFixe();listeFl();listeEnt()},60)}
 window.addEventListener('resize',listeFixeV);
 
 /* ---------- la fiche d'un client ---------- */
