@@ -488,8 +488,10 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
      comme les Rappels de l'iPhone : les 4 essentiels en petites cartes (icône seule, nombre en haut à droite, rouge si à faire, nom dessous),
      puis tout le reste en une liste façon Réglages (les mêmes rangées que l'Accueil). Mêmes boutons data-f2m : tout reste branché. */
   if(NS){var NB=function(t){var m=/^\D{0,3}(\d+)/.exec(String(t||""));return m?m[1]:""};
-    big=gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},s=GROS[v][1](),n=NB(s[0]),al=s[1]||s[2]||/valider|retard|envoyer|ranger/.test(s[0]);
-      return '<button type="button" class="ns-tc'+(al?" al":"")+'" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'"><span class="ns-tci">'+(it?it.ico:i.ico||"")+'</span>'+(n?'<em>'+n+'</em>':"")+'<span class="ns-tct"><b>'+GROS[v][0]+'</b><small>'+esc(n?String(s[0]).replace(/^\D{0,3}\d+\s*/,""):s[0])+"</small></span></button>"}).join("");
+    /* 11/12 20h20 Cyril « on dirait que les 4 du haut sont à part » : plus de cartes, les 4 essentiels deviennent les MÊMES rangées que la liste
+       (comme « À faire » de l'Accueil) : icône + point rouge si à faire, nom + la phrase qui dit l'essentiel, chevron. Tout se lit d'un seul bloc. */
+    big='<div class="ns-grp">'+gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},s=GROS[v][1](),al=s[1]||s[2]||/valider|retard|envoyer|ranger/.test(s[0]);
+      return '<button type="button" class="ns-r ns-r2" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'"><span class="ns-ic">'+(it?it.ico:i.ico||"")+(al?'<i class="ns-dot"></i>':"")+'</span><span class="ns-tx"><b>'+GROS[v][0]+'</b></span><span class="ns-tl-n ns-tl-v">'+esc(String(s[0]).replace(/^[●•·\s]+/,""))+"</span>"+NSCH+"</button>"}).join("")+"</div>";
     var rang=function(x){var k=petitN(x.v),n=x.n||k[0]||"",al=!!x.n||!!(k[0]&&k[1]);
       return '<button type="button" class="ns-r" data-f2m="'+esc(x.v)+'" data-nom="'+esc(x.nom.toLowerCase())+'"><span class="ns-ic">'+x.ico+(al?'<i class="ns-dot"></i>':"")+'</span><span class="ns-tx"><b>'+esc(x.nom)+"</b></span>"+(n?'<span class="ns-tl-n">'+n+"</span>":"")+NSCH+"</button>"};
     /* les outils d'abord, puis le compte (Options, Réglages) dans un groupe à part, comme les Réglages de l'iPhone */
@@ -506,7 +508,7 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
     '</button><button type="button" class="rfav" data-f2m="reglages" aria-label="Mon compte et réglages">'+esc((prenom()||"?").slice(0,2).toUpperCase())+"</button></div>"+
     '<label class="rfq">'+I.loupe+'<input type="search" id="rfm-q" autocomplete="off" enterkeyhint="go" placeholder="Chercher ou dire un écran…"><button type="button" class="rf-mi" data-f2m="micro" aria-label="Parler">'+I.mic+"</button></label>"+
     (sc?'<button type="button" class="rfsc" data-f2m="cliky"><span style="min-width:0;text-align:left"><b>Scanner</b><small>Un prix, un plan, une facture…'+(NS?" ":"<br>")+'Cliky s’en occupe</small></span><span class="rf-go">'+I.scan+"</span>"+(NS?NSCH:"")+"</button>":"")+
-    '</div><div class="rfmo'+(NS?" ns-tl":"")+'">'+(NS?'<div class="ns-h ns-th">Aujourd’hui</div><div class="ns-tcs">'+big+"</div>":big)+sm+'<p class="rf-vide" hidden>Aucun écran ne porte ce nom.</p></div>';
+    '</div><div class="rfmo'+(NS?" ns-tl":"")+'">'+(NS?'<div class="ns-h ns-th">Aujourd’hui</div>'+big:big)+sm+'<p class="rf-vide" hidden>Aucun écran ne porte ce nom.</p></div>';
   /* 4/12 16h56 « Cliky ne rend pas bien » : la marque d'option sort du coin (rond laiton qui débordait) et se range DANS la tuile, en haut à droite, au trait fin gris */
   $$(".rfmo .pc-optm",pan).forEach(function(o){var t=o.closest(".rf-bg,.rf-sm");if(t&&o.parentNode!==t){t.appendChild(o);o.classList.add("rf-opt")}});
   calMo();requestAnimationFrame(calMo);
