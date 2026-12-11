@@ -160,8 +160,18 @@ var IC={rythme:I('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle 
  retirer:I('<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/>')};
 /* 8/12 Cyril : toutes les fenêtres en tuiles (bloc noir = le plus important, rien ne défile, tuiles à peu près carrées) */
 function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
-function tu(at,ic,b,sm,det,cl){var t=at?'button':'div';return '<'+t+(at?' type="button" ':' ')+'class="rs-t rs-b'+(at?'':' iv-nb')+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+(det?'<span class="iv-d">'+det+'</span>':'')+'</'+t+'>'}
-function grille(T){return '<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(T.length,6)+'">'+T.join('')+'</div></div>'}
+/* 11/12 consigne Cyril (pour toutes les fenêtres des pages) : plus de grandes tuiles dans les fenêtres, des LIGNES comme les listes
+   des pages (lignes.js) : icône carrée noire, nom + petite phrase grise, valeur ou chevron à droite, point rouge si problème.
+   tu() et grille() gardent leurs attributs (data-…, id) : tout reste branché. Sans le nouveau style, les tuiles d'avant. */
+function nl(){return !!(window.NSL&&document.documentElement.classList.contains('ns'))}
+function L(at,ic,b,s,v,o){o=o||{};return NSL.li({at:at,ic:ic,b:b,s:s,v:v,al:o.al,on:o.on,go:o.go,cl:o.cl})}
+function C(b,inp,o){o=o||{};return NSL.champ({b:b,s:o.s,in:inp,haut:o.haut,ic:o.ic})}
+/* une ligne avec − et + à droite (horaire, heures en plus) */
+function PM(ic,b,s,v,am,ap,lm,lp){return '<div class="nsl-r nsl-nb nsl-st"><span class="nsl-i">'+ic+'</span><span class="nsl-x"><b>'+esc(b)+'</b>'+(s?'<small>'+esc(s)+'</small>':'')+'</span><span class="nsl-v">'+esc(v)+'</span><span class="nsl-pm"><button type="button" '+am+' aria-label="'+esc(lm)+'">'+IC.moins+'</button><button type="button" '+ap+' aria-label="'+esc(lp)+'">'+IC.plus+'</button></span></div>'}
+function tu(at,ic,b,sm,det,cl){if(nl()){cl=cl||'';var dt=det?det.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim():'',al=/\bal\b/.test(cl)||!!(det&&/<em(?![^>]*class="ok")/.test(det));
+  return NSL.li({at:at,ic:ic,b:esc(b),s:[sm?esc(sm):'',dt].filter(Boolean).join(' · '),al:al,on:/\bon\b/.test(cl),cl:cl.replace(/\b(al|on)\b/g,'').trim(),html:true})}
+ var t=at?'button':'div';return '<'+t+(at?' type="button" ':' ')+'class="rs-t rs-b'+(at?'':' iv-nb')+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+(det?'<span class="iv-d">'+det+'</span>':'')+'</'+t+'>'}
+function grille(T,id,titre){if(nl())return NSL.zone(NSL.grp(titre||'',T),id);if(id)return grille(T,''+id+'');return '<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(T.length,6)+'">'+T.join('')+'</div></div>'}
 function hd(k,n,u,sub){return '<div class="rf-xhd" hidden data-k="'+esc(k)+'" data-n="'+esc(n)+'" data-u="'+esc(u||'')+'" data-s="'+esc(sub||'')+'"></div>'}
 
 
@@ -271,7 +281,7 @@ function rcRendre2(c,e){var T=[],H='',n=RC.E.length,pas='Étape '+(RC.k+1)+' sur
    tu('data-jrk="2"',RC.pers>1?IV.gens:IC.perso,RC.pers>1?RC.pers+' personnes':'Seul','Sur le chantier'),tu('data-jrk="1"',IC.rythme,ch.length?ch.length+' travau'+(ch.length>1?'x':'')+' avancé'+(ch.length>1?'s':''):'Rien n\'a avancé',ch.length?ch.map(function(x){return x[1][0]+' '+RC.fait[x[0]]+' %'}).join(', '):'Touchez pour changer')];
   var tr=document.createElement('div');tr.innerHTML=trajLigne();[].forEach.call(tr.children,function(z){var sp=z.querySelector('span'),bb=z.querySelector('b'),sm=sp&&sp.querySelector('small'),at=z.dataset.jrvh!=null?'data-jrvh':'';if(sm)sm.remove();T.push(tu(at,IC.route,sp?sp.textContent:'Trajets',(bb?bb.textContent:'')+(sm?' · '+sm.textContent:''),null,at?'al':''))});
   pied=ret+'<button type="button" class="btn go" data-jrv>Valider la journée</button>'}
- X.xopen('Récap du jour',c.n+' · '+pas,H+grille(T).replace('class="iv-f iv-seul"','class="iv-f iv-seul" id="jr-rc"'),pied,rcLier)}
+ X.xopen('Récap du jour',c.n+' · '+pas,H+grille(T,'jr-rc'),pied,rcLier)}
 function rcLier(){var b=$('#jr-rc');if(!b)return;
  var f=function(ev){var t=ev.target.closest('button');if(!t)return;var s=t.dataset;
   if(s.jrcy!=null){var i=s.jrcy,a=RC.av[i],V=[a].concat([25,50,75,100].filter(function(x){return x>a})),k=V.indexOf(RC.fait[i]);RC.fait[i]=V[(k+1)%V.length];return rcRendre()}
@@ -324,13 +334,14 @@ function hsRendre(){if(rfT())return hsRendre2();var h='<p class="jr-sub">Ajoutez
 function hsTot(){return EQ.reduce(function(a,x){return a+(HQ.L[x.id].h||0)},0)}
 function hsRendre2(){var n=hsTot();
  var T=EQ.map(function(x){var l=HQ.L[x.id];return tu('data-hsi="'+x.id+'"',IC.perso,x.p,l.h?'+ '+hmLong(l.h*60):'Rien',l.h&&(l.ch||l.m)?'<em class="ok">'+esc([l.ch&&CH[l.ch]?CH[l.ch].n:'',l.m].filter(Boolean).join(' · '))+'</em>':null,l.h?'on':'')});
- X.xopen('Heures en plus · '+(HQ.d===jourIso(0)?'aujourd\'hui':'hier'),jourTxt(HQ.d),hd('En plus '+(HQ.d===jourIso(0)?'aujourd\'hui':'hier'),n?'+ '+hmLong(n*60):'Rien','','Touchez un salarié pour ajouter ses heures')+grille(T).replace('class="iv-f iv-seul"','class="iv-f iv-seul" id="jr-hsf"'),
+ X.xopen('Heures en plus · '+(HQ.d===jourIso(0)?'aujourd\'hui':'hier'),jourTxt(HQ.d),hd('En plus '+(HQ.d===jourIso(0)?'aujourd\'hui':'hier'),n?'+ '+hmLong(n*60):'Rien','','Touchez un salarié pour ajouter ses heures')+grille(T,'jr-hsf'),
   '<button type="button" class="btn" data-hseq>Mon équipe</button><button type="button" class="btn go" data-hsok>Enregistrer</button>',hsLier)}
 function hsSal2(id){var x=EQ.filter(function(z){return z.id===id})[0],l=HQ.L[id];if(!x)return;
  var re=function(){X.xclose();hsRendre2();hsSal2(id)};
  X.xopen(x.p,'Heures en plus · '+jourTxt(HQ.d),hd('En plus',l.h?'+ '+hmLong(l.h*60):'Rien','',x.h+' h par semaine d\'habitude')+
+  (nl()?NSL.zone(NSL.grp('',[PM(IC.horloge,'En plus','',l.h?'+ '+hmLong(l.h*60):'Rien','data-hsm2','data-hsp2','30 min de moins','30 min de plus')])+NSL.grp('Pour quoi',[C('Chantier','<select id="hs-c">'+chOptions(l.ch)+'</select>'),C('Motif','<input id="hs-m" value="'+esc(l.m)+'" placeholder="Facultatif" autocomplete="off">')])):
   '<div class="iv-fm"><div class="iv-2 iv-22">'+tu('data-hsm2',IC.moins,'30 min de moins',l.h?(l.h>.5?'+ '+hmLong((l.h-.5)*60):'Rien'):'Déjà à zéro')+tu('data-hsp2',IC.plus,'30 min de plus','+ '+hmLong((l.h+.5)*60))+'</div>'+
-  '<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Chantier</small><select id="hs-c">'+chOptions(l.ch)+'</select></label><label class="rs-t iv-in"><small>Motif (facultatif)</small><input id="hs-m" value="'+esc(l.m)+'" placeholder="Pourquoi" autocomplete="off"></label></div></div>',
+  '<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Chantier</small><select id="hs-c">'+chOptions(l.ch)+'</select></label><label class="rs-t iv-in"><small>Motif (facultatif)</small><input id="hs-m" value="'+esc(l.m)+'" placeholder="Pourquoi" autocomplete="off"></label></div></div>'),
   '<button type="button" class="btn go" data-hsret>Retour</button>',function(){
   var xi=$('#x-in'),garde=function(){l.ch=$('#hs-c').value;l.m=$('#hs-m').value.trim()};
   xi.addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t||!xi.contains(t))return;if(t.dataset.hsp2!=null||t.dataset.hsm2!=null){garde();l.h=Math.max(0,Math.min(8,l.h+(t.dataset.hsp2!=null?.5:-.5)));re()}});
@@ -362,7 +373,7 @@ function equipe2(){var tot=EQ.reduce(function(t,x){return t+x.h},0);
  /* 11/12 nouveau style : les tuiles = les personnes ; « Ajouter un salarié » est une action, elle passe en bas (règle 8/12 20h31) */
  if(!EQ.length)T.push(tu('data-eqadd',IC.plus,'Ajouter un salarié','Payé au mois'));
  var keep=$('#xsheet').classList.contains('on')&&!$('#jr-eq2');
- X.xopen('Mon équipe',EQ.length?'Leur horaire sert de repère, rien n\'est calculé tout seul':'Sans salarié, la question des heures en plus ne s\'affiche plus',hd('Votre équipe',EQ.length?EQ.length+' salarié'+(EQ.length>1?'s':''):'Personne','',EQ.length?tot+' h par semaine en tout':'Les personnes payées au mois')+grille(T).replace('class="iv-f iv-seul"','class="iv-f iv-seul" id="jr-eq2"'),
+ X.xopen('Mon équipe',EQ.length?'Leur horaire sert de repère, rien n\'est calculé tout seul':'Sans salarié, la question des heures en plus ne s\'affiche plus',hd('Votre équipe',EQ.length?EQ.length+' salarié'+(EQ.length>1?'s':''):'Personne','',EQ.length?tot+' h par semaine en tout':'Les personnes payées au mois')+grille(T,'jr-eq2'),
   (EQ.length?'<button type="button" class="btn" data-eqadd>Ajouter</button>':'')+'<button type="button" class="btn go" data-eqok>C\'est bon</button>',function(){
   var ad=$('#xsheet #x-foot [data-eqadd]');if(ad)ad.addEventListener('click',function(){ajoutSal2()});
   $('#jr-eq2').addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;var d=t.dataset;
@@ -372,13 +383,13 @@ function equipe2(){var tot=EQ.reduce(function(t,x){return t+x.h},0);
   if(!keep&&X.xsur)X.xsur(function(){majPartout()})},keep)}
 function salarie2(i,arme){var x=EQ[i];if(!x)return;
  var re=function(a){X.xclose();equipe2();if(a!==null)salarie2(EQ.indexOf(x),a)};
- X.xopen(x.p,'Salarié payé au mois',hd('Son horaire',x.h+' h','par semaine','Sert de repère pour les heures en plus')+grille([tu('data-eqm2',IC.moins,'1 h de moins',(x.h-1)+' h par semaine'),tu('data-eqp2',IC.plus,'1 h de plus',(x.h+1)+' h par semaine'),tu('data-eqx2',IC.retirer,arme?'Touchez encore':'Retirer',arme?'pour retirer '+x.p:'de mon équipe',null,arme?'on':'')]),
+ X.xopen(x.p,'Salarié payé au mois',hd('Son horaire',x.h+' h','par semaine','Sert de repère pour les heures en plus')+(nl()?NSL.zone(NSL.grp('Son horaire',[PM(IC.horloge,'Par semaine','',x.h+' h','data-eqm2','data-eqp2','1 h de moins','1 h de plus')])+NSL.grp('',[L('data-eqx2',IC.retirer,arme?'Touchez encore pour retirer':'Retirer de mon équipe',arme?x.p+' ne sera plus dans votre équipe':'Ses heures passées restent dans les récaps',null,{go:false,cl:'nsl-rouge'+(arme?' nsl-arm':'')})])):grille([tu('data-eqm2',IC.moins,'1 h de moins',(x.h-1)+' h par semaine'),tu('data-eqp2',IC.plus,'1 h de plus',(x.h+1)+' h par semaine'),tu('data-eqx2',IC.retirer,arme?'Touchez encore':'Retirer',arme?'pour retirer '+x.p:'de mon équipe',null,arme?'on':'')])),
   '<button type="button" class="btn go" data-xclose>Retour</button>',function(){
   $('#x-in').addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;var d=t.dataset;
    if(d.eqm2!=null||d.eqp2!=null){x.h=Math.max(1,Math.min(48,x.h+(d.eqp2!=null?1:-1)));save();re(false)}
    else if(d.eqx2!=null){if(!arme)return re(true);EQ.splice(EQ.indexOf(x),1);save();re(null)}})},true)}
 /* « Retirer » demande un 2e appui (consigne : rien ne se supprime sans vérifier) */
-function ajoutSal2(){X.xopen('Ajouter un salarié','Payé au mois · 35 h par semaine, à régler ensuite','<form class="iv-fm" id="jr-eqf2"><label class="rs-t iv-in"><small>Son prénom</small><input id="jr-eqn2" placeholder="Prénom du salarié" autocapitalize="words" autocomplete="off"></label></form>',
+function ajoutSal2(){X.xopen('Ajouter un salarié','Payé au mois · 35 h par semaine, à régler ensuite',nl()?hd('Nouveau salarié','35 h','par semaine','Payé au mois · l\'horaire se règle ensuite')+'<form class="nsl" id="jr-eqf2">'+NSL.grp('',[C('Prénom','<input id="jr-eqn2" placeholder="Prénom du salarié" autocapitalize="words" autocomplete="off">')])+'</form>':'<form class="iv-fm" id="jr-eqf2"><label class="rs-t iv-in"><small>Son prénom</small><input id="jr-eqn2" placeholder="Prénom du salarié" autocapitalize="words" autocomplete="off"></label></form>',
  '<button type="button" class="btn" data-xclose>Annuler</button><button type="button" class="btn go" data-eqadd2>Ajouter</button>',function(){
  var go=function(e){if(e)e.preventDefault();var v=$('#jr-eqn2').value.trim();if(!v){$('#jr-eqn2').focus();return}v=v.charAt(0).toUpperCase()+v.slice(1);EQ.push({id:'s'+Date.now(),p:v,h:35});save();X.xclose();equipe2()};
  $('#jr-eqf2').addEventListener('submit',go);$('#xsheet [data-eqadd2]').addEventListener('click',function(){go()})},true)}
@@ -394,7 +405,7 @@ function feuilleMois(){var m=jourIso(0).slice(0,7),R=moisHS(m);
  /* 8/12 Cyril : en tuiles : le total du mois dans le bloc noir, une tuile par salarié (toucher = ses jours) */
  if(rfT()){var K=Object.keys(R.P),jr=function(x){return new Date(x.d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'numeric'})};
   var T=K.length?K.map(function(k){var L=R.P[k],t=L.reduce(function(a,x){return a+x.h},0);return tu('data-moi="'+esc(k)+'"',IC.perso,nomSal(k),'+ '+hmLong(t*60)+' · '+L.length+' jour'+(L.length>1?'s':''))}):[tu('',IC.coche,'Aucune heure en plus','Ce mois-ci')];
-  X.xopen('Heures sup de '+moisNom(m+'-01'),'Total : '+hmLong(R.total*60),hd('Heures en plus · '+moisNom(m+'-01'),hmLong(R.total*60),'','Majorations : votre comptable les applique sur la paie')+grille(T).replace('class="iv-f iv-seul"','class="iv-f iv-seul" id="jr-mo"'),
+  X.xopen('Heures sup de '+moisNom(m+'-01'),'Total : '+hmLong(R.total*60),hd('Heures en plus · '+moisNom(m+'-01'),hmLong(R.total*60),'','Majorations : votre comptable les applique sur la paie')+grille(T,'jr-mo'),
    '<button type="button" class="btn" data-mimp>Imprimer</button><button type="button" class="btn go" data-menv>Envoyer au comptable</button>',function(){
    $('#jr-mo').addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;var k=t.dataset.moi;if(k==null)return;var L=R.P[k].slice().sort(function(a,b){return a.d<b.d?-1:1});
     X.xopen(nomSal(k),'Heures en plus · '+moisNom(m+'-01'),grille(L.map(function(x){return tu('',IC.horloge,'+ '+hmLong(x.h*60),jr(x),(x.ch&&CH[x.ch]||x.m)?'<em class="ok">'+esc([x.ch&&CH[x.ch]?CH[x.ch].n:'',x.m].filter(Boolean).join(' · '))+'</em>':null)})),'<button type="button" class="btn go" data-xclose>Retour</button>',null,true)});
@@ -500,6 +511,12 @@ if(rfT()){var M0=VMOD.filter(function(m){return m[0]===(v.mod||'fourgon')})[0]||
    '<div class="iv-2 iv-22">'+tu('data-fvm2',vIcone(M0[0]),M0[1],'Modèle')+tu('data-fvt2',el?IV.prise:IV.goutte,v.type?carbNom(v.type):'À choisir','Carburant',null,v.type?'':'al')+'</div>'+
    (v.type?'<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Consommation ('+(el?'kWh':'L')+'/100 km)</small><input id="fv-c" inputmode="decimal" value="'+(v.conso?String(v.conso).replace('.',','):'')+'" placeholder="8,5" autocomplete="off"></label><label class="rs-t iv-in"><small>'+(el?'Prix du kWh (€)':'Prix au litre de secours (€)')+'</small><input id="fv-x" inputmode="decimal" value="'+(v.prix?String(v.prix).replace('.',','):'')+'" placeholder="—" autocomplete="off"></label></div>':'')+
    '<div class="iv-2 iv-22">'+tu('data-fva2',IV.gens,(v.ass||[]).length?(v.ass||[]).map(nomP).join(', '):'Personne','Qui l\'utilise')+tu('data-fvd2',IV.cal,'Échéances',nE?nE+' date'+(nE>1?'s':'')+' notée'+(nE>1?'s':''):'Facultatif · prévenu 30 jours avant')+'</div></div>';
+  if(nl()){var NA=(v.ass||[]).map(nomP).join(', ');
+   h='<div id="jr-fv" class="nsl">'+NSL.grp('',[C('Nom','<input id="fv-n" value="'+esc(v.nom)+'" placeholder="« le Trafic »" autocapitalize="sentences" autocomplete="off">'),C('Plaque','<input id="fv-p" value="'+esc(v.plaque)+'" placeholder="Facultatif" autocapitalize="characters" autocomplete="off">')])+
+    NSL.grp('Le véhicule',[L('data-fvm2',vIcone(M0[0]),'Modèle','',M0[1]),L('data-fvt2',el?IV.prise:IV.goutte,'Carburant',v.type?'':'À choisir pour calculer les trajets',v.type?carbNom(v.type):'',{al:!v.type})].concat(v.type?[
+     C('Consommation','<input id="fv-c" inputmode="decimal" value="'+(v.conso?String(v.conso).replace('.',','):'')+'" placeholder="8,5" autocomplete="off">',{s:(el?'kWh':'L')+' / 100 km · tableau de bord'}),
+     C(el?'Prix du kWh':'Prix au litre','<input id="fv-x" inputmode="decimal" value="'+(v.prix?String(v.prix).replace('.',','):'')+'" placeholder="—" autocomplete="off">',{s:el?'€ · votre recharge':'€ · si le prix du jour manque'})]:[]))+
+    NSL.grp('',[L('data-fva2',IV.gens,'Qui l\'utilise','',NA||'Personne'),L('data-fvd2',IV.cal,'Échéances','Cliky prévient 30 jours avant',nE?nE+' date'+(nE>1?'s':''):'Facultatif')])+'</div>'}
   var pied=(nv?'<button type="button" class="btn" data-fvx>Annuler</button>':'<button type="button" class="btn" data-fvdel>Retirer</button>')+'<button type="button" class="btn go" data-fvok>Enregistrer</button>'}
  /* 29/11 (signalement 153 : « après le défilement, toucher un bouton fait revenir en haut ») : un choix dans la fiche
     (modèle, carburant, qui l'utilise) ne rouvre plus toute la fenêtre, on remplace la fiche sur place : la page reste où elle est. */
@@ -521,7 +538,7 @@ if(rfT()){var M0=VMOD.filter(function(m){return m[0]===(v.mod||'fourgon')})[0]||
     var i=VEHS().map(function(x){return x.id}).indexOf(F.id);if(i<0)VEHS().push(F);else VEHS()[i]=F;save();X.toast('Véhicule enregistré',F.nom+' · '+carbNom(F.type)+' · '+fr2(F.conso,1)+' '+uniteV(F)+'/100 km');return mesVehicules()}};
   b.addEventListener('click',clic);var ft=$('#x-foot');if(ft&&pied){ft._vh=clic;if(!ft._vhOn){ft._vhOn=1;ft.addEventListener('click',function(ev){if(ft._vh&&$('#jr-fv'))ft._vh(ev)})}}};
  if(sur){var tmp=document.createElement('div');tmp.innerHTML=h;sur.replaceWith(tmp.firstChild);brancher()}
- else X.xopen(nv?'Nouveau véhicule':(v.nom||'Véhicule'),'Réglé une fois',pied?h:'<div>'+h+'</div>',pied||'',brancher,dansVeh())}
+ else X.xopen(nv?'Nouveau véhicule':(v.nom||'Véhicule'),'Réglé une fois',pied?(nl()?hd(M0[1],v.conso?fr2(v.conso,1)+' '+uniteV(v):'À régler',v.conso?'/ 100 km':'',v.type?carbNom(v.type)+(v.plaque?' · '+v.plaque:''):'Carburant et consommation pour calculer les trajets')+h:h):'<div>'+h+'</div>',pied||'',brancher,dansVeh())}
 /* 29/11 (signalement 157 : « la croix de Nouveau véhicule ramène à l'Accueil ») : ouverte depuis Mes véhicules
    (ou le suivi d'un véhicule), la fiche s'empile ; la croix revient à l'écran d'avant. */
 function dansVeh(){var x=document.getElementById('xsheet');return !!(x&&x.classList.contains('on')&&$('#jr-mv,#jr-sv'))}
@@ -541,11 +558,11 @@ function suiviVeh(id){var v=vehDe(id);if(!v)return mesVehicules();if(rfT())retur
 /* 8/12 Cyril : véhicules en tuiles (rien ne défile, bloc noir = l'essentiel) */
 function refVeh(){X.xretour();setTimeout(function(){if($('#jr-fv')){FSUR=true;ficheRendre(FNV)}},0)}
 function choixVeh(titre,T,pris,multi){X.xopen(titre,multi?'Touchez pour attribuer, plusieurs possibles':'Touchez votre choix',grille(T),multi?'<button type="button" class="btn go" data-fvqok>Valider</button>':'<button type="button" class="btn go" data-xclose>Retour</button>',function(){
- var xi=$('#x-in');xi.addEventListener('click',function(ev){var z=ev.target.closest('button.rs-b');if(!z||!xi.contains(z))return;
+ var xi=$('#x-in');xi.addEventListener('click',function(ev){var z=ev.target.closest('button.rs-b,button.nsl-r');if(!z||!xi.contains(z))return;
   if(multi){F.ass=F.ass||[];var k=z.dataset.fva,i=F.ass.indexOf(k);if(i<0)F.ass.push(k);else F.ass.splice(i,1);z.classList.toggle('on',i<0);return}
   pris(z);refVeh()});
  var q=$('#xsheet [data-fvqok]');if(q)q.addEventListener('click',refVeh)},true)}
-function echVeh(){X.xopen('Échéances','Facultatif · Cliky vous prévient 30 jours avant','<div class="iv-fm">'+[['ct','Contrôle technique'],['ent','Prochain entretien'],['assu','Assurance']].map(function(e){return '<label class="rs-t iv-in"><small>'+e[1]+'</small><input type="date" data-fvd2="'+e[0]+'" value="'+esc(F[e[0]]||'')+'"></label>'}).join('')+'</div>',
+function echVeh(){var EE=[['ct','Contrôle technique'],['ent','Prochain entretien'],['assu','Assurance']];X.xopen('Échéances','Facultatif · Cliky vous prévient 30 jours avant',nl()?hd('Cliky vous prévient','30 jours','avant chaque date','Facultatif · notez seulement celles que vous voulez')+NSL.zone(NSL.grp('',EE.map(function(e){return C(e[1],'<input type="date" data-fvd2="'+e[0]+'" value="'+esc(F[e[0]]||'')+'">',{ic:IV.cal})}))):'<div class="iv-fm">'+EE.map(function(e){return '<label class="rs-t iv-in"><small>'+e[1]+'</small><input type="date" data-fvd2="'+e[0]+'" value="'+esc(F[e[0]]||'')+'"></label>'}).join('')+'</div>',
  '<button type="button" class="btn go" data-fvdok>Valider</button>',function(){$('#xsheet [data-fvdok]').addEventListener('click',function(){[].forEach.call(document.querySelectorAll('#x-in [data-fvd2]'),function(x){F[x.dataset.fvd2]=x.value||''});refVeh()})},true)}
 var FNV=false;
 function mesVeh2(){var V=VEHS();
@@ -554,14 +571,14 @@ function mesVeh2(){var V=VEHS();
  /* 11/12 nouveau style : « Ajouter un véhicule » = action, en bas (règle 8/12 20h31 : tuiles = les choses, actions = boutons du bas) */
  T.push(tu('data-vhg',IV.van,'Dépôt et détour',REG.depot?REG.depot:'Adresse du dépôt à donner',null,REG.depot?'':'al'));
  var v1=V[0];
- X.xopen('Mes véhicules',V.length?V.length+' véhicule'+(V.length>1?'s':''):'Aucun véhicule',hd('Vos véhicules',V.length?V.length+' véhicule'+(V.length>1?'s':''):'Aucun véhicule','',v1?(v1.nom||'Véhicule')+(vehPret(v1)?' · '+carbNom(v1.type):''):'Ajoutez celui qui va sur vos chantiers')+grille(T).replace('class="iv-f iv-seul"','class="iv-f iv-seul" id="jr-mv"'),
+ X.xopen('Mes véhicules',V.length?V.length+' véhicule'+(V.length>1?'s':''):'Aucun véhicule',hd('Vos véhicules',V.length?V.length+' véhicule'+(V.length>1?'s':''):'Aucun véhicule','',v1?(v1.nom||'Véhicule')+(vehPret(v1)?' · '+carbNom(v1.type):''):'Ajoutez celui qui va sur vos chantiers')+(nl()?NSL.zone(NSL.grp(V.length?'Vos véhicules':'',T.slice(0,-1))+NSL.grp('Pour tous les véhicules',T.slice(-1)),'jr-mv'):grille(T,'jr-mv')),
   MV.retour?'<button type="button" class="btn" data-vhn>Ajouter</button><button type="button" class="btn go" data-vhfin>C\'est bon</button>':'<button type="button" class="btn go" data-vhn>Ajouter un véhicule</button>',function(){
   var an=$('#xsheet #x-foot [data-vhn]');if(an)an.addEventListener('click',function(){ficheVeh(null)});
   $('#jr-mv').addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;var s=t.dataset;
    if(s.vhs)return suiviVeh(s.vhs);if(s.vhn!=null)return ficheVeh(null);if(s.vhg!=null)return depotVeh()});
   var f=$('#xsheet [data-vhfin]');if(f)f.addEventListener('click',function(){var r=MV.retour;MV.retour=null;if(r)r();else X.xclose()});
   if(MV.retour&&X.xsur){var r0=MV.retour;X.xsur(function(){MV.retour=null;r0()})}},dansVeh()&&!$('#jr-mv'))}
-function depotVeh(){X.xopen('Pour tous les véhicules','D\'où partent les trajets vers les chantiers','<div class="iv-fm"><label class="rs-t iv-in"><small>Adresse du dépôt</small><input id="jr-vdep" value="'+esc(REG.depot||'')+'" placeholder="N°, rue, code postal, commune" autocomplete="off"></label>'+
+function depotVeh(){var DT=[0,5,10,15,20].map(function(n){return '<option value="'+n+'"'+((REG.detour||0)===n?' selected':'')+'>'+(n?n+' km':'Aucun')+'</option>'}).join('');X.xopen('Pour tous les véhicules','D\'où partent les trajets vers les chantiers',nl()?hd('Trajets vers les chantiers',REG.detour?'+ '+REG.detour+' km':'Direct','',REG.depot||'Adresse du dépôt à donner')+NSL.zone(NSL.grp('Le dépôt',[C('Adresse','<input id="jr-vdep" value="'+esc(REG.depot||'')+'" placeholder="N°, rue, commune" autocomplete="off">',{haut:true}),C('Code postal','<input id="jr-vcp" inputmode="numeric" maxlength="5" value="'+esc(REG.cp||'')+'" placeholder="38000" autocomplete="off">',{s:'Pour le prix du carburant'})])+NSL.grp('',[C('Détour fournisseur','<select id="jr-vdt">'+DT+'</select>',{s:'Ajouté à chaque trajet'})])):'<div class="iv-fm"><label class="rs-t iv-in"><small>Adresse du dépôt</small><input id="jr-vdep" value="'+esc(REG.depot||'')+'" placeholder="N°, rue, code postal, commune" autocomplete="off"></label>'+
  '<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Code postal (prix du carburant)</small><input id="jr-vcp" inputmode="numeric" maxlength="5" value="'+esc(REG.cp||'')+'" autocomplete="off"></label>'+
  '<label class="rs-t iv-in"><small>Détour fournisseur</small><select id="jr-vdt">'+[0,5,10,15,20].map(function(n){return '<option value="'+n+'"'+((REG.detour||0)===n?' selected':'')+'>'+(n?n+' km':'Aucun')+'</option>'}).join('')+'</select></label></div></div>',
  '<button type="button" class="btn" data-xclose>Annuler</button><button type="button" class="btn go" data-vgok>Enregistrer</button>',function(){
@@ -574,7 +591,7 @@ function suiviVeh2(v){var m=jourIso(0).slice(0,7),s=statsVeh(v.id,m),T=statsVeh(
  G.push(tu(nch?'data-svc':'',IC.route,nch?nch+' chantier'+(nch>1?'s':''):'Aucun trajet',nch?'Ce mois-ci':'Ils arrivent avec le récap du soir'));
  G.push(tu('data-sve2',IV.cal,'Échéances',E.length?E.map(function(e){return e.nom}).join(', '):'Aucune date notée',E.length?E.slice(0,2).map(function(e){return '<em'+(e.n<0?'':e.n>30?' class="ok"':'')+'>'+esc(e.nom)+' : '+(e.n<0?'dépassé':'dans '+e.n+' j')+'</em>'}).join(''):null));
  if(T.L.length)G.push(tu('data-svh',IC.horloge,'Historique',T.L.length+' trajet'+(T.L.length>1?'s':'')));
- X.xopen(v.nom,'Suivi du véhicule',hd('Ce mois-ci'+(v.plaque?' · '+v.plaque:''),fr2(s.km,0)+' km','en '+moisNom(m+'-01'),carbNom(v.type)+' · '+fr2(v.conso,1)+' '+uniteV(v)+'/100 km')+grille(G).replace('class="iv-f iv-seul"','class="iv-f iv-seul" id="jr-sv"'),
+ X.xopen(v.nom,'Suivi du véhicule',hd('Ce mois-ci'+(v.plaque?' · '+v.plaque:''),fr2(s.km,0)+' km','en '+moisNom(m+'-01'),carbNom(v.type)+' · '+fr2(v.conso,1)+' '+uniteV(v)+'/100 km')+grille(G,'jr-sv'),
   '<button type="button" class="btn" data-xclose>Retour</button><button type="button" class="btn go" data-sve>Modifier</button>',function(){
   var go=function(ev){var t=ev.target.closest('button');if(!t)return;var d=t.dataset;
    if(d.sve!=null||d.sve2!=null||d.svq!=null)return ficheVeh(id);

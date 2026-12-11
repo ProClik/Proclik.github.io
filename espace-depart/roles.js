@@ -60,8 +60,12 @@ var ESS=['tous_ch','prix','fact','clients','equipe','plan_lire','plan'],TOUT=fal
 /* 8/12 Cyril : Qui voit quoi en tuiles (rien ne défile) : une tuile par groupe, puis ses accès en tuiles qui s'allument ou s'éteignent */
 function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
 var QIC={g:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></svg>',ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',non:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>',cle:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></svg>',raz:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'};
-function qtu(at,ic,b,sm,cl){return '<button type="button" class="rs-t rs-b'+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</button>'}
-function qgr(T){return '<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(T.length,6)+'">'+T.join('')+'</div></div>'}
+/* 11/12 consigne Cyril (pour toutes les fenêtres des pages) : plus de grandes tuiles dans les fenêtres, des LIGNES comme les listes
+   des pages (lignes.js). Mêmes attributs : tout reste branché (l'icône garde aussi la classe rs-i, que les réglages Oui/Non changent). */
+function nl(){return !!(window.NSL&&document.documentElement.classList.contains('ns'))}
+function qli(at,ic,b,sm,cl){cl=cl||'';var bas=/data-dc2/.test(at);return NSL.li({at:at,ic:ic,b:b,s:sm,v:'',al:/\bal\b/.test(cl),on:!bas&&/\bon\b/.test(cl),go:!bas,cl:(cl.replace(/\b(al)\b/g,'')+(bas?' nsl-bas':'')).trim()}).replace('class="nsl-i"','class="nsl-i rs-i"')}
+function qtu(at,ic,b,sm,cl){if(nl())return qli(at,ic,b,sm,cl);return '<button type="button" class="rs-t rs-b'+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</button>'}
+function qgr(T,titre){if(nl())return NSL.zone(NSL.grp(titre||'',T));return '<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(T.length,6)+'">'+T.join('')+'</div></div>'}
 var QVARM=false;
 /* 8/12 20h41 Cyril « Qui voit quoi : on ne différencie pas assez les personnes des actions » : tuiles = les personnes seulement
    (prénoms en grand, initiales dans le rond) ; « Accès personnels » et « Réglages de départ » deviennent des boutons en bas. */
@@ -74,7 +78,7 @@ function qvGrp(c,autres){var C=COLS.filter(function(x){return x[0]===c})[0],P=PE
  var h=function(){var L=DROITS.filter(function(x){return autres?ESS.indexOf(x[0])<0:ESS.indexOf(x[0])>=0}),T=L.map(function(x){var on=droitC(c,x[0]);return qtu('data-dc2="'+c+'|'+x[0]+'"',on?QIC.ok:QIC.non,x[1],on?'Oui':'Non',on?'on':'')});
   if(!autres)T.push(qtu('data-qvo="'+c+'"',QIC.plus,'Autres réglages',(DROITS.length-ESS.length)+' de plus'));return qgr(T)};
  X.xopen(C[1]+(autres?' · autres réglages':''),P.length?P.join(', '):'Personne pour l\'instant',h(),'<button type="button" class="btn go" data-xclose>Retour</button>',function(){$('#x-in').innerHTML=h()},true)}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#xsheet [data-qvvoir],#xsheet [data-dc2],#xsheet [data-qvg],#xsheet [data-qvo],#xsheet [data-qvacc],#xsheet [data-qvd2],#xsheet .rs-b[data-qacc]');if(!b)return;var d=b.dataset;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#xsheet [data-qvvoir],#xsheet [data-dc2],#xsheet [data-qvg],#xsheet [data-qvo],#xsheet [data-qvacc],#xsheet [data-qvd2],#xsheet .rs-b[data-qacc],#xsheet .nsl-r[data-qacc]');if(!b)return;var d=b.dataset;
  if(d.qvvoir){R={qui:d.qvvoir};garde();X.xclose();applique();X.toast('Espace de '+d.qvvoir,'Il voit ce que la Direction a choisi (Qui voit quoi).');return}
  if(d.qvg)return qvGrp(d.qvg);if(d.qvo)return qvGrp(d.qvo,true);
  if(d.qacc)return accesPerso(d.qacc);
@@ -165,7 +169,7 @@ var FIC={ou:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-
  sms:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16a1 1 0 0 1-1-1z"/></svg>',
  oeil:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  code:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'};
-function ftu(at,ic,b,sm,cl){var t=/^href=/.test(at)?'a':at?'button':'div';return '<'+t+(t==='button'?' type="button" ':' ')+'class="rs-t rs-b'+(at?'':' iv-nb')+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</'+t+'>'}
+function ftu(at,ic,b,sm,cl){if(nl())return qli(at,ic,b,sm,cl);var t=/^href=/.test(at)?'a':at?'button':'div';return '<'+t+(t==='button'?' type="button" ':' ')+'class="rs-t rs-b'+(at?'':' iv-nb')+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</'+t+'>'}
 function modeCh(n){var m=chDe(n);return m==null?(droitC(col(pers(n)),'tous_ch')?'tous':'siens'):Array.isArray(m)?'choix':m}
 function fiche2(n,p,o,v,c,vh,phOk,keep){var dir=!MB&&moi().g==='dir'&&p.g!=='dir',TEL=fiche2.tel&&fiche2.tel[n];
   /* 8/12 20h38 Cyril « la fiche salarié, on ne comprend pas grand-chose » : ce qu'on SAIT de lui (où il est, son chantier, son véhicule)
@@ -190,9 +194,10 @@ function chFen(n,retour){var C=X.CH||{},ids=Object.keys(C).filter(function(i){re
   /* 8/12 20h44 Cyril « rien ne ressort » : d'abord le choix (3 tuiles, la bonne en noir) ; avec « Je choisis », les chantiers
      à cocher dessous avec une vraie case (cochée = noire) pour qu'on voie tout de suite lesquels il voit */
   function corps(){var md=modeCh(n),m=chDe(n),L=voitCh(n),T=[['tous','Tous','Tous les chantiers'],['siens','Ceux du planning','Où vous le placez'],['choix','Je choisis','Le planning + ceux cochés']].map(function(x){return ftu('data-chm="'+x[0]+'" role="radio" aria-checked="'+(md===x[0])+'"',md===x[0]?QIC.ok:FIC.oeil,x[1],x[2],md===x[0]?'on':'')});
-   var C2=[];if(md==='choix')ids.forEach(function(i){var on=Array.isArray(m)&&m.indexOf(i)>=0;C2.push(ftu('data-chc="'+esc(i)+'" role="checkbox" aria-checked="'+on+'"','<span class="ch-case'+(on?' on':'')+'">'+(on?QIC.ok:'')+'</span>',C[i].n||i,on?'Il le voit':'Touchez pour lui montrer',on?'ch-ok':''))});
+   var C2=[];if(md==='choix')ids.forEach(function(i){var on=Array.isArray(m)&&m.indexOf(i)>=0;if(nl())return C2.push(NSL.li({at:'data-chc="'+esc(i)+'" role="checkbox" aria-checked="'+on+'"',ic:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>',b:C[i].n||i,s:on?'Il le voit':'Touchez pour lui montrer',on:on}));C2.push(ftu('data-chc="'+esc(i)+'" role="checkbox" aria-checked="'+on+'"','<span class="ch-case'+(on?' on':'')+'">'+(on?QIC.ok:'')+'</span>',C[i].n||i,on?'Il le voit':'Touchez pour lui montrer',on?'ch-ok':''))});
    return '<div class="rf-xhd" hidden data-k="'+esc(n)+' voit" data-n="'+esc(L?L.length+' chantier'+(L.length>1?'s':''):'Tous les chantiers')+'" data-u="" data-s="'+esc(L&&!L.length?'Placez-le au planning ou cochez un chantier':md==='choix'?'Cochez les chantiers en plus du planning':'Vous décidez, personne par personne')+'"></div>'+
-    (md==='choix'?'<div class="iv-fm ch-modes"><div class="iv-4 rs-q n3">'+T.map(function(t){return t.replace(/<span class="rs-i">[\s\S]*?<\/svg><\/span>/,'')}).join('')+'</div></div>'+qgr(C2):qgr(T))}
+    (nl()?NSL.zone(NSL.choix([['tous','Tous'],['siens','Du planning'],['choix','Je choisis']].map(function(x){return '<button type="button" data-chm="'+x[0]+'" role="radio" aria-checked="'+(md===x[0])+'">'+x[1]+'</button>'}),'','Il voit')+(md==='choix'?NSL.grp('En plus du planning',C2):NSL.grp('',[NSL.li({ic:FIC.oeil,b:md==='tous'?'Tous les chantiers':'Ceux du planning',s:md==='tous'?'Même ceux où il ne travaille pas':'Seulement là où vous le placez'})]))):
+    (md==='choix'?'<div class="iv-fm ch-modes"><div class="iv-4 rs-q n3">'+T.map(function(t){return t.replace(/<span class="rs-i">[\s\S]*?<\/svg><\/span>/,'')}).join('')+'</div></div>'+qgr(C2):qgr(T)))}
   function maj(){DR.pers=DR.pers||{};lss('pc-droits',DR);applique();var xi=$('#x-in');if(xi)xi.innerHTML=corps()}
   CF2={n:n,maj:maj};lieF2();
   X.xopen('Chantiers qu\'il voit',n,corps(),'<button type="button" class="btn go" data-xclose>C\'est bon</button>',null,true)}
