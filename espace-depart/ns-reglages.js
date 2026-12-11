@@ -32,26 +32,6 @@ function opts(){var p=$('.mo-pan');if(!p||!ns())return;var b=$('.mo-boite',p);if
 /* un groupe dont toutes les rangées sont sur une autre page disparaît avec son titre */
 function cache(b){$$('.mq-tuiles',b).forEach(function(g){var vide=!$$('.mq-t',g).some(function(t){return !t.classList.contains('ns-pgx')});g.style.display=vide?'none':'';var s=g.previousElementSibling;if(s&&s.classList.contains('mq-sec'))s.style.display=vide?'none':''})}
 
-/* ---------- fenêtres en lignes (Qui voit quoi…) : pages ‹ 1 / 2 › si toutes les lignes ne tiennent pas au-dessus de la barre du bas ---------- */
-var LPG=0,LK='';
-function lignes(){var G=$$('#xsheet.on #x-in .ns-lg');if(!G.length||!ns())return;var g=G[G.length-1],T=$$('#xsheet.on #x-in .ns-lg>.ns-lr');if(!T.length)return;
- var vide=function(){G.forEach(function(x){var v=!$$('.ns-lr',x).some(function(t){return !t.hidden});x.hidden=v;var s=x.previousElementSibling;if(s&&s.classList.contains('ns-lgt'))s.hidden=v})};
- var k=$('#x-t')?$('#x-t').textContent:'';if(k!==LK){LK=k;LPG=0}
- var bar=g.nextElementSibling;if(!bar||!bar.classList.contains('ns-lgpg'))bar=null;
- T.forEach(function(t){t.hidden=false});vide();if(bar)bar.hidden=true;
- var ft=$('#x-foot'),fr=ft&&!ft.hidden&&ft.getBoundingClientRect(),xi=$('#x-in').getBoundingClientRect(),lim=Math.min(xi.bottom,fr&&fr.height?fr.top:innerHeight)-6;
- if(T[T.length-1].getBoundingClientRect().bottom<=lim){LPG=0;return}
- if(!bar){bar=d.createElement('div');bar.className='ns-lgpg';bar.innerHTML='<button type="button" data-p="-1" aria-label="Page précédente">‹</button><span></span><button type="button" data-p="1" aria-label="Page suivante">›</button>';g.parentNode.insertBefore(bar,g.nextSibling);
-  bar.addEventListener('click',function(e){var x=e.target.closest('button');if(!x||x.disabled)return;e.stopPropagation();LPG+=+x.dataset.p;lignes()})}
- bar.hidden=false;var n=T.length;
- while(n>1){T.forEach(function(t,i){t.hidden=i>=n});vide();if(bar.getBoundingClientRect().bottom<=lim)break;n--}
- var Np=Math.ceil(T.length/n);if(LPG>=Np)LPG=Np-1;if(LPG<0)LPG=0;
- T.forEach(function(t,i){t.hidden=Math.floor(i/n)!==LPG});vide();
- $('span',bar).textContent=(LPG+1)+' / '+Np;$('[data-p="-1"]',bar).disabled=LPG===0;$('[data-p="1"]',bar).disabled=LPG>=Np-1}
-var tl=0;function lgo(){clearTimeout(tl);tl=setTimeout(function(){try{lignes()}catch(e){}},60)}
-new MutationObserver(function(M){if(M.some(function(m){return [].some.call(m.addedNodes,function(n){return n.nodeType===1&&(n.classList.contains('ns-lg')||(n.querySelector&&n.querySelector('.ns-lg')))})})){lgo();setTimeout(lgo,400);setTimeout(lgo,900)}}).observe(d.body,{childList:true,subtree:true});
-addEventListener('resize',lgo);
-
 var tm=0;function go(){if(tm)return;tm=setTimeout(function(){tm=0;try{tva()}catch(e){}try{if($('.mo-pan')&&!$('.mo-pan .ns-mopg:not([hidden])'))opts()}catch(e){}},40)}
 new MutationObserver(function(M){if(M.some(function(m){return [].some.call(m.addedNodes,function(n){return n.nodeType===1&&(n.classList.contains('mo-pan')||n.id==='ftva-ok'||(n.querySelector&&n.querySelector('#ftva-ok')))})})){if($('.mo-pan')){PG=0;setTimeout(opts,320);setTimeout(opts,800)}go()}}).observe(d.body,{childList:true,subtree:true});
 addEventListener('resize',function(){if($('.mo-pan')){var b=$('.mo-pan .ns-mopg');if(b)b.hidden=true;setTimeout(opts,60)}});
