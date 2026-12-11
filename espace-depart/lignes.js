@@ -24,6 +24,8 @@
  /* les choix courts sur une rangée (sélecteur comme les onglets des pages) : B = boutons déjà faits */
  function choix(B,cl,t){return '<div class="nsl-g nsl-gq'+(cl?' '+cl:'')+'">'+(t?'<div class="nsl-t">'+e(t)+'</div>':'')+'<div class="nsl-q">'+B.join('')+'</div></div>'}
  /* la zone des lignes d'une fenêtre (elle prend la place qui reste, et se coupe en pages si besoin) */
+ /* la carte du haut d'une fenêtre de création : o = {k:'petit titre', b:'grand nom' | in:'<input …>' (grande case), s:'phrase grise'} */
+ function haut(o){return '<div class="nsl-h'+(o.cl?' '+o.cl:'')+'">'+(o.k?'<small>'+e(o.k)+'</small>':'')+(o.in||('<b>'+e(o.b)+'</b>'))+(o.s?'<span>'+e(o.s)+'</span>':'')+'</div>'}
  function zone(h,id,cl){return '<div class="nsl'+(cl?' '+cl:'')+'"'+(id?' id="'+id+'"':'')+'>'+h+'</div>'}
 
  /* arrondis : la première et la dernière ligne VISIBLE de chaque groupe (les lignes cachées par les pages ne comptent pas) */
@@ -36,8 +38,10 @@
   /* la barre ‹ › se pose d'abord : on coupe avec la place qui reste vraiment au-dessus d'elle */
   var b=d.createElement('div');b.className='iv-pg nsl-pg';b.innerHTML='<button type="button" aria-label="Page précédente">‹</button><span>1 sur 2</span><button type="button" aria-label="Page suivante">›</button>';
   z.parentNode.insertBefore(b,z.nextSibling);var H=z.clientHeight;
-  var U=[].slice.call(z.querySelectorAll('.nsl-c>*,.nsl-q')),zt=z.getBoundingClientRect().top,bar=0,P=[[]],y0=null;
-  U.forEach(function(u){var g=u.closest('.nsl-g'),t=g.querySelector(':scope>.nsl-t'),first=u.classList.contains('nsl-q')||u===g.querySelector('.nsl-c').firstElementChild;
+  /* la carte du haut (.nsl-h) et les petites phrases (.nsl-p) comptent aussi dans la hauteur des pages */
+  var U=[].slice.call(z.querySelectorAll(':scope>.nsl-h,.nsl-c>*,.nsl-q,:scope>.nsl-p')),zt=z.getBoundingClientRect().top,bar=0,P=[[]],y0=null;
+  U.forEach(function(u){var g=u.closest('.nsl-g');if(!g){var tp=u.getBoundingClientRect().top-zt,bt=u.getBoundingClientRect().bottom-zt;if(y0===null)y0=tp;if(bt-y0>H-bar&&P[P.length-1].length){P.push([]);y0=tp}P[P.length-1].push(u);return}
+   var t=g.querySelector(':scope>.nsl-t'),first=u.classList.contains('nsl-q')||u===g.querySelector('.nsl-c').firstElementChild;
    var top=(first&&t?t.getBoundingClientRect().top:u.getBoundingClientRect().top)-zt,bot=u.getBoundingClientRect().bottom-zt;
    if(y0===null)y0=top;if(bot-y0>H-bar&&P[P.length-1].length){P.push([]);y0=top}P[P.length-1].push(u)});
   if(P.length<2){b.remove();return}
@@ -53,7 +57,7 @@
  var t=0;function tout(){clearTimeout(t);t=setTimeout(function(){[].forEach.call(d.querySelectorAll('#x-in .nsl'),pages)},30)}
  function go(){var xi=d.getElementById('x-in');if(!xi)return setTimeout(go,300);new MutationObserver(tout).observe(xi,{childList:true,subtree:true});
   /* nouvelle taille d'écran (iPad tourné) : on recoupe les pages */
-  addEventListener('resize',function(){[].forEach.call(d.querySelectorAll('#x-in .nsl'),function(z){delete z.dataset.nslp;var n=z.nextElementSibling;if(n&&n.classList.contains('nsl-pg'))n.remove();[].forEach.call(z.querySelectorAll('[hidden]'),function(u){if(u.matches('.nsl-c>*,.nsl-q,.nsl-g,.nsl-t'))u.hidden=false})});tout()})}
+  addEventListener('resize',function(){[].forEach.call(d.querySelectorAll('#x-in .nsl'),function(z){delete z.dataset.nslp;var n=z.nextElementSibling;if(n&&n.classList.contains('nsl-pg'))n.remove();[].forEach.call(z.querySelectorAll('[hidden]'),function(u){if(u.matches('.nsl-c>*,.nsl-q,.nsl-g,.nsl-t,.nsl-h,.nsl-p'))u.hidden=false})});tout()})}
  if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',go);else go();
- window.NSL={li:li,champ:champ,grp:grp,choix:choix,zone:zone,e:e,pages:function(){tout()}};
+ window.NSL={li:li,champ:champ,grp:grp,choix:choix,zone:zone,haut:haut,e:e,pages:function(){tout()}};
 })();
