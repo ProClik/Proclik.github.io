@@ -538,7 +538,8 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
       if(oit){tO.push('<button type="button" class="ns-tgi ns-tgplus" data-f2m="options" data-nom="options mes options ajouter"><span class="ns-tgr">'+NSPLUS+'</span><span class="ns-tgn">Options</span></button>');
         SC=SC.replace(/<button[^>]*data-f2m="options"[\s\S]*?<\/button>/,"")}
       tb=ess.concat(tB.length?[SEP]:[],tB,tO.length?[SEP]:[],tO);
-      SA="";SC=SC.replace('<div class="ns-h ns-th">Mon compte</div>',"");SO='<div class="ns-grp ns-tg ns-tgb" style="--n:4">'+tb.join("")+"</div>"}
+      SA="";SC=SC.replace('<div class="ns-h ns-th">Mon compte</div>',"");/* 22h09 Cyril « ça fait un trop gros bloc » : trois petites cartes séparées (travail du jour, outils, options) au lieu d'une grande avec des traits */
+      var G=function(L){return L.length?'<div class="ns-grp ns-tg ns-tgb" style="--n:4">'+L.join("")+"</div>":""};SO=G(ess)+G(tB)+G(tO)}
     sm=TLV==="a"?SO+SC+SA:TLV==="b"?SO+SC:SA+SO+SC}
   pan.classList.add("rfm","rfx");pan.classList.toggle("ns-tout",NS);
   /* 11/12 21h54 Cyril « les mettre rouge comme ça j'aime pas du tout » : MAQUETTES ?tlr=a point rouge / b phrase sous le nom / c pastille iPhone */
