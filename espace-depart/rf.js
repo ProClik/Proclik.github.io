@@ -524,13 +524,15 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
        B = tout en icônes : les 4 essentiels deviennent des icônes de la grille (nombre rouge en haut à droite si à faire) */
     var TLV=(/[?&]tlv=([ab])/.exec(location.search)||[])[1]||"";
     if(TLV==="b"&&TLG){var ess=gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},st=GROS[v][1](),al=st[1]||st[2]||/valider|retard|envoyer|ranger/.test(st[0]),n=NB(st[0]);
-        return '<button type="button" class="ns-tgi" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'"><span class="ns-tgr">'+(it?it.ico:i.ico||"")+(al&&n?'<em class="ns-tgnb">'+n+"</em>":"")+'</span><span class="ns-tgn">'+GROS[v][0]+"</span></button>"}),
-        tb=ess.concat(o1.map(function(x){var h=cas(x),k=afaire(x);return k?h.replace('<i class="ns-dot"></i>','<em class="ns-tgnb">'+k[0]+"</em>"):h}));
+        return '<button type="button" class="ns-tgi" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'"><span class="ns-tgr">'+(it?it.ico:i.ico||"")+(al&&n?'<em class="ns-tgnb">'+n+"</em>":"")+'</span><span class="ns-tgn">'+GROS[v][0]+"</span>"+(al?'<small class="ns-tgs">'+esc(String(st[0]).replace(/^[●•·\s]+/,""))+"</small>":"")+"</button>"}),
+        tb=ess.concat(o1.map(function(x){var h=cas(x),k=afaire(x);return k?h.replace('<i class="ns-dot"></i>','<em class="ns-tgnb">'+k[0]+"</em>").replace("</button>",'<small class="ns-tgs">'+phr(x.v,k[0]).replace(/réponses? à lire/,"à lire")+"</small></button>"):h}));
       /* 21h53 Cyril « montre-moi » : fin trait entre le travail du jour et les outils, ronds plus grands, plus de titre « Mon compte » */
       tb=ess.concat(o1.length?['<i class="ns-tgsep" aria-hidden="true"></i>']:[],tb.slice(ess.length));
       SA="";SC=SC.replace('<div class="ns-h ns-th">Mon compte</div>',"");SO='<div class="ns-grp ns-tg ns-tgb" style="--n:'+(tb.length-1<=5?Math.max(4,tb.length-1):tb.length-1<=8?4:5)+'">'+tb.join("")+"</div>"}
     sm=TLV==="a"?SO+SC+SA:TLV==="b"?SO+SC:SA+SO+SC}
   pan.classList.add("rfm","rfx");pan.classList.toggle("ns-tout",NS);
+  /* 11/12 21h54 Cyril « les mettre rouge comme ça j'aime pas du tout » : MAQUETTES ?tlr=a point rouge / b phrase sous le nom / c pastille iPhone */
+  ["a","b","c"].forEach(function(k){pan.classList.toggle("ns-tlr-"+k,new RegExp("[?&]tlr="+k).test(location.search))});
   var demo=!!(A.donnees()||{}).demo;
   pan.innerHTML='<div class="rfb"><div class="rft"><h1>Tout l’Espace</h1>'+(demo?'<button type="button" class="rfdemo" data-rfcx="1" aria-label="Mode démo : se connecter">Démo</button>':"")+'<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2th="1" aria-label="'+(INV()?"Passer en jour":nuit?"Passer en inversé":"Passer en nuit")+'">'+(INV()?I.soleil:nuit?I.inv:I.lune)+
     '</button><button type="button" class="rfav" data-f2m="reglages" aria-label="Mon compte et réglages">'+esc((prenom()||"?").slice(0,2).toUpperCase())+"</button></div>"+
