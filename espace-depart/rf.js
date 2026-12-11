@@ -523,7 +523,7 @@ function mosaique(){if(!pan||!tel())return;var RGI="",B=$$("[data-f2m]",pan).fil
        A = le fixe en haut (outils puis compte), ce qui bouge en bas (Aujourd'hui) ;
        B = tout en icônes : les 4 essentiels deviennent des icônes de la grille (nombre rouge en haut à droite si à faire) */
     var NSPLUS='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-    var SOP="",TLV=(/[?&]tlv=([ab0])/.exec(location.search)||[])[1]||"b";/* 11/12 22h CHOIX Cyril : B (tout en icônes) par défaut */
+    var SOP="",OPTC=0,TLV=(/[?&]tlv=([ab0])/.exec(location.search)||[])[1]||"b";/* 11/12 22h CHOIX Cyril : B (tout en icônes) par défaut */
     if(TLV==="b"&&TLG){var ess=gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},st=GROS[v][1](),al=st[1]||st[2]||/valider|retard|envoyer|ranger/.test(st[0]),n=NB(st[0]);
         return '<button type="button" class="ns-tgi" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'"><span class="ns-tgr">'+(it?it.ico:i.ico||"")+(al&&n?'<em class="ns-tgnb">'+n+"</em>":"")+'</span><span class="ns-tgn">'+GROS[v][0]+"</span>"+(al?'<small class="ns-tgs">'+esc(String(st[0]).replace(/^[●•·\s]+/,""))+"</small>":"")+"</button>"}),
         tb=ess.concat(o1.map(function(x){var h=cas(x),k=afaire(x);return k?h.replace('<i class="ns-dot"></i>','<em class="ns-tgnb">'+k[0]+"</em>").replace("</button>",'<small class="ns-tgs">'+phr(x.v,k[0]).replace(/réponses? à lire/,"à lire")+"</small></button>"):h}));
@@ -537,15 +537,22 @@ function mosaique(){if(!pan||!tel())return;var RGI="",B=$$("[data-f2m]",pan).fil
       var oit=o2.filter(function(x){return x.v==="options"})[0];
       /* 22h42 Cyril « j'aimerais que les clients puissent y aller pour voir les options » : Options = VITRINE, une ligne sous Réglages
          qui dit combien sont branchées et combien sont à découvrir (plus d'icône Options dans la grille) */
-      if(oit){var OL=window.PCOPT&&PCOPT.liste?Object.keys(PCOPT.liste):[],nOn=OL.filter(function(k){return PCOPT.actif(k)===true}).length,nDec=OL.length-nOn,
-          sOpt=[nOn?nOn+(nOn>1?" branchées":" branchée"):"",nDec?nDec+" à découvrir":""].filter(Boolean).join(" · ")||"Ce que votre Espace peut faire en plus";
-        SC=SC.replace(/<button[^>]*data-f2m="options"[\s\S]*?<\/button>/,'<button type="button" class="ns-r ns-moi" data-f2m="options" data-nom="options mes options découvrir"><span class="ns-av ns-avi">'+(oit.ico||NSPLUS)+'</span><span class="ns-tx"><b>Mes options</b><small>'+esc(sOpt)+"</small></span>"+NSCH+"</button>")}
+      /* 22h47 Cyril « on peut faire mieux pour les options » : UNE carte « Mes options » = en-tête (combien branchées, Tout voir ›),
+         les options prises en icônes normales, puis la rangée se complète avec des options à découvrir, en plus clair (vitrine) */
+      if(oit){var OL=window.PCOPT&&PCOPT.liste?Object.keys(PCOPT.liste):[],ON=OL.filter(function(k){return PCOPT.actif(k)===true}),
+          DEC=OL.filter(function(k){return ON.indexOf(k)<0&&PCOPT.liste[k]&&PCOPT.liste[k].i}),
+          sOpt=[ON.length?ON.length+(ON.length>1?" branchées":" branchée"):"",DEC.length?DEC.length+" à découvrir":""].filter(Boolean).join(" · ");
+        SC=SC.replace(/<button[^>]*data-f2m="options"[\s\S]*?<\/button>/,"");
+        var reste=(4-tO.length%4)%4||(tO.length?0:4),dec=DEC.slice(0,reste).map(function(k){var o=PCOPT.liste[k];
+          return '<button type="button" class="ns-tgi ns-tgdec" data-f2m="options" data-nom="'+esc((o.n+" options").toLowerCase())+'" aria-label="'+esc(o.n)+' : à découvrir"><span class="ns-tgr">'+o.i+'</span><span class="ns-tgn">'+esc(o.n)+"</span></button>"});
+        tO=['<button type="button" class="ns-opth" data-f2m="options" data-nom="options mes options découvrir"><span><b>Mes options</b><small>'+esc(sOpt)+"</small></span><span class=\"ns-optv\">Tout voir"+NSCH+"</span></button>"].concat(tO,dec);
+        OPTC=1}
       tb=ess.concat(tB.length?[SEP]:[],tB,tO.length?[SEP]:[],tO);
       SA="";SC=SC.replace('<div class="ns-h ns-th">Mon compte</div>',"");/* 22h09 Cyril « ça fait un trop gros bloc » : trois petites cartes séparées (travail du jour, outils, options) au lieu d'une grande avec des traits */
       var G=function(L){return L.length?'<div class="ns-grp ns-tg ns-tgb" style="--n:4">'+L.join("")+"</div>":""};/* 22h33 Cyril « montre-moi » (avis DA) : 1) Réglages = roue ronde en haut à droite, à côté de la lune (plus de ligne entre deux grilles) ;
          3) sans option prise, Options vient à la suite de Produits (pas de carte pour un seul rond) */
       /* 22h38 Cyril « j'aime pas, Réglages pas assez voyant » : la roue du haut est retirée, la ligne Réglages revient sous la grille */
-      if(tO.length===1){tB=tB.concat(tO);tO=[]}
+      if(tO.length===1&&!OPTC){tB=tB.concat(tO);tO=[]}
       SO=G(ess.concat(tB));SOP=G(tO)/* 22h14 Cyril : travail du jour et outils ne se séparent pas → une carte ; les options à part, SOUS Réglages (22h15) : ce qui change selon les options prises est en dernier */}
     sm=TLV==="a"?SO+SC+SA:TLV==="b"?SO+SC+SOP:SA+SO+SC}
   pan.classList.add("rfm","rfx");pan.classList.toggle("ns-tout",NS);
