@@ -159,7 +159,7 @@ function badge(v){var s=$("#nb-"+v+" .badge");return s&&!s.hidden?+(s.textConten
 function barre(){if(!tel()){nav.hidden=true;return}nav.hidden=false;
   var cur=courant(),tout=!!(PCBarre.ouvert&&PCBarre.ouvert()),L=[["accueil","Accueil"],["planning","Planning"],["devis","Devis"]],h='<div class="rf-pil">';
   L.forEach(function(x){var i=info(x[0]),n=badge(x[0]);if(!i||!$("#nb-"+x[0]))return;
-    h+='<button type="button" data-rfb="'+x[0]+'" class="'+(!tout&&cur===x[0]?"rf-on":"")+'" aria-label="'+x[1]+'"><span class="rf-ri">'+i.ico+"</span>"+(NS?'<span class="rf-ns-l">'+x[1]+"</span>":x[1])+(n?"<em>"+n+"</em>":"")+"</button>"});
+    h+='<button type="button" data-rfb="'+x[0]+'" class="'+(!tout&&cur===x[0]?"rf-on":"")+'" aria-label="'+x[1]+'"><span class="rf-ri">'+i.ico+(NS&&n?"<em>"+n+"</em>":"")+"</span>"+(NS?'<span class="rf-ns-l">'+x[1]+"</span>":x[1]+(n?"<em>"+n+"</em>":""))+"</button>"});
   h+='<button type="button" data-rfb="menu" class="'+(tout?"rf-on":"")+'" aria-label="Tout l’Espace"><span class="rf-ri">'+I.grille+"</span>"+(NS?'<span class="rf-ns-l">Tout</span>':"Tout")+"</button></div>";
   h+='<button type="button" class="rf-plus" data-rfb="plus" aria-label="Créer">'+I.plus+"</button>";
   if(nav._h!==h){nav._h=h;nav.innerHTML=h}}
@@ -396,8 +396,9 @@ d.addEventListener("click",function(e){if(!nsOn())return;var a=e.target.closest(
   if(v==="compte"){e.stopPropagation();var m=$("#menu");if(m)m.click();return}
   if(v.indexOf("pg:")===0){e.stopPropagation();NSPG+=+v.slice(3);nsFit();return}
   if(v==="pl"){e.stopPropagation();var n=d.getElementById("nb-planning");if(n)n.click();return}},true);
-/* le Scan du haut du Planning : le même que celui de l'Accueil */
-d.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".nsp [data-f2=\"doc\"]");if(!b||!window.PCF2||!PCF2.deposer)return;e.stopPropagation();PCF2.deposer()},true);
+/* le haut (avatar, micro, Scan) hors de l'Accueil : mêmes gestes que sur l'Accueil */
+d.addEventListener("click",function(e){if(!nsOn())return;var b=e.target.closest&&e.target.closest(".ns-top [data-f2],.ns-top [data-ns=\"compte\"]");if(!b||b.closest(".nsa:not(.nsp)"))return;e.stopPropagation();
+  if(b.dataset.ns==="compte"){var m=$("#menu");if(m)m.click();return}var v=b.dataset.f2;if(v==="doc"){if(window.PCF2&&PCF2.deposer)PCF2.deposer();return}if(window.PCEP&&PCEP.agir)PCEP.agir(v,b)},true);
 /* l'Accueil de l'Espace passe par ici (accueil-forme.js → PCEP.html / PCEP.apres / PCEP.agir) */
 var oHtml=PCEP.html,oApres=PCEP.apres,oAgir=PCEP.agir;
 PCEP.html=function(){return tel()?(nsOn()?accueilNS():accueil()):oHtml.apply(this,arguments)};
@@ -964,7 +965,7 @@ Object.keys(PG).forEach(function(k){RFP[k]=1});
    si un bloc déborde, on retire d'abord les lignes secondaires (rf-serre1..3) */
 function hhMesure(){var b=$(".rfa .rfblk");if(!b||!b.offsetHeight||OUV)return;var h=b.offsetHeight;if(h>120&&h<420){var c=root.style.getPropertyValue("--rf-hh");if(c!==h+"px"){root.style.setProperty("--rf-hh",h+"px");try{localStorage.setItem("pc-rf-hh",String(h))}catch(er){}}}}
 try{var hh0=+localStorage.getItem("pc-rf-hh");if(hh0>120&&hh0<420)root.style.setProperty("--rf-hh",hh0+"px")}catch(er){}
-function hhSerre(){var L=$$(".view.rfpg.rf-act>.rfpgh .rfb:not(.rf-x0),#xsheet.rf-plein.on .xhead,.pcov:not([hidden])>.pcov-h");L.forEach(function(b){
+function hhSerre(){var L=$$(".view.rfpg.rf-act>.rfpgh .rfb:not(.rf-x0):not(.ns-pb),#xsheet.rf-plein.on .xhead,.pcov:not([hidden])>.pcov-h");L.forEach(function(b){
   if(b._hs&&b.scrollHeight<=b.clientHeight+1)return;for(var k=0;k<5;k++){if(b.scrollHeight<=b.clientHeight+1)break;b.classList.add("rf-serre"+(k+1))}b._hs=1})}
 setInterval(function(){if(!tel()||!root.classList.contains("rfpg-on"))return;hhMesure();
   $$(".view.rfpg>.rfpgh .rfb,#xsheet .xhead,.pcov>.pcov-h").forEach(function(b){if(b._hk!==b.innerHTML.length){b._hk=b.innerHTML.length;b._hs=0;b.classList.remove("rf-serre1","rf-serre2","rf-serre3","rf-serre4","rf-serre5")}});hhSerre()},350);
@@ -973,7 +974,9 @@ function txt(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim():""
 function ongletInfo(b){var l=$("b:not(.tm-n)",b)||$("span:not([class])",b),n=$(".dvw-n,.clw-n,.prw-n,.tm-n",b);
   /* 5/12 : sans libellé à part, on ne prend que le texte direct du bouton (« Mes prix », pas « Mes prixvos tarifs ») */var dir=[].filter.call(b.childNodes,function(z){return z.nodeType===3}).map(function(z){return z.textContent}).join("").trim();var lab=l?txt(l).replace(/\s*\d+$/,""):(dir||txt(b)).replace(/\d+.*$/,"").trim();if(!lab)lab=txt(b);
   return {l:lab.replace(/^Tous les chantiers$/,"Tous"),n:n?txt(n):"",r:!!$("i.rouge",b),on:b.getAttribute("aria-selected")==="true"||b.getAttribute("aria-pressed")==="true"||b.classList.contains("on")}}
-function pgTete(v){var V=vue(v),c=PG[v];if(!V)return "";
+/* 11/12 nouveau style : le haut des pages = même haut que l'Accueil (pages de la barre du bas), titre sur le fond, l'essentiel en carte blanche, onglets en sélecteur */
+function pgTete(v){var h=pgTete0(v);if(!h||!nsOn())return h;h=h.replace('<div class="rfb','<div class="rfb ns-pb'+(v==="devis"||v==="predevis"?" ns-pbm":""));return (v==="devis"||v==="predevis"?nsTop():"")+h}
+function pgTete0(v){var V=vue(v),c=PG[v];if(!V)return "";
   var te=c.tete?$(c.tete,V):$(".cf-top",V),h=te?$("h2",te):$("h2",V),sub=te?$(".cf-n,small,.f2a-ey",te):null;
   var titre=txt(h)||(info(v)||{}).nom||v,st=txt(sub);if(titre.length>12)st="";
   var ql=c.q?$(c.q,V):null,qo=ql?$("input",ql):null,qm=ql?$(".f2p-mic,button",ql):null;var add=c.add?$(c.add,V):null,mo=c.mois?$(c.mois,V):null,tabs=c.tabs?(v==="factures"&&$("#vfa .dvw-t",V)?$$("#vfa .dvw-t",V):$$(c.tabs,V)):[];
