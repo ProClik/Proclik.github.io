@@ -476,7 +476,7 @@ function grosMaj(){if(!pan||!tel())return;$$(".rfmo>.rf-bg[data-f2m]",pan).forEa
   if(sm){if(sm.textContent!==s[0])sm.textContent=s[0];var cl=s[2]?"rf-red":"";if(sm.className!==cl)sm.className=cl}
   if((nb?nb.outerHTML:"")!==h){if(nb)nb.parentNode.removeChild(nb);if(h)b.insertAdjacentHTML("afterbegin",h)}});
   $$(".rfmo>.rf-sm[data-f2m]",pan).forEach(function(b){var h=petitH(b.dataset.f2m,+b.dataset.n0||0),o=$(":scope>em,:scope>.rf-cnt",b);if((o?o.outerHTML:"")===h)return;if(o)b.removeChild(o);if(h)b.insertAdjacentHTML("afterbegin",h)})}
-function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(function(b){return b.dataset.f2m!=="x"&&b.dataset.f2m!=="cliky"&&!b.closest(".rfmo")&&!(NS&&b.dataset.f2m==="widgets")});
+function mosaique(){if(!pan||!tel())return;var RGI="",B=$$("[data-f2m]",pan).filter(function(b){return b.dataset.f2m!=="x"&&b.dataset.f2m!=="cliky"&&!b.closest(".rfmo")&&!(NS&&b.dataset.f2m==="widgets")});
   /* 11/12 nouveau style : « Mes widgets » rangeait les blocs de l'ancien Accueil ; le nouvel Accueil n'en a plus, la tuile ne faisait plus rien
      (règle « aucun faux bouton ») → elle n'est plus montrée tant que l'Accueil n'est pas personnalisable (proposé à Cyril) */if(!B.length)return;
   var nuit=root.getAttribute("data-theme")==="dark",sc=!!$('[data-f2m="cliky"]',pan),items=B.map(function(b){var r=$(".r",b),em=$("em",b);return {v:b.dataset.f2m,nom:(b.textContent||"").replace(em?em.textContent:"","").trim(),ico:r?r.innerHTML:"",n:em?+em.textContent||0:0}});
@@ -539,7 +539,11 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
         SC=SC.replace(/<button[^>]*data-f2m="options"[\s\S]*?<\/button>/,"")}
       tb=ess.concat(tB.length?[SEP]:[],tB,tO.length?[SEP]:[],tO);
       SA="";SC=SC.replace('<div class="ns-h ns-th">Mon compte</div>',"");/* 22h09 Cyril « ça fait un trop gros bloc » : trois petites cartes séparées (travail du jour, outils, options) au lieu d'une grande avec des traits */
-      var G=function(L){return L.length?'<div class="ns-grp ns-tg ns-tgb" style="--n:4">'+L.join("")+"</div>":""};SO=G(ess.concat(tB));SOP=G(tO)/* 22h14 Cyril : travail du jour et outils ne se séparent pas → une carte ; les options à part, SOUS Réglages (22h15) : ce qui change selon les options prises est en dernier */}
+      var G=function(L){return L.length?'<div class="ns-grp ns-tg ns-tgb" style="--n:4">'+L.join("")+"</div>":""};/* 22h33 Cyril « montre-moi » (avis DA) : 1) Réglages = roue ronde en haut à droite, à côté de la lune (plus de ligne entre deux grilles) ;
+         3) sans option prise, Options vient à la suite de Produits (pas de carte pour un seul rond) */
+      var rg=o2.filter(function(x){return x.v==="reglages"})[0];if(rg){RGI=rg.ico;SC=""}
+      if(tO.length===1){tB=tB.concat(tO);tO=[]}
+      SO=G(ess.concat(tB));SOP=G(tO)/* 22h14 Cyril : travail du jour et outils ne se séparent pas → une carte ; les options à part, SOUS Réglages (22h15) : ce qui change selon les options prises est en dernier */}
     sm=TLV==="a"?SO+SC+SA:TLV==="b"?SO+SC+SOP:SA+SO+SC}
   pan.classList.add("rfm","rfx");pan.classList.toggle("ns-tout",NS);
   /* 11/12 21h54 Cyril « les mettre rouge comme ça j'aime pas du tout » : MAQUETTES ?tlr=a point rouge / b phrase sous le nom / c pastille iPhone */
@@ -547,7 +551,7 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
   ["a","b","c"].forEach(function(k){pan.classList.toggle("ns-tlr-"+k,NS&&TLR===k)});pan.classList.toggle("ns-tlp-s",/[?&]tlp=s/.test(location.search));
   var demo=!!(A.donnees()||{}).demo;
   pan.innerHTML='<div class="rfb"><div class="rft"><h1>Tout l’Espace</h1>'+(demo?'<button type="button" class="rfdemo" data-rfcx="1" aria-label="Mode démo : se connecter">Démo</button>':"")+'<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2th="1" aria-label="'+(INV()?"Passer en jour":nuit?"Passer en inversé":"Passer en nuit")+'">'+(INV()?I.soleil:nuit?I.inv:I.lune)+
-    '</button><button type="button" class="rfav" data-f2m="reglages" aria-label="Mon compte et réglages">'+esc((prenom()||"?").slice(0,2).toUpperCase())+"</button></div>"+
+    '</button><button type="button" class="rfav'+(RGI?" rfav-g":"")+'" data-f2m="reglages" aria-label="Réglages, mon entreprise, mon compte">'+(RGI||esc((prenom()||"?").slice(0,2).toUpperCase()))+"</button></div>"+
     '<label class="rfq">'+I.loupe+'<input type="search" id="rfm-q" autocomplete="off" enterkeyhint="go" placeholder="Chercher ou dire un écran…"><button type="button" class="rf-mi" data-f2m="micro" aria-label="Parler">'+I.mic+"</button></label>"+
     (sc?'<button type="button" class="rfsc" data-f2m="cliky"><span style="min-width:0;text-align:left"><b>Scanner</b><small>Un prix, un plan, une facture…'+(NS?" ":"<br>")+'Cliky s’en occupe</small></span><span class="rf-go">'+I.scan+"</span>"+(NS?NSCH:"")+"</button>":"")+
     '</div><div class="rfmo'+(NS?" ns-tl":"")+'">'+(NS?"":big)+sm+'<p class="rf-vide" hidden>Aucun écran ne porte ce nom.</p></div>';
