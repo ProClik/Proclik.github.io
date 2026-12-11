@@ -499,7 +499,7 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
     sm=items.filter(function(x){return gros.indexOf(x.v)<0});
     var o1=sm.filter(function(x){return cpt.indexOf(x.v)<0}).sort(function(a,b){var i=ord.indexOf(a.v),j=ord.indexOf(b.v);return (i<0?99:i)-(j<0?99:j)}),o2=sm.filter(function(x){return cpt.indexOf(x.v)>=0});
     /* « Mon compte » comme l'identifiant Apple en tête des Réglages : la personne (initiales, prénom), puis Options */
-    var moi=function(x){if(x.v!=="reglages")return rang(x).replace('<span class="ns-ic">','<span class="ns-av ns-avi">');return '<button type="button" class="ns-r ns-moi" data-f2m="reglages" data-nom="réglages compte entreprise"><span class="ns-av">'+esc((prenom()||"?").slice(0,2).toUpperCase())+'</span><span class="ns-tx"><b>Réglages</b><small>'+esc(prenom()?prenom()+" · mon entreprise, mon compte":"Mon entreprise, mon compte")+'</small></span>'+NSCH+"</button>"};
+    var moi=function(x){if(x.v!=="reglages")return rang(x).replace('<span class="ns-ic">','<span class="ns-av ns-avi">');return '<button type="button" class="ns-r ns-moi" data-f2m="reglages" data-nom="réglages compte entreprise"><span class="ns-av ns-avi">'+(x.ico||esc((prenom()||"?").slice(0,2).toUpperCase()))+'</span><span class="ns-tx"><b>Réglages</b><small>'+esc(prenom()?prenom()+" · mon entreprise, mon compte":"Mon entreprise, mon compte")+'</small></span>'+NSCH+"</button>"};
     o2.sort(function(a){return a.v==="reglages"?-1:1});
     /* 11/12 20h50 Cyril « un endroit où l'artisan sera souvent pour chercher les outils ? » : MAQUETTE à comparer (?tlg=1 ou pc-tl-grille=1),
        les outils en grille comme l'écran d'accueil de l'iPhone : rond gris clair, icône au trait fin, nom dessous, toujours à la même place */
