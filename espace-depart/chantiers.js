@@ -195,6 +195,8 @@ function liste(){cur=null;ong=null;if(X.setCurCh)X.setCurCh(null);
  $$('#chx [data-showch]').forEach(function(b){b.addEventListener('click',function(){ouvrir(b.dataset.showch)})});}
 
 /* ---------- un chantier ---------- */
+/* 11/12 nouveau style : cartes et listes du chantier aux coins de 14 px des maquettes (pas l'arrondi automatique des tuiles) */
+window.NS14=(window.NS14||[]).concat(['#chx .ch-pane>.card:has(>.ch-cli)','#chx #ch-trav~.card','#chx .trw-o','#chx .trw-l','#chx #ch-pt','#chx #ch-pt .trw-b','#chx #ch-ptt','#chx .trw-av ~ .card','#chx #ch-notes>.n','#chx #cp-fil','#chx .cp-dec','#chx .cp-bu','#chx .ch-acts .r','#xsheet .rfl-c','#xsheet .fnl-c','#chx .rfl-c','#chx .fnl-c','#xsheet .rfl','#chx .rfl','#xsheet .ag-cal']);
 function ouvrir(id,o){var c=CH[id];if(!c)return;if(o==='four'&&(ong!=='four'||cur!==id))window.flistOn=false;if(cur!==id){edit=null;prevenir=null;}cur=id;ong=o||null;if(X.setCurCh)X.setCurCh(id);
  var e=etat(c),bad={four:aPrevoir(c)+aReclamer(c).length,trav:c.st==='run'&&!c.pointSent?1:0,equipe:ong==='equipe'||ong==='conv'?0:rfOn()?resL(c).filter(function(r){return r.st==='corr'}).length:nonLus(c)};/* nouveau style : la pastille des messages est sur la tuile Conversation, celle d'Entreprises = réserves corrigées à valider */
  if(!ong){$('#chx').innerHTML='<div class="cf chw-p">'+chwHTML(c,bad)+'</div>';window.scrollTo(0,0);$('#ch-back').addEventListener('click',function(){CHWE=false;document.documentElement.classList.toggle('chw-edition',false);liste()});chwLier(c);lier(c);return}
@@ -2592,13 +2594,13 @@ function agSalJours(c,n,nouveau){var Q=PCEQ,w=agSemaine(c),D=[0,1,2,3,4].map(fun
  X.xopen(n,c.n+(rfOn()?' · '+agSemTxt(w):''),corps(),'<button class="btn go" id="agsj-ok" style="width:100%">C’est bon</button>',function(){lie();$('#agsj-ok').addEventListener('click',function(){X.xclose();try{PCEQ.prevenir(c.id)}catch(_){}recharger('agenda');agPrevenir(c,{kind:'sal',n:n,jours:D.filter(function(k){return Q.get(k,n)===c.id})},nouveau)})})}
 function agSalJours2(c,n,nouveau,w,D){var Q=PCEQ,mk=agMois(c),CONF=null,T=agIso(X.TODAY||new Date());
  if(nouveau){D.filter(function(k){return agJourCh(c,k).some(agEstCh)}).forEach(function(k){if(!Q.get(k,n))Q.set(k,n,c.id)})}
- function corps(){var G=agCalJours(mk);return agCalH(mk,[{id:'p',n:n,ini:PCEQ.ini(n),v:'sur ce chantier',jours:G.filter(function(k){return Q.get(k,n)===c.id})}],agFCh(c),function(k){var v=Q.get(k,n);return v&&v!==c.id&&v!=='repos'?'ag-ail'+(CONF===k?' ag-conf':''):''},CONF?'Il est déjà sur un autre chantier ce jour-là : touchez encore pour le mettre ici.':'Touchez ses jours sur ce chantier. Point doré : un jour du chantier. Pointillés : il est ailleurs.')}
+ function corps(){var G=agCalJours(mk);return agCalH(mk,[{id:'p',n:n,ini:PCEQ.ini(n),v:'sur ce chantier',jours:G.filter(function(k){return Q.get(k,n)===c.id})}],agFCh(c),function(k){var v=Q.get(k,n);return v&&v!==c.id&&v!=='repos'?'ag-ail'+(CONF===k?' ag-conf':''):''},CONF?'Il est déjà sur un autre chantier ce jour-là : touchez encore pour le mettre ici.':'Touchez ses jours sur ce chantier. Petit point : un jour du chantier. Pointillés : il est ailleurs.')}
  function maj(){var z=$('#x-in');if(!z)return;z.innerHTML=corps();lie()}
  function lie(){agCalLie(function(m){mk=agMoisPlus(mk,m);CONF=null;maj()},function(k){var v=Q.get(k,n);if(v&&v!==c.id&&v!=='repos'&&CONF!==k){CONF=k;maj();return}CONF=null;Q.set(k,n,v===c.id?'':c.id);if(Q.get(k,n)===c.id&&!agJourCh(c,k).some(agEstCh))PCPLAN.chantier(c,k,k);maj()})}
  function jours(){var J=[];for(var i=0;i<62;i++){var k=agPlus(T,i);if(Q.get(k,n)===c.id)J.push(k)}return J}
  X.xopen(n,c.n,corps(),'<button class="btn go" id="agsj-ok" style="width:100%">C’est bon</button>',function(){lie();$('#agsj-ok').addEventListener('click',function(){X.xclose();try{PCEQ.prevenir(c.id)}catch(_){}recharger('agenda');agPrevenir(c,{kind:'sal',n:n,jours:jours()},nouveau)})})}
 function agStJours2(c,id,nouveau,t,a,ail,mettre){var mk=agMois(c),T=agIso(X.TODAY||new Date());
- function corps(){var G=agCalJours(mk);return agCalH(mk,[{id:'s',n:t.n,ini:(agIniSt(t.n)||String(t.n).slice(0,2)).toUpperCase(),v:t.m||'Sous-traitant',jours:G.filter(a)}],agFCh(c),function(k){return !a(k)&&ail(k)?'ag-ail':''},'Touchez ses jours sur ce chantier. Point doré : un jour du chantier. Pointillés : sur un autre chantier.')}
+ function corps(){var G=agCalJours(mk);return agCalH(mk,[{id:'s',n:t.n,ini:(agIniSt(t.n)||String(t.n).slice(0,2)).toUpperCase(),v:t.m||'Sous-traitant',jours:G.filter(a)}],agFCh(c),function(k){return !a(k)&&ail(k)?'ag-ail':''},'Touchez ses jours sur ce chantier. Petit point : un jour du chantier. Pointillés : sur un autre chantier.')}
  function maj(){var z=$('#x-in');if(!z)return;z.innerHTML=corps();lie()}
  function lie(){agCalLie(function(m){mk=agMoisPlus(mk,m);maj()},function(k){if(a(k))PCPLAN.retire(function(e){return e.k==='st'&&e.x&&e.x.st===id&&e.x.ch===c.id&&e.d===k});else mettre(k);maj()})}
  function jours(){var J=[];for(var i=0;i<62;i++){var k=agPlus(T,i);if(a(k))J.push(k)}return J}
@@ -3626,7 +3628,7 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
       avant, chaque texte était essayé jusqu'à 12 fois en recalculant la page à chaque essai (0,4 s à chaque ouverture) */
    var rw=function(x){var r=document.createRange();r.selectNodeContents(x);return r.getBoundingClientRect().width};
    L.forEach(function(e){e.style.removeProperty('font-size');e.style.removeProperty('letter-spacing')});
-   var M=[];L.forEach(function(e){if(!e.offsetParent)return;var mn=/chw-/.test(e.className+e.parentElement.className)?8.5:10,f0=parseFloat(getComputedStyle(e).fontSize),w=mn===8.5?rw(e):e.scrollWidth,cw=e.clientWidth;
+   var M=[];L.forEach(function(e){if(!e.offsetParent||!e.clientWidth)return;/* 11/12 un texte de largeur 0 (bloc caché) faisait tout rapetisser à 8,5 px */var mn=/chw-/.test(e.className+e.parentElement.className)?8.5:10,f0=parseFloat(getComputedStyle(e).fontSize),w=mn===8.5?rw(e):e.scrollWidth,cw=e.clientWidth;
      M.push({e:e,mn:mn,f0:f0,f:f0,dep:(mn===8.5?w>cw-.5:w>cw+1)||e.scrollHeight>e.clientHeight+1,w:w,cw:cw})});
    M.forEach(function(m){if(!m.dep)return;if(m.mn===8.5)m.e.style.setProperty('letter-spacing','-.02em','important');if(m.w>m.cw&&m.cw>0){var g=Math.floor(m.f0*m.cw/m.w*2)/2+1;if(g<m.f0){m.f=Math.max(m.mn,g);m.e.style.setProperty('font-size',m.f+'px','important')}}});
    /* on affine tous les textes ensemble : à chaque tour, on mesure tout puis on écrit tout (un seul calcul de page par tour) */
