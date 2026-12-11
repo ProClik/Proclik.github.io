@@ -66,37 +66,36 @@ var NSI={t:I('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),d:I
  st:I('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>'),m:I('<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V5.5h6v2"/>'),
  tel:I('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>')};
 function nsOn(){return document.documentElement.classList.contains('ns')}
-var CHEV='<svg class="nsl-c" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-function lIn(ic,n,id,v,ph,ty){return '<label class="nsl"><span class="nsl-i">'+NSI[ic]+'</span><b class="nsl-n">'+n+'</b><input id="'+id+'" class="nsl-in"'+(ty?' type="'+ty+'"':'')+(ty==='tel'?' inputmode="tel"':'')+(ty==='time'?' step="900"':'')+' value="'+esc(v)+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+' autocomplete="off"></label>'}
-function lSel(ic,n,id,opts,vu){return '<label class="nsl"><span class="nsl-i">'+NSI[ic]+'</span><b class="nsl-n">'+n+'</b><span class="nsl-v">'+esc(vu)+'</span><select id="'+id+'" class="nsl-s" aria-label="'+esc(n)+'">'+opts+'</select>'+CHEV+'</label>'}
+/* 11/12 : tout passe par la brique commune des lignes (lignes.js, window.NSL) : mêmes lignes que les autres fenêtres de l'Espace */
+function lIn(ic,n,id,v,ph,ty){return NSL.champ({ic:NSI[ic],b:n,in:'<input id="'+id+'"'+(ty?' type="'+ty+'"':'')+(ty==='tel'?' inputmode="tel"':'')+(ty==='time'?' step="900"':'')+' value="'+esc(v)+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+' autocomplete="off">'})}
+function lSel(ic,n,id,opts){return NSL.champ({ic:NSI[ic],b:n,in:'<select id="'+id+'" aria-label="'+esc(n)+'">'+opts+'</select>'})}
 function lDt(n,k){var v=k==='d2'?(F.d2||F.d):F.d;if(!window.PCMOIS||!window.PCCH||!PCCH.calH)return lIn('d',n,'ev-'+k,v,'','date');
- return '<button type="button" class="nsl" data-evdt="'+k+'"><span class="nsl-i">'+NSI.d+'</span><b class="nsl-n">'+n+'</b><input type="hidden" id="ev-'+k+'" value="'+v+'"><span class="nsl-v">'+esc(dtTx(v))+'</span>'+CHEV+'</button>'}
-function lJour(){return '<div class="nsl"><span class="nsl-i">'+NSI.j+'</span><b class="nsl-n">Toute la journée</b><button type="button" class="ch-tg" role="switch" aria-checked="'+F.jour+'" id="ev-j" aria-label="Toute la journée"></button></div>'+
- (F.jour?'':'<div class="nsl"><span class="nsl-i">'+NSI.s+'</span><b class="nsl-n">Heures</b><span class="nsl-hh"><input id="ev-s" class="nsl-in" type="time" step="900" value="'+F.s+'" aria-label="Début"><i>–</i><input id="ev-e" class="nsl-in" type="time" step="900" value="'+F.e+'" aria-label="Fin"></span></div>')}
+ return NSL.li({at:'data-evdt="'+k+'"',ic:NSI.d,b:n,v:'<input type="hidden" id="ev-'+k+'" value="'+v+'">'+esc(dtTx(v).replace(/^(\S{3})\S*/,'$1.').replace(/ (\S{3})\S{2,}$/,' $1.')),html:true})}
+function lJour(){return NSL.champ({ic:NSI.j,b:'Toute la journée',in:'<button type="button" class="ch-tg" role="switch" aria-checked="'+F.jour+'" id="ev-j" aria-label="Toute la journée"></button>'})+
+ (F.jour?'':NSL.champ({ic:NSI.s,b:'Heures',in:'<span class="nsl-hh"><input id="ev-s" type="time" step="900" value="'+F.s+'" aria-label="Début"><i>–</i><input id="ev-e" type="time" step="900" value="'+F.e+'" aria-label="Fin"></span>'}))}
 /* sous-traitant : premier et dernier jour sur une seule ligne (deux boutons, même calendrier) */
-function dtCourt(k){var d=new Date(k+'T12:00:00');return ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'][d.getDay()]+' '+d.getDate()+' '+['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][d.getMonth()]}
+function dtCourt(k){var d=new Date(k+'T12:00:00');return ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'][d.getDay()]+' '+d.getDate()+'/'+('0'+(d.getMonth()+1)).slice(-2)}
 function lJours(){var a=F.d,b=F.d2||F.d;if(!window.PCMOIS||!window.PCCH||!PCCH.calH)return lIn('d','Premier jour','ev-d',a,'','date')+lIn('d','Dernier jour','ev-d2',b,'','date');
- return '<div class="nsl"><span class="nsl-i">'+NSI.d+'</span><b class="nsl-n">Jours</b><input type="hidden" id="ev-d" value="'+a+'"><input type="hidden" id="ev-d2" value="'+b+'"><span class="nsl-hh"><button type="button" class="nsl-dt" data-evdt="d" aria-label="Premier jour">'+esc(dtCourt(a))+'</button><i>→</i><button type="button" class="nsl-dt" data-evdt="d2" aria-label="Dernier jour">'+esc(dtCourt(b))+'</button></span></div>'}
-function nsTy(){return '<div class="nsl-seg ev-ty" role="group" aria-label="Genre">'+TY.map(function(t){return '<button type="button" data-evty="'+t[0]+'" aria-pressed="'+(F.ty===t[0])+'"><i style="--c:'+CK[t[2]][0]+'"></i><span>'+t[1]+'</span></button>'}).join('')+'</div>'}
-function nsHaut(){var q=F.jour?'toute la journée':hh(F.s)+' – '+hh(F.e),j=dtTx(F.d)+(F.ty==='st'&&F.d2&&F.d2!==F.d?' → '+dtTx(F.d2):'');
- if(F.ty==='st'&&F.st==='+')return '<label class="nsl-h"><small>Nouveau sous-traitant</small><input id="ev-nn" class="nsl-hin" autocomplete="off" value="'+esc(F.nn)+'" placeholder="Par ex. Élec Dupont"><span>'+esc(j+' · '+q)+'</span></label>';
- if(F.ty==='st'){var t=stDe(F.st);return '<div class="nsl-h"><small>'+(F.st==='+'?'Nouveau sous-traitant':'Qui vient')+'</small><b>'+esc(t?t.n:F.st==='+'?(F.nn||'À écrire dessous'):'À choisir dessous')+'</b><span>'+esc(j+' · '+q)+'</span></div>'}
- return '<label class="nsl-h"><small>'+(F.ty==='liv'?'Ce qui arrive':'Titre')+'</small><input id="ev-t" class="nsl-hin" autocomplete="off" value="'+esc(F.t)+'" placeholder="'+(F.ty==='liv'?'Par ex. fenêtres, plaques BA13':F.ty==='visit'?'Par ex. visite M. Bernard':F.ty==='chantier'?'Par ex. pose des plaques':'Par ex. rendez-vous banque')+'"><span>'+esc(j+' · '+q)+'</span></label>'}
+ return NSL.champ({ic:NSI.d,b:'Jours',in:'<input type="hidden" id="ev-d" value="'+a+'"><input type="hidden" id="ev-d2" value="'+b+'"><span class="nsl-hh"><button type="button" class="ev-dj" data-evdt="d" aria-label="Premier jour">'+esc(dtCourt(a))+'</button><i>→</i><button type="button" class="ev-dj" data-evdt="d2" aria-label="Dernier jour">'+esc(dtCourt(b))+'</button></span>'})}
+function nsTy(){return NSL.choix(TY.map(function(t){return '<button type="button" data-evty="'+t[0]+'" aria-pressed="'+(F.ty===t[0])+'"><i style="--c:'+CK[t[2]][0]+'"></i>'+t[1]+'</button>'}),'nsl-q2')}
+function nsHaut(){var q=F.jour?'toute la journée':hh(F.s)+' – '+hh(F.e),j=dtTx(F.d)+(F.ty==='st'&&F.d2&&F.d2!==F.d?' → '+dtTx(F.d2):''),s=j+' · '+q;
+ if(F.ty==='st'&&F.st==='+')return NSL.haut({k:'Nouveau sous-traitant',in:'<input id="ev-nn" autocomplete="off" value="'+esc(F.nn)+'" placeholder="Par ex. Élec Dupont">',s:s});
+ if(F.ty==='st'){var t=stDe(F.st);return NSL.haut({k:'Qui vient',b:t?t.n:'À choisir dessous',s:s})}
+ return NSL.haut({k:F.ty==='liv'?'Ce qui arrive':'Titre',in:'<input id="ev-t" autocomplete="off" value="'+esc(F.t)+'" placeholder="'+(F.ty==='liv'?'Par ex. fenêtres, plaques BA13':F.ty==='visit'?'Par ex. visite M. Bernard':F.ty==='chantier'?'Par ex. pose des plaques':'Par ex. rendez-vous banque')+'">',s:s})}
 function chOpts(vide){var K=Object.keys(CH).filter(function(k){return CH[k].st!=='done'});return '<option value="">'+vide+'</option>'+K.map(function(k){return '<option value="'+k+'"'+(F.ch===k?' selected':'')+'>'+esc(CH[k].n)+' · '+esc(CH[k].v)+'</option>'}).join('')}
-function chVu(vide){return F.ch&&CH[F.ch]?CH[F.ch].n:vide}
-function corpsNS(){var h='<div class="ch-f nsl-f">'+nsHaut()+nsTy();
+function corpsNS(){var h=nsHaut()+nsTy();
  if(F.ty==='st'){var S=stTous(),neuf=F.st==='+';
-  h+='<div class="nsl-g">'+lSel('st','Qui vient','ev-st','<option value="">Choisir…</option>'+S.map(function(t){return '<option value="'+t.id+'"'+(F.st===t.id?' selected':'')+'>'+esc(t.n)+' · '+esc(t.m)+'</option>'}).join('')+'<option value="+"'+(neuf?' selected':'')+'>+ Nouveau sous-traitant</option>',neuf?'Nouveau':(stDe(F.st)||{n:'Choisir'}).n)+
-   (neuf?lIn('m','Métier','ev-nm',F.nm,'Par ex. électricien')+lIn('tel','Portable','ev-nt',F.nt,'06 12 34 56 78','tel'):'')+
-   lSel('ch','Chantier','ev-ch',chOpts('Choisir…'),chVu('Choisir'))+'</div>'+
-   '<div class="nsl-g">'+lJours()+lJour()+lIn('t','Son travail','ev-w',F.w,'Par ex. électricité')+'</div>'+
-   '<p class="hint nsl-p">Samedi et dimanche ne comptent pas. Touchez ensuite son créneau pour lui envoyer ses jours par SMS.</p></div>';return h}
- h+='<div class="nsl-g">'+(F.ty==='liv'?lSel('sup','Fournisseur','ev-sup','<option value="">Choisir…</option>'+Object.keys(SUP).map(function(k){return '<option value="'+esc(SUP[k].n)+'"'+(F.sup===SUP[k].n?' selected':'')+'>'+esc(SUP[k].n)+'</option>'}).join('')+'<option value="Autre fournisseur"'+(F.sup==='Autre fournisseur'?' selected':'')+'>Autre fournisseur</option>',F.sup||'Choisir'):'')+
-  (F.ty==='chantier'||F.ty==='liv'?lSel('ch','Chantier','ev-ch',chOpts(F.ty==='liv'?'Au dépôt (aucun chantier)':'Choisir…'),chVu(F.ty==='liv'?'Au dépôt':'Choisir')):'')+
-  lDt('Jour','d')+lJour()+lIn('w',F.ty==='liv'?'Précision':'Lieu','ev-w',F.w,F.ty==='liv'?'Livré sur chantier…':'Ville, adresse…')+'</div>'+
-  (F.ty==='liv'?'<p class="hint nsl-p">La livraison apparaît aussi dans les Fournitures du chantier.</p>':'')+'</div>';return h}
+  h+=NSL.grp('',[lSel('st','Qui vient','ev-st','<option value="">Choisir…</option>'+S.map(function(t){return '<option value="'+t.id+'"'+(F.st===t.id?' selected':'')+'>'+esc(t.n)+' · '+esc(t.m)+'</option>'}).join('')+'<option value="+"'+(neuf?' selected':'')+'>+ Nouveau</option>'),
+   neuf?lIn('m','Métier','ev-nm',F.nm,'Par ex. électricien'):'',neuf?lIn('tel','Portable','ev-nt',F.nt,'06 12 34 56 78','tel'):'',
+   lSel('ch','Chantier','ev-ch',chOpts('Choisir…'))])+
+   NSL.grp('',[lJours(),lJour(),lIn('t','Son travail','ev-w',F.w,'Par ex. électricité')])+
+   '<p class="nsl-p">Samedi et dimanche ne comptent pas. Touchez ensuite son créneau pour lui envoyer ses jours par SMS.</p>';return NSL.zone(h,null,'ev-nsl')}
+ h+=NSL.grp('',[F.ty==='liv'?lSel('sup','Fournisseur','ev-sup','<option value="">Choisir…</option>'+Object.keys(SUP).map(function(k){return '<option value="'+esc(SUP[k].n)+'"'+(F.sup===SUP[k].n?' selected':'')+'>'+esc(SUP[k].n)+'</option>'}).join('')+'<option value="Autre fournisseur"'+(F.sup==='Autre fournisseur'?' selected':'')+'>Autre fournisseur</option>'):'',
+  F.ty==='chantier'||F.ty==='liv'?lSel('ch','Chantier','ev-ch',chOpts(F.ty==='liv'?'Au dépôt':'Choisir…')):'',
+  lDt('Jour','d'),lJour(),lIn('w',F.ty==='liv'?'Précision':'Lieu','ev-w',F.w,F.ty==='liv'?'Livré sur chantier…':'Ville, adresse…')])+
+  (F.ty==='liv'?'<p class="nsl-p">La livraison apparaît aussi dans les Fournitures du chantier.</p>':'');return NSL.zone(h,null,'ev-nsl')}
 function corps(){var K=Object.keys(CH).filter(function(k){return CH[k].st!=='done'});
- if(nsOn())return corpsNS();
+ if(nsOn()&&window.NSL)return corpsNS();
  if(F.ty==='st')return corpsSt(K);
  return '<div class="ch-f">'+
   '<div class="ev-ty">'+TY.map(function(t){return '<button type="button" class="btn" data-evty="'+t[0]+'" aria-pressed="'+(F.ty===t[0])+'"><i style="--c:'+CK[t[2]][0]+'"></i>'+t[1]+'</button>'}).join('')+'</div>'+
@@ -139,7 +138,6 @@ function lier(){
  $$('[data-evdt]').forEach(function(b){b.addEventListener('click',function(){dtCal(b.dataset.evdt)})});
  $$('[data-evty]').forEach(function(b){b.addEventListener('click',function(){lire();F.ty=b.dataset.evty;$('#x-in').innerHTML=corps();lier()})});
  var sts=$('#ev-st');if(sts)sts.addEventListener('change',function(){lire();$('#x-in').innerHTML=corps();lier()});
- $$('#x-in .nsl-s').forEach(function(z){if(z.id!=='ev-st')z.addEventListener('change',function(){var v=z.parentNode.querySelector('.nsl-v');if(v)v.textContent=z.value?z.options[z.selectedIndex].text.split(' · ')[0]:(z.id==='ev-ch'&&F.ty==='liv'?'Au dépôt':'Choisir')})});
  $$('#x-in #ev-s,#x-in #ev-e').forEach(function(z){z.addEventListener('change',function(){setTimeout(function(){var p=$('#x-in .nsl-h>span');if(!p)return;lire();p.textContent=dtTx(F.d)+(F.ty==='st'&&F.d2&&F.d2!==F.d?' → '+dtTx(F.d2):'')+' · '+(F.jour?'toute la journée':hh(F.s)+' – '+hh(F.e))},0)})});
 
  var d1=$('#ev-d'),d2=$('#ev-d2');if(d1&&d2)d1.addEventListener('change',function(){if(!d2.value||d2.value<d1.value)d2.value=d1.value});
