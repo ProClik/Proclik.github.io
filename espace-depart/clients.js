@@ -246,29 +246,14 @@ var FC=null,ICF={doc:I('<path d="M13 21H6V3h8l4 4v4"/><path d="M14 3v4h4M9 9h4M9
  tel:I('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),id:I('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16a3.4 3.4 0 0 1 6.4 0M14 10h4M14 13.5h3"/>')};
 /* 11/12 RÈGLE Cyril : plus de tuiles dans les fenêtres, des LIGNES comme les listes des pages :
    groupe arrondi blanc, icône carrée noire à gauche (point rouge = à faire / en attente), nom en gras + petite phrase grise, valeur ou › à droite.
-   Mêmes attributs data-… qu'avant : tout reste branché. Trop de lignes = pages ‹ 1 / 2 › (flPages). */
-var CHEV='<svg class="ns-fc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-function ligne(at,ic,b,sm,val,cl){var t=at==null?'div':/^href=/.test(at)?'a':'button',al=/\bns-al\b/.test(cl||'');
- return '<'+t+(t==='button'?' type="button"':'')+' class="ns-fr'+(cl?' '+cl:'')+'" '+(at||'')+'><span class="ns-ic">'+ic+(al?'<i class="ns-dot"></i>':'')+'</span><span class="ns-tx"><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</span>'+(val?'<em class="ns-fv">'+esc(val)+'</em>':'')+(t==='div'?'':CHEV)+'</'+t+'>'}
+   Mêmes attributs data-… qu'avant : tout reste branché. Trop de lignes = pages ‹ 1 / 2 › (lignes.js). */
+/* 11/12 RÈGLE Cyril (fenêtres en lignes) : la brique commune lignes.js (window.NSL) fait les lignes et les pages ‹ › pour toutes les pages */
+function ligne(at,ic,b,sm,val,cl){cl=cl||'';return NSL.li({at:at||'',ic:ic,b:b,s:sm,v:val,al:/\bns-al\b/.test(cl),cl:/\bns-sup\b/.test(cl)?'nsl-rouge':''})}
 function tuile(at,ic,b,sm,val,cl){return ligne(at,ic,b,sm,val,cl)}
 function info(ic,b,sm){return ligne(null,ic,b,sm)}
-function groupe(L,titre){L=(L||[]).filter(Boolean);return L.length?'<div class="ns-fgw">'+(titre?'<p class="ns-fgt">'+esc(titre)+'</p>':'')+'<div class="ns-fg">'+L.join('')+'</div></div>':''}
-function flVoir(el){var f=el&&el.closest&&el.closest('.cl-fl');if(!f||!f._P)return;var k=f._U.indexOf(el.closest('.ns-fr'));if(k>=0&&f._P[k]!==f._pg){f._pg=f._P[k];flPages(f)}}
-function focusF(id){var x=$('#'+id);if(!x)return;flVoir(x);try{x.focus()}catch(e){}}
-function flPages(f){if(!f.isConnected||!f.offsetParent)return;var U=[].slice.call(f.querySelectorAll('.ns-fgt,.ns-fr')),G=[].slice.call(f.querySelectorAll('.ns-fgw'));
- U.concat(G).forEach(function(u){u.style.removeProperty('display')});var bar=f.querySelector(':scope>.ns-fpg');if(bar)bar.hidden=true;f._P=null;f._U=U;
- var H=f.clientHeight;if(!H||f.scrollHeight<=H+2)return;
- var top=f.getBoundingClientRect().top,avail=H-(innerHeight<=700?46:56)-(f._ex||0),P=[],pi=0,deb=0;
- U.forEach(function(u,i){var r=u.getBoundingClientRect(),t=r.top-top,bt=r.bottom-top;if(deb===null)deb=t;
-  if(bt-deb>avail&&i>0){pi++;deb=t;if(U[i-1].classList.contains('ns-fgt')&&P[i-1]===pi-1){P[i-1]=pi;deb=U[i-1].getBoundingClientRect().top-top}}P[i]=pi});
- var N=pi+1;if(N<2)return;var p=Math.max(0,Math.min(f._pg||0,N-1));f._pg=p;f._P=P;
- U.forEach(function(u,i){if(P[i]!==p)u.style.setProperty('display','none','important')});
- G.forEach(function(g){var v=[].some.call(g.querySelectorAll('.ns-fr'),function(r){return r.style.display!=='none'});if(!v)g.style.setProperty('display','none','important')});
- if(!bar){bar=document.createElement('div');bar.className='ns-fpg';bar.innerHTML='<button type="button" aria-label="Page précédente">‹</button><span></span><button type="button" aria-label="Page suivante">›</button>';f.appendChild(bar);
-  bar.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;e.stopPropagation();f._pg+=b===bar.lastChild?1:-1;flPages(f)})}
- bar.hidden=false;bar.querySelector('span').textContent=(p+1)+' / '+N;bar.firstChild.disabled=p===0;bar.lastChild.disabled=p>=N-1;if(bar.getBoundingClientRect().bottom>f.getBoundingClientRect().bottom+1&&(f._ex||0)<120){f._ex=(f._ex||0)+16;flPages(f)}}
-var flT=0;function flTous(){if(flT)return;flT=requestAnimationFrame(function(){flT=0;$$('#xsheet .cl-fl').forEach(function(f){var s=f.clientWidth+'x'+f.clientHeight+'|'+f.querySelectorAll('.ns-fr').length+'|'+(f._P?'p':f.scrollHeight);if(f._sig!==s){f._sig=s;flPages(f)}})})}
-(function(){var go=function(){var x=document.getElementById('xsheet');if(!x)return setTimeout(go,300);new MutationObserver(function(){flTous();clearTimeout(x._flt);x._flt=setTimeout(flTous,450)}).observe(x,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']})};go();addEventListener('resize',function(){$$('#xsheet .cl-fl').forEach(function(f){f._sig=''});flTous()})})();
+function groupe(L,titre){return NSL.grp(titre||'',L)}
+/* une case à remplir peut être sur une autre page ‹ › : on va à sa page avant de la montrer */
+function focusF(id){var x=$('#'+id);if(!x)return;var z=x.closest('.nsl');if(z&&z.nslPage&&!x.closest('.nsl-r').offsetParent)for(var i=0;i<12;i++){z.nslPage(i);if(x.closest('.nsl-r').offsetParent)break}try{x.focus()}catch(e){}}
 /* une ligne de document (pré-devis, devis, facture) devient une tuile qui garde son action (data-cfa, data-cdv, data-vc, data-cpdf…) */
 function lignes(h){var d=document.createElement('div');d.innerHTML=h||'';return [].slice.call(d.querySelectorAll('.cf-li')).map(function(r){
  var at=[].slice.call(r.attributes).filter(function(a){return /^data-/.test(a.name)}).map(function(a){return a.name+'="'+esc(a.value)+'"'}).join(' '),
@@ -285,9 +270,10 @@ function grille(C,n){var L=function(g){return lignes(C.seg[g])},der=function(g){
   K.push(ligne(nb?'data-cl2="ent"':'data-entnew="'+esc(ad?ad.getAttribute('data-entnew'):C.k)+'"',window.PCENT_IC||IC.plus,'Contrat d\'entretien',nb?nb+' appareil'+(nb>1?'s':''):'Rappelé au client chaque année',nb?'':'Ajouter'))}
  if(n.dos)K.push(ligne('data-dos="'+esc(n.dos)+'"',IC.sms,'Sa demande complète','Conversation, photos'));
  if(C.hist&&C.hist.length)K.push(ligne('data-cl2="hist"',ICF.hist,'Historique',C.hist[C.hist.length-1][1],C.hist[C.hist.length-1][0]));
- return '<div class="cl-fl">'+groupe(D,'Documents')+groupe(K,'Le client')+groupe([ligne(n.sup,IC.poub,'Supprimer ce client','On vérifie ses documents avant','','ns-sup')])+'</div>'}
+ var pt=innerHeight<=700;/* iPhone SE : sans les petits titres des groupes, pour garder 2 lignes par page */
+ return NSL.zone(groupe(D,pt?'':'Documents')+groupe(K,pt?'':'Le client')+groupe([ligne(n.sup,IC.poub,'Supprimer ce client','On vérifie ses documents avant','','ns-sup')]))}
 var SEGT={pre:['Pré-devis','Aucun pré-devis en cours','Quand le client remplit le formulaire, Cliky le prépare ici'],dv:['Devis validés','Aucun devis validé','Un pré-devis validé devient un devis'],fa:['Factures','Aucune facture','L\'acompte se crée quand le client signe']};
-function fen(titre,sous,T,pied){X.xopen(titre,sous,'<div class="iv-f iv-seul"><div class="cl-fl">'+groupe(T)+'</div></div>',pied||'<button class="btn go" data-xclose>Retour</button>',null,true)}
+function fen(titre,sous,T,pied){X.xopen(titre,sous,'<div class="iv-f iv-seul">'+NSL.zone(groupe(T))+'</div>',pied||'<button class="btn go" data-xclose>Retour</button>',null,true)}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#xsheet [data-cl2]');if(!b||!FC)return;e.preventDefault();var g=b.getAttribute('data-cl2'),C=FC,o=C.o;
  if(SEGT[g]){if(C.charge&&!C.seg[g]){X.toast('Un instant','Les documents arrivent de VosFactures.');return}var T=lignes(C.seg[g]).map(function(l){return l.h});
   if(!T.length)T=[info(g==='fa'?IC.fact:g==='dv'?ICP.ok:ICF.doc,SEGT[g][1],SEGT[g][2])];
@@ -428,16 +414,17 @@ function ch2(id,lab,ph,attr,opt){return '<label class="rs-t iv-in"><small>'+lab+
 function formHTML2(pro){
  /* 11/12 RÈGLE Cyril : plus de champs en grandes tuiles. Les choix courts en une rangée, puis des groupes de lignes : le nom à gauche, ce qu'on tape à droite (comme les Réglages de l'iPhone). Mêmes champs, mêmes id, mêmes branchements. */
  var seg=function(at,on,b){return '<button type="button" role="radio" '+at+' aria-checked="'+on+'">'+b+'</button>'},
-  ch=function(id,lab,ph,attr){return '<label class="ns-fr ns-fi"><span class="ns-tx"><b>'+lab+'</b></span><input id="'+id+'" autocomplete="off" placeholder="'+ph+'"'+(attr||'')+'></label>'};
- return '<div class="cl-fl cl-form cl-fm2 cl-fm3"><div class="ns-fseg" role="radiogroup" aria-label="Type de client">'+seg('data-ctype="part"',ctype==='part','Particulier')+seg('data-ctype="pro"',ctype==='pro','Professionnel')+'</div>'+
+  ch=function(id,lab,ph,attr){return NSL.champ({b:lab,in:'<input id="'+id+'" autocomplete="off" placeholder="'+ph+'"'+(attr||'')+'>'})};
+ /* le message d'erreur est SOUS les lignes (hors des pages) : les pages ‹ › se recoupent avec la place qui reste */
+ return NSL.zone(NSL.choix([seg('data-ctype="part"',ctype==='part','Particulier'),seg('data-ctype="pro"',ctype==='pro','Professionnel')])+
   (pro?groupe([ch('cf-e','Entreprise','Boulangerie Rey'),ch('cf-siret','SIRET','14 chiffres',' inputmode="numeric"'),
-    '<label class="ns-fr ns-fi"><span class="ns-tx"><b>Kbis</b></span><em class="ns-fv" id="cf-kbis-n">Photo ou PDF</em><input id="cf-kbis" type="file" accept="image/*,application/pdf" hidden>'+CHEV+'</label>'])+
+    NSL.champ({b:'Kbis',in:'<span class="nsl-v" id="cf-kbis-n" style="margin-left:auto">Photo ou PDF</span><input id="cf-kbis" type="file" accept="image/*,application/pdf" hidden><span class="nsl-go" aria-hidden="true"></span>'})])+
     groupe([ch('cf-p','Prénom','Julie'),ch('cf-n','Nom','Roux')],'La personne à contacter'):
-   '<div class="ns-fseg" role="radiogroup" aria-label="Civilité">'+seg('data-cciv="M."',false,'Monsieur')+seg('data-cciv="Mme"',false,'Madame')+'</div>'+
+   NSL.choix([seg('data-cciv="M."',false,'Monsieur'),seg('data-cciv="Mme"',false,'Madame')])+
    groupe([ch('cf-p','Prénom','Julie'),ch('cf-n','Nom','Roux')]))+
   groupe([ch('cf-t','Téléphone','06…',' type="tel" inputmode="tel"'),ch('cf-m','E-mail','facultatif',' type="email" inputmode="email" autocapitalize="off"')])+
   groupe([ch('cf-a',pro?'Adresse du siège':'Adresse','N° et rue'),ch('cf-cp','Code postal','38000',' inputmode="numeric"'),ch('cf-v','Ville','Meylan')])+
-  '<p class="cl-err" id="cf-err" hidden></p></div>'}
+  '',null,'cl-fm4')+'<p class="cl-err" id="cf-err" hidden></p>'}
 function formHTML(){var pro=ctype==='pro';
  if(rfT())return formHTML2(pro);
  return '<div class="cf-form cl-form">'+
@@ -468,9 +455,14 @@ function formPages(){var f=$('#x-in>.cl-form');if(!f)return;var o=f.querySelecto
 var fpT;addEventListener('resize',function(){clearTimeout(fpT);fpT=setTimeout(function(){if($('#x-in>.cl-form')&&!$('#x-in>.cl-fm2'))formPages()},120)});
 function formClient(rappel){rappelClient=typeof rappel==='function'?rappel:null;ctype='part';
  X.xopen('Nouveau client','Particulier ou professionnel',formHTML(),
- '<button class="btn" data-xclose>Annuler</button><button class="btn go" data-caddok>Enregistrer</button>',function(){if(rfT()&&X.fmPages)X.fmPages($('#x-in>.cl-fm2'));else setTimeout(formPages,60);var n=$('#cf-p');if(n)setTimeout(function(){n.focus()},250)});}
+ '<button class="btn" data-xclose>Annuler</button><button class="btn go" data-caddok>Enregistrer</button>',function(){if(!rfT())setTimeout(formPages,60);var n=$('#cf-p');if(n)setTimeout(function(){n.focus()},250)});}
 function val(i){var x=$('#'+i);return x?x.value.trim():''}
-function erreur(t){var e=$('#cf-err');if(e){e.textContent=t;e.hidden=!t;if(t)e.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function erreur(t){var e=$('#cf-err');if(!e)return;e.textContent=t;e.hidden=!t;var z=e.closest('.nsl')||e.parentNode.querySelector(':scope>.nsl');
+ if(!z){if(t)e.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ /* lignes en pages ‹ › : le message prend de la place, on recoupe les pages puis on revient sur la case à corriger */
+ var a=document.activeElement,id=a&&a.id&&z.contains(a)?a.id:'';delete z.dataset.nslp;var n=z.nextElementSibling;if(n&&n.classList.contains('nsl-pg'))n.remove();
+ [].forEach.call(z.querySelectorAll('[hidden]'),function(u){if(u.matches('.nsl-c>*,.nsl-q,.nsl-g,.nsl-t'))u.hidden=false});z.scrollTop=0;NSL.pages();
+ setTimeout(function(){if(id)focusF(id);z.scrollTop=0},90)}
 function addClient(){var pro=ctype==='pro',cv=$('[data-cciv][aria-checked="true"]'),civ=!pro&&cv?cv.getAttribute('data-cciv'):'';
  var c={type:pro?'pro':'particulier',civilite:civ,prenom:val('cf-p'),nom:val('cf-n'),entreprise:val('cf-e'),siret:val('cf-siret').replace(/\s/g,''),telephone:val('cf-t'),email:val('cf-m'),adresse:val('cf-a'),cp:val('cf-cp'),ville:val('cf-v')};
  if(pro&&!c.entreprise){focusF('cf-e');return erreur('Il manque le nom de l\'entreprise.')}
@@ -532,7 +524,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  var a=function(n){return b.getAttribute(n)};
  if(b.hasAttribute('data-clseg')){cseg=a('data-clseg');vueClients();}
  else if(b.hasAttribute('data-cfseg')){fseg=a('data-cfseg');if(VF.c&&document.querySelector('#xsheet .cl-f[data-c]'))rendreVraie(1);else if(FK)ficheClient(FK);}
- else if(b.hasAttribute('data-ctype')){if(ctype!==a('data-ctype')){var g=garder();ctype=a('data-ctype');$('#x-in').innerHTML=formHTML();remettre(g);if(rfT()&&X.fmPages)X.fmPages($('#x-in>.cl-fm2'));else setTimeout(formPages,30);}}
+ else if(b.hasAttribute('data-ctype')){if(ctype!==a('data-ctype')){var g=garder();ctype=a('data-ctype');$('#x-in').innerHTML=formHTML();remettre(g);if(!rfT())setTimeout(formPages,30);}}
  else if(b.hasAttribute('data-cciv')){var on=a('data-cciv');$$('[data-cciv]').forEach(function(x){x.setAttribute('aria-checked',String(x===b&&x.getAttribute('aria-checked')!=='true'))});}
  else if(b.hasAttribute('data-cvf')){fseg=null;ficheVraie(a('data-cvf'));}
  else if(b.hasAttribute('data-cpdf')){if(window.PCV&&window.PCV.pdf)window.PCV.pdf(a('data-cpdf'));}
@@ -561,7 +553,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   window.PCV.api('/espace/client/supprimer',{method:'POST',body:{contact:c}}).then(function(x){supFait(c,x.bilan)},function(e){b.disabled=false;b.lastChild.textContent='Réessayer';var p=$('#x-in .cl-sup-p'),v=p&&p.querySelector('.cl-sup-err');if(v)v.remove();if(p)p.insertAdjacentHTML('afterbegin','<div class="card cl-sup-c cl-sup-err"><b>Pas supprimé</b><p>'+esc(e.message)+'</p></div>')});}
 });
 /* Kbis choisi : son nom s'affiche à la place de « Ajouter le Kbis » */
-document.addEventListener('change',function(e){if(e.target&&e.target.id==='cf-kbis'){var f=e.target.files[0],n=$('#cf-kbis-n');if(n)n.textContent=f?f.name:(n.closest('.ns-fr')?'Photo ou PDF':'Ajouter le Kbis')}});
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='cf-kbis'){var f=e.target.files[0],n=$('#cf-kbis-n');if(n)n.textContent=f?f.name:(n.closest('.nsl-r')?'Photo ou PDF':'Ajouter le Kbis')}});
 /* À chaque ouverture d'onglet, l'écran est à jour (les vraies demandes peuvent avoir changé) */
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[role=tab][data-v]');if(!t)return;if(t.dataset.v==='clients')vueClients();if(t.dataset.v==='factures')vueFactures();});
 document.addEventListener('pc-ent',function(){if($('#v-clients .cl'))vueClients()});
