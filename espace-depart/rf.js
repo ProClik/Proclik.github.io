@@ -919,8 +919,8 @@ function heroFiche0(V,t){cache(t);var av=$(".chw-av",V),fin=$('[data-epk="fin"]'
   return {fiche:1,back:px($("#ch-back",V),"hback"),scan:px($("[data-chscan]",V),"hscan"),titre:txt($(".chw-t b",t)),sous:txt($(".chw-t small",t)),
    k:rest?"Il vous reste":dep?"Dépensé":"Encaissé",n:rest?txt(rest).replace(/\s*(HT|TTC)$/,""):dep?dep[1]+" €":enc,u:rest?(/(HT|TTC)$/.exec(txt(rest))||[""])[0]:dep?"HT":"",s:rest?"encaissé "+enc+" "+sur.replace(/^encaissé /,""):dep?"pas encore de devis":sur,go:px(fin,"hfin"),bar:pc,
    more:"Avancement "+pc+" %"+(mo?" · en ce moment : "+mo:""),ens:pj?("Ensuite "+txt($(".d",pj)).replace(/\.(\d)/,". $1")+" · "+txt($(".tx b",pj))+" · "+txt($(".tx small",pj))):"",ensgo:px(pj,"hpj"),em:plus?txt(plus).replace(/\s*›/,""):""}}
-function heroClients(V){var L=$$("[data-cli]",V),c=L.filter(function(x){return $(".cf-et.on",x)})[0];if(!c)return null;var et=$(".cf-et.on",c);
-  return {k:txt(et),n:txt($(".tx b",c)),mot:1,s:txt($(".clw-pl",c)),go:px(c,"hcli")}}
+function heroClients(V){/* 11/12 : sur Entretiens, le bloc du haut montre le contrat le plus pressé (en retard, à appeler…) */var L=$$("[data-cli],.ent-li[data-entf]",V),c=L.filter(function(x){return $(".cf-et.on",x)})[0];if(!c)return null;var et=$(".cf-et.on",c);
+  return {k:txt(et),n:txt($(".tx b",c)),mot:1,s:txt($(".clw-pl",c)||$(".tx small:not(.cf-et)",c)),go:px(c,"hcli")}}
 function heroDepenses(V){var mt=$(".dp-mt",V);if(!mt)return null;var sm=txt($("small",mt)).split(" · "),m=/^(.*?)\s*(HT|TTC)$/.exec(sm[0]||"");
   var T=$$(".dvw-f .dvw-t",V),ai=-1,ar=T.map(ongletInfo).filter(function(o,i){var ok=/ranger/i.test(o.l)&&o.n;if(ok&&ai<0)ai=i;return ok})[0];
   return {go:ar&&T[ai].getAttribute("aria-selected")!=="true"?px(T[ai],"hdep"):"",k:txt($("b",mt)),n:m?m[1]:sm[0],u:m?m[2]:"",s:sm.slice(1).join(" · ")+(ar?" · "+ar.n+" à ranger":"")}}
@@ -933,7 +933,7 @@ var PG={
  devis:{tabs:".dvw-f .dvw-t",add:".cf-go[data-dvnew],#vd .cf-go[data-vnd]",hero:heroDevis},
  factures:{tabs:".dvw-f .dvw-t",add:".cf-go[data-cnew]",hero:heroFactures},
  chantiers:{tabs:".ch-seg button",add:"#ch-new",hero:heroChantiers},
- clients:{tabs:".clw-f .clw",add:".cf-go[data-cadd]",q:".cf-cherche",hero:heroClients},
+ clients:{tabs:".clw-f .clw",add:".cf-go[data-cadd],.cf-go[data-entnew]",q:".cf-cherche",hero:heroClients},
  depenses:{tabs:".dvw-f .dvw-t",add:".cf-go[data-depadd]",mois:".dp-mois",hero:heroDepenses},
  produits:{tabs:".prw-t .prw-d",add:".cf-go[data-prodnew]",q:".pr-q",hero:heroProduits},
  prix:{tabs:"#achseg button",add:".f2a-plus",tete:".f2a-hd",hero:heroPrix},

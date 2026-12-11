@@ -510,3 +510,41 @@ html.ns.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.ns.rf.rfgr body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg :has(>:is(.cf-li,.chrow,button.pk,a.pk)){column-gap:14px!important}
 html.ns.rf.rfgr body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg :is(.card.lst,.dvw-l,.clw-l,.prw-l){max-height:none!important;-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important}
 html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg:not(#ns) .chrow .tx>small:last-child:not(:first-of-type){padding-left:2px!important}
+
+/* ==================== 11/12 PAGE CLIENTS (fil « Passer Clients au nouveau style ») ====================
+   Liste, Entretiens, fiche client et ses fenêtres, Nouveau client. Rien d'autre n'est touché. */
+/* Entretiens : titres des groupes comme ceux des Chantiers (« En retard 1 »), lignes en groupes blancs */
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #v-clients.view.rfpg .clw-le .sec-h h3{font-size:20px!important;font-weight:700!important;letter-spacing:-.02em!important;color:var(--ns-fg)!important;margin:0!important;font-family:var(--ns-font)!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #v-clients.view.rfpg .clw-le>.card.lst{display:contents!important}
+/* iPhone SE et petits téléphones : le haut se resserre pour que la liste montre au moins 2 clients par page (avant : 1 seul) */
+@media (max-height:700px){
+ html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #v-clients.view.rfpg .ns-pb .rfhero{padding:10px 14px!important}
+ html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #v-clients.view.rfpg .ns-pb .rfhero .rfh-n{font-size:24px!important}
+ html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #v-clients.view.rfpg .ns-pb .rfhero .rf-go{width:40px!important;height:40px!important}
+ html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #v-clients.view.rfpg .ns-pb .rf-qs{padding-top:0!important;margin-top:0!important}
+ html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #v-clients.view.rfpg .ns-pb .rf-qs label{margin-top:8px!important;height:38px!important}
+ html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #v-clients.view.rfpg .ns-pb .rfseg{margin-top:8px!important}
+ html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #v-clients.view.rfpg .clw-le .sec-h h3{font-size:18px!important}
+}
+/* 4 onglets sur téléphone étroit (SE) : « À suivre », « Entretiens » entiers, plus de « … » */
+@media (max-width:360px){
+ html.ns body:not(#z) .ns-pb .rfseg.rf-n4 button{font-size:12px!important;padding:0 1px!important;letter-spacing:-.02em!important;white-space:nowrap!important;text-overflow:clip!important}
+ html.ns body:not(#z) .ns-pb .rfseg.rf-n4 em{padding-left:2px!important;font-size:10.5px!important}
+}
+/* Entretiens : le nombre du groupe tout de suite après le titre (comme « En cours 1 » des Chantiers) ; SE : le 1er titre remonte */
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #v-clients.view.rfpg .clw-le .sec-h>span{margin-left:0!important}
+@media (max-height:700px){html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #v-clients.view.rfpg .clw-le .sec-h:first-child{padding-top:4px!important}}
+/* Fiche client : « Où on en est » écrit en entier (2 lignes au besoin) au lieu de « Pré-devis à valider · 765,… » */
+html.ns body:not(#z):not(#y) #xsheet:has(.cl-f2) .rf-xh .rfh-n{white-space:normal!important;overflow:hidden!important;text-overflow:clip!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15!important}
+/* Nouveau client : « Code postal » sur une ligne et le 38000 en entier (il était coupé « 3800 ») ; SE : Entreprise / SIRET / Kbis lisibles */
+html.ns body:not(#z):not(#y) #xsheet #x-in>.iv-fm.cl-1p .iv-in>small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.3!important;flex:none!important;min-height:1.3em}
+html.ns body:not(#z):not(#y) #xsheet #x-in>.iv-fm.cl-1p>.iv-2.cl-cp2{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)!important}
+@media (max-width:400px){
+ html.ns body:not(#z):not(#y) #xsheet #x-in>.iv-fm.cl-1p>.iv-2.cl-3b{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 58px!important}
+ html.ns body:not(#z):not(#y) #xsheet #x-in>.iv-fm.cl-1p .cl-kb2{padding:6px 4px!important;align-items:center!important;justify-content:center!important;gap:4px!important;text-align:center}
+ html.ns body:not(#z):not(#y) #xsheet #x-in>.iv-fm.cl-1p .cl-kb2 .rs-i{margin:0!important}
+ html.ns body:not(#z):not(#y) #xsheet #x-in>.iv-fm.cl-1p .cl-kb2 b{font-size:12px!important;margin:0!important}
+}
+/* Nouveau contrat › Pour quel client : l'initiale se voit sur l'icône noire (elle était noire sur noir) */
+html.ns #xsheet .ent-ini{color:var(--ns-icf,#fff)!important;font-style:normal;font-weight:600}
+@media (max-width:400px){html.ns body:not(#z):not(#y) #xsheet #x-in>.iv-fm.cl-1p :is(#cf-siret,#cf-e)::placeholder{font-size:14px}}

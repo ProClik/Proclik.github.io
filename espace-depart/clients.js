@@ -105,7 +105,12 @@ function menuClients(n){if(entOn())n.ent=PCENT.urgents().length;else if(cseg==='
  return '<div class="clw-d3 clw-f'+(entOn()?' clw-f4':'')+'" role="tablist" aria-label="Clients">'+[['tous','Tous'],['suivre','À suivre'],['pro','Pros']].concat(entOn()?[['ent','Entretiens']]:[]).map(function(x){
   return '<button type="button" class="clw clw-dt" role="tab" data-clseg="'+x[0]+'" aria-selected="'+(cseg===x[0])+'"><span class="clw-h"><span class="clw-i">'+(x[0]==='ent'?window.PCENT_IC:ICP[x[0]])+'</span><span class="clw-n">'+(n[x[0]]||0)+'</span></span><b>'+x[1]+'</b></button>'}).join('')+'</div>'}
 /* Contrats d'entretien (entretiens.js, Cyril 17/11) : même en-tête et même menu, la liste des contrats à la place des clients */
-function vueEnt(n,txt){poser('#v-clients','<div class="cl"><div class="row cf-top"><h2>Clients</h2><span class="cf-n">'+txt+'</span></div>'+menuClients(n)+PCENT.vue()+'</div>')}
+/* 11/12 nouveau style : la liste des contrats est rangée comme celle des clients (pages ‹ › au-dessus de la barre, rien dessous) ;
+   le « + » du haut ajoute un contrat ; les explications restent sous la liste */
+function vueEnt(n,txt){var d=document.createElement('div');d.innerHTML=PCENT.vue();var go=d.querySelector(':scope>.cf-go'),bas=[].slice.call(d.querySelectorAll(':scope>.hint,:scope>.exemple'));
+ if(go)go.remove();bas.forEach(function(x){x.remove()});
+ poser('#v-clients','<div class="cl cl-ent"><div class="row cf-top"><h2>Clients</h2><span class="cf-n">'+txt+'</span></div>'+(go?go.outerHTML:'')+menuClients(n)+
+  '<div class="clw-lw"><div class="clw-l clw-le">'+d.innerHTML+'</div></div>'+bas.map(function(x){return x.outerHTML}).join('')+'</div>');listeFixeV()}
 function enTete(n,txt){return '<div class="row cf-top"><h2>Clients</h2><span class="cf-n">'+txt+'</span></div>'+
  '<button class="btn go cf-go" type="button" data-cadd><span class="lab"><span class="ic">'+IC.perso+'</span><span>Ajouter un client</span></span></button>'+
  menuClients(n)+'<label class="cf-cherche">'+IC.cherche+'<input type="search" id="cf-q" placeholder="Nom, ville ou travaux" autocomplete="off" value="'+esc(filtre)+'" aria-label="Chercher un client"></label>'}
@@ -398,7 +403,7 @@ function formHTML2(pro){
  var PER='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
   seg=function(at,on,b,sm,ic){return '<button type="button" class="rs-t" role="radio" '+at+' aria-checked="'+on+'">'+(ic?'<span class="cl-si">'+ic+'</span>':'')+'<b>'+b+'</b>'+(sm?'<small>'+sm+'</small>':'')+'</button>'};
  return '<div class="iv-fm cl-form cl-fm2 cl-1p"><div class="iv-4 rs-q cl-seg" role="radiogroup" aria-label="Type de client">'+seg('data-ctype="part"',ctype==='part','Particulier','',PER)+seg('data-ctype="pro"',ctype==='pro','Professionnel','',ICP.pro)+'</div>'+
-  (pro?'<div class="iv-2 cl-3b">'+ch2('cf-e','Entreprise','Ex. : Boulangerie Rey')+ch2('cf-siret','SIRET','facultatif',' inputmode="numeric"')+
+  (pro?'<div class="iv-2 cl-3b">'+ch2('cf-e','Entreprise','Ex. : Boulangerie Rey')+ch2('cf-siret','SIRET','14 chiffres',' inputmode="numeric"')+
     '<label class="rs-t rs-b cl-kb2"><input id="cf-kbis" type="file" accept="image/*,application/pdf" hidden><span class="rs-i">'+ICP.kbis+'</span><b id="cf-kbis-n">Kbis</b></label></div>'+
     '<div class="iv-2 iv-22">'+ch2('cf-p','Prénom contact','Ex. : Julie')+ch2('cf-n','Nom contact','Ex. : Roux')+'</div>':
    '<div class="iv-4 rs-q cl-seg" role="radiogroup" aria-label="Civilité">'+seg('data-cciv="M."',false,'Monsieur','')+seg('data-cciv="Mme"',false,'Madame','')+'</div>'+
