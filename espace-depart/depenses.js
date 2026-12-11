@@ -133,10 +133,10 @@ function saveC(){X.lsSet('pc-compta1',CPT)}
 function comptable(){var auj=moisDe(isoJ(new Date()));
  /* 8/12 Cyril : en tuiles ; l'explication tient en une phrase dans le bloc noir */
  /* 11/12 nouveau style : une ligne avec un interrupteur, une ligne pour l'e-mail (mêmes id) */
- if(!CPT.on&&rfT()&&nsT()){X.xopen('Pour votre comptable','Une option, à cocher si vous en avez un',
-  '<div class="dpx dpf"><p class="dpf-p">Le dernier jour du mois, le dossier de vos dépenses (photos des tickets, factures) se prépare tout seul, rangé par chantier. Sans comptable ? Laissez décoché.</p><div class="dpg">'+
-  '<label class="dpr dpf-r dpf-2l"><span class="dpr-i">'+IC.compta+'</span><span class="dpr-t"><b>Préparer le dossier chaque mois</b></span><input type="checkbox" id="cp-on" class="dpf-sw"></label>'+
-  '<label class="dpr dpf-r"><span class="dpr-i">'+IC.mail+'</span><span class="dpr-t"><b>E-mail</b></span><input id="cp-m" type="email" inputmode="email" autocomplete="off" placeholder="comptable@exemple.fr" value="'+esc(CPT.mail)+'"></label></div></div>',
+ if(!CPT.on&&rfT()&&nsT()&&window.NSL){X.xopen('Pour votre comptable','Une option, à cocher si vous en avez un',
+  '<div class="dpx dpf"><p class="dpf-p">Le dernier jour du mois, le dossier de vos dépenses (photos des tickets, factures) se prépare tout seul, rangé par chantier. Sans comptable ? Laissez décoché.</p></div>'+NSL.zone(NSL.grp('',[
+  NSL.champ({ic:IC.compta,b:'Préparer le dossier chaque mois',cl:'dpf-2l',in:'<input type="checkbox" id="cp-on" class="dpf-sw">'}),
+  NSL.champ({ic:IC.mail,b:'E-mail',in:'<input id="cp-m" type="email" inputmode="email" autocomplete="off" placeholder="comptable@exemple.fr" value="'+esc(CPT.mail)+'">'})]),null,'dpx'),
   '<button class="btn" data-xclose>Plus tard</button><button class="btn go" data-cpok>Enregistrer</button>',null,$('#xsheet').classList.contains('on'));return}
  if(!CPT.on&&rfT()){X.xopen('Pour votre comptable','Une option, à cocher si vous en avez un',
   '<div class="iv-fm dp-cfm dpx"><p>Le dernier jour du mois, le dossier de vos dépenses (photos des tickets, factures) se prépare tout seul, rangé par chantier.</p>'+
@@ -195,23 +195,13 @@ function dossierPdf(J,m,E){var L=duMois(tout(),m),G={};L.forEach(function(x){var
    comme la liste de la page (rangées blanches groupées, icône carrée noire, état à droite, point rouge = à faire), plus des grandes tuiles.
    Les tuiles sont relues telles quelles : mêmes boutons, mêmes data-*, donc mêmes branchements. Ancien style : tuiles inchangées. */
 function nsT(){return document.documentElement.classList.contains('ns')}
-function grp(A,n){if(!nsT())return '<div class="iv-f iv-seul dpx"><div class="iv-p rs-q n'+n+'">'+A.join('')+'</div></div>';
+function grp(A,n){if(!nsT()||!window.NSL)return '<div class="iv-f iv-seul dpx"><div class="iv-p rs-q n'+n+'">'+A.join('')+'</div></div>';
+ /* 11/12 nouveau style : les tuiles deviennent les lignes de la brique commune (NSL, lignes.js), mêmes attributs : tout reste branché */
  var t=document.createElement('template');t.innerHTML=A.join('');
- var R=[].map.call(t.content.querySelectorAll('.rs-t'),function(e){var bt=e.tagName==='BUTTON',at=[].map.call(e.attributes,function(z){return /^(class|type)$/.test(z.name)?'':' '+z.name+'="'+esc(z.value)+'"'}).join(''),
+ var R=[].map.call(t.content.querySelectorAll('.rs-t'),function(e){var bt=e.tagName==='BUTTON',at=[].map.call(e.attributes,function(z){return /^(class|type)$/.test(z.name)?'':z.name+'="'+esc(z.value)+'"'}).filter(Boolean).join(' '),
    ic=e.querySelector('.rs-i'),b=e.querySelector(':scope>b'),sm=e.querySelector(':scope>small'),em=e.querySelector('.iv-d em'),al=em&&em.classList.contains('al');
-   return '<'+(bt?'button type="button"':'div')+' class="dpr'+(al?' al':'')+'"'+at+'><span class="dpr-i">'+(ic?ic.innerHTML:'')+'</span><span class="dpr-t"><b>'+(b?b.innerHTML:'')+'</b>'+(sm?'<small>'+sm.innerHTML+'</small>':'')+'</span>'+(em?'<em>'+em.innerHTML+'</em>':'')+(bt?'<svg class="dpr-c" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>':'')+'</'+(bt?'button':'div')+'>'});
- return '<div class="dpx dpl"><div class="dpg">'+R.join('')+'</div></div>'}
-/* Pas de défilement : si les lignes ne tiennent pas au-dessus de la barre de la fenêtre, pages ‹ 1 / 2 › comme sur l'Accueil */
-function dplFit(){var g=document.querySelector('#xsheet.on .dpl .dpg');if(!g||g._fit===g.childElementCount+':'+innerHeight)return;
- var R=[].slice.call(g.querySelectorAll(':scope>.dpr'));R.forEach(function(r){r.hidden=false});var pg=g.parentNode.querySelector('.ns-pg');if(pg)pg.remove();
- var ft=document.querySelector('#xsheet.on .sheet-foot:not([hidden])'),bas=ft&&ft.getBoundingClientRect().height?ft.getBoundingClientRect().top:innerHeight,haut=g.getBoundingClientRect().top,rh=R.length?R[0].getBoundingClientRect().height:58;
- var tot=g.getBoundingClientRect().height,n=R.length;if(haut+tot>bas-6){n=Math.max(2,Math.floor((bas-haut-8-48)/rh));var P=Math.ceil(R.length/n),k=0;
-  var vois=function(){R.forEach(function(r,i){r.hidden=Math.floor(i/n)!==k});d.querySelector('span').textContent=(k+1)+' / '+P;d.children[0].disabled=k===0;d.children[2].disabled=k===P-1};
-  var d=document.createElement('div');d.className='ns-pg dpl-pg';d.innerHTML='<button type="button" aria-label="Page précédente">‹</button><span></span><button type="button" aria-label="Page suivante">›</button>';
-  d.children[0].onclick=function(){if(k>0){k--;vois()}};d.children[2].onclick=function(){if(k<P-1){k++;vois()}};g.parentNode.appendChild(d);vois()}
- g._fit=g.childElementCount+':'+innerHeight}
-if(window.MutationObserver)setTimeout(function(){var xi=document.getElementById('x-in');if(xi)new MutationObserver(function(){requestAnimationFrame(function(){requestAnimationFrame(dplFit)})}).observe(xi,{childList:true})},0);
-addEventListener('resize',function(){setTimeout(dplFit,60)});
+   return NSL.li({at:bt?(at||'data-dpx=""'):'',ic:ic?ic.innerHTML:'',b:b?b.innerHTML:'',s:sm?sm.innerHTML:'',v:em?'<em'+(al?' class="al"':'')+'>'+em.innerHTML+'</em>':'',al:al,html:true})});
+ return NSL.zone(NSL.grp('',R),null,'dpx')}
 function rfT(){var r=document.documentElement;return r.classList.contains('rf')&&r.classList.contains('rfpg-on')}
 function tu(at,ic,b,sm){var t=at?'button':'div';return '<'+t+(at?' type="button" ':' ')+'class="rs-t rs-b'+(at?'':' iv-nb')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</'+t+'>'}
 /* Une liste dans le panneau : un chantier, une catégorie, ou tout */
@@ -253,17 +243,17 @@ function form(id){var pre=/^ch:/.test(id||'')?id.slice(3):null,mo=/^mois:/.test(
  /* 11/12 Cyril (« Ajouter une dépense, c'est le mieux avec le nouveau style ? ») : comme le reste du nouveau style :
     le montant en grand dans la carte blanche avec la photo du ticket, les 5 « C'est… » en une rangée, puis un groupe de lignes
     Chantier / Date / Où / TVA avec la valeur à droite (façon Réglages). Mêmes id, mêmes branchements. */
- if(h2&&nsT()){var opt=function(){return '<option value="">Frais généraux</option>'+K.map(function(k){return '<option value="'+k+'"'+((x?x.ch:pre)===k?' selected':'')+'>'+esc(CH[k].n)+(CH[k].st==='done'?' (terminé)':'')+'</option>'}).join('')};
+ if(h2&&nsT()&&window.NSL){var opt=function(){return '<option value="">Frais généraux</option>'+K.map(function(k){return '<option value="'+k+'"'+((x?x.ch:pre)===k?' selected':'')+'>'+esc(CH[k].n)+(CH[k].st==='done'?' (terminé)':'')+'</option>'}).join('')};
   h2='<div class="dpx dpf">'+
    '<div class="dpf-top"><label class="dpf-m"><small>Montant hors taxes</small><span class="dpf-mm"><input id="dp-m" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Montant hors taxes" value="'+(x&&x.ttc?fr(ht(x)):'')+'"><i>€ HT</i></span><small id="dp-ttc"></small></label>'+
    '<label class="rs-t dpf-ph" id="dp-photo"><input type="file" accept="image/*" capture="environment" id="dp-file" hidden><span class="rs-i">'+(F.img?'<img alt="" src="'+F.img+'">':IC.photo)+'</span><b>'+(F.img||F.ph?'Ticket':'Photo')+'</b><small>'+esc(x&&x.ranger&&x.lu?'Lu par Cliky':F.img||F.ph?'la refaire':'du ticket')+'</small></label></div>'+
-   '<div class="dpf-cats" role="group" aria-label="C\'est…">'+ORD.map(function(k){return '<button type="button" class="dpf-c" data-dpcat="'+k+'" aria-pressed="'+(F.cat===k)+'">'+CAT[k][1]+'<span>'+CAT[k][0]+'</span></button>'}).join('')+'</div>'+
-   '<div class="dpg">'+
-    '<label class="dpr dpf-r"><span class="dpr-i">'+IC.chantier+'</span><span class="dpr-t"><b>Chantier</b></span><select id="dp-ch">'+opt()+'</select></label>'+
-    '<label class="dpr dpf-r"><span class="dpr-i">'+I('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')+'</span><span class="dpr-t"><b>Date</b></span><input id="dp-j" type="date" value="'+jd+'" max="'+isoJ(new Date())+'"></label>'+
-    '<label class="dpr dpf-r"><span class="dpr-i">'+I('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>')+'</span><span class="dpr-t"><b>Où</b></span><input id="dp-ou" autocomplete="off" placeholder="facultatif" value="'+esc(x&&x.ou||'')+'"></label>'+
-    '<label class="dpr dpf-r"><span class="dpr-i">'+IC.eur+'</span><span class="dpr-t"><b>TVA</b></span><select id="dp-tvs">'+[0,5.5,10,20].map(function(t){return '<option value="'+t+'"'+(t===F.tva?' selected':'')+'>'+String(t).replace('.',',')+' %</option>'}).join('')+'</select></label>'+
-   '</div></div>'}
+   '</div>'+NSL.zone(
+   NSL.choix(ORD.map(function(k){return '<button type="button" data-dpcat="'+k+'" aria-pressed="'+(F.cat===k)+'">'+CAT[k][0]+'</button>'}),'dp-cq','C\'est…')+
+   NSL.grp('',[
+    NSL.champ({ic:IC.chantier,b:'Chantier',in:'<select id="dp-ch">'+opt()+'</select>'}),
+    NSL.champ({ic:I('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),b:'Date',in:'<input id="dp-j" type="date" value="'+jd+'" max="'+isoJ(new Date())+'">'}),
+    NSL.champ({ic:I('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),b:'Où',in:'<input id="dp-ou" autocomplete="off" placeholder="facultatif" value="'+esc(x&&x.ou||'')+'">'}),
+    NSL.champ({ic:IC.eur,b:'TVA',in:'<select id="dp-tvs">'+[0,5.5,10,20].map(function(t){return '<option value="'+t+'"'+(t===F.tva?' selected':'')+'>'+String(t).replace('.',',')+' %</option>'}).join('')+'</select>'})]),null,'dpx')}
  /* 2/12 Cyril : le formulaire au style des widgets : la photo, le montant en grand, 5 tuiles « C'est… », puis un bloc Chantier / Date / Où / TVA */
  var h='<div class="cf-form dp-form dpw-form">'+
   '<label class="dp-photo'+(F.img||F.ph?' on':'')+'" id="dp-photo"><input type="file" accept="image/*" capture="environment" id="dp-file" hidden>'+
