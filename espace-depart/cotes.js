@@ -78,12 +78,13 @@ function noms(){var L=(lsG('pc-vrai-liste',null)||{}).demandes||[],vu={},R=[];
 function choisir(fam){nouv.fam=typeof fam==='string'&&FAMN[fam]?fam:'';var N=noms();
  /* 11/12 nouveau style : une fenêtre plein écran comme les autres (titre sur le fond, chantiers en rangées, bas en verre) */
  if(d.documentElement.classList.contains('ns')){var ini=function(n){var w=String(n||'').split(' · ')[0].replace(/^(M\.? et Mme|Mme|M\.|SCI|SARL|SAS)\s+/i,'').split(/\s+/).filter(Boolean);return ((w[0]||'?')[0]+(w[1]?w[1][0]:'')).toUpperCase()};
-  sh.className='ctnew ns-ctw';sh.innerHTML='<div class="ns-ctwi"><div class="ns-ctwh"><button type="button" class="ns-ctwx" data-ct-x aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><small>'+(nouv.fam?'Mesurer '+FAMN[nouv.fam]:'Nouvelle prise de cotes')+'</small><h3>Pour quel chantier ?</h3></div>'+
-   '<div class="ns-ctwb">'+(N.length?'<div class="ns-ctwt">Vos chantiers</div><div class="ns-ctwl">'+N.map(function(n){var p=n.split(' · ');return '<button type="button" data-ct-c="'+esc(n)+'"><span class="ns-ctwa">'+esc(ini(n))+'</span><span class="ns-ctwx2"><b>'+esc(p[0])+'</b><small>'+esc(p[1]||'Chantier')+'</small></span><i aria-hidden="true"></i></button>'}).join('')+'</div>':'')+
-   '<div class="ns-ctwt">'+(N.length?'Ou un autre':'Le nom du client et la ville')+'</div><label class="ns-ctwq"><input id="ct-nom" placeholder="ex. M. Martin · Voiron" autocomplete="off" enterkeyhint="go"></label>'+
-   '<button type="button" class="ns-ctwp" data-ct-c="">Pas encore de chantier : je le range plus tard</button></div>'+
-   '<div class="ns-ctwf"><button type="button" class="an" data-ct-x>Annuler</button><button type="button" class="go" data-ct-ok>Commencer</button></div></div>';
-  sh.hidden=false;return}
+  /* 11/12 : une fenêtre de l'Espace comme les autres (X.xopen), en lignes de la brique commune (NSL) : chantiers, case du nom, « plus tard » */
+  var X=window.PCX,NSL=window.NSL;if(X&&NSL){
+   X.xopen('Pour quel chantier ?',nouv.fam?'Mesurer '+FAMN[nouv.fam]:'Nouvelle prise de cotes',
+    NSL.zone((N.length?NSL.grp('Vos chantiers',N.map(function(n){var p=n.split(' · ');return NSL.li({at:'data-ct-c="'+esc(n)+'"',ic:'<span class="qv-ini">'+esc(ini(n))+'</span>',html:true,b:esc(p[0]),s:esc(p[1]||'Chantier')})})):'')+
+     NSL.grp(N.length?'Ou un autre':'Le nom du client et la ville',[NSL.champ({b:'Nom',in:'<input id="ct-nom" placeholder="ex. M. Martin · Voiron" autocomplete="off" enterkeyhint="go">'})])+
+     NSL.grp('',[NSL.li({at:'data-ct-c=""',b:'Pas encore de chantier',s:'je le range plus tard'})])),
+    '<button type="button" class="btn" data-ct-x>Annuler</button><button type="button" class="btn go" data-ct-ok>Commencer</button>',null);return}}
  sh.className='ctnew';sh.innerHTML='<div><h3>Pour quel chantier ?</h3>'+
   (N.length?'<div class="ch">'+N.map(function(n){return '<button type="button" data-ct-c="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div><p>Ou écrivez le nom :</p>':'<p>Le nom du client et la ville :</p>')+
   '<input id="ct-nom" placeholder="ex. M. Martin · Voiron" autocomplete="off" enterkeyhint="go">'+
@@ -91,6 +92,12 @@ function choisir(fam){nouv.fam=typeof fam==='string'&&FAMN[fam]?fam:'';var N=nom
   '<button type="button" class="an" data-ct-c="" style="border:0;background:none;color:var(--muted);font:700 14px var(--f,inherit);cursor:pointer;padding:6px">Pas encore de chantier : je le range plus tard</button></div>';
  sh.hidden=false}
 function demarre(n){nouv.c=n||'Sans chantier';sh.hidden=true;ouvrir('c'+Date.now().toString(36))}
+/* la fenêtre « Pour quel chantier ? » de l'Espace (nouveau style) : mêmes gestes que l'ancienne */
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#x-in [data-ct-c],#xsheet [data-ct-x],#xsheet [data-ct-ok]');if(!b)return;var X=window.PCX;
+ if(b.hasAttribute('data-ct-x')){X&&X.xclose&&X.xclose();return}
+ var n=b.hasAttribute('data-ct-ok')?(($('#ct-nom')||{}).value||'').trim():b.getAttribute('data-ct-c');if(b.hasAttribute('data-ct-ok')&&!n){var c=$('#ct-nom');c&&c.focus();return}
+ X&&X.xclose&&X.xclose();demarre(n)});
+d.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='ct-nom'&&e.target.closest('#x-in')){e.preventDefault();var x=e.target.value.trim();if(x){window.PCX.xclose();demarre(x)}}});
 sh.addEventListener('click',function(e){var b=e.target.closest('button');if(e.target===sh||b&&b.hasAttribute('data-ct-x')){sh.hidden=true;return}if(!b)return;
  if(b.hasAttribute('data-ct-c'))return demarre(b.getAttribute('data-ct-c'));
  if(b.hasAttribute('data-ct-ok')){var x=$('#ct-nom',sh).value.trim();if(!x){$('#ct-nom',sh).focus();return}demarre(x)}});

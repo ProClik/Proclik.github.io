@@ -150,7 +150,7 @@ var nav=d.createElement("nav");nav.id="rfnav";nav.className="rfx";nav.setAttribu
 /* Cyril 4/12 13h57 : la barre du bas est toujours là, SAUF quand une fenêtre a sa propre barre avec ses menus (pré-devis en grand, plan, prise de cotes) :
    c'est alors sa barre à elle qui prend le relais */
 setInterval(function(){if(!tel())return;var vis=function(e){if(!e||e.hidden||e.closest("[hidden]"))return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight};
-  var vb=d.getElementById("vov-b"),relais=root.classList.contains("pc-plan-plein")||[].some.call(d.querySelectorAll(".ctov,.ctnew.ns-ctw"),vis)||!!(vb&&vb.classList.contains("pdw-on")&&vis(vb))
+  var vb=d.getElementById("vov-b"),relais=root.classList.contains("pc-plan-plein")||[].some.call(d.querySelectorAll(".ctov"),vis)||!!(vb&&vb.classList.contains("pdw-on")&&vis(vb))
    /* 4/12 18h : une fenêtre avec ses boutons en bas (Annuler / Supprimer, Valider…) : ses boutons prennent la place de la barre, rien n'est caché dessous */
    ||[].some.call(d.querySelectorAll(".pcov:not([hidden]) :is(#vov-f,.pcov-f)"),function(f){return vis(f)&&!!f.querySelector("button,a")});
   root.classList.toggle("rf-relais",relais)},300);

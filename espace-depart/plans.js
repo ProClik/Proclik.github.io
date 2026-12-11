@@ -45,7 +45,7 @@ function menuG(GG){var V=GG.filter(function(g){return g[2].length}),C={'Pour un 
  return (V.length>1?'<div class="iv-fm ch-modes pl-genres"><div class="iv-4 rs-q" role="radiogroup" aria-label="Genre de plan" style="grid-template-columns:repeat('+V.length+',minmax(0,1fr))">'+V.map(function(g){var on=g[0]===PLG;
    return '<button type="button" class="rs-t rs-b'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-plgen="'+esc(g[0])+'"><b>'+esc(C[g[0]]||g[0])+'</b><small>'+g[2].length+' plan'+(g[2].length>1?'s':'')+'</small></button>'}).join('')+'</div></div>':'')+
   '<div class="iv-f iv-seul"><div class="iv-p rs-q n'+Math.min(cur[2].length,6)+'">'+cur[2].join('')+'</div></div>'}
-d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#x-in [data-plgen]');if(!b)return;PLG=b.getAttribute('data-plgen');PLPG=0;liste()});
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#x-in [data-plgen]');if(!b)return;PLG=b.getAttribute('data-plgen');liste()});
 function liste(){var L=lire(),pd=function(p){return !!(p.nd||p.demande||p.ghl)};
  var G=[['Pour un pré-devis','faits avec les questions',L.filter(pd)],['Chez vos clients','',L.filter(function(p){return !pd(p)&&p.cli})],['Sans client','à ranger',L.filter(function(p){return !pd(p)&&!p.cli})]],DC=deClients();
  var grp=function(g){return g[2].length?'<div class="pl-gt"><b>'+esc(g[0])+'</b><span>'+g[2].length+(g[1]?' · '+esc(g[1]):'')+'</span></div><div class="card lst cf-l">'+g[2].map(ligne).join('')+'</div>':''};
@@ -62,7 +62,7 @@ function liste(){var L=lire(),pd=function(p){return !!(p.nd||p.demande||p.ghl)};
  if(rfT()){var tq=function(at,ic,b,sm,cl){return '<button type="button" class="rs-t rs-b'+(cl?' '+cl:'')+'" '+at+'><span class="rs-i">'+ic+'</span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</button>'};
   var GG=G.map(function(g){return [g[0],g[2].length+(g[1]?' · '+g[1]:''),g[2].map(function(p){var c=client(p.cli),M=manque(p);return tq('data-plo="'+esc(p.id)+'"'+(M.length?' data-pt="'+M.length+'"':''),ICO,c?c.n:(p.nom||'Plan sans client'),M.length?'Manque '+M.join(', '):quand(p.maj||p.cree),M.length?'al':'')})]});
   GG.push(['Dessinés par vos clients',DC.length+' · avec leur demande',DC.map(function(x){return tq('data-plcl="'+esc(x.contact)+'"',ICO,x.client||'Client',x.ville||'Avec sa demande')})]);
-  var n=L.length+DC.length;if(nsT()&&n){h=nsListe(G,DC,n);pied='<button type="button" class="btn" data-plphoto>Photo d\'un plan</button><button type="button" class="btn go" data-plnew>Dessiner un plan</button>';X.xopen('Mes plans','Tous vos plans, rangés par genre',h,pied,plApres);return}
+  var n=L.length+DC.length;if(nsT()&&n){h=nsListe(G,DC,n);pied='<button type="button" class="btn" data-plphoto>Photo d\'un plan</button><button type="button" class="btn go" data-plnew>Dessiner un plan</button>';X.xopen('Mes plans','Tous vos plans, rangés par genre',h,pied,null);return}
   h='<div class="rf-xhd" hidden data-k="Vos plans" data-n="'+(n?n+' plan'+(n>1?'s':''):'Aucun plan')+'" data-u="" data-s="'+esc(n?'Choisissez le genre en haut, puis touchez un plan':'Dessinez pendant une visite, ou prenez un plan papier en photo')+'"></div>'+
    (n?menuG(GG):'<div class="pl-tu"><button type="button" class="pl-t" data-plnew><span class="pl-ti">'+ICPLUS+'</span><b>Dessiner un plan</b><small>Pendant une visite, pièce par pièce</small></button>'+
    '<button type="button" class="pl-t" data-plphoto><span class="pl-ti">'+ICPH+'</span><b>Photo d\'un plan</b><small>Un plan sur papier ? Cliky le dessine</small></button></div>');
@@ -74,33 +74,26 @@ function rfT(){var r=document.documentElement;return r.classList.contains('rf')&
    (icône carrée noire, point rouge + « Manque … » quand il manque quelque chose, comme « À faire » de l'Accueil), plus de tuiles
    qui s'allongent sur iPad / PC ; le genre se choisit dans un sélecteur ; ce qui ne tient pas passe en pages ‹ 1 / 2 ›. */
 function nsT(){return rfT()&&document.documentElement.classList.contains('ns')}
-var ICGO='<i class="ns-plgo" aria-hidden="true"></i>';
-function nsRang(at,ic,b,sm,al,sup){return '<button type="button" class="ns-plr" '+at+'><span class="ns-pli'+(al?' ns-ptr':'')+'">'+ic+'</span><span class="ns-plx"><b>'+esc(b)+'</b><small>'+(al?'<em>'+esc(sm)+'</em>':esc(sm))+'</small></span>'+(sup?'<span class="ns-plsup" role="button" tabindex="0" data-plsup="'+esc(sup)+'" aria-label="Supprimer ce plan" title="Supprimer ce plan">'+ICSUP+'</span>':'')+ICGO+'</button>'}
+
+/* 11/12 : lignes de la brique commune (lignes.js, NSL) : même rendu que toutes les fenêtres de l'Espace, pages ‹ › automatiques */
+function nsRang(at,ic,b,sm,al,sup){return NSL.li({at:at,ic:ic,b:esc(b),s:al?'<em>'+esc(sm)+'</em>':esc(sm),al:al,html:true,
+ v:sup?'<span class="ns-plsup" role="button" tabindex="0" data-plsup="'+esc(sup)+'" aria-label="Supprimer ce plan" title="Supprimer ce plan">'+ICSUP+'</span>':''})}
 function nsListe(G,DC,n){var C={'Pour un pré-devis':'Pré-devis','Chez vos clients':'Clients','Sans client':'À ranger','Dessinés par vos clients':'Par vos clients'};
  var GG=G.map(function(g){return [g[0],g[2].map(function(p){var c=client(p.cli),M=manque(p),o=p.rel?'depuis une prise de cotes':p.ph?'depuis une photo':'';
    return nsRang('data-plo="'+esc(p.id)+'"',ICO,c?c.n:(p.nom||'Plan sans client'),M.length?'Manque '+M.join(', '):[c&&c.v,o,(p.maj?'modifié le ':'créé le ')+quand(p.maj||p.cree)].filter(Boolean).join(' · '),M.length,p.id)})]});
  GG.push(['Dessinés par vos clients',DC.map(function(x){return nsRang('data-plcl="'+esc(x.contact)+'"',ICO,x.client||'Client',[x.ville,'dessiné par le client'].filter(Boolean).join(' · '),0,'')})]);
  var V=GG.filter(function(g){return g[1].length});if(!V.some(function(g){return g[0]===PLG}))PLG=V[0][0];var cur=V.filter(function(g){return g[0]===PLG})[0];
- return '<div class="rf-xhd" hidden data-k="Vos plans" data-n="'+n+' plan'+(n>1?'s':'')+'" data-u="" data-s="'+esc(V.length>1?'Choisissez le genre, puis touchez un plan':'Touchez un plan pour l\'ouvrir')+'"></div><div class="ns-plw">'+
-  (V.length>1?'<div class="ns-plseg" role="radiogroup" aria-label="Genre de plan">'+V.map(function(g){var on=g[0]===PLG;return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" data-plgen="'+esc(g[0])+'">'+esc(C[g[0]]||g[0])+' <em>'+g[1].length+'</em></button>'}).join('')+'</div>':'')+
-  '<div class="ns-plt">'+esc(cur[0])+'</div><div class="ns-pll">'+cur[1].join('')+'</div>'+PGR+'</div>'}
-var PGR='<div class="ns-plpg" hidden><button type="button" data-plpg="-1" aria-label="Page d’avant">‹</button><span></span><button type="button" data-plpg="1" aria-label="Page d’après">›</button></div>',PLPG=0;
-/* la liste tient au-dessus des boutons du bas : pages ‹ 1 / 2 › (aucune fenêtre ne défile) */
-function plPages(){var l=$('#x-in .ns-pll'),pg=$('#x-in .ns-plpg');if(!l||!pg)return;var R=[].slice.call(l.children);R.forEach(function(r){r.hidden=false});pg.hidden=true;if(!R.length)return;
- var f=$('#xsheet .sheet-foot:not([hidden])'),fr=f&&f.getBoundingClientRect(),xi=$('#x-in'),xr=xi&&xi.getBoundingClientRect(),xb=xr?xr.bottom-(parseFloat(getComputedStyle(xi).paddingBottom)||0):innerHeight,bas=Math.min(fr&&fr.height?fr.top:innerHeight-16,xb)-12,lr=l.getBoundingClientRect();
- if(lr.bottom<=bas){PLPG=0;return}var rh=R[0].getBoundingClientRect().height||58,n=Math.max(1,Math.floor((bas-lr.top-52)/rh)),N=Math.ceil(R.length/n);PLPG=Math.max(0,Math.min(N-1,PLPG));
- R.forEach(function(r,i){r.hidden=Math.floor(i/n)!==PLPG});pg.hidden=false;pg.querySelector('span').textContent=(PLPG+1)+' / '+N;var B=pg.querySelectorAll('button');B[0].disabled=!PLPG;B[1].disabled=PLPG>=N-1}
-function plApres(){PLPG=0;requestAnimationFrame(plPages);setTimeout(plPages,350)}
-d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#x-in [data-plpg]');if(!b)return;e.preventDefault();e.stopPropagation();PLPG+=+b.getAttribute('data-plpg');plPages()},true);
-addEventListener('resize',function(){if($('#x-in .ns-pll'))requestAnimationFrame(plPages)});
+ return '<div class="rf-xhd" hidden data-k="Vos plans" data-n="'+n+' plan'+(n>1?'s':'')+'" data-u="" data-s="'+esc(V.length>1?'Choisissez le genre, puis touchez un plan':'Touchez un plan pour l\'ouvrir')+'"></div>'+
+  NSL.zone((V.length>1?NSL.choix(V.map(function(g){var on=g[0]===PLG;return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" data-plgen="'+esc(g[0])+'">'+esc(C[g[0]]||g[0])+' '+g[1].length+'</button>'})):'')+
+   NSL.grp(cur[0],cur[1]))}
 /* « Pour quel client ? » juste après « Nouveau plan » (ou pour compléter un plan « plus tard ») */
 function choisir(id){var C=clients(),filtre='';
  var corps=function(){var F=C.filter(function(c){return !filtre||(c.n+' '+c.v).toLowerCase().indexOf(filtre)>=0});
   /* 8/12 Cyril : en tuiles (rien ne défile) : la recherche, puis Nouveau client et les clients en tuiles ; trop nombreux = « Voir les N autres » */
   if(nsT()){var ini2=function(n){var w=String(n||'').replace(/^(M\.|Mme|Mlle|SCI|SARL|SAS)\s+/i,'').split(/\s+/).filter(Boolean);return ((w[0]||'?')[0]+(w[1]?w[1][0]:'')).toUpperCase()};
-   return '<label class="rs-t iv-in ent-q2"><small>Chercher</small><input id="pl-q" autocomplete="off" placeholder="Nom ou commune" value="'+esc(filtre)+'"></label><div class="ns-plw">'+
-    (F.length?'<div class="ns-plt">Vos clients</div><div class="ns-pll">'+F.slice(0,40).map(function(c){return nsRang('data-plcli="'+esc(c.k)+'" data-plid="'+esc(id||'')+'"','<span class="ns-plin">'+esc(ini2(c.n))+'</span>',c.n,c.v||c.adr||'adresse à compléter',0,'')}).join('')+'</div>'+PGR:
-     '<div class="ns-plt">'+(filtre?'Personne à ce nom':'Pas encore de client')+'</div><div class="ns-pll"><div class="ns-plr ns-plv"><span class="ns-pli">'+ICPLUS+'</span><span class="ns-plx"><b>Créez-le</b><small>avec « Nouveau client » en bas</small></span></div></div>')+'</div>'}
+   return NSL.zone(NSL.grp('',[NSL.champ({b:'Chercher',in:'<input id="pl-q" autocomplete="off" placeholder="Nom ou commune" value="'+esc(filtre)+'">'})])+
+    (F.length?NSL.grp('Vos clients',F.slice(0,40).map(function(c){return NSL.li({at:'data-plcli="'+esc(c.k)+'" data-plid="'+esc(id||'')+'"',ic:'<span class="qv-ini">'+esc(ini2(c.n))+'</span>',html:true,b:esc(c.n),s:esc(c.v||c.adr||'adresse à compléter')})})):
+     NSL.grp(filtre?'Personne à ce nom':'Pas encore de client',[NSL.li({ic:ICPLUS,html:true,b:'Créez-le',s:'avec « Nouveau client » en bas'})])))}
   if(rfT()){var ini=function(n){var w=String(n||'').replace(/^(M\.|Mme|Mlle|SCI|SARL|SAS)\s+/i,'').split(/\s+/).filter(Boolean);return ((w[0]||'?')[0]+(w[1]?w[1][0]:'')).toUpperCase()};
    /* 8/12 20h44 Cyril « rien ne ressort » : le bloc noir pose la question, les tuiles = les clients seulement (initiales en grand),
       « Nouveau client » passe en bouton en bas à côté de « Plus tard » (les actions ne se mélangent plus aux personnes) */
@@ -112,7 +105,7 @@ function choisir(id){var C=clients(),filtre='';
    (F.length?'<div class="card lst cf-l pl-cl">'+F.slice(0,40).map(function(c){return '<button class="cf-li" type="button" data-plcli="'+esc(c.k)+'" data-plid="'+esc(id||'')+'"><span class="tx"><b>'+esc(c.n)+'</b><small>'+esc(c.adr||'adresse à compléter')+'</small></span><span class="go">›</span></button>'}).join('')+'</div>':'<p class="hint">'+(filtre?'Personne à ce nom pour l\'instant.':'Pas encore de client dans l\'Espace.')+'</p>')};
  X.xopen('Pour quel client ?',rfT()?'Touchez-le, ou créez-en un nouveau en bas':'Déjà dans l\'Espace, nouveau, ou plus tard',corps(),
   '<button class="btn" type="button" data-pllater="'+esc(id||'')+'">Plus tard</button>'+(rfT()?'<button class="btn go" type="button" data-plnc="'+esc(id||'')+'">Nouveau client</button>':''),lier);
- function lier(){var q=$('#pl-q');if(nsT())plApres();if(!q)return;q.addEventListener('input',function(){filtre=q.value.trim().toLowerCase();var pos=q.selectionStart;$('#x-in').innerHTML=corps();lier();var n=$('#pl-q');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}})}}
+ function lier(){var q=$('#pl-q');if(!q)return;q.addEventListener('input',function(){filtre=q.value.trim().toLowerCase();var pos=q.selectionStart;$('#x-in').innerHTML=corps();lier();var n=$('#pl-q');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}})}}
 function pour(id,cli){var p=id&&un(id);if(!p){p={id:'pl'+Date.now().toString(36),cree:Date.now(),plan:null};}
  p.cli=cli||null;var c=client(cli);if(c)p.nom=c.n;garder(p);if(c&&c.vrai&&p.plan)versPreDevis(p);
  /* Cyril 28/11 (maquette) : plan NEUF = d'abord le formulaire court (comme « Demande »), puis le plan préparé avec ces réponses.
@@ -225,11 +218,11 @@ function versPreDevis(p){var c=client(p.cli);if(!c||!c.vrai||!p.plan)return;try{
    (icône carrée noire, nom en gras + petite phrase grise ; point rouge = ce qui part) */
 var ICCLI='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
  ICCAD='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-function nsSup(p,c,nom){var L=function(ic,b,sm,al){return '<div class="ns-plr ns-supr"><span class="ns-pli'+(al?' ns-ptr':'')+'">'+ic+'</span><span class="ns-plx"><b>'+esc(b)+'</b><small>'+esc(sm)+'</small></span></div>'};
- return '<div class="ns-plw ns-sup"><div class="ns-supc"><small>Le plan</small><b>'+esc(nom)+'</b><span>'+(p.cree?'Créé le '+esc(quand(p.cree))+' · ':'')+'il partira avec tout ce qu\'il contient</span></div>'+
-  '<div class="ns-pll">'+L(ICSUP,'Ce qui part','Ce plan, ses pièces, ses notes et ses photos',1)+
-  (c&&c.vrai?L(ICCLI,'Ce qui reste','Le client, sa demande et son propre plan. Le pré-devis déjà fait ne change pas'):'')+
-  L(ICCAD,'C\'est définitif','Impossible de revenir en arrière')+'</div></div>'}
+function nsSup(p,c,nom){var L=function(ic,b,sm,al){return NSL.li({ic:ic,b:b,s:sm,al:al})};
+ return NSL.zone(NSL.haut({k:'Le plan',b:nom,s:(p.cree?'Créé le '+quand(p.cree)+' · ':'')+'il partira avec tout ce qu\'il contient'})+
+  NSL.grp('',[L(ICSUP,'Ce qui part','Ce plan, ses pièces, ses notes et ses photos',1),
+  c&&c.vrai?L(ICCLI,'Ce qui reste','Le client, sa demande et son propre plan. Le pré-devis déjà fait ne change pas'):'',
+  L(ICCAD,'C\'est définitif','Impossible de revenir en arrière')]))}
 function demanderSup(id){var p=un(id);if(!p)return liste();var c=client(p.cli),nom=c?c.n:(p.nom||'Plan sans client'),ouvert=COUR===id&&!!d.getElementById('pl-frame');
  X.xopen('Supprimer ce plan ?',nom,
   nsT()?nsSup(p,c,nom):rfT()?'<div class="iv-fm"><div class="rs-t rs-b iv-nb al"><b>Ce qui part</b><small>Ce plan, ses pièces, ses notes et ses photos.</small></div>'+(c&&c.vrai?'<div class="rs-t rs-b iv-nb"><b>Ce qui reste</b><small>Le client, sa demande et son propre plan. Le pré-devis déjà fait ne change pas.</small></div>':'')+'<div class="rs-t rs-b iv-nb"><b>C\'est définitif</b><small>Impossible de revenir en arrière.</small></div></div>':
