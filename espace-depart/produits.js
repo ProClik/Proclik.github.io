@@ -443,8 +443,22 @@ var F={},RAPPEL=null;
 var UNITES=['u','m²','ml','m³','h','forfait','kg','boîte','sac','rouleau'];
 function picker(){var fv=favoris(),ft=sansAcc(F.qi||'').trim(),L=ORDRE.filter(function(k){return !ft||sansAcc(ICO[k][0]+' '+ICO[k][3]+' '+ICO[k][2]).indexOf(ft)>=0});
  return '<div class="pr-pick" id="pr-pick"><label class="pr-q">'+IC.cherche+'<input id="pr-qi" type="search" autocomplete="off" placeholder="Chercher une icône : vis, placo, laine…" value="'+esc(F.qi||'')+'"></label>'+
+  (NSLON()?
+   /* 11/12 Cyril : rien ne défile → une seule grille (titres sur toute la largeur), coupée en pages ‹ › par pgIco() */
+   '<div class="pr-ig pr-igz">'+(ft?'':'<small class="pr-pl">Vos habituelles</small>'+fv.map(btnI).join('')+'<small class="pr-pl">Toutes</small>')+
+   (L.length?L.filter(function(k){return ft||fv.indexOf(k)<0}).map(btnI).join(''):'<p class="hint">Aucune icône pour « '+esc(F.qi)+' ».</p>')+'<button type="button" class="pr-ib" data-prico=""><span class="pr-ii vide">∅</span><span>Sans icône</span></button></div></div>':
   (ft?'':'<small class="pr-pl">Vos habituelles</small><div class="pr-ig">'+fv.map(btnI).join('')+'</div><small class="pr-pl">Toutes</small>')+
-  '<div class="pr-ig">'+(L.length?L.filter(function(k){return ft||fv.indexOf(k)<0}).map(btnI).join(''):'<p class="hint">Aucune icône pour « '+esc(F.qi)+' ».</p>')+'<button type="button" class="pr-ib" data-prico=""><span class="pr-ii vide">∅</span><span>Sans icône</span></button></div></div>'}
+  '<div class="pr-ig">'+(L.length?L.filter(function(k){return ft||fv.indexOf(k)<0}).map(btnI).join(''):'<p class="hint">Aucune icône pour « '+esc(F.qi)+' ».</p>')+'<button type="button" class="pr-ib" data-prico=""><span class="pr-ii vide">∅</span><span>Sans icône</span></button></div></div>')}
+/* les icônes en pages ‹ › (on glisse aussi au doigt) : autant de rangées que la carte en tient, un titre ne reste jamais seul en bas d'une page */
+function pgIco(){var z=$('#pr-pick .pr-igz'),pk=$('#pr-pick');if(!z||!pk||!z.offsetParent)return;var o=pk.querySelector('.pr-pgi');if(o)o.remove();
+ var I=[].slice.call(z.children);I.forEach(function(e){e.hidden=false});if(z.scrollHeight<=z.clientHeight+1)return;
+ var b=document.createElement('div');b.className='iv-pg pr-pgi';b.innerHTML='<button type="button" aria-label="Page précédente">‹</button><span>1 sur 2</span><button type="button" aria-label="Page suivante">›</button>';pk.appendChild(b);
+ var H=z.clientHeight,P=[[]],y0=null;
+ I.forEach(function(e){var t=e.offsetTop,bt=t+e.offsetHeight;if(y0===null)y0=t;if(bt-y0>H&&P[P.length-1].length){var L=P[P.length-1],n=[];if(L[L.length-1].tagName==='SMALL')n.push(L.pop());P.push(n);y0=n.length?n[0].offsetTop:t}P[P.length-1].push(e)});
+ P=P.filter(function(L){return L.some(function(e){return e.tagName!=='SMALL'})});if(P.length<2){b.remove();I.forEach(function(e){e.hidden=false});return}
+ var B=b.querySelectorAll('button'),k=0;P.forEach(function(L,i){if(L.some(function(e){return e.getAttribute('aria-pressed')==='true'}))k=i});
+ var va=function(){P.forEach(function(L,i){L.forEach(function(e){e.hidden=i!==k})});b.querySelector('span').textContent=(k+1)+' sur '+P.length;B[0].disabled=!k;B[1].disabled=k>=P.length-1};
+ B[0].addEventListener('click',function(ev){ev.stopPropagation();if(k){k--;va()}});B[1].addEventListener('click',function(ev){ev.stopPropagation();if(k<P.length-1){k++;va()}});va()}
 function btnI(k){return '<button type="button" class="pr-ib" data-prico="'+k+'" aria-pressed="'+(F.i===k)+'"><span class="pr-ii">'+icone(k)+'</span><span>'+esc(ICO[k][0])+'</span></button>'}
 /* 2/12 Cyril : « Modifier et créer plus simple, plus compact, en une page » → même forme que la dépense en widgets :
    l'icône ronde + le nom sur une ligne, le prix en grand avec les unités dessous, puis un bloc à lignes (une unité fait, famille). */
@@ -475,7 +489,7 @@ function corps(){var p=F,pr=p.k==='prestation';
   '</div>'}
 /* l'icône se devine pendant qu'on tape le nom (tant qu'on ne l'a pas choisie soi-même) */
 function devine(nom){return ORDRE.filter(function(k){return sansAcc(ICO[k][3]+' '+ICO[k][0]).split(/\s+/).some(function(w){return w.length>2&&sansAcc(nom).indexOf(w)>=0})})[0]}
-function brancher(){var qi=$('#pr-qi');if(qi)qi.addEventListener('input',function(){lireForm();F.qi=qi.value;var s=qi.selectionStart;rafraichir();var n=$('#pr-qi');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(e){}}});
+function brancher(){if($('#pr-pick .pr-igz'))requestAnimationFrame(function(){requestAnimationFrame(pgIco)});var qi=$('#pr-qi');if(qi)qi.addEventListener('input',function(){lireForm();F.qi=qi.value;var s=qi.selectionStart;rafraichir();var n=$('#pr-qi');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(e){}}});
  var d=$('#pr-d');if(d&&F.neuf)d.addEventListener('input',function(){if(F.imain)return;var m=devine(d.value);if(!m||m===F.i)return;F.i=m;F.f=ICO[m][2];var ii=$('.prf-ic .pr-ii');if(ii)ii.innerHTML=icone(m);var ir=NSLON()?null:$('.prf-ir b');if(ir)ir.innerHTML='<i class="prf-im">'+icone(m)+'</i>'+esc(ICO[m][0]);var iv=$('.prf-il .nsl-v');if(iv)iv.textContent=ICO[m][0];var ij=$('.prf-il .nsl-i');if(ij)ij.innerHTML=icone(m);var bt=$('.prf-ic');if(bt)bt.classList.add('on');var f=$('#pr-f');if(f)f.value=F.f});
  var pp=$('#pr-p'),qq=$('#pr-qq');[pp,qq].forEach(function(e){if(e)e.addEventListener('change',function(){var a=document.activeElement&&document.activeElement.id;lireForm();rafraichir();var n=a&&$('#'+a);if(n&&n!==e)n.focus()})})}
 function form(c,nom){var x=c&&liste().filter(function(p){return p.c===c})[0];
