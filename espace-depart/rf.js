@@ -230,6 +230,9 @@ function choses(){var D=A.donnees(),L=[];
   try{(window.PCCH&&PCCH.pasPrevenus?PCCH.pasPrevenus():[]).forEach(function(x){var n=x.qui.length;var J=[];try{J=PCCH.jours(x.id)||[]}catch(e){}var j0=J.filter(function(d){return d>=iso(auj())})[0];
     L.push({ic:"env",nb:n,t:"Prévenir · "+x.n,s:(n>2?x.qui.slice(0,2).join(", ")+" +"+(n-2):x.qui.join(" et "))+" · pas prévenu"+(n>1?"s":""),at:'data-rfprev="'+esc(x.id)+'"',
      x:[j0?"Sur le chantier "+jourC(j0):"",n>2?x.qui.join(", "):""]})})}catch(e){}
+  /* 11/12 véhicules (avec ou sans Cliky) : contrôle technique, entretien, assurance à 30 jours ou dépassés */
+  try{(window.PCJR&&PCJR.rappelsVehicules?PCJR.rappelsVehicules():[]).forEach(function(r){
+    L.push({ic:"cle",t:r.nom+" · "+r.veh,s:r.n<0?"Date dépassée":r.n===0?"C’est aujourd’hui":"Dans "+r.n+" jour"+(r.n>1?"s":""),dk:r.n<0?1:0,nb:0,rouge:1,at:'data-vhs2="'+esc(r.id)+'"',x:[jourC(r.d)]})})}catch(e){}
   (F.aFaire(D)||[]).filter(function(x){return x[4]!=="suivre"}).forEach(function(x){var T=TI[x[1]],n=x[0]||1;
     L.push({ic:T?T[0]:"arr",nb:n>1?n:0,t:T?T[1](n):(x[2]+" "+x[3]),s:x[6]||"",at:'data-accv="'+esc(x[5]||"devis")+'"',v:x[5]||"devis"})});
   return L}
@@ -370,7 +373,7 @@ function nsJour(j){var t=j.k===TOD(),m=moment(j),L;
   return h}
 function nsAfaire(){var L=choses();
   if(!L.length){var dz=evs(iso(plus(auj(),1)))[0];return '<div class="ns-r ns-vide"><span class="ns-ic">'+I.ok+'</span><span class="ns-tx"><b>Tout est à jour</b><small>'+(dz?"Demain "+esc(hh(dz.s))+" · "+esc(dz.t):"Rien à faire de plus aujourd’hui")+"</small></span></div>"}
-  return L.map(function(a){var rouge=a.dk||a.nb||/^Relancer|à valider|pas prévenu/.test(a.t+" "+a.s);
+  return L.map(function(a){var rouge=a.rouge||a.dk||a.nb||/^Relancer|à valider|pas prévenu/.test(a.t+" "+a.s);
     return '<button type="button" class="ns-r" '+a.at+'><span class="ns-ic">'+I[a.ic]+(rouge?'<i class="ns-dot"></i>':"")+'</span><span class="ns-tx"><b>'+esc(a.t)+"</b><small>"+esc(a.s)+"</small></span>"+NSCH+"</button>"}).join("")}
 function nsTitreJour(j){return j.k===TOD()?"Ma journée":lab(j.k)}
 function accueilNS(){var D=jours14(),j=D[SEL];
