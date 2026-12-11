@@ -336,3 +336,74 @@ html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):n
 html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg .dp-bas .dpw-ci svg :is(path,circle,rect,polyline,line){stroke:var(--ns-icf)!important}
 html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg .dp-bas .dpw-ct b{font-size:17px!important;font-weight:500!important;color:var(--ns-fg)!important}
 html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg .dp-bas .dpw-ct small{font-size:14px!important;color:var(--ns-mu)!important}
+
+/* ---------- 11/12 la FICHE CHANTIER au nouveau style : mêmes tuiles (forme validée), habit des maquettes ----------
+   tuiles blanches sans ombre, icône carrée noire, nombre important en rouge sans rond, nombre normal en gris ;
+   « Ensuite » = une rangée blanche sous l'essentiel (plus de bande grise d'un bord à l'autre) */
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx .chw{background:var(--ns-card)!important;box-shadow:none!important;border:0!important;color:var(--ns-fg)!important;font-family:var(--ns-font)!important}
+html.ns[data-theme=dark] body:not(#z) .view.rfpg #chx .chw{box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx :is(.chw-ri,.chw-i){background:var(--ns-icb)!important;color:var(--ns-icf)!important;border-radius:28%!important;box-shadow:none!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx :is(.chw-ri,.chw-i) svg{color:var(--ns-icf)!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx :is(.chw-ri,.chw-i) svg:not(.pci) :is(path,circle,rect,line,polyline,polygon,ellipse){stroke:var(--ns-icf)!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx :is(.chw-ri,.chw-i) svg.pci{background-color:var(--ns-icf)!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx :is(.chw-rn,.chw-P b,.chw-l1 b){color:var(--ns-fg)!important;font-family:var(--ns-font)!important;letter-spacing:-.01em!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx .chw small{color:var(--ns-mu)!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx i.chw-b{background:none!important;box-shadow:none!important;color:var(--ns-red)!important;font-style:normal!important;font-weight:700!important;font-size:15px!important;min-width:0!important;height:auto!important;padding:0!important;border-radius:0!important;line-height:1!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx i.chw-nb{background:none!important;box-shadow:none!important;color:var(--ns-mu)!important;font-style:normal!important;font-weight:600!important;font-size:15px!important;min-width:0!important;height:auto!important;padding:0!important;border-radius:0!important;line-height:1!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx .chw-n{color:var(--ns-fg)!important;font-family:var(--ns-font)!important;font-weight:500!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx .chw-msg{background:var(--ns-icb2)!important;border-radius:12px!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx .chw-msg.moi{background:var(--ns-fg)!important;color:var(--ns-card)!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx .chw-msg.moi small{color:inherit!important;opacity:.7}
+html.ns body:not(#z) .rfb.ns-pb.rf-hb>.rfmore.rf-hgo{margin:10px 16px 0!important;padding:11px 14px!important;background:var(--ns-card)!important;border:0!important;border-radius:14px!important;font-size:14px!important;color:var(--ns-mu)!important;align-items:center!important;gap:10px!important;width:auto!important}
+html.ns body:not(#z) .rfb.ns-pb.rf-hb>.rfmore.rf-hgo>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ns body:not(#z) .rfb.ns-pb.rf-hb>.rfmore.rf-hgo em{font-style:normal!important;color:var(--ns-fg)!important;font-weight:600!important;display:flex!important;align-items:center;gap:2px;flex:none;white-space:nowrap}
+html.ns body:not(#z) .rfb.ns-pb.rf-hb>.rfmore.rf-hgo em svg{width:14px!important;height:14px!important;color:var(--ns-mu)!important}
+html.ns body:not(#z) .rfb.ns-pb.rf-hb .rft small.rfh-k{font-size:14px!important}
+html.ns body:not(#z) .rfb.ns-pb.rf-hb .rft h1{font-size:26px!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx .chw-S>i:is(.chw-b,.chw-nb){position:absolute!important;top:3px!important;right:4px!important;left:auto!important}
+@media (max-height:700px){html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg #chx .chw-P .chw-mt{display:none!important}}
+
+/* ---------- 11/12 sous-pages du chantier (Fournitures, Planning, Documents, Photos, Finances…) : mêmes tuiles, habit nouveau style ---------- */
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #chx :is(.fo-tu,.ch-dos-t,.ch-st,.fnl,.phx){font-family:var(--ns-font)!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #chx :is(.fo-ti,.ch-dos-i,.phx-go,.fnl-i){background:var(--ns-icb)!important;color:var(--ns-icf)!important;border-radius:28%!important;box-shadow:none!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #chx :is(.fo-ti,.ch-dos-i,.phx-go,.fnl-i) svg{color:var(--ns-icf)!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #chx :is(.fo-ti,.ch-dos-i,.phx-go,.fnl-i) svg:not(.pci) :is(path,circle,rect,line,polyline,polygon,ellipse){stroke:var(--ns-icf)!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #chx :is(.fo-ti,.ch-dos-i,.phx-go,.fnl-i) svg.pci{background-color:var(--ns-icf)!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #chx i.fo-pt{background:none!important;box-shadow:none!important;color:var(--ns-red)!important;font-style:normal!important;font-weight:700!important;font-size:16px!important;min-width:0!important;height:auto!important;padding:0!important;border-radius:0!important;line-height:1!important}
+/* la barre d'outils du bas d'une sous-page ou d'une fenêtre : en verre comme la barre du bas, le geste principal en pilule noire */
+html.ns.rf #rfout{background:var(--ns-glass)!important;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--ns-glass-edge)!important;font-family:var(--ns-font)}
+html.ns.rf #rfout .rfo-s{color:var(--ns-fg)!important}
+html.ns.rf #rfout .rfo-s:active{background:var(--ns-glass-on)!important}
+html.ns.rf #rfout .rfo-p{background:var(--ns-fg)!important;color:var(--ns-card)!important}
+
+/* le Planning du chantier : le même Mois que le Planning (règle « tous les calendriers identiques ») */
+/* le Mois : le calendrier de l'Espace dans une carte blanche, sans cases ; aujourd'hui rond noir ; points gris à droite du numéro ; chantier = fond très léger + contour fin */
+#chag-mo{padding:8px 6px 6px}
+#chag-mo .rfpm{margin:0!important}
+html.ns body:not(#z) #chag-mo .rfmg{gap:4px 0!important;background:none!important;padding:0!important}
+html.ns body:not(#z) #chag-mo .rf-wd{font-size:12px!important;font-weight:600!important;color:var(--ns-mu)!important;padding:2px 0 4px!important}
+html.ns body:not(#z) #chag-mo .rfmg button{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;color:var(--ns-fg)!important;padding:0!important;align-items:center!important;justify-content:flex-start!important}
+html.ns body:not(#z) #chag-mo .rfmg button>span:first-child{position:relative;width:30px;height:30px;margin-top:4px;border-radius:50%;display:flex!important;align-items:center;justify-content:center;font-size:16px!important;font-weight:500!important;z-index:2}
+html.ns body:not(#z) #chag-mo .rfmg button.rf-on>span:first-child{background:var(--ns-fg)!important;color:var(--ns-card)!important;font-weight:600!important}
+html.ns body:not(#z) #chag-mo .rfmg button.rf-ot>span:first-child,html.ns body:not(#z) #chag-mo .rfmg button.rf-we>span:first-child{color:var(--ns-mu)!important}
+html.ns body:not(#z) #chag-mo .rfmg .rf-pts{position:absolute!important;top:6px!important;left:calc(50% + 17px)!important;right:auto!important;bottom:auto!important;display:flex!important;flex-direction:column!important;gap:2px!important;width:auto!important;transform:none!important;z-index:3}
+html.ns body:not(#z) #chag-mo .rfmg .rf-pts i{width:4px!important;height:4px!important;border-radius:50%!important;background:var(--ns-mu)!important;opacity:.8!important;margin:0!important}
+html.ns body:not(#z) #chag-mo .rf-br{background:rgba(118,118,128,.08)!important;border-top:1px solid rgba(118,118,128,.28)!important;border-bottom:1px solid rgba(118,118,128,.28)!important;box-shadow:none!important;color:var(--ns-fg)!important}
+html.ns body:not(#z) #chag-mo .rf-br.d{border-left:1px solid rgba(118,118,128,.28)!important}
+html.ns body:not(#z) #chag-mo .rf-br.f{border-right:1px solid rgba(118,118,128,.28)!important}
+html.ns body:not(#z) #chag-mo .rf-br .rf-av{background:var(--ns-card)!important;color:var(--ns-fg)!important;box-shadow:0 0 0 1px rgba(118,118,128,.3)!important}
+html.ns body:not(#z) #chag-mo .rf-br .rf-nm b{color:var(--ns-fg)!important;font-weight:500!important}
+html.ns body:not(#z) #chag-mo .rf-br .rf-nm small{display:none!important}
+html.ns body:not(#z) #chag-mo .rf-br.pa{opacity:.55}
+html.ns body:not(#z) #chag-mo .rfmg button::before,html.ns body:not(#z) #chag-mo .rfmg button::after{display:none!important;content:none!important}
+html.ns body:not(#z) #chag-mo .rfmg button.rf-on{background:none!important}
+html.ns body:not(#z) #chag-mo .rfmg button.rf-on>span:first-child{background:var(--ns-fg)!important;color:var(--ns-card)!important}
+html.ns body:not(#z) #chag-mo .rfmg button>span:first-child{height:30px!important;width:30px!important;min-height:0!important;line-height:30px!important}
+html.ns body:not(#z) #chag-mo .rfmg .rf-pts{gap:3px!important}
+html.ns body:not(#z) #chag-mo .rf-br{background:#F2F2F4!important}
+html.ns[data-theme=dark] body:not(#z) #chag-mo .rf-br{background:#2A2A2D!important}
+html.ns body:not(#z) #chag-mo .rf-br-h{background:var(--ns-mu)!important;opacity:.5}
+html.ns body:not(#z) #chag-mo .rfmg button>span:first-child{border-radius:50%!important}
+html.ns body:not(#z) #chag-mo .rf-br-h{display:none!important}
+html.ns body:not(#z) #chx #chag-mo{background:var(--ns-card)!important;border-radius:14px!important;padding:8px 6px 6px!important;font-family:var(--ns-font)}
+html.ns[data-theme=dark] body:not(#z) #chx #chag-mo{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 0 1px rgba(255,255,255,.05)}
