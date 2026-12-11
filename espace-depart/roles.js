@@ -248,7 +248,7 @@ function lienApres(o){return function(){
     f.onsubmit=function(e){e.preventDefault();var t=i.value.trim(),ml=im.value.trim();if(ml&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(ml)){X.toast('L\'e-mail','Il n\'est pas lisible : vérifiez-le, ou laissez vide.');im.focus();return}if(!t&&!ml){X.toast('Son portable ou son e-mail','Il faut au moins l\'un des deux pour lui envoyer son lien.');i.focus();return}if(t&&t.replace(/\D/g,'').length<10){X.toast('Le numéro de portable','Il faut 10 chiffres, ou laissez vide pour l\'envoyer par e-mail.');i.focus();return}
       var b=$('#rl-lien');b.hidden=false;b.innerHTML='<span>Préparation du lien…</span>';
       api('/espace/equipe-acces',Object.assign({op:'lien'},t?{tel:t}:{},ml?{mail:ml}:{},o.corps)).then(function(x){
-      if(!x.ok){b.innerHTML='<span>'+esc(x.erreur||'Le service ne répond pas. Réessayez dans un instant.')+'</span>';return}
+      if(!x.ok){b.innerHTML='<span class="ng-err" role="alert">'+esc(x.erreur||'Le service ne répond pas. Réessayez dans un instant.')+'</span>';return}
       f.hidden=true;var rc=$('#rl-cree');if(rc)rc.hidden=true;if(rfT()){var xi=$('#x-in');if(xi)xi.classList.add('rl-fait')}/* 7/12 : l'explication part une fois le lien créé (le message la redit), pour que tout tienne sans défiler sur iPhone SE */var ex=f.previousElementSibling;while(ex){if(ex.matches('p.hint'))ex.hidden=true;ex=ex.previousElementSibling}var qui=esc(o.qui);
       var txt='Bonjour, voici votre accès '+(o.corps.kind?'au chantier « '+(o.chn||'')+' » ':'à l\'Espace ')+'de '+(ENT()||'l\'entreprise')+' : '+x.lien+(x.sms?' (un code vous sera envoyé par SMS à l\'ouverture)':'');
       b.innerHTML='<span>Lien personnel de '+qui+' · valable 7 jours, une seule fois</span><b>'+esc(x.lien)+'</b>'+
