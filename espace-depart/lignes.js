@@ -33,18 +33,18 @@
   [].forEach.call(c.children,function(r){r.classList.remove('nsl-1','nsl-n')});if(V.length){V[0].classList.add('nsl-1');V[V.length-1].classList.add('nsl-n')}
   var g=c.parentNode;g.hidden=!V.length})}
  /* pages ‹ › : chaque ligne (ou rangée de choix) va sur une page ; un groupe coupé garde son titre sur sa première page seulement */
- function pages(z){if(!z.offsetParent||z.dataset.nslp)return;z.dataset.nslp=1;bouts(z);
+ function pages(z){if(!z.offsetParent||z.dataset.nslp)return;z.dataset.nslp=1;bouts(z);suit(z);z._nslH=z.clientHeight;
   if(!z.clientHeight||z.scrollHeight<=z.clientHeight+1)return;
   /* la barre ‹ › se pose d'abord : on coupe avec la place qui reste vraiment au-dessus d'elle */
   var b=d.createElement('div');b.className='iv-pg nsl-pg';b.innerHTML='<button type="button" aria-label="Page précédente">‹</button><span>1 sur 2</span><button type="button" aria-label="Page suivante">›</button>';
-  z.parentNode.insertBefore(b,z.nextSibling);var H=z.clientHeight;
+  z.parentNode.insertBefore(b,z.nextSibling);var H=z.clientHeight;z._nslH=H;
   /* la carte du haut (.nsl-h) et les petites phrases (.nsl-p) comptent aussi dans la hauteur des pages */
   var U=[].slice.call(z.querySelectorAll(':scope>.nsl-h,.nsl-c>*,.nsl-q,:scope>.nsl-p')),zt=z.getBoundingClientRect().top,bar=0,P=[[]],y0=null;
   U.forEach(function(u){var g=u.closest('.nsl-g');if(!g){var tp=u.getBoundingClientRect().top-zt,bt=u.getBoundingClientRect().bottom-zt;if(y0===null)y0=tp;if(bt-y0>H-bar&&P[P.length-1].length){P.push([]);y0=tp}P[P.length-1].push(u);return}
    var t=g.querySelector(':scope>.nsl-t'),first=u.classList.contains('nsl-q')||u===g.querySelector('.nsl-c').firstElementChild;
    var top=(first&&t?t.getBoundingClientRect().top:u.getBoundingClientRect().top)-zt,bot=u.getBoundingClientRect().bottom-zt;
    if(y0===null)y0=top;if(bot-y0>H-bar&&P[P.length-1].length){P.push([]);y0=top}P[P.length-1].push(u)});
-  if(P.length<2){b.remove();return}
+  if(P.length<2){b.remove();z._nslH=z.clientHeight;return}
   var B=b.querySelectorAll('button'),k=0;
   var va=function(){P.forEach(function(L,i){L.forEach(function(u){u.hidden=i!==k})});
    [].forEach.call(z.querySelectorAll('.nsl-g'),function(g){var q=g.querySelector(':scope>.nsl-q');if(q){g.hidden=q.hidden;return}});
@@ -54,10 +54,16 @@
   /* une case remplie avec le clavier passe à la page où elle est */
   z.addEventListener('focusin',function(ev){for(var i=0;i<P.length;i++)if(P[i].some(function(u){return u.contains(ev.target)})){if(i!==k){k=i;va()}break}});
   z.nslPage=function(i){k=Math.max(0,Math.min(P.length-1,i));va()};va()}
+ /* tout remettre comme avant le découpage (lignes visibles, sans barre ‹ ›) */
+ function raz(z){delete z.dataset.nslp;var n=z.nextElementSibling;if(n&&n.classList.contains('nsl-pg'))n.remove();[].forEach.call(z.querySelectorAll('[hidden]'),function(u){if(u.matches('.nsl-c>*,.nsl-q,.nsl-g,.nsl-t,.nsl-h,.nsl-p'))u.hidden=false})}
+ /* la place de la zone change après l'ouverture (carte du haut remplie plus tard, police, iPhone SE) : on recoupe,
+    sinon on garde des pages trop courtes (« 1 sur 3 » avec 2 lignes et du vide au-dessus de la barre) */
+ function suit(z){if(z._nslRo||!window.ResizeObserver)return;z._nslRo=new ResizeObserver(function(){if(!z.isConnected){z._nslRo.disconnect();return}
+  if(z._nslH!=null&&z.dataset.nslp&&Math.abs(z.clientHeight-z._nslH)>6){raz(z);tout()}});z._nslRo.observe(z)}
  var t=0;function tout(){clearTimeout(t);t=setTimeout(function(){[].forEach.call(d.querySelectorAll('#x-in .nsl'),pages)},30)}
  function go(){var xi=d.getElementById('x-in');if(!xi)return setTimeout(go,300);new MutationObserver(tout).observe(xi,{childList:true,subtree:true});
   /* nouvelle taille d'écran (iPad tourné) : on recoupe les pages */
-  addEventListener('resize',function(){[].forEach.call(d.querySelectorAll('#x-in .nsl'),function(z){delete z.dataset.nslp;var n=z.nextElementSibling;if(n&&n.classList.contains('nsl-pg'))n.remove();[].forEach.call(z.querySelectorAll('[hidden]'),function(u){if(u.matches('.nsl-c>*,.nsl-q,.nsl-g,.nsl-t,.nsl-h,.nsl-p'))u.hidden=false})});tout()})}
+  addEventListener('resize',function(){[].forEach.call(d.querySelectorAll('#x-in .nsl'),raz);tout()})}
  if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',go);else go();
  window.NSL={li:li,champ:champ,grp:grp,choix:choix,zone:zone,haut:haut,e:e,pages:function(){tout()}};
 })();
