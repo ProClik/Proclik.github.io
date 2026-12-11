@@ -343,7 +343,7 @@ function matAjout(c){var S=matSug(c),deja={},pris={},NV=[],PM={},PMo=[],MK=null,
     une tuile touchée = sa page (la recherche cherche dedans), ‹ ramène aux tuiles. La recherche marche aussi dès la 1re page (partout).
     MK : null = 1re page, 'outils', ou le nom de la marque. */
  var MKS=window.PCMACH?PCMACH.marques:[],
-  tk=function(x){return '<button type="button" class="mt-t mt-c mt-mkt mt-mkn" style="--mk:'+x.c+'" data-matmk="'+esc(x.m)+'"><b>'+(x.t?'<span class="mt-mkl">'+esc(x.m)+'</span><span class="mt-mkc">'+esc(x.t)+'</span>':esc(x.m))+'</b><small>'+x.n+' machines</small></button>'},
+  tk=function(x){return '<button type="button" class="mt-t mt-c mt-mkt mt-mkn" style="--mk:'+x.c+'" data-matmk="'+esc(x.m)+'"><span class="mt-i mt-mki mt-nsi">'+esc(x.m.charAt(0))+'</span><b>'+(x.t?'<span class="mt-mkl">'+esc(x.m)+'</span><span class="mt-mkc">'+esc(x.t)+'</span>':esc(x.m))+'</b><small>'+x.n+' machines</small></button>'},
   to=function(){var n=S.filter(function(k){return !deja[k]}).length;return '<button type="button" class="mt-t mt-c mt-mkt" data-matmk="outils"><span class="mt-i">'+SVG(MATC[MATC.length-1][2])+'</span><b>Outils</b><small>'+(n?n+' conseillé'+(n>1?'s':''):A.length+' outils')+'</small></button>'};
  /* 9/12 Cyril : « quand j'écris dans la case ça devrait rechercher dedans et non créer un matériel ; il faudrait un bouton pour ça »
     → la case CHERCHE dans la liste (fenêtre de saisie de l'Espace, la liste se filtre en direct, ce qu'elle trouve est proposé dedans) ;
@@ -409,7 +409,7 @@ function monMatOuvrir(){var S=JSON.parse(JSON.stringify(monMat())),sel=null,C=MA
  var grille=function(){var g=$('#mm-g');if(!g)return;var nx=g.nextElementSibling;if(nx&&nx.classList.contains('iv-pg'))nx.remove();delete g.dataset.ivpg;g.style.gridTemplateRows='';var L=Cf();
   var W=mots(mmq),Mm=S._mach.filter(function(m){if(!W.length)return true;var x=mmX(m),n=sansAc(x?x.m+' '+x.r+' '+matCat(m.k)[1]:'');return W.every(function(w){return n.indexOf(w)>=0})});
   g.innerHTML=(W.length?'':mmTuA())+Mm.map(mmTu).join('')+L.map(tu).join('')+(L.length||Mm.length?'':'<div class="mt-vide"><b>Aucun outil « '+esc(mmq.trim())+' »</b><small>Essayez un autre mot</small></div>')};
- var peint=function(){var g=$('#mm-g'),e=$('#mm-e');if(!g||!e)return;if(!g.children.length)grille();else [].forEach.call(g.querySelectorAll('[data-mmk]'),function(b){var x=matCat(b.dataset.mmk),t=document.createElement('div');t.innerHTML=tu(x);var n=t.firstChild;b.className=n.className;b.setAttribute('aria-pressed',n.getAttribute('aria-pressed'));if(b.innerHTML!==n.innerHTML)b.innerHTML=n.innerHTML});e.innerHTML=ed();var n=tot().length,b=$('#mm-ok');if(b)b.textContent='Enregistrer'+(n?' ('+n+')':'')};
+ var peint=function(){var g=$('#mm-g'),e=$('#mm-e');if(!g||!e)return;if(!g.children.length)grille();else [].forEach.call(g.querySelectorAll('[data-mmk]'),function(b){var x=matCat(b.dataset.mmk),t=document.createElement('div');t.innerHTML=tu(x);var n=t.firstChild;var pa=b.classList.contains('pg-a'),pz=b.classList.contains('pg-z');b.className=n.className;if(pa)b.classList.add('pg-a');if(pz)b.classList.add('pg-z');b.setAttribute('aria-pressed',n.getAttribute('aria-pressed'));if(b.innerHTML!==n.innerHTML)b.innerHTML=n.innerHTML});e.innerHTML=ed();var n=tot().length,b=$('#mm-ok');if(b)b.textContent='Enregistrer'+(n?' ('+n+')':'')};
  X.xopen('Mon matériel','Ce que vous avez au dépôt ou dans le camion','<div class="mt-w mm-w"><div class="mt-g mt-g4 mt-sc" id="mm-g"></div><div class="mt-r"><div class="mt-s"><span class="mt-li"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><input id="mm-s" data-nogr data-sxq data-sxok="Chercher" data-sxvide="Aucun outil de ce nom" placeholder="Chercher un outil" aria-label="Chercher un outil" autocomplete="off"><button type="button" class="mt-sx" id="mm-sx" aria-label="Effacer la recherche" hidden>'+IC.croix+'</button></div></div><div id="mm-e"></div></div>',
   '<button class="btn" data-xclose>Annuler</button><button class="btn go" id="mm-ok">Enregistrer</button>',function(){
   peint();
@@ -439,8 +439,15 @@ function mmFiche(S,id,neuf){var m=S._mach.filter(function(y){return y.id===id})[
  var h='<div class="iv-f"><div class="iv-p n3">'+MM_E.map(function(y){return '<button type="button" class="rs-t rs-b mm-eb'+(y[0]===e?' on':'')+'" data-mme="'+y[0]+'" aria-pressed="'+(y[0]===e)+'"><span class="rs-i"><i class="mm-et mm-'+y[0]+'"></i></span><b>'+y[1]+'</b></button>'}).join('')+'</div>'+
   '<div class="iv-2"><label class="rs-t iv-in"><small>Entrée dans le stock</small><input type="date" id="mm-d" value="'+esc(m.d||mmAuj())+'" max="'+mmAuj()+'"></label>'+
   '<button type="button" class="rs-t rs-b iv-icb" id="mm-del"><span class="rs-i">'+IC.croix+'</span><b>Retirer</b></button></div></div>';
+ /* 11/12 Cyril (nouveau style, consigne pour toutes les fenêtres de saisie) : plus de grandes tuiles de champs → l'essentiel en grand dans la
+    carte blanche (l'état), les 3 choix courts en une rangée, puis des lignes nom à gauche / valeur à droite comme les Réglages de l'iPhone.
+    Mêmes boutons (data-mme, #mm-d, #mm-del) : rien ne change dans ce qu'ils font. */
+ if(document.documentElement.classList.contains('ns'))h='<div class="ns-mmf"><div class="ns-mmh"><small>'+esc((x.m?x.m+' · ':'')+(x.p||''))+'</small><b id="mm-hst"><i class="mm-et mm-'+e+'"></i><span>'+esc(mmE(e))+'</span></b>'+(m.dc?'<small>depuis le '+esc(mmJour(m.dc))+'</small>':'')+'</div>'+
+  '<div class="ns-mmseg" role="radiogroup" aria-label="État">'+MM_E.map(function(y){return '<button type="button" class="mm-eb'+(y[0]===e?' on':'')+'" data-mme="'+y[0]+'" role="radio" aria-pressed="'+(y[0]===e)+'"><i class="mm-et mm-'+y[0]+'"></i>'+y[1]+'</button>'}).join('')+'</div>'+
+  '<div class="ns-mmg"><label class="ns-mmr"><span>Entrée dans le stock</span><input type="date" id="mm-d" value="'+esc(m.d||mmAuj())+'" max="'+mmAuj()+'"></label></div>'+
+  '<div class="ns-mmg"><button type="button" class="ns-mmr ns-mmdel" id="mm-del"><b>Retirer de mon matériel</b></button></div></div>';
  X.xopen(x.m+' '+x.r,x.p+(m.d?' · depuis le '+mmJour(m.d):''),h,'<button class="btn" data-xclose id="mm-an">Annuler</button><button class="btn go" id="mm-fok">Enregistrer</button>',function(){
-  $$('#xsheet [data-mme]').forEach(function(b){b.addEventListener('click',function(){e=b.dataset.mme;$$('#xsheet [data-mme]').forEach(function(y){var on=y===b;y.classList.toggle('on',on);y.setAttribute('aria-pressed',String(on))})})});
+  $$('#xsheet [data-mme]').forEach(function(b){b.addEventListener('click',function(){e=b.dataset.mme;$$('#xsheet [data-mme]').forEach(function(y){var on=y===b;y.classList.toggle('on',on);y.setAttribute('aria-pressed',String(on))});var hs=$('#xsheet #mm-hst');if(hs)hs.innerHTML='<i class="mm-et mm-'+e+'"></i><span>'+esc(mmE(e))+'</span>'})});
   /* une machine qu'on vient de choisir puis Annuler : elle n'est pas gardée */
   var an=$('#xsheet #mm-an');if(an&&neuf)an.addEventListener('click',function(){S._mach=S._mach.filter(function(y){return y.id!==id})},true);
   $('#xsheet #mm-fok').addEventListener('click',function(){var d=($('#xsheet #mm-d')||{}).value||m.d;if(e!==m.e)m.dc=mmAuj();m.e=e;m.d=d;X.xretour()});
@@ -450,7 +457,7 @@ function mmFiche(S,id,neuf){var m=S._mach.filter(function(y){return y.id===id})[
 function mmChoisir(cb){if(!window.PCMACH)return;var MKS=PCMACH.marques,MK=null,FAM=null,q='';
  var FAMS=[['perc','Perçage','perfo',['perce','percu','pangl','perfo','piq','carot']],['viss','Vissage','visse',['visse','choc','boul','plaq','cliq']],['scie','Sciage','scie',['scie','plong','scsau','sabre','onglet','table','ruban','isol','tronc','decoup','carre','cisa','rainu']],['meul','Meulage','meul',['meul','mdroit','polis']],['ponc','Ponçage et rabot','exc',['exc','vibp','delta','bande','ponc','rabot']],['bois','Défonceuse et multi','defon',['defon','lamel','multi']],['fix','Fixation et sertissage','cloue',['cloue','rivet','mastic','sert','coupc']],['mes','Mesure et laser','laser',['laser','tele','detec']],['chan','Chantier','aspi',[]]],
   famDe=function(k){for(var i=0;i<FAMS.length-1;i++)if(FAMS[i][3].indexOf(k)>=0)return FAMS[i][0];return 'chan'},LQ=PCMACH.liste;
- var tk=function(x){return '<button type="button" class="mt-t mt-c mt-mkt mt-mkn" style="--mk:'+x.c+'" data-mcmk="'+esc(x.m)+'"><b>'+(x.t?'<span class="mt-mkl">'+esc(x.m)+'</span><span class="mt-mkc">'+esc(x.t)+'</span>':esc(x.m))+'</b><small>'+x.n+' machines</small></button>'},
+ var tk=function(x){return '<button type="button" class="mt-t mt-c mt-mkt mt-mkn" style="--mk:'+x.c+'" data-mcmk="'+esc(x.m)+'"><span class="mt-i mt-mki mt-nsi">'+esc(x.m.charAt(0))+'</span><b>'+(x.t?'<span class="mt-mkl">'+esc(x.m)+'</span><span class="mt-mkc">'+esc(x.t)+'</span>':esc(x.m))+'</b><small>'+x.n+' machines</small></button>'},
   tf=function(y,n){return '<button type="button" class="mt-t mt-c mt-mq mt-fam" style="--mk:'+PCMACH.couleur(MK)+'" data-mcfam="'+y[0]+'"><span class="mt-i">'+matIc(y[2])+'<i class="mt-mkd"></i></span><b>'+esc(y[1])+'</b><small>'+n+' modèle'+(n>1?'s':'')+'</small></button>'},
   tm=function(x){return '<button class="mt-t mt-c mt-mq" style="--mk:'+PCMACH.couleur(x.m)+'" type="button" data-mcm="'+esc(x.id)+'"><span class="mt-i">'+matIc(x.k)+'<i class="mt-mkd"></i></span><em class="mt-mkm">'+esc(PCMACH.court(x.m))+'</em><b>'+esc(x.r)+'</b><small>'+esc(x.c||x.p)+'</small></button>'},
   sous=function(){var st=$('#x-s');if(!st)return;var mo=MKS.filter(function(x){return x.m===MK})[0],nf=FAM?LQ.filter(function(x){return x.m===MK&&famDe(x.k)===FAM}).length:0;st.textContent=mo?(FAM?mo.m+' · '+(FAMS.filter(function(y){return y[0]===FAM})[0]||[])[1]+' · '+nf:mo.m+' · '+mo.n+' machines'):'Choisissez la marque'},
@@ -3578,12 +3585,19 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
      RÈGLE « jamais de blocs allongés » : une tuile n'est jamais plus haute que large ni plus de 1,25 fois plus large que haute ;
      ce qui reste de place reste en bas (tant pis). Mêmes tuiles sur SE, grand iPhone et iPad. */
   var cg=parseFloat(cs.columnGap)||gap,w=(g.getBoundingClientRect().width-(cols-1)*cg)/cols,hb=Math.max(Math.min(hmin,w),w/1.25);
-  var rows=Math.max(1,Math.floor((H+gap)/(hb+gap))),hr=Math.floor(Math.min(w,(H-(rows-1)*gap)/rows)),per=rows*cols,np=Math.ceil(T.length/per),pg=0;
-  if(np<=1){bar.remove();g.style.gridTemplateRows='repeat('+Math.ceil(T.length/cols)+','+hr+'px)';return}
+  var rows=Math.max(1,Math.floor((H+gap)/(hb+gap))),hr=Math.floor(Math.min(w,(H-(rows-1)*gap)/rows));
+  /* 11/12 nouveau style : la grille est une LISTE (lignes de hauteur fixe --ns-rowh, sans écart) → autant de lignes que la place en tient */
+  var rh=parseFloat(cs.getPropertyValue('--ns-rowh'));if(rh>0){gap=parseFloat(cs.rowGap)||0;rows=Math.max(1,Math.floor((H+gap)/(rh+gap)));hr=rh}
+  var per=rows*cols,np=Math.ceil(T.length/per),pg=0;
+  /* première et dernière ligne visibles (coins arrondis du groupe, pas de trait au-dessus de la première) */
+  var bouts=function(){var V=T.filter(function(t){return !t.hidden});T.forEach(function(t){t.classList.remove('pg-a','pg-z')});if(V.length){V[0].classList.add('pg-a');V[V.length-1].classList.add('pg-z')}};
+  if(np<=1){bar.remove();g.style.gridTemplateRows='repeat('+Math.ceil(T.length/cols)+','+hr+'px)';bouts();return}
   g.style.gridTemplateRows='repeat('+rows+','+hr+'px)';
   var b=bar.querySelectorAll('button'),sp=bar.querySelector('span');
-  var va=function(){T.forEach(function(t,i){t.hidden=i<pg*per||i>=pg*per+per});sp.textContent=(pg+1)+' sur '+np;b[0].disabled=pg===0;b[1].disabled=pg>=np-1};
-  b[0].addEventListener('click',function(){if(pg>0){pg--;va()}});b[1].addEventListener('click',function(){if(pg<np-1){pg++;va()}});va()}
+  var va=function(){T.forEach(function(t,i){t.hidden=i<pg*per||i>=pg*per+per});sp.textContent=(pg+1)+' sur '+np;b[0].disabled=pg===0;b[1].disabled=pg>=np-1;bouts()};
+  b[0].addEventListener('click',function(){if(pg>0){pg--;va()}});b[1].addEventListener('click',function(){if(pg<np-1){pg++;va()}});va();
+  /* liste : si la place a changé juste après (barre ‹ ›, carte du dessous), on recompte les lignes pour qu'aucune ne soit coupée */
+  if(rh>0)setTimeout(function(){if(!g.isConnected||!bar.isConnected||pg)return;var H2=g.getBoundingClientRect().height;if(Math.floor((H2+gap)/(rh+gap))!==rows){bar.remove();delete g.dataset.ivpg;g.style.gridTemplateRows='';T.forEach(function(t){t.hidden=false});pages(g)}},120)}
  /* 8/12 Cyril « je n'aime pas du tout les blocs allongés… même s'il y a de la place, tant pis » : les tuiles restent à peu près
     carrées (hauteur ≤ largeur, jamais plus de 1,25 fois plus large que haute). S'il reste de la place, elle reste en bas.
     Téléphone : 2 colonnes ; grand écran (≥ 600 px) : jusqu'à 3. Le même calcul sur SE et grand iPhone donne les mêmes tuiles. */
