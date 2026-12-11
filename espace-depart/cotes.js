@@ -54,7 +54,9 @@ function rendre(){var A=tous(),ids=Object.keys(A).sort(function(a,b){return (A[b
 var ov=d.createElement('div');ov.className='ctov';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Prise de cotes');
 ov.innerHTML='<iframe title="Prise de cotes" allow="camera; microphone"></iframe>';d.body.appendChild(ov);var fr=$('iframe',ov);
 function ouvrir(id){var r=tous()[id]||{};var q='r='+encodeURIComponent(id)+'&embed=1&v='+V;
- if(!tous()[id]){var art=lsG('pc-vrai-artisan',{})||{};q+='&c='+encodeURIComponent(nouv.c||'Sans chantier')+(art.prenom?'&qui='+encodeURIComponent(art.prenom):'')}
+ if(!tous()[id]){var art=lsG('pc-vrai-artisan',{})||{};q+='&c='+encodeURIComponent(nouv.c||'Sans chantier')+(art.prenom?'&qui='+encodeURIComponent(art.prenom):'')+(nouv.fam?'&fam='+encodeURIComponent(nouv.fam):'')}
+ /* 11/12 nouveau style : la prise de cotes s'habille comme l'Espace (titre sur le fond, cartes blanches, bas en verre) */
+ if(d.documentElement.classList.contains('ns'))q+='&ns=1';
  /* nouveau style (téléphone) : la menuiserie se dessine au trait fin en haut de chaque question */
  if(d.documentElement.classList.contains('rf'))q+='&rf=1';
  fr.src='cotes.html?'+q;ov.hidden=false;d.body.style.overflow='hidden'}
@@ -67,13 +69,22 @@ addEventListener('message',function(e){if(e.source!==fr.contentWindow)return;var
   var b=d.createElement('button');b.hidden=true;b.setAttribute('data-openplan','Plan · '+(m.c||'chantier'));d.body.appendChild(b);b.click();b.remove()}});
 
 /* ---------- nouveau relevé : pour quel chantier ? ---------- */
-var nouv={c:''};
+var nouv={c:'',fam:''};var FAMN={fen:'une fenêtre',porte:'une porte',volet:'un volet'};
 var sh=d.createElement('div');sh.className='ctnew';sh.hidden=true;d.body.appendChild(sh);
 function noms(){var L=(lsG('pc-vrai-liste',null)||{}).demandes||[],vu={},R=[];
  L.forEach(function(x){var n=(x.client||'').trim();if(n&&!vu[n]){vu[n]=1;R.push(n+(x.ville?' · '+x.ville:''))}});
  if(!R.length&&!d.documentElement.classList.contains('pcvrai'))R=['M. et Mme Durand · Voiron'];
  return R.slice(0,6)}
-function choisir(){var N=noms();sh.innerHTML='<div><h3>Pour quel chantier ?</h3>'+
+function choisir(fam){nouv.fam=typeof fam==='string'&&FAMN[fam]?fam:'';var N=noms();
+ /* 11/12 nouveau style : une fenêtre plein écran comme les autres (titre sur le fond, chantiers en rangées, bas en verre) */
+ if(d.documentElement.classList.contains('ns')){var ini=function(n){var w=String(n||'').split(' · ')[0].replace(/^(M\.? et Mme|Mme|M\.|SCI|SARL|SAS)\s+/i,'').split(/\s+/).filter(Boolean);return ((w[0]||'?')[0]+(w[1]?w[1][0]:'')).toUpperCase()};
+  sh.className='ctnew ns-ctw';sh.innerHTML='<div class="ns-ctwi"><div class="ns-ctwh"><button type="button" class="ns-ctwx" data-ct-x aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><small>'+(nouv.fam?'Mesurer '+FAMN[nouv.fam]:'Nouvelle prise de cotes')+'</small><h3>Pour quel chantier ?</h3></div>'+
+   '<div class="ns-ctwb">'+(N.length?'<div class="ns-ctwt">Vos chantiers</div><div class="ns-ctwl">'+N.map(function(n){var p=n.split(' · ');return '<button type="button" data-ct-c="'+esc(n)+'"><span class="ns-ctwa">'+esc(ini(n))+'</span><span class="ns-ctwx2"><b>'+esc(p[0])+'</b><small>'+esc(p[1]||'Chantier')+'</small></span><i aria-hidden="true"></i></button>'}).join('')+'</div>':'')+
+   '<div class="ns-ctwt">'+(N.length?'Ou un autre':'Le nom du client et la ville')+'</div><label class="ns-ctwq"><input id="ct-nom" placeholder="ex. M. Martin · Voiron" autocomplete="off" enterkeyhint="go"></label>'+
+   '<button type="button" class="ns-ctwp" data-ct-c="">Pas encore de chantier : je le range plus tard</button></div>'+
+   '<div class="ns-ctwf"><button type="button" class="an" data-ct-x>Annuler</button><button type="button" class="go" data-ct-ok>Commencer</button></div></div>';
+  sh.hidden=false;return}
+ sh.className='ctnew';sh.innerHTML='<div><h3>Pour quel chantier ?</h3>'+
   (N.length?'<div class="ch">'+N.map(function(n){return '<button type="button" data-ct-c="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div><p>Ou écrivez le nom :</p>':'<p>Le nom du client et la ville :</p>')+
   '<input id="ct-nom" placeholder="ex. M. Martin · Voiron" autocomplete="off" enterkeyhint="go">'+
   '<div class="row2"><button type="button" class="an" data-ct-x>Annuler</button><button type="button" class="go" data-ct-ok>Commencer</button></div>'+

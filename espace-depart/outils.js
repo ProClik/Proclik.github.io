@@ -107,6 +107,8 @@ window.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.
 var d=document,H=d.documentElement,rq=0;
 var P='<svg viewBox="0 0 24 24" aria-hidden="true" class="rfpi">',F='</svg>';
 var IC=[
+ /* 11/12 : « ← Mes plans », « ‹ Retour » = flèche vers la gauche (avant : flèche vers la droite, on croyait avancer) */
+ [/^(←|‹|retour\b)/i,'<path d="M15 5l-7 7 7 7"/>'],
  [/^(fermer|annuler)/i,'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'],
  [/^(oui,? )?(supprimer|retirer|enlever|arrêter|couper)/i,'<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>'],
  [/^(retour|revenir|non)/i,'<path d="M15 5l-7 7 7 7"/>'],

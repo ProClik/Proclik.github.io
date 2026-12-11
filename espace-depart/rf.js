@@ -150,7 +150,7 @@ var nav=d.createElement("nav");nav.id="rfnav";nav.className="rfx";nav.setAttribu
 /* Cyril 4/12 13h57 : la barre du bas est toujours là, SAUF quand une fenêtre a sa propre barre avec ses menus (pré-devis en grand, plan, prise de cotes) :
    c'est alors sa barre à elle qui prend le relais */
 setInterval(function(){if(!tel())return;var vis=function(e){if(!e||e.hidden||e.closest("[hidden]"))return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight};
-  var vb=d.getElementById("vov-b"),relais=root.classList.contains("pc-plan-plein")||[].some.call(d.querySelectorAll(".ctov"),vis)||!!(vb&&vb.classList.contains("pdw-on")&&vis(vb))
+  var vb=d.getElementById("vov-b"),relais=root.classList.contains("pc-plan-plein")||[].some.call(d.querySelectorAll(".ctov,.ctnew.ns-ctw"),vis)||!!(vb&&vb.classList.contains("pdw-on")&&vis(vb))
    /* 4/12 18h : une fenêtre avec ses boutons en bas (Annuler / Supprimer, Valider…) : ses boutons prennent la place de la barre, rien n'est caché dessous */
    ||[].some.call(d.querySelectorAll(".pcov:not([hidden]) :is(#vov-f,.pcov-f)"),function(f){return vis(f)&&!!f.querySelector("button,a")});
   root.classList.toggle("rf-relais",relais)},300);
@@ -1031,6 +1031,34 @@ var CTD={
  c:/* relevé : la fenêtre en perspective, points mesurés */ '<svg viewBox="0 0 200 150" class="rf-des"><g class="t"><path d="M50 30l100-16v122l-100-14z"/><path d="M58 37l84-13v104l-84-12z"/><path d="M100 30v91"/><path d="M50 30l-12 6v92l12-6" class="p"/></g><g class="c"><path d="M50 30l100-16" class="m"/><path d="M150 14v122" class="m"/><circle cx="50" cy="30" r="3"/><circle cx="150" cy="14" r="3"/><circle cx="150" cy="136" r="3"/><circle cx="50" cy="122" r="3"/><text x="96" y="14">1</text><text x="160" y="78">2</text></g></svg>'};
 function ctDes(){var k=lsG("pc-rf-ctdes","a");return CTD[k]?k:"a"}
 /* Prise de cotes : grande tuile noire (comme la tuile urgente de l'Accueil) + 3 tuiles + la liste en cartes du Planning */
+/* 11/12 PRISE DE COTES au nouveau style (fil « Passer Prise de cotes et Mes plans au nouveau style ») :
+   le départ choisi par Cyril (4/12, « la A » : chantiers en haut, la fenêtre cotée L × H au trait fin, « Mesurer une fenêtre ») passe
+   dans une carte blanche de hauteur mesurée (plus de bloc noir qui prend 75 % de l'iPad) ; Fenêtres / Portes / Volets = tuiles carrées
+   qui démarrent vraiment par ce genre de menuiserie (et disent combien sont déjà mesurées) ; la liste = rangées du nouveau style
+   (icône noire, point rouge + « 1 à mesurer »), en pages ‹ › si elle ne tient pas. Les vrais boutons de cotes.js restent ceux qu'on touche. */
+var CTPG=0,CTFAM={fen:/^(Fenêtre|Porte-fenêtre|Baie coulissante|Châssis fixe)$/,porte:/^(Porte d'entrée|Porte de service|Porte de garage|Bloc-porte intérieur)$/,volet:/^Volet/};
+function ctFam(t){for(var k in CTFAM)if(CTFAM[k].test(t||""))return k;return ""}
+function corpsCotesNS(V,L,N,GH){var A=lsG("pc-cotes",{})||{},nb={fen:0,porte:0,volet:0};
+  Object.keys(A).forEach(function(id){((A[id]||{}).items||[]).forEach(function(it){var f=ctFam(it&&it.type);if(f&&it.fini)nb[f]++})});
+  var g0=N.length?"ch:"+N[0]:"add",FI={fen:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M12 3v18M5 12h14"/>',porte:'<rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r=".9"/>',volet:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 7h14M5 11h14M5 15h14"/>'};
+  var h='<div class="ns-ct"><div class="ns-ctc1"><div class="ns-ctm">'+(N.length?'<div class="ns-ctst">'+N.map(function(n,i){return '<span class="ns-ctch'+(i?"":" on")+'" role="button" tabindex="0" data-rfg="ch:'+esc(n)+'">'+esc(n.split(" · ")[0])+'</span>'}).join("")+'</div>':"")+
+   '<button type="button" class="ns-ctd" data-rfg="'+esc(g0)+'">'+GH+'<span class="ns-cth">'+I.plus+'Mesurer une fenêtre</span></button>'+
+   '<div class="ns-ctb"><b>'+(L.length?"Nouvelle prise de cotes":"Rien de mesuré pour l’instant")+'</b><small>Fenêtres, portes et volets, une question à la fois</small></div></div>'+
+   '<div class="ns-ct3">'+[["fen","Fenêtres"],["porte","Portes"],["volet","Volets"]].map(function(x){var n=nb[x[0]];
+     return '<button type="button" class="ns-ctk" data-rfg="fam:'+x[0]+'"><span class="ns-ctki">'+sv(FI[x[0]])+'</span><span class="ns-ctkt"><b>'+x[1]+'</b><small>'+(n?n+" mesurée"+(n>1?"s":""):"Mesurer")+'</small></span></button>'}).join("")+'</div></div>';
+  h+='<div class="ns-ctc2"><div class="ns-gt ns-ctgt"><b>Vos prises de cotes</b>'+(L.length?"<span>"+L.length+"</span>":"")+'</div>';
+  if(L.length)h+='<div class="ns-ctl">'+L.map(function(r){var k=r.dataset.ctOpen;r.dataset.rfpx="ct"+k;var R=A[k]||{},it=R.items||[],af=it.filter(function(x){return !x.fini}).length,sm=txt($("small",r));
+    return '<button type="button" class="ns-ctr" data-rfg="px:ct'+esc(k)+'"><span class="ns-cti'+(af?" ns-ptr":"")+'">'+sv(FI.fen)+'</span><span class="ns-ctx"><b>'+esc(txt($("b",r)))+'</b><small>'+(af?"<em>"+af+" à mesurer</em> · ":it.length?"Prête · ":"")+esc(sm)+'</small></span><i class="ns-ctgo" aria-hidden="true"></i></button>'}).join("")+'</div>'+
+    '<div class="ns-ctpg" hidden><button type="button" data-rfg="cpg:-1" aria-label="Page d’avant">‹</button><span></span><button type="button" data-rfg="cpg:1" aria-label="Page d’après">›</button></div>';
+  else h+='<button type="button" class="ns-ctr ns-ctv" data-rfg="add"><span class="ns-cti">'+I.plus+'</span><span class="ns-ctx"><b>Aucune prise de cotes</b><small>Touchez « Mesurer une fenêtre » pour commencer</small></span></button>';
+  return h+'</div></div>'}
+/* la liste tient au-dessus de la barre du bas : ce qui dépasse passe en pages ‹ 1 / 2 › (règle Cyril 9/12, rien sous la barre) */
+function ctFit(V){var l=$(".ns-ctl",V),pg=$(".ns-ctpg",V);if(!l||!pg)return;var R=$$(".ns-ctr",l);R.forEach(function(r){r.hidden=false});pg.hidden=true;
+  var nb=$("#rfnav .rf-pil"),bas=(nb&&nb.getBoundingClientRect().height?nb.getBoundingClientRect().top:innerHeight-90)-12,top=l.getBoundingClientRect().top,rh=R[0]?R[0].getBoundingClientRect().height:60;
+  if(!rh||top+l.getBoundingClientRect().height<=bas){CTPG=0;return}
+  var n=Math.max(1,Math.floor((bas-top-54)/rh)),P=Math.ceil(R.length/n);CTPG=Math.max(0,Math.min(P-1,CTPG));
+  R.forEach(function(r,i){r.hidden=Math.floor(i/n)!==CTPG});pg.hidden=false;$("span",pg).textContent=(CTPG+1)+" / "+P;
+  var B=$$("button",pg);B[0].disabled=!CTPG;B[1].disabled=CTPG>=P-1}
 function corpsCotes(V){var go=$(".ct-go",V);if(!go)return null;var L=$$(".ct-r",V);
   [go,$(".lead",V),$(".ct-l",V),$(".ct-vide",V)].forEach(function(e){if(e&&!e.classList.contains("rf-cache"))e.classList.add("rf-cache")});
   var ic=go.querySelector("svg"),fen=L.length?$(".ct-r .i svg",V):null;
@@ -1040,6 +1068,7 @@ function corpsCotes(V){var go=$(".ct-go",V);if(!go)return null;var L=$$(".ct-r",
   /* départ choisi par Cyril (4/12 8h21, « la A ») : la fenêtre en pointillés, cotée L × H, et « Mesurer une fenêtre » au milieu ;
      en haut les chantiers (le premier = le plus récent, c'est lui que « Mesurer » ouvre) */
   var GH='<svg viewBox="0 0 300 200" class="rf-des rf-gh"><g class="t"><rect x="90" y="8" width="120" height="160" rx="2"/><rect x="96" y="14" width="108" height="148" rx="1"/><path d="M150 8v160"/><path d="M145 14L100 88l45 74M155 14l45 74-45 74" class="p"/></g><g class="c"><path d="M90 182h120M90 177v10M210 177v10"/><path d="M76 8v160M71 8h10M71 168h10"/><text x="150" y="198">L</text><text x="64" y="92">H</text><text x="218" y="20" class="v">vu de</text><text x="218" y="33" class="v">l’intérieur</text></g></svg>';
+  if(nsOn())return corpsCotesNS(V,L,N,GH);
   var g0=N.length?"ch:"+N[0]:"add";
   var h='<div class="rftl rf-dk rf-ctgo">'+(N.length?'<span class="rf-ctst">'+N.map(function(n,i){return '<span class="rfpill'+(i?"":" on")+'" role="button" tabindex="0" data-rfg="ch:'+esc(n)+'">'+esc(n.split(" · ")[0])+'</span>'}).join("")+'</span>':"")+
    '<button type="button" class="rf-desw" data-rfg="'+esc(g0)+'">'+GH+'<span class="rf-hint">'+I.plus+'Mesurer une fenêtre</span></button>'+
@@ -1074,6 +1103,7 @@ function pgSync(v){var V=vue(v);if(!V||!tel()||!PG[v])return;/* 8/12 : l'Accueil
   else if(V.firstChild!==t)V.insertBefore(t,V.firstChild);
   var h=pgTete(v);if(t._h!==h){var fi=t.contains(d.activeElement)&&d.activeElement.dataset.rfgq;t._h=h;t.innerHTML=h;if(fi){var ni=$("[data-rfgq]",t);if(ni)ni.focus()}}
   if(c.corps){var cb=c.corps(V),k=$("#rfpgc",V);if(cb==null){if(k)k.parentNode.removeChild(k)}else{if(!k){k=d.createElement("div");k.id="rfpgc";k.className="rfx rfpgc rfpgc-"+v}if(t.nextSibling!==k)V.insertBefore(k,t.nextSibling);if(k._h!==cb){k._h=cb;k.innerHTML=cb}}}
+  if(v==="cotes"&&nsOn())ctFit(V);
   if(c.q){var qo2=$(c.q+" input",V),pi=$("[data-rfgq]",t);if(qo2&&pi&&d.activeElement!==pi&&pi.value!==qo2.value)pi.value=qo2.value}
   /* 9/12 fluidité : fait tout de suite (avant : à l'image suivante, les tuiles s'agrandissaient sous les yeux) */
   if(v==="chantiers"&&$(".chw-tete.rf-cache",V))(function(){var g=$(".chw-g",V),nb=$("#rfnav .rf-pil");if(!g||!g.offsetParent)return;
@@ -1102,7 +1132,7 @@ d.addEventListener("input",function(e){var pi=e.target;if(!pi.dataset||!pi.datas
  d.addEventListener("click",function(e){if(glis&&Date.now()-glis<400&&e.target.closest&&e.target.closest("#rfpgh .rf-agw")){e.preventDefault();e.stopPropagation();glis=0}},true)})();
 d.addEventListener("click",function(e){var a=e.target.closest("#rfpgh [data-rfg],#rfpgc [data-rfg]");if(!a)return;var V=a.closest(".view"),v=V&&V.id.slice(2),c=PG[v];if(!c)return;
   var g=a.dataset.rfg;e.preventDefault();
-  if(g==="add"){var b=$(c.add,V);if(b)b.click()}else if(g.indexOf("ch:")===0){e.stopPropagation();var gg=$(c.add,V);if(gg)gg.click();var nm=g.slice(3);setTimeout(function(){var cb=[].filter.call(d.querySelectorAll("[data-ct-c]"),function(x){return x.getAttribute("data-ct-c")===nm})[0];if(cb)cb.click()},60)}else if(g==="ret"){var rb=$(".rs-ret,[data-rs=home]",V);if(rb)rb.click()}else if(g==="orig"){e.stopPropagation();origVa(v);return}else if(g.indexOf("px:")===0){var px=$$("[data-rfpx]",V).filter(function(x){return x.dataset.rfpx===g.slice(3)})[0];if(px)px.click()}else if(g==="qmic"){var mb=$(c.q+" .f2p-mic,"+c.q+" button",V);if(mb)mb.click()}
+  if(g==="add"){var b=$(c.add,V);if(b)b.click()}else if(g.indexOf("fam:")===0){e.stopPropagation();if(window.PCCOTES&&PCCOTES.nouveau)PCCOTES.nouveau(g.slice(4));return}else if(g.indexOf("cpg:")===0){e.stopPropagation();CTPG+=+g.slice(4);ctFit(V);return}else if(g.indexOf("ch:")===0){e.stopPropagation();var gg=$(c.add,V);if(gg)gg.click();var nm=g.slice(3);setTimeout(function(){var cb=[].filter.call(d.querySelectorAll("[data-ct-c]"),function(x){return x.getAttribute("data-ct-c")===nm})[0];if(cb)cb.click()},60)}else if(g==="ret"){var rb=$(".rs-ret,[data-rs=home]",V);if(rb)rb.click()}else if(g==="orig"){e.stopPropagation();origVa(v);return}else if(g.indexOf("px:")===0){var px=$$("[data-rfpx]",V).filter(function(x){return x.dataset.rfpx===g.slice(3)})[0];if(px)px.click()}else if(g==="qmic"){var mb=$(c.q+" .f2p-mic,"+c.q+" button",V);if(mb)mb.click()}
   else if(g.indexOf("t:")===0){var tb=$$(c.tabs,V)[+g.slice(2)];if(tb)tb.click()}
   else if(g.indexOf("m:")===0){var m=$('[data-depmois="'+g.slice(2)+'"]',V);if(m&&!m.disabled)m.click()}
   setTimeout(function(){pgSync(v)},30)},true);
@@ -1206,7 +1236,7 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  /* 9/12 (fluidité) : d'abord on LIT tous les styles, ensuite on écrit (avant : lire / écrire en alternance recalculait la page à chaque bloc, ~0,4 s à chaque ouverture) */
  function scan(r,re){scanL([r],re)}
  function scanL(R,re){var L=[];R.forEach(function(r){if(!r||r.nodeType!==1||!r.isConnected)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;L.push(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))L.push(n)});
-  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;/* 11/12 nouveau style : les listes groupées gardent l'arrondi des maquettes validées (14 px, façon Apple) */if(t.closest(".nsa"))return false;/* 11/12 : même règle pour tout ce qui est passé au nouveau style (haut des pages, listes, Carte du Planning, Mois du chantier, haut des fenêtres) : coins de 14 px des maquettes */if(document.documentElement.classList.contains("ns")&&(t.closest(".ns-pb,#p-carte,#chag-mo,.rf-xh")||t.matches(".cf-li,.chrow,.ns-gt,.dp-bas,.fvw-gt")))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
+  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;/* 11/12 nouveau style : les listes groupées gardent l'arrondi des maquettes validées (14 px, façon Apple) */if(t.closest(".nsa"))return false;/* 11/12 : même règle pour tout ce qui est passé au nouveau style (haut des pages, listes, Carte du Planning, Mois du chantier, haut des fenêtres) : coins de 14 px des maquettes */if(document.documentElement.classList.contains("ns")&&(t.closest(".ns-pb,#p-carte,#chag-mo,.rf-xh,.ns-ct,.ns-ctw,.ns-plw,#pl-frame")||t.matches(".cf-li,.chrow,.ns-gt,.dp-bas,.fvw-gt")))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
   /* 9/12 iPad : « contient une photo ou un bloc arrondi » est lu aussi AVANT d'écrire (sinon ~0,3 s de recalculs à chaque page sur iPad) */
   lis(L);L.forEach(function(t){prend(t,re)});VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})}
  /* les tuiles sont redessinées souvent : on les prend tout de suite (avant l'affichage), pas après coup */

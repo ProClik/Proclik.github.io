@@ -1,0 +1,140 @@
+/* 11/12 PRISE DE COTES AU NOUVEAU STYLE (fil « Passer Prise de cotes et Mes plans au nouveau style »).
+   Seulement quand la prise de cotes est ouverte depuis l'Espace au nouveau style (&ns=1 → html.nsd-on), chargé après cotes-rf.css.
+   Comme les pages et fenêtres de l'Espace (ns.css) : fond gris clair en léger dégradé, titre sur le fond, l'essentiel en carte blanche
+   (coins de 14 px), choix en tuiles blanches (le choix fait = tuile noire), icônes carrées noires, bas en verre avec le geste principal en pilule noire.
+   Les questions, les cotes et les données ne changent pas : seulement l'habit. */
+html.nsd-on{--ns-bg:#ECECF1;--ns-fg:#000;--ns-mu:#8A8A8E;--ns-card:#fff;--ns-sep:#C6C6C8;--ns-icb:#1C1C1E;--ns-icf:#fff;--ns-icb2:#EFEFF4;
+  --ns-edge:0 4px 14px rgba(0,0,0,.06);--ns-red:#FF3B30;--ns-or:#C9A46A;
+  --ns-grad:linear-gradient(180deg,#DCDDE3 0%,#ECECF1 38%,#F4F4F8 100%);--ns-top:#DCDDE3;
+  --ns-glass:rgba(255,255,255,.72);--ns-glass-edge:inset 0 0 0 .5px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.08);
+  --ns-font:-apple-system,"SF Pro Text",system-ui,sans-serif;
+  --rf-bg:#ECECF1;--rf-card:#fff;--rf-ink:#000;--rf-soft:#EFEFF4;--rf-blk:#1C1C1E;--rf-blk2:#3A3A3D}
+html.nsd-on[data-theme=dark]{--ns-bg:#111112;--ns-fg:#fff;--ns-mu:#8D8D93;--ns-card:#1D1D1F;--ns-sep:#333336;--ns-icb:#F2F2F2;--ns-icf:#000;--ns-icb2:#2C2C2E;
+  --ns-edge:none;--ns-grad:linear-gradient(180deg,#3A3B3F 0%,#1A1A1C 38%,#0C0C0D 100%);--ns-top:#3A3B3F;
+  --ns-glass:rgba(40,40,42,.62);--ns-glass-edge:inset 0 0 0 .5px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.4);
+  --rf-bg:#111112;--rf-card:#1D1D1F;--rf-ink:#fff;--rf-soft:#2C2C2E;--rf-blk:#F2F2F2;--rf-blk2:#D1D1D6}
+html.nsd-on,html.nsd-on body{background-color:var(--ns-top)!important;background-image:var(--ns-grad)!important;background-attachment:fixed!important;font-family:var(--ns-font)}
+html.nsd-on body:not(#z):not(#y) .phone{background:transparent!important;color:var(--ns-fg);font-family:var(--ns-font)}
+html.nsd-on body:not(#z):not(#y) .phone *{font-family:inherit}
+/* ---------- le haut : titre sur le fond, ronds blancs (plus de bloc noir) ---------- */
+html.nsd-on body:not(#z):not(#y) .ph-h{background:none!important;color:var(--ns-fg)!important;margin:0!important;padding:calc(env(safe-area-inset-top) + 12px) 16px 4px!important;border-radius:0!important}
+html.nsd-on body:not(#z):not(#y) .ph-h .t b{color:var(--ns-fg)!important;font-size:22px!important;font-weight:700!important;letter-spacing:-.02em}
+html.nsd-on body:not(#z):not(#y) .ph-h .t small{color:var(--ns-mu)!important;font-size:13.5px!important;font-weight:400!important}
+html.nsd-on body:not(#z):not(#y) .ph-h .ib{background:var(--ns-card)!important;color:var(--ns-fg)!important;box-shadow:var(--ns-edge)!important;border:0!important;border-radius:999px!important;min-width:40px;height:40px;font-weight:500!important}
+html.nsd-on body:not(#z):not(#y) .ph-h .ib[data-a=rcv],html.nsd-on body:not(#z):not(#y) .ph-h .ib[data-a=end]{background:var(--ns-card)!important;color:var(--ns-fg)!important;padding:0 14px}
+/* les parties : sélecteur gris clair, la partie en cours = pastille blanche */
+html.nsd-on body:not(#z):not(#y) nav.secs{background:rgba(118,118,128,.12)!important;margin:8px 16px 0!important;padding:2px!important;border-radius:9px!important;gap:0!important}
+html.nsd-on[data-theme=dark] body:not(#z):not(#y) nav.secs{background:rgba(118,118,128,.24)!important}
+html.nsd-on body:not(#z):not(#y) nav.secs:not(:has(+ .rfd)){border-radius:9px!important}
+html.nsd-on body:not(#z):not(#y) nav.secs button{color:var(--ns-mu)!important;font-size:13px!important;font-weight:500!important;border-radius:7px!important;padding:7px 10px!important;height:auto}
+html.nsd-on body:not(#z):not(#y) nav.secs button.ok{color:var(--ns-fg)!important}
+html.nsd-on body:not(#z):not(#y) nav.secs button.cur{background:var(--ns-card)!important;color:var(--ns-fg)!important;font-weight:600!important;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)!important}
+html.nsd-on[data-theme=dark] body:not(#z):not(#y) nav.secs button.cur{background:#636366!important}
+html.nsd-on body:not(#z):not(#y) nav.secs button.rcb{color:var(--ns-mu)!important}
+/* le dessin de la menuiserie : carte blanche, trait noir (le laiton = ce qu'on vient de mesurer) */
+html.nsd-on body:not(#z):not(#y) .rfd{margin:10px 16px 4px!important;border-radius:14px!important;background:var(--ns-card)!important;padding:8px!important}
+html.nsd-on body:not(#z):not(#y) .rfd .f{stroke:var(--ns-fg)!important}
+html.nsd-on body:not(#z):not(#y) .rfd .c{stroke:var(--ns-mu)!important}
+html.nsd-on body:not(#z):not(#y) .rfd .c.la{stroke:var(--ns-or)!important}
+html.nsd-on body:not(#z):not(#y) .rfd text{fill:var(--ns-mu)!important}
+html.nsd-on body:not(#z):not(#y) .rfd text.la{fill:var(--ns-or)!important}
+html.nsd-on body:not(#z):not(#y) .rfd .hl{fill:var(--ns-fg)!important}
+html.nsd-on body:not(#z):not(#y) .rfd-v :is(.f,.c){stroke:#C7C7CC!important}
+html.nsd-on body:not(#z):not(#y) .rfd-v text,html.nsd-on body:not(#z):not(#y) .rfd-v .hl{fill:#C7C7CC!important}
+/* ---------- la question ---------- */
+html.nsd-on body:not(#z):not(#y) .ph-b{padding-left:16px!important;padding-right:16px!important}
+html.nsd-on body:not(#z):not(#y) .q h3{font-size:26px!important;font-weight:700!important;letter-spacing:-.02em!important;color:var(--ns-fg)!important}
+html.nsd-on body:not(#z):not(#y) .q p.h{color:var(--ns-mu)!important;font-size:14px!important;font-weight:400!important}
+html.nsd-on body:not(#z):not(#y) .q .cam{background:var(--ns-card)!important;color:var(--ns-fg)!important}
+/* les choix : tuiles blanches aux coins de 14 px, icône carrée noire ; le choix fait = tuile noire */
+html.nsd-on body:not(#z):not(#y) .ch button{background:var(--ns-card)!important;color:var(--ns-fg)!important;border-radius:14px!important;font-weight:500!important;box-shadow:none!important}
+html.nsd-on body:not(#z):not(#y) .ch button small{color:var(--ns-mu)!important;font-weight:400!important}
+html.nsd-on body:not(#z):not(#y) .ch button>svg:not(.pic){background:var(--ns-icb)!important;color:var(--ns-icf)!important;border-radius:28%!important}
+html.nsd-on body:not(#z):not(#y) .ch button[aria-pressed=true]{background:var(--ns-fg)!important;color:var(--ns-card)!important}
+html.nsd-on body:not(#z):not(#y) .ch button[aria-pressed=true] small{color:var(--ns-mu)!important}
+html.nsd-on body:not(#z):not(#y) .ch button[aria-pressed=true]>svg:not(.pic){background:var(--ns-card)!important;color:var(--ns-fg)!important}
+html.nsd-on body:not(#z):not(#y) .ch button[aria-pressed=true]::after{background:var(--ns-card)!important;color:var(--ns-fg)!important}
+html.nsd-on body:not(#z):not(#y) .ch button[aria-pressed=true] svg.pic{filter:invert(1)}
+html.nsd-on[data-theme=dark] body:not(#z):not(#y) .ch button[aria-pressed=true] svg.pic{filter:none}
+html.nsd-on body:not(#z):not(#y) .ch button.dk{background:transparent!important;color:var(--ns-mu)!important;border:1px dashed var(--ns-sep)!important}
+html.nsd-on body:not(#z):not(#y) :is(.ill,.bpd button,.cp button,.phx button){background:var(--ns-card)!important;border-radius:14px!important;box-shadow:none!important}
+html.nsd-on body:not(#z):not(#y) .cp button .ico{background:var(--ns-icb2)!important;border-radius:10px!important}
+/* les mesures : une carte blanche par mesure */
+html.nsd-on body:not(#z):not(#y) .mrow{background:var(--ns-card)!important;border-radius:14px!important}
+html.nsd-on body:not(#z):not(#y) .mrow.cur{box-shadow:0 0 0 1.5px var(--ns-fg)!important}
+html.nsd-on body:not(#z):not(#y) .mrow i{background:var(--ns-icb2)!important;color:var(--ns-fg)!important;border-radius:8px!important}
+html.nsd-on body:not(#z):not(#y) .mrow.cur i{background:var(--ns-icb)!important;color:var(--ns-icf)!important}
+html.nsd-on body:not(#z):not(#y) .mrow label,html.nsd-on body:not(#z):not(#y) .mrow input{color:var(--ns-fg)!important}
+/* le bas : barre en verre, Retour, micro rond noir, Continuer en pilule noire */
+html.nsd-on body:not(#z):not(#y) .foot{background:var(--ns-glass)!important;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--ns-glass-edge)!important;border-radius:999px!important;padding:6px!important;margin:auto 0 calc(env(safe-area-inset-bottom) + 10px)!important;border:0!important}
+html.nsd-on body:not(#z):not(#y) .foot .lnk{background:none!important;color:var(--ns-fg)!important;height:44px;font-weight:500!important}
+html.nsd-on body:not(#z):not(#y) .foot .mic,html.nsd-on body:not(#z):not(#y) .foot .go:not(:disabled){background:var(--ns-fg)!important;color:var(--ns-card)!important}
+html.nsd-on body:not(#z):not(#y) .foot .go{height:44px;font-weight:600!important}
+html.nsd-on body:not(#z):not(#y) .foot .go:disabled{background:var(--ns-icb2)!important;color:var(--ns-mu)!important}
+/* ---------- la liste des menuiseries d'un relevé ---------- */
+html.nsd-on body:not(#z):not(#y) .f2hd{background:none!important;color:var(--ns-fg)!important;border-radius:0!important;padding:0 4px!important;margin:6px 0 4px!important;align-items:center!important}
+html.nsd-on body:not(#z):not(#y) .f2hd h1{color:var(--ns-fg)!important;font:700 30px/1.15 var(--ns-font)!important;letter-spacing:-.02em!important;margin:2px 0 0!important}
+html.nsd-on body:not(#z):not(#y) .f2hd small{color:var(--ns-mu)!important;font-size:14px!important;font-weight:400!important}
+html.nsd-on body:not(#z):not(#y) .f2hd .addr{background:var(--ns-card)!important;color:var(--ns-fg)!important;box-shadow:var(--ns-edge)!important;width:40px!important;height:40px!important;margin:0!important;border-radius:50%!important}
+html.nsd-on body:not(#z):not(#y) .card{background:var(--ns-card)!important;box-shadow:none!important;border-radius:14px!important}
+html.nsd-on body:not(#z):not(#y) .card.sum{padding:14px 16px!important}
+html.nsd-on body:not(#z):not(#y) .card.sum .f2lab{color:var(--ns-mu)!important}
+html.nsd-on body:not(#z):not(#y) .sum-n b{font-size:30px!important;font-weight:600!important;color:var(--ns-fg)!important}
+html.nsd-on body:not(#z):not(#y) .sum-n span{color:var(--ns-mu)!important}
+html.nsd-on body:not(#z):not(#y) .sum-t b{font-size:15px!important;font-weight:500!important;color:var(--ns-fg)!important}
+html.nsd-on body:not(#z):not(#y) .sum-t .bar{background:var(--ns-icb2)!important}
+html.nsd-on body:not(#z):not(#y) .sum-t .bar>i{background:var(--ns-fg)!important}
+html.nsd-on body:not(#z):not(#y) .f2sec{margin:18px 4px 8px!important}
+html.nsd-on body:not(#z):not(#y) .f2sec b{font-size:20px!important;font-weight:700!important;letter-spacing:-.02em!important}
+html.nsd-on body:not(#z):not(#y) .f2sec span{color:var(--ns-mu)!important;font-size:14px!important}
+/* rangées blanches groupées, trait fin, icône carrée noire ; « à mesurer » = petit point rouge sur l'icône (style E) */
+html.nsd-on body:not(#z):not(#y) .list{background:var(--ns-card)!important;border-radius:14px!important;overflow:hidden;padding:0!important}
+html.nsd-on body:not(#z):not(#y) .irow{position:relative;border-bottom:0!important;padding:0 8px 0 0}
+html.nsd-on body:not(#z):not(#y) .irow+.irow::before,html.nsd-on body:not(#z):not(#y) .f2pc+.f2pc::before{content:"";position:absolute;top:0;left:56px;right:0;height:.5px;background:var(--ns-sep)}
+html.nsd-on body:not(#z):not(#y) .irow.ns-lh,html.nsd-on body:not(#z):not(#y) .f2pc.ns-lh,html.nsd-on body:not(#z):not(#y) .cp>button.ns-lh{display:none!important}
+html.nsd-on body:not(#z):not(#y) .item{grid-template-columns:30px 1fr auto!important;padding:10px 0 10px 14px!important;min-height:58px}
+html.nsd-on body:not(#z):not(#y) .item .ico{position:relative;width:30px!important;height:30px!important;border-radius:8px!important;background:var(--ns-icb)!important;color:var(--ns-icf)!important;box-shadow:none!important}
+html.nsd-on body:not(#z):not(#y) .item .ico svg{width:17px!important;height:17px!important}
+html.nsd-on body:not(#z):not(#y) .item:not(:has(em.ok)) .ico::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--ns-red);box-shadow:0 0 0 2px var(--ns-card)}
+html.nsd-on body:not(#z):not(#y) .item b{font-size:17px!important;font-weight:500!important;color:var(--ns-fg)!important}
+html.nsd-on body:not(#z):not(#y) .item small{font-size:14px!important;color:var(--ns-mu)!important;font-weight:400!important}
+html.nsd-on body:not(#z):not(#y) .item .dim{font-size:16px!important;font-weight:500!important;color:var(--ns-fg)!important;font-variant-numeric:tabular-nums}
+html.nsd-on body:not(#z):not(#y) .item em.ok{color:var(--ns-mu)!important;font-weight:400!important;font-size:12.5px!important}
+html.nsd-on body:not(#z):not(#y) .item em.ok svg{display:none}
+html.nsd-on body:not(#z):not(#y) .item em.todo{color:var(--ns-fg)!important;font-weight:500!important;font-size:13px!important}
+html.nsd-on body:not(#z):not(#y) .item em.todo::before{display:none!important}
+html.nsd-on body:not(#z):not(#y) .idel{color:var(--ns-mu)!important}
+/* par pièce (dès 8 menuiseries) : même liste */
+html.nsd-on body:not(#z):not(#y) .f2pp-c{background:var(--ns-card)!important;border-radius:14px!important;box-shadow:none!important;padding:0!important;overflow:hidden}
+html.nsd-on body:not(#z):not(#y) .f2pc{position:relative;padding:10px 14px!important;border-bottom:0!important;min-height:58px}
+html.nsd-on body:not(#z):not(#y) .f2pc-i{width:30px!important;height:30px!important;border-radius:8px!important;background:var(--ns-icb)!important;color:var(--ns-icf)!important}
+html.nsd-on body:not(#z):not(#y) .f2pc-t b{font-size:17px!important;font-weight:500!important}
+html.nsd-on body:not(#z):not(#y) .f2pc-a{color:var(--ns-fg)!important;font-weight:500!important}
+html.nsd-on body:not(#z):not(#y) .f2pc-a::before{background:var(--ns-red)!important}
+html.nsd-on body:not(#z):not(#y) .f2pc-ok{color:var(--ns-mu)!important;font-weight:400!important}
+html.nsd-on body:not(#z):not(#y) .f2bk{color:var(--ns-fg)!important;background:var(--ns-card)!important;border-radius:999px!important;padding:8px 14px!important;box-shadow:var(--ns-edge)!important;font:500 15px var(--ns-font)!important}
+/* pages ‹ 1 / 2 › sous la liste */
+html.nsd-on .ns-lpg{display:flex;align-items:center;justify-content:center;gap:14px;height:44px;margin-top:6px}
+html.nsd-on .ns-lpg[hidden]{display:none}
+html.nsd-on .ns-lpg button{width:30px;height:30px;border-radius:50%;border:0;background:var(--ns-card);color:var(--ns-fg);font-size:18px;box-shadow:var(--ns-edge);padding:0 0 2px;cursor:pointer}
+html.nsd-on .ns-lpg button:disabled{opacity:.35}
+html.nsd-on .ns-lpg span{font-size:14px;color:var(--ns-mu)}
+/* « J'ai terminé, voir la fiche » : barre en verre, pilule noire */
+html.nsd-on body:not(#z):not(#y) .phone.f2l .lfoot{background:var(--ns-glass);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--ns-glass-edge);border-radius:999px;padding:6px;max-width:560px;margin:0 auto!important}
+html.nsd-on body:not(#z):not(#y) .phone.f2l .lfoot .end{background:var(--ns-fg)!important;color:var(--ns-card)!important;height:48px!important;border-radius:999px!important;font-weight:600!important;box-shadow:none!important;max-width:none!important}
+html.nsd-on body:not(#z):not(#y) .toast{background:var(--ns-fg)!important;color:var(--ns-card)!important;border-radius:14px!important}
+/* iPad / PC : la colonne s'élargit un peu (mêmes briques) */
+@media (min-width:700px){html.nsd-on body:not(#z):not(#y) .phone{max-width:640px!important;box-shadow:none!important}}
+/* le récapitulatif d'une menuiserie : rangées blanches groupées ; ce qui manque = « 2 à voir » en noir + petit point rouge (style E), plus de laiton */
+html.nsd-on body:not(#z):not(#y) .rs{gap:0!important;background:var(--ns-card);border-radius:14px;overflow:hidden}
+html.nsd-on body:not(#z):not(#y) .rs button{position:relative;background:var(--ns-card)!important;box-shadow:none!important;border-radius:0!important;padding:9px 14px!important;color:var(--ns-fg)!important}
+html.nsd-on body:not(#z):not(#y) .rs button+button::before{content:"";position:absolute;top:0;left:14px;right:0;height:.5px;background:var(--ns-sep)}
+html.nsd-on body:not(#z):not(#y) .rs button h5{color:var(--ns-mu)!important;font-weight:500!important;letter-spacing:.02em!important;text-transform:none!important;font-size:12.5px!important}
+html.nsd-on body:not(#z):not(#y) .rs button p{font-weight:500!important;font-size:14.5px!important;color:var(--ns-fg)!important}
+html.nsd-on body:not(#z):not(#y) .rs button p i{color:var(--ns-mu)!important}
+html.nsd-on body:not(#z):not(#y) .rs button em{color:var(--ns-fg)!important;font-weight:500!important;font-size:13px!important;display:inline-flex;align-items:center;gap:5px}
+html.nsd-on body:not(#z):not(#y) .rs button em:not(.ok)::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ns-red)}
+html.nsd-on body:not(#z):not(#y) .rs button em.ok{color:var(--ns-mu)!important}
+html.nsd-on body:not(#z):not(#y) :is(.rcf,.rcq-b) .go{background:var(--ns-fg)!important;color:var(--ns-card)!important;border-radius:999px!important;box-shadow:none!important}
+html.nsd-on body:not(#z):not(#y) :is(.rcf,.rcq-b) .ghost{background:var(--ns-card)!important;color:var(--ns-fg)!important;border-radius:999px!important;box-shadow:none!important}
+html.nsd-on body:not(#z):not(#y) .rcq{background:var(--ns-card)!important;border-radius:14px!important;box-shadow:none!important}

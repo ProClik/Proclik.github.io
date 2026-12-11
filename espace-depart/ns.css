@@ -510,3 +510,127 @@ html.ns.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not
 html.ns.rf.rfgr body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg :has(>:is(.cf-li,.chrow,button.pk,a.pk)){column-gap:14px!important}
 html.ns.rf.rfgr body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg :is(.card.lst,.dvw-l,.clw-l,.prw-l){max-height:none!important;-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important}
 html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg:not(#ns) .chrow .tx>small:last-child:not(:first-of-type){padding-left:2px!important}
+
+/* ========== 11/12 PRISE DE COTES + MES PLANS au nouveau style (fil « Passer Prise de cotes et Mes plans au nouveau style ») ==========
+   Page Cotes : le départ choisi par Cyril (chantiers, fenêtre cotée au trait fin, « Mesurer une fenêtre ») dans une carte blanche
+   de hauteur mesurée ; 3 tuiles carrées (forme des tuiles de l'Accueil, jamais allongées) ; la liste en rangées du nouveau style.
+   iPad / PC : deux colonnes (le départ + les tuiles à gauche, la liste à droite), largeur des autres pages. */
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #v-cotes.view.rfpg .rfpgc{padding:14px 16px 0!important;margin:0!important;gap:0!important;font-family:var(--ns-font);color:var(--ns-fg)}
+html.ns .rfpgc .ns-ct{display:flex;flex-direction:column;gap:0;min-height:0}
+html.ns .rfpgc .ns-ct button{font:inherit;color:inherit;border:0;margin:0;background:none;padding:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.ns .rfpgc .ns-ct svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* la carte « Mesurer » : chantiers en haut, la fenêtre au trait fin, le titre en bas */
+html.ns .rfpgc .ns-ctm{background:var(--ns-card);border-radius:14px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+html.ns[data-theme=dark] .rfpgc .ns-ctm,html.ns[data-theme=dark] .rfpgc .ns-ctk,html.ns[data-theme=dark] .rfpgc .ns-ctl,html.ns[data-theme=dark] .rfpgc .ns-ctv{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 0 1px rgba(255,255,255,.05)}
+html.ns .rfpgc .ns-ctst{display:flex;gap:6px;overflow:hidden;flex-wrap:nowrap}
+html.ns .rfpgc .ns-ctch{flex:none;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:500;padding:6px 11px;border-radius:999px;background:var(--ns-icb2);color:var(--ns-fg);cursor:pointer}
+html.ns .rfpgc .ns-ctch.on{background:var(--ns-fg);color:var(--ns-card)}
+html.ns .rfpgc .ns-ctd{position:relative;display:flex!important;align-items:center;justify-content:center;width:100%;height:clamp(64px,17vh,190px)}
+html.ns .rfpgc .ns-ctd .rf-gh{width:100%;height:100%;overflow:visible}
+html.ns .rfpgc .ns-ctd .rf-gh g{fill:none;stroke-linecap:round;stroke-linejoin:round}
+html.ns .rfpgc .ns-ctd .rf-gh .t,html.ns .rfpgc .ns-ctd .rf-gh .c{stroke:var(--ns-mu);stroke-width:1.1;stroke-dasharray:4 5;vector-effect:non-scaling-stroke}
+html.ns .rfpgc .ns-ctd .rf-gh text{fill:var(--ns-mu);stroke:none;font-size:13px;font-weight:500;text-anchor:middle;letter-spacing:.04em}
+html.ns .rfpgc .ns-ctd .rf-gh text.v{text-anchor:start;font-size:11.5px}
+html.ns .rfpgc .ns-cth{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;background:var(--ns-fg);color:var(--ns-card);font-size:15px;font-weight:600;padding:10px 16px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+html.ns .rfpgc .ns-cth svg{width:18px;height:18px;stroke-width:2}
+html.ns .rfpgc .ns-ctb b{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+html.ns .rfpgc .ns-ctb small{display:block;font-size:14px;color:var(--ns-mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* les 3 tuiles : la forme des tuiles de l'Accueil (carrées, coins proportionnels), icône carrée noire, nom et ce qui est déjà mesuré */
+html.ns .rfpgc .ns-ct3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+html.ns .rfpgc .ns-ctk{container-type:inline-size;aspect-ratio:1/.86;max-height:150px;background:var(--ns-card)!important;border-radius:14px!important;padding:12px!important;display:flex!important;flex-direction:column;justify-content:space-between}
+html.ns .rfpgc .ns-ctki{width:clamp(30px,26cqw,44px);height:clamp(30px,26cqw,44px);border-radius:28%;background:var(--ns-icb);color:var(--ns-icf);display:flex;align-items:center;justify-content:center}
+html.ns .rfpgc .ns-ctki svg{width:58%;height:58%}
+html.ns .rfpgc .ns-ctkt b{display:block;font-size:clamp(15px,14cqw,19px);font-weight:600;letter-spacing:-.01em;line-height:1.2}
+html.ns .rfpgc .ns-ctkt small{display:block;font-size:clamp(12px,10.5cqw,14px);color:var(--ns-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* la liste : rangées blanches groupées, trait fin entre deux, icône carrée noire + point rouge (style E) */
+html.ns .rfpgc .ns-ctgt{padding:20px 4px 8px!important}
+html.ns .rfpgc .ns-ctgt b{font-size:20px;font-weight:700;letter-spacing:-.02em}
+html.ns .rfpgc .ns-ctgt span{font-size:14px;color:var(--ns-mu);font-weight:500;margin-left:8px}
+html.ns .rfpgc .ns-ctl{background:var(--ns-card);border-radius:14px;overflow:hidden}
+html.ns .rfpgc .ns-ctr{position:relative;display:flex!important;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px!important;background:var(--ns-card)!important}
+html.ns .rfpgc .ns-ctr[hidden]{display:none!important}
+html.ns .rfpgc .ns-ctl .ns-ctr::before{content:"";display:none;position:absolute;top:0;left:56px;right:0;height:.5px;background:var(--ns-sep)}
+html.ns .rfpgc .ns-ctl .ns-ctr:not([hidden])~.ns-ctr:not([hidden])::before{display:block}
+html.ns .rfpgc .ns-ctv{border-radius:14px}
+html.ns .rfpgc .ns-cti{position:relative;flex:none;width:30px;height:30px;border-radius:8px;background:var(--ns-icb);color:var(--ns-icf);display:flex;align-items:center;justify-content:center}
+html.ns .rfpgc .ns-cti svg{width:17px;height:17px}
+html.ns .rfpgc .ns-cti.ns-ptr::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--ns-red);box-shadow:0 0 0 2px var(--ns-card)}
+html.ns .rfpgc .ns-ctx{flex:1;min-width:0}
+html.ns .rfpgc .ns-ctx b{display:block;font-size:17px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+html.ns .rfpgc .ns-ctx small{display:block;font-size:14px;color:var(--ns-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-top:1px}
+html.ns .rfpgc .ns-ctx small em{font-style:normal;color:var(--ns-fg);font-weight:500}
+html.ns .rfpgc .ns-ctgo{flex:none;width:16px;height:16px;opacity:.6;background:var(--ns-mu);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+html.ns .rfpgc .ns-ctpg{display:flex;align-items:center;justify-content:center;gap:14px;height:44px;margin-top:6px}
+html.ns .rfpgc .ns-ctpg[hidden]{display:none}
+html.ns .rfpgc .ns-ctpg button{width:30px;height:30px;border-radius:50%;background:var(--ns-card)!important;color:var(--ns-fg);font-size:18px!important;text-align:center!important;box-shadow:var(--ns-edge);padding:0 0 2px!important}
+html.ns .rfpgc .ns-ctpg button:disabled{opacity:.35}
+html.ns .rfpgc .ns-ctpg span{font-size:14px;color:var(--ns-mu)}
+/* iPhone SE : un peu plus serré, même aspect */
+@media (max-height:700px){html.ns .rfpgc .ns-ctb b{font-size:18px}html.ns .rfpgc .ns-ctb small{font-size:13px}html.ns .rfpgc .ns-ctm{padding:10px 12px 12px;gap:4px}html.ns .rfpgc .ns-ctk{aspect-ratio:1/.72}html.ns .rfpgc .ns-ctgt{padding-top:14px!important}}
+/* iPad / PC : deux colonnes */
+html.ns.rfgr .rfpgc .ns-ct{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:start;max-width:900px;width:100%;margin:0 auto}
+html.ns.rfgr .rfpgc .ns-ctgt{padding-top:2px!important}
+html.ns.rfgr .rfpgc .ns-ctd{height:clamp(90px,22vh,220px)}
+@media (max-height:700px){html.ns .rfpgc .ns-ctd{height:clamp(56px,13vh,190px)}}
+/* « Pour quel chantier ? » (nouvelle prise de cotes) : fenêtre plein écran comme les autres, chantiers en rangées, bas en verre */
+html.ns .ctnew.ns-ctw{align-items:stretch!important;justify-content:center!important;background:var(--ns-top)!important;background-image:var(--ns-grad)!important;font-family:var(--ns-font);color:var(--ns-fg)}
+html.ns .ctnew.ns-ctw>.ns-ctwi{width:100%!important;max-width:none!important;max-height:none!important;height:100%!important;overflow:hidden!important;background:none!important;border-radius:0!important;padding:0!important;display:flex!important;flex-direction:column;gap:0!important}
+html.ns .ns-ctw button{font:inherit;color:inherit;border:0;margin:0;background:none;padding:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.ns .ns-ctw svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.ns .ns-ctwh{padding:calc(env(safe-area-inset-top) + 14px) 20px 4px;width:100%;max-width:900px;margin:0 auto;box-sizing:border-box}
+html.ns .ns-ctwh .ns-ctwx{width:40px;height:40px;border-radius:50%;background:var(--ns-card);box-shadow:var(--ns-edge);display:flex;align-items:center;justify-content:center;margin:0 0 10px -4px}
+html.ns .ns-ctwh .ns-ctwx svg{width:20px;height:20px}
+html.ns .ns-ctwh small{display:block;font-size:14px;color:var(--ns-mu)}
+html.ns .ns-ctwh h3{margin:0;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+html.ns .ns-ctwb{flex:1;min-height:0;overflow:hidden;padding:0 16px;width:100%;max-width:900px;margin:0 auto;box-sizing:border-box}
+html.ns .ns-ctwt{padding:18px 4px 8px;font-size:20px;font-weight:700;letter-spacing:-.02em}
+html.ns .ns-ctwl{background:var(--ns-card);border-radius:14px;overflow:hidden}
+html.ns .ns-ctwl button{position:relative;display:flex!important;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px!important}
+html.ns .ns-ctwl button+button::before{content:"";position:absolute;top:0;left:56px;right:0;height:.5px;background:var(--ns-sep)}
+html.ns .ns-ctwa{flex:none;width:30px;height:30px;border-radius:8px;background:var(--ns-icb);color:var(--ns-icf);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+html.ns .ns-ctwx2{flex:1;min-width:0}
+html.ns .ns-ctwx2 b{display:block;font-size:17px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ns .ns-ctwx2 small{display:block;font-size:14px;color:var(--ns-mu)}
+html.ns .ns-ctwl i{flex:none;width:16px;height:16px;opacity:.6;background:var(--ns-mu);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+html.ns .ns-ctwq{display:block}
+html.ns .ns-ctw .ns-ctwq input{width:100%;box-sizing:border-box;height:48px;padding:0 14px;border:0!important;border-radius:12px;background:var(--ns-card)!important;box-shadow:none!important;color:var(--ns-fg)!important;font:400 17px var(--ns-font)!important}
+html.ns .ns-ctw .ns-ctwq input::placeholder{color:var(--ns-mu)}
+html.ns .ns-ctw .ns-ctwp{display:block;width:100%;padding:16px 4px!important;font-size:15px;color:var(--ns-mu)!important;text-align:center!important}
+html.ns .ns-ctwf{display:flex;gap:10px;align-items:center;margin:0 auto calc(env(safe-area-inset-bottom) + 14px);padding:8px;border-radius:999px;width:calc(100% - 32px);max-width:560px;box-sizing:border-box;background:var(--ns-glass);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--ns-glass-edge)}
+html.ns .ns-ctwf button{flex:1;height:48px;border-radius:999px!important;font-size:16px!important;font-weight:600!important;text-align:center!important}
+html.ns .ns-ctwf .an{flex:0 0 auto;padding:0 18px!important;color:var(--ns-fg)!important}
+html.ns .ns-ctwf .go{background:var(--ns-fg)!important;color:var(--ns-card)!important}
+html.ns[data-theme=dark] .ns-ctwl,html.ns[data-theme=dark] .ns-ctw .ns-ctwq input{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 0 1px rgba(255,255,255,.05)!important}
+/* Mes plans et « Pour quel client ? » : rangées du nouveau style (plus de tuiles qui s'allongent sur iPad / PC), genre en sélecteur, pages ‹ › */
+html.ns .ns-plw{font-family:var(--ns-font);color:var(--ns-fg);width:100%}
+html.ns .ns-plw button{font:inherit;color:inherit;border:0;margin:0;background:none;padding:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.ns .ns-plseg{display:flex;margin:12px 0 0;padding:2px;border-radius:9px;background:rgba(118,118,128,.12)}
+html.ns[data-theme=dark] .ns-plseg{background:rgba(118,118,128,.24)}
+html.ns .ns-plw .ns-plseg button{flex:1;height:32px;border-radius:7px;font-size:13px;font-weight:500;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+html.ns .ns-plw .ns-plseg button.on{background:var(--ns-card);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+html.ns[data-theme=dark] .ns-plw .ns-plseg button.on{background:#636366}
+html.ns .ns-plseg em{font-style:normal;color:var(--ns-mu);font-weight:500;padding-left:3px}
+html.ns .ns-plt{padding:18px 4px 8px;font-size:20px;font-weight:700;letter-spacing:-.02em}
+html.ns .ns-pll{background:var(--ns-card);border-radius:14px;overflow:hidden}
+html.ns[data-theme=dark] .ns-pll{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 0 1px rgba(255,255,255,.05)}
+html.ns .ns-plw .ns-plr{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;box-sizing:border-box;background:var(--ns-card)}
+html.ns .ns-plw .ns-plr[hidden]{display:none}
+html.ns .ns-plr:not([hidden])~.ns-plr:not([hidden])::before{content:"";position:absolute;top:0;left:56px;right:0;height:.5px;background:var(--ns-sep)}
+html.ns .ns-pli{position:relative;flex:none;width:30px;height:30px;border-radius:8px;background:var(--ns-icb);color:var(--ns-icf);display:flex;align-items:center;justify-content:center}
+html.ns .ns-pli svg{width:17px;height:17px;stroke:currentColor}
+html.ns .ns-pli.ns-ptr::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--ns-red);box-shadow:0 0 0 2px var(--ns-card)}
+html.ns .ns-plin{font-size:12px;font-weight:600}
+html.ns .ns-plx{flex:1;min-width:0}
+html.ns .ns-plx b{display:block;font-size:17px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+html.ns .ns-plx small{display:block;font-size:14px;color:var(--ns-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-top:1px}
+html.ns .ns-plx small em{font-style:normal;color:var(--ns-fg);font-weight:500}
+html.ns .ns-plsup{flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--ns-mu);margin-right:-6px}
+html.ns .ns-plsup svg{width:19px;height:19px;stroke:currentColor}
+html.ns .ns-plgo{flex:none;width:16px;height:16px;opacity:.6;background:var(--ns-mu);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+html.ns .ns-plv{cursor:default}
+html.ns .ns-plpg{display:flex;align-items:center;justify-content:center;gap:14px;height:44px;margin-top:6px}
+html.ns .ns-plpg[hidden]{display:none}
+html.ns .ns-plw .ns-plpg button{width:30px;height:30px;border-radius:50%;background:var(--ns-card);font-size:18px;text-align:center;box-shadow:var(--ns-edge);padding:0 0 2px}
+html.ns .ns-plpg button:disabled{opacity:.35}
+html.ns .ns-plpg span{font-size:14px;color:var(--ns-mu)}
+html.ns.rf body:not(#a0):not(#a1) #xsheet #pl-frame{border-radius:14px!important}
