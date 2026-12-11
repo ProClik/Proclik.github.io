@@ -56,7 +56,47 @@ function fiche(p){F=Object.assign({ty:'visit',d:iso(X.TODAY),s:'09:00',e:'10:00'
  if(F.ty==='st'){F.jour=true;if(!F.d2)F.d2=F.d}
  if(p&&p.s&&!p.e){var h=+F.s.slice(0,2)+1;F.e=('0'+Math.min(h,23)).slice(-2)+F.s.slice(2)}
  X.xopen('Nouvel évènement',F.ty==='liv'&&F.ch&&CH[F.ch]?'Livraison pour '+CH[F.ch].n:'Dans votre planning',corps(),'<button class="btn" data-xclose>Annuler</button><button class="btn go" id="ev-ok">Ajouter</button>',function(){lier();$('#ev-ok').addEventListener('click',valider)});}
+/* 11/12 Cyril (nouveau style) : plus de champs en grandes tuiles. En haut la carte blanche (le titre en grand, le jour et l'heure dessous),
+   les 5 genres en une rangée, puis des groupes de lignes : nom à gauche, valeur à droite, comme les Réglages de l'iPhone. Mêmes id, mêmes branchements. */
+var NSI={t:I('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),d:I('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>'),
+ j:I('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
+ s:I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),e:I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12h-3.5"/>'),
+ w:I('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
+ ch:I('<path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>'),sup:IC.camion,
+ st:I('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>'),m:I('<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V5.5h6v2"/>'),
+ tel:I('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>')};
+function nsOn(){return document.documentElement.classList.contains('ns')}
+var CHEV='<svg class="nsl-c" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function lIn(ic,n,id,v,ph,ty){return '<label class="nsl"><span class="nsl-i">'+NSI[ic]+'</span><b class="nsl-n">'+n+'</b><input id="'+id+'" class="nsl-in"'+(ty?' type="'+ty+'"':'')+(ty==='tel'?' inputmode="tel"':'')+(ty==='time'?' step="900"':'')+' value="'+esc(v)+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+' autocomplete="off"></label>'}
+function lSel(ic,n,id,opts,vu){return '<label class="nsl"><span class="nsl-i">'+NSI[ic]+'</span><b class="nsl-n">'+n+'</b><span class="nsl-v">'+esc(vu)+'</span><select id="'+id+'" class="nsl-s" aria-label="'+esc(n)+'">'+opts+'</select>'+CHEV+'</label>'}
+function lDt(n,k){var v=k==='d2'?(F.d2||F.d):F.d;if(!window.PCMOIS||!window.PCCH||!PCCH.calH)return lIn('d',n,'ev-'+k,v,'','date');
+ return '<button type="button" class="nsl" data-evdt="'+k+'"><span class="nsl-i">'+NSI.d+'</span><b class="nsl-n">'+n+'</b><input type="hidden" id="ev-'+k+'" value="'+v+'"><span class="nsl-v">'+esc(dtTx(v))+'</span>'+CHEV+'</button>'}
+function lJour(){return '<div class="nsl"><span class="nsl-i">'+NSI.j+'</span><b class="nsl-n">Toute la journée</b><button type="button" class="ch-tg" role="switch" aria-checked="'+F.jour+'" id="ev-j" aria-label="Toute la journée"></button></div>'+
+ (F.jour?'':'<div class="nsl"><span class="nsl-i">'+NSI.s+'</span><b class="nsl-n">Heures</b><span class="nsl-hh"><input id="ev-s" class="nsl-in" type="time" step="900" value="'+F.s+'" aria-label="Début"><i>–</i><input id="ev-e" class="nsl-in" type="time" step="900" value="'+F.e+'" aria-label="Fin"></span></div>')}
+/* sous-traitant : premier et dernier jour sur une seule ligne (deux boutons, même calendrier) */
+function dtCourt(k){var d=new Date(k+'T12:00:00');return ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'][d.getDay()]+' '+d.getDate()+' '+['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][d.getMonth()]}
+function lJours(){var a=F.d,b=F.d2||F.d;if(!window.PCMOIS||!window.PCCH||!PCCH.calH)return lIn('d','Premier jour','ev-d',a,'','date')+lIn('d','Dernier jour','ev-d2',b,'','date');
+ return '<div class="nsl"><span class="nsl-i">'+NSI.d+'</span><b class="nsl-n">Jours</b><input type="hidden" id="ev-d" value="'+a+'"><input type="hidden" id="ev-d2" value="'+b+'"><span class="nsl-hh"><button type="button" class="nsl-dt" data-evdt="d" aria-label="Premier jour">'+esc(dtCourt(a))+'</button><i>→</i><button type="button" class="nsl-dt" data-evdt="d2" aria-label="Dernier jour">'+esc(dtCourt(b))+'</button></span></div>'}
+function nsTy(){return '<div class="nsl-seg ev-ty" role="group" aria-label="Genre">'+TY.map(function(t){return '<button type="button" data-evty="'+t[0]+'" aria-pressed="'+(F.ty===t[0])+'"><i style="--c:'+CK[t[2]][0]+'"></i><span>'+t[1]+'</span></button>'}).join('')+'</div>'}
+function nsHaut(){var q=F.jour?'toute la journée':hh(F.s)+' – '+hh(F.e),j=dtTx(F.d)+(F.ty==='st'&&F.d2&&F.d2!==F.d?' → '+dtTx(F.d2):'');
+ if(F.ty==='st'&&F.st==='+')return '<label class="nsl-h"><small>Nouveau sous-traitant</small><input id="ev-nn" class="nsl-hin" autocomplete="off" value="'+esc(F.nn)+'" placeholder="Par ex. Élec Dupont"><span>'+esc(j+' · '+q)+'</span></label>';
+ if(F.ty==='st'){var t=stDe(F.st);return '<div class="nsl-h"><small>'+(F.st==='+'?'Nouveau sous-traitant':'Qui vient')+'</small><b>'+esc(t?t.n:F.st==='+'?(F.nn||'À écrire dessous'):'À choisir dessous')+'</b><span>'+esc(j+' · '+q)+'</span></div>'}
+ return '<label class="nsl-h"><small>'+(F.ty==='liv'?'Ce qui arrive':'Titre')+'</small><input id="ev-t" class="nsl-hin" autocomplete="off" value="'+esc(F.t)+'" placeholder="'+(F.ty==='liv'?'Par ex. fenêtres, plaques BA13':F.ty==='visit'?'Par ex. visite M. Bernard':F.ty==='chantier'?'Par ex. pose des plaques':'Par ex. rendez-vous banque')+'"><span>'+esc(j+' · '+q)+'</span></label>'}
+function chOpts(vide){var K=Object.keys(CH).filter(function(k){return CH[k].st!=='done'});return '<option value="">'+vide+'</option>'+K.map(function(k){return '<option value="'+k+'"'+(F.ch===k?' selected':'')+'>'+esc(CH[k].n)+' · '+esc(CH[k].v)+'</option>'}).join('')}
+function chVu(vide){return F.ch&&CH[F.ch]?CH[F.ch].n:vide}
+function corpsNS(){var h='<div class="ch-f nsl-f">'+nsHaut()+nsTy();
+ if(F.ty==='st'){var S=stTous(),neuf=F.st==='+';
+  h+='<div class="nsl-g">'+lSel('st','Qui vient','ev-st','<option value="">Choisir…</option>'+S.map(function(t){return '<option value="'+t.id+'"'+(F.st===t.id?' selected':'')+'>'+esc(t.n)+' · '+esc(t.m)+'</option>'}).join('')+'<option value="+"'+(neuf?' selected':'')+'>+ Nouveau sous-traitant</option>',neuf?'Nouveau':(stDe(F.st)||{n:'Choisir'}).n)+
+   (neuf?lIn('m','Métier','ev-nm',F.nm,'Par ex. électricien')+lIn('tel','Portable','ev-nt',F.nt,'06 12 34 56 78','tel'):'')+
+   lSel('ch','Chantier','ev-ch',chOpts('Choisir…'),chVu('Choisir'))+'</div>'+
+   '<div class="nsl-g">'+lJours()+lJour()+lIn('t','Son travail','ev-w',F.w,'Par ex. électricité')+'</div>'+
+   '<p class="hint nsl-p">Samedi et dimanche ne comptent pas. Touchez ensuite son créneau pour lui envoyer ses jours par SMS.</p></div>';return h}
+ h+='<div class="nsl-g">'+(F.ty==='liv'?lSel('sup','Fournisseur','ev-sup','<option value="">Choisir…</option>'+Object.keys(SUP).map(function(k){return '<option value="'+esc(SUP[k].n)+'"'+(F.sup===SUP[k].n?' selected':'')+'>'+esc(SUP[k].n)+'</option>'}).join('')+'<option value="Autre fournisseur"'+(F.sup==='Autre fournisseur'?' selected':'')+'>Autre fournisseur</option>',F.sup||'Choisir'):'')+
+  (F.ty==='chantier'||F.ty==='liv'?lSel('ch','Chantier','ev-ch',chOpts(F.ty==='liv'?'Au dépôt (aucun chantier)':'Choisir…'),chVu(F.ty==='liv'?'Au dépôt':'Choisir')):'')+
+  lDt('Jour','d')+lJour()+lIn('w',F.ty==='liv'?'Précision':'Lieu','ev-w',F.w,F.ty==='liv'?'Livré sur chantier…':'Ville, adresse…')+'</div>'+
+  (F.ty==='liv'?'<p class="hint nsl-p">La livraison apparaît aussi dans les Fournitures du chantier.</p>':'')+'</div>';return h}
 function corps(){var K=Object.keys(CH).filter(function(k){return CH[k].st!=='done'});
+ if(nsOn())return corpsNS();
  if(F.ty==='st')return corpsSt(K);
  return '<div class="ch-f">'+
   '<div class="ev-ty">'+TY.map(function(t){return '<button type="button" class="btn" data-evty="'+t[0]+'" aria-pressed="'+(F.ty===t[0])+'"><i style="--c:'+CK[t[2]][0]+'"></i>'+t[1]+'</button>'}).join('')+'</div>'+
@@ -99,6 +139,9 @@ function lier(){
  $$('[data-evdt]').forEach(function(b){b.addEventListener('click',function(){dtCal(b.dataset.evdt)})});
  $$('[data-evty]').forEach(function(b){b.addEventListener('click',function(){lire();F.ty=b.dataset.evty;$('#x-in').innerHTML=corps();lier()})});
  var sts=$('#ev-st');if(sts)sts.addEventListener('change',function(){lire();$('#x-in').innerHTML=corps();lier()});
+ $$('#x-in .nsl-s').forEach(function(z){if(z.id!=='ev-st')z.addEventListener('change',function(){var v=z.parentNode.querySelector('.nsl-v');if(v)v.textContent=z.value?z.options[z.selectedIndex].text.split(' · ')[0]:(z.id==='ev-ch'&&F.ty==='liv'?'Au dépôt':'Choisir')})});
+ $$('#x-in #ev-s,#x-in #ev-e').forEach(function(z){z.addEventListener('change',function(){setTimeout(function(){var p=$('#x-in .nsl-h>span');if(!p)return;lire();p.textContent=dtTx(F.d)+(F.ty==='st'&&F.d2&&F.d2!==F.d?' → '+dtTx(F.d2):'')+' · '+(F.jour?'toute la journée':hh(F.s)+' – '+hh(F.e))},0)})});
+
  var d1=$('#ev-d'),d2=$('#ev-d2');if(d1&&d2)d1.addEventListener('change',function(){if(!d2.value||d2.value<d1.value)d2.value=d1.value});
  $('#ev-j').addEventListener('click',function(){lire();F.jour=!F.jour;$('#x-in').innerHTML=corps();lier()});
  var s=$('#ev-s');if(s)s.addEventListener('change',function(){var e=$('#ev-e');if(e&&e.value<=s.value){var h=+s.value.slice(0,2)+1;e.value=('0'+Math.min(h,23)).slice(-2)+s.value.slice(2)}});

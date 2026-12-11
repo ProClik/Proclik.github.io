@@ -18,6 +18,7 @@ var tva=function(n){return String(n).replace('.',',')+' %'};
 
 /* ---------- icônes (même trait que le menu) ---------- */
 var I=function(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'};
+var NSI={qui:I('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>'),trav:I('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>')};
 var IC={pre:I('<path d="M13 21H6V3h8l4 4v4"/><path d="M14 3v4h4M9 9h4M9 13h3"/><path d="M19.5 13.5l-5.5 5.5-.6 2.6 2.6-.6 5.5-5.5z"/>'),
  four:I('<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>'),
  val:I('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 14l2 2 3.5-3.5"/>'),
@@ -119,24 +120,30 @@ function planMini(){return '<svg viewBox="0 0 120 80" aria-hidden="true" class="
  '<g font-family="Manrope,sans-serif" font-weight="700" font-size="8" fill="currentColor" text-anchor="middle"><text x="33" y="27">Séjour</text><text x="76" y="27">Cuisine</text><text x="103" y="27">Ch. 2</text><text x="20" y="63">Ch. 1</text><text x="76" y="63">Salle d\'eau</text></g></svg>'}
 function editeur(doc,mode,garder){CUR={doc:doc,mode:mode};var t=totaux(doc),fige=mode==='pre'&&!PRE(doc)&&!FOUR(doc),y=$('#x-in')?$('#x-in').scrollTop:0;
  var h='';
- if(mode!=='pre'){var K=Object.keys(DOS);h+='<div class="cf-form dv-qui"><label>Pour qui<select id="dv-c">'+K.map(function(k){return '<option value="'+k+'"'+(k===doc.cli?' selected':'')+'>'+esc(DOS[k].n)+'</option>'}).join('')+'</select></label>'+
+ var NSL=document.documentElement.classList.contains('ns');
+ /* 11/12 Cyril (nouveau style) : plus de champs en grandes tuiles ; « Pour qui » et « Les travaux » = deux lignes d'un groupe, nom à gauche, valeur à droite (façon Réglages iPhone). Mêmes id, mêmes branchements */
+ var QUI='';if(mode!=='pre'&&NSL){var K0=Object.keys(DOS);QUI='<div class="nsl-g dv-qui"><label class="nsl"><span class="nsl-i">'+NSI.qui+'</span><b class="nsl-n">Pour qui</b><span class="nsl-v">'+esc((DOS[doc.cli]||DOS[K0[0]]||{n:''}).n)+'</span><select id="dv-c" class="nsl-s" aria-label="Pour qui">'+K0.map(function(k){return '<option value="'+k+'"'+(k===doc.cli?' selected':'')+'>'+esc(DOS[k].n)+'</option>'}).join('')+'</select><svg class="nsl-c" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></label>'+
+  '<label class="nsl"><span class="nsl-i">'+NSI.trav+'</span><b class="nsl-n">Les travaux</b><input id="dv-t" class="nsl-in" autocomplete="off" value="'+esc(doc.titre||'')+'" placeholder="'+(mode==='devis'?'Ex. : cloison du bureau':'Ex. : reprise d\'une fissure')+'"></label></div>';}
+ else if(mode!=='pre'){var K=Object.keys(DOS);h+='<div class="cf-form dv-qui"><label>Pour qui<select id="dv-c">'+K.map(function(k){return '<option value="'+k+'"'+(k===doc.cli?' selected':'')+'>'+esc(DOS[k].n)+'</option>'}).join('')+'</select></label>'+
   '<label>Les travaux, en une ligne<input id="dv-t" autocomplete="off" value="'+esc(doc.titre||'')+'" placeholder="'+(mode==='devis'?'Ex. : cloison du bureau':'Ex. : reprise d\'une fissure')+'"></label></div>';}
  if(mode==='pre'&&FOUR(doc))h+='<div class="card dv-alerte" role="alert"><b>⚠ Il manque le devis du fournisseur</b><span>Vous ne pouvez pas valider ce pré-devis avant d\'avoir ses prix. Demande envoyée à '+esc(doc.four.n)+' · '+esc(doc.four.env)+' ('+esc(doc.four.att)+'). '+(CLIKY?'Cliky reportera ses prix ici dès sa réponse.':'Vous reporterez ses prix ici.')+'</span></div>';
  if(mode==='pre'&&doc.statut==='warn')h+='<div class="card cf-ou"><small>Le fournisseur a répondu</small><b>Un prix a changé : la ligne est marquée ⚠</b></div>';
  var plan='';if(mode==='pre'&&doc.plan)plan='<div class="card dv-plan"><div class="dv-plan-m">'+planMini()+'</div><div class="dv-plan-t"><b>Le plan de '+esc(doc.client)+'</b><small>Dessiné avec sa demande</small><button type="button" class="btn sm" data-openclient="1">'+IC.plan+'Ouvrir le plan</button></div></div>';
  h+='<div class="card dv-tot"><div><small>Total HT</small><b>'+eur(t.ht)+'</b></div><div><small>TVA '+tva(doc.tva)+'</small><span>'+eur(t.tv)+'</span></div><div><small>Total TTC</small><span>'+eur(t.ttc)+'</span></div></div>'+plan;
  if(mode!=='pre'||!fige)h+='<div class="dv-tva"><span>TVA</span><div class="seg" role="tablist">'+[5.5,10,20].map(function(n){return '<button type="button" role="tab" data-dvtva="'+n+'" aria-selected="'+(n===doc.tva)+'">'+tva(n)+'</button>'}).join('')+'</div></div>';
+ h+=QUI;/* nouveau style : la carte du Total, la rangée TVA, puis les lignes Pour qui / Les travaux */
  var P=pieces(doc);
  h+=P.map(function(p){var L=[],s=0;doc.L.forEach(function(l,i){if((l.pc||'Ensemble')===p){L.push(i);s+=r2(l.q*l.p)}});
   return '<div class="xsec dv-pc">'+(P.length===1&&p==='Ensemble'?'':'<h3>'+esc(p)+' <small>'+eur(r2(s))+' HT</small></h3>')+'<div class="card lst cf-l">'+L.map(function(i){var l=doc.L[i];
    return '<div class="cf-li dv-li'+(l.v?' verif':'')+'"><span class="tx"><b>'+esc(l.d)+'</b><small>'+q2(l.q)+' '+esc(l.u)+' × '+(l.p?eur(l.p):'prix à venir')+'</small>'+(l.v?'<small class="dv-v">⚠ '+esc(l.v)+'</small>':'')+'</span><span class="cf-m"><b>'+eur(r2(l.q*l.p))+'</b>'+(fige?'':'<button type="button" class="dv-mod" data-dvl="'+i+'">Modifier</button>')+'</span></div>'}).join('')+'</div></div>'}).join('');
- if(!doc.L.length)h+='<div class="card cf-rien"><b>Pas encore de ligne</b><span>Ajoutez la première : depuis votre base de prix, ou écrite à la main.</span></div>';
- if(!fige)h+='<button type="button" class="btn dv-add" data-dvadd>'+IC.plus+'Ajouter une ligne</button><p class="hint dv-aide">Touchez « Modifier » pour changer ou enlever une ligne.</p>';
+ if(!doc.L.length&&NSL&&!fige)h+='';else if(!doc.L.length)h+='<div class="card cf-rien"><b>Pas encore de ligne</b><span>Ajoutez la première : depuis votre base de prix, ou écrite à la main.</span></div>';
+ if(!fige&&NSL)h+='<div class="nsl-g dv-addg"><button type="button" class="nsl" data-dvadd><span class="nsl-i">'+IC.plus+'</span><span class="nsl-t"><b>Ajouter une ligne</b><small>'+(doc.L.length?'Touchez « Modifier » pour changer une ligne':'Depuis votre base de prix, ou écrite à la main')+'</small></span><svg class="nsl-c" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
+ else if(!fige)h+='<button type="button" class="btn dv-add" data-dvadd>'+IC.plus+'Ajouter une ligne</button><p class="hint dv-aide">Touchez « Modifier » pour changer ou enlever une ligne.</p>';
  if(mode==='pre'&&doc.ask)h+='<details class="card dv-ask"><summary>La demande du client <span>›</span></summary><div class="kv" style="margin-top:10px">'+doc.ask.map(function(a){return '<span>'+esc(a[0])+'</span><b>'+esc(a[1])+'</b>'}).join('')+'</div></details>';
  if(mode==='pre')h+='<p class="hint">🔒 Rien ne part chez le client sans vous. Une fois validé, le devis est créé dans vos documents ; vous l\'envoyez quand vous voulez.</p>';
  var titre=mode==='devis'?'Nouveau devis':mode==='facture'?'Nouvelle facture':(PRE(doc)||FOUR(doc)?'Pré-devis · ':'Devis '+doc.id+' · ')+doc.client,
   sous=mode==='pre'?doc.titre+' · '+doc.ville:mode==='devis'?'Fait à la main':'Pour un travail hors devis';
- X.xopen(titre,sous,h,pied(doc,mode),function(){var x=$('#x-in');if(garder&&x)x.scrollTop=y;var i=$('#dv-t');if(i)i.addEventListener('input',function(){doc.titre=i.value});var s=$('#dv-c');if(s)s.addEventListener('change',function(){doc.cli=s.value})});}
+ X.xopen(titre,sous,h,pied(doc,mode),function(){var x=$('#x-in');if(garder&&x)x.scrollTop=y;var i=$('#dv-t');if(i)i.addEventListener('input',function(){doc.titre=i.value});var s=$('#dv-c');if(s)s.addEventListener('change',function(){doc.cli=s.value;var v=s.parentNode.querySelector('.nsl-v');if(v)v.textContent=s.options[s.selectedIndex].text})});}
 /* Le bas du panneau : un seul gros bouton, en deux appuis quand ça compte */
 function pied(doc,mode){var a=function(k,t1,t2){var on=ARME===k+(doc.id||'');return on?'<button class="btn" data-dvarm="">Annuler</button><button class="btn go dv-arm" data-dvgo="'+k+'">'+t2+'</button>':'<button class="btn" data-xclose>Fermer</button><button class="btn go" data-dvarm="'+k+'">'+t1+'</button>'};
  if(mode==='devis')return a('creer','Créer le devis','Oui, créer le devis');
