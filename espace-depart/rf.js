@@ -511,25 +511,44 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
       afaire=function(x){var k=petitN(x.v);return x.n?[x.n,1]:(k[0]&&k[1]?k:null)},
       phr=function(v,n){return v==="prix"?n+(n>1?" réponses à lire":" réponse à lire"):v==="produits"?n+" à vérifier":n+" à faire"};
     if(TLG){var urg=o1.filter(function(x){return x.v!=="creer"&&afaire(x)});
-      o1=o1.filter(function(x){return x.v!=="creer"&&urg.indexOf(x)<0});
+      /* 11/12 21h37 Cyril « il faut qu'on bloque quelque chose qui ne bouge pas » : l'outil RESTE à sa place dans la grille (point rouge),
+         la ligne d'Aujourd'hui s'ajoute en plus (comme l'app et sa notification sur l'iPhone) */
+      o1=o1.filter(function(x){return x.v!=="creer"});
       if(urg.length)big=big.replace(/<\/div>$/,urg.map(function(x){return '<button type="button" class="ns-r ns-r2" data-f2m="'+esc(x.v)+'" data-nom="'+esc(x.nom.toLowerCase())+'"><span class="ns-ic">'+x.ico+'<i class="ns-dot"></i></span><span class="ns-tx"><b>'+esc(x.nom)+'</b></span><span class="ns-tl-n ns-tl-v">'+phr(x.v,afaire(x)[0])+"</span>"+NSCH+"</button>"}).join("")+"</div>")}
     var
       cas=function(x){var k=petitN(x.v),al=!!x.n||!!(k[0]&&k[1]);return '<button type="button" class="ns-tgi" data-f2m="'+esc(x.v)+'" data-nom="'+esc(x.nom.toLowerCase())+'"><span class="ns-tgr">'+x.ico+(al?'<i class="ns-dot"></i>':"")+'</span><span class="ns-tgn">'+esc(x.nom)+"</span></button>"};
-    sm=(o1.length?'<div class="ns-h ns-th">Outils</div>'+(TLG?'<div class="ns-grp ns-tg" style="--n:'+(o1.length<=5?Math.max(4,o1.length):o1.length<=8?4:5)+'">'+o1.map(cas).join("")+"</div>":'<div class="ns-grp">'+o1.map(rang).join("")+"</div>"):"")+(o2.length?'<div class="ns-h ns-th">Mon compte</div><div class="ns-grp">'+o2.map(moi).join("")+"</div>":"")}
+    var SO=(o1.length?'<div class="ns-h ns-th">Outils</div>'+(TLG?'<div class="ns-grp ns-tg" style="--n:'+(o1.length<=5?Math.max(4,o1.length):o1.length<=8?4:5)+'">'+o1.map(cas).join("")+"</div>":'<div class="ns-grp">'+o1.map(rang).join("")+"</div>"):""),SC=(o2.length?'<div class="ns-h ns-th">Mon compte</div><div class="ns-grp">'+o2.map(moi).join("")+"</div>":""),
+      SA='<div class="ns-h ns-th">Aujourd’hui</div>'+big.replace('<div class="ns-grp">','<div class="ns-grp ns-auj">');
+    /* 11/12 21h37 Cyril « tu vois une autre disposition ? » : MAQUETTES à comparer (?tlv=a / ?tlv=b), rien ne change sans ?tlv
+       A = le fixe en haut (outils puis compte), ce qui bouge en bas (Aujourd'hui) ;
+       B = tout en icônes : les 4 essentiels deviennent des icônes de la grille (nombre rouge en haut à droite si à faire) */
+    var TLV=(/[?&]tlv=([ab])/.exec(location.search)||[])[1]||"";
+    if(TLV==="b"&&TLG){var ess=gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},st=GROS[v][1](),al=st[1]||st[2]||/valider|retard|envoyer|ranger/.test(st[0]),n=NB(st[0]);
+        return '<button type="button" class="ns-tgi" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'"><span class="ns-tgr">'+(it?it.ico:i.ico||"")+(al&&n?'<em class="ns-tgnb">'+n+"</em>":"")+'</span><span class="ns-tgn">'+GROS[v][0]+"</span></button>"}),
+        tb=ess.concat(o1.map(function(x){var h=cas(x),k=afaire(x);return k?h.replace('<i class="ns-dot"></i>','<em class="ns-tgnb">'+k[0]+"</em>"):h}));
+      SA="";SO='<div class="ns-grp ns-tg" style="--n:'+(tb.length<=5?Math.max(4,tb.length):tb.length<=8?4:5)+'">'+tb.join("")+"</div>"}
+    sm=TLV==="a"?SO+SC+SA:TLV==="b"?SO+SC:SA+SO+SC}
   pan.classList.add("rfm","rfx");pan.classList.toggle("ns-tout",NS);
   var demo=!!(A.donnees()||{}).demo;
   pan.innerHTML='<div class="rfb"><div class="rft"><h1>Tout l’Espace</h1>'+(demo?'<button type="button" class="rfdemo" data-rfcx="1" aria-label="Mode démo : se connecter">Démo</button>':"")+'<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2th="1" aria-label="'+(INV()?"Passer en jour":nuit?"Passer en inversé":"Passer en nuit")+'">'+(INV()?I.soleil:nuit?I.inv:I.lune)+
     '</button><button type="button" class="rfav" data-f2m="reglages" aria-label="Mon compte et réglages">'+esc((prenom()||"?").slice(0,2).toUpperCase())+"</button></div>"+
     '<label class="rfq">'+I.loupe+'<input type="search" id="rfm-q" autocomplete="off" enterkeyhint="go" placeholder="Chercher ou dire un écran…"><button type="button" class="rf-mi" data-f2m="micro" aria-label="Parler">'+I.mic+"</button></label>"+
     (sc?'<button type="button" class="rfsc" data-f2m="cliky"><span style="min-width:0;text-align:left"><b>Scanner</b><small>Un prix, un plan, une facture…'+(NS?" ":"<br>")+'Cliky s’en occupe</small></span><span class="rf-go">'+I.scan+"</span>"+(NS?NSCH:"")+"</button>":"")+
-    '</div><div class="rfmo'+(NS?" ns-tl":"")+'">'+(NS?'<div class="ns-h ns-th">Aujourd’hui</div>'+big:big)+sm+'<p class="rf-vide" hidden>Aucun écran ne porte ce nom.</p></div>';
+    '</div><div class="rfmo'+(NS?" ns-tl":"")+'">'+(NS?"":big)+sm+'<p class="rf-vide" hidden>Aucun écran ne porte ce nom.</p></div>';
   /* 4/12 16h56 « Cliky ne rend pas bien » : la marque d'option sort du coin (rond laiton qui débordait) et se range DANS la tuile, en haut à droite, au trait fin gris */
   $$(".rfmo .pc-optm",pan).forEach(function(o){var t=o.closest(".rf-bg,.rf-sm");if(t&&o.parentNode!==t){t.appendChild(o);o.classList.add("rf-opt")}});
   calMo();requestAnimationFrame(calMo);
   /* 11/12 21h25 Cyril « des fois il y aura plus de 5 icônes » : au-delà de 5, rangées de 4 (puis de 5 au-delà de 8), comme l'écran d'accueil ;
      si le tout passerait sous la barre, les titres de groupes s'effacent (comme sur SE) pour que tout reste visible sans défiler */
   if(NS){var tl=$(".ns-tl",pan),fit=function(){if(!tl||pan.hidden)return;tl.classList.remove("ns-serre");var nv=$("#rfnav"),bt=nv?nv.getBoundingClientRect().top:innerHeight,
-      last=$$(".ns-grp",tl).filter(function(g){return g.offsetHeight}).pop();if(last&&last.getBoundingClientRect().bottom-pan.getBoundingClientRect().top>bt-6)tl.classList.add("ns-serre")};
+      last=$$(".ns-grp",tl).filter(function(g){return g.offsetHeight}).pop(),dep=function(){return last?last.getBoundingClientRect().bottom-pan.getBoundingClientRect().top-(bt-6):0};
+      var aj=$(".ns-auj",tl),pg=aj&&$(".ns-tlpg",aj);if(pg)pg.remove();if(aj)$$(".ns-r",aj).forEach(function(r){r.classList.remove("ns-pgx")});
+      if(dep()>0)tl.classList.add("ns-serre");
+      /* Aujourd'hui en DERNIER (disposition A) : s'il déborde encore, il passe en pages ‹ 1 / 2 › (jamais sous la barre, jamais de défilement) */
+      if(aj&&last===aj&&dep()>0){var R=$$(".ns-r",aj),hr=R[0]?R[0].offsetHeight:45,par=Math.max(1,R.length-Math.ceil((dep()+44)/hr)),np=Math.ceil(R.length/par),cur=Math.min(+(aj.dataset.p||0),np-1);
+        var mont=function(){R.forEach(function(r,i){r.classList.toggle("ns-pgx",Math.floor(i/par)!==cur)});var t=$(".ns-tlpg b",aj);if(t)t.textContent=(cur+1)+" / "+np;aj.dataset.p=cur};
+        aj.insertAdjacentHTML("beforeend",'<div class="ns-tlpg"><button type="button" data-tlpg="-1" aria-label="Page précédente">‹</button><b></b><button type="button" data-tlpg="1" aria-label="Page suivante">›</button></div>');
+        $$("[data-tlpg]",aj).forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();cur=(cur+(+b.dataset.tlpg)+np)%np;mont()})});mont()}};
     fit();requestAnimationFrame(fit);setTimeout(fit,450)}
   var q=$("#rfm-q",pan);q.addEventListener("input",function(){var t=q.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""),vu=0;
     $$(".rfmo [data-f2m]",pan).forEach(function(b){var ok=!t||String(b.dataset.nom).normalize("NFD").replace(/[̀-ͯ]/g,"").indexOf(t)>=0;b.hidden=!ok;if(ok)vu++});$(".rfmo .rf-vide",pan).hidden=!!vu});
