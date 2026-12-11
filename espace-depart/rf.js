@@ -535,7 +535,7 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
       /* 11/12 22h05 Cyril « un autre moyen pour les options, pour ne pas faire doublon avec le bouton Options » :
          la rangée des options se termine par un rond « + » qui ouvre Mes options ; la ligne Options du bas disparaît */
       var oit=o2.filter(function(x){return x.v==="options"})[0];
-      if(oit){tO.push('<button type="button" class="ns-tgi ns-tgplus" data-f2m="options" data-nom="options mes options ajouter"><span class="ns-tgr">'+NSPLUS+'</span><span class="ns-tgn">Options</span></button>');
+      if(oit){tO.push('<button type="button" class="ns-tgi ns-tgopt" data-f2m="options" data-nom="options mes options ajouter"><span class="ns-tgr">'+(oit.ico||NSPLUS)+'</span><span class="ns-tgn">Options</span></button>');
         SC=SC.replace(/<button[^>]*data-f2m="options"[\s\S]*?<\/button>/,"")}
       tb=ess.concat(tB.length?[SEP]:[],tB,tO.length?[SEP]:[],tO);
       SA="";SC=SC.replace('<div class="ns-h ns-th">Mon compte</div>',"");/* 22h09 Cyril « ça fait un trop gros bloc » : trois petites cartes séparées (travail du jour, outils, options) au lieu d'une grande avec des traits */
