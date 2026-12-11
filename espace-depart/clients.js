@@ -383,7 +383,7 @@ function ficheFaNs(f){var c=DOS[f.cli]||{n:''},t=ftot(f),r=resteCh(f.cli),pile=$
   f.st==='attente'?'<button class="btn" data-cfrel="'+f.id+'">Relancer</button><button class="btn go" data-cfpay="'+f.id+'">Marquer payée</button>':
   '<button class="btn" data-xclose>'+(pile?'Retour':'Fermer')+'</button><button class="btn go" data-cfapdf="'+f.id+'">Voir la facture</button>';
  X.xopen(TY[f.ty],c.n+(f.dv?' · devis '+f.dv:''),'<div class="rf-xhd" hidden data-k="'+esc(TY[f.ty]+(f.dv?' · devis '+f.dv:''))+'" data-n="'+esc(eur(t.ttc))+'" data-u="TTC" data-s="'+esc(c.n+' · '+et)+'"></div>'+
-  '<div class="fg-w fa-w">'+h+'</div>',foot,G.apres,pile);G.apres()}
+  NSL.zone(h,'','fa-w'),foot,null,pile)}
 /* l'aperçu (démo : le vrai PDF viendra de VosFactures), par-dessus la fenêtre de la facture */
 function apercuFa(id){var f=fa(id);if(!f)return;var t=ftot(f);
  X.xopen('Aperçu de la facture','Exemple · en vrai, le PDF de VosFactures','<div class="fa-ap">'+pdfFa(f)+'</div>','<button class="btn go" data-xclose>Retour</button>',faZoom,true);setTimeout(faZoom,350)}
@@ -418,9 +418,9 @@ function ligneRcL(l){return '<div class="it"><span class="tx"><b>'+esc(l[0])+'</
 function ficheRcNs(r,c,f){var L=f?f.L:[],man=L.filter(function(l){return l[3]!=='ok'}).length,pile=$('#xsheet').classList.contains('on'),G=window.PCFG;
  var h='<div class="rf-xhd" hidden data-k="'+esc('Reçue '+r.d)+'" data-n="'+esc(eur(r.ht))+'" data-u="HT" data-s="'+esc((r.st==='payee'?'Payée':'À payer')+(man?' · '+man+' ligne'+(man>1?'s':'')+' à vérifier':' · tout correspond à la livraison'))+'"></div>'+
   /* 11/12 consigne Cyril : des lignes comme les listes (icône noire, point rouge = ce qui manque), pages ‹ › si ça ne tient pas */
-  '<div class="fg-w fa-rc">'+(c?G.G([{at:'data-crcch="'+esc(r.ch)+'"',ic:G.I.ch,b:c.n||c.nom||'Le chantier',s:'Rangée dans ce chantier'}]):'')+
-  G.G(L.map(function(l){var ok=l[3]==='ok';return {ic:G.I.colis,al:!ok,b:l[0],s:'commandé '+l[1]+' · facturé '+l[2],v:ok?'OK':l[3]}}),'Ce qu\'elle contient')+'</div>';
- X.xopen(r.four,'Facture reçue '+r.d,h,(r.st==='payee'?'<button class="btn" data-xclose>'+(pile?'Retour':'Fermer')+'</button>':'<button class="btn" data-xclose>Plus tard</button><button class="btn go" data-crcpay="'+r.id+'">Marquer payée</button>'),G.apres,pile);G.apres()}
+  NSL.zone((c?G.G([{at:'data-crcch="'+esc(r.ch)+'"',ic:G.I.ch,b:c.n||c.nom||'Le chantier',s:'Rangée dans ce chantier'}]):'')+
+  G.G(L.map(function(l){var ok=l[3]==='ok';return {ic:G.I.colis,al:!ok,b:l[0],s:'commandé '+l[1]+' · facturé '+l[2],v:ok?'OK':l[3]}}),'Ce qu\'elle contient'),'','fa-rc');
+ X.xopen(r.four,'Facture reçue '+r.d,h,(r.st==='payee'?'<button class="btn" data-xclose>'+(pile?'Retour':'Fermer')+'</button>':'<button class="btn" data-xclose>Plus tard</button><button class="btn go" data-crcpay="'+r.id+'">Marquer payée</button>'),null,pile)}
 function rcTient(id){var xi=$('#x-in'),l=xi&&$('.fa-rcl',xi);if(!l)return;var ft=$('#x-foot'),lim=function(){var r=ft&&ft.getBoundingClientRect(),b=r&&r.height?r.top-8:Math.min(innerHeight,xi.getBoundingClientRect().bottom);return l.getBoundingClientRect().bottom>b+1||xi.scrollHeight>xi.clientHeight+1};var v=$('.fa-rcv',xi);if(v)v.remove();var sec=l.closest('.xsec');if(sec)sec.style.removeProperty('display');var I=[].slice.call(l.children);I.forEach(function(x){x.style.removeProperty('display')});
  var n=0;while(lim()&&n<I.length){n++;I[I.length-n].style.setProperty('display','none','important')}
  if(!n)return;if(n===1&&I.length>1){n++;I[I.length-n].style.setProperty('display','none','important')}
