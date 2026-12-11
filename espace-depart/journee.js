@@ -359,10 +359,12 @@ function equipe(){if(rfT())return equipe2();var h='<p class="jr-sub">Les personn
 /* Mon équipe en tuiles : une tuile par salarié (toucher = son horaire, retirer), une pour ajouter */
 function equipe2(){var tot=EQ.reduce(function(t,x){return t+x.h},0);
  var T=EQ.map(function(x,i){return tu('data-eqi="'+i+'"',IC.perso,x.p,x.h+' h par semaine')});
- T.push(tu('data-eqadd',IC.plus,'Ajouter un salarié','Payé au mois'));
+ /* 11/12 nouveau style : les tuiles = les personnes ; « Ajouter un salarié » est une action, elle passe en bas (règle 8/12 20h31) */
+ if(!EQ.length)T.push(tu('data-eqadd',IC.plus,'Ajouter un salarié','Payé au mois'));
  var keep=$('#xsheet').classList.contains('on')&&!$('#jr-eq2');
  X.xopen('Mon équipe',EQ.length?'Leur horaire sert de repère, rien n\'est calculé tout seul':'Sans salarié, la question des heures en plus ne s\'affiche plus',hd('Votre équipe',EQ.length?EQ.length+' salarié'+(EQ.length>1?'s':''):'Personne','',EQ.length?tot+' h par semaine en tout':'Les personnes payées au mois')+grille(T).replace('class="iv-f iv-seul"','class="iv-f iv-seul" id="jr-eq2"'),
-  '<button type="button" class="btn go" data-eqok>C\'est bon</button>',function(){
+  (EQ.length?'<button type="button" class="btn" data-eqadd>Ajouter</button>':'')+'<button type="button" class="btn go" data-eqok>C\'est bon</button>',function(){
+  var ad=$('#xsheet #x-foot [data-eqadd]');if(ad)ad.addEventListener('click',function(){ajoutSal2()});
   $('#jr-eq2').addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;var d=t.dataset;
    if(d.eqi!=null)return salarie2(+d.eqi);
    if(d.eqadd!=null)return ajoutSal2()});
@@ -484,7 +486,7 @@ var F=null;
 function ficheRendre(nv){FNV=nv;var v=F,el=v.type==='elec',P=personnes(),pied='';
  var h='<div id="jr-fv" class="vh">'+
   '<div class="vh-f"><label>Nom<small>Comme vous l\'appelez : « le Trafic », « camion blanc »…</small><input id="fv-n" value="'+esc(v.nom)+'" placeholder="Nom du véhicule" autocapitalize="sentences"></label>'+
-  '<label>Plaque <small>(facultatif)</small><input id="fv-p" value="'+esc(v.plaque)+'" placeholder="AB-123-CD" autocapitalize="characters"></label></div>'+
+  '<label>Plaque <small>(facultatif)</small><input id="fv-p" value="'+esc(v.plaque)+'" placeholder="AB-123" autocapitalize="characters"></label></div>'+
   '<div class="vh-f"><span class="vh-lab">Modèle</span><div class="vh-ch vh-m">'+VMOD.map(function(m){return '<button type="button" class="vh-o" data-fvm="'+m[0]+'" aria-pressed="'+((v.mod||'fourgon')===m[0])+'"><span>'+vIcone(m[0])+'</span>'+m[1]+'</button>'}).join('')+'</div></div>'+
   '<div class="vh-f"><span class="vh-lab">Carburant</span><div class="vh-ch">'+CARB.map(function(c){return '<button type="button" class="vh-o" data-fvt="'+c[0]+'" aria-pressed="'+(v.type===c[0])+'"><span>'+(c[0]==='elec'?IV.prise:IV.goutte)+'</span>'+c[1]+'</button>'}).join('')+'</div></div>'+
   (v.type?'<div class="vh-f"><span class="vh-lab">Consommation<small>Celle de votre tableau de bord.</small></span><div class="vh-big"><input id="fv-c" inputmode="decimal" value="'+(v.conso?String(v.conso).replace('.',','):'')+'" placeholder="—" aria-label="Consommation"><span>'+(el?'kWh':'L')+' / 100 km</span></div>'+
@@ -494,7 +496,7 @@ function ficheRendre(nv){FNV=nv;var v=F,el=v.type==='elec',P=personnes(),pied=''
   '<div class="jr-ok">'+(nv?'<button type="button" class="btn" data-fvx>Annuler</button>':'<button type="button" class="btn" data-fvdel>Retirer</button>')+'<button type="button" class="btn go" data-fvok>Enregistrer</button></div></div>';
 if(rfT()){var M0=VMOD.filter(function(m){return m[0]===(v.mod||'fourgon')})[0]||VMOD[3],nE=['ct','ent','assu'].filter(function(k){return v[k]}).length;
   h='<div id="jr-fv" class="iv-fm vh-fm">'+
-   '<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Nom</small><input id="fv-n" value="'+esc(v.nom)+'" placeholder="« le Trafic »" autocapitalize="sentences" autocomplete="off"></label><label class="rs-t iv-in"><small>Plaque (facultatif)</small><input id="fv-p" value="'+esc(v.plaque)+'" placeholder="AB-123-CD" autocapitalize="characters" autocomplete="off"></label></div>'+
+   '<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Nom</small><input id="fv-n" value="'+esc(v.nom)+'" placeholder="« le Trafic »" autocapitalize="sentences" autocomplete="off"></label><label class="rs-t iv-in"><small>Plaque (facultatif)</small><input id="fv-p" value="'+esc(v.plaque)+'" placeholder="AB-123" autocapitalize="characters" autocomplete="off"></label></div>'+
    '<div class="iv-2 iv-22">'+tu('data-fvm2',vIcone(M0[0]),M0[1],'Modèle')+tu('data-fvt2',el?IV.prise:IV.goutte,v.type?carbNom(v.type):'À choisir','Carburant',null,v.type?'':'al')+'</div>'+
    (v.type?'<div class="iv-2 iv-22"><label class="rs-t iv-in"><small>Consommation ('+(el?'kWh':'L')+'/100 km)</small><input id="fv-c" inputmode="decimal" value="'+(v.conso?String(v.conso).replace('.',','):'')+'" placeholder="8,5" autocomplete="off"></label><label class="rs-t iv-in"><small>'+(el?'Prix du kWh (€)':'Prix au litre de secours (€)')+'</small><input id="fv-x" inputmode="decimal" value="'+(v.prix?String(v.prix).replace('.',','):'')+'" placeholder="—" autocomplete="off"></label></div>':'')+
    '<div class="iv-2 iv-22">'+tu('data-fva2',IV.gens,(v.ass||[]).length?(v.ass||[]).map(nomP).join(', '):'Personne','Qui l\'utilise')+tu('data-fvd2',IV.cal,'Échéances',nE?nE+' date'+(nE>1?'s':'')+' notée'+(nE>1?'s':''):'Facultatif · prévenu 30 jours avant')+'</div></div>';
@@ -549,11 +551,12 @@ var FNV=false;
 function mesVeh2(){var V=VEHS();
  var T=V.map(function(v){var st=statsVeh(v.id,jourIso(0).slice(0,7)),E=echeances(v).filter(function(e){return e.n<=30});
   return tu('data-vhs="'+v.id+'"',vIcone(v.mod),v.nom||'Véhicule',vehPret(v)?carbNom(v.type)+' · '+fr2(v.conso,1)+' '+uniteV(v)+'/100 km':'À régler',(E.length?'<em>'+esc(E[0].nom)+(E[0].n<0?' dépassé':' dans '+E[0].n+' j')+'</em>':st.j?'<em class="ok">Ce mois : '+fr2(st.km,0)+' km · '+fr2(st.eur)+' €</em>':''),vehPret(v)?'':'al')});
- T.push(tu('data-vhn',IC.plus,'Ajouter un véhicule','Il sert au coût des trajets'));
+ /* 11/12 nouveau style : « Ajouter un véhicule » = action, en bas (règle 8/12 20h31 : tuiles = les choses, actions = boutons du bas) */
  T.push(tu('data-vhg',IV.van,'Dépôt et détour',REG.depot?REG.depot:'Adresse du dépôt à donner',null,REG.depot?'':'al'));
  var v1=V[0];
  X.xopen('Mes véhicules',V.length?V.length+' véhicule'+(V.length>1?'s':''):'Aucun véhicule',hd('Vos véhicules',V.length?V.length+' véhicule'+(V.length>1?'s':''):'Aucun véhicule','',v1?(v1.nom||'Véhicule')+(vehPret(v1)?' · '+carbNom(v1.type):''):'Ajoutez celui qui va sur vos chantiers')+grille(T).replace('class="iv-f iv-seul"','class="iv-f iv-seul" id="jr-mv"'),
-  MV.retour?'<button type="button" class="btn go" data-vhfin>C\'est bon</button>':'',function(){
+  MV.retour?'<button type="button" class="btn" data-vhn>Ajouter</button><button type="button" class="btn go" data-vhfin>C\'est bon</button>':'<button type="button" class="btn go" data-vhn>Ajouter un véhicule</button>',function(){
+  var an=$('#xsheet #x-foot [data-vhn]');if(an)an.addEventListener('click',function(){ficheVeh(null)});
   $('#jr-mv').addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;var s=t.dataset;
    if(s.vhs)return suiviVeh(s.vhs);if(s.vhn!=null)return ficheVeh(null);if(s.vhg!=null)return depotVeh()});
   var f=$('#xsheet [data-vhfin]');if(f)f.addEventListener('click',function(){var r=MV.retour;MV.retour=null;if(r)r();else X.xclose()});

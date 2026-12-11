@@ -3593,8 +3593,9 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
   var T=[].slice.call(g.children).filter(function(t){return !t.hidden});T.forEach(function(t){t.style.removeProperty('grid-column')});
   var n=T.length;if(!n)return;var r=g.getBoundingClientRect(),gap=parseFloat(getComputedStyle(g).rowGap)||10,W=r.width,H=r.height;if(W<50||H<50)return;
   var cmax=W>=600?3:2,best=0,bh=0,ba=0;
+  /* 11/12 (fil Réseaux/Équipe/Véhicules) : UNE seule tuile (Dépôt et détour dans Mes véhicules) faisait toute la largeur → 2 colonnes même pour une tuile : elle garde la taille des autres, la place en trop reste vide */
   /* 9/12 vidéo Cyril : sur grand iPhone, 2 tuiles passaient en 1 colonne géante (« Où ? ») → 2 colonnes dès 2 tuiles, comme sur SE */
-  for(var c=n>=2?2:1;c<=cmax;c++){var rows=Math.ceil(n/c),w=(W-(c-1)*gap)/c,h=Math.min(w,(H-(rows-1)*gap)/rows);if(h<84||w>1.25*h)continue;if(h*w>ba){ba=h*w;best=c;bh=h}}
+  for(var c=2;c<=cmax;c++){var rows=Math.ceil(n/c),w=(W-(c-1)*gap)/c,h=Math.min(w,(H-(rows-1)*gap)/rows);if(h<84||w>1.25*h)continue;if(h*w>ba){ba=h*w;best=c;bh=h}}
   if(!best){best=Math.min(cmax,Math.max(1,n));var rw=Math.ceil(n/best);bh=Math.max(84,(H-(rw-1)*gap)/rw)}
   g.style.setProperty('grid-template-columns','repeat('+best+',minmax(0,1fr))','important');g.style.setProperty('grid-template-rows','none','important');
   g.style.setProperty('grid-auto-rows',Math.floor(bh)+'px','important');g.style.setProperty('align-content','start','important');

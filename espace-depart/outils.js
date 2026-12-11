@@ -109,14 +109,14 @@ var P='<svg viewBox="0 0 24 24" aria-hidden="true" class="rfpi">',F='</svg>';
 var IC=[
  [/^(fermer|annuler)/i,'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'],
  [/^(oui,? )?(supprimer|retirer|enlever|arrêter|couper)/i,'<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>'],
- [/^(retour|revenir|non)/i,'<path d="M15 5l-7 7 7 7"/>'],
+ [/^(retour|revenir|non|‹)/i,'<path d="M15 5l-7 7 7 7"/>'],
  [/^(modifier|changer)/i,'<path d="M5 19l1-4 10-10 3 3-10 10z"/><path d="M14 7l3 3"/>'],
  [/^(plus tard|pas encore)/i,'<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'],
  [/^(réglages)/i,'<path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'],
  [/^(copier)/i,'<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'],
  [/^(remettre|prix d'origine)/i,'<path d="M5 12a7 7 0 1 0 2-4.9"/><path d="M5 4v4h4"/>'],
  [/^(faire signer|signer|valider la réception)/i,'<path d="M4 18c3-5 5-9 7-9 1.5 0-1 7 1 7 1.5 0 2.5-3 4-3 1 0 1 2 2 2h2"/><path d="M4 21h16"/>'],
- [/^(mettre au planning|choisir les jours|dates)/i,'<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'],
+ [/^(mettre au planning|choisir les jours|dates|autre date|proposer une autre date)/i,'<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'],
  [/^(confier|inviter|relier)/i,'<circle cx="10" cy="8.5" r="3.3"/><path d="M4 19.5a6 6 0 0 1 12 0M18 8v6M15 11h6"/>'],
  [/^(ranger)/i,'<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'],
  [/^(marquer livrée|un bl)/i,'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>'],
@@ -130,7 +130,7 @@ var IC=[
  [/^(dicter)/i,'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'],
  [/^(prendre|photo|ajouter la photo)/i,'<path d="M4 8.5A2 2 0 0 1 6 6.5h2l1.5-2h5l1.5 2h2a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.3"/>'],
  [/^(\+|ajouter|nouveau|nouvelle|créer|réserve|signaler)/i,'<path d="M12 5v14M5 12h14"/>'],
- [/^(mon habituel|garder|d'accord|d’accord|oui|c.est|valider|enregistrer|ok\b|terminer)/i,'<path d="M5 12.5l4.5 4.5L19 7.5"/>']];
+ [/^(mon habituel|garder|d'accord|d’accord|oui|c.est|valider|enregistrer|ok\b|terminer|accepter|pose faite)/i,'<path d="M5 12.5l4.5 4.5L19 7.5"/>']];
 function icone(t){t=String(t||"").replace(/\s+/g," ").trim();for(var i=0;i<IC.length;i++)if(IC[i][0].test(t))return P+IC[i][1]+F;return P+'<path d="M9 5l7 7-7 7"/>'+F}
 function vu(e){return !!(e&&!e.hidden&&e.getClientRects().length&&getComputedStyle(e).display!=="none")}
 function pied(f){
@@ -143,7 +143,9 @@ function pied(f){
   /* 9/12 0h04 Cyril « il manque des icônes » : le grand bouton blanc a aussi son icône, comme dans la barre des pages */
   if(b.getAttribute("data-rfpd")!=null&&b.querySelector(":scope>svg.rfpi"))return;
   if(b.querySelector("svg"))return;/* le bouton a déjà son icône */
-  var h=b.innerHTML;b.setAttribute("data-rfpd",h);b.innerHTML=icone(b.textContent)+"<span>"+h+"</span>"})}
+  /* 11/12 (fil Réseaux/Équipe/Véhicules, Négoce) : « ‹ » ou « ‹ Mes poseurs » = un retour : flèche retour + nom (« Retour » s'il n'y a que la flèche) */
+  var h=b.innerHTML,tx=b.textContent.replace(/\s+/g," ").trim(),h2=h;if(/^‹/.test(tx)){tx=tx.replace(/^‹\s*/,"")||"Retour";h2=X0(tx)}b.setAttribute("data-rfpd",h);b.innerHTML=icone(/^‹/.test(b.textContent.trim())?"Retour":b.textContent)+"<span>"+h2+"</span>"})}
+function X0(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 /* la barre se pose à la même hauteur que la barre des pages (#rfout = --rf-nb du bas), même si la fenêtre a une marge intérieure posée par rf.js */
 var sonde=null;function nb(){if(!sonde){sonde=d.createElement("div");sonde.setAttribute("aria-hidden","true");sonde.style.cssText="position:fixed;left:-9px;top:0;width:1px;visibility:hidden;pointer-events:none;height:var(--rf-nb,8px)";d.body.appendChild(sonde)}return sonde.getBoundingClientRect().height||8}
 function cale(f){var sh=f.parentElement;if(!sh||!vu(f))return;var pb=parseFloat(getComputedStyle(sh).paddingBottom)||0,bar=f.classList.contains("rf-pied")?0:(parseFloat(getComputedStyle(f).paddingBottom)||0);
