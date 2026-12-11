@@ -515,7 +515,7 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
       if(urg.length)big=big.replace(/<\/div>$/,urg.map(function(x){return '<button type="button" class="ns-r ns-r2" data-f2m="'+esc(x.v)+'" data-nom="'+esc(x.nom.toLowerCase())+'"><span class="ns-ic">'+x.ico+'<i class="ns-dot"></i></span><span class="ns-tx"><b>'+esc(x.nom)+'</b></span><span class="ns-tl-n ns-tl-v">'+phr(x.v,afaire(x)[0])+"</span>"+NSCH+"</button>"}).join("")+"</div>")}
     var
       cas=function(x){var k=petitN(x.v),al=!!x.n||!!(k[0]&&k[1]);return '<button type="button" class="ns-tgi" data-f2m="'+esc(x.v)+'" data-nom="'+esc(x.nom.toLowerCase())+'"><span class="ns-tgr">'+x.ico+(al?'<i class="ns-dot"></i>':"")+'</span><span class="ns-tgn">'+esc(x.nom)+"</span></button>"};
-    sm=(o1.length?'<div class="ns-h ns-th">Outils</div>'+(TLG?'<div class="ns-grp ns-tg" style="--n:'+Math.max(4,Math.min(o1.length,5))+'">'+o1.map(cas).join("")+"</div>":'<div class="ns-grp">'+o1.map(rang).join("")+"</div>"):"")+(o2.length?'<div class="ns-h ns-th">Mon compte</div><div class="ns-grp">'+o2.map(moi).join("")+"</div>":"")}
+    sm=(o1.length?'<div class="ns-h ns-th">Outils</div>'+(TLG?'<div class="ns-grp ns-tg" style="--n:'+(o1.length<=5?Math.max(4,o1.length):o1.length<=8?4:5)+'">'+o1.map(cas).join("")+"</div>":'<div class="ns-grp">'+o1.map(rang).join("")+"</div>"):"")+(o2.length?'<div class="ns-h ns-th">Mon compte</div><div class="ns-grp">'+o2.map(moi).join("")+"</div>":"")}
   pan.classList.add("rfm","rfx");pan.classList.toggle("ns-tout",NS);
   var demo=!!(A.donnees()||{}).demo;
   pan.innerHTML='<div class="rfb"><div class="rft"><h1>Tout l’Espace</h1>'+(demo?'<button type="button" class="rfdemo" data-rfcx="1" aria-label="Mode démo : se connecter">Démo</button>':"")+'<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2th="1" aria-label="'+(INV()?"Passer en jour":nuit?"Passer en inversé":"Passer en nuit")+'">'+(INV()?I.soleil:nuit?I.inv:I.lune)+
@@ -526,6 +526,11 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
   /* 4/12 16h56 « Cliky ne rend pas bien » : la marque d'option sort du coin (rond laiton qui débordait) et se range DANS la tuile, en haut à droite, au trait fin gris */
   $$(".rfmo .pc-optm",pan).forEach(function(o){var t=o.closest(".rf-bg,.rf-sm");if(t&&o.parentNode!==t){t.appendChild(o);o.classList.add("rf-opt")}});
   calMo();requestAnimationFrame(calMo);
+  /* 11/12 21h25 Cyril « des fois il y aura plus de 5 icônes » : au-delà de 5, rangées de 4 (puis de 5 au-delà de 8), comme l'écran d'accueil ;
+     si le tout passerait sous la barre, les titres de groupes s'effacent (comme sur SE) pour que tout reste visible sans défiler */
+  if(NS){var tl=$(".ns-tl",pan),fit=function(){if(!tl||pan.hidden)return;tl.classList.remove("ns-serre");var nv=$("#rfnav"),bt=nv?nv.getBoundingClientRect().top:innerHeight,
+      last=$$(".ns-grp",tl).filter(function(g){return g.offsetHeight}).pop();if(last&&last.getBoundingClientRect().bottom-pan.getBoundingClientRect().top>bt-6)tl.classList.add("ns-serre")};
+    fit();requestAnimationFrame(fit);setTimeout(fit,450)}
   var q=$("#rfm-q",pan);q.addEventListener("input",function(){var t=q.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""),vu=0;
     $$(".rfmo [data-f2m]",pan).forEach(function(b){var ok=!t||String(b.dataset.nom).normalize("NFD").replace(/[̀-ͯ]/g,"").indexOf(t)>=0;b.hidden=!ok;if(ok)vu++});$(".rfmo .rf-vide",pan).hidden=!!vu});
   barre()}
