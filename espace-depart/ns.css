@@ -1,0 +1,99 @@
+/* 11/12 NOUVEAU STYLE (Cyril, maquettes validées 11/12 : accueil-ref-jour/nuit, planche 60).
+   Façon grandes applis : fond gris clair avec léger dégradé (nuit : lumière anthracite en haut), listes groupées blanches,
+   icônes carrées noires, rond noir = aujourd'hui, rouge = problème, doré = seulement ce que je fais maintenant.
+   Téléphone d'abord : html.ns (posé par rf.js). */
+@font-face{font-family:'NSI';src:url(../fonts/inter-latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
+html.ns{--ns-bg:#ECECF1;--ns-fg:#000;--ns-mu:#8A8A8E;--ns-card:#fff;--ns-sep:#C6C6C8;--ns-icb:#1C1C1E;--ns-icf:#fff;--ns-icb2:#EFEFF4;--ns-avb:#E5E5EA;
+  --ns-edge:0 4px 14px rgba(0,0,0,.06);--ns-now:rgba(201,164,106,.12);--ns-or:#C9A46A;--ns-red:#FF3B30;
+  --ns-grad:linear-gradient(180deg,#DCDDE3 0%,#ECECF1 38%,#F4F4F8 100%);--ns-top:#DCDDE3;
+  --ns-glass:rgba(255,255,255,.72);--ns-glass-on:rgba(0,0,0,.06);--ns-glass-edge:inset 0 0 0 .5px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.08);
+  --ns-font:-apple-system,"SF Pro Text",system-ui,NSI,sans-serif}
+html.ns[data-theme=dark]{--ns-bg:#111112;--ns-fg:#fff;--ns-mu:#8D8D93;--ns-card:#1D1D1F;--ns-sep:#333336;--ns-icb:#F2F2F2;--ns-icf:#000;--ns-icb2:#2C2C2E;--ns-avb:#2C2C2E;
+  --ns-edge:none;--ns-now:#29292B;--ns-grad:linear-gradient(180deg,#3A3B3F 0%,#1A1A1C 38%,#0C0C0D 100%);--ns-top:#3A3B3F;
+  --ns-glass:rgba(40,40,42,.62);--ns-glass-on:rgba(255,255,255,.12);--ns-glass-edge:inset 0 0 0 .5px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.4)}
+
+/* ---------- le fond (Accueil) ---------- */
+html.ns.rf:not(.rfp) body:not(#z){background-color:var(--ns-top)!important;background-image:var(--ns-grad)!important;background-attachment:fixed!important}
+html.ns.rf:not(.rfp) #v-accueil,html.ns.rf:not(.rfp) #f2acc,html.ns.rf:not(.rfp) .f2a,html.ns.rf:not(.rfp) .app,html.ns.rf:not(.rfp) main{background:transparent!important}
+
+/* ---------- l'Accueil ---------- */
+.nsa{font-family:var(--ns-font);color:var(--ns-fg);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top)}
+.nsa svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nsa button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;-webkit-tap-highlight-color:transparent}
+.ns-top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:20px 20px 0;flex:none}
+.ns-av{position:relative;width:44px;height:44px;border-radius:50%;background:var(--ns-avb)!important;display:flex;align-items:center;justify-content:center;font-size:14px!important;font-weight:600!important}
+.ns-av em{position:absolute;top:-3px;right:-3px;font-style:normal;color:var(--ns-red);font-weight:700;font-size:14px;text-shadow:0 0 3px var(--ns-bg),0 0 3px var(--ns-bg)}
+.ns-logo{position:absolute;left:50%;top:calc(50% + 10px);transform:translate(-50%,-50%);color:var(--ns-fg);pointer-events:none}
+.ns-logo svg{width:36px!important;height:36px!important;display:block;stroke:none!important}
+.ns-pil{display:flex;align-items:center;height:44px;background:var(--ns-card);border-radius:99px;box-shadow:var(--ns-edge)}
+.ns-pil button{display:flex;align-items:center;height:44px;padding:0 18px!important}
+.ns-pil svg{width:23px;height:23px}
+.ns-pil i{width:1px;height:20px;background:currentColor;opacity:.18}
+.ns-mo{display:flex;justify-content:space-between;align-items:baseline;padding:24px 20px 0;font-size:17px;font-weight:600;flex:none}
+.ns-mo button{color:var(--ns-mu)!important;font-weight:500!important}
+.ns-mo b{font-weight:600}
+/* la semaine : la bande des jours de l'Espace (défile jour par jour, aujourd'hui au milieu) au nouveau style */
+.ns-wk{padding:16px 0 0;flex:none}
+.ns-wk .rfwk{display:flex!important;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;gap:0!important;padding:0 12px!important;margin:0!important;background:none!important}
+.ns-wk .rfwk::-webkit-scrollbar{display:none}
+.ns-wk .rfd{box-shadow:none!important;opacity:1!important;outline:0!important;flex:0 0 calc((100vw - 24px)/7)!important;scroll-snap-align:center;display:flex!important;flex-direction:column;align-items:center;background:none!important;border:0!important;box-shadow:none!important;height:auto!important;padding:0!important;margin:0!important;border-radius:0!important;opacity:1}
+.ns-wk .rfd::before,.ns-wk .rfd::after,.ns-wk .rfwk::before,.ns-wk .rfwk::after{display:none!important;content:none!important}
+.ns-wk .rfd b::before,.ns-wk .rfd b::after{display:none!important}
+.ns-wk .rf-wl{font-size:12px!important;font-weight:600!important;color:var(--ns-mu)!important;opacity:1!important;position:static!important}
+.ns-wk .rfd b{width:38px;height:38px;border-radius:50%;display:flex!important;align-items:center;justify-content:center;font-size:19px!important;font-weight:500!important;margin-top:6px;color:var(--ns-fg)!important;background:none!important}
+html.ns .nsa .ns-wk .rfd.rf-tod b,html.ns .nsa .ns-wk .rfd.rf-tod.rf-on b{background:var(--ns-fg)!important;color:var(--ns-card)!important;font-weight:600!important;opacity:1!important}
+.ns-wk .rfd.rf-on:not(.rf-tod) b{box-shadow:inset 0 0 0 1.5px var(--ns-fg)}
+.ns-wk .rf-pts{display:flex!important;justify-content:center;height:5px;margin-top:4px;gap:0!important;position:static!important}
+.ns-wk .rf-pts i{display:none!important}
+.ns-wk .rf-pts i:first-child{display:block!important;width:5px!important;height:5px!important;border-radius:50%;background:var(--ns-mu)!important;opacity:.8!important}
+.ns-h{font-size:20px;font-weight:700;letter-spacing:-.02em;padding:30px 20px 8px;flex:none}
+.ns-grp{margin:0 16px;background:var(--ns-card);border-radius:14px!important;overflow:hidden;flex:none}
+html.ns[data-theme=dark] .ns-grp{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 0 1px rgba(255,255,255,.05)}
+.ns-af{flex:none}
+.ns-r{position:relative;display:flex!important;align-items:center;gap:12px;padding:11px 14px!important;min-height:58px;width:100%;text-align:left;cursor:pointer}
+.ns-r+.ns-r::before{content:"";position:absolute;top:0;left:56px;right:0;height:.5px;background:var(--ns-sep)}
+.ns-jr .ns-r+.ns-r::before{left:70px}
+.ns-r.ns-now{padding:14px!important;background:var(--ns-now)}
+.ns-r.ns-now .ns-tx b{font-weight:600}
+.ns-bar{width:4px;align-self:stretch;border-radius:2px;background:var(--ns-or);margin:2px 0;flex:none}
+.ns-ic{position:relative;width:30px;height:30px;border-radius:8px;background:var(--ns-icb);color:var(--ns-icf);display:flex;align-items:center;justify-content:center;flex:none}
+.ns-ic svg{width:17px;height:17px;stroke-width:2}
+.ns-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--ns-red);box-shadow:0 0 0 2px var(--ns-card)}
+.ns-tx{flex:1;min-width:0}
+.ns-tx b{display:block;font-size:17px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ns-tx small{display:block;font-size:14px;color:var(--ns-mu);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ns-tm{width:44px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+.ns-ch{width:16px;height:16px;color:var(--ns-mu);opacity:.6;margin-left:-6px;flex:none}
+.ns-rb{width:38px;height:38px;border-radius:50%!important;display:flex!important;align-items:center;justify-content:center;flex:none;background:var(--ns-icb2)!important;color:var(--ns-fg)!important;text-decoration:none}
+.ns-rb svg{width:18px;height:18px;stroke-width:2}
+.ns-rb.ns-k{background:var(--ns-fg)!important;color:var(--ns-bg)!important}
+html.ns[data-theme=dark] .ns-now .ns-rb:not(.ns-k){background:#3A3A3C!important}
+.ns-vide .ns-tx b{font-weight:500}
+/* pages ‹ 1 / 2 › de la liste À faire */
+.ns-pg{display:flex;align-items:center;justify-content:center;gap:14px;height:44px;border-top:.5px solid var(--ns-sep);font-size:14px;font-weight:600;color:var(--ns-mu)}
+.ns-pg button{width:30px;height:30px;border-radius:50%!important;background:var(--ns-icb2)!important;color:var(--ns-fg)!important;font-size:18px!important;line-height:1;display:flex;align-items:center;justify-content:center}
+.ns-pg button:disabled{opacity:.35}
+
+/* ---------- la barre du bas : verre, la page choisie montre son nom ---------- */
+html.ns #rfnav .rf-pil{background:var(--ns-glass)!important;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--ns-glass-edge)!important;border-radius:99px!important;padding:6px!important;font-family:var(--ns-font)}
+html.ns #rfnav .rf-pil button{color:var(--ns-mu)!important;background:none!important;border-radius:99px!important;font-size:15px!important;font-weight:500!important;flex-direction:row!important;gap:8px!important;padding:12px 16px!important;height:auto!important;min-height:0!important}
+html.ns #rfnav .rf-pil button .rf-ns-l{display:none}
+html.ns #rfnav .rf-pil button.rf-on{background:var(--ns-glass-on)!important;color:var(--ns-fg)!important}
+html.ns #rfnav .rf-pil button.rf-on .rf-ns-l{display:inline}
+html.ns #rfnav .rf-pil button em{position:absolute;top:4px;right:6px;background:none!important;color:var(--ns-red)!important;font-style:normal;font-size:12px!important;font-weight:700!important;min-width:0!important;height:auto!important;padding:0!important;box-shadow:none!important}
+html.ns #rfnav .rf-plus{background:var(--ns-glass)!important;color:var(--ns-fg)!important;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--ns-glass-edge)!important}
+
+/* ---------- iPhone SE et petits écrans ---------- */
+@media (max-height:700px){
+  .ns-top{padding-top:14px}
+  .ns-mo{padding-top:14px;font-size:16px}
+  .ns-wk{padding-top:10px}
+  .ns-wk .rfd b{width:34px;height:34px;font-size:17px!important;margin-top:4px}
+  .ns-h{padding:18px 20px 6px;font-size:18px}
+  .ns-r{min-height:48px;padding:7px 14px!important}
+  .ns-r.ns-now{padding:10px 14px!important}
+  .ns-tx small{font-size:13px}
+}
+html.ns body:not(#z) .nsa .ns-wk .rfwk .rfd,html.ns body:not(#z) .nsa .ns-wk .rfwk .rfd.rf-on,html.ns body:not(#z) .nsa .ns-wk .rfwk .rfd.rf-tod{box-shadow:none!important;border:0!important;background:none!important}
+.ns-r[hidden]{display:none!important}

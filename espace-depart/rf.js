@@ -159,8 +159,8 @@ function badge(v){var s=$("#nb-"+v+" .badge");return s&&!s.hidden?+(s.textConten
 function barre(){if(!tel()){nav.hidden=true;return}nav.hidden=false;
   var cur=courant(),tout=!!(PCBarre.ouvert&&PCBarre.ouvert()),L=[["accueil","Accueil"],["planning","Planning"],["devis","Devis"]],h='<div class="rf-pil">';
   L.forEach(function(x){var i=info(x[0]),n=badge(x[0]);if(!i||!$("#nb-"+x[0]))return;
-    h+='<button type="button" data-rfb="'+x[0]+'" class="'+(!tout&&cur===x[0]?"rf-on":"")+'"><span class="rf-ri">'+i.ico+"</span>"+x[1]+(n?"<em>"+n+"</em>":"")+"</button>"});
-  h+='<button type="button" data-rfb="menu" class="'+(tout?"rf-on":"")+'" aria-label="Tout l’Espace"><span class="rf-ri">'+I.grille+"</span>Tout</button></div>";
+    h+='<button type="button" data-rfb="'+x[0]+'" class="'+(!tout&&cur===x[0]?"rf-on":"")+'" aria-label="'+x[1]+'"><span class="rf-ri">'+i.ico+"</span>"+(NS?'<span class="rf-ns-l">'+x[1]+"</span>":x[1])+(n?"<em>"+n+"</em>":"")+"</button>"});
+  h+='<button type="button" data-rfb="menu" class="'+(tout?"rf-on":"")+'" aria-label="Tout l’Espace"><span class="rf-ri">'+I.grille+"</span>"+(NS?'<span class="rf-ns-l">Tout</span>':"Tout")+"</button></div>";
   h+='<button type="button" class="rf-plus" data-rfb="plus" aria-label="Créer">'+I.plus+"</button>";
   if(nav._h!==h){nav._h=h;nav.innerHTML=h}}
 nav.addEventListener("click",function(e){var b=e.target.closest("[data-rfb]");if(!b)return;var v=b.dataset.rfb;
@@ -342,10 +342,64 @@ function feuille(o){var L=choses().slice(3),sh=$("#rfsheet"),dm=$("#rfsdim");
       '<div class="rfferm"><button type="button" data-rfx>Fermer</button></div>';
     setTimeout(function(){sh.classList.add("rf-on");dm.classList.add("rf-on")},260)}
   else{PILE=false;sh.classList.remove("rf-on");dm.classList.remove("rf-on");setTimeout(function(){var q=$(".rfa .rfpile");if(q)q.classList.remove("rf-fan")},250)}}
+/* ================= 11/12 NOUVEAU STYLE (Cyril, maquettes validées 11/12 : accueil-ref, planche 60) =================
+   Façon grandes applis : en haut avatar · logo ProClik · pilule micro | Scan ; la ligne des mois ; la semaine (aujourd'hui au milieu,
+   défile jour par jour) ; « Ma journée » et « À faire » en listes groupées. Couleurs : gris = normal, rond noir = aujourd'hui,
+   rouge = problème, doré = seulement ce que je fais maintenant. Mêmes données et mêmes boutons qu'avant (data-f2, data-chouv,
+   data-accv, data-rfprev, Y aller, appeler le client). Téléphone d'abord (html.ns). */
+var NS=true;root.classList.toggle("ns",NS);
+var NSLOGO='<svg viewBox="29.5 18 53 53" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z"/><circle cx="56" cy="42.82" r="4.71" fill="#D2AE72"/></svg>';
+var NSCH='<svg class="ns-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function nsOn(){return NS&&tel()&&!ge()}
+function nsTop(){return '<div class="ns-top"><button type="button" class="ns-av" data-ns="compte" aria-label="Mon compte">'+esc((prenom()||"?").slice(0,2).toUpperCase())+'</button>'+
+  '<span class="ns-logo">'+NSLOGO+'</span><span class="ns-pil"><button type="button" data-f2="ep-mic" aria-label="Parler">'+I.mic+'</button><i></i><button type="button" data-f2="doc" aria-label="Scanner">'+I.scan+"</button></span></div>"}
+function nsMois(k){var x=dte(k),a=new Date(x.getFullYear(),x.getMonth()-1,1),b=new Date(x.getFullYear(),x.getMonth()+1,1),cap=function(t){return t.replace(/^./,function(c){return c.toUpperCase()})};
+  return '<div class="ns-mo"><button type="button" data-ns="mo:'+iso(a)+'">'+cap(MO[a.getMonth()])+'</button><b>'+cap(MO[x.getMonth()])+" "+x.getFullYear()+'</b><button type="button" data-ns="mo:'+iso(b)+'">'+cap(MO[b.getMonth()])+"</button></div>"}
+function nsTel(e){var C=X.CH||{},c=e&&e.x&&C[e.x.ch];var t=c&&(c.tel||c.telephone)||"";t=String(t).replace(/[^\d+]/g,"");return t.length>=10?t:""}
+function nsAt(e){var C=X.CH||{},id=estCh(e)&&e.x&&e.x.ch&&C[e.x.ch]?e.x.ch:"";return id?'data-chouv="'+esc(id)+'"':'data-ns="pl"'}
+function nsLigneEv(e,k){var cur=encours(e,k),l=A.lieu(e);
+  if(cur){var tl=nsTel(e);return '<div class="ns-r ns-now" '+nsAt(e)+'><span class="ns-bar"></span><span class="ns-tx"><b>'+esc(e.t)+"</b><small>"+esc(hh(e.s)+(e.e?" – "+hh(e.e):"")+(e.w?" · "+e.w:""))+"</small></span>"+
+    (tl?'<a class="ns-rb" href="tel:'+esc(tl)+'" aria-label="Appeler">'+I.tel+"</a>":"")+(l?'<button type="button" class="ns-rb ns-k" data-ns="ya:'+esc(l)+'" aria-label="Y aller : '+esc(l)+'">'+I.arr+"</button>":"")+"</div>"}
+  return '<div class="ns-r" '+nsAt(e)+'><span class="ns-tm">'+esc(hh(e.s))+'</span><span class="ns-tx"><b>'+esc(e.t)+"</b><small>"+esc(e.w||l||"")+"</small></span>"+NSCH+"</div>"}
+function nsJour(j){var t=j.k===TOD(),m=moment(j),L;
+  if(t){if(!m.e){var dm=evs(iso(plus(auj(),1)))[0];return '<div class="ns-r ns-vide" data-ns="pl"><span class="ns-tx"><b>'+(m.fini?"Journée terminée":"Journée libre")+"</b><small>"+(dm?"Demain "+esc(hh(dm.s))+" · "+esc(dm.t):"Demain, rien de prévu")+"</small></span>"+NSCH+"</div>"}
+    L=[m.e].concat(reste(j))}else L=j.ev;
+  if(!L.length)return '<div class="ns-r ns-vide" data-ns="pl"><span class="ns-tx"><b>Journée libre</b><small>'+esc(lab(j.k))+" · rien de prévu</small></span>"+NSCH+"</div>";
+  var max=innerHeight<700?2:3,h=L.slice(0,L.length>max?max-1:max).map(function(e){return nsLigneEv(e,j.k)}).join("");
+  if(L.length>max)h+='<div class="ns-r ns-plus" data-ns="pl"><span class="ns-tm"></span><span class="ns-tx"><b>Et '+(L.length-max+1)+" autre"+(L.length-max+1>1?"s":"")+"</b><small>"+esc(L.slice(max-1,max+1).map(function(e){return hh(e.s)+" "+e.t}).join(" · "))+"</small></span>"+NSCH+"</div>";
+  return h}
+function nsAfaire(){var L=choses();
+  if(!L.length){var dz=evs(iso(plus(auj(),1)))[0];return '<div class="ns-r ns-vide"><span class="ns-ic">'+I.ok+'</span><span class="ns-tx"><b>Tout est à jour</b><small>'+(dz?"Demain "+esc(hh(dz.s))+" · "+esc(dz.t):"Rien à faire de plus aujourd’hui")+"</small></span></div>"}
+  return L.map(function(a){var rouge=a.dk||a.nb||/^Relancer|à valider|pas prévenu/.test(a.t+" "+a.s);
+    return '<button type="button" class="ns-r" '+a.at+'><span class="ns-ic">'+I[a.ic]+(rouge?'<i class="ns-dot"></i>':"")+'</span><span class="ns-tx"><b>'+esc(a.t)+"</b><small>"+esc(a.s)+"</small></span>"+NSCH+"</button>"}).join("")}
+function nsTitreJour(j){return j.k===TOD()?"Ma journée":lab(j.k)}
+function accueilNS(){var D=jours14(),j=D[SEL];
+  return '<div class="rfx nsa">'+nsTop()+nsMois(j.k)+'<div class="ns-wk">'+bande(D,SEL,"n:")+'</div><div class="ns-h ns-hj">'+esc(nsTitreJour(j))+'</div><div class="ns-grp ns-jr">'+nsJour(j)+
+    '</div><div class="ns-h">À faire</div><div class="ns-grp ns-af">'+nsAfaire()+"</div></div>"}
+function nsJourSel(i){var D=jours14(),j=D[i];if(!j)return;SEL=i;var a=$(".nsa");if(!a)return;
+  $$(".rfd",a).forEach(function(e){e.classList.toggle("rf-on",+e.dataset.i===i)});$(".ns-jr",a).innerHTML=nsJour(j);$(".ns-hj",a).textContent=nsTitreJour(j);
+  var mo=$(".ns-mo",a),t=d.createElement("div");t.innerHTML=nsMois(j.k);if(mo&&mo.outerHTML!==t.firstChild.outerHTML)mo.parentNode.replaceChild(t.firstChild,mo);centre($(".rfwk",a),i,1)}
+/* la liste À faire s'arrête au-dessus de la barre du bas ; si elle ne tient pas : pages ‹ 1 / 2 › (règle Cyril 9/12), la page vue est gardée */
+var NSPG=0;
+var NSFT=0;function nsFit(){var a=$(".nsa");if(!a)return;if(!a.offsetParent||root.classList.contains("rf-attente")){if(NSFT++<40)setTimeout(nsFit,250);return}NSFT=0;var g=$(".ns-af",a);if(!g)return;var nb=nav.querySelector(".rf-pil"),bas=nb&&nb.getBoundingClientRect().height?nb.getBoundingClientRect().top:innerHeight-86;
+  var R=$$(":scope>.ns-r",g),pg=$(":scope>.ns-pg",g);R.forEach(function(r){r.hidden=false});if(pg)pg.remove();
+  var dispo=Math.floor(bas-14-g.getBoundingClientRect().top);if(g.offsetHeight<=dispo||R.length<2)return;
+  var rh=R[0].offsetHeight||58,par=Math.max(1,Math.floor((dispo-44)/rh)),np=Math.ceil(R.length/par);NSPG=Math.max(0,Math.min(np-1,NSPG));
+  R.forEach(function(r,i){if(Math.floor(i/par)!==NSPG)r.hidden=true});
+  g.insertAdjacentHTML("beforeend",'<div class="ns-pg"><button type="button" data-ns="pg:-1" aria-label="Page précédente"'+(NSPG?"":" disabled")+'>‹</button><span>'+(NSPG+1)+" / "+np+'</span><button type="button" data-ns="pg:1" aria-label="Page suivante"'+(NSPG<np-1?"":" disabled")+">›</button></div>")}
+addEventListener("resize",function(){if(nsOn())nsFit()});window.PCNS={fit:function(){nsFit()}};
+function nsVaMois(k){try{PT="mois";lsS("pc-rf-pl","mois");PSEL=k}catch(e){}var n=d.getElementById("nb-planning");if(n)n.click();setTimeout(function(){try{page()}catch(e){}},60)}
+d.addEventListener("click",function(e){if(!nsOn())return;var a=e.target.closest(".nsa [data-ns],.nsa [data-rf]");if(!a)return;var v=a.dataset.ns||a.dataset.rf||"";
+  if(v.indexOf("n:")===0){e.stopPropagation();nsJourSel(+v.slice(2));return}
+  if(v.indexOf("ya:")===0){e.stopPropagation();if(window.PCGPS)PCGPS.ouvrir(v.slice(3));return}
+  if(v.indexOf("mo:")===0){e.stopPropagation();nsVaMois(v.slice(3));return}
+  if(v==="compte"){e.stopPropagation();var m=$("#menu");if(m)m.click();return}
+  if(v.indexOf("pg:")===0){e.stopPropagation();NSPG+=+v.slice(3);nsFit();return}
+  if(v==="pl"){e.stopPropagation();var n=d.getElementById("nb-planning");if(n)n.click();return}},true);
 /* l'Accueil de l'Espace passe par ici (accueil-forme.js → PCEP.html / PCEP.apres / PCEP.agir) */
 var oHtml=PCEP.html,oApres=PCEP.apres,oAgir=PCEP.agir;
-PCEP.html=function(){return tel()?accueil():oHtml.apply(this,arguments)};
-PCEP.apres=function(){if(!tel())return oApres.apply(this,arguments);var w=$(".rfa .rfwk");if(w&&!w._fx)centre(w,SEL);doigt(w);cale();remplir();requestAnimationFrame(remplir);
+PCEP.html=function(){return tel()?(nsOn()?accueilNS():accueil()):oHtml.apply(this,arguments)};
+PCEP.apres=function(){if(!tel())return oApres.apply(this,arguments);if(nsOn()){var wn=$(".nsa .rfwk");if(wn&&!wn._fx)centre(wn,SEL);doigt(wn);nsFit();requestAnimationFrame(nsFit);if(d.fonts&&d.fonts.ready)d.fonts.ready.then(function(){nsFit();var w3=$(".nsa .rfwk");if(w3&&!w3._vu){w3._vu=1;centre(w3,SEL)}});return}var w=$(".rfa .rfwk");if(w&&!w._fx)centre(w,SEL);doigt(w);cale();remplir();requestAnimationFrame(remplir);
   if(d.fonts&&d.fonts.ready)d.fonts.ready.then(function(){remplir();var w2=$(".rfa .rfwk");if(w2&&!w2._vu){w2._vu=1;centre(w2,SEL)}})};
 PCEP.agir=function(v,el){if(tel()&&v&&String(v).indexOf("rf")===0)return true;return oAgir.apply(this,arguments)};
 /* les gestes de l'Accueil (le reste passe par les vrais boutons : data-f2, data-accv) */
@@ -1028,7 +1082,7 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  /* 9/12 (fluidité) : d'abord on LIT tous les styles, ensuite on écrit (avant : lire / écrire en alternance recalculait la page à chaque bloc, ~0,4 s à chaque ouverture) */
  function scan(r,re){scanL([r],re)}
  function scanL(R,re){var L=[];R.forEach(function(r){if(!r||r.nodeType!==1||!r.isConnected)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;L.push(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))L.push(n)});
-  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
+  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;/* 11/12 nouveau style : les listes groupées gardent l'arrondi des maquettes validées (14 px, façon Apple) */if(t.closest(".nsa"))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
   /* 9/12 iPad : « contient une photo ou un bloc arrondi » est lu aussi AVANT d'écrire (sinon ~0,3 s de recalculs à chaque page sur iPad) */
   lis(L);L.forEach(function(t){prend(t,re)});VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})}
  /* les tuiles sont redessinées souvent : on les prend tout de suite (avant l'affichage), pas après coup */
