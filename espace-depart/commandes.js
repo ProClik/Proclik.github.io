@@ -31,12 +31,17 @@ function vue(){var z=$('#a-cmd');if(!z)return;var K=chantiersA();
 var F=null;
 function form(k){var K=Object.keys(CH).filter(function(x){return CH[x].st!=='done'});k=k||chantiersA()[0]||K[0];
  F={ch:k,sup:F&&F.sup||'pd',liv:'Sur le chantier',arme:0,plus:[]};rendre();}
+function NSLON(){return !!(window.NSL&&document.documentElement.classList.contains('ns'))}
 function rendre(){var L=aPrevoir(F.ch);
- var h='<i class="ns-achw" hidden></i><div class="cf-form"><label>Pour quel chantier<select id="cm-ch">'+Object.keys(CH).filter(function(x){return CH[x].st!=='done'}).map(function(x){return '<option value="'+x+'"'+(x===F.ch?' selected':'')+'>'+esc(CH[x].n)+'</option>'}).join('')+'</select></label>'+
+ var h='<i class="ns-achw" hidden></i><div class="cf-form">'+(function(){var sel='<select id="cm-ch">'+Object.keys(CH).filter(function(x){return CH[x].st!=='done'}).map(function(x){return '<option value="'+x+'"'+(x===F.ch?' selected':'')+'>'+esc(CH[x].n)+'</option>'}).join('')+'</select>';
+   /* 11/12 consigne Cyril : lignes de la brique commune (nom à gauche, valeur à droite) */
+   return NSLON()?NSL.grp('',[NSL.champ({b:'Pour quel chantier',in:sel,cl:'nsl-1 nsl-n'})]):'<label>Pour quel chantier'+sel+'</label>'})()+
   '<div><b style="font-size:13.5px">Les articles</b><div class="card lst cf-l" style="margin-top:6px">'+(L.length||F.plus.length?L.map(function(x,i){return '<label class="cm-it"><input type="checkbox" data-cmi="'+i+'" checked><span class="tx"><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></span></label>'}).join('')+F.plus.map(function(x){return '<label class="cm-it"><input type="checkbox" checked disabled><span class="tx"><b>'+esc(x[0])+'</b><small>'+esc(x[1])+' · ajouté</small></span></label>'}).join(''):'<p class="hint" style="padding:10px 0">Rien à prévoir sur ce chantier : ajoutez un article ci-dessous.</p>')+'</div></div>'+
   '<div class="cm-add"><input id="cm-a" autocomplete="off" placeholder="Ajouter un article"><input id="cm-q" autocomplete="off" placeholder="Qté" class="cm-q"><button type="button" class="btn sm" data-cmadd aria-label="Ajouter">'+IC.plus+'</button></div>'+
-  '<label>Chez quel fournisseur<select id="cm-s">'+Object.keys(SUP).map(function(s){return '<option value="'+s+'"'+(s===F.sup?' selected':'')+'>'+esc(SUP[s].n)+'</option>'}).join('')+'</select></label>'+
-  '<div class="cf-tva"><span>Livraison</span><div class="seg" role="tablist">'+['Sur le chantier','Au dépôt'].map(function(t){return '<button type="button" role="tab" data-cmliv="'+t+'" aria-selected="'+(t===F.liv)+'">'+t+'</button>'}).join('')+'</div></div>'+
+  (function(){var sel='<select id="cm-s">'+Object.keys(SUP).map(function(s){return '<option value="'+s+'"'+(s===F.sup?' selected':'')+'>'+esc(SUP[s].n)+'</option>'}).join('')+'</select>',
+   lv=['Sur le chantier','Au dépôt'].map(function(t){return '<button type="button" role="tab" data-cmliv="'+t+'" aria-selected="'+(t===F.liv)+'"'+(NSLON()&&t===F.liv?' class="on"':'')+'>'+t+'</button>'});
+   return NSLON()?NSL.grp('',[NSL.champ({b:'Chez quel fournisseur',in:sel,cl:'nsl-1 nsl-n'})])+NSL.choix(lv,'','Livraison'):
+   '<label>Chez quel fournisseur'+sel+'</label><div class="cf-tva"><span>Livraison</span><div class="seg" role="tablist">'+lv.join('')+'</div></div>'})()+
   '<p class="hint">Le fournisseur reçoit la commande par e-mail, depuis votre adresse, sans vos prix de vente.</p></div>';
  X.xopen('Commande fournisseur',CH[F.ch]?CH[F.ch].n:'',h,pied(),function(){$('#cm-ch').addEventListener('change',function(){F.ch=this.value;F.plus=[];rendre()});$('#cm-s').addEventListener('change',function(){F.sup=this.value;F.arme=0;$('#x-foot').innerHTML=pied()})});}
 function pied(){return F.arme?'<button class="btn" data-cmarm="0">Annuler</button><button class="btn go dv-arm" data-cmgo>Oui, envoyer</button>':'<button class="btn" data-xclose>Fermer</button><button class="btn go" data-cmarm="1">Envoyer la commande</button>'}
@@ -68,7 +73,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  else if(b.hasAttribute('data-cmnew2'))form(a('data-cmnew2'));
  else if(b.hasAttribute('data-cmd'))fiche(a('data-cmd'));
  else if(b.hasAttribute('data-cmadd')){var t=$('#cm-a').value.trim();if(!t){$('#cm-a').focus();return}F.plus.push([t,$('#cm-q').value.trim()||'1 u']);rendre();}
- else if(b.hasAttribute('data-cmliv')){F.liv=a('data-cmliv');$$('[data-cmliv]').forEach(function(x){x.setAttribute('aria-selected',String(x===b))});}
+ else if(b.hasAttribute('data-cmliv')){F.liv=a('data-cmliv');$$('[data-cmliv]').forEach(function(x){x.setAttribute('aria-selected',String(x===b));if(NSLON())x.classList.toggle('on',x===b)});}
  else if(b.hasAttribute('data-cmarm')){F.arme=a('data-cmarm')==='1';$('#x-foot').innerHTML=pied();}
  else if(b.hasAttribute('data-cmgo'))envoyer();
  else if(b.hasAttribute('data-cmliv2')){var c=CMD.filter(function(x){return x.id===a('data-cmliv2')})[0];if(c){c.st='livree';save();}X.xclose();vue();X.toast('Commande livrée','Le bon de livraison se range avec le chantier.');}
