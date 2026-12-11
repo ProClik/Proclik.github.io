@@ -37,7 +37,7 @@ html.ns.rf:not(.rfp) #v-accueil,html.ns.rf:not(.rfp) #f2acc,html.ns.rf:not(.rfp)
 .ns-wk{padding:16px 0 0;flex:none}
 .ns-wk .rfwk{display:flex!important;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;gap:0!important;padding:0 12px!important;margin:0!important;background:none!important}
 .ns-wk .rfwk::-webkit-scrollbar{display:none}
-.ns-wk .rfd{box-shadow:none!important;opacity:1!important;outline:0!important;flex:0 0 calc((100vw - 24px)/7)!important;scroll-snap-align:center;display:flex!important;flex-direction:column;align-items:center;background:none!important;border:0!important;box-shadow:none!important;height:auto!important;padding:0!important;margin:0!important;border-radius:0!important;opacity:1}
+.ns-wk .rfd{box-shadow:none!important;opacity:1!important;outline:0!important;flex:0 0 calc(100% / 7)!important;scroll-snap-align:center;display:flex!important;flex-direction:column;align-items:center;background:none!important;border:0!important;box-shadow:none!important;height:auto!important;padding:0!important;margin:0!important;border-radius:0!important;opacity:1}
 .ns-wk .rfd::before,.ns-wk .rfd::after,.ns-wk .rfwk::before,.ns-wk .rfwk::after{display:none!important;content:none!important}
 .ns-wk .rfd b::before,.ns-wk .rfd b::after{display:none!important}
 .ns-wk .rf-wl{font-size:12px!important;font-weight:600!important;color:var(--ns-mu)!important;opacity:1!important;position:static!important}
@@ -239,3 +239,27 @@ html.ns.rf body:not(#z):not(#y):not(#x):not(#w) .rfpgh:not(#z):not(#y):not(#x):n
 .ns-fl{width:30px;height:30px;border-radius:50%!important;background:var(--ns-card)!important;color:var(--ns-fg)!important;font-size:20px!important;line-height:1;display:flex!important;align-items:center;justify-content:center;font-weight:500!important}
 .ns-eqt b{white-space:nowrap;font-size:18px!important}.ns-eqt .ns-seg2{flex:none}
 .ns-eqt{padding-left:16px!important;padding-right:16px!important;gap:6px}.ns-seg2 button{padding:0 8px!important}@media (max-width:380px){.ns-eqt b{font-size:17px!important}.ns-fl{width:26px;height:26px}}
+
+/* ---------- iPad / PC (html.rfgr) : mêmes briques, plus de place = deux colonnes, contenu centré ---------- */
+html.ns.rfgr .nsa{max-width:900px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}
+html.ns.rfgr .nsa>.ns-top,html.ns.rfgr .nsa>.ns-mo,html.ns.rfgr .nsa>.ns-wk,html.ns.rfgr .nsa>.ns-seg,html.ns.rfgr .nsa>.ns-eqt{grid-column:1/-1}
+html.ns.rfgr .nsa:not(.nsp)>.ns-hj{grid-column:1;grid-row:4}
+html.ns.rfgr .nsa:not(.nsp)>.ns-jr{grid-column:1;grid-row:5}
+html.ns.rfgr .nsa:not(.nsp)>.ns-h:not(.ns-hj){grid-column:2;grid-row:4}
+html.ns.rfgr .nsa:not(.nsp)>.ns-af{grid-column:2;grid-row:5}
+html.ns.rfgr .nsa .ns-grp{margin:0}
+html.ns.rfgr .nsa .ns-h{padding-left:4px}
+html.ns.rfgr .nsa>.ns-top{padding-left:0;padding-right:0}
+html.ns.rfgr .nsa>.ns-mo{padding-left:4px;padding-right:4px}
+html.ns.rfgr .ns-wk .rfwk{padding:0!important}
+html.ns.rfgr .ns-wk .rfd{flex:0 0 calc(100% / 7)!important}
+html.ns.rfgr .nsp>*{grid-column:1/-1}
+html.ns.rfgr .nsp-jour>.ns-h1,html.ns.rfgr .nsp-jour>.ns-main{grid-column:1}
+html.ns.rfgr .nsp-jour>.ns-h1{grid-row:5}
+html.ns.rfgr .nsp-jour>.ns-main{grid-row:6}
+html.ns.rfgr .nsp-jour>.ns-opt{grid-column:2;grid-row:5/7}
+html.ns.rfgr .nsp-mois>.ns-mg{grid-column:1}
+html.ns.rfgr .nsp-mois>.ns-opt{grid-column:2;grid-row:4}
+html.ns.rfgr .nsp-mois>.ns-opt>.ns-h{padding-top:0}
+html.ns.rfgr .nsp-mois>.ns-mo{grid-row:3}html.ns.rfgr .nsp-mois>.ns-mg{grid-row:4}html.ns.rfgr .nsp-mois>.ns-opt{grid-row:4!important}
+html.ns .nsa{max-width:900px;margin-left:auto;margin-right:auto;width:100%}

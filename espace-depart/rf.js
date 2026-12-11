@@ -350,7 +350,7 @@ function feuille(o){var L=choses().slice(3),sh=$("#rfsheet"),dm=$("#rfsdim");
 var NS=true;root.classList.toggle("ns",NS);
 var NSLOGO='<svg viewBox="29.5 18 53 53" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z"/><circle cx="56" cy="42.82" r="4.71" fill="#D2AE72"/></svg>';
 var NSCH='<svg class="ns-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-function nsOn(){return NS&&tel()&&!ge()}
+function nsOn(){return NS&&tel()}
 function nsTop(){return '<div class="ns-top"><button type="button" class="ns-av" data-ns="compte" aria-label="Mon compte">'+esc((prenom()||"?").slice(0,2).toUpperCase())+'</button>'+
   '<span class="ns-logo">'+NSLOGO+'</span><span class="ns-pil"><button type="button" data-f2="ep-mic" aria-label="Parler">'+I.mic+'</button><i></i><button type="button" data-f2="doc" aria-label="Scanner">'+I.scan+"</button></span></div>"}
 function nsMois(k){var x=dte(k),a=new Date(x.getFullYear(),x.getMonth()-1,1),b=new Date(x.getFullYear(),x.getMonth()+1,1),cap=function(t){return t.replace(/^./,function(c){return c.toUpperCase()})};
