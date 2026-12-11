@@ -375,7 +375,7 @@ function nsAfaire(){var L=choses();
 function nsTitreJour(j){return j.k===TOD()?"Ma journée":lab(j.k)}
 function accueilNS(){var D=jours14(),j=D[SEL];
   return '<div class="rfx nsa">'+nsTop()+nsMois(j.k)+'<div class="ns-wk">'+bande(D,SEL,"n:")+'</div><div class="ns-h ns-hj">'+esc(nsTitreJour(j))+'</div><div class="ns-grp ns-jr">'+nsJour(j)+
-    '</div><div class="ns-h">À faire</div><div class="ns-grp ns-af">'+nsAfaire()+"</div>"+(ge()?nsGrand():"")+"</div>"}
+    '</div><div class="ns-h ns-ha">À faire'+(function(){var n=choses().length;return n?'<i class="ns-hn">'+n+"</i>":""})()+'</div><div class="ns-grp ns-af">'+nsAfaire()+"</div>"+(ge()?nsGrand():"")+"</div>"}
 /* 11/12 (Cyril « PC et tablette, ça fait trop vide ») : sur iPad / PC, les blocs d'avant reviennent en listes du nouveau style :
    Les jours suivants, Chantiers en cours, Mon argent (mêmes lignes que À faire : icône noire, point rouge si à faire). */
 function nsIco(k){return '<span class="ns-ic"><svg viewBox="0 0 24 24" class="rfi" aria-hidden="true">'+(RFICM[k]||"")+"</svg></span>"}
