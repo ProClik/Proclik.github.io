@@ -535,8 +535,11 @@ function mosaique(){if(!pan||!tel())return;var RGI="",B=$$("[data-f2m]",pan).fil
       /* 11/12 22h05 Cyril « un autre moyen pour les options, pour ne pas faire doublon avec le bouton Options » :
          la rangée des options se termine par un rond « + » qui ouvre Mes options ; la ligne Options du bas disparaît */
       var oit=o2.filter(function(x){return x.v==="options"})[0];
-      if(oit){tO.push('<button type="button" class="ns-tgi ns-tgopt" data-f2m="options" data-nom="options mes options ajouter"><span class="ns-tgr">'+(oit.ico||NSPLUS)+'</span><span class="ns-tgn">Options</span></button>');
-        SC=SC.replace(/<button[^>]*data-f2m="options"[\s\S]*?<\/button>/,"")}
+      /* 22h42 Cyril « j'aimerais que les clients puissent y aller pour voir les options » : Options = VITRINE, une ligne sous Réglages
+         qui dit combien sont branchées et combien sont à découvrir (plus d'icône Options dans la grille) */
+      if(oit){var OL=window.PCOPT&&PCOPT.liste?Object.keys(PCOPT.liste):[],nOn=OL.filter(function(k){return PCOPT.actif(k)===true}).length,nDec=OL.length-nOn,
+          sOpt=[nOn?nOn+(nOn>1?" branchées":" branchée"):"",nDec?nDec+" à découvrir":""].filter(Boolean).join(" · ")||"Ce que votre Espace peut faire en plus";
+        SC=SC.replace(/<button[^>]*data-f2m="options"[\s\S]*?<\/button>/,'<button type="button" class="ns-r ns-moi" data-f2m="options" data-nom="options mes options découvrir"><span class="ns-av ns-avi">'+(oit.ico||NSPLUS)+'</span><span class="ns-tx"><b>Mes options</b><small>'+esc(sOpt)+"</small></span>"+NSCH+"</button>")}
       tb=ess.concat(tB.length?[SEP]:[],tB,tO.length?[SEP]:[],tO);
       SA="";SC=SC.replace('<div class="ns-h ns-th">Mon compte</div>',"");/* 22h09 Cyril « ça fait un trop gros bloc » : trois petites cartes séparées (travail du jour, outils, options) au lieu d'une grande avec des traits */
       var G=function(L){return L.length?'<div class="ns-grp ns-tg ns-tgb" style="--n:4">'+L.join("")+"</div>":""};/* 22h33 Cyril « montre-moi » (avis DA) : 1) Réglages = roue ronde en haut à droite, à côté de la lune (plus de ligne entre deux grilles) ;
