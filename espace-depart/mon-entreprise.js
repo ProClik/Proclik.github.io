@@ -10,7 +10,7 @@ var d=document,$=function(s,r){return (r||d).querySelector(s)};
 /* 29/11 (signalement 148, Cyril « Réglages très brouillon ») : les lignes sont rangées en 5 groupes avec un titre.
    Les lignes de démo sont cachées, les doublons retirés, les deux couleurs réunies dans « Mes couleurs ». */
 var GROUPES=[['rg-moi','Mon entreprise',['m-id','rg-ftva','rg-coul']],
- ['rg-trav','Mon travail',['m-achats','rg-ent','hb-ligne','mm-ligne','mo-opt']],
+ ['rg-trav','Mon travail',['m-achats','rg-ent','hb-ligne','mm-ligne','rg-veh','mo-opt']],
  ['rg-equ','Mon équipe',['rl-qv']],
  ['rg-aff','Mon affichage',['m-simple','rg-aides','rg-barre','m-inst','m-welcome']],
  ['rg-aide','Aide',['rg-help']]];
@@ -30,12 +30,21 @@ function ligneCouleurs(){
       [].forEach.call(d.querySelectorAll('#x-in [data-rgc]'),function(x){x.addEventListener('click',function(){var o=x.getAttribute('data-rgc')==='rg-ecoul'?e:f;if(o)setTimeout(function(){o.click()},0)})})});
   });
   return b}
+/* 11/12 Cyril (fil Tout l'Espace, « Véhicule oui ») : sans l'option Cliky, « Mes véhicules » est dans les Réglages
+   (liste, qui conduit, échéances) ; avec Cliky, il reste dans Tout l'Espace (carte Mes options) et la ligne disparaît d'ici.
+   Même écran que celui de Tout l'Espace (PCJR.vehicules). */
+function avecCliky(){var X=window.PCX;return window.PCOPT&&PCOPT.cliky!=null?!!PCOPT.cliky:(X&&X.lsGet?X.lsGet('pc-cliky',true):true)}
+function ligneVehicules(c){var b=$('#x-in #rg-veh');var non=avecCliky()||!window.PCJR||!PCJR.vehicules||!!(window.PCX&&PCX.lsGet&&PCX.lsGet('pc-membre',null));
+  if(!b){if(non)return;b=d.createElement('button');b.id='rg-veh';b.type='button';
+   b.innerHTML='<span class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V8a1 1 0 0 1 1-1h10v9"/><path d="M14 10h3.5l3 3.2V16h-1.5"/><path d="M3 16h1.5M9.5 16h5"/><circle cx="7" cy="16.5" r="2"/><circle cx="17" cy="16.5" r="2"/></svg></span><span class="tx"><b>Mes véhicules</b><small>Qui conduit, contrôle technique, assurance, entretien</small></span><span class="go">›</span>';
+   b.addEventListener('click',function(){if(window.PCJR&&PCJR.vehicules)PCJR.vehicules()});c.appendChild(b)}
+  b.hidden=non}
 function ranger(){
   if(occupe||!reglages())return;var c=$('#x-in .card.menu');if(!c)return;occupe=true;
   try{
     if(window.PCMesOptions&&PCMesOptions.poser)PCMesOptions.poser();
     if(window.PCHabitudes&&PCHabitudes.poser)PCHabitudes.poser();if(window.PCMonMat&&PCMonMat.poser)PCMonMat.poser();
-    var cl=ligneCouleurs();if(cl&&!cl.parentNode)c.appendChild(cl);
+    var cl=ligneCouleurs();if(cl&&!cl.parentNode)c.appendChild(cl);ligneVehicules(c);
     var avant=c;
     GROUPES.forEach(function(g,i){
       var m=$('#'+g[0]);
