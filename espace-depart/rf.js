@@ -522,6 +522,7 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
     /* 11/12 21h37 Cyril « tu vois une autre disposition ? » : MAQUETTES à comparer (?tlv=a / ?tlv=b), rien ne change sans ?tlv
        A = le fixe en haut (outils puis compte), ce qui bouge en bas (Aujourd'hui) ;
        B = tout en icônes : les 4 essentiels deviennent des icônes de la grille (nombre rouge en haut à droite si à faire) */
+    var NSPLUS='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
     var TLV=(/[?&]tlv=([ab0])/.exec(location.search)||[])[1]||"b";/* 11/12 22h CHOIX Cyril : B (tout en icônes) par défaut */
     if(TLV==="b"&&TLG){var ess=gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},st=GROS[v][1](),al=st[1]||st[2]||/valider|retard|envoyer|ranger/.test(st[0]),n=NB(st[0]);
         return '<button type="button" class="ns-tgi" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'"><span class="ns-tgr">'+(it?it.ico:i.ico||"")+(al&&n?'<em class="ns-tgnb">'+n+"</em>":"")+'</span><span class="ns-tgn">'+GROS[v][0]+"</span>"+(al?'<small class="ns-tgs">'+esc(String(st[0]).replace(/^[●•·\s]+/,""))+"</small>":"")+"</button>"}),
@@ -531,6 +532,11 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
          ne bougent jamais ; les options prises (Équipe, Véhicules…) ont leur propre rangée en dessous, après un fin trait */
       var SEP='<i class="ns-tgsep" aria-hidden="true"></i>',BASE=["cotes","plans","prix","produits"],ot=tb.slice(ess.length),
         tB=ot.filter(function(h,i){return BASE.indexOf(o1[i].v)>=0}),tO=ot.filter(function(h,i){return BASE.indexOf(o1[i].v)<0});
+      /* 11/12 22h05 Cyril « un autre moyen pour les options, pour ne pas faire doublon avec le bouton Options » :
+         la rangée des options se termine par un rond « + » qui ouvre Mes options ; la ligne Options du bas disparaît */
+      var oit=o2.filter(function(x){return x.v==="options"})[0];
+      if(oit){tO.push('<button type="button" class="ns-tgi ns-tgplus" data-f2m="options" data-nom="options mes options ajouter"><span class="ns-tgr">'+NSPLUS+'</span><span class="ns-tgn">Options</span></button>');
+        SC=SC.replace(/<button[^>]*data-f2m="options"[\s\S]*?<\/button>/,"")}
       tb=ess.concat(tB.length?[SEP]:[],tB,tO.length?[SEP]:[],tO);
       SA="";SC=SC.replace('<div class="ns-h ns-th">Mon compte</div>',"");SO='<div class="ns-grp ns-tg ns-tgb" style="--n:4">'+tb.join("")+"</div>"}
     sm=TLV==="a"?SO+SC+SA:TLV==="b"?SO+SC:SA+SO+SC}
