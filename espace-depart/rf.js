@@ -541,7 +541,7 @@ function mosaique(){if(!pan||!tel())return;var RGI="",B=$$("[data-f2m]",pan).fil
       SA="";SC=SC.replace('<div class="ns-h ns-th">Mon compte</div>',"");/* 22h09 Cyril « ça fait un trop gros bloc » : trois petites cartes séparées (travail du jour, outils, options) au lieu d'une grande avec des traits */
       var G=function(L){return L.length?'<div class="ns-grp ns-tg ns-tgb" style="--n:4">'+L.join("")+"</div>":""};/* 22h33 Cyril « montre-moi » (avis DA) : 1) Réglages = roue ronde en haut à droite, à côté de la lune (plus de ligne entre deux grilles) ;
          3) sans option prise, Options vient à la suite de Produits (pas de carte pour un seul rond) */
-      var rg=o2.filter(function(x){return x.v==="reglages"})[0];if(rg){RGI=rg.ico;SC=""}
+      /* 22h38 Cyril « j'aime pas, Réglages pas assez voyant » : la roue du haut est retirée, la ligne Réglages revient sous la grille */
       if(tO.length===1){tB=tB.concat(tO);tO=[]}
       SO=G(ess.concat(tB));SOP=G(tO)/* 22h14 Cyril : travail du jour et outils ne se séparent pas → une carte ; les options à part, SOUS Réglages (22h15) : ce qui change selon les options prises est en dernier */}
     sm=TLV==="a"?SO+SC+SA:TLV==="b"?SO+SC+SOP:SA+SO+SC}
