@@ -82,7 +82,7 @@ function choisir(fam){nouv.fam=typeof fam==='string'&&FAMN[fam]?fam:'';var N=nom
   var X=window.PCX,NSL=window.NSL;if(X&&NSL){
    X.xopen('Pour quel chantier ?',nouv.fam?'Mesurer '+FAMN[nouv.fam]:'Nouvelle prise de cotes',
     NSL.zone((N.length?NSL.grp('Vos chantiers',N.map(function(n){var p=n.split(' · ');return NSL.li({at:'data-ct-c="'+esc(n)+'"',ic:'<span class="qv-ini">'+esc(ini(n))+'</span>',html:true,b:esc(p[0]),s:esc(p[1]||'Chantier')})})):'')+
-     NSL.grp(N.length?'Ou un autre':'Le nom du client et la ville',[NSL.champ({b:'Nom',in:'<input id="ct-nom" placeholder="ex. M. Martin · Voiron" autocomplete="off" enterkeyhint="go">'})])+
+     NSL.grp(N.length?'Ou un autre':'Le nom du client et la ville',[NSL.champ({b:'Nom',in:'<input id="ct-nom" placeholder="ex. M. Martin · Voiron" autocomplete="off" enterkeyhint="go">'})])+'<p class="ng-err" role="alert" id="ct-err"></p>'+
      NSL.grp('',[NSL.li({at:'data-ct-c=""',b:'Pas encore de chantier',s:'je le range plus tard'})])),
     '<button type="button" class="btn" data-ct-x>Annuler</button><button type="button" class="btn go" data-ct-ok>Commencer</button>',null);return}}
  sh.className='ctnew';sh.innerHTML='<div><h3>Pour quel chantier ?</h3>'+
@@ -93,11 +93,13 @@ function choisir(fam){nouv.fam=typeof fam==='string'&&FAMN[fam]?fam:'';var N=nom
  sh.hidden=false}
 function demarre(n){nouv.c=n||'Sans chantier';sh.hidden=true;ouvrir('c'+Date.now().toString(36))}
 /* la fenêtre « Pour quel chantier ? » de l'Espace (nouveau style) : mêmes gestes que l'ancienne */
+function ctErr(){var m=$('#ct-err'),c=$('#ct-nom');if(m)m.textContent='Écrivez le nom du client et la ville, ou touchez un chantier.';c&&c.focus()}
+d.addEventListener('input',function(e){if(e.target&&e.target.id==='ct-nom'){var m=$('#ct-err');if(m&&m.textContent)m.textContent=''}});
 d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#x-in [data-ct-c],#xsheet [data-ct-x],#xsheet [data-ct-ok]');if(!b)return;var X=window.PCX;
  if(b.hasAttribute('data-ct-x')){X&&X.xclose&&X.xclose();return}
- var n=b.hasAttribute('data-ct-ok')?(($('#ct-nom')||{}).value||'').trim():b.getAttribute('data-ct-c');if(b.hasAttribute('data-ct-ok')&&!n){var c=$('#ct-nom');c&&c.focus();return}
+ var n=b.hasAttribute('data-ct-ok')?(($('#ct-nom')||{}).value||'').trim():b.getAttribute('data-ct-c');if(b.hasAttribute('data-ct-ok')&&!n){ctErr();return}
  X&&X.xclose&&X.xclose();demarre(n)});
-d.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='ct-nom'&&e.target.closest('#x-in')){e.preventDefault();var x=e.target.value.trim();if(x){window.PCX.xclose();demarre(x)}}});
+d.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='ct-nom'&&e.target.closest('#x-in')){e.preventDefault();var x=e.target.value.trim();if(x){window.PCX.xclose();demarre(x)}else ctErr()}});
 sh.addEventListener('click',function(e){var b=e.target.closest('button');if(e.target===sh||b&&b.hasAttribute('data-ct-x')){sh.hidden=true;return}if(!b)return;
  if(b.hasAttribute('data-ct-c'))return demarre(b.getAttribute('data-ct-c'));
  if(b.hasAttribute('data-ct-ok')){var x=$('#ct-nom',sh).value.trim();if(!x){$('#ct-nom',sh).focus();return}demarre(x)}});
