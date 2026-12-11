@@ -473,3 +473,39 @@ html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):n
 html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #p-carte .pcm-ui::-webkit-scrollbar{display:none}
 html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #p-carte .pcm-ui button{font-family:var(--ns-font)!important;font-size:14px!important;font-weight:500!important;flex:none!important}
 html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #p-carte .pcm-zoom button{background:var(--ns-card)!important;color:var(--ns-fg)!important;box-shadow:var(--ns-edge)!important}
+/* 11/12 iPad / PC moins vides : Les jours suivants (sous Ma journée), Chantiers en cours (sous À faire), Mon argent (3e colonne sur PC, sinon sous les chantiers) */
+html.ns.rfgr .nsa:not(.nsp)>.ns-x1{grid-column:1;grid-row:6}
+html.ns.rfgr .nsa:not(.nsp)>.ns-x2{grid-column:2;grid-row:6}
+html.ns.rfgr .nsa:not(.nsp)>.ns-x3{grid-column:1;grid-row:7}
+html.ns.rfgr .nsa:not(.nsp)>.ns-x[hidden]{display:none}
+html.ns.rfgr .nsa .ns-x .ns-grp{margin:0}
+html.ns.rfgr .nsa .ns-x .ns-ic .rfi{fill:none;stroke:currentColor;stroke-width:1.7}
+html.ns:not(.rfgr) .nsa>.ns-x{display:none}
+@media (min-width:1200px){
+ html.ns.rfgr .nsa:not(.nsp){max-width:1320px;grid-template-columns:1fr 1fr 1fr}
+ html.ns.rfgr .nsa:not(.nsp)>.ns-x3{grid-column:3;grid-row:4/7}
+ html.ns.rfgr .nsa:not(.nsp)>.ns-x3>.ns-h{padding-top:0}
+}
+/* colonnes qui ne débordent jamais (textes longs coupés en « … ») et blocs qui se suivent sans trou sous la colonne la plus courte */
+html.ns.rfgr .nsa:not(.nsp){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html.ns.rfgr .nsa:not(.nsp)>.ns-af{grid-row:5/7}
+html.ns.rfgr .nsa:not(.nsp)>.ns-x2{grid-column:2;grid-row:7}
+html.ns.rfgr .nsa:not(.nsp)>.ns-x3{grid-column:1;grid-row:7}
+html.ns.rfgr .nsa:not(.nsp)>.ns-x1>.ns-h{padding-top:24px}
+@media (min-width:1200px){
+ html.ns.rfgr .nsa:not(.nsp){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+ html.ns.rfgr .nsa:not(.nsp)>.ns-af{grid-row:5/8}
+ html.ns.rfgr .nsa:not(.nsp)>.ns-x3{grid-column:3;grid-row:4/6}
+ html.ns.rfgr .nsa:not(.nsp)>.ns-x3>.ns-h{padding-top:30px}
+ html.ns.rfgr .nsa:not(.nsp)>.ns-x2{grid-column:3;grid-row:6/8}
+ html.ns.rfgr .nsa:not(.nsp)>.ns-x1{grid-row:6/8}
+}
+/* iPad / PC : la liste des chantiers reste UNE liste (titres de groupe au-dessus des lignes), comme sur le téléphone */
+html.ns.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j) .view.rfpg #chx .col:has(.chrow){display:block!important}
+/* iPad / PC : le haut des pages (titre, carte blanche, sélecteur) est aligné sur la liste dessous */
+html.ns.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j) .view.rfpg .rfb.ns-pb{margin:0!important;padding-left:0!important;padding-right:0!important}
+html.ns.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j) .view.rfpg .ns-pb .rfhero,html.ns.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j) .view.rfpg .ns-pb .rfseg{margin-left:0!important;margin-right:0!important}
+html.ns.rf.rfgr body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q):not(#p):not(#o):not(#n):not(#m):not(#l):not(#k):not(#j) .view.rfpg .ns-pb .rft{padding-left:4px!important;padding-right:0!important}
+/* iPad / PC : listes en 2 colonnes = deux cartes séparées (chacune arrondie), pas une carte coupée */
+html.ns.rf.rfgr body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg :has(>:is(.cf-li,.chrow,button.pk,a.pk)){column-gap:14px!important}
+html.ns.rf.rfgr body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .view.rfpg :is(.card.lst,.dvw-l,.clw-l,.prw-l){max-height:none!important;-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important}

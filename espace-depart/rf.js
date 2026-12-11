@@ -375,7 +375,32 @@ function nsAfaire(){var L=choses();
 function nsTitreJour(j){return j.k===TOD()?"Ma journée":lab(j.k)}
 function accueilNS(){var D=jours14(),j=D[SEL];
   return '<div class="rfx nsa">'+nsTop()+nsMois(j.k)+'<div class="ns-wk">'+bande(D,SEL,"n:")+'</div><div class="ns-h ns-hj">'+esc(nsTitreJour(j))+'</div><div class="ns-grp ns-jr">'+nsJour(j)+
-    '</div><div class="ns-h">À faire</div><div class="ns-grp ns-af">'+nsAfaire()+"</div></div>"}
+    '</div><div class="ns-h">À faire</div><div class="ns-grp ns-af">'+nsAfaire()+"</div>"+(ge()?nsGrand():"")+"</div>"}
+/* 11/12 (Cyril « PC et tablette, ça fait trop vide ») : sur iPad / PC, les blocs d'avant reviennent en listes du nouveau style :
+   Les jours suivants, Chantiers en cours, Mon argent (mêmes lignes que À faire : icône noire, point rouge si à faire). */
+function nsIco(k){return '<span class="ns-ic"><svg viewBox="0 0 24 24" class="rfi" aria-hidden="true">'+(RFICM[k]||"")+"</svg></span>"}
+function nsSuivants(){var t=auj(),h="",c=0;for(var i=1;i<=10&&c<4;i++){var k=iso(plus(t,i)),L=evs(k).filter(function(e){return e.k!=="free"});if(!L.length)continue;c++;var x=dte(k);
+    h+='<button type="button" class="ns-r" data-ns="mo:'+k+'">'+nsIco("planning")+'<span class="ns-tx"><b>'+esc((i===1?"Demain · ":"")+JL[x.getDay()]+" "+(x.getDate()===1?"1er":x.getDate())+" "+MO[x.getMonth()])+"</b><small>"+esc(L.slice(0,2).map(function(e){return hh(e.s)+" "+e.t}).join(" · ")+(L.length>2?" · +"+(L.length-2):""))+"</small></span>"+NSCH+"</button>"}
+  return h||'<div class="ns-r ns-vide" data-ns="pl"><span class="ns-tx"><b>Rien de prévu</b><small>Les 10 prochains jours sont libres</small></span>'+NSCH+"</div>"}
+function nsChEnCours(){var CH=X&&X.CH||{},L=Object.keys(CH).map(function(k){return CH[k]}).filter(function(c){return c.st!=="done"});
+  if(!L.length)return '<button type="button" class="ns-r ns-vide" data-accv="chantiers"><span class="ns-tx"><b>Aucun chantier en cours</b><small>Voir tous les chantiers</small></span>'+NSCH+"</button>";
+  return L.slice(0,4).map(function(c){var a=0;try{a=X.avc(c)}catch(e){}
+    return '<button type="button" class="ns-r" data-chouv="'+esc(c.id)+'">'+nsIco("chantiers")+'<span class="ns-tx"><b>'+esc(c.n)+(c.v?" · "+esc(c.v):"")+"</b><small>"+esc([c.t,c.dates||"dates à fixer",a+" %"].filter(Boolean).join(" · "))+"</small></span>"+NSCH+"</button>"}).join("")}
+function nsArgent(){var CH=X&&X.CH||{},L=Object.keys(CH).map(function(k){return CH[k]}).filter(function(c){return c.st!=="done"}),r=0,s=0;
+  L.forEach(function(c){try{var f=X.cfin(c);r+=f.rest||0;s+=f.ttc||0}catch(e){}});
+  var P=[];try{(F.fa()||[]).forEach(function(f){if(f.st==="pret"){var v=0;try{v=X.cf.ftot(f).ttc}catch(e){}P.push({f:f,v:v})}})}catch(e){}
+  var R=enRetard(),rv=R.reduce(function(a,b){return a+b.v},0),pv=P.reduce(function(a,b){return a+b.v},0);
+  var h='<button type="button" class="ns-r" data-accv="chantiers">'+nsIco("factures")+'<span class="ns-tx"><b>À encaisser · '+esc(eur2(r))+" €</b><small>"+L.length+" chantier"+(L.length>1?"s":"")+" en cours · signé "+esc(eur2(s))+" €</small></span>"+NSCH+"</button>";
+  if(P.length)h+='<button type="button" class="ns-r" data-accv="factures"><span class="ns-ic">'+I.env+'<i class="ns-dot"></i></span><span class="ns-tx"><b>'+P.length+" facture"+(P.length>1?"s":"")+" à envoyer · "+esc(eur2(pv))+" €</b><small>"+esc(nomCli(P[0].f.cli))+(P.length>1?" et "+(P.length-1)+" autre"+(P.length>2?"s":""):"")+"</small></span>"+NSCH+"</button>";
+  if(R.length)h+='<button type="button" class="ns-r" data-accv="factures"><span class="ns-ic">'+I.rel+'<i class="ns-dot"></i></span><span class="ns-tx"><b>'+R.length+" facture"+(R.length>1?"s":"")+" en retard · "+esc(eur2(rv))+" €</b><small>À relancer</small></span>"+NSCH+"</button>";
+  return h}
+function nsGrand(){return '<div class="ns-x ns-x1"><div class="ns-h">Les jours suivants</div><div class="ns-grp">'+nsSuivants()+'</div></div><div class="ns-x ns-x2"><div class="ns-h">Chantiers en cours</div><div class="ns-grp">'+nsChEnCours()+
+  '</div></div><div class="ns-x ns-x3"><div class="ns-h">Mon argent</div><div class="ns-grp">'+nsArgent()+"</div></div>"}
+/* les blocs en plus ne passent jamais sous la barre : lignes en trop cachées, bloc entier caché s'il n'en reste aucune */
+function nsGrFit(a){var nb=nav.querySelector(".rf-pil"),bas=nb&&nb.getBoundingClientRect().height?nb.getBoundingClientRect().top:innerHeight-86;
+  $$(".ns-x",a).forEach(function(x){x.hidden=false;$$(".ns-r",x).forEach(function(r){r.hidden=false})});
+  $$(".ns-x",a).forEach(function(x){var R=$$(".ns-r",x),n=0;for(var i=R.length-1;i>=0;i--){if(x.getBoundingClientRect().bottom<=bas-14)break;R[i].hidden=true;n++}
+    if(n===R.length)x.hidden=true})}
 function nsJourSel(i){var D=jours14(),j=D[i];if(!j)return;SEL=i;var a=$(".nsa:not(.nsp)");if(!a)return;
   $$(".rfd",a).forEach(function(e){e.classList.toggle("rf-on",+e.dataset.i===i)});$(".ns-jr",a).innerHTML=nsJour(j);$(".ns-hj",a).textContent=nsTitreJour(j);
   var mo=$(".ns-mo",a),t=d.createElement("div");t.innerHTML=nsMois(j.k);if(mo&&mo.outerHTML!==t.firstChild.outerHTML)mo.parentNode.replaceChild(t.firstChild,mo);centre($(".rfwk",a),i,1)}
@@ -383,10 +408,10 @@ function nsJourSel(i){var D=jours14(),j=D[i];if(!j)return;SEL=i;var a=$(".nsa:no
 var NSPG=0;
 var NSFT=0;function nsFit(){var a=$(".nsa:not(.nsp)");if(!a)return;if(!a.offsetParent||root.classList.contains("rf-attente")){if(NSFT++<40)setTimeout(nsFit,250);return}NSFT=0;var g=$(".ns-af",a);if(!g)return;var nb=nav.querySelector(".rf-pil"),bas=nb&&nb.getBoundingClientRect().height?nb.getBoundingClientRect().top:innerHeight-86;
   var R=$$(":scope>.ns-r",g),pg=$(":scope>.ns-pg",g);R.forEach(function(r){r.hidden=false});if(pg)pg.remove();
-  var dispo=Math.floor(bas-14-g.getBoundingClientRect().top);if(g.offsetHeight<=dispo||R.length<2)return;
+  var dispo=Math.floor(bas-14-g.getBoundingClientRect().top);if(g.offsetHeight<=dispo||R.length<2){nsGrFit(a);return}
   var rh=R[0].offsetHeight||58,par=Math.max(1,Math.floor((dispo-44)/rh)),np=Math.ceil(R.length/par);NSPG=Math.max(0,Math.min(np-1,NSPG));
   R.forEach(function(r,i){if(Math.floor(i/par)!==NSPG)r.hidden=true});
-  g.insertAdjacentHTML("beforeend",'<div class="ns-pg"><button type="button" data-ns="pg:-1" aria-label="Page précédente"'+(NSPG?"":" disabled")+'>‹</button><span>'+(NSPG+1)+" / "+np+'</span><button type="button" data-ns="pg:1" aria-label="Page suivante"'+(NSPG<np-1?"":" disabled")+">›</button></div>")}
+  g.insertAdjacentHTML("beforeend",'<div class="ns-pg"><button type="button" data-ns="pg:-1" aria-label="Page précédente"'+(NSPG?"":" disabled")+'>‹</button><span>'+(NSPG+1)+" / "+np+'</span><button type="button" data-ns="pg:1" aria-label="Page suivante"'+(NSPG<np-1?"":" disabled")+">›</button></div>");nsGrFit(a)}
 addEventListener("resize",function(){if(nsOn())nsFit()});window.PCNS={fit:function(){nsFit()}};
 function nsVaMois(k){try{PT="mois";lsS("pc-rf-pl","mois");PSEL=k}catch(e){}var n=d.getElementById("nb-planning");if(n)n.click();setTimeout(function(){try{page()}catch(e){}},60)}
 d.addEventListener("click",function(e){if(!nsOn())return;var a=e.target.closest(".nsa:not(.nsp) [data-ns],.nsa:not(.nsp) [data-rf],.nsp [data-ns]");if(!a)return;var v=a.dataset.ns||a.dataset.rf||"";
@@ -1203,7 +1228,11 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  /* 11/12 nouveau style : les rangées qui se suivent forment un groupe blanc arrondi (coins en haut sur la 1re, en bas sur la dernière),
     recalculé à chaque changement de page ‹ › (les rangées des autres pages sont cachées) */
  function nsRuns(c){if(!document.documentElement.classList.contains("ns"))return;var U=unites(c).filter(function(u){return u.getClientRects().length&&!u.classList.contains("rf-pgr")}),tt=function(u){return !u||u.matches(TT)||!u.matches(".cf-li,.chrow,.card.lst>.pk,button,a")};
-  U.forEach(function(u,i){if(tt(u))return;u.classList.toggle("ns-rf",tt(U[i-1]));u.classList.toggle("ns-rl",tt(U[i+1]))})}
+  /* une suite de lignes entre deux titres ; sur iPad / PC la liste peut être en 2 colonnes : chaque colonne arrondie en haut et en bas */
+  var run=[],fin=function(){var R=run.map(function(u){return [u,u.getBoundingClientRect()]});R.forEach(function(a){var au=false,de=false;
+    R.forEach(function(b){if(b===a||Math.abs(b[1].left-a[1].left)>4)return;if(b[1].top<a[1].top-2)au=true;if(b[1].top>a[1].top+2)de=true});
+    a[0].classList.toggle("ns-rf",!au);a[0].classList.toggle("ns-rl",!de)});run=[]};
+  U.forEach(function(u){if(tt(u)){fin();return}run.push(u)});fin()}
  window.RFNSRUNS=function(){document.querySelectorAll(SEL).forEach(nsRuns)};
  function cal(c){cal0(c);nsRuns(c)}
  function cal0(c){if(!c.isConnected||!c.offsetParent)return;var U=unites(c).filter(function(u){return !u.hidden&&(u.style.display!=="none"||u._rfpgH)});
