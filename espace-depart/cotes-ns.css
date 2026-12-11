@@ -138,3 +138,42 @@ html.nsd-on body:not(#z):not(#y) .rs button em.ok{color:var(--ns-mu)!important}
 html.nsd-on body:not(#z):not(#y) :is(.rcf,.rcq-b) .go{background:var(--ns-fg)!important;color:var(--ns-card)!important;border-radius:999px!important;box-shadow:none!important}
 html.nsd-on body:not(#z):not(#y) :is(.rcf,.rcq-b) .ghost{background:var(--ns-card)!important;color:var(--ns-fg)!important;border-radius:999px!important;box-shadow:none!important}
 html.nsd-on body:not(#z):not(#y) .rcq{background:var(--ns-card)!important;border-radius:14px!important;box-shadow:none!important}
+/* ---------- 11/12 consigne Cyril : plus de tuiles dans les fenêtres → les réponses en LIGNES dans un groupe blanc
+   (icône carrée noire s'il y en a une, nom + petite phrase grise, coche noire à droite pour la réponse choisie) ;
+   2 ou 3 réponses courtes sans phrase = une rangée (sélecteur) ; « Je ne sais pas » = simple ligne grise en bas.
+   Seuls les choix dessinés (.pics : sens d'ouverture…) gardent leur dessin. ---------- */
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics){display:block!important;background:var(--ns-card)!important;border-radius:14px!important;overflow:hidden;padding:0!important;box-shadow:var(--ns-edge)}
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics)>button{position:relative;display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center;gap:12px;width:100%;min-height:50px!important;height:auto!important;margin:0!important;padding:8px 14px!important;border-radius:0!important;background:transparent!important;color:var(--ns-fg)!important;text-align:left;font-size:16px!important;font-weight:500!important;box-shadow:none!important;outline:0!important;transform:none!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics)>button:not([hidden]):not(.ns-lh)~button:not([hidden]):not(.ns-lh)::before{content:"";position:absolute;top:0;left:14px;right:0;height:.5px;background:var(--ns-sep)}
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics)>button:has(>svg)~button::before{left:56px!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics)>button>span{flex:1;min-width:0}
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics)>button small{font-size:13px!important;margin-top:1px}
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics)>button>svg:not(.pic){width:30px!important;height:30px!important;padding:6px!important;border-radius:8px!important;box-sizing:border-box;background:var(--ns-icb)!important;color:var(--ns-icf)!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics)>button[aria-pressed=true]{background:transparent!important;color:var(--ns-fg)!important;font-weight:600!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics)>button[aria-pressed=true] small{color:var(--ns-mu)!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics)>button[aria-pressed=true]>svg:not(.pic){background:var(--ns-icb)!important;color:var(--ns-icf)!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics)>button[aria-pressed=true]::after{content:"✓";margin-left:auto;flex:none;width:22px;height:22px;border-radius:50%;background:var(--ns-icb)!important;color:var(--ns-icf)!important;display:grid;place-items:center;font-size:12px;font-weight:700}
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics)>button.dk{justify-content:flex-start;color:var(--ns-mu)!important;border:0!important;font-size:15px!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics)>button.dk[aria-pressed=true]{color:var(--ns-fg)!important}
+/* réponses courtes (2 ou 3, sans phrase ni icône) : une rangée, comme les sélecteurs de l'Espace */
+html.nsd-on body:not(#z):not(#y) .blk>.ch.ns-seg{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px!important;border-radius:12px!important;background:rgba(118,118,128,.12)!important;box-shadow:none}
+html.nsd-on[data-theme=dark] body:not(#z):not(#y) .blk>.ch.ns-seg{background:rgba(118,118,128,.24)!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ch.ns-seg>button{justify-content:center;text-align:center;min-height:40px!important;border-radius:9px!important;padding:6px 8px!important;font-size:15px!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ch.ns-seg>button::before{display:none!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ch.ns-seg>button>span{flex:0 1 auto}
+html.nsd-on body:not(#z):not(#y) .blk>.ch.ns-seg>button[aria-pressed=true]{background:var(--ns-card)!important;box-shadow:0 3px 8px rgba(0,0,0,.12)!important}
+html.nsd-on[data-theme=dark] body:not(#z):not(#y) .blk>.ch.ns-seg>button[aria-pressed=true]{background:#636366!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ch.ns-seg>button[aria-pressed=true]::after{display:none!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ch.ns-seg>button.dk{grid-column:auto!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics)>button.ns-lh{display:none!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ns-lpg{margin-top:8px}
+/* 11/12 les mesures : un seul groupe blanc, une ligne par mesure (nom à gauche, valeur à droite), la mesure en cours = icône noire, sans cadre */
+html.nsd-on body:not(#z):not(#y) .meas{background:var(--ns-card)!important;border-radius:14px!important;overflow:hidden;gap:0!important;box-shadow:var(--ns-edge)}
+html.nsd-on body:not(#z):not(#y) .meas>.mrow{position:relative;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;min-height:50px}
+html.nsd-on body:not(#z):not(#y) .meas>.mrow+.mrow::before{content:"";position:absolute;top:0;left:52px;right:0;height:.5px;background:var(--ns-sep)}
+html.nsd-on body:not(#z):not(#y) .meas>.mrow.cur{box-shadow:none!important}
+html.nsd-on body:not(#z):not(#y) .meas>.mrow i{width:30px!important;height:30px!important}
+html.nsd-on body:not(#z):not(#y) .meas>.mrow.cur label{font-weight:700!important}
+/* « Je ne sais pas » sous les choix dessinés : ligne blanche simple, plus de pointillés */
+html.nsd-on body:not(#z):not(#y) .ch.pics>button.dk{background:var(--ns-card)!important;border:0!important;border-radius:14px!important;color:var(--ns-mu)!important;box-shadow:var(--ns-edge)!important}
+html.nsd-on body:not(#z):not(#y) .ch.one:not(.blk>.ch)>button.dk{background:var(--ns-card)!important;border:0!important;border-radius:14px!important;color:var(--ns-mu)!important;box-shadow:var(--ns-edge)!important}

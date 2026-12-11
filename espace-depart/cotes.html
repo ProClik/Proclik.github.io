@@ -963,11 +963,15 @@ render();
 window.PCCotes={S:S,render:render};
 /* 11/12 NOUVEAU STYLE (fil « Passer Prise de cotes et Mes plans au nouveau style ») : titre sur le fond, cartes blanches, bas en verre ;
    la liste des menuiseries ne passe plus sous « J'ai terminé » : ce qui ne tient pas va en pages ‹ 1 / 2 › (aucune page ne défile) */
-if(RFD&&PRM.get("ns")==="1"){document.documentElement.classList.add("nsd-on");{const l=document.createElement("link");l.rel="stylesheet";l.href="cotes-ns.css?v=1";document.head.appendChild(l)}
+if(RFD&&PRM.get("ns")==="1"){document.documentElement.classList.add("nsd-on");{const l=document.createElement("link");l.rel="stylesheet";l.href="cotes-ns.css?v=3";document.head.appendChild(l)}
  let LPG=0;const P2=document.getElementById("phone");
- const pages=()=>{const b=P2&&P2.querySelector(".ph-b");if(!b||(mode!=="list"&&mode!=="new"))return;let pg=b.querySelector(".ns-lpg");
-  const R=[...b.querySelectorAll(mode==="new"?".cp>button":".list>.irow:not(.f2hors),.f2pp-c>.f2pc")].filter(r=>!r.closest(".f2hors"));R.forEach(r=>r.classList.remove("ns-lh"));if(pg)pg.hidden=true;if(!R.length)return;
-  const ft=b.querySelector(mode==="new"?".foot":".lfoot .end"),fh=ft?ft.getBoundingClientRect().height:0,bas=(mode==="new"?innerHeight-fh-26:fh?ft.getBoundingClientRect().top:innerHeight-80)-12,last=R[R.length-1].getBoundingClientRect();
+ let LK="";
+ const pages=()=>{const b=P2&&P2.querySelector(".ph-b");if(!b||(mode!=="list"&&mode!=="new"&&mode!=="wz"))return;let pg=b.querySelector(".ns-lpg");
+  const K=mode+"|"+cur+"|"+step;if(K!==LK){LK=K;LPG=0}
+  /* questions (11/12, plus de tuiles) : 2-3 réponses courtes = une rangée ; sinon des lignes, en pages si elles passent sous le bas */
+  if(mode==="wz")b.querySelectorAll(".blk>.ch:not(.pics)").forEach(c=>{const B=[...c.children].filter(x=>x.tagName==="BUTTON");c.classList.toggle("ns-seg",B.length>1&&B.length<=3&&!c.querySelector("small,svg")&&B.every(x=>x.textContent.trim().length<=16))});
+  const R=[...b.querySelectorAll(mode==="new"?".cp>button":mode==="wz"?".blk>.ch:not(.pics):not(.ns-seg)>button:not(.dk)":".list>.irow:not(.f2hors),.f2pp-c>.f2pc")].filter(r=>!r.closest(".f2hors"));R.forEach(r=>r.classList.remove("ns-lh"));if(pg)pg.hidden=true;if(!R.length)return;
+  const ft=b.querySelector(mode!=="list"?".foot":".lfoot .end"),fh=ft?ft.getBoundingClientRect().height:0,bas=(mode!=="list"?innerHeight-fh-26:fh?ft.getBoundingClientRect().top:innerHeight-80)-12-(mode==="wz"?(()=>{const k=b.querySelector(".blk>.ch:not(.pics):not(.ns-seg)>button.dk");return k?k.getBoundingClientRect().height:0})():0),last=R[R.length-1].getBoundingClientRect();
   if(last.bottom<=bas){LPG=0;return}
   if(!pg){pg=document.createElement("div");pg.className="ns-lpg";pg.innerHTML='<button type="button" data-lpg="-1" aria-label="Page d’avant">‹</button><span></span><button type="button" data-lpg="1" aria-label="Page d’après">›</button>';
    const L=R[R.length-1].parentNode;L.parentNode.insertBefore(pg,L.nextSibling);pg.addEventListener("click",e=>{const k=e.target.closest("[data-lpg]");if(!k)return;LPG+=+k.dataset.lpg;pages()})}

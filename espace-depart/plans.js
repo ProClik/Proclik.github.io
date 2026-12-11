@@ -129,7 +129,7 @@ function guide(p){return !!(p&&p.nd&&!p.outils)}
 var ICOUT='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.7-.7-2.3z"/></svg>';
 function ouvrirPlan(id,photo){var p=un(id);if(!p)return;if(guide(p))return ouvrirGuide(p);COUR=id;var c=client(p.cli),M=manque(p).filter(function(x){return x!=='le dessin'});
  X.xopen('📐 '+(c?c.n:(p.nom||'Plan sans client')),M.length?'Manque '+M.join(', ')+' : vous pourrez compléter plus tard':(c&&c.adr)||'',
-  (p.nd?'<div class="pl-coin"><button type="button" class="pl-out" data-plguide="'+esc(p.id)+'">'+ICO+'<span>Plan guidé</span></button></div>':'')+'<iframe id="pl-frame" title="Plan" allow="microphone" style="display:block;width:100%;height:calc(100vh - 210px);min-height:420px;border:0;border-radius:14px;background:var(--card)" src="plan.html?embed=1&attendre=1&v=86&chantier='+encodeURIComponent(p.id)+(c?'&cn='+encodeURIComponent(c.n):'')+(p.rel?'&rel='+encodeURIComponent(p.rel):'')+(photo?'&photo=1':'')+(p.nd&&!p.plan?'&nd='+encodeURIComponent(JSON.stringify(p.nd)):'')+(nsT()?'&ns=1':'')+'"></iframe>',
+  (p.nd?'<div class="pl-coin"><button type="button" class="pl-out" data-plguide="'+esc(p.id)+'">'+ICO+'<span>Plan guidé</span></button></div>':'')+'<iframe id="pl-frame" title="Plan" allow="microphone" style="display:block;width:100%;height:calc(100vh - 210px);min-height:420px;border:0;border-radius:14px;background:var(--card)" src="plan.html?embed=1&attendre=1&v=87&chantier='+encodeURIComponent(p.id)+(c?'&cn='+encodeURIComponent(c.n):'')+(p.rel?'&rel='+encodeURIComponent(p.rel):'')+(photo?'&photo=1':'')+(p.nd&&!p.plan?'&nd='+encodeURIComponent(JSON.stringify(p.nd)):'')+(nsT()?'&ns=1':'')+'"></iframe>',
   '<button class="btn" type="button" data-pllist>← Mes plans</button>'+(p.cli?'<button class="btn go" type="button" data-plpre="'+esc(p.id)+'">Finaliser le pré-devis</button>':'<button class="btn go" type="button" data-plcomp="'+esc(p.id)+'">Choisir le client</button>')+'<button class="btn pl-supb" type="button" data-plsup="'+esc(p.id)+'" aria-label="Supprimer ce plan">'+ICSUP+'<span>Supprimer</span></button>',null);}
 /* plein écran, le plan le plus grand possible ; en haut : retour, nom, et « Outils » dans le coin */
 var GOV=null;
@@ -221,9 +221,18 @@ function versPreDevis(p){var c=client(p.cli);if(!c||!c.vrai||!p.plan)return;try{
 
 /* Supprimer un plan (Cyril 26/11) : depuis la liste (petite poubelle) ou le plan ouvert, toujours avec une confirmation.
    Part : le plan de Mes plans et sa sauvegarde sur l'appareil. Reste : la demande du client et le plan qu'il a dessiné lui-même. */
+/* 11/12 consigne Cyril : plus de tuiles dans les fenêtres. L'essentiel en carte blanche, puis un groupe de lignes
+   (icône carrée noire, nom en gras + petite phrase grise ; point rouge = ce qui part) */
+var ICCLI='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+ ICCAD='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+function nsSup(p,c,nom){var L=function(ic,b,sm,al){return '<div class="ns-plr ns-supr"><span class="ns-pli'+(al?' ns-ptr':'')+'">'+ic+'</span><span class="ns-plx"><b>'+esc(b)+'</b><small>'+esc(sm)+'</small></span></div>'};
+ return '<div class="ns-plw ns-sup"><div class="ns-supc"><small>Le plan</small><b>'+esc(nom)+'</b><span>'+(p.cree?'Créé le '+esc(quand(p.cree))+' · ':'')+'il partira avec tout ce qu\'il contient</span></div>'+
+  '<div class="ns-pll">'+L(ICSUP,'Ce qui part','Ce plan, ses pièces, ses notes et ses photos',1)+
+  (c&&c.vrai?L(ICCLI,'Ce qui reste','Le client, sa demande et son propre plan. Le pré-devis déjà fait ne change pas'):'')+
+  L(ICCAD,'C\'est définitif','Impossible de revenir en arrière')+'</div></div>'}
 function demanderSup(id){var p=un(id);if(!p)return liste();var c=client(p.cli),nom=c?c.n:(p.nom||'Plan sans client'),ouvert=COUR===id&&!!d.getElementById('pl-frame');
  X.xopen('Supprimer ce plan ?',nom,
-  rfT()?'<div class="iv-fm'+(nsT()?' ns-plsp':'')+'"><div class="rs-t rs-b iv-nb al"><b>Ce qui part</b><small>Ce plan, ses pièces, ses notes et ses photos.</small></div>'+(c&&c.vrai?'<div class="rs-t rs-b iv-nb"><b>Ce qui reste</b><small>Le client, sa demande et son propre plan. Le pré-devis déjà fait ne change pas.</small></div>':'')+'<div class="rs-t rs-b iv-nb"><b>C\'est définitif</b><small>Impossible de revenir en arrière.</small></div></div>':
+  nsT()?nsSup(p,c,nom):rfT()?'<div class="iv-fm"><div class="rs-t rs-b iv-nb al"><b>Ce qui part</b><small>Ce plan, ses pièces, ses notes et ses photos.</small></div>'+(c&&c.vrai?'<div class="rs-t rs-b iv-nb"><b>Ce qui reste</b><small>Le client, sa demande et son propre plan. Le pré-devis déjà fait ne change pas.</small></div>':'')+'<div class="rs-t rs-b iv-nb"><b>C\'est définitif</b><small>Impossible de revenir en arrière.</small></div></div>':
   '<div class="cl-sup-p"><div class="card cl-sup-c"><b>Ce qui part</b><p>Le plan « '+esc(nom)+' »'+(p.cree?' (créé le '+esc(quand(p.cree))+')':'')+', avec ses pièces, ses notes et ses photos.</p></div>'+
   (c&&c.vrai?'<div class="card cl-sup-c"><b>Ce qui reste</b><p>Le client, sa demande et le plan qu\'il a dessiné lui-même. Le pré-devis déjà fait ne change pas.</p></div>':'')+
   '<p class="cl-sup-def">C\'est définitif : impossible de revenir en arrière.</p></div>',
