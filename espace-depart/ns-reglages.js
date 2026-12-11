@@ -14,7 +14,7 @@ function tva(){if(!ns())return;var ok=$('#x-in #ftva-ok'),ft=$('#x-foot');if(!ok
 
 /* ---------- Mes options : pages quand tout ne tient pas ---------- */
 var PG=0;
-function opts(){var p=$('.mo-pan');if(!p||!ns())return;var b=$('.mo-boite',p);if(!b)return;
+function opts(){var p=$('.mo-pan');if(!p||!ns()||p.classList.contains('mq-1p'))return;var b=$('.mo-boite',p);if(!b)return;
  var T=$$('.mq-tuiles>.mq-t',b);if(!T.length)return;
  var bar=$('.ns-mopg',b);
  T.forEach(function(t){t.classList.remove('ns-pgx')});if(bar)bar.hidden=true;

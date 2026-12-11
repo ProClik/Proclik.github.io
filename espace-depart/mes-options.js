@@ -61,6 +61,10 @@ function nbOn(){return liste().filter(function(k){return etat(k)===true}).length
 /* geste propre à chaque option, rejoué toutes les 4 à 5 s (comme les icônes du site vitrine) */
 /* 1/12 : couleur et petite phrase de chaque option dans le panneau */
 var COL={equipe:'nui',conversation:'ciel',lien:'ter',cliky:'lai',reservation:'ciel',sms:'sau',assistant:'nui',avis:'lai',reseaux:'ter',image:'sau'};
+/* nouveau style : ordre de la carte « Pour vous », noms courts dans la grille, phrase qui dit le bénéfice */
+var PRIO=['cliky','reservation','avis','sms','assistant','reseaux','image','lien','conversation','equipe'];
+var NOMC={conversation:'Conversation',assistant:'Assistant'};
+var BEN={cliky:'Vos pré-devis se font pendant que vous êtes sur le chantier'};
 var COURT={equipe:"Toute l'équipe au même endroit",conversation:'Parlez avec les entreprises',cliky:'Le pré-devis se fait tout seul',reservation:'Vos clients réservent en ligne',sms:'Vos alertes par SMS',assistant:'Répond jour et nuit',avis:'Avis Google demandés pour vous',reseaux:'Gérés pour vous',image:'Votre logo, vos couleurs',lien:'Les chantiers de vos négoces arrivent ici'};
 var GESTE={conversation:'mo-parle',lien:'mo-coche',cliky:'mo-salut',reservation:'mo-coche',sms:'mo-parle',assistant:'mo-parle',avis:'mo-monte',reseaux:'mo-salut',image:'mo-tourne'};
 var IC_OPT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>';
@@ -78,18 +82,21 @@ var pan=null,tic=0;
 function ouvrir(){
  if(pan){fermer();return}
  var L=liste().slice().sort(function(a,b){return (etat(b)===true)-(etat(a)===true)});
- pan=d.createElement('div');pan.className='mo-pan';pan.setAttribute('role','dialog');pan.setAttribute('aria-label','Mes options');
+ pan=d.createElement('div');pan.className='mo-pan'+(d.documentElement.classList.contains('ns')?' mq-1p':'');pan.setAttribute('role','dialog');pan.setAttribute('aria-label','Mes options');
  /* 1/12 (Cyril : « le menu option est très triste », il choisit la B « sur une page ») : une vitrine pour la nouveauté,
     puis les options branchées en tuiles de couleur (3 par ligne), puis celles à découvrir */
  var on=L.filter(function(k){return etat(k)===true}),off=L.filter(function(k){return etat(k)!==true}),k0=off.indexOf('lien')>=0?'lien':off[0],reste=off.filter(function(k){return k!==k0});
  /* 11/12 Cyril (« et si on enlève le bloc où il y a Lien négoce » … « oui ça me va ») : nouveau style = plus de grand bloc en haut,
     Lien négoce devient une ligne comme les autres (en tête de « À découvrir », ou dans « Branchées » quand il est pris) ; plus de « + » */
- var NS=d.documentElement.classList.contains('ns');if(NS){reste=k0?[k0].concat(reste):reste;k0=null}
- function tu(k,j,o2){var o=info(k);return '<button type="button" class="mo-g mq-t t-'+(COL[k]||'nui')+(o2?' off':' on')+'" data-mo="'+k+'" style="--j:'+j+'"><span class="mq-i"><span class="mo-ic" data-g="'+(GESTE[k]||'mo-salut')+'">'+o.i+'</span></span>'+(o2&&!NS?'<i class="mq-p" aria-hidden="true">+</i>':'')+'<b>'+esc(o.n)+'</b><small>'+esc(COURT[k]||(TXT[k]&&TXT[k].court)||'')+'</small></button>'}
- pan.innerHTML='<div class="mo-voile" data-mofer></div><div class="mo-boite mq-B"><div class="mq-tt"><div><b>Mes options</b><small>Ce que votre Espace fait pour vous</small></div><span class="mq-cpt"><i>'+on.length+'</i> branchée'+(on.length>1?'s':'')+(NS&&reste.length?' · '+reste.length+' à découvrir':'')+'</span></div>'+
-  (k0?'<button type="button" class="mq-hero t-'+(COL[k0]||'nui')+'" data-mo="'+k0+'"><span class="mq-hb">'+(k0==='lien'?'Nouveau · bientôt':'À découvrir')+'</span><span class="mq-hi">'+info(k0).i+'</span><b>'+esc(info(k0).n)+'</b><small>'+esc(COURT[k0]||'')+'</small><span class="mq-hgo">Découvrir ›</span></button>':'')+
-  (on.length?'<div class="mq-sec">Branchées sur votre Espace</div><div class="mq-tuiles">'+on.map(function(k,j){return tu(k,j)}).join('')+'</div>':'')+
-  (reste.length?'<div class="mq-sec">À découvrir</div><div class="mq-tuiles">'+reste.map(function(k,j){return tu(k,j+on.length,1)}).join('')+'</div>':'')+
+ var NS=d.documentElement.classList.contains('ns');
+ /* 11/12 22h13 Cyril valide « tout sur une page » (« c'est bon pour l'instant ») : en haut une carte « Pour vous » = la 1re option non prise
+    d'une liste de priorité (plus tard : d'après l'usage réel) ; puis Branchées et À découvrir en icônes, 4 par rangée, noms courts ; plus de pages */
+ if(NS){var pr=PRIO.filter(function(k){return off.indexOf(k)>=0})[0]||off[0];k0=pr||null;reste=off.filter(function(k){return k!==k0})}
+ function tu(k,j,o2){var o=info(k),nm=NS&&NOMC[k]?NOMC[k]:o.n;return '<button type="button" class="mo-g mq-t t-'+(COL[k]||'nui')+(o2?' off':' on')+'" data-mo="'+k+'" style="--j:'+j+'"><span class="mq-i"><span class="mo-ic" data-g="'+(GESTE[k]||'mo-salut')+'">'+o.i+'</span></span>'+(o2&&!NS?'<i class="mq-p" aria-hidden="true">+</i>':'')+'<b>'+esc(nm)+'</b><small>'+esc(COURT[k]||(TXT[k]&&TXT[k].court)||'')+'</small></button>'}
+ pan.innerHTML='<div class="mo-voile" data-mofer></div><div class="mo-boite mq-B"><div class="mq-tt"><div><b>Mes options</b><small>Ce que votre Espace fait pour vous</small></div>'+(NS?'':'<span class="mq-cpt"><i>'+on.length+'</i> branchée'+(on.length>1?'s':'')+'</span>')+'</div>'+
+  (k0?'<button type="button" class="mq-hero t-'+(COL[k0]||'nui')+'" data-mo="'+k0+'"><span class="mq-hb">'+(NS?'Pour vous':k0==='lien'?'Nouveau · bientôt':'À découvrir')+'</span><span class="mq-hi">'+info(k0).i+'</span><b>'+esc(info(k0).n)+'</b><small>'+esc(NS&&BEN[k0]?BEN[k0]:COURT[k0]||'')+'</small><span class="mq-hgo">Découvrir ›</span></button>':'')+
+  (on.length?(NS?'':'<div class="mq-sec">Branchées sur votre Espace</div>')+'<div class="mq-tuiles">'+(NS?'<div class="mq-ch"><b>Branchées</b><span>'+on.length+'</span></div>':'')+on.map(function(k,j){return tu(k,j)}).join('')+'</div>':'')+
+  (reste.length?(NS?'':'<div class="mq-sec">À découvrir</div>')+'<div class="mq-tuiles">'+(NS?'<div class="mq-ch"><b>À découvrir</b><span>'+reste.length+'</span></div>':'')+reste.map(function(k,j){return tu(k,j+on.length,1)}).join('')+'</div>':'')+
   '</div>';
  d.body.appendChild(pan);bt.setAttribute('aria-pressed','true');try{localStorage.setItem('pc-mo-lien-vu','1')}catch(e){}majBt();
  void pan.offsetWidth;requestAnimationFrame(function(){pan.classList.add('on')});
