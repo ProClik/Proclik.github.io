@@ -450,24 +450,33 @@ function btnI(k){return '<button type="button" class="pr-ib" data-prico="'+k+'" 
    l'icône ronde + le nom sur une ligne, le prix en grand avec les unités dessous, puis un bloc à lignes (une unité fait, famille). */
 /* rond sans icône : un petit carton (pas de +, Cyril : « porte à confusion ») */
 var PRF_VIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>';
+/* 11/12 consigne Cyril (toutes les fenêtres en lignes) : Comprend / Icône / Famille par la brique commune des lignes (lignes.js) */
+function NSLON(){return !!(window.NSL&&document.documentElement.classList.contains('ns'))}
+function lignesNS(p,pr){var R=[];
+ if(pr)R.push(NSL.champ({b:'Comprend',in:'<input id="pr-x" autocomplete="off" placeholder="facultatif" value="'+esc(p.x||'')+'">'}));
+ R.push(NSL.li({at:'data-propen aria-expanded="'+(!!F.ouvert)+'"',cl:'prf-il'+(F.ouvert?' prf-op':''),ic:p.i?icone(p.i):PRF_VIDE,b:'Icône',v:p.i?ICO[p.i][0]:'Choisir'}));
+ R.push(NSL.champ({b:'Famille',in:'<select id="pr-f">'+FAMS.map(function(f){return '<option'+(f===p.f?' selected':'')+'>'+esc(f)+'</option>'}).join('')+'</select>'}));
+ R[0]=R[0].replace('class="nsl-r','class="nsl-r nsl-1');R[R.length-1]=R[R.length-1].replace('class="nsl-r','class="nsl-r nsl-n');
+ return NSL.grp('',R,'prf-ng')+(F.ouvert?picker():'')}
 function corps(){var p=F,pr=p.k==='prestation';
  var cont='';/* 2/12 Cyril : « Une unité fait » retiré, la mesure se lit dans le nom (contenance) */
  return '<div class="cf-form pr-form dpw-form prf">'+
   '<div class="prf-id"><button type="button" class="pr-icone prf-ic'+(p.i?' on':'')+'" data-propen aria-expanded="'+(!!F.ouvert)+'" aria-label="'+(p.i?'Changer l\'icône':'Choisir une icône')+'"><span class="pr-ii">'+(icone(p.i)||PRF_VIDE)+'</span></button>'+
    '<label class="prf-d"><small>'+(pr?'Prestation':'Désignation')+'</small><input id="pr-d" autocomplete="off" placeholder="'+(pr?'Ex. : Pose cloison simple peau':'Ex. : Plaque BA13 standard')+'" value="'+esc(p.d||'')+'"></label></div>'+
-  '<div class="seg pr-k prf-k" role="tablist" aria-label="Type">'+[['produit','Produit'],['prestation','Prestation']].map(function(s){return '<button type="button" role="tab" data-prk="'+s[0]+'" aria-selected="'+(p.k===s[0])+'">'+s[1]+'</button>'}).join('')+'</div>'+
+  (NSLON()?NSL.choix([['produit','Produit'],['prestation','Prestation']].map(function(s){return '<button type="button" data-prk="'+s[0]+'" class="'+(p.k===s[0]?'on':'')+'" aria-pressed="'+(p.k===s[0])+'">'+s[1]+'</button>'}),'prf-kq'):
+  '<div class="seg pr-k prf-k" role="tablist" aria-label="Type">'+[['produit','Produit'],['prestation','Prestation']].map(function(s){return '<button type="button" role="tab" data-prk="'+s[0]+'" aria-selected="'+(p.k===s[0])+'">'+s[1]+'</button>'}).join('')+'</div>')+
   '<div class="dpw-mt prf-mt"><small>Prix HT, pour une unité</small><label class="dpw-mm"><input id="pr-p" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Prix HT" value="'+(p.p?(+p.p).toFixed(2).replace('.',','):'')+'"><span>€ HT</span></label>'+
    '<div class="pr-u prf-u" role="group" aria-label="Par">'+UNITES.map(function(u){return '<button type="button" data-pru="'+esc(u)+'" aria-pressed="'+(p.u===u)+'">'+(u==='u'?'l\'unité':esc(u))+'</button>'}).join('')+'</div></div>'+
-  '<div class="dpw-g prf-g">'+cont+
+  (NSLON()?lignesNS(p,pr):'<div class="dpw-g prf-g">'+cont+
    (pr?'<label class="dpw-r prf-r prf-x"><span>Comprend</span><input id="pr-x" autocomplete="off" placeholder="facultatif" value="'+esc(p.x||'')+'"></label>':'')+
    '<button type="button" class="dpw-r prf-r prf-ir" data-propen aria-expanded="'+(!!F.ouvert)+'"><span>Icône</span><b>'+(p.i?'<i class="prf-im">'+icone(p.i)+'</i>'+esc(ICO[p.i][0]):'Choisir')+'</b><svg class="dpw-cc" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(F.ouvert?'M6 15l6-6 6 6':'M6 9l6 6 6-6')+'"/></svg></button>'+(F.ouvert?picker():'')+
-   '<label class="dpw-r prf-r"><span>Famille</span><select id="pr-f">'+FAMS.map(function(f){return '<option'+(f===p.f?' selected':'')+'>'+esc(f)+'</option>'}).join('')+'</select></label></div>'+
+   '<label class="dpw-r prf-r"><span>Famille</span><select id="pr-f">'+FAMS.map(function(f){return '<option'+(f===p.f?' selected':'')+'>'+esc(f)+'</option>'}).join('')+'</select></label></div>')+
   (CLIKY?'<div class="dp-opt">'+(window.PCTAG?PCTAG('cliky'):'<b>Option Cliky</b> ')+(p.c&&!p.neuf?'Vos changements comptent aussi pour vos prochains pré-devis.':'Cliky s\'en sert dès votre prochain pré-devis. ProClik vérifie aussi son prix pour la base de tous.')+'</div>':'')+
   '</div>'}
 /* l'icône se devine pendant qu'on tape le nom (tant qu'on ne l'a pas choisie soi-même) */
 function devine(nom){return ORDRE.filter(function(k){return sansAcc(ICO[k][3]+' '+ICO[k][0]).split(/\s+/).some(function(w){return w.length>2&&sansAcc(nom).indexOf(w)>=0})})[0]}
 function brancher(){var qi=$('#pr-qi');if(qi)qi.addEventListener('input',function(){lireForm();F.qi=qi.value;var s=qi.selectionStart;rafraichir();var n=$('#pr-qi');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(e){}}});
- var d=$('#pr-d');if(d&&F.neuf)d.addEventListener('input',function(){if(F.imain)return;var m=devine(d.value);if(!m||m===F.i)return;F.i=m;F.f=ICO[m][2];var ii=$('.prf-ic .pr-ii');if(ii)ii.innerHTML=icone(m);var ir=$('.prf-ir b');if(ir)ir.innerHTML='<i class="prf-im">'+icone(m)+'</i>'+esc(ICO[m][0]);var bt=$('.prf-ic');if(bt)bt.classList.add('on');var f=$('#pr-f');if(f)f.value=F.f});
+ var d=$('#pr-d');if(d&&F.neuf)d.addEventListener('input',function(){if(F.imain)return;var m=devine(d.value);if(!m||m===F.i)return;F.i=m;F.f=ICO[m][2];var ii=$('.prf-ic .pr-ii');if(ii)ii.innerHTML=icone(m);var ir=NSLON()?null:$('.prf-ir b');if(ir)ir.innerHTML='<i class="prf-im">'+icone(m)+'</i>'+esc(ICO[m][0]);var iv=$('.prf-il .nsl-v');if(iv)iv.textContent=ICO[m][0];var ij=$('.prf-il .nsl-i');if(ij)ij.innerHTML=icone(m);var bt=$('.prf-ic');if(bt)bt.classList.add('on');var f=$('#pr-f');if(f)f.value=F.f});
  var pp=$('#pr-p'),qq=$('#pr-qq');[pp,qq].forEach(function(e){if(e)e.addEventListener('change',function(){var a=document.activeElement&&document.activeElement.id;lireForm();rafraichir();var n=a&&$('#'+a);if(n&&n!==e)n.focus()})})}
 function form(c,nom){var x=c&&liste().filter(function(p){return p.c===c})[0];
  F=x?{c:x.c,d:x.d,x:x.x||'',p:x.p,u:x.u||'u',i:icoDe(x),k:genre(x),f:famille(x),ex:x.ex,q:x.q,qu:x.qu}:{neuf:1,d:nom||'',u:'u',i:'',k:seg==='prestation'?'prestation':'produit',f:'Divers',ouvert:false};
