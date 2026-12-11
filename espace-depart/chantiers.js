@@ -198,8 +198,8 @@ function liste(){cur=null;ong=null;if(X.setCurCh)X.setCurCh(null);
 /* 11/12 nouveau style : cartes et listes du chantier aux coins de 14 px des maquettes (pas l'arrondi automatique des tuiles) */
 /* 11/12 fenêtres ouvertes depuis la page Chantiers = en lignes (voir lignes()) */
 (function(){var o=X.xopen;if(!o||o._nsl)return;X.xopen=function(){var xs=document.getElementById('xsheet'),cx=document.getElementById('chx'),
- ici=!!(cx&&cx.offsetParent&&document.documentElement.classList.contains('ns'));if(xs){if(arguments[5]&&xs.classList.contains('on')){/* fenêtre empilée : garde le style de celle d'avant */}else xs.classList.toggle('nsl',ici)}return o.apply(this,arguments)};X.xopen._nsl=1})();
-window.NS14=(window.NS14||[]).concat(['#xsheet.nsl .nsl-c','#xsheet.nsl .nsl-r','#xsheet.nsl .nsl-h','#xsheet.nsl .rs-t','#chx .ch-pane>.card:has(>.ch-cli)','#chx #ch-trav~.card','#chx .trw-o','#chx .trw-l','#chx #ch-pt','#chx #ch-pt .trw-b','#chx #ch-ptt','#chx .trw-av ~ .card','#chx #ch-notes>.n','#chx #cp-fil','#chx .cp-dec','#chx .cp-bu','#chx .ch-acts .r','#xsheet .rfl-c','#xsheet .fnl-c','#chx .rfl-c','#chx .fnl-c','#xsheet .rfl','#chx .rfl','#xsheet .ag-cal']);
+ ici=!!(cx&&cx.offsetParent&&document.documentElement.classList.contains('ns'));if(xs){if(arguments[5]&&xs.classList.contains('on')){/* fenêtre empilée : garde le style de celle d'avant */}else xs.classList.toggle('ns-chx',ici)}return o.apply(this,arguments)};X.xopen._nsl=1})();
+window.NS14=(window.NS14||[]).concat(['#xsheet .nsl','#xsheet .nsl-g','#xsheet .nsl-c','#xsheet .nsl-r','#xsheet .nsl-h','#chx .ch-pane>.card:has(>.ch-cli)','#chx #ch-trav~.card','#chx .trw-o','#chx .trw-l','#chx #ch-pt','#chx #ch-pt .trw-b','#chx #ch-ptt','#chx .trw-av ~ .card','#chx #ch-notes>.n','#chx #cp-fil','#chx .cp-dec','#chx .cp-bu','#chx .ch-acts .r','#xsheet .rfl-c','#xsheet .fnl-c','#chx .rfl-c','#chx .fnl-c','#xsheet .rfl','#chx .rfl','#xsheet .ag-cal']);
 function ouvrir(id,o){var c=CH[id];if(!c)return;if(o==='four'&&(ong!=='four'||cur!==id))window.flistOn=false;if(cur!==id){edit=null;prevenir=null;}cur=id;ong=o||null;if(X.setCurCh)X.setCurCh(id);
  var e=etat(c),bad={four:aPrevoir(c)+aReclamer(c).length,trav:c.st==='run'&&!c.pointSent?1:0,equipe:ong==='equipe'||ong==='conv'?0:rfOn()?resL(c).filter(function(r){return r.st==='corr'}).length:nonLus(c)};/* nouveau style : la pastille des messages est sur la tuile Conversation, celle d'Entreprises = réserves corrigées à valider */
  if(!ong){$('#chx').innerHTML='<div class="cf chw-p">'+chwHTML(c,bad)+'</div>';window.scrollTo(0,0);$('#ch-back').addEventListener('click',function(){CHWE=false;document.documentElement.classList.toggle('chw-edition',false);liste()});chwLier(c);lier(c);return}
@@ -3565,7 +3565,7 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
  function coupe(e){return e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1}
  /* une grille qui n'a pas la place pour toutes ses tuiles (ex. iPhone SE) : les dernières passent dans une tuile « Voir les N autres »,
     jamais de tuile écrasée ni de texte coupé */
- function tient(g){if(g.closest('#xsheet.nsl'))return;if(g.dataset.ivt||g.classList.contains('iv-tous')||!g.offsetParent)return;g.dataset.ivt=1;
+ function tient(g){if(g.closest('#xsheet.ns-chx'))return;if(g.dataset.ivt||g.classList.contains('iv-tous')||!g.offsetParent)return;g.dataset.ivt=1;
   var T=[].slice.call(g.children),H=g.getBoundingClientRect().height,cs=getComputedStyle(g),gap=parseFloat(cs.rowGap)||10,cols=cs.gridTemplateColumns.split(' ').length,
    hmin=innerHeight<=600?96:innerHeight<=700?100:108,rows=Math.max(1,Math.floor((H+gap)/(hmin+gap))),cap=rows*cols;
   if(T.length<=cap)return;var cache=T.slice(cap-1);cache.forEach(function(t,i){t.hidden=true;t.dataset.ivk=i});
@@ -3575,7 +3575,7 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
   b.addEventListener('click',function(){ivGrille(titre,cache.length+' de plus',cache.map(function(t,i){var c=t.cloneNode(true);c.hidden=false;c.id='';c.setAttribute('data-ivc',i);return c.outerHTML}),function(){
    $$('#xsheet [data-ivc]').forEach(function(c){c.addEventListener('click',function(){var k=c.dataset.ivc;X.xretour();setTimeout(function(){var o=document.querySelector('#x-in [data-ivk="'+k+'"]');if(o)o.click()},90)})})})})}
  /* une longue grille (ex. Ajouter du matériel) : des pages ‹ › au lieu de défiler, mêmes tuiles sur tous les formats */
- function pages(g){if(g.closest('#xsheet.nsl'))return;if(g.dataset.ivpg||!g.offsetParent)return;var T=[].slice.call(g.children).filter(function(t){return t.nodeType===1});if(!T.length)return;
+ function pages(g){if(g.closest('#xsheet.ns-chx'))return;if(g.dataset.ivpg||!g.offsetParent)return;var T=[].slice.call(g.children).filter(function(t){return t.nodeType===1});if(!T.length)return;
   var cs=getComputedStyle(g),cols=cs.gridTemplateColumns.split(' ').length,gap=parseFloat(cs.rowGap)||10,hmin=innerHeight<=600?92:innerHeight<=700?100:112;
   var bar=document.createElement('div');bar.className='iv-pg';bar.innerHTML='<button type="button" aria-label="Page précédente">‹</button><span></span><button type="button" aria-label="Page suivante">›</button>';
   g.dataset.ivpg=1;g.parentNode.insertBefore(bar,g.nextSibling);var H=g.getBoundingClientRect().height;
@@ -3592,7 +3592,7 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
  /* 8/12 Cyril « je n'aime pas du tout les blocs allongés… même s'il y a de la place, tant pis » : les tuiles restent à peu près
     carrées (hauteur ≤ largeur, jamais plus de 1,25 fois plus large que haute). S'il reste de la place, elle reste en bas.
     Téléphone : 2 colonnes ; grand écran (≥ 600 px) : jusqu'à 3. Le même calcul sur SE et grand iPhone donne les mêmes tuiles. */
- function carre(g){if(g.closest('#xsheet.nsl'))return;if(g.classList.contains('iv-ic')||!g.offsetParent)return;
+ function carre(g){if(g.closest('#xsheet.ns-chx'))return;if(g.classList.contains('iv-ic')||!g.offsetParent)return;
   if(g.dataset.gc){g.style.setProperty('grid-template-columns','repeat('+g.dataset.gc+',minmax(0,1fr))','important');g.style.setProperty('grid-template-rows','none','important');g.style.setProperty('grid-auto-rows',g.dataset.gh+'px','important');g.style.setProperty('align-content','start','important');[].forEach.call(g.children,function(t){t.style.setProperty('grid-column','auto','important')});return}
   ['grid-template-columns','grid-auto-rows','grid-template-rows','align-content'].forEach(function(k){g.style.removeProperty(k)});
   var T=[].slice.call(g.children).filter(function(t){return !t.hidden});T.forEach(function(t){t.style.removeProperty('grid-column')});
@@ -3606,7 +3606,7 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
   T.forEach(function(t){t.style.setProperty('grid-column','auto','important')})}
  /* tuiles en groupes titrés (.iv-grp) : tuiles carrées de même taille partout ; chaque groupe a la hauteur de ses rangées ;
     si tout ne tient pas, des pages ‹ › par groupes entiers (un groupe trop long garde ce qui tient + « Voir les N autres ») */
- function grp(z){if(z&&z.closest&&z.closest('#xsheet.nsl'))return;if(z.dataset.ivgp||!z.offsetParent)return;z.dataset.ivgp=1;
+ function grp(z){if(z&&z.closest&&z.closest('#xsheet.ns-chx'))return;if(z.dataset.ivgp||!z.offsetParent)return;z.dataset.ivgp=1;
   var K=[].slice.call(z.children),P=[];K.forEach(function(e){if(e.classList.contains('iv-gt'))P.push({t:e,g:null});else if(P.length)P[P.length-1].g=e});P=P.filter(function(x){return x.g});if(!P.length)return;
   var W=z.getBoundingClientRect().width,H=z.getBoundingClientRect().height,gap=10,c=W>=600?3:2,w=(W-(c-1)*gap)/c,th=P[0].t.getBoundingClientRect().height+6,
    R=0;P.forEach(function(x){x.r=Math.ceil(x.g.children.length/c);R+=x.r});
@@ -3653,42 +3653,65 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
   if(r>1.3&&mw>130){var nw=Math.floor(R.width*Math.max(h*1.1,130)/mw);/* jamais moins de 130 px de large : les noms doivent tenir */g.style.setProperty('width',nw+'px','important');g.style.setProperty('max-width',nw+'px','important');
    g.style.setProperty('margin-left','auto','important');g.style.setProperty('margin-right','auto','important');g.style.setProperty('align-self','center','important');g.dataset.nsf=1}})}
  /* 11/12 NOUVELLE CONSIGNE Cyril (fil Dépenses, pour toutes les pages) : les fenêtres qui s'ouvrent depuis une page n'ont plus
-    de grandes tuiles mais des LIGNES comme les listes des pages : un groupe arrondi dans une carte blanche, sur chaque ligne une
-    icône carrée noire, le nom en gras et une petite phrase grise, la valeur ou le chevron à droite, point rouge sur l'icône s'il y
-    a un problème ; un choix = coche à droite ; un champ = nom à gauche, valeur à droite (Réglages de l'iPhone).
-    Les tuiles et leurs clics restent les mêmes (rien n'est débranché) : on change seulement leur forme. Trop de lignes = pages ‹ ›.
-    Fenêtres concernées : celles ouvertes depuis la page Chantiers (#xsheet.nsl, posé par X.xopen). */
- function lignes(){var xs=document.getElementById('xsheet');if(!xs||!xs.classList.contains('nsl'))return;var root=xi.firstElementChild;if(!root||root._nsl)return;
-  var C=[].slice.call(xi.querySelectorAll('.iv-fm,.iv-p,.rs-q,.rs-g,.iv-s,.iv-2,.iv-4,.mt-g,.ch-cle-ph')).filter(function(c){return !c.closest('.nsl-no')});
-  C.forEach(function(c){var fm=c.parentElement&&c.parentElement.closest('.iv-fm');if(fm&&!c.classList.contains('iv-fm'))c.classList.add('nsl-k');else if(!c.parentElement.closest('.nsl-c:not(.iv-fm)'))c.classList.add('nsl-c')});
-  [].forEach.call(xi.querySelectorAll('.nsl-c'),function(c){var T=[].filter.call(c.querySelectorAll('.rs-t,.mt-t,.ch-cle-t'),function(t){return t.parentElement===c||t.parentElement.classList.contains('nsl-k')});
-   if(T.length===1&&c.closest('.iv-seul')&&!c.classList.contains('iv-fm')){c.classList.add('nsl-h');return}
-   var nb=T.filter(function(t){return t.matches('button,.rs-b')}).length;
-   T.forEach(function(t){t.classList.add('nsl-r');var b=t.querySelector(':scope>b'),tx=b?b.textContent.trim():'';
-    if(t.classList.contains('iv-in')){t.classList.add(t.querySelector('textarea')?'nsl-ta':'nsl-f');return}
-    if(!t.matches('button,[role=button],.rs-b')){t.classList.add('nsl-i');return}
-    if(/^(Un nouveau|Une nouvelle|Nouveau|Nouvelle|Ajouter|Inviter|Voir|Tout le monde)/i.test(tx)||t.classList.contains('iv-voir'))t.classList.add('nsl-act');
-    else if(t.classList.contains('on')&&(nb>=2||t.getAttribute('role')==='switch'||t.hasAttribute('aria-pressed')))t.classList.add('nsl-ok');
-    if(t.classList.contains('al')||t.hasAttribute('data-pt'))t.classList.add('nsl-al')})});
-  root._nsl=1;
-  /* trop de lignes : pages ‹ 1 / 2 › (le haut et les champs déjà remplis restent, rien ne se perd) */
-  var R=[].filter.call(xi.querySelectorAll('.nsl-r'),function(r){return !r.hidden&&r.offsetParent&&!r.closest('.nsl-h')});
-  if(xi.scrollHeight<=xi.clientHeight+1||R.length<4)return;
-  var o=xi.scrollHeight-xi.clientHeight,lim=R[R.length-1].getBoundingClientRect().bottom-o-56,top0=R[0].getBoundingClientRect().top,P=[],k=0,used=0,cap=lim-top0,lastC=null;
-  R.forEach(function(r){var h=r.getBoundingClientRect().height,c=r.closest('.nsl-c'),add=h+(c!==lastC&&lastC?14:0);if(P.length&&used+add>cap){k++;used=0;add=h}P.push(k);used+=add;lastC=c});
-  if(!k)return;var bar=document.createElement('div');bar.className='iv-pg nsl-pg';bar.innerHTML='<button type="button" aria-label="Page précédente">‹</button><span></span><button type="button" aria-label="Page suivante">›</button>';var lc=R[R.length-1].closest('.nsl-c')||xi.lastElementChild;lc.parentNode.insertBefore(bar,lc.nextSibling);
-  var B=bar.querySelectorAll('button'),cur=0,va=function(){R.forEach(function(r,i){r.hidden=P[i]!==cur});[].forEach.call(xi.querySelectorAll('.nsl-c'),function(c){if(c.classList.contains('nsl-h'))return;var v=[].some.call(c.querySelectorAll('.nsl-r'),function(r){return !r.hidden});var any=c.querySelector('.nsl-r');if(any)c.style.display=v?'':'none'});
-   bar.querySelector('span').textContent=(cur+1)+' / '+(k+1);B[0].disabled=!cur;B[1].disabled=cur>=k};
-  B[0].onclick=function(){if(cur){cur--;va()}};B[1].onclick=function(){if(cur<k){cur++;va()}};
-  xi.addEventListener('focusin',function(ev){var i=R.findIndex(function(r){return r.contains(ev.target)});if(i>=0&&P[i]!==cur){cur=P[i];va()}});va()}
+    de grandes tuiles mais des LIGNES, avec la BRIQUE COMMUNE lignes.js (classes .nsl-* de ns.css, pages ‹ › automatiques) pour
+    avoir le même rendu que les autres pages. Les fenêtres de Chantiers sont nombreuses (une soixantaine) : au lieu de réécrire
+    chacune, leurs tuiles (.rs-t/.rs-b, champs .iv-in, marques .mt-t…) sont remises en forme NSL à l'ouverture, en gardant les
+    mêmes boutons (id, data-…, clics) : rien n'est débranché. Fenêtres concernées : celles ouvertes depuis la page Chantiers
+    (#xsheet.ns-chx, posé par X.xopen). */
+ function lignes(){var xs=document.getElementById('xsheet');if(!xs||!xs.classList.contains('ns-chx'))return;[].slice.call(xi.children).forEach(function(r){if(r.offsetParent&&!r.matches('.nsl,.nsl-pg,.ns-chw'))lignes1(r)})}
+ function lignes1(root){var TS='.rs-t,.mt-t,.ch-cle-t,.iv-in,label.field,.ag-dp',reste=[].filter.call(root.querySelectorAll(TS),function(t){return !t.closest('.nsl')});if(root.matches(TS))reste.push(root);if(!reste.length)return;
+  var mk=function(t,c){var e=document.createElement(t);if(c)e.className=c;return e},VIS=['ag-dp','ag-dn','ag-sui','iv-nb','rs-t','rs-b','mt-t','mt-c','ch-cle-t','ch-cle-add','mt-mkt','mt-mkn','iv-in','iv-icb','iv-voir','sp-t','sp-dt'];
+  var zone=mk('div','nsl ns-chz');
+  var CS='.iv-p,.rs-q,.rs-g,.iv-s,.mt-g,.ch-cle-ph,.iv-2,.iv-4,label.field,.ag-d3',C=[].slice.call(root.querySelectorAll(CS)).filter(function(c){return !c.parentElement.closest('.iv-p,.rs-q,.rs-g,.iv-s,.mt-g,.iv-2,.iv-4,.ag-d3')&&!c.closest('.nsl')});
+  if(root.matches('.iv-fm'))C=[root];else if(root.matches(CS)){/* la grille est la fenêtre elle-même : la zone prend sa place */var wr=mk('div','ns-chw');root.parentNode.insertBefore(wr,root);wr.appendChild(root);root=wr;C=[root.firstElementChild];zone.classList.add('ns-chz0')}if(!C.length)return;
+  /* une tuile → une ligne NSL (le même élément : ses clics restent) */
+  var ligne=function(t){var ic=t.querySelector(':scope>.rs-i,:scope>.chw-ri'),inp=t.querySelector(':scope>input,:scope>select,:scope>textarea,:scope input,:scope select,:scope textarea'),
+    b=t.querySelector(':scope>b,:scope b'),sm=t.querySelector(':scope>small,:scope small'),col='';
+   if(t.matches('.mt-t')&&b){var pa=getComputedStyle(b,'::after');if(pa&&pa.content!=='none')col=pa.backgroundColor}
+   var x=mk('span','nsl-x'),bt=t.matches('button,[role=button]');
+   if(inp&&b&&sm&&(t.matches('.ag-dp')||getComputedStyle(inp).opacity==='0')){/* une date choisie (case invisible posée dessus) : nom à gauche, date à droite, la case reste dessus */
+    sm.classList.add('ns-chb');x.appendChild(sm);var vd=mk('span','nsl-v');b.classList.add('ns-chv');vd.appendChild(b);t.innerHTML='';t.appendChild(x);t.appendChild(vd);t.appendChild(mk('span','nsl-go'));
+    ['position:absolute','inset:0','opacity:0','width:100%','height:100%','z-index:2'].forEach(function(d){var kv=d.split(':');inp.style.setProperty(kv[0],kv[1],'important')});t.appendChild(inp);
+    t.className='nsl-r'+(t.classList.contains('ag-sui')?' ns-chs':'');return t}
+   if(inp&&t.matches('label,.iv-in')){/* un champ : nom à gauche, la case à droite */
+    var nb=mk('b');nb.textContent=(sm?sm.textContent:(t.getAttribute('data-l')||[].map.call(t.childNodes,function(k){return k.nodeType===3?k.textContent:''}).join(''))).trim();x.appendChild(nb);var reste=[].slice.call(t.querySelectorAll(':scope>.sp-dh>:not(small)'));
+    t.innerHTML='';if(ic)t.appendChild(ic);t.appendChild(x);reste.forEach(function(r){t.appendChild(r)});t.appendChild(inp);
+    t.className='nsl-r nsl-f'+(inp.tagName==='TEXTAREA'||reste.length?' nsl-fh':'');return t}
+   if(!bt&&!inp&&ic){/* une chose décrite (sans clic) : icône, nom, petite phrase */
+    if(b)x.appendChild(b);if(sm)x.appendChild(sm);t.innerHTML='';ic.classList.add('nsl-i');t.appendChild(ic);t.appendChild(x);t.className='nsl-r nsl-nb';return t}
+   if(!bt&&!inp){/* une information : nom à gauche, valeur à droite */
+    var n2=mk('b');n2.textContent=(sm?sm.textContent:'').trim();x.appendChild(n2);var v=mk('span','nsl-v');v.textContent=b?b.textContent:'';
+    t.innerHTML='';t.appendChild(x);t.appendChild(v);t.className='nsl-r nsl-nb';return t}
+   var ex=[].slice.call(t.querySelectorAll(':scope>.iv-d em'));[b,sm].forEach(function(k){if(k){k.style.removeProperty('font-size');k.style.removeProperty('letter-spacing')}});if(b)x.appendChild(b);if(sm)x.appendChild(sm);
+   if(!sm&&ex.length){var s2=mk('small');s2.textContent=ex.map(function(e){return e.textContent}).join(' · ');x.appendChild(s2)}
+   var act=/^(Un nouveau|Une nouvelle|Nouveau|Nouvelle|Ajouter|Inviter|Voir|Tout le monde)/i.test(b?b.textContent.trim():''),
+    grpN=t.parentElement?[].filter.call(t.parentElement.children,function(k){return k.matches('button,[role=button]')}).length:0,
+    choix=!act&&t.classList.contains('on'),
+    al=t.classList.contains('al')||t.hasAttribute('data-pt');
+   [].slice.call(t.childNodes).forEach(function(k){if(k!==ic)t.removeChild(k)});if(ic){ic.classList.add('nsl-i');t.appendChild(ic)}t.appendChild(x);
+   if(col){var vv=mk('span','nsl-v');var bar=mk('i');bar.style.cssText='display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;background:'+col;vv.appendChild(bar);t.appendChild(vv)}
+   t.appendChild(mk('span','nsl-go'));VIS.forEach(function(k){t.classList.remove(k)});if(!choix)t.classList.remove('on');t.classList.add('nsl-r');if(al)t.classList.add('al');return t};
+  var place=document.createComment('nsl');C[0].parentNode.insertBefore(place,C[0]);
+  C.forEach(function(c){var T=c.matches('label.field')?[c]:[].slice.call(c.querySelectorAll(TS)).filter(function(t){return !t.parentElement.closest(TS)});if(!T.length)return;
+   /* une seule fiche en haut d'une fenêtre (ex. une réserve) : la carte du haut, en grand */
+   if(T.length===1&&c.closest('.iv-seul')&&!c.matches('.iv-fm')&&T[0].matches('button,.rs-b')){var h=T[0],hb=h.querySelector('b'),hs=h.querySelector('small'),he=[].map.call(h.querySelectorAll('.iv-d em'),function(e){return e.textContent});
+    var sp=mk('span');sp.textContent=[hs?hs.textContent:''].concat(he).filter(Boolean).join(' · ');h.innerHTML='';if(hb)h.appendChild(hb);h.appendChild(sp);VIS.forEach(function(k){h.classList.remove(k)});h.classList.add('nsl-h');zone.appendChild(h);return}
+   var g=mk('div','nsl-g'),cc=mk('div','nsl-c');g.appendChild(cc);T.forEach(function(t){cc.appendChild(ligne(t))});zone.appendChild(g)});
+  if(!zone.children.length){place.remove();return}
+  [].forEach.call(zone.querySelectorAll('.nsl-r'),function(r){r.style.removeProperty('display')});
+  if(root.matches('.iv-fm')){place.remove();root.insertBefore(zone,root.firstChild);[].slice.call(root.children).forEach(function(k){if(k!==zone&&!k.textContent.trim()&&!k.querySelector('input,select,textarea,img,canvas,svg'))k.remove()});
+   var fp=root.parentNode.querySelector(':scope>.fm-pg');if(fp)fp.remove();root.classList.add('ns-chr');return}
+  place.parentNode.insertBefore(zone,place);place.remove();C.forEach(function(c){if(c.parentNode&&!c.querySelector('.nsl-r,.nsl-h,input,select,textarea'))c.remove()});
+  /* d'autres blocs (photo, recherche…) restent : la zone des lignes prend alors juste sa hauteur */
+  var autres=[].filter.call(zone.parentNode.children,function(k){return k!==zone&&k.offsetHeight>60});if(autres.length)zone.classList.add('ns-chz0');
+  root.classList.add('ns-chr')}
  function ajuste(){pastilles();forme();lignes();[].forEach.call(xi.querySelectorAll('.iv-grp'),grp);[].forEach.call(xi.querySelectorAll('.mt-sc'),pages);[].forEach.call(xi.querySelectorAll('.iv-p'),tient);[].forEach.call(xi.querySelectorAll('.iv-p'),carre);var L=[].slice.call(xi.querySelectorAll('.rs-t b,.rs-t small,.iv-d em')).concat([].slice.call(document.querySelectorAll('#chx .ch-st b,#chx .ch-st small,#chx .chw-rn,#chx .chw-l1 b')));var mi=99,red=0;
    /* 8/12 nom de tuile de la fiche chantier coupé sur SE (« Fournitur… », « Conversatio ») : il rapetisse un peu, jusqu'à 9 px
       9/12 (fluidité) : en 3 temps (tout remettre, tout mesurer, tout écrire) puis on affine seulement ce qui dépasse encore ;
       avant, chaque texte était essayé jusqu'à 12 fois en recalculant la page à chaque essai (0,4 s à chaque ouverture) */
    var rw=function(x){var r=document.createRange();r.selectNodeContents(x);return r.getBoundingClientRect().width};
    L.forEach(function(e){e.style.removeProperty('font-size');e.style.removeProperty('letter-spacing')});
-   L=L.filter(function(e){return !e.closest('#xsheet.nsl .nsl-r,#xsheet.nsl .nsl-h')});/* 11/12 lignes : le texte se coupe avec « … », il ne rapetisse pas */
-   var M=[];L.forEach(function(e){if(!e.offsetParent||!e.clientWidth)return;/* 11/12 un texte de largeur 0 (bloc caché) faisait tout rapetisser à 8,5 px */var mn=/chw-/.test(e.className+e.parentElement.className)?8.5:10,f0=parseFloat(getComputedStyle(e).fontSize),w=mn===8.5?rw(e):e.scrollWidth,cw=e.clientWidth;
+      var M=[];L.forEach(function(e){if(!e.offsetParent||!e.clientWidth)return;/* 11/12 un texte de largeur 0 (bloc caché) faisait tout rapetisser à 8,5 px */var mn=/chw-/.test(e.className+e.parentElement.className)?8.5:10,f0=parseFloat(getComputedStyle(e).fontSize),w=mn===8.5?rw(e):e.scrollWidth,cw=e.clientWidth;
      M.push({e:e,mn:mn,f0:f0,f:f0,dep:(mn===8.5?w>cw-.5:w>cw+1)||e.scrollHeight>e.clientHeight+1,w:w,cw:cw})});
    M.forEach(function(m){if(!m.dep)return;if(m.mn===8.5)m.e.style.setProperty('letter-spacing','-.02em','important');if(m.w>m.cw&&m.cw>0){var g=Math.floor(m.f0*m.cw/m.w*2)/2+1;if(g<m.f0){m.f=Math.max(m.mn,g);m.e.style.setProperty('font-size',m.f+'px','important')}}});
    /* on affine tous les textes ensemble : à chaque tour, on mesure tout puis on écrit tout (un seul calcul de page par tour) */
