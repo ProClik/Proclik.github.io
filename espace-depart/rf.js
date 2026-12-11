@@ -523,7 +523,7 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
        A = le fixe en haut (outils puis compte), ce qui bouge en bas (Aujourd'hui) ;
        B = tout en icônes : les 4 essentiels deviennent des icônes de la grille (nombre rouge en haut à droite si à faire) */
     var NSPLUS='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-    var TLV=(/[?&]tlv=([ab0])/.exec(location.search)||[])[1]||"b";/* 11/12 22h CHOIX Cyril : B (tout en icônes) par défaut */
+    var SOP="",TLV=(/[?&]tlv=([ab0])/.exec(location.search)||[])[1]||"b";/* 11/12 22h CHOIX Cyril : B (tout en icônes) par défaut */
     if(TLV==="b"&&TLG){var ess=gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},st=GROS[v][1](),al=st[1]||st[2]||/valider|retard|envoyer|ranger/.test(st[0]),n=NB(st[0]);
         return '<button type="button" class="ns-tgi" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'"><span class="ns-tgr">'+(it?it.ico:i.ico||"")+(al&&n?'<em class="ns-tgnb">'+n+"</em>":"")+'</span><span class="ns-tgn">'+GROS[v][0]+"</span>"+(al?'<small class="ns-tgs">'+esc(String(st[0]).replace(/^[●•·\s]+/,""))+"</small>":"")+"</button>"}),
         tb=ess.concat(o1.map(function(x){var h=cas(x),k=afaire(x);return k?h.replace('<i class="ns-dot"></i>','<em class="ns-tgnb">'+k[0]+"</em>").replace("</button>",'<small class="ns-tgs">'+phr(x.v,k[0]).replace(/réponses? à lire/,"à lire")+"</small></button>"):h}));
@@ -539,8 +539,8 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
         SC=SC.replace(/<button[^>]*data-f2m="options"[\s\S]*?<\/button>/,"")}
       tb=ess.concat(tB.length?[SEP]:[],tB,tO.length?[SEP]:[],tO);
       SA="";SC=SC.replace('<div class="ns-h ns-th">Mon compte</div>',"");/* 22h09 Cyril « ça fait un trop gros bloc » : trois petites cartes séparées (travail du jour, outils, options) au lieu d'une grande avec des traits */
-      var G=function(L){return L.length?'<div class="ns-grp ns-tg ns-tgb" style="--n:4">'+L.join("")+"</div>":""};SO=G(ess)+G(tB)+G(tO)}
-    sm=TLV==="a"?SO+SC+SA:TLV==="b"?SO+SC:SA+SO+SC}
+      var G=function(L){return L.length?'<div class="ns-grp ns-tg ns-tgb" style="--n:4">'+L.join("")+"</div>":""};SO=G(ess.concat(tB));SOP=G(tO)/* 22h14 Cyril : travail du jour et outils ne se séparent pas → une carte ; les options à part, SOUS Réglages (22h15) : ce qui change selon les options prises est en dernier */}
+    sm=TLV==="a"?SO+SC+SA:TLV==="b"?SO+SC+SOP:SA+SO+SC}
   pan.classList.add("rfm","rfx");pan.classList.toggle("ns-tout",NS);
   /* 11/12 21h54 Cyril « les mettre rouge comme ça j'aime pas du tout » : MAQUETTES ?tlr=a point rouge / b phrase sous le nom / c pastille iPhone */
   var TLR=(/[?&]tlr=([abc])/.exec(location.search)||[])[1]||"c";/* 11/12 22h CHOIX Cyril : pastille rouge 18 px (« 18 ok ») */
