@@ -444,6 +444,8 @@ setInterval(function(){if(tel()&&courant()==="accueil"&&!OUV&&window.PCF2Rendre)
 
 /* ================= Tout l'Espace en mosaïque ================= */
 var pan=$("#f2m");
+/* 11/12 nouveau style : chaque tuile qui ouvre un écran porte le rond « › » (règle de Cyril), vide sans le nouveau style */
+var NSGO=NS?'<span class="ns-tgo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></span>':"";
 /* 10/12 Cyril « voir le nombre de chantiers en cours sur le bloc Chantiers, et partout où il y a besoin : un chiffre ou un mot court qui dit le plus important » :
    chaque grande tuile dit l'essentiel de SA page, avec les vraies données (plus de « Voir les … »). Ce qui est à faire ou en retard garde le rond rouge ;
    le reste (en cours, en attente, ce mois) est une info calme, sans rond. Recalculé à chaque ouverture de Tout l'Espace. */
@@ -474,18 +476,20 @@ function grosMaj(){if(!pan||!tel())return;$$(".rfmo>.rf-bg[data-f2m]",pan).forEa
   if(sm){if(sm.textContent!==s[0])sm.textContent=s[0];var cl=s[2]?"rf-red":"";if(sm.className!==cl)sm.className=cl}
   if((nb?nb.outerHTML:"")!==h){if(nb)nb.parentNode.removeChild(nb);if(h)b.insertAdjacentHTML("afterbegin",h)}});
   $$(".rfmo>.rf-sm[data-f2m]",pan).forEach(function(b){var h=petitH(b.dataset.f2m,+b.dataset.n0||0),o=$(":scope>em,:scope>.rf-cnt",b);if((o?o.outerHTML:"")===h)return;if(o)b.removeChild(o);if(h)b.insertAdjacentHTML("afterbegin",h)})}
-function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(function(b){return b.dataset.f2m!=="x"&&b.dataset.f2m!=="cliky"&&!b.closest(".rfmo")});if(!B.length)return;
+function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(function(b){return b.dataset.f2m!=="x"&&b.dataset.f2m!=="cliky"&&!b.closest(".rfmo")&&!(NS&&b.dataset.f2m==="widgets")});
+  /* 11/12 nouveau style : « Mes widgets » rangeait les blocs de l'ancien Accueil ; le nouvel Accueil n'en a plus, la tuile ne faisait plus rien
+     (règle « aucun faux bouton ») → elle n'est plus montrée tant que l'Accueil n'est pas personnalisable (proposé à Cyril) */if(!B.length)return;
   var nuit=root.getAttribute("data-theme")==="dark",sc=!!$('[data-f2m="cliky"]',pan),items=B.map(function(b){var r=$(".r",b),em=$("em",b);return {v:b.dataset.f2m,nom:(b.textContent||"").replace(em?em.textContent:"","").trim(),ico:r?r.innerHTML:"",n:em?+em.textContent||0:0}});
   var gros=["predevis","factures","chantiers","depenses"].filter(function(v){return items.some(function(x){return x.v===v})||$("#nb-"+v)}),
     big=gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},s=GROS[v][1]();
-      return '<button type="button" class="rf-bg'+(s[1]?" rf-dk":"")+'" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'">'+grosNb(s[0])+'<span class="rfic"><span class="rf-ri">'+(it?it.ico:i.ico||"")+'</span></span><span style="min-width:0"><b>'+GROS[v][0]+'</b><small class="'+(s[2]?"rf-red":"")+'">'+esc(s[0])+"</small></span></button>"}).join(""),
-    sm=items.filter(function(x){return gros.indexOf(x.v)<0}).map(function(x){return '<button type="button" class="rf-sm" data-f2m="'+esc(x.v)+'" data-n0="'+(x.n||0)+'" data-nom="'+esc(x.nom.toLowerCase())+'">'+petitH(x.v,x.n)+'<span class="rf-ri">'+x.ico+"</span><span>"+esc(x.nom)+"</span></button>"}).join("");
-  pan.classList.add("rfm","rfx");
+      return '<button type="button" class="rf-bg'+(s[1]?" rf-dk":"")+'" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'">'+grosNb(s[0])+'<span class="rfic"><span class="rf-ri">'+(it?it.ico:i.ico||"")+'</span></span>'+NSGO+'<span style="min-width:0"><b>'+GROS[v][0]+'</b><small class="'+(s[2]?"rf-red":"")+'">'+esc(s[0])+"</small></span></button>"}).join(""),
+    sm=items.filter(function(x){return gros.indexOf(x.v)<0}).map(function(x){return '<button type="button" class="rf-sm" data-f2m="'+esc(x.v)+'" data-n0="'+(x.n||0)+'" data-nom="'+esc(x.nom.toLowerCase())+'">'+petitH(x.v,x.n)+'<span class="rf-ri">'+x.ico+"</span>"+NSGO+"<span>"+esc(x.nom)+"</span></button>"}).join("");
+  pan.classList.add("rfm","rfx");pan.classList.toggle("ns-tout",NS);
   var demo=!!(A.donnees()||{}).demo;
   pan.innerHTML='<div class="rfb"><div class="rft"><h1>Tout l’Espace</h1>'+(demo?'<button type="button" class="rfdemo" data-rfcx="1" aria-label="Mode démo : se connecter">Démo</button>':"")+'<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2th="1" aria-label="'+(INV()?"Passer en jour":nuit?"Passer en inversé":"Passer en nuit")+'">'+(INV()?I.soleil:nuit?I.inv:I.lune)+
     '</button><button type="button" class="rfav" data-f2m="reglages" aria-label="Mon compte et réglages">'+esc((prenom()||"?").slice(0,2).toUpperCase())+"</button></div>"+
     '<label class="rfq">'+I.loupe+'<input type="search" id="rfm-q" autocomplete="off" enterkeyhint="go" placeholder="Chercher ou dire un écran…"><button type="button" class="rf-mi" data-f2m="micro" aria-label="Parler">'+I.mic+"</button></label>"+
-    (sc?'<button type="button" class="rfsc" data-f2m="cliky"><span style="min-width:0;text-align:left"><b>Scanner</b><small>Un prix, un plan, une facture…<br>Cliky s’en occupe</small></span><span class="rf-go">'+I.scan+"</span></button>":"")+
+    (sc?'<button type="button" class="rfsc" data-f2m="cliky"><span style="min-width:0;text-align:left"><b>Scanner</b><small>Un prix, un plan, une facture…'+(NS?" ":"<br>")+'Cliky s’en occupe</small></span><span class="rf-go">'+I.scan+"</span>"+(NS?NSCH:"")+"</button>":"")+
     '</div><div class="rfmo">'+big+sm+'<p class="rf-vide" hidden>Aucun écran ne porte ce nom.</p></div>';
   /* 4/12 16h56 « Cliky ne rend pas bien » : la marque d'option sort du coin (rond laiton qui débordait) et se range DANS la tuile, en haut à droite, au trait fin gris */
   $$(".rfmo .pc-optm",pan).forEach(function(o){var t=o.closest(".rf-bg,.rf-sm");if(t&&o.parentNode!==t){t.appendChild(o);o.classList.add("rf-opt")}});
@@ -497,10 +501,24 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
    vont jusqu'à 14 px au-dessus de la barre du bas (sa place finale, même pendant qu'elle remonte en glissant), sur toutes les tailles (recalculé quand la taille change).
    Seule la hauteur change : mêmes tuiles, même ordre, mêmes proportions (grandes = 1,3 × petites). */
 function calMo(){var mo=pan&&$(".rfmo",pan);if(!mo||!mo.offsetParent)return;var nb=nav&&nav.querySelector(".rf-pil"),nh=nav&&nav.offsetHeight,bas=(nb&&nh?innerHeight-(parseFloat(getComputedStyle(nav).bottom)||0)-nh+(nb.offsetParent===nav?nb.offsetTop:0):innerHeight-80)-14,t=mo.getBoundingClientRect().top,k=Math.max(1,Math.ceil($$(".rf-sm",mo).length/4));
+  if(NS){calMoNS(mo,bas-t);requestAnimationFrame(function(){nomsMo(mo)});return}
   mo.style.setProperty("--rfmo-r","repeat(2,1.3fr) repeat("+k+",1fr)");if(bas-t>120)mo.style.setProperty("--rfmo-h",Math.floor(bas-t)+"px");requestAnimationFrame(function(){nomsMo(mo)})}
+/* 11/12 nouveau style (consigne « jamais de blocs allongés, s'il reste du vide tant pis ») : les tuiles ont une forme FIXE
+   (petite = la tuile de l'Accueil 174 × 222, grande = 2 petites de large × 1,3 petite de haut, la proportion validée de la mosaïque).
+   On prend le nombre de colonnes (4, ou 8 sur grand écran) qui donne les plus grandes tuiles ; si tout ne tient pas au-dessus de la barre,
+   toutes les tuiles rapetissent ensemble (même forme), centrées. Le vide reste en bas. */
+function calMoNS(mo,avail){var W=mo.clientWidth-(parseFloat(getComputedStyle(mo).paddingLeft)||0)-(parseFloat(getComputedStyle(mo).paddingRight)||0),R=222/174,
+  nB=$$(".rf-bg",mo).length,nS=$$(".rf-sm",mo).length,best=null;if(!W)return;
+  [4,8].forEach(function(C){if(C===8&&W<640)return;var g=C===8?14:10,rb=Math.ceil(nB*2/C),rs=Math.ceil(nS/C),rows=rb+rs,u=(W-g*(C-1))/C,
+    tot=u*R*(1.3*rb+rs)+g*Math.max(0,rows-1);if(avail>120&&tot>avail)u=(avail-g*Math.max(0,rows-1))/(R*(1.3*rb+rs));
+    if(!best||u>best.u)best={C:C,g:g,u:u}});
+  var u=Math.max(40,Math.floor(best.u)),hs=Math.floor(u*R),st=mo.style;
+  st.setProperty("--ns-c",best.C);st.setProperty("--ns-g",best.g+"px");st.setProperty("--ns-u",u+"px");st.setProperty("--ns-hs",hs+"px");st.setProperty("--ns-hb",Math.floor(hs*1.3)+"px");
+  /* le haut (titre, recherche, Scanner) prend la même largeur que les tuiles */
+  pan.style.setProperty("--ns-gw",(best.C*u+best.g*(best.C-1))+"px")}
 /* 8/12 : un nom de petite tuile coupé (« Mes widg… » sur iPhone SE) : tous les noms rapetissent ensemble juste assez pour tenir en entier (même taille pour toutes) */
-function nomsMo(mo){var S=$$(".rf-sm>span:not(.rf-ri)",mo).filter(function(x){return x.offsetParent});if(!S.length)return;S.forEach(function(x){x.style.fontSize=""});var f0=parseFloat(getComputedStyle(S[0]).fontSize)||12,k=1;
- S.forEach(function(x){if(x.scrollWidth>x.clientWidth+0.5&&x.clientWidth)k=Math.min(k,x.clientWidth/x.scrollWidth)});if(k<1){var f=Math.max(9.5,Math.floor(f0*k*0.98*10)/10);S.forEach(function(x){x.style.fontSize=f+"px"})}}
+function nomsMo(mo){var S=$$(".rf-sm>span:not(.rf-ri):not(.ns-tgo)",mo).filter(function(x){return x.offsetParent});if(!S.length)return;S.forEach(function(x){x.style.removeProperty("font-size")});var f0=parseFloat(getComputedStyle(S[0]).fontSize)||12,k=1;
+ S.forEach(function(x){if(x.scrollWidth>x.clientWidth+0.5&&x.clientWidth)k=Math.min(k,x.clientWidth/x.scrollWidth)});if(k<1){var f=Math.max(9.5,Math.floor(f0*k*0.98*10)/10);S.forEach(function(x){x.style.setProperty("font-size",f+"px","important")})}}
 addEventListener("resize",function(){requestAnimationFrame(calMo)});if(window.visualViewport)visualViewport.addEventListener("resize",function(){requestAnimationFrame(calMo)});
 /* pas connecté (démo) : l'écran Pré-devis est vide (« Connectez-vous ») ; les pré-devis à valider sont dans Devis → on y va */
 if(pan)pan.addEventListener("click",function(e){var t=e.target.closest('[data-f2m="predevis"]');if(!t||$("#vpd .pdv-big"))return;var nd=$("#nb-devis");if(!nd)return;e.stopPropagation();e.preventDefault();PCBarre.ferme();setTimeout(function(){nd.click()},250)},true);
@@ -1289,7 +1307,7 @@ page();if(window.PCF2Rendre)PCF2Rendre();
   if(p>t._rfP0+1){if(t._rfP!==p){t._rfP=p;t.style.setProperty("padding",p+"px","important");t.style.setProperty("--rfp",p+"px")}}
   else if(t._rfP){t._rfP=0;t.style.removeProperty("padding");t.style.removeProperty("--rfp")}}
  var RO=window.ResizeObserver?new ResizeObserver(go):null;
- function un(m){if(!m.offsetParent)return;if(RO&&!m._rfRo){m._rfRo=1;RO.observe(m)}
+ function un(m){if(!m.offsetParent||m.closest(".ns-tout"))return;if(RO&&!m._rfRo){m._rfRo=1;RO.observe(m)}
   m.style.removeProperty("grid-template-rows");m.style.removeProperty("align-content");
   var cs=getComputedStyle(m),C=cs.gridTemplateColumns.split(" ").map(parseFloat),L=cs.gridTemplateRows.split(" ").map(parseFloat);
   if(!C.length||!(C[0]>0)||L.some(isNaN))return;var mx=Math.floor(C[0]*R);if(!L.some(function(h){return h>mx+1}))return;
