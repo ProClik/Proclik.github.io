@@ -30,7 +30,7 @@ function opts(){var p=$('.mo-pan');if(!p||!ns())return;var b=$('.mo-boite',p);if
  T.forEach(function(t,i){t.classList.toggle('ns-pgx',Math.floor(i/n)!==PG)});cache(b);
  $('span',bar).textContent=(PG+1)+' / '+Np;$('[data-p="-1"]',bar).disabled=PG===0;$('[data-p="1"]',bar).disabled=PG>=Np-1}
 /* un groupe dont toutes les rangées sont sur une autre page disparaît avec son titre */
-function cache(b){$$('.mq-tuiles',b).forEach(function(g){var vide=!$$('.mq-t',g).some(function(t){return !t.classList.contains('ns-pgx')});g.style.display=vide?'none':'';var s=g.previousElementSibling;if(s&&s.classList.contains('mq-sec'))s.style.display=vide?'none':''})}
+function cache(b){$$('.mq-tuiles',b).forEach(function(g){var vide=!$$('.mq-t',g).some(function(t){return !t.classList.contains('ns-pgx')});g.classList.toggle('ns-pgv',vide);var s=g.previousElementSibling;if(s&&s.classList.contains('mq-sec'))s.classList.toggle('ns-pgv',vide)})}
 
 /* ---------- un groupe des Réglages trop long pour l'écran (iPhone SE, Mon travail avec Mes véhicules) : pages ‹ 1 sur 2 › ----------
    Jamais de défilement, jamais de sous-titre caché : les lignes qui ne tiennent pas passent sur la page suivante. */
