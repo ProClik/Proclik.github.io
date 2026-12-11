@@ -893,13 +893,9 @@ function heroDevisVrai(V){var vd=$("#vd",V);if(!vd||!$(".dvw-lw",vd))return null
   if(!n&&!pd)return {k:lab||"Devis",n:"Rien pour l’instant",mot:1,s:"Touchez + pour créer un devis"};
   return {k:(lab||"Devis")+(n?" · "+n+" devis":""),n:n?tot.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €":(pd+" pré‑devis"),u:n?"HT":"",mot:!n,s:pd?pd+" pré‑devis en cours":""}}
 /* Factures du compte connecté (vrai.js #vfa) : l'essentiel vient des vraies factures, jamais de l'exemple (Cyril 4/12 19h06 « Facture ne va pas du tout ») */
-function heroFacturesVrai(V){var z=$("#vfa",V);if(!z)return null;var t=$(".dvw-t[aria-selected=true]",z),lab=t?txt($("b",t)).replace(/\s*\d+$/,""):"Factures";
-  /* 11/12 fil Factures : le nombre n'est plus collé au titre (« À envoyer 2 · 2 factures »), on compte les vraies lignes (pas la barre ‹ 1 / 2 ›),
-     le bloc dit à qui, et son rond « › » ouvre la 1re facture de la liste (comme la démo) */
-  var tot=$(".fvr-tot b",z),vst=$(".vst",z),R=$$(".dvw-l>[data-vfac],.dvw-l>.fvr",z),n=R.length;if(vst)cache(vst);
-  if(tot){var nm=R.map(function(r){return txt($(".tx b,.fvr-t b",r))}).filter(function(x,i,a){return x&&a.indexOf(x)===i}),f0=R[0]&&R[0].matches("[data-vfac]")?R[0]:null,
-    late=$$(".pill.late",z).length;
-    return {k:lab+" · "+n+" facture"+(n>1?"s":""),n:txt(tot).replace(/\s*HT$/,""),u:"HT",s:late?late+" en retard · à relancer":nm.slice(0,2).join(", ")+(nm.length>2?" et "+(nm.length-2)+" autre"+(nm.length>3?"s":""):""),go:f0?px(f0,"hvfa"):"",ic:lab==="À envoyer"?I.env:late?I.rel:I.chd}}
+function heroFacturesVrai(V){var z=$("#vfa",V);if(!z)return null;var t=$(".dvw-t[aria-selected=true]",z),lab=t?txt($("b",t)):"Factures";
+  var tot=$(".fvr-tot b",z),vst=$(".vst",z),n=$$(".dvw-l>:not(.fvr-tot):not(.vst)",z).length;if(vst)cache(vst);
+  if(tot)return {k:lab+" · "+n+" facture"+(n>1?"s":""),n:txt(tot).replace(/\s*HT$/,""),u:"HT"};
   return {k:lab,n:/^Pas encore/.test(txt(vst))?"Aucune facture":txt(vst).replace(/\.$/,""),mot:1,s:/^Pas encore/.test(txt(vst))?"Elles se créent depuis la fiche d’une demande, ou toutes seules quand le client signe.":""}}
 /* Pré-devis : l'essentiel = combien attendent dans l'onglet choisi (4/12 19h05) */
 function heroPredevis(V){var z=$("#vpd",V);if(!z)return null;var t=$(".pdv-pills [aria-pressed=true]",z),lab=t?txt(t):"À valider",n=$$(".vcard[data-vc]",z).length,vst=$(".vst",z);
@@ -1210,7 +1206,7 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  /* 9/12 (fluidité) : d'abord on LIT tous les styles, ensuite on écrit (avant : lire / écrire en alternance recalculait la page à chaque bloc, ~0,4 s à chaque ouverture) */
  function scan(r,re){scanL([r],re)}
  function scanL(R,re){var L=[];R.forEach(function(r){if(!r||r.nodeType!==1||!r.isConnected)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;L.push(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))L.push(n)});
-  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;/* 11/12 nouveau style : les listes groupées gardent l'arrondi des maquettes validées (14 px, façon Apple) */if(t.closest(".nsa,.nsl"))return false;/* 11/12 fil Factures : lignes des fenêtres (.nsl, brique commune) = mêmes 14 px que les listes *//* 11/12 : même règle pour tout ce qui est passé au nouveau style (haut des pages, listes, Carte du Planning, Mois du chantier, haut des fenêtres) : coins de 14 px des maquettes */if(document.documentElement.classList.contains("ns")&&(t.closest(".ns-pb,#p-carte,#chag-mo,.rf-xh")||t.matches(".cf-li,.chrow,.ns-gt,.dp-bas,.fvw-gt")))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
+  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;/* 11/12 nouveau style : les listes groupées gardent l'arrondi des maquettes validées (14 px, façon Apple) */if(t.closest(".nsa,.nsl"))return false;/* 11/12 : même règle pour tout ce qui est passé au nouveau style (haut des pages, listes, Carte du Planning, Mois du chantier, haut des fenêtres) : coins de 14 px des maquettes */if(document.documentElement.classList.contains("ns")&&(t.closest(".ns-pb,#p-carte,#chag-mo,.rf-xh")||t.matches(".cf-li,.chrow,.ns-gt,.dp-bas,.fvw-gt")))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
   /* 9/12 iPad : « contient une photo ou un bloc arrondi » est lu aussi AVANT d'écrire (sinon ~0,3 s de recalculs à chaque page sur iPad) */
   lis(L);L.forEach(function(t){prend(t,re)});VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})}
  /* les tuiles sont redessinées souvent : on les prend tout de suite (avant l'affichage), pas après coup */
