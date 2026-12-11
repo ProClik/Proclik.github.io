@@ -82,7 +82,7 @@ html.adns .ad-ch svg{width:16px;height:16px;flex:none}
 html.adns .ad-ch input{border:0;background:none;outline:none;font:400 16px var(--ns-font);color:var(--ns-fg);width:100%;min-width:0;padding:0;-webkit-appearance:none;appearance:none}
 html.adns .ad-ch input::placeholder{color:var(--ns-mu)}
 html.adns .ad-ch input::-webkit-search-cancel-button{display:none}
-html.adns #ad-cz{flex:1 1 auto}
+html.adns #ad-cz{flex:0 0 auto}
 html.adns .ad-ini{font-size:12px;font-weight:600;letter-spacing:0;color:var(--ns-icf);line-height:1}
 html.adns body:not(#a0) .ad-z .nsl-i:has(.ad-ini){width:34px!important;height:34px!important;min-width:34px!important}
 html.adns body:not(#a0) .ad-z .nsl-r.ad-sec .nsl-x b{color:var(--ns-mu)!important;font-size:15px!important}
