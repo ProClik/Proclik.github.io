@@ -97,3 +97,96 @@ html.ns #rfnav .rf-plus{background:var(--ns-glass)!important;color:var(--ns-fg)!
 }
 html.ns body:not(#z) .nsa .ns-wk .rfwk .rfd,html.ns body:not(#z) .nsa .ns-wk .rfwk .rfd.rf-on,html.ns body:not(#z) .nsa .ns-wk .rfwk .rfd.rf-tod{box-shadow:none!important;border:0!important;background:none!important}
 .ns-r[hidden]{display:none!important}
+
+/* ---------- le Planning (maquettes g-planning5, g-pl-semaine5, g-pl-mois7, g-eqA2, equipe-semaine-ref, equipe-mois-ref) ---------- */
+html.ns.nsp-on.rfp-planning body:not(#z){background-color:var(--ns-top)!important;background-image:var(--ns-grad)!important;background-attachment:fixed!important}
+html.ns.nsp-on.rfp-planning #v-planning,html.ns.nsp-on.rfp-planning .app,html.ns.nsp-on.rfp-planning main{background:transparent!important}
+html.ns.nsp-on #rfpl{background:none!important;padding:0!important;margin:0!important}
+.nsp .ns-top{padding-top:14px}
+.ns-seg{display:flex;margin:16px 16px 0;padding:2px;border-radius:9px!important;background:rgba(118,118,128,.12);flex:none}
+.ns-seg button{display:flex!important;align-items:center;justify-content:center;flex:1;height:30px;border-radius:7px!important;font-size:13px!important;font-weight:500!important;color:var(--ns-fg)!important}
+.ns-seg button.ns-on{background:var(--ns-card)!important;font-weight:600!important;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+html.ns[data-theme=dark] .ns-seg{background:rgba(118,118,128,.24)}
+html.ns[data-theme=dark] .ns-seg button.ns-on{background:#636366!important}
+.nsp .ns-mo{padding-top:18px}
+.nsp .ns-wk{padding-top:12px}
+.nsp .ns-h{padding:20px 20px 8px}
+.ns-fait .ns-tm,.ns-fait .ns-tx b{color:var(--ns-mu);text-decoration:line-through;text-decoration-thickness:1px}
+.ns-tag{font-size:12px;font-weight:500;color:var(--ns-mu);background:var(--ns-icb2);border-radius:6px!important;padding:3px 8px;flex:none}
+.ns-libre .ns-tm,.ns-libre .ns-tx b{color:var(--ns-mu);font-weight:400}
+.ns-dj{width:40px;flex:none;display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.ns-dj small{font-size:11px;font-weight:600;color:var(--ns-mu)}
+.ns-dj b{font-size:18px;font-weight:500;margin-top:2px}
+.ns-dj.ns-auj b{width:30px;height:30px;border-radius:50%;background:var(--ns-fg);color:var(--ns-card);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;margin-left:-4px}
+.ns-sem .ns-r{min-height:52px}
+.ns-sem .ns-r+.ns-r::before{left:66px}
+.ns-nb{font-size:13px;font-weight:500;color:var(--ns-mu);flex:none}
+.ns-pg{border-top:.5px solid var(--ns-sep)}
+/* le Mois : le calendrier de l'Espace dans une carte blanche, sans cases ; aujourd'hui rond noir ; points gris à droite du numéro ; chantier = fond très léger + contour fin */
+.ns-mg{padding:8px 6px 6px}
+.ns-mg .rfpm{margin:0!important}
+html.ns body:not(#z) .ns-mg .rfmg{gap:4px 0!important;background:none!important;padding:0!important}
+html.ns body:not(#z) .ns-mg .rf-wd{font-size:12px!important;font-weight:600!important;color:var(--ns-mu)!important;padding:2px 0 4px!important}
+html.ns body:not(#z) .ns-mg .rfmg button{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;color:var(--ns-fg)!important;padding:0!important;align-items:center!important;justify-content:flex-start!important}
+html.ns body:not(#z) .ns-mg .rfmg button>span:first-child{position:relative;width:30px;height:30px;margin-top:4px;border-radius:50%;display:flex!important;align-items:center;justify-content:center;font-size:16px!important;font-weight:500!important;z-index:2}
+html.ns body:not(#z) .ns-mg .rfmg button.rf-on>span:first-child{background:var(--ns-fg)!important;color:var(--ns-card)!important;font-weight:600!important}
+html.ns body:not(#z) .ns-mg .rfmg button.rf-ot>span:first-child,html.ns body:not(#z) .ns-mg .rfmg button.rf-we>span:first-child{color:var(--ns-mu)!important}
+html.ns body:not(#z) .ns-mg .rfmg .rf-pts{position:absolute!important;top:6px!important;left:calc(50% + 17px)!important;right:auto!important;bottom:auto!important;display:flex!important;flex-direction:column!important;gap:2px!important;width:auto!important;transform:none!important;z-index:3}
+html.ns body:not(#z) .ns-mg .rfmg .rf-pts i{width:4px!important;height:4px!important;border-radius:50%!important;background:var(--ns-mu)!important;opacity:.8!important;margin:0!important}
+html.ns body:not(#z) .ns-mg .rf-br{background:rgba(118,118,128,.08)!important;border-top:1px solid rgba(118,118,128,.28)!important;border-bottom:1px solid rgba(118,118,128,.28)!important;box-shadow:none!important;color:var(--ns-fg)!important}
+html.ns body:not(#z) .ns-mg .rf-br.d{border-left:1px solid rgba(118,118,128,.28)!important}
+html.ns body:not(#z) .ns-mg .rf-br.f{border-right:1px solid rgba(118,118,128,.28)!important}
+html.ns body:not(#z) .ns-mg .rf-br .rf-av{background:var(--ns-card)!important;color:var(--ns-fg)!important;box-shadow:0 0 0 1px rgba(118,118,128,.3)!important}
+html.ns body:not(#z) .ns-mg .rf-br .rf-nm b{color:var(--ns-fg)!important;font-weight:500!important}
+html.ns body:not(#z) .ns-mg .rf-br .rf-nm small{display:none!important}
+html.ns body:not(#z) .ns-mg .rf-br.pa{opacity:.55}
+.ns-moins{position:absolute;left:100%;top:-2px;font-style:normal;font-size:11px;font-weight:700;color:var(--ns-red);margin-left:1px}
+/* l'Équipe */
+.ns-eqt{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 4px;flex:none}
+.ns-eqt b{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.ns-seg2{margin:0;display:inline-flex}
+.ns-seg2 button{flex:none;padding:0 10px!important;height:28px;font-size:12px!important}
+.ns-cv{width:40px;flex:none;display:flex;flex-direction:column;line-height:1.1}
+.ns-cv b{font-size:17px;font-weight:600}
+.ns-cv small{font-size:11px;color:var(--ns-mu)}
+.ns-cv.ns-rouge b{color:var(--ns-red)}
+.ns-inis{display:flex;flex:none}
+.ns-ini{width:28px;height:28px;border-radius:50%;background:var(--ns-icb2);color:var(--ns-fg);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-left:-6px;box-shadow:0 0 0 2px var(--ns-card)}
+.ns-rd{width:8px;height:8px;border-radius:50%;background:var(--ns-red);flex:none;margin:0 2px}
+.ns-reg .ns-r+.ns-r::before{left:36px}
+.ns-bt{background:var(--ns-fg)!important;color:var(--ns-card)!important;border-radius:99px!important;padding:8px 14px!important;font-size:14px!important;font-weight:600!important;flex:none}
+.ns-eqs{margin-top:10px;padding:6px 0}
+.ns-qr{display:grid;grid-template-columns:62px repeat(7,1fr);align-items:center;min-height:40px;position:relative}
+.ns-qr+.ns-qr::before{content:"";position:absolute;top:0;left:8px;right:0;height:.5px;background:var(--ns-sep)}
+.ns-qn{font-size:13px;font-weight:600;padding-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ns-qd{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:0 1px}
+.ns-qd.ns-tc{background:rgba(118,118,128,.08)}
+.ns-qh .ns-qd small{font-size:10px;font-weight:600;color:var(--ns-mu)}
+.ns-qh .ns-qd b{font-size:14px;font-weight:500;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ns-qh .ns-qd.ns-auj b{background:var(--ns-fg);color:var(--ns-card);font-weight:600}
+.ns-qd i{font-style:normal;font-size:9.5px;font-weight:600;background:var(--ns-icb2);border-radius:5px;padding:3px 0;width:100%;text-align:center;white-space:nowrap;overflow:hidden}
+.ns-qd i:empty{display:none}
+.ns-qd i.ns-ql{background:none;box-shadow:inset 0 0 0 1px var(--ns-sep);color:var(--ns-mu);font-weight:500}
+.ns-qd i.ns-qc{background:repeating-linear-gradient(135deg,var(--ns-icb2) 0 3px,transparent 3px 6px);color:var(--ns-mu)}
+.ns-qd i.ns-qb{color:var(--ns-mu)}
+.ns-qm .ns-qn{color:var(--ns-mu);font-weight:500}
+.ns-qm b{color:var(--ns-red);font-size:14px;font-weight:600}
+@media (max-height:700px){
+  .nsp .ns-top{padding-top:10px}
+  .ns-seg{margin-top:10px}
+  .nsp .ns-mo{padding-top:10px}
+  .nsp .ns-wk{padding-top:6px}
+  .nsp .ns-h{padding:12px 20px 6px}
+  .ns-sem .ns-r{min-height:44px}
+  .ns-qr{min-height:34px}
+}
+html.ns body:not(#z) .ns-mg .rfmg button::before,html.ns body:not(#z) .ns-mg .rfmg button::after{display:none!important;content:none!important}
+html.ns body:not(#z) .ns-mg .rfmg button.rf-on{background:none!important}
+html.ns body:not(#z) .ns-mg .rfmg button.rf-on>span:first-child{background:var(--ns-fg)!important;color:var(--ns-card)!important}
+html.ns body:not(#z) .ns-mg .rfmg button>span:first-child{height:30px!important;width:30px!important;min-height:0!important;line-height:30px!important}
+html.ns body:not(#z) .ns-mg .rfmg .rf-pts{gap:3px!important}
+html.ns body:not(#z) .ns-mg .rf-br{background:#F2F2F4!important}
+html.ns[data-theme=dark] body:not(#z) .ns-mg .rf-br{background:#2A2A2D!important}
+html.ns body:not(#z) .ns-mg .rf-br-h{background:var(--ns-mu)!important;opacity:.5}
+html.ns body:not(#z) .ns-mg .rfmg button>span:first-child{border-radius:50%!important}
+html.ns body:not(#z) .ns-mg .rf-br-h{display:none!important}
