@@ -277,9 +277,11 @@ function caseCh(id,k){var c=(X.CH||{})[id];
     var ok=$('#eq-ok');if(ok)ok.onclick=function(){X.xclose()}}}
 /* ---------- toucher le jour d'une personne : où elle va ---------- */
 function caseP(p,k){var CHs=chantiers(),L=CHs.map(function(c){return [c.id,c.n]}).concat([['bureau','Au bureau'],['repos','Repos ou congé'],['','Rien de prévu']]);
-  X.xopen(p,jourLong(k),'<div class="eq-choix">'+L.map(function(o){var on=get(k,p)===o[0];return '<button type="button" class="eq-o'+(on?' on':'')+'" data-v="'+o[0]+'"><span class="tx"><b>'+esc(o[1])+'</b></span><span class="eq-ck">'+(on?'✓':'')+'</span></button>'}).join('')+'</div>','',function(){
+  X.xopen(p,jourLong(k),'<div class="eq-choix">'+L.map(function(o){var on=get(k,p)===o[0];return '<button type="button" class="eq-o'+(on?' on':'')+'" data-v="'+o[0]+'"><span class="tx"><b>'+esc(o[1])+'</b></span><span class="eq-ck">'+(on?'✓':'')+'</span></button>'}).join('')+'</div>','<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
     $$('#x-in [data-v]').forEach(function(b){b.onclick=function(){set(k,p,b.dataset.v);X.xclose();X.toast(p+' : '+nomCase(b.dataset.v),jourLong(k))}})})}
 
+/* 11/12 Planning au nouveau style : la vue Équipe du Planning ouvre directement ces fenêtres (plus la page d'avant) */
+window.PCEQ.caseCh=caseCh;window.PCEQ.caseP=caseP;window.PCEQ.changes=changes;window.PCEQ.publier=publier;window.PCEQ.demandesAbs=function(){return S.abs.filter(function(a){return a.st==='att'})};
 /* ===================== 24/11 soir : planning d'équipe « joli et incroyable à utiliser » (Cyril : « go » sur la maquette adoucie) =====================
    Inspiré de ce qui marche chez Skello, Connecteam, Deputy, Obat :
    - iPad/PC : les jours d'un même chantier = UNE barre (fond doux de la couleur du chantier + trait à gauche), ce qu'il fait chaque jour écrit dessous ;

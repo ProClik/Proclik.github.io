@@ -561,6 +561,7 @@ function orphJ(id){var L=[];(X.EV||[]).forEach(function(e){if(orphK(e)===id&&L.i
 function orphI(id){var e=(X.EV||[]).filter(function(x){return orphK(x)===id})[0]||{},n=String(e.t||"").split(" · ")[0];return {n:n,court:eqCourt(n),v:String(e.w||"").split(" · ")[0]}}
 function orphFen(id,k){var J=orphJ(id),c=orphI(id),T=TOD(),F=J.filter(function(x){return x>=T});
   X.xopen(c.court||c.n||"Chantier",J.length+" jour"+(J.length>1?"s":"")+" au planning",
+   nsOn()?'<div class="nsf"><div class="ns-grp">'+nsfR("",null,"Pas de fiche chantier sur ce téléphone",(c.v?c.v+" · ":"")+(J.length?lab(J[0])+(J.length>1?" → "+lab(J[J.length-1]):""):""),"","nsf-fixe")+"</div>"+'<div class="ns-grp">'+(F.length?nsfR('data-orf="f"',null,"Retirer les jours à venir",F.length+" jour"+(F.length>1?"s":"")+" à partir d’aujourd’hui"):"")+nsfR('data-orf="t"',null,"Retirer tous les jours",J.length+" jour"+(J.length>1?"s":"")+", passés compris")+"</div></div>":
    '<div class="rfmj" style="display:flex;flex-direction:column;gap:8px"><div class="rfcd" style="cursor:default"><span class="rf-x"><b>Pas de fiche chantier sur ce téléphone</b><small>'+esc((c.v?c.v+" · ":"")+(J.length?lab(J[0])+(J.length>1?" → "+lab(J[J.length-1]):""):""))+"</small></span></div>"+
    (F.length?'<button type="button" class="rfcd" data-orf="f"><span class="rf-x"><b>Retirer les jours à venir</b><small>'+F.length+" jour"+(F.length>1?"s":"")+" à partir d’aujourd’hui</small></span></button>":"")+
    '<button type="button" class="rfcd" data-orf="t"><span class="rf-x"><b>Retirer tous les jours</b><small>'+J.length+" jour"+(J.length>1?"s":"")+", passés compris</small></span></button></div>",
@@ -601,13 +602,24 @@ window.PCMOIS={html:function(k,f){FILT=f||null;try{return vueMois(k)}finally{FIL
 /* la fenêtre d'un jour du Mois : les rendez-vous en cartes du Planning Jour ; un chantier ouvre Déplacer / Choisir les jours / Retirer */
 function voirJour(k){if(X.xclose)X.xclose();PSEL=k;PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan()}
 function optCh(kj,keep){return {keep:keep,k:kj,equipe:null,jourLab:lab(kj),jour:function(){voirJour(kj)},apres:function(){pl._h="";plan()}}}
-function jourFen(k){var L=evs(k),h="",SV='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+/* 11/12 Planning au nouveau style : les fenêtres du Planning en listes groupées (comme le Planning Jour), mêmes gestes qu'avant */
+function nsfR(at,tm,b,sm,right,cls){return '<div class="ns-r'+(cls?" "+cls:"")+'" role="button" tabindex="0" '+(at||"")+">"+(tm!=null?'<span class="ns-tm">'+tm+"</span>":"")+'<span class="ns-tx"><b>'+esc(b)+"</b>"+(sm?"<small>"+esc(sm)+"</small>":"")+"</span>"+(right==null?NSCH:right)+"</div>"}
+function nsfJour(k){var L=evs(k),h="";
+  L.forEach(function(e){var l=A.lieu(e),cur=encours(e,k),cid=estCh(e)&&e.x&&e.x.ch&&(X.CH||{})[e.x.ch]&&window.PCCH&&PCCH.gerer?e.x.ch:"",ok=cid?"":orphK(e),
+    at=cid?'data-mjc="'+esc(cid)+'"':ok?'data-mjo="'+esc(ok)+'"':l?'data-mjy="'+esc(l)+'"':"",
+    rt=cid||ok?NSCH:l?'<span class="ns-rb ns-k" aria-hidden="true">'+I.arr+"</span>":"",
+    tm=esc(hh(e.s))+(e.e?"<small>"+esc(hh(e.e))+"</small>":"");
+    if(cur)tm=null;var r=nsfR(at,tm,e.t,cur?hh(e.s)+(e.e?" – "+hh(e.e):"")+(e.w?" · "+e.w:""):e.w||l||"",rt,(cur?"ns-now nsf-now":"")+(at?"":" nsf-fixe"));h+=cur?r.replace('<span class="ns-tx">','<span class="ns-bar"></span><span class="ns-tx">'):r});
+  if(!L.length)h=nsfR("",null,"Journée libre","Rien de prévu ce jour","","nsf-fixe");
+  return '<div class="nsf"><div class="ns-grp nsf-l">'+h+'</div><div class="ns-grp">'+nsfR("data-mjj",null,"Voir la journée","Le Planning de ce jour, heure par heure")+"</div></div>"}
+function jourFen(k){if(nsOn())return jourFen0(k,nsfJour(k));return jourFen0(k)}
+function jourFen0(k,NSH){var L=evs(k),h="",SV='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
   L.forEach(function(e){var l=A.lieu(e),cur=encours(e,k),cid=estCh(e)&&e.x&&e.x.ch&&(X.CH||{})[e.x.ch]&&window.PCCH&&PCCH.gerer?e.x.ch:"";
     var ok=cid?"":orphK(e),cd=carteP(e.t,e.w||"",cur,cur?barreP(e):"",cid||ok?SV:l?I.nav:"",cid?'data-mjc="'+esc(cid)+'" role="button"':ok?'data-mjo="'+esc(ok)+'" role="button"':l?'data-mjy="'+esc(l)+'" role="button"':"");
     h+=rangeeJ(hh(e.s),e.e?hh(e.e):"",cd)});
   if(!L.length)h+='<div class="rfgap rf-l" style="margin:4px 0">Journée libre · rien de prévu</div>';
   h+='<button type="button" class="rfcd" data-mjj style="margin-top:4px"><span class="rf-x"><b>Voir la journée</b><small>Le Planning de ce jour, heure par heure</small></span><span class="rf-rb">'+SV+"</span></button>";
-  X.xopen(lab(k).replace(/^./,function(c){return c.toUpperCase()}),L.length?L.length+" rendez-vous":"Rien de prévu",'<div class="rfmj" style="display:flex;flex-direction:column;gap:8px">'+h+"</div>",'<button class="btn" data-xclose>Fermer</button>'+(window.PCPLAN&&PCPLAN.fiche&&k>=TOD()?'<button class="btn go" data-mja>Ajouter</button>':''),function(){
+  X.xopen(lab(k).replace(/^./,function(c){return c.toUpperCase()}),L.length?L.length+" rendez-vous":"Rien de prévu",NSH||'<div class="rfmj" style="display:flex;flex-direction:column;gap:8px">'+h+"</div>",'<button class="btn" data-xclose>Fermer</button>'+(window.PCPLAN&&PCPLAN.fiche&&k>=TOD()?'<button class="btn go" data-mja>Ajouter</button>':''),function(){
     /* 8/12 RÈGLE Cyril : le bas de la fenêtre = son geste principal → ajouter un rendez-vous ce jour-là (pas seulement Fermer) */
     var a=$("#xsheet [data-mja]");if(a)a.onclick=function(){X.xclose();setTimeout(function(){PCPLAN.fiche({d:k})},300)};
     $$("#x-in [data-mjc]").forEach(function(b){b.onclick=function(){PCCH.gerer(b.dataset.mjc,optCh(k,true))}});
@@ -624,7 +636,7 @@ function eqAjout(k){var h='<div class="chag-pp"><button type="button" class="rfc
     $$("#x-in [data-eqa]").forEach(function(b){b.onclick=function(){var a=b.dataset.eqa;X.xclose();setTimeout(function(){
       if(a==="sal"){var t=document.getElementById("rfeq-jreq");if(!t){t=document.createElement("button");t.id="rfeq-jreq";t.setAttribute("data-jreq","");t.hidden=true;document.body.appendChild(t)}t.click()}
       else if(a==="st"){if(window.PCPLAN&&PCPLAN.fiche)PCPLAN.fiche({ty:"st",st:"+",d:k})}
-      else orig(true)},180)}})})}
+      else if(nsOn())nsEqGens(k);else orig(true)},180)}})})}
 function eqH(t){return String(t||"").replace(/\b0(\d)h/g,"$1h").replace(/h00\b/g,"h")}
 /* version E : rangé PAR CHANTIER, avec la brique validée du Planning Jour (colonne de gauche + carte 26 px) ; tient même avec beaucoup de monde */
 function vueEqE(k){var E=window.PCEQ,C=X.CH||{},x=dte(k),P=E.EQ.slice(),h="";
@@ -709,33 +721,51 @@ function nsPlMois(k){var L=evs(k);
 /* Équipe : jour (par chantier, « À régler » en haut), semaine (tableau, tout gris, rouge = problème), mois (chantiers + « −1 ») */
 function nsIni(n){return '<span class="ns-ini">'+esc(window.PCEQ&&PCEQ.ini?PCEQ.ini(n):String(n||"?")[0])+"</span>"}
 function nsNoms(Q){var n=Q.map(function(p){return p.n});return n.length>1?n.slice(0,-1).join(", ")+" et "+n[n.length-1]:n.join("")}
+/* 11/12 Planning au nouveau style : ce qui n'était que dans la page d'avant de l'Équipe monte dans « À régler » :
+   les demandes d'absence (Accepter / Refuser) et les changements pas encore envoyés (Publier et prévenir) */
+function nsSemK(k){var x=dte(k),lun=plus(x,-((x.getDay()+6)%7)),K=[];for(var i=0;i<5;i++)K.push(iso(plus(lun,i)));return K}
+function nsEqReg(k){var E=window.PCEQ,h="";if(!E)return "";
+  (E.demandesAbs?E.demandesAbs():[]).forEach(function(a){var J=E.joursAbs?E.joursAbs(a):[];h+='<div class="ns-r ns-abs"><span class="ns-rd"></span><span class="ns-tx"><b>'+esc(a.qui+" · "+((E.ABS||{})[a.ty]||"Absence"))+"</b><small>"+esc((a.du===a.au?E.jourLong(a.du):"du "+E.jourLong(a.du)+" au "+E.jourLong(a.au))+" · "+J.length+" jour"+(J.length>1?"s":"")+(a.mo?" · « "+a.mo+" »":""))+'</small></span><button type="button" class="ns-bt ns-bt2" data-rfp="abn:'+esc(a.id)+'">Refuser</button><button type="button" class="ns-bt" data-rfp="abo:'+esc(a.id)+'">Accepter</button></div>'});
+  var C=E.changes?E.changes(nsSemK(k)):[];if(C.length){var N={};C.forEach(function(x){N[x[1]]=1});N=Object.keys(N);
+    h+='<div class="ns-r"><span class="ns-rd"></span><span class="ns-tx"><b>'+C.length+" changement"+(C.length>1?"s":"")+" pas encore envoyé"+(C.length>1?"s":"")+"</b><small>"+esc(N.join(", "))+(N.length>1?" ne les voient":" ne le voit")+' pas encore</small></span><button type="button" class="ns-bt" data-rfp="pub:'+k+'">Publier</button></div>'}
+  return h}
+/* la liste des personnes d'un jour : toucher quelqu'un = où il va ce jour-là */
+function nsEqGens(k){var E=window.PCEQ;if(!E||!E.caseP){orig(true);return}
+  var h=E.EQ.map(function(p){var v=E.get(k,p.n);return nsfR('data-eqp="'+esc(p.n)+'"',null,p.n,v?E.nomCase(v):"Libre ce jour-là")}).join("");
+  X.xopen(lab(k).replace(/^./,function(c){return c.toUpperCase()}),"Touchez quelqu’un pour le placer",'<div class="nsf"><div class="ns-grp">'+h+"</div></div>",'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
+    $$("#x-in [data-eqp]").forEach(function(b){b.onclick=function(){E.caseP(b.dataset.eqp,k)}})})}
+function nsEqCh(id,k){var E=window.PCEQ;if(E&&E.caseCh&&(X.CH||{})[id])E.caseCh(id,k);else orig(true)}
+function nsEqCase(n,k){var E=window.PCEQ;if(E&&E.caseP)E.caseP(n,k);else orig(true)}
 function nsEqJour(k){var E=window.PCEQ,C=X.CH||{},P=E.EQ.slice(),x=dte(k),reg="",h="";
   var lib=P.filter(function(p){return !E.get(k,p.n)}),cons=null;
   Object.keys(C).forEach(function(id){var c=C[id];if(cons||!c||c.st==="done")return;var b=E.besoin(id,k),q=E.qui(id,k).length;if(b>q)cons={id:id,n:c.n,m:b-q}});
   var CH=Object.keys(C).map(function(id){return C[id]}).filter(function(c){return c&&(E.qui(c.id,k).length||(c.st!=="done"&&E.besoin(c.id,k)>0))}).sort(function(a,b){return E.qui(b.id,k).length-E.qui(a.id,k).length});
-  CH.forEach(function(c){var m=E.besoin(c.id,k)-E.qui(c.id,k).length;if(m>0)reg+='<div class="ns-r"><span class="ns-rd"></span><span class="ns-tx"><b>'+esc(eqCourt(c.n))+"</b><small>Il manque "+m+" personne"+(m>1?"s":"")+"</small></span>"+(lib.length?'<button type="button" class="ns-bt" data-rfp="pl:'+esc(lib[0].n)+":"+esc(c.id)+":"+k+'">Placer</button>':'<button type="button" class="ns-bt" data-rfp="orig">Placer</button>')+"</div>"});
+  CH.forEach(function(c){var m=E.besoin(c.id,k)-E.qui(c.id,k).length;if(m>0)reg+='<div class="ns-r"><span class="ns-rd"></span><span class="ns-tx"><b>'+esc(eqCourt(c.n))+"</b><small>Il manque "+m+" personne"+(m>1?"s":"")+"</small></span>"+(lib.length?'<button type="button" class="ns-bt" data-rfp="pl:'+esc(lib[0].n)+":"+esc(c.id)+":"+k+'">Placer</button>':'<button type="button" class="ns-bt" data-rfp="cc:'+esc(c.id)+":"+k+'">Placer</button>')+"</div>"});
   P.forEach(function(p){var n=0;CH.forEach(function(c){if(E.get(k,p.n)===c.id)n++})});
   CH.forEach(function(c){var Q=E.qui(c.id,k),b=Math.max(E.besoin(c.id,k),Q.length),m=b-Q.length;
-    h+='<div class="ns-r" data-rfp="'+(window.PCCH&&PCCH.gerer?"chp:"+k+":"+esc(c.id):"orig")+'"><span class="ns-cv'+(m>0?" ns-rouge":"")+'"><b>'+Q.length+"/"+b+"</b><small>pers.</small></span>"+
+    h+='<div class="ns-r" data-rfp="'+(window.PCCH&&PCCH.gerer?"chp:"+k+":"+esc(c.id):"cc:"+esc(c.id)+":"+k)+'"><span class="ns-cv'+(m>0?" ns-rouge":"")+'"><b>'+Q.length+"/"+b+"</b><small>pers.</small></span>"+
       '<span class="ns-tx"><b>'+esc(eqCourt(c.n))+"</b><small>"+esc([c.v,E.heures?eqH(E.heures(c.id,k)):""].filter(Boolean).join(" · "))+"</small>"+(Q.length?"<small>"+esc(nsNoms(Q))+"</small>":"")+'</span><span class="ns-inis">'+Q.slice(0,3).map(function(p){return nsIni(p.n)}).join("")+"</span>"+NSCH+"</div>"});
   var A=P.filter(function(p){var v=E.get(k,p.n);return v&&!C[v]});
   if(A.length){var G={};A.forEach(function(p){var t=E.nomCase(E.get(k,p.n)).replace("Repos ou congé","Repos");(G[t]=G[t]||[]).push(p)});
-    Object.keys(G).forEach(function(t){h+='<div class="ns-r ns-libre" data-rfp="orig"><span class="ns-cv"><b>'+G[t].length+'</b><small>pers.</small></span><span class="ns-tx"><b>'+esc(t)+"</b><small>"+esc(nsNoms(G[t]))+"</small></span>"+NSCH+"</div>"})}
-  if(lib.length)h+='<div class="ns-r ns-libre" data-rfp="orig"><span class="ns-cv"><b>'+lib.length+'</b><small>pers.</small></span><span class="ns-tx"><b>Libre à placer</b><small>'+esc(nsNoms(lib))+"</small></span>"+NSCH+"</div>";
-  if(!h)h='<div class="ns-r ns-libre" data-rfp="orig"><span class="ns-tx"><b>Rien de prévu</b><small>Personne n’est placé ce jour</small></span>'+NSCH+"</div>";
+    Object.keys(G).forEach(function(t){h+='<div class="ns-r ns-libre" data-rfp="pp:'+k+'"><span class="ns-cv"><b>'+G[t].length+'</b><small>pers.</small></span><span class="ns-tx"><b>'+esc(t)+"</b><small>"+esc(nsNoms(G[t]))+"</small></span>"+NSCH+"</div>"})}
+  if(lib.length)h+='<div class="ns-r ns-libre" data-rfp="pp:'+k+'"><span class="ns-cv"><b>'+lib.length+'</b><small>pers.</small></span><span class="ns-tx"><b>Libre à placer</b><small>'+esc(nsNoms(lib))+"</small></span>"+NSCH+"</div>";
+  if(!h)h='<div class="ns-r ns-libre" data-rfp="pp:'+k+'"><span class="ns-tx"><b>Rien de prévu</b><small>Personne n’est placé ce jour</small></span>'+NSCH+"</div>";
+  reg=nsEqReg(k)+reg;
   return (reg?'<div class="ns-h">À régler · '+(reg.match(/ns-rd/g)||[]).length+'</div><div class="ns-grp ns-reg">'+reg+"</div>":"")+'<div class="ns-h ns-h1">'+esc(nsLab(k))+'</div><div class="ns-grp ns-main">'+h+"</div>"}
 function nsEqSem(k){var E=window.PCEQ,C=X.CH||{},P=E.EQ.slice(),x=dte(k),lun=plus(x,-((x.getDay()+6)%7)),J=[],LT=["D","L","M","M","J","V","S"],h="";for(var i=0;i<7;i++)J.push(plus(lun,i));
   var court=function(v){if(!v)return "";if(v==="bureau")return "Bur.";if(v==="repos")return "Congé";var c=C[v];if(c){var n=eqCourt(c.n).replace(/^(SCI|SARL|SAS|EURL|Cabinet)\s+/i,"").split(/\s+/);return n[0].length>6?n[0].slice(0,5)+".":n.length>1&&n[0].length<4?n[0]+" "+n[1][0]+".":n[0]}return E.nomCase(v).slice(0,5)};
   h+='<div class="ns-qr ns-qh"><span class="ns-qn"></span>'+J.map(function(y){var kk=iso(y);return '<span class="ns-qd'+(kk===TOD()?" ns-auj":"")+'"><small>'+LT[y.getDay()]+"</small><b>"+y.getDate()+"</b></span>"}).join("")+"</div>";
-  P.forEach(function(p){h+='<div class="ns-qr" data-rfp="orig"><span class="ns-qn">'+esc(p.n)+"</span>"+J.map(function(y){var kk=iso(y),v=E.get(kk,p.n),cl=!v?"ns-ql":v==="repos"||E.ABS&&E.ABS[v]?"ns-qc":C[v]?"":"ns-qb";
-      return '<span class="ns-qd'+(kk===TOD()?" ns-tc":"")+'"><i class="'+cl+'">'+esc(v?court(v):(y.getDay()%6?"Libre":""))+"</i></span>"}).join("")+"</div>"});
+  P.forEach(function(p){h+='<div class="ns-qr" data-rfp="cp:'+esc(p.n)+":"+k+'"><span class="ns-qn">'+esc(p.n)+"</span>"+J.map(function(y){var kk=iso(y),v=E.get(kk,p.n),cl=!v?"ns-ql":v==="repos"||E.ABS&&E.ABS[v]?"ns-qc":C[v]?"":"ns-qb";
+      return '<span class="ns-qd'+(kk===TOD()?" ns-tc":"")+'" data-rfp="cp:'+esc(p.n)+":"+kk+'"><i class="'+cl+'">'+esc(v?court(v):(y.getDay()%6?"Libre":""))+"</i></span>"}).join("")+"</div>"});
   h+='<div class="ns-qr ns-qm"><span class="ns-qn">Manque</span>'+J.map(function(y){var kk=iso(y),m=0;Object.keys(C).forEach(function(id){var c=C[id];if(c&&c.st!=="done"){var d0=E.besoin(id,kk)-E.qui(id,kk).length;if(d0>0)m+=d0}});return '<span class="ns-qd'+(kk===TOD()?" ns-tc":"")+'"><b>'+(m||"")+"</b></span>"}).join("")+"</div>";
-  return '<div class="ns-grp ns-main ns-eqs">'+h+"</div>"}
+  var rg=nsEqReg(k);
+  return (rg?'<div class="ns-h">À régler · '+(rg.match(/ns-rd/g)||[]).length+'</div><div class="ns-grp ns-reg">'+rg+"</div>":"")+'<div class="ns-grp ns-main ns-eqs">'+h+"</div>"}
 function nsEqMois(k){var E=window.PCEQ,C=X.CH||{},g=vueMois(k),reg="";
   /* « −1 » rouge à droite du numéro quand il manque quelqu'un ce jour-là */
   g=g.replace(/data-rfp="mo:(\d{4}-\d\d-\d\d)"><span>(\d+)<\/span>/g,function(all,kk,n){var m=0;Object.keys(C).forEach(function(id){var c=C[id];if(c&&c.st!=="done"){var d0=E.besoin(id,kk)-E.qui(id,kk).length;if(d0>0)m+=d0}});
     return 'data-rfp="mo:'+kk+'"><span>'+n+(m&&kk>=TOD()?'<em class="ns-moins">−'+m+"</em>":"")+"</span>"});
-  Object.keys(C).forEach(function(id){var c=C[id];if(!c||c.st==="done")return;var m=E.besoin(id,k)-E.qui(id,k).length;if(m>0)reg+='<div class="ns-r"><span class="ns-rd"></span><span class="ns-tx"><b>'+esc(eqCourt(c.n))+"</b><small>Il manque "+m+" personne"+(m>1?"s":"")+'</small></span><button type="button" class="ns-bt" data-rfp="orig">Placer</button></div>'});
+  Object.keys(C).forEach(function(id){var c=C[id];if(!c||c.st==="done")return;var m=E.besoin(id,k)-E.qui(id,k).length;if(m>0)reg+='<div class="ns-r"><span class="ns-rd"></span><span class="ns-tx"><b>'+esc(eqCourt(c.n))+"</b><small>Il manque "+m+" personne"+(m>1?"s":"")+'</small></span><button type="button" class="ns-bt" data-rfp="cc:'+esc(id)+":"+k+'">Placer</button></div>'});
+  reg=nsEqReg(k)+reg;
   return '<div class="ns-grp ns-mg">'+g+"</div>"+(reg?'<div class="ns-opt"><div class="ns-h">'+esc(nsLab(k))+' · à régler</div><div class="ns-grp ns-main">'+reg+"</div></div>":"")}
 function nsPlan(k){var h='<div class="rfx nsa nsp nsp-'+PT+'">'+nsPlTop(k),eq=PT==="equipe"&&window.PCEQ&&PCEQ.EQ&&PCEQ.EQ.length;
   if(PT==="jour"){h+=nsPMois(k)+nsBande(k)+nsPlJour(k)}
@@ -798,9 +828,9 @@ pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(
   if(v.indexOf("pd:")===0){var t=auj(),i=+v.slice(3);PSEL=iso(plus(t,i-XT));pl._h="";plan();return}
   if(v.indexOf("jr:")===0){PSEL=v.slice(3);PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan();return}
   if(v.indexOf("chp:")===0){var q2=v.split(":"),kj=q2[1],ids=q2[2]?[q2[2]]:chIds(kj),deJ=PT!=="jour";
-    var opt=function(keep){return {keep:keep,k:kj,equipe:PT==="equipe"?function(){orig(true)}:null,jourLab:deJ&&PT!=="equipe"?lab(kj):"",jour:deJ&&PT!=="equipe"?function(){PSEL=kj;PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan()}:null,apres:function(){pl._h="";plan()}}};
+    var opt=function(keep){return {keep:keep,k:kj,equipe:PT==="equipe"?function(){if(nsOn()&&ids.length===1)nsEqCh(ids[0],kj);else orig(true)}:null,jourLab:deJ&&PT!=="equipe"?lab(kj):"",jour:deJ&&PT!=="equipe"?function(){PSEL=kj;PT="jour";lsS("pc-rf-pl",PT);pl._h="";plan()}:null,apres:function(){pl._h="";plan()}}};
     if(ids.length===1){PCCH.gerer(ids[0],opt(false));return}
-    X.xopen(lab(kj),"Quel chantier ?",'<div class="chag-pp agg">'+ids.map(function(id){var c=X.CH[id];return '<button type="button" class="rfcd" data-rfch="'+esc(id)+'"><span class="rf-x"><b>'+esc(c.n)+"</b><small>"+esc([c.v,c.t].filter(Boolean).join(" · "))+'</small></span><span class="rf-rb">'+I.chd+"</span></button>"}).join("")+"</div>",'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
+    X.xopen(lab(kj),"Quel chantier ?",nsOn()?'<div class="nsf"><div class="ns-grp">'+ids.map(function(id){var c=X.CH[id];return nsfR('data-rfch="'+esc(id)+'"',null,c.n,[c.v,c.t].filter(Boolean).join(" · "))}).join("")+"</div></div>":'<div class="chag-pp agg">'+ids.map(function(id){var c=X.CH[id];return '<button type="button" class="rfcd" data-rfch="'+esc(id)+'"><span class="rf-x"><b>'+esc(c.n)+"</b><small>"+esc([c.v,c.t].filter(Boolean).join(" · "))+'</small></span><span class="rf-rb">'+I.chd+"</span></button>"}).join("")+"</div>",'<button class="btn" data-xclose style="width:100%">Fermer</button>',function(){
       $$("#x-in [data-rfch]").forEach(function(b){b.onclick=function(){PCCH.gerer(b.dataset.rfch,opt(true))}})});return}
   if(v.indexOf("mo:")===0){PSEL=v.slice(3);pl._h="";plan();jourFen(PSEL);return}
   if(v.indexOf("ya:")===0){if(window.PCGPS)PCGPS.ouvrir(v.slice(3));return}
@@ -808,6 +838,11 @@ pl.addEventListener("click",function(e){var a=e.target.closest("[data-rfp]");if(
   if(v==="add"&&PT==="equipe"||v==="eqadd"){eqAjout(psel());return}
   if(v==="add"){var b=$("#ev-add");if(b)b.click();return}
   if(v.indexOf("pl:")===0){var q=v.split(":");if(window.PCEQ){PCEQ.set(q[3],q[1],q[2]);if(X.toast)X.toast(q[1]+" placé",((X.CH||{})[q[2]]||{}).n||"");pl._h="";plan()}return}
+  if(v.indexOf("cc:")===0){var q3=v.split(":");nsEqCh(q3[1],q3[2]);return}
+  if(v.indexOf("cp:")===0){var q4=v.slice(3),i4=q4.lastIndexOf(":");nsEqCase(q4.slice(0,i4),q4.slice(i4+1));return}
+  if(v.indexOf("pp:")===0){nsEqGens(v.slice(3));return}
+  if(v.indexOf("abo:")===0||v.indexOf("abn:")===0){var ok=v.indexOf("abo:")===0,ab=window.PCEQ&&PCEQ.repondreAbs?PCEQ.repondreAbs(v.slice(4),ok):null;pl._h="";plan();if(ab&&X.toast)X.toast(ok?"Absence acceptée":"Absence refusée",ok?ab.qui+" le voit sur son téléphone.":ab.qui+" est prévenu.");return}
+  if(v.indexOf("pub:")===0){if(window.PCEQ&&PCEQ.publier){var N=PCEQ.publier(nsSemK(v.slice(4)));pl._h="";plan();if(X.toast)X.toast("Planning publié","Prévenu"+(N.length>1?"s":"")+" : "+N.join(", "))}return}
   if(v==="orig"){orig(true);return}});
 /* 8/12 Cyril « d'accord » : sur iPad et PC, on GLISSE un jour du chantier dans le Mois pour le déplacer (comme les grandes applis).
    Prendre le 1er jour = tout le chantier bouge ; prendre un jour du milieu = ce jour et la suite bougent. Aperçu avant de lâcher, « Annuler » après.
@@ -1206,7 +1241,7 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  /* 9/12 (fluidité) : d'abord on LIT tous les styles, ensuite on écrit (avant : lire / écrire en alternance recalculait la page à chaque bloc, ~0,4 s à chaque ouverture) */
  function scan(r,re){scanL([r],re)}
  function scanL(R,re){var L=[];R.forEach(function(r){if(!r||r.nodeType!==1||!r.isConnected)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;L.push(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))L.push(n)});
-  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;/* 11/12 nouveau style : les listes groupées gardent l'arrondi des maquettes validées (14 px, façon Apple) */if(t.closest(".nsa"))return false;/* 11/12 : même règle pour tout ce qui est passé au nouveau style (haut des pages, listes, Carte du Planning, Mois du chantier, haut des fenêtres) : coins de 14 px des maquettes */if(document.documentElement.classList.contains("ns")&&(t.closest(".ns-pb,#p-carte,#chag-mo,.rf-xh")||t.matches(".cf-li,.chrow,.ns-gt,.dp-bas,.fvw-gt")))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
+  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;/* 11/12 nouveau style : les listes groupées gardent l'arrondi des maquettes validées (14 px, façon Apple) */if(t.closest(".nsa"))return false;/* 11/12 : même règle pour tout ce qui est passé au nouveau style (haut des pages, listes, Carte du Planning, Mois du chantier, haut des fenêtres) : coins de 14 px des maquettes */if(document.documentElement.classList.contains("ns")&&(t.closest(".ns-pb,#p-carte,#chag-mo,.rf-xh,.nsf,#xsheet .ag-cal,#xsheet .agg-ap,#xsheet .agg-dp,#xsheet .agg-fd,#xsheet .agg-sw,#xsheet .eq-choix")||t.matches(".cf-li,.chrow,.ns-gt,.dp-bas,.fvw-gt")))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
   /* 9/12 iPad : « contient une photo ou un bloc arrondi » est lu aussi AVANT d'écrire (sinon ~0,3 s de recalculs à chaque page sur iPad) */
   lis(L);L.forEach(function(t){prend(t,re)});VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})}
  /* les tuiles sont redessinées souvent : on les prend tout de suite (avant l'affichage), pas après coup */
