@@ -484,13 +484,26 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
     big=gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},s=GROS[v][1]();
       return '<button type="button" class="rf-bg'+(s[1]?" rf-dk":"")+'" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'">'+grosNb(s[0])+'<span class="rfic"><span class="rf-ri">'+(it?it.ico:i.ico||"")+'</span></span>'+NSGO+'<span style="min-width:0"><b>'+GROS[v][0]+'</b><small class="'+(s[2]?"rf-red":"")+'">'+esc(s[0])+"</small></span></button>"}).join(""),
     sm=items.filter(function(x){return gros.indexOf(x.v)<0}).map(function(x){return '<button type="button" class="rf-sm" data-f2m="'+esc(x.v)+'" data-n0="'+(x.n||0)+'" data-nom="'+esc(x.nom.toLowerCase())+'">'+petitH(x.v,x.n)+'<span class="rf-ri">'+x.ico+"</span>"+NSGO+"<span>"+esc(x.nom)+"</span></button>"}).join("");
+  /* 11/12 soir Cyril (« Tout l'Espace j'aime pas du tout comme ça », « les icônes dans les carrés noirs non plus », « c'est pas dans le style décidé hier, Apple ferait quoi ? ») :
+     comme les Rappels de l'iPhone : les 4 essentiels en petites cartes (icône seule, nombre en haut à droite, rouge si à faire, nom dessous),
+     puis tout le reste en une liste façon Réglages (les mêmes rangées que l'Accueil). Mêmes boutons data-f2m : tout reste branché. */
+  if(NS){var NB=function(t){var m=/^\D{0,3}(\d+)/.exec(String(t||""));return m?m[1]:""};
+    big=gros.map(function(v){var it=items.filter(function(x){return x.v===v})[0],i=info(v)||{},s=GROS[v][1](),n=NB(s[0]),al=s[1]||s[2]||/valider|retard|envoyer|ranger/.test(s[0]);
+      return '<button type="button" class="ns-tc'+(al?" al":"")+'" data-f2m="'+v+'" data-nom="'+esc((GROS[v][0]).toLowerCase())+'"><span class="ns-tci">'+(it?it.ico:i.ico||"")+'</span>'+(n?'<em>'+n+'</em>':"")+'<span class="ns-tct"><b>'+GROS[v][0]+'</b><small>'+esc(n?String(s[0]).replace(/^\D{0,3}\d+\s*/,""):s[0])+"</small></span></button>"}).join("");
+    var rang=function(x){var k=petitN(x.v),n=x.n||k[0]||"",al=!!x.n||!!(k[0]&&k[1]);
+      return '<button type="button" class="ns-r" data-f2m="'+esc(x.v)+'" data-nom="'+esc(x.nom.toLowerCase())+'"><span class="ns-ic">'+x.ico+(al?'<i class="ns-dot"></i>':"")+'</span><span class="ns-tx"><b>'+esc(x.nom)+"</b></span>"+(n?'<span class="ns-tl-n">'+n+"</span>":"")+NSCH+"</button>"};
+    /* les outils d'abord, puis le compte (Options, Réglages) dans un groupe à part, comme les Réglages de l'iPhone */
+    var cpt=["options","reglages"],ord=["creer","cotes","plans","prix","produits"];
+    sm=items.filter(function(x){return gros.indexOf(x.v)<0});
+    var o1=sm.filter(function(x){return cpt.indexOf(x.v)<0}).sort(function(a,b){var i=ord.indexOf(a.v),j=ord.indexOf(b.v);return (i<0?99:i)-(j<0?99:j)}),o2=sm.filter(function(x){return cpt.indexOf(x.v)>=0});
+    sm=(o1.length?'<div class="ns-grp">'+o1.map(rang).join("")+"</div>":"")+(o2.length?'<div class="ns-grp">'+o2.map(rang).join("")+"</div>":"")}
   pan.classList.add("rfm","rfx");pan.classList.toggle("ns-tout",NS);
   var demo=!!(A.donnees()||{}).demo;
   pan.innerHTML='<div class="rfb"><div class="rft"><h1>Tout l’Espace</h1>'+(demo?'<button type="button" class="rfdemo" data-rfcx="1" aria-label="Mode démo : se connecter">Démo</button>':"")+'<span style="margin-left:auto"></span><button type="button" class="rfnu" data-f2th="1" aria-label="'+(INV()?"Passer en jour":nuit?"Passer en inversé":"Passer en nuit")+'">'+(INV()?I.soleil:nuit?I.inv:I.lune)+
     '</button><button type="button" class="rfav" data-f2m="reglages" aria-label="Mon compte et réglages">'+esc((prenom()||"?").slice(0,2).toUpperCase())+"</button></div>"+
     '<label class="rfq">'+I.loupe+'<input type="search" id="rfm-q" autocomplete="off" enterkeyhint="go" placeholder="Chercher ou dire un écran…"><button type="button" class="rf-mi" data-f2m="micro" aria-label="Parler">'+I.mic+"</button></label>"+
     (sc?'<button type="button" class="rfsc" data-f2m="cliky"><span style="min-width:0;text-align:left"><b>Scanner</b><small>Un prix, un plan, une facture…'+(NS?" ":"<br>")+'Cliky s’en occupe</small></span><span class="rf-go">'+I.scan+"</span>"+(NS?NSCH:"")+"</button>":"")+
-    '</div><div class="rfmo">'+big+sm+'<p class="rf-vide" hidden>Aucun écran ne porte ce nom.</p></div>';
+    '</div><div class="rfmo'+(NS?" ns-tl":"")+'">'+(NS?'<div class="ns-tcs">'+big+"</div>":big)+sm+'<p class="rf-vide" hidden>Aucun écran ne porte ce nom.</p></div>';
   /* 4/12 16h56 « Cliky ne rend pas bien » : la marque d'option sort du coin (rond laiton qui débordait) et se range DANS la tuile, en haut à droite, au trait fin gris */
   $$(".rfmo .pc-optm",pan).forEach(function(o){var t=o.closest(".rf-bg,.rf-sm");if(t&&o.parentNode!==t){t.appendChild(o);o.classList.add("rf-opt")}});
   calMo();requestAnimationFrame(calMo);
@@ -501,7 +514,7 @@ function mosaique(){if(!pan||!tel())return;var B=$$("[data-f2m]",pan).filter(fun
    vont jusqu'à 14 px au-dessus de la barre du bas (sa place finale, même pendant qu'elle remonte en glissant), sur toutes les tailles (recalculé quand la taille change).
    Seule la hauteur change : mêmes tuiles, même ordre, mêmes proportions (grandes = 1,3 × petites). */
 function calMo(){var mo=pan&&$(".rfmo",pan);if(!mo||!mo.offsetParent)return;var nb=nav&&nav.querySelector(".rf-pil"),nh=nav&&nav.offsetHeight,bas=(nb&&nh?innerHeight-(parseFloat(getComputedStyle(nav).bottom)||0)-nh+(nb.offsetParent===nav?nb.offsetTop:0):innerHeight-80)-14,t=mo.getBoundingClientRect().top,k=Math.max(1,Math.ceil($$(".rf-sm",mo).length/4));
-  if(NS){calMoNS(mo,bas-t);requestAnimationFrame(function(){nomsMo(mo)});return}
+  if(NS){if(mo.classList.contains("ns-tl"))return;calMoNS(mo,bas-t);requestAnimationFrame(function(){nomsMo(mo)});return}
   mo.style.setProperty("--rfmo-r","repeat(2,1.3fr) repeat("+k+",1fr)");if(bas-t>120)mo.style.setProperty("--rfmo-h",Math.floor(bas-t)+"px");requestAnimationFrame(function(){nomsMo(mo)})}
 /* 11/12 nouveau style (consigne « jamais de blocs allongés, s'il reste du vide tant pis ») : les tuiles ont une forme FIXE
    (petite = la tuile de l'Accueil 174 × 222, grande = 2 petites de large × 1,3 petite de haut, la proportion validée de la mosaïque).
@@ -1224,7 +1237,7 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  /* 9/12 (fluidité) : d'abord on LIT tous les styles, ensuite on écrit (avant : lire / écrire en alternance recalculait la page à chaque bloc, ~0,4 s à chaque ouverture) */
  function scan(r,re){scanL([r],re)}
  function scanL(R,re){var L=[];R.forEach(function(r){if(!r||r.nodeType!==1||!r.isConnected)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;L.push(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))L.push(n)});
-  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;/* 11/12 nouveau style : les listes groupées gardent l'arrondi des maquettes validées (14 px, façon Apple) */if(t.closest(".nsa,.nsl"))return false;/* 11/12 : même règle pour tout ce qui est passé au nouveau style (haut des pages, listes, Carte du Planning, Mois du chantier, haut des fenêtres) : coins de 14 px des maquettes */if(document.documentElement.classList.contains("ns")&&(t.closest(".ns-pb,#p-carte,#chag-mo,.rf-xh")||t.matches(".cf-li,.chrow,.ns-gt,.dp-bas,.fvw-gt")))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
+  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;/* 11/12 nouveau style : les listes groupées gardent l'arrondi des maquettes validées (14 px, façon Apple) */if(t.closest(".nsa,.nsl"))return false;/* 11/12 : même règle pour tout ce qui est passé au nouveau style (haut des pages, listes, Carte du Planning, Mois du chantier, haut des fenêtres) : coins de 14 px des maquettes */if(document.documentElement.classList.contains("ns")&&(t.closest(".ns-pb,#p-carte,#chag-mo,.rf-xh,.ns-tl")||t.matches(".cf-li,.chrow,.ns-gt,.dp-bas,.fvw-gt")))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
   /* 9/12 iPad : « contient une photo ou un bloc arrondi » est lu aussi AVANT d'écrire (sinon ~0,3 s de recalculs à chaque page sur iPad) */
   lis(L);L.forEach(function(t){prend(t,re)});VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})}
  /* les tuiles sont redessinées souvent : on les prend tout de suite (avant l'affichage), pas après coup */
