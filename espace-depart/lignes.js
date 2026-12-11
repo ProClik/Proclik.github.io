@@ -63,7 +63,9 @@
  function suit(z){if(z._nslRo||!window.ResizeObserver)return;z._nslRo=new ResizeObserver(function(){if(!z.isConnected){z._nslRo.disconnect();return}
   if(z._nslH!=null&&z.dataset.nslp&&Math.abs(z.clientHeight-z._nslH)>6){raz(z);tout()}});z._nslRo.observe(z)}
  var t=0;function tout(){clearTimeout(t);t=setTimeout(function(){[].forEach.call(d.querySelectorAll(Z),pages)},30)}
- function go(){var xi=d.getElementById('x-in');if(!xi){if(window.PCADM)return;/* 11/12 : l'Admin n'a pas de #x-in, il recoupe lui-même ses zones (admin/adns.js) */return setTimeout(go,300)}new MutationObserver(tout).observe(xi,{childList:true,subtree:true});
+ /* 11/12 : lancé une seule fois, page chargée ; plus d'attente « toutes les 300 ms » quand il n'y a pas de fenêtre (#x-in) :
+    l'Espace a toujours #x-in dans sa page ; une page sans #x-in (Admin) ne fait rien tourner pour rien */
+ function go(){if(window.PCADM)return;/* l'Admin recoupe lui-même ses zones (admin/adns.js) */var xi=d.getElementById('x-in');if(xi)new MutationObserver(tout).observe(xi,{childList:true,subtree:true});
   new MutationObserver(function(M){if(M.some(function(m){var t=m.target;return t.closest&&t.closest('.vov,#dsv')&&!(m.type==='attributes'&&t.closest('.nsl'))}))tout()}).observe(d.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']})/* un onglet de la fenêtre du pré-devis qui s'affiche : ses lignes se coupent en pages à ce moment-là */;
   /* nouvelle taille d'écran (iPad tourné) : on recoupe les pages */
   addEventListener('resize',function(){[].forEach.call(d.querySelectorAll(Z),raz);tout()})}
