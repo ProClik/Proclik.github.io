@@ -914,12 +914,17 @@ function camPan(el,ferme){var g=document.createElement('div');g.className='cam-g
  /* 12/12 17h42 Cyril : en plein écran, le titre de la page reste visible au-dessus de l'appareil */
  /* 12/12 19h40 Cyril « monter encore un peu le plein écran » : l'appareil s'arrête juste sous le TITRE de ce qu'on voit
     (le 1er grand texte en haut, réellement visible : Scanner, nom du chantier…), plus sous une recherche ou une tuile. */
- function sousTitre(){var pe=el.style.pointerEvents,pd=dim.style.pointerEvents;el.style.pointerEvents=dim.style.pointerEvents='none';var bt=null;
+ function sousTitre(){var pe=el.style.pointerEvents,pd=dim.style.pointerEvents;el.style.pointerEvents=dim.style.pointerEvents='none';var bt=null,btEl=null;
   [].forEach.call(document.querySelectorAll('h1,h2,h3,b,strong,span,p,div,a'),function(t){if(t.childElementCount||el.contains(t)||!t.textContent.trim())return;var r=t.getBoundingClientRect();
    if(!r.width||!r.height||r.top<0||r.top>170||(bt&&r.top>=bt.top))return;if(parseFloat(getComputedStyle(t).fontSize)<19)return;
-   var x=document.elementFromPoint(r.left+Math.min(r.width/2,14),r.top+r.height/2);if(!x||(x!==t&&!t.contains(x)&&!x.contains(t)))return;bt=r});
+   var x=document.elementFromPoint(r.left+Math.min(r.width/2,14),r.top+r.height/2);if(!x||(x!==t&&!t.contains(x)&&!x.contains(t)))return;bt=r;btEl=t});
+  /* 12/12 20h23 Cyril « réduis un peu, c'est trop haut » : on laisse aussi la petite phrase sous le titre (même bloc) */
+  var bb=bt?bt.bottom:0;if(bt&&btEl&&btEl.parentElement)[].forEach.call(btEl.parentElement.querySelectorAll('*'),function(t){if(t.childElementCount||!t.textContent.trim())return;var r=t.getBoundingClientRect();if(r.width&&r.height&&r.top>=bt.top&&r.bottom<230&&r.bottom>bb)bb=r.bottom});
+  /* et jamais un texte coupé en deux par le haut de l'appareil : on s'arrête sous ce texte */
+  var y=bt?bb+12:96;[].forEach.call(document.querySelectorAll('h1,h2,h3,b,strong,span,p,div,a,small'),function(t){if(t.childElementCount||el.contains(t)||!t.textContent.trim())return;var r=t.getBoundingClientRect();if(!r.width||r.top>=y||r.bottom<=y-4||r.bottom>260)return;
+   var x=document.elementFromPoint(r.left+Math.min(r.width/2,14),r.top+r.height/2);if(!x||(x!==t&&!t.contains(x)&&!x.contains(t)))return;y=Math.max(y,r.bottom+10)});
   el.style.pointerEvents=pe;dim.style.pointerEvents=pd;
-  el.style.setProperty('--cam-top',(bt?Math.round(bt.bottom+12):96)+'px')}
+  el.style.setProperty('--cam-top',Math.round(y)+'px')}
  new MutationObserver(function(){if(el.classList.contains('cam-plein'))sousTitre()}).observe(el,{attributes:true,attributeFilter:['class']});
  if(el.classList.contains('cam-plein'))sousTitre();
  /* 12/12 19h10 Cyril « trop brut, on a l'impression que ça bug » : comme dans Claude, le panneau suit le doigt, puis se pose
