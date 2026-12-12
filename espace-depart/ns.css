@@ -712,3 +712,10 @@ html[data-theme=dark] #aj-m .aj-x,html[data-theme=dark] #aj-m .aj-i{background:r
 #ch-cam:not(.cam-plein) .cam-b{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
 @media (min-width:701px){#ch-cam:not(.cam-plein) .cam-b{padding-bottom:22px}}
 #ch-cam .cam-der:empty:not([style*=url])~.cam-ok{visibility:hidden}
+/* 12/12 (fil Chantiers) : sans accès à l'appareil, dans le panneau : plus de bulle « Placez la 1re page » par-dessus, explication qui tient (SE), Terminé visible */
+#ch-cam.cam-sans .cam-sc{display:none}
+#ch-cam.cam-sans .cam-der:empty:not([style*=url])~.cam-ok{visibility:visible}
+#ch-cam.cam-sans:not(.cam-plein) .cam-ko{top:78px;bottom:96px;transform:none;align-content:center;gap:6px}
+#ch-cam.cam-sans:not(.cam-plein) .cam-ko b{font-size:19px}
+#ch-cam.cam-sans:not(.cam-plein) .cam-ko small{font-size:13px;line-height:1.35}
+#ch-cam.cam-sans:not(.cam-plein) .cam-alt{margin-top:4px;padding:13px 20px;font-size:15px}
