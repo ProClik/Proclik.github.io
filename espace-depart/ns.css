@@ -904,3 +904,26 @@ html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t
 html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #rfpl .ns-mg .rf-2l .rf-br em .rf-sn,html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #rfpl .ns-mg .rf-mb:has(.rf-plus) .rf-br em .rf-sn{font-size:12.5px!important;line-height:15px!important}
 html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #rfpl .ns-mg .rf-mb:not(.rf-2l) .rf-br.d.f em .rf-sn{font-size:12px!important;line-height:15px!important;max-height:30px}
 }
+/* 12/12 Cyril : sur SE (320 px) le logo montait sur la pilule micro / scanner → pilule resserrée sur les petits écrans (toutes les pages) */
+@media (max-width:359px){html.ns .ns-top .ns-pil button,html.ns .ns-pil button{padding:0 12px!important}html.ns .ns-pil svg{width:21px;height:21px}}
+@media (max-width:359px){html.ns .ns-top{padding-left:4px!important;padding-right:4px!important}}
+@media (max-width:359px){html.ns .ns-mo{font-size:15px!important;white-space:nowrap;gap:6px}html.ns .ns-mo button{font-size:13px!important}}
+/* 12/12 Carte : les 3 zones tiennent sur la ligne (« Rhône-Al… » coupé) ; sur SE, fondu à droite = ça glisse */
+@media (max-width:700px){html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19):not(#a20) #p-carte .pcm-ui button{font-size:12.5px!important;padding-left:8px!important;padding-right:8px!important;margin:0!important}html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19):not(#a20) #p-carte .pcm-ui{gap:4px!important}}
+@media (max-width:359px){
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19):not(#a20) #p-carte .pcm-ui{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}}
+/* 12/12 Équipe › Semaine sur le plus petit iPhone (320 × 568) : tout tient au-dessus de la barre ; noms des personnes entiers */
+.ns-qr{grid-template-columns:70px repeat(7,1fr)}
+@media (max-width:359px){
+#rfpl .nsp .ns-qr{grid-template-columns:60px repeat(7,1fr)}#rfpl .nsp .ns-qn{font-size:12px!important;padding-left:8px}
+#rfpl .nsp .ns-eqt{padding-top:10px!important;padding-bottom:0!important}
+#rfpl .nsp .ns-eqt+.ns-h,#rfpl .nsp .ns-h:has(+.ns-reg){padding-top:8px!important;padding-bottom:4px!important;font-size:17px!important;margin:0!important}
+#rfpl .nsp .ns-reg .ns-abs{padding-top:8px!important;padding-bottom:8px!important}#rfpl .nsp .ns-reg .ns-abs .ns-bt{padding:6px 12px!important;font-size:13px!important}
+#rfpl .nsp .ns-reg{margin-bottom:8px!important}
+#rfpl .nsp .ns-eqs .ns-qr{min-height:24px!important}#rfpl .nsp .ns-eqs .ns-qh{min-height:30px!important}
+#rfpl .nsp .ns-eqo{flex-wrap:nowrap;gap:6px;margin-top:6px!important}#rfpl .nsp .ns-eqo .ns-bt{font-size:12.5px!important;padding:7px 11px!important}
+}
+@media (max-width:359px){#rfpl .nsp .ns-reg+.ns-eqs{margin-top:4px!important}#rfpl .nsp .ns-reg{margin-bottom:0!important}#rfpl .nsp .ns-eqt{padding-top:6px!important}}
+@media (max-width:359px){#rfpl .nsp .ns-eqt{gap:4px!important;padding-left:8px!important;padding-right:8px!important}#rfpl .nsp .ns-eqt b{font-size:15px!important;gap:3px!important}#rfpl .nsp .ns-eqt .ns-fl{width:24px!important;height:24px!important}#rfpl .nsp .ns-eqt .ns-seg2 button{padding:0 5px!important;font-size:12px!important}}
+/* 12/12 plus petit iPhone (320 px) : le titre des fenêtres tient sur une ligne (« Mardi 15 décembre ») ; ce qui est dessous ne passe plus sous la barre */
+@media (max-width:359px){html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19):not(#a20):not(#a21) #xsheet .xhead h2,html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19):not(#a20):not(#a21) #xsheet #x-t{font-size:24px!important;line-height:1.15!important}}
