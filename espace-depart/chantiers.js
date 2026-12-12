@@ -920,6 +920,8 @@ function camPan(el,ferme){var g=document.createElement('div');g.className='cam-g
    var x=document.elementFromPoint(r.left+Math.min(r.width/2,14),r.top+r.height/2);if(!x||(x!==t&&!t.contains(x)&&!x.contains(t)))return;bt=r;btEl=t});
   /* 12/12 20h23 Cyril « réduis un peu, c'est trop haut » : on laisse aussi la petite phrase sous le titre (même bloc) */
   var bb=bt?bt.bottom:0;if(bt&&btEl&&btEl.parentElement)[].forEach.call(btEl.parentElement.querySelectorAll('*'),function(t){if(t.childElementCount||!t.textContent.trim())return;var r=t.getBoundingClientRect();if(r.width&&r.height&&r.top>=bt.top&&r.bottom<230&&r.bottom>bb)bb=r.bottom});
+  /* 12/12 20h30 Cyril « baisse-le sous le bloc noir » : s'il y a un bloc de fond autour du titre (bloc noir), on s'arrête dessous */
+  if(btEl){var a=btEl,blk=null;while(a&&a!==document.body){var ra=a.getBoundingClientRect();if(ra.height>innerHeight*.45)break;var bg=getComputedStyle(a).backgroundColor;if(bg&&bg!=='transparent'&&!/rgba\(.*,\s*0\)$/.test(bg))blk=ra;a=a.parentElement}if(blk&&blk.bottom>bb)bb=blk.bottom}
   /* et jamais un texte coupé en deux par le haut de l'appareil : on s'arrête sous ce texte */
   var y=bt?bb+12:96;[].forEach.call(document.querySelectorAll('h1,h2,h3,b,strong,span,p,div,a,small'),function(t){if(t.childElementCount||el.contains(t)||!t.textContent.trim())return;var r=t.getBoundingClientRect();if(!r.width||r.top>=y||r.bottom<=y-4||r.bottom>260)return;
    var x=document.elementFromPoint(r.left+Math.min(r.width/2,14),r.top+r.height/2);if(!x||(x!==t&&!t.contains(x)&&!x.contains(t)))return;y=Math.max(y,r.bottom+10)});
