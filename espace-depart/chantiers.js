@@ -900,6 +900,10 @@ function camPan(el,ferme){var g=document.createElement('div');g.className='cam-g
  var dim=document.createElement('div');dim.id='ch-camdim';el.parentNode.insertBefore(dim,el);
  dim.addEventListener('click',function(){ferme()});
  var mo=new MutationObserver(function(){if(!el.isConnected){dim.remove();mo.disconnect()}});mo.observe(el.parentNode,{childList:true});
+ /* 12/12 17h42 Cyril : en plein écran, le titre de la page reste visible au-dessus de l'appareil */
+ function sousTitre(){var b=0;[].forEach.call(document.querySelectorAll('.rf-t,.rfpg h1,.rfpg h2,#rfpgh b,.ns-pb .rf-t'),function(t){if(el.contains(t))return;var r=t.getBoundingClientRect();if(r.width&&r.height&&r.top>=0&&r.bottom<220&&r.bottom>b)b=r.bottom});
+  el.style.setProperty('--cam-top',(b?Math.round(b+12):96)+'px')}
+ new MutationObserver(function(){if(el.classList.contains('cam-plein'))sousTitre()}).observe(el,{attributes:true,attributeFilter:['class']});
  var y0=null,t0=0;function bas(dy){if(dy<-40)el.classList.add('cam-plein');else if(dy>40){if(el.classList.contains('cam-plein'))el.classList.remove('cam-plein');else ferme()}}
  g.addEventListener('pointerdown',function(e){y0=e.clientY;t0=Date.now();try{g.setPointerCapture(e.pointerId)}catch(_){}});
  g.addEventListener('pointerup',function(e){if(y0==null)return;var dy=e.clientY-y0;y0=null;if(Math.abs(dy)<8&&Date.now()-t0<400)el.classList.toggle('cam-plein');else bas(dy)});

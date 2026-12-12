@@ -722,6 +722,6 @@ html[data-theme=dark] #aj-m .aj-x,html[data-theme=dark] #aj-m .aj-i{background:r
 /* 12/12 17h36 Cyril : plus de carré noir « Appareil » dans la rangée (doublon de la ligne Appareil photo) ;
    plein écran comme Claude : l'appareil ne monte pas jusqu'en haut, il laisse voir le haut de l'écran, coins du haut arrondis */
 #aj-m .aj-cam{display:none}
-#ch-cam.cam-plein{top:calc(env(safe-area-inset-top,0px) + 54px);border-radius:36px 36px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+#ch-cam.cam-plein{top:var(--cam-top,calc(env(safe-area-inset-top,0px) + 96px));border-radius:36px 36px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 #ch-cam.cam-plein .cam-h{padding-top:20px}
-@media (min-width:701px){#ch-cam.cam-plein{left:50%;right:auto;width:min(620px,calc(100vw - 48px));transform:translateX(-50%);top:48px;bottom:96px;height:auto;border-radius:40px}}
+@media (min-width:701px){#ch-cam.cam-plein{left:50%;right:auto;width:min(620px,calc(100vw - 48px));transform:translateX(-50%);top:var(--cam-top,96px);bottom:96px;height:auto;border-radius:40px}}
