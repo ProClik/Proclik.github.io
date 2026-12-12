@@ -912,20 +912,24 @@ function camPan(el,ferme){var g=document.createElement('div');g.className='cam-g
  dim.addEventListener('click',function(){ferme()});
  var mo=new MutationObserver(function(){if(!el.isConnected){dim.remove();mo.disconnect()}});mo.observe(el.parentNode,{childList:true});
  /* 12/12 17h42 Cyril : en plein écran, le titre de la page reste visible au-dessus de l'appareil */
- function sousTitre(){var b=0;
-  /* 12/12 19h40 Cyril « monter encore un peu le plein écran » : dans une fenêtre (Scanner…), juste sous son titre, pas sous la recherche */
-  var xt=document.querySelector('#xsheet.on #x-t');if(xt){var rx=xt.getBoundingClientRect();if(rx.width&&rx.height&&rx.top>=0&&rx.bottom<220){el.style.setProperty('--cam-top',Math.round(rx.bottom+12)+'px');return}}
-  [].forEach.call(document.querySelectorAll('.rf-t,.rfpg h1,.rfpg h2,#rfpgh b,.ns-pb .rf-t'),function(t){if(el.contains(t))return;var r=t.getBoundingClientRect();if(r.width&&r.height&&r.top>=0&&r.bottom<220&&r.bottom>b)b=r.bottom});
-  el.style.setProperty('--cam-top',(b?Math.round(b+12):96)+'px')}
+ /* 12/12 19h40 Cyril « monter encore un peu le plein écran » : l'appareil s'arrête juste sous le TITRE de ce qu'on voit
+    (le 1er grand texte en haut, réellement visible : Scanner, nom du chantier…), plus sous une recherche ou une tuile. */
+ function sousTitre(){var pe=el.style.pointerEvents,pd=dim.style.pointerEvents;el.style.pointerEvents=dim.style.pointerEvents='none';var bt=null;
+  [].forEach.call(document.querySelectorAll('h1,h2,h3,b,strong,span,p,div,a'),function(t){if(t.childElementCount||el.contains(t)||!t.textContent.trim())return;var r=t.getBoundingClientRect();
+   if(!r.width||!r.height||r.top<0||r.top>170||(bt&&r.top>=bt.top))return;if(parseFloat(getComputedStyle(t).fontSize)<19)return;
+   var x=document.elementFromPoint(r.left+Math.min(r.width/2,14),r.top+r.height/2);if(!x||(x!==t&&!t.contains(x)&&!x.contains(t)))return;bt=r});
+  el.style.pointerEvents=pe;dim.style.pointerEvents=pd;
+  el.style.setProperty('--cam-top',(bt?Math.round(bt.bottom+12):96)+'px')}
  new MutationObserver(function(){if(el.classList.contains('cam-plein'))sousTitre()}).observe(el,{attributes:true,attributeFilter:['class']});
+ if(el.classList.contains('cam-plein'))sousTitre();
  /* 12/12 19h10 Cyril « trop brut, on a l'impression que ça bug » : comme dans Claude, le panneau suit le doigt, puis se pose
     tout seul (plein écran, moitié, ou fermé) selon l'endroit et l'élan ; même courbe que les feuilles de l'iPhone. */
  function hPan(){var h=innerHeight;return innerWidth>700?h-96-Math.min(620,.58*h):Math.max(0,Math.min(.48*h,h-340))}
- function hPlein(){sousTitre();return parseFloat(getComputedStyle(el).getPropertyValue('--cam-top'))||96}
+ function hPlein(){return parseFloat(getComputedStyle(el).getPropertyValue('--cam-top'))||96}
  var y0=null,t0=0,top0=0,tr=0,pts=[],tCur=0;
  function pose(plein){el.classList.remove('cam-tire');el.classList.toggle('cam-plein',plein);el.style.top='';el.style.translate='';dim.style.opacity=''}
  el._pcSortie=function(cb){if(el._pcPart)return;el._pcPart=1;el.classList.remove('cam-tire');el.style.pointerEvents='none';el.style.translate='0 calc(100% + 140px)';el.style.boxShadow='none';dim.style.opacity='0';dim.style.transition='opacity .3s';setTimeout(function(){dim.remove();cb()},330)};
- g.addEventListener('pointerdown',function(e){y0=e.clientY;t0=Date.now();top0=el.getBoundingClientRect().top;tr=0;pts=[[y0,t0]];try{g.setPointerCapture(e.pointerId)}catch(_){}});
+ g.addEventListener('pointerdown',function(e){sousTitre();y0=e.clientY;t0=Date.now();top0=el.getBoundingClientRect().top;tr=0;pts=[[y0,t0]];try{g.setPointerCapture(e.pointerId)}catch(_){}});
  g.addEventListener('pointermove',function(e){if(y0==null)return;var dy=e.clientY-y0;if(!tr&&Math.abs(dy)<6)return;
   if(!tr){tr=1;el.classList.add('cam-tire')}var mn=hPlein(),pn=hPan(),t=top0+dy;if(t<mn)t=mn-Math.pow(mn-t,.8)*.35;tCur=t;
   /* sous la moitié : le panneau entier descend (il ne se tasse pas) */
