@@ -832,3 +832,26 @@ html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .
 html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br em .rf-nm{text-shadow:none!important}
 /* maquette : 3e chantier et plus le même jour = « +N » gris dans le coin du jour (toucher le jour = la liste complète) */
 html.ns.ns-mq body:not(#z):not(#y):not(#x):not(#w) #rfpl .ns-mg .rf-plus{position:absolute;top:12px;right:1px;z-index:4;font-size:10px;font-weight:700;line-height:12px;color:var(--ns-mu);letter-spacing:-.02em}
+/* 12/12 17h MAQUETTE 3 (?mq=3) : chiffres seuls en haut, blocs gris dessous (au plus 2, même hauteur, nom entier), puis « +N autres » */
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-br{top:37px!important;bottom:4px!important;height:auto!important;border-radius:0!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-br.d{border-top-left-radius:8px!important;border-bottom-left-radius:8px!important;left:2px!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-br.f{border-top-right-radius:8px!important;border-bottom-right-radius:8px!important;right:2px!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-br em{top:50%!important;bottom:auto!important;transform:translateY(-50%);left:6px!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-br em .rf-nm{flex-direction:column!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-2l .rf-br.l0{top:35px!important;bottom:auto!important;height:17px!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-2l .rf-br.l1{top:54px!important;bottom:auto!important;height:17px!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-2l .rf-br em{display:flex!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-2l .rf-br em .rf-nm{flex-direction:row!important;align-items:baseline!important;gap:4px!important;width:100%!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-2l .rf-br em .rf-nm b{font-size:10.5px!important;line-height:12px!important;flex:0 1 auto!important;min-width:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-2l .rf-br em small{display:none!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-plus{position:absolute!important;top:auto!important;bottom:0!important;left:4px!important;right:auto!important;font-size:9.5px!important;font-weight:600!important;line-height:11px!important;color:var(--ns-mu)!important;white-space:nowrap}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rfmg .rf-pts{position:absolute!important;top:29px!important;left:0!important;right:0!important;margin:0!important;display:flex!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-2l .rf-pts{display:none!important}
+@media (max-height:700px){
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-br{top:27px!important;bottom:3px!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-2l .rf-br.l0{top:27px!important;height:12px!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-2l .rf-br.l1{top:41px!important;height:12px!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-2l .rf-br em .rf-nm b{font-size:9px!important;line-height:11px!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-br em small,html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-plus,html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-br em .rf-pb{display:none!important}
+html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rfmg .rf-pts{top:22px!important}html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u) #rfpl .ns-mg .rf-mb:has(.rf-br) .rf-pts{display:none!important}
+}
