@@ -927,3 +927,26 @@ html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):n
 @media (max-width:359px){#rfpl .nsp .ns-eqt{gap:4px!important;padding-left:8px!important;padding-right:8px!important}#rfpl .nsp .ns-eqt b{font-size:15px!important;gap:3px!important}#rfpl .nsp .ns-eqt .ns-fl{width:24px!important;height:24px!important}#rfpl .nsp .ns-eqt .ns-seg2 button{padding:0 5px!important;font-size:12px!important}}
 /* 12/12 plus petit iPhone (320 px) : le titre des fenêtres tient sur une ligne (« Mardi 15 décembre ») ; ce qui est dessous ne passe plus sous la barre */
 @media (max-width:359px){html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19):not(#a20):not(#a21) #xsheet .xhead h2,html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19):not(#a20):not(#a21) #xsheet #x-t{font-size:24px!important;line-height:1.15!important}}
+/* 12/12 oui Cyril : Équipe › Mois, le « −1 » collé au chiffre est retiré (le bloc montre déjà « −2 » en rouge) — maquette 3 */
+html.ns.ns-mq3 #rfpl .ns-mg .ns-moins{display:none!important}
+/* 12/12 oui Cyril : rond noir = aujourd'hui seulement → « Y aller » en rond gris dans le Planning et la fenêtre d'un jour */
+html.ns #rfpl .ns-rb.ns-k,html.ns #xsheet .ns-rb.ns-k{background:var(--ns-icb2)!important;color:var(--ns-fg)!important}
+/* 12/12 oui Cyril : la Carte la nuit n'est plus blanche (carte dessinée, quand le fond en ligne ne charge pas) */
+html.ns[data-theme=dark].rf body:not(#z) .pcm{background:#1C1C1E!important}
+html.ns[data-theme=dark].rf body:not(#z) .pcm-fond,html.ns[data-theme=dark].rf body:not(#z) .pcm-terre{fill:#1C1C1E!important}
+html.ns[data-theme=dark].rf body:not(#z) .pcm-dep-f{fill:rgba(255,255,255,.025)!important}
+html.ns[data-theme=dark].rf body:not(#z) .pcm-roads path{stroke:#3A3A3C!important}
+html.ns[data-theme=dark].rf body:not(#z) .pcm-sroads path{stroke:#2C2C2E!important}
+html.ns[data-theme=dark].rf body:not(#z) .pcm-dborders path,html.ns[data-theme=dark].rf body:not(#z) .pcm-region,html.ns[data-theme=dark].rf body:not(#z) .pcm-border{stroke:#3A3A3C!important}
+html.ns[data-theme=dark].rf body:not(#z) .pcm-relief{stroke:#232325!important}
+html.ns[data-theme=dark].rf body:not(#z) .pcm-river{stroke:#2A2D33!important}html.ns[data-theme=dark].rf body:not(#z) .pcm-lake{fill:#2A2D33!important}
+html.ns[data-theme=dark].rf body:not(#z) .pcm-urban{fill:#242426!important}
+html.ns[data-theme=dark].rf body:not(#z) .pcm-zone{stroke:#EBEBF0!important;fill:rgba(255,255,255,.02)!important}
+html.ns[data-theme=dark].rf body:not(#z) .pcm-town,html.ns[data-theme=dark].rf body:not(#z) .pcm-town.rf-big{fill:#AEAEB2!important;stroke:#1C1C1E!important}
+html.ns[data-theme=dark].rf body:not(#z) .pcm-tdot,html.ns[data-theme=dark].rf body:not(#z) .pcm-tdot.rf-big{fill:#8E8E93!important}
+html.ns[data-theme=dark].rf body:not(#z) .pcm .pcm-b{background:#2C2C2E!important;color:#F2F2F7!important}
+html.ns[data-theme=dark].rf body:not(#z) .pcm .pcm-b[aria-pressed=true]{background:#F2F2F7!important;color:#111!important}
+html.ns[data-theme=dark].rf body:not(#z) .pcm .pcm-r{background:#2C2C2E!important;color:#F2F2F7!important}
+/* petit iPhone : le « −2 » rouge reste visible dans le bloc (sinon l'info « il manque » disparaît) */
+@media (max-height:700px){html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #rfpl .ns-mg .rf-br em .rf-pb{display:inline!important;font-size:9px!important;line-height:11px!important;margin-left:3px;flex:none}html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #rfpl .ns-mg .rf-2l .rf-br em .rf-nm{gap:2px!important}}
+@media (max-height:700px){html.ns.ns-mq.ns-mq3 body:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #rfpl .ns-mg .rfmg .rf-pts{top:25px!important}}
