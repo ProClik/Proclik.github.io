@@ -874,6 +874,17 @@ var SCQ=[],SCQon=0;
    le nombre, « Terminé » revient au Scanner. Toutes les photos prises d'affilée = les pages du MÊME document.
    Photos en grande taille (jusqu'à 2400 px) pour que Cliky lise bien ; chacune passe par le scan propre comme avant.
    Sans accès à l'appareil (refusé, ordinateur) : l'appareil du téléphone, une photo à chaque appui, comme avant. */
+/* 12/12 19h40 Cyril : l'iPhone redemandait l'autorisation de l'appareil photo à chaque ouverture. Safari sur iPhone oublie
+   l'accord dès que l'appareil est éteint : on le met en pause (image coupée) au lieu de l'éteindre, et on le reprend à
+   l'ouverture suivante, sans nouvelle question. Il s'éteint vraiment après 3 min sans servir ou quand on quitte l'Espace. */
+var CAMG=null;
+function camLache(){if(!CAMG)return;clearTimeout(CAMG.t);CAMG.s.getTracks().forEach(function(t){t.stop()});CAMG=null}
+function camPrend(facing,w,h){if(CAMG){var g=CAMG;CAMG=null;clearTimeout(g.t);
+  if(g.f===facing&&g.s.getVideoTracks().some(function(t){return t.readyState==='live'})){g.s.getVideoTracks().forEach(function(t){t.enabled=true});return Promise.resolve(g.s)}
+  g.s.getTracks().forEach(function(t){t.stop()})}
+ return navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:w},height:{ideal:h}},audio:false})}
+function camRend(s,facing){if(!s)return;if(CAMG&&CAMG.s!==s)camLache();s.getVideoTracks().forEach(function(t){t.enabled=false});CAMG={s:s,f:facing,t:setTimeout(camLache,180000)}}
+document.addEventListener('visibilitychange',function(){if(document.hidden)camLache()});addEventListener('pagehide',camLache);
 function scanCamOk(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)}
 function boutonCam(b,fn){var x0=0,y0=0,der=0;
  b.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
@@ -901,7 +912,10 @@ function camPan(el,ferme){var g=document.createElement('div');g.className='cam-g
  dim.addEventListener('click',function(){ferme()});
  var mo=new MutationObserver(function(){if(!el.isConnected){dim.remove();mo.disconnect()}});mo.observe(el.parentNode,{childList:true});
  /* 12/12 17h42 Cyril : en plein écran, le titre de la page reste visible au-dessus de l'appareil */
- function sousTitre(){var b=0;[].forEach.call(document.querySelectorAll('.rf-t,.rfpg h1,.rfpg h2,#rfpgh b,.ns-pb .rf-t'),function(t){if(el.contains(t))return;var r=t.getBoundingClientRect();if(r.width&&r.height&&r.top>=0&&r.bottom<220&&r.bottom>b)b=r.bottom});
+ function sousTitre(){var b=0;
+  /* 12/12 19h40 Cyril « monter encore un peu le plein écran » : dans une fenêtre (Scanner…), juste sous son titre, pas sous la recherche */
+  var xt=document.querySelector('#xsheet.on #x-t');if(xt){var rx=xt.getBoundingClientRect();if(rx.width&&rx.height&&rx.top>=0&&rx.bottom<220){el.style.setProperty('--cam-top',Math.round(rx.bottom+12)+'px');return}}
+  [].forEach.call(document.querySelectorAll('.rf-t,.rfpg h1,.rfpg h2,#rfpgh b,.ns-pb .rf-t'),function(t){if(el.contains(t))return;var r=t.getBoundingClientRect();if(r.width&&r.height&&r.top>=0&&r.bottom<220&&r.bottom>b)b=r.bottom});
   el.style.setProperty('--cam-top',(b?Math.round(b+12):96)+'px')}
  new MutationObserver(function(){if(el.classList.contains('cam-plein'))sousTitre()}).observe(el,{attributes:true,attributeFilter:['class']});
  /* 12/12 19h10 Cyril « trop brut, on a l'impression que ça bug » : comme dans Claude, le panneau suit le doigt, puis se pose
@@ -943,7 +957,7 @@ function camDoc(o){
   var fl=el.querySelector('.cam-fl');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
   if(o.un)setTimeout(function(){fin()},250)}
  function sansFlux(){ko.hidden=false;el.classList.add('cam-sans')}
- function stop(){if(flux)flux.getTracks().forEach(function(t){t.stop()});flux=null}
+ function stop(){if(flux)camRend(flux,o.facing||'environment');flux=null}
  /* « Terminé » touché pendant qu'une page est encore en préparation : on attend qu'elle soit prise (rien ne se perd) */
  function fin(force){if(fini)return;if(!force&&(att||(veut&&flux))){finD=1;return}fini=1;document.removeEventListener('keydown',kb);var va=function(){stop();el.remove()};if(el._pcSortie)el._pcSortie(va);else va();if(o.fin)o.fin(n)}
  function kb(e){if(e.key==='Escape')fin()}document.addEventListener('keydown',kb);
@@ -963,7 +977,7 @@ function camDoc(o){
  window.__camA={el:el,t:Date.now(),ferme:function(){stop();document.removeEventListener('keydown',kb);fini=1;el.remove()}};
  /* l'image n'arrive pas (appareil occupé, refusé sans message) : au bout de 5 s, l'appareil du téléphone à la place, jamais un écran noir */
  vid.muted=true;
- function demarre(essai){navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:o.facing||'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false}).then(function(s){if(!el.isConnected){s.getTracks().forEach(function(t){t.stop()});return}flux=s;vid.srcObject=s;var p=vid.play();if(p&&p.catch)p.catch(function(){});
+ function demarre(essai){camPrend(o.facing||'environment',3840,2160).then(function(s){if(!el.isConnected){s.getTracks().forEach(function(t){t.stop()});return}flux=s;vid.srcObject=s;var p=vid.play();if(p&&p.catch)p.catch(function(){});
   s.getVideoTracks().forEach(function(t){t.addEventListener('ended',function(){if(el.isConnected&&flux===s&&!fini){flux=null;if(essai<2)demarre(essai+1);else sansFlux()}})})},sansFlux)}
  demarre(0);setTimeout(function(){if(el.isConnected&&!fini&&!vid.videoWidth)sansFlux()},5000)}
 window.PCCAMDOC={ok:scanCamOk,ouvrir:camDoc,bouton:boutonCam};
@@ -2098,7 +2112,7 @@ function phRafale(c,pc0){var pc=pc0||'Tout le chantier',n=0,der=null,flux=null,o
  function range(u){if(!u)return;noteFin();c.ph=c.ph||[];c.ph.push([pc,'',u,maint()]);DERI=c.ph.length-1;if(mic)mic.hidden=false;saveCH();attente('photo');n++;der=u;vue();try{window.PCAJOUT&&PCAJOUT.garde(u,c.id,c.n)}catch(_){}
   var f=o.querySelector('.cam-fl');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
  function sansFlux(){ko.hidden=false;o.classList.add('cam-sans')}
- function stop(){if(flux)flux.getTracks().forEach(function(t){t.stop()});flux=null}
+ function stop(){if(flux)camRend(flux,'environment');flux=null}
  function fin(){noteFin();stop();document.removeEventListener('keydown',kb);o.remove();if(n){phPose(c,pc);recharger('photo');X.toast(n>1?n+' photos ajoutées':'Photo ajoutée',pc+(cliky()?' · Cliky les analyse.':''))}}
  function kb(e){if(e.key==='Escape')fin()}document.addEventListener('keydown',kb);
  var veut=0;vid.addEventListener('playing',function(){if(veut){veut=0;declenche()}});
@@ -2127,7 +2141,7 @@ function phRafale(c,pc0){var pc=pc0||'Tout le chantier',n=0,der=null,flux=null,o
  o.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true});
  bande();vue();requestAnimationFrame(function(){marque(false)});
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return sansFlux();
- navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false}).then(function(s){if(!o.isConnected){s.getTracks().forEach(function(t){t.stop()});return}flux=s;vid.srcObject=s;var p=vid.play();if(p&&p.catch)p.catch(function(){})},sansFlux)}
+ camPrend('environment',1920,1440).then(function(s){if(!o.isConnected){s.getTracks().forEach(function(t){t.stop()});return}flux=s;vid.srcObject=s;var p=vid.play();if(p&&p.catch)p.catch(function(){})},sansFlux)}
 /* 9/12 17h51 Cyril : « les déplacer d'un clic » → dans une pièce, Déplacer = toucher les photos puis choisir la pièce */
 var PHSEL=null;
 function phSel(c){return PHSEL&&PHSEL.id===c.id&&PHSEL.pc===phPiece(c)?PHSEL:null}
