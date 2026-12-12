@@ -2044,11 +2044,11 @@ function phPanneau(host,c,cur,titre,cb){var v=host.querySelector('.phd');if(v)v.
 /* 9/12 17h52 Cyril : « pouvoir prendre plusieurs photos à la suite pour chaque pièce » → l'appareil reste ouvert,
    chaque déclenchement range la photo tout de suite dans la pièce choisie en haut ; on change de pièce d'un appui ; Terminé à la fin.
    Sans accès à l'appareil (refusé, vieux téléphone) : l'appareil du téléphone, une photo à chaque appui, toujours dans la même fenêtre. */
-function phRafale(c,pc0){var pc=pc0||'Tout le chantier',n=0,der=null,flux=null,o=document.getElementById('ch-cam'),NOTE=null,NOTEF=0;if(o)o.remove();
+function phRafale(c,pc0){var pc=pc0||'Tout le chantier',n=0,der=null,flux=null,o=document.getElementById('ch-cam'),NOTE=null;if(o)o.remove();
  o=document.createElement('div');o.id='ch-cam';o.setAttribute('role','dialog');o.setAttribute('aria-label','Prendre des photos');
  o.innerHTML='<video playsinline muted autoplay></video><div class="cam-ko" hidden><b>Appareil photo</b><small>ProClik n\'a pas accès à l\'appareil photo. Utilisez celui du téléphone : une photo à chaque appui, rangée dans la pièce choisie.</small><button type="button" class="cam-alt">Prendre une photo</button></div>'+
   '<div class="cam-h"><button type="button" class="cam-r" data-camx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button><span class="cam-t">'+esc(c.n)+'</span><button type="button" class="cam-pcb" data-campn aria-label="Changer de pièce"><span></span>'+SVG('<path d="M6 9l6 6 6-6"/>')+'</button></div>'+
-  '<div class="cam-b"><div class="cam-pcs" role="radiogroup" aria-label="Pièce où ranger les photos"></div><span class="cam-der" aria-live="polite"></span><button type="button" class="cam-dec" data-camdec aria-label="Prendre la photo"><i></i></button><button type="button" class="cam-ok" data-camok>Ajouter</button></div><div class="cam-fl"></div>';
+  '<div class="cam-b"><div class="cam-pcs" role="radiogroup" aria-label="Pièce où ranger les photos"></div><span class="cam-der" aria-live="polite"></span><button type="button" class="cam-mic" data-cammic hidden aria-pressed="false" aria-label="Dicter une note sur la dernière photo">'+SVG('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>')+'</button><button type="button" class="cam-dec" data-camdec aria-label="Prendre la photo"><i></i></button><button type="button" class="cam-ok" data-camok>Ajouter</button></div><div class="cam-fl"></div>';
  document.body.appendChild(o);camPan(o,function(){fin()});var vid=o.querySelector('video'),ko=o.querySelector('.cam-ko');
  /* 9/12 18h10 Cyril « plus facile, inspire-toi des meilleurs » : les pièces sous le déclencheur, comme Photo / Vidéo / Portrait
     sur l'iPhone : on glisse (sur la bande ou sur l'image) ou on touche le nom ; la pièce choisie reste au milieu, en blanc. */
@@ -2064,7 +2064,7 @@ function phRafale(c,pc0){var pc=pc0||'Tout le chantier',n=0,der=null,flux=null,o
  var gx=null,gy=0;o.addEventListener('pointerdown',function(e){if(e.target.closest('button,.phd,.cam-pcs'))return;gx=e.clientX;gy=e.clientY});
  o.addEventListener('pointerup',function(e){if(gx==null)return;var dx=e.clientX-gx,dy=e.clientY-gy;gx=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))choisit(NOMS.indexOf(pc)+(dx<0?1:-1),true)});
  function vue(){var d=o.querySelector('.cam-der');d.style.backgroundImage=der?'url('+der+')':'';d.innerHTML=n?'<em>'+n+'</em>':'';d.setAttribute('aria-label',n?n+' photo'+(n>1?'s':'')+' prise'+(n>1?'s':''):'')}
- function range(u){if(!u)return;c.ph=c.ph||[];c.ph.push([pc,'',u,maint()]);if(NOTE)NOTE.i=c.ph.length-1;saveCH();attente('photo');n++;der=u;vue();try{window.PCAJOUT&&PCAJOUT.garde(u,c.id,c.n)}catch(_){}
+ function range(u){if(!u)return;noteFin();c.ph=c.ph||[];c.ph.push([pc,'',u,maint()]);DERI=c.ph.length-1;if(mic)mic.hidden=false;saveCH();attente('photo');n++;der=u;vue();try{window.PCAJOUT&&PCAJOUT.garde(u,c.id,c.n)}catch(_){}
   var f=o.querySelector('.cam-fl');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
  function sansFlux(){ko.hidden=false;o.classList.add('cam-sans')}
  function stop(){if(flux)flux.getTracks().forEach(function(t){t.stop()});flux=null}
@@ -2074,23 +2074,23 @@ function phRafale(c,pc0){var pc=pc0||'Tout le chantier',n=0,der=null,flux=null,o
  function declenche(){if(!flux||!vid.videoWidth){veut=1;return}/* l'appareil s'allume encore : la photo part dès qu'il est prêt */var w=vid.videoWidth,h=vid.videoHeight,s=Math.min(1,1600/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*s);cv.height=Math.round(h*s);
   cv.getContext('2d').drawImage(vid,0,0,cv.width,cv.height);try{range(cv.toDataURL('image/jpeg',.82))}catch(_){X.toast('Photo pas prise','Réessayez.')}}
  boutonFichier(o.querySelector('.cam-alt'),'ph-cam','image/*',true,false,function(L){L.forEach(function(f){reduire(f,range)})});
- /* 12/12 Cyril (« une note dictée sur la photo ») : garder le doigt sur le déclencheur = la photo est prise tout de suite, puis on parle ;
-    en levant le doigt, ce qui a été dit s'écrit sous la photo (comme une légende). Seulement si le téléphone sait écrire la voix
-    dans une page web : sinon l'appui long prend juste la photo (aucun faux bouton). */
- var SRc=window.SpeechRecognition||window.webkitSpeechRecognition,dec=o.querySelector('[data-camdec]'),tN=0;
- function noteFin(){clearTimeout(tN);if(!NOTE)return;var N=NOTE;NOTE=null;NOTEF=Date.now();try{N.rec.stop()}catch(_){}dec.classList.remove('cam-rec');var b=o.querySelector('.cam-note');
+ /* 12/12 Cyril (« une note dictée sur la photo », puis 18h16 « ajoute l'icône micro, appuyer sur le bouton photo porte à confusion ») :
+    un bouton micro à côté de la dernière photo : on le touche, on parle, on le touche encore (ou on prend la photo suivante) ;
+    ce qui a été dit s'écrit sous la DERNIÈRE photo prise (comme une légende). Le micro n'apparaît qu'après une photo, et seulement
+    si le téléphone sait écrire la voix dans une page web (aucun faux bouton). */
+ var SRc=window.SpeechRecognition||window.webkitSpeechRecognition,mic=o.querySelector('[data-cammic]'),DERI=null;
+ function noteFin(){if(!NOTE)return;var N=NOTE;NOTE=null;try{N.rec.stop()}catch(_){}if(mic){mic.classList.remove('on');mic.setAttribute('aria-pressed','false')}var b=o.querySelector('.cam-note');
   var txt=(N.t||'').trim();if(txt&&N.i!=null&&c.ph[N.i]){c.ph[N.i][1]=txt.charAt(0).toUpperCase()+txt.slice(1);saveCH();if(b){b.classList.add('ok');b.querySelector('span').textContent='« '+c.ph[N.i][1]+' »';setTimeout(function(){b.remove()},1600)}}else if(b)b.remove()}
- function noteDebut(){if(!SRc||NOTE)return;var rec;try{rec=new SRc();rec.lang='fr-FR';rec.interimResults=true;rec.continuous=true}catch(_){return}
-  NOTE={rec:rec,t:'',i:null};NOTEF=Date.now();declenche();dec.classList.add('cam-rec');try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
+ function noteDebut(){if(!SRc||NOTE||DERI==null)return;var rec;try{rec=new SRc();rec.lang='fr-FR';rec.interimResults=true;rec.continuous=true}catch(_){return}
+  NOTE={rec:rec,t:'',i:DERI};mic.classList.add('on');mic.setAttribute('aria-pressed','true');try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}
   var b=o.querySelector('.cam-note');if(b)b.remove();b=document.createElement('div');b.className='cam-note';b.innerHTML='<i></i><span>Parlez, la note s’écrit sous la photo…</span>';o.appendChild(b);
   var N=NOTE;rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;N.t=t;if(t)b.querySelector('span').textContent='« '+t+' »'};
-  rec.onerror=function(){if(NOTE===N)noteFin()};try{rec.start()}catch(_){NOTE=null;dec.classList.remove('cam-rec');b.remove()}}
- if(SRc){dec.addEventListener('pointerdown',function(){clearTimeout(tN);tN=setTimeout(noteDebut,450)});
-  ['pointerup','pointercancel','pointerleave'].forEach(function(k){dec.addEventListener(k,function(){clearTimeout(tN);if(NOTE)noteFin()})});
-  dec.addEventListener('contextmenu',function(e){e.preventDefault()})}
+  rec.onerror=function(){if(NOTE===N)noteFin()};try{rec.start()}catch(_){NOTE=null;mic.classList.remove('on');b.remove()}}
+ if(mic&&!SRc)mic.remove();
  o.addEventListener('click',function(e){var t=e.target.closest('button');if(!t||t.closest('.phd'))return;
   if(t.hasAttribute('data-camx')||t.hasAttribute('data-camok'))fin();
-  else if(t.hasAttribute('data-camdec')){if(Date.now()-NOTEF<700)return;declenche()}
+  else if(t.hasAttribute('data-camdec'))declenche();
+  else if(t.hasAttribute('data-cammic')){if(NOTE)noteFin();else noteDebut()}
   else if(t.dataset.campi!=null)choisit(+t.dataset.campi,true);
   else if(t.hasAttribute('data-campn'))phPanneau(o,c,pc,'Ranger les photos dans…',function(p){pc=p;bande();vue()})});
  o.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true});

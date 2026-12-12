@@ -726,8 +726,13 @@ html[data-theme=dark] #aj-m .aj-x,html[data-theme=dark] #aj-m .aj-i{background:r
 #ch-cam.cam-plein .cam-h{padding-top:20px}
 @media (min-width:701px){#ch-cam.cam-plein{left:50%;right:auto;width:min(620px,calc(100vw - 48px));transform:translateX(-50%);top:var(--cam-top,96px);bottom:96px;height:auto;border-radius:40px}}
 /* 12/12 note dictée (doigt appuyé sur le déclencheur des photos du chantier) */
-#ch-cam .cam-dec.cam-rec{background:rgba(255,59,48,.35)}
-#ch-cam .cam-dec.cam-rec i{background:#FF3B30;transform:scale(.62);border-radius:12px;transition:transform .15s,border-radius .15s}
+/* 18h16 Cyril : un vrai bouton micro (plus d'appui long sur le déclencheur), à côté de la dernière photo */
+#ch-cam .cam-mic{position:absolute;z-index:3;left:84px;bottom:calc(env(safe-area-inset-bottom,0px) + 38px);width:46px;height:46px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(28,28,30,.72);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#ch-cam .cam-mic[hidden]{display:none}
+#ch-cam .cam-mic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#ch-cam .cam-mic.on{background:#FF3B30}
+#ch-cam.cam-plein .cam-mic{bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
+@media (min-width:701px){#ch-cam:not(.cam-plein) .cam-mic{bottom:40px}}
 #ch-cam .cam-note{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 124px);z-index:3;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:22px;background:rgba(28,28,30,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:500 15px/1.3 'RFG',system-ui,sans-serif}
 #ch-cam .cam-note i{flex:none;width:10px;height:10px;border-radius:50%;background:#FF3B30;animation:camRec 1s infinite}
 #ch-cam .cam-note.ok i{background:#34C759;animation:none}
