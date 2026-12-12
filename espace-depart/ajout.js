@@ -1,6 +1,6 @@
 /* 12/12 Cyril (« J'aime bien la façon de prendre des photos qu'il y a sur Claude… c'est top, c'est bon pour moi »)
    BRIQUE COMMUNE « Ajouter des photos » : partout où l'Espace ouvre le choix des fichiers pour des images, un panneau monte du bas :
-   - une rangée : l'appareil + les dernières photos prises avec l'Espace (à cocher, plusieurs d'un coup) ;
+   - une rangée (seulement s'il y en a) : les dernières photos prises avec l'Espace (à cocher, plusieurs d'un coup) ;
      une page web ne peut pas lire la galerie du téléphone (iPhone, Android, PC) : seulement ce que l'Espace a pris lui-même ;
    - Appareil photo : l'appareil de l'Espace dans le panneau (reste ouvert, plusieurs photos de suite) ;
    - Photos : le choix du téléphone (plusieurs d'un coup) ; Fichiers : PDF, documents (si l'endroit les accepte) ;
@@ -53,7 +53,7 @@ var acc=inp.getAttribute('accept')||'',T=trucs(acc),multi=!!inp.multiple,titre=i
  var dim=d.createElement('div');dim.id='aj-dim';var el=d.createElement('div');el.id='aj-m';el.setAttribute('role','dialog');el.setAttribute('aria-label',titre);
  var pc=!('ontouchstart' in W)&&matchMedia('(pointer:fine)').matches;
  el.innerHTML='<div class="aj-gr" aria-hidden="true"></div><div class="aj-hd"><b>'+esc(titre)+'</b><button type="button" class="aj-x" aria-label="Fermer">'+IC.x+'</button></div>'+
-  (R.length?'<div class="aj-t">Dernières photos prises avec l’Espace</div><div class="aj-s">'+(cam?'<button type="button" class="aj-v aj-cam" data-ajcam>'+IC.cam+'<span>Appareil</span></button>':'')+
+  (R.length?'<div class="aj-t">Dernières photos prises avec l’Espace</div><div class="aj-s">'+
    R.map(function(x,i){return '<button type="button" class="aj-v" data-aji="'+i+'" aria-pressed="false" aria-label="Photo '+(i+1)+'"><img src="'+x.u+'" alt=""><span class="aj-ck"></span></button>'}).join('')+'</div>':'')+
   '<div class="aj-g">'+(cam?'<button type="button" class="aj-r" data-ajcam><span class="aj-i">'+IC.cam+'</span><span class="aj-tx"><b>Appareil photo</b><small>'+(multi?'Plusieurs photos de suite':'Prendre la photo')+'</small></span>'+IC.go+'</button>':'')+
   (T.img?'<button type="button" class="aj-r" data-ajpho><span class="aj-i">'+IC.pho+'</span><span class="aj-tx"><b>Photos</b><small>'+(multi?'Celles de l’appareil, plusieurs d’un coup':'Celles de l’appareil')+'</small></span>'+IC.go+'</button>':'')+
