@@ -70,7 +70,7 @@ function envoyer(){var sv=service(),j=jeton();if(enCours)return enCours;if(!sv||
  .then(function(){enCours=null},function(){enCours=null});return enCours}
 /* l'image envoyée reste visible sans réseau : copie dans le cache « pc-ph » (servi par sw.js) */
 function garderCache(url,d){try{if(!window.caches)return Promise.resolve(false);var m=/^data:([^;]+);base64,(.*)$/.exec(d);if(!m)return Promise.resolve(false);var b=atob(m[2]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
- return caches.open('pc-ph').then(function(c){return c.put(url,new Response(new Blob([u],{type:m[1]}),{headers:{'Content-Type':m[1]}}))}).then(function(){return true},function(){return false})}catch(e){return Promise.resolve(false)}}
+ return caches.open('pc-ph').then(function(c){return c.put(url,new Response(new Blob([u],{type:m[1]}),{headers:{'Content-Type':m[1]}})).then(function(){/* 12/12 : 400 copies au plus sur le téléphone (voir sw.js) */return c.keys().then(function(K){var n=K.length-400;if(n>0)return Promise.all(K.slice(0,n).map(function(k){return c.delete(k)}))}).catch(function(){})})}).then(function(){return true},function(){return false})}catch(e){return Promise.resolve(false)}}
 /* le lien remplace l'image (ou son repère) dans les tiroirs : ils redeviennent légers et partent au service avec le lien */
 function remplacer(c,d,url){var a=JSON.stringify('idb:'+c),b=JSON.stringify(d),u=JSON.stringify(url);
  TIR.forEach(function(k){var v;try{v=ls.getItem(k)}catch(_){return}if(!v||(v.indexOf(a)<0&&v.indexOf(b)<0))return;
