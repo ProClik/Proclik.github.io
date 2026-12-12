@@ -929,8 +929,8 @@ html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):n
 @media (max-width:359px){html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19):not(#a20):not(#a21) #xsheet .xhead h2,html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19):not(#a20):not(#a21) #xsheet #x-t{font-size:24px!important;line-height:1.15!important}}
 /* 12/12 oui Cyril : Équipe › Mois, le « −1 » collé au chiffre est retiré (le bloc montre déjà « −2 » en rouge) — maquette 3 */
 html.ns.ns-mq3 #rfpl .ns-mg .ns-moins{display:none!important}
-/* 12/12 oui Cyril : rond noir = aujourd'hui seulement → « Y aller » en rond gris dans le Planning et la fenêtre d'un jour */
-html.ns #rfpl .ns-rb.ns-k,html.ns #xsheet .ns-rb.ns-k{background:var(--ns-icb2)!important;color:var(--ns-fg)!important}
+/* 12/12 oui Cyril : rond noir = aujourd'hui seulement → « Y aller » en rond gris partout (Planning, fenêtre d'un jour, Accueil) */
+html.ns body .ns-rb.ns-k{background:var(--ns-icb2)!important;color:var(--ns-fg)!important}html.ns[data-theme=dark] body .ns-now .ns-rb.ns-k{background:#3A3A3C!important}
 /* 12/12 oui Cyril : la Carte la nuit n'est plus blanche (carte dessinée, quand le fond en ligne ne charge pas) */
 html.ns[data-theme=dark].rf body:not(#z) .pcm{background:#1C1C1E!important}
 html.ns[data-theme=dark].rf body:not(#z) .pcm-fond,html.ns[data-theme=dark].rf body:not(#z) .pcm-terre{fill:#1C1C1E!important}
