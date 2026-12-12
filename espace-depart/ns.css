@@ -738,3 +738,18 @@ html[data-theme=dark] #aj-m .aj-x,html[data-theme=dark] #aj-m .aj-i{background:r
 #ch-cam .cam-note.ok i{background:#34C759;animation:none}
 @keyframes camRec{50%{opacity:.3}}
 #aj-m .aj-s+.aj-t{margin-top:-4px}
+/* 12/12 18h20 Cyril : « Note » dans la photo en grand (écrire ou dicter) ; la case est celle du clavier de l'Espace (saisie.js) */
+#ch-phv .phv-ne{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;background:rgba(0,0,0,.45)}
+#ch-phv .phv-nc{width:100%;box-sizing:border-box;background:var(--ns-bg,#ECECF1);color:var(--ns-fg,#000);border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px);display:grid;gap:12px}
+@media (min-width:701px){#ch-phv .phv-ne{align-items:center;justify-content:center}#ch-phv .phv-nc{width:520px;border-radius:24px}}
+#ch-phv .phv-nc>b{font-size:19px;font-weight:700;letter-spacing:-.02em}
+#ch-phv .phv-nz{display:flex;align-items:center;gap:10px;background:var(--ns-card,#fff);border-radius:14px;padding:10px}
+#ch-phv .phv-nz textarea{flex:1;min-width:0;min-height:66px;resize:none;font:16px/1.35 var(--ns-font,system-ui),sans-serif!important;letter-spacing:-.01em}
+#ch-phv .phv-nm{flex:none;width:42px;height:42px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(118,118,128,.12);color:var(--ns-fg,#000)}
+html[data-theme=dark] #ch-phv .phv-nm{background:rgba(118,118,128,.28)}
+#ch-phv .phv-nm.on{background:#FF3B30;color:#fff}
+#ch-phv .phv-nm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#ch-phv .phv-nb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ch-phv .phv-nb button{height:50px;border:0;border-radius:25px;font:600 16px 'RFG',system-ui,sans-serif}
+#ch-phv .phv-nx{background:var(--ns-card,#fff);color:var(--ns-fg,#000)}
+#ch-phv .phv-nok{background:var(--ns-fg,#000);color:var(--ns-card,#fff)}

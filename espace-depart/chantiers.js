@@ -1769,7 +1769,7 @@ function dosOuvrir(c,k){var g=(c._dosG||[]).filter(function(x){return x[0]===k})
 /* 7/12 23h45 Cyril OK : la photo en grand (appui sur le bloc noir = la dernière ; appui sur une photo = celle-là), glisser ou ‹ › pour les autres */
 function phVoir(c,i,OP){var P=c.ph||[],bougee=0;if(!P.length)return;var o=document.getElementById('ch-phv');if(o)o.remove();o=document.createElement('div');o.id='ch-phv';o.setAttribute('role','dialog');o.setAttribute('aria-label','Photo en grand');
  o.innerHTML='<div class="phv-h"><span class="phv-t"><b></b><small></small></span><button type="button" class="phv-r" data-phvx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button></div><div class="phv-im"><div class="phv-tr"><span></span><span></span><span></span></div></div><div class="phv-b"><button type="button" class="phv-r" data-phvp aria-label="Photo précédente">'+SVG('<path d="M15 5l-7 7 7 7"/>')+'</button><span class="phv-n"></span><button type="button" class="phv-r" data-phvn aria-label="Photo suivante">'+SVG('<path d="M9 5l7 7-7 7"/>')+'</button></div>'+
-  (OP&&OP.c?'<div class="phv-act phv-pa"><button type="button" class="phv-a" data-phvd><span class="phv-r">'+SVG('<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/><path d="M9 13h6M12.5 10.5L15 13l-2.5 2.5"/>')+'</span><small>Déplacer</small></button><button type="button" class="phv-a" data-phvs><span class="phv-r">'+SVG('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5M14 11v5"/>')+'</span><small>Supprimer</small></button></div>':'');
+  (OP&&OP.c?'<div class="phv-act phv-pa"><button type="button" class="phv-a" data-phvno><span class="phv-r">'+SVG('<path d="M5 19.5h4L19.5 9a2.1 2.1 0 0 0-3-3L6 16.5z"/><path d="M14.5 8l3 3"/>')+'</span><small>Note</small></button><button type="button" class="phv-a" data-phvd><span class="phv-r">'+SVG('<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/><path d="M9 13h6M12.5 10.5L15 13l-2.5 2.5"/>')+'</span><small>Déplacer</small></button><button type="button" class="phv-a" data-phvs><span class="phv-r">'+SVG('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5M14 11v5"/>')+'</span><small>Supprimer</small></button></div>':'');
  document.body.appendChild(o);var tr=o.querySelector('.phv-tr'),S=tr.children,bouge=false;
  function m(k){return (k%P.length+P.length)%P.length}
  function pose(x,anim){tr.style.transition=anim?'transform .26s cubic-bezier(.2,.8,.2,1)':'none';tr.style.transform='translateX(calc(-100% + '+x+'px))'}
@@ -1778,7 +1778,7 @@ function phVoir(c,i,OP){var P=c.ph||[],bougee=0;if(!P.length)return;var o=docume
   var p=P[i];o.querySelector('.phv-t b').textContent=OP&&OP.c?phCle(p):p[0]||'Photo';o.querySelector('.phv-t small').textContent=[p.length>2?p[1]:'',p.length>2?p[3]:p[1]?'Cliky : '+p[1]:''].filter(Boolean).join(' · ');
   o.querySelector('.phv-n').textContent=(i+1)+' / '+P.length;o.querySelector('[data-phvp]').hidden=o.querySelector('[data-phvn]').hidden=P.length<2;pose(0,false)}
  function va(d){if(bouge||P.length<2)return;bouge=true;var w=tr.offsetWidth;pose(-d*w,true);setTimeout(function(){i+=d;vue();bouge=false},270)}
- function ferme(){document.removeEventListener('keydown',kb);o.remove();if(bougee)recharger('photo')}
+ function ferme(){noteFerme();document.removeEventListener('keydown',kb);o.remove();if(bougee)recharger('photo')}
  /* 9/12 18h50 Cyril « on ne peut pas les supprimer » : Supprimer, deux appuis (rien n'est supprimé sans que l'artisan confirme) */
  var arm=0,ta=0;function supprime(){var b=o.querySelector('[data-phvs]');
   if(!arm){arm=1;b.classList.add('arm');b.querySelector('small').textContent='Encore pour supprimer';clearTimeout(ta);ta=setTimeout(function(){if(!o.isConnected)return;arm=0;b.classList.remove('arm');b.querySelector('small').textContent='Supprimer'},3500);return}
@@ -1786,9 +1786,23 @@ function phVoir(c,i,OP){var P=c.ph||[],bougee=0;if(!P.length)return;var o=docume
   var k=OP.idx[i];phEnleve(OP.c,[k]);bougee=1;P.splice(i,1);OP.idx.splice(i,1);OP.idx=OP.idx.map(function(j){return j>k?j-1:j});X.toast('Photo supprimée','');if(!P.length){ferme();return}vue()}
  /* 9/12 Cyril : déplacer la photo vers une autre pièce d'un appui */
  function deplace(){var k=OP.idx[i],de=phCle(P[i]);phPanneau(o,OP.c,de,'Déplacer la photo vers…',function(p){if(p===de)return;phDeplace(OP.c,[k],p,de);bougee=1;P.splice(i,1);OP.idx.splice(i,1);if(!P.length){ferme();return}vue()})}
+ /* 12/12 Cyril (« le micro à l'endroit où l'on écrit la note ») : écrire ou dicter la note de la photo, puis Enregistrer */
+ var REN=null;function noteFerme(){if(REN){try{REN.stop()}catch(_){}REN=null}var v=o.querySelector('.phv-ne');if(v)v.remove()}
+ function note(){noteFerme();var k=OP.idx[i],q=OP.c.ph[k];if(!q)return;var v=document.createElement('div');v.className='phv-ne';v.setAttribute('role','dialog');v.setAttribute('aria-label','Note de la photo');
+  var SRn=window.SpeechRecognition||window.webkitSpeechRecognition;
+  v.innerHTML='<div class="phv-nc"><b>Note de la photo</b><div class="phv-nz"><textarea rows="3" placeholder="Écrivez ou dictez la note" aria-label="Note de la photo"></textarea>'+(SRn?'<button type="button" class="phv-nm" aria-pressed="false" aria-label="Dicter la note">'+SVG('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>')+'</button>':'')+'</div>'+
+   '<div class="phv-nb"><button type="button" class="phv-nx">Annuler</button><button type="button" class="phv-nok">Enregistrer</button></div></div>';
+  o.appendChild(v);var ta=v.querySelector('textarea'),mb=v.querySelector('.phv-nm');ta.value=q[1]||'';
+  if(mb)mb.addEventListener('click',function(){if(REN){REN.stop();return}var base=ta.value?ta.value.replace(/\s*$/,' '):'';try{REN=new SRn();REN.lang='fr-FR';REN.interimResults=true;REN.continuous=true}catch(_){return}
+   REN.onresult=function(e){var t='';for(var j=0;j<e.results.length;j++)t+=e.results[j][0].transcript;ta.value=base+t};
+   REN.onend=function(){REN=null;mb.classList.remove('on');mb.setAttribute('aria-pressed','false')};REN.onerror=function(){X.toast('Dictée indisponible','Écrivez la note à la place.')};
+   try{REN.start();mb.classList.add('on');mb.setAttribute('aria-pressed','true')}catch(_){REN=null}});
+  v.querySelector('.phv-nx').addEventListener('click',noteFerme);
+  v.querySelector('.phv-nok').addEventListener('click',function(){var t=ta.value.trim();if(t)t=t.charAt(0).toUpperCase()+t.slice(1);q[1]=t;if(P[i]&&P[i]!==q&&P[i].length>2)P[i][1]=t;saveCH();bougee=1;noteFerme();vue();X.toast(t?'Note enregistrée':'Note retirée','')});
+  v.addEventListener('click',function(e){if(e.target===v)noteFerme()})}
  function kb(e){if(e.key==='Escape')ferme();if(e.key==='ArrowLeft')va(-1);if(e.key==='ArrowRight')va(1)}
  document.addEventListener('keydown',kb);
- o.addEventListener('click',function(e){if(e.target.closest('.phd'))return;if(e.target.closest('[data-phvd]'))deplace();else if(e.target.closest('[data-phvs]'))supprime();else if(e.target.closest('[data-phvx]'))ferme();else if(e.target.closest('[data-phvp]'))va(-1);else if(e.target.closest('[data-phvn]'))va(1)});
+ o.addEventListener('click',function(e){if(e.target.closest('.phd,.phv-ne'))return;if(e.target.closest('[data-phvno]'))note();else if(e.target.closest('[data-phvd]'))deplace();else if(e.target.closest('[data-phvs]'))supprime();else if(e.target.closest('[data-phvx]'))ferme();else if(e.target.closest('[data-phvp]'))va(-1);else if(e.target.closest('[data-phvn]'))va(1)});
  o.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true}); /* le glisser-retour de la page ne doit pas partir sous la photo */
  var x0=null,t0=0,dx=0,im=o.querySelector('.phv-im');
  im.addEventListener('pointerdown',function(e){if(bouge)return;x0=e.clientX;t0=Date.now();dx=0;try{im.setPointerCapture(e.pointerId)}catch(_){}});
