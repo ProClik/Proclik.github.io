@@ -347,7 +347,7 @@ function feuille(o){var L=choses().slice(3),sh=$("#rfsheet"),dm=$("#rfsdim");
    défile jour par jour) ; « Ma journée » et « À faire » en listes groupées. Couleurs : gris = normal, rond noir = aujourd'hui,
    rouge = problème, doré = seulement ce que je fais maintenant. Mêmes données et mêmes boutons qu'avant (data-f2, data-chouv,
    data-accv, data-rfprev, Y aller, appeler le client). Téléphone d'abord (html.ns). */
-var NS=true;root.classList.toggle("ns",NS);if(window.PCCH&&PCCH.liste)try{PCCH.liste()}catch(e){} /* la liste des chantiers prend ses groupes du nouveau style */
+var NS=true;root.classList.toggle("ns",NS);try{document.dispatchEvent(new Event("pc-ns"))}catch(e){}if(window.PCCH&&PCCH.liste)try{PCCH.liste()}catch(e){} /* la liste des chantiers prend ses groupes du nouveau style */
 var NSLOGO='<svg viewBox="29.5 18 53 53" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z"/><circle cx="56" cy="42.82" r="4.71" fill="#D2AE72"/></svg>';
 var NSCH='<svg class="ns-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function nsOn(){return NS&&tel()}
@@ -888,7 +888,7 @@ function heroDevis(V){var c=$(".cf-hero",V);if(!c)return heroDevisVrai(V);cache(
   return {k:txt($("small",c)),n:b?txt(b).replace(em?txt(em):"","").trim():"",u:em?txt(em):"",s:txt($(":scope>span",c)),go:px(bt,"hdv"),more:bt?txt(bt):""}}
 /* compte connecté (vrai.js) : pas de .cf-hero ; l'essentiel = le total de l'onglet choisi + le nombre (Cyril 4/12 17h50 « le bloc n'a rien à voir ») */
 function heroDevisVrai(V){var vd=$("#vd",V);if(!vd||!$(".dvw-lw",vd))return null;var t=$(".dvw-t[aria-selected=true]",vd),lab=t?txt($("b:not(.tm-n)",t)||t).replace(/\s*\d+$/,""):"";
-  var R=$$(".dvw-l [data-vdoc],.dvw-l .dvw-r,.dvw-l .cf-li",vd),tot=0,n=0;R.forEach(function(r){var m=txt(r).match(/(\d[\d\s\u202f\u00a0]*,\d{2})\s*€/);if(m){tot+=parseFloat(m[1].replace(/[\s\u202f\u00a0]/g,"").replace(",","."));n++}});
+  var R=$$(".dvw-l [data-vdoc],.dvw-l .dvw-r,.dvw-l .cf-li",vd),tot=0,n=0;R.forEach(function(r){var m=txt($(".fvr-m b",r)||r).match(/* 11/12 fil Devis : le montant de la ligne seulement (avant : « …11/12 » + « 4 820,00 » lus ensemble = 124 820 €) *//(\d[\d\s\u202f\u00a0]*,\d{2})\s*€/);if(m){tot+=parseFloat(m[1].replace(/[\s\u202f\u00a0]/g,"").replace(",","."));n++}});
   var pd=$$(".vcard[data-vc]",vd).length;
   if(!n&&!pd)return {k:lab||"Devis",n:"Rien pour l’instant",mot:1,s:"Touchez + pour créer un devis"};
   return {k:(lab||"Devis")+(n?" · "+n+" devis":""),n:n?tot.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €":(pd+" pré‑devis"),u:n?"HT":"",mot:!n,s:pd?pd+" pré‑devis en cours":""}}
@@ -1206,7 +1206,7 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  /* 9/12 (fluidité) : d'abord on LIT tous les styles, ensuite on écrit (avant : lire / écrire en alternance recalculait la page à chaque bloc, ~0,4 s à chaque ouverture) */
  function scan(r,re){scanL([r],re)}
  function scanL(R,re){var L=[];R.forEach(function(r){if(!r||r.nodeType!==1||!r.isConnected)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;L.push(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))L.push(n)});
-  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;/* 11/12 nouveau style : les listes groupées gardent l'arrondi des maquettes validées (14 px, façon Apple) */if(t.closest(".nsa,.nsl"))return false;/* 11/12 : même règle pour tout ce qui est passé au nouveau style (haut des pages, listes, Carte du Planning, Mois du chantier, haut des fenêtres) : coins de 14 px des maquettes */if(document.documentElement.classList.contains("ns")&&(t.closest(".ns-pb,#p-carte,#chag-mo,.rf-xh")||t.matches(".cf-li,.chrow,.ns-gt,.dp-bas,.fvw-gt")))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
+  L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;/* 11/12 nouveau style : les listes groupées gardent l'arrondi des maquettes validées (14 px, façon Apple) */if(t.closest(".nsa,.nsl"))return false;/* 11/12 : même règle pour tout ce qui est passé au nouveau style (haut des pages, listes, Carte du Planning, Mois du chantier, haut des fenêtres) : coins de 14 px des maquettes */if(document.documentElement.classList.contains("ns")&&(t.closest(".ns-pb,#p-carte,#chag-mo,.rf-xh,.vov,#vd,#vpd,#dsv,.vdv")||t.matches(".cf-li,.chrow,.ns-gt,.dp-bas,.fvw-gt")))return false;if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
   /* 9/12 iPad : « contient une photo ou un bloc arrondi » est lu aussi AVANT d'écrire (sinon ~0,3 s de recalculs à chaque page sur iPad) */
   lis(L);L.forEach(function(t){prend(t,re)});VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})}
  /* les tuiles sont redessinées souvent : on les prend tout de suite (avant l'affichage), pas après coup */
@@ -1220,22 +1220,24 @@ page();if(window.PCF2Rendre)PCF2Rendre();
 /* 8/12 15h45 idée 1-2 (Cyril : « aucune page ne défile » ; « trop d'éléments → pages ‹ › plutôt que changer la forme »).
    Une liste trop longue pour sa place (Devis, Factures, Dépenses, Achats…) ne défile plus dans son cadre :
    elle est coupée en pages qui tiennent entières, avec ‹ 1 / 3 › en bas. La page choisie est gardée au retour. */
-(function(){var CLIP="#chx .chw-sous .ch-ph,#chx .chw-sous>.ch-pane:has(>.trw-av)",SEL="#vsheet #vex,.dvw-l,#a-four,#chx .ch-top>.col,.view .clw-l,#rfpl .rfeq-d,.prw-l,"+CLIP,WR=".bk,.card.lst,.dvw-l,.grid2,.col,#chx .trw-av,#chx .trw-l"/* 10/12 : les lignes de l'Avancement se rangent en pages une à une */,TT=".fvw-gt,.sec-h,.ns-gt",PGS={};try{PGS=JSON.parse(sessionStorage.getItem("rf-pages")||"{}")}catch(e){}
+(function(){var CLIP="#chx .chw-sous .ch-ph,#chx .chw-sous>.ch-pane:has(>.trw-av)",SEL="#vsheet #vex,.dvw-l,#vpd,#a-four,#chx .ch-top>.col,.view .clw-l,#rfpl .rfeq-d,.prw-l,.pdw-l.pdw-pl-on,#vov-b:has(>.cl-sup-p),.ds-liste.ds-lb,"+CLIP/* 11/12 fil Devis : grande liste du pré-devis, corbeille, Créer un devis en pages ‹ › */,WR=".bk,.card.lst,.dvw-l,.grid2,.col,#chx .trw-av,#chx .trw-l,.dvw-l .vl,#vpd>.vl,.pdw-l .vtrv,.pdw-l details.vtrv-g[open],#vov-b .cl-sup-p,#dsv .ds-dep,#dsv .nsl,#dsv .nsl-g,#dsv .nsl-c"/* 10/12 : les lignes de l'Avancement se rangent en pages une à une */,TT=".fvw-gt,.sec-h,.ns-gt,.pdv-gt,.vtrv-g>summary,#dsv .nsl-t",PGS={};try{PGS=JSON.parse(sessionStorage.getItem("rf-pages")||"{}")}catch(e){}
+ /* 11/12 : une fenêtre en position fixe (grande liste du pré-devis) n'a pas d'offsetParent */
+ function vu(c){return !!(c.offsetParent||(c.isConnected&&c.getClientRects().length))}
  function cle(c){var v=c.closest("[id^=v-]"),s=v&&v.querySelector(".seg .on,[aria-selected=true],.rfpg-seg .on");return (v?v.id:"")+"|"+(c.id||c.className.replace(/\brf-pg-on\b/g,"").trim().split(/\s+/).slice(-1)[0])+"|"+(s?s.textContent.trim():"")}
- function unites(c){var U=[];(function f(el){[].forEach.call(el.children,function(k){if(k.classList.contains("rf-pgr"))return;if(k.matches(WR)&&k.children.length&&!k.matches(".prw-l>.bk"))f(k);else U.push(k)})})(c);return U}
+ function unites(c){var U=[];(function f(el){[].forEach.call(el.children,function(k){if(k.classList.contains("rf-pgr")||k.classList.contains("pdw-pl-h"))return;if(k.matches(WR)&&k.children.length&&!k.matches(".prw-l>.bk"))f(k);else U.push(k)})})(c);return U}
  function bar(c){var b=c.querySelector(":scope>.rf-pgr");if(!b){b=document.createElement("div");b.className="rf-pgr";b.innerHTML='<button type="button" class="rf-pgp" aria-label="Page précédente">‹</button><span></span><button type="button" class="rf-pgs" aria-label="Page suivante">›</button>';
    b.addEventListener("click",function(e){var t=e.target.closest("button");if(!t||t.disabled)return;e.stopPropagation();var k=cle(c);PGS[k]=(PGS[k]||0)+(t.classList.contains("rf-pgs")?1:-1);try{sessionStorage.setItem("rf-pages",JSON.stringify(PGS))}catch(x){}c._rfpgSig="";cal(c)});c.appendChild(b)}return b}
  /* 11/12 nouveau style : les rangées qui se suivent forment un groupe blanc arrondi (coins en haut sur la 1re, en bas sur la dernière),
     recalculé à chaque changement de page ‹ › (les rangées des autres pages sont cachées) */
- function nsRuns(c){if(!document.documentElement.classList.contains("ns"))return;var U=unites(c).filter(function(u){return u.getClientRects().length&&!u.classList.contains("rf-pgr")}),tt=function(u){return !u||u.matches(TT)||!u.matches(".cf-li,.chrow,.card.lst>.pk,button,a")};
+ function nsRuns(c){if(!document.documentElement.classList.contains("ns"))return;var U=unites(c).filter(function(u){return u.getClientRects().length&&!u.classList.contains("rf-pgr")}),tt=function(u){return !u||u.matches(TT)||!u.matches(".cf-li,.chrow,.card.lst>.pk,button,a,.vcw")};
   /* une suite de lignes entre deux titres ; sur iPad / PC la liste peut être en 2 colonnes : chaque colonne arrondie en haut et en bas */
   var run=[],fin=function(){var R=run.map(function(u){return [u,u.getBoundingClientRect()]});R.forEach(function(a){var au=false,de=false;
     R.forEach(function(b){if(b===a||Math.abs(b[1].left-a[1].left)>4)return;if(b[1].top<a[1].top-2)au=true;if(b[1].top>a[1].top+2)de=true});
     a[0].classList.toggle("ns-rf",!au);a[0].classList.toggle("ns-rl",!de)});run=[]};
   U.forEach(function(u){if(tt(u)){fin();return}run.push(u)});fin()}
  window.RFNSRUNS=function(){document.querySelectorAll(SEL).forEach(nsRuns)};
- function cal(c){cal0(c);nsRuns(c)}
- function cal0(c){if(!c.isConnected||!c.offsetParent)return;var U=unites(c).filter(function(u){return !u.hidden&&(u.style.display!=="none"||u._rfpgH)});
+ function cal(c){cal0(c);nsRuns(c);/* 11/12 lignes de la brique commune coupées en pages : coins de la 1re et de la dernière ligne visibles */if(window.NSL&&NSL.bouts)[].forEach.call(c.querySelectorAll(".nsl"),NSL.bouts)}
+ function cal0(c){if(!c.isConnected||!vu(c))return;/* 11/12 : un groupe de lignes caché par les pages d'avant (NSL.bouts) se remontre avant de recompter */[].forEach.call(c.querySelectorAll(".nsl-g[hidden]:not([data-nslc='0'])"),function(g){var z=g.closest(".nsl"),n=z&&z.nextElementSibling;if(!(n&&n.classList.contains("nsl-pg")))g.hidden=false});var U=unites(c).filter(function(u){return !u.hidden&&(u.style.display!=="none"||u._rfpgH)});
   U.forEach(function(u){if(u._rfpgH){u.style.removeProperty("display");u._rfpgH=0}});U=U.filter(function(u){return u.getClientRects().length});var b=c.querySelector(":scope>.rf-pgr");if(b)b.hidden=true;c.classList.remove("rf-pg-on");var w=c.closest(".dvw-lw");if(w)w.classList.remove("rf-pg-on");
   var H=c.clientHeight,lim=null;
   /* 9/12 rien sous la barre : une liste qui ne déborde pas d'elle-même mais que son cadre (ou la barre du bas) coupe (Photos, Travaux du chantier sur iPhone SE) */
@@ -1243,18 +1245,20 @@ page();if(window.PCF2Rendre)PCF2Rendre();
    [].forEach.call(document.querySelectorAll("body *"),function(e){if(e.closest("#chx")===null&&!e.closest("nav")&&e.id!=="rfout")return;/* 10/12 : la barre d'outils de la sous-page (#rfout) compte aussi */var cs=getComputedStyle(e);if(cs.position!=="fixed"||!e.getClientRects().length)return;var r=e.getBoundingClientRect();if(r.top>innerHeight*.6&&r.height<140&&r.height>30&&r.width>innerWidth*.4)lim=lim===null?r.top-8:Math.min(lim,r.top-8)});
    if(lim!==null&&c.getBoundingClientRect().bottom<=lim+1)lim=null}
   if(lim===null&&(!H||c.scrollHeight<=H+2||U.length<2))return;if(U.length<2)return;
-  var avail=lim!==null?lim-c.getBoundingClientRect().top-56:H-56,top0=c.getBoundingClientRect().top-c.scrollTop,P=[],deb=null,pi=0;
-  U.forEach(function(u,i){var r=u.getBoundingClientRect(),t=r.top-top0,bt=r.bottom-top0;if(deb===null)deb=t;
+  var avail=lim!==null?lim-c.getBoundingClientRect().top-56:H-56,hd=c.querySelector(":scope>.pdw-pl-h")/* 11/12 : le haut collé de la grande liste du pré-devis prend sa place */,top0=c.getBoundingClientRect().top-c.scrollTop,P=[],deb=null,pi=0;
+  if(hd)avail-=hd.offsetHeight+(parseFloat(getComputedStyle(c).paddingTop)||0)+(parseFloat(getComputedStyle(c).paddingBottom)||0)+12;U.forEach(function(u,i){var r=u.getBoundingClientRect(),t=r.top-top0,bt=r.bottom-top0;if(deb===null)deb=t;
    if(bt-deb>avail&&i>0&&P[i-1]===pi){pi++;deb=t;var j=i-1;while(j>=0&&P[j]===pi-1&&U[j].matches(TT)&&j>0&&P[j-1]===pi-1){P[j]=pi;deb=U[j].getBoundingClientRect().top-top0;j--}}P[i]=pi});
   var np=pi+1;if(np<2)return;var k=cle(c),p=Math.max(0,Math.min(np-1,PGS[k]||0));PGS[k]=p;
   U.forEach(function(u,i){if(P[i]!==p){u.style.setProperty("display","none","important");u._rfpgH=1}});
   c.scrollTop=0;c.classList.add("rf-pg-on");if(w)w.classList.add("rf-pg-on");b=bar(c);b.hidden=false;b.querySelector("span").textContent=(p+1)+" / "+np;b.querySelector(".rf-pgp").disabled=p===0;b.querySelector(".rf-pgs").disabled=p>=np-1}
  var RO=window.ResizeObserver?new ResizeObserver(function(E){E.forEach(function(e){var c=e.target,s=c.clientWidth+"x"+c.clientHeight;if(c._rfpgS!==s){c._rfpgS=s;cal(c)}})}):null,MO={};
  function suivre(c){if(c._rfpg)return;c._rfpg=1;if(RO)RO.observe(c);new MutationObserver(function(M){if(M.every(function(m){return [].every.call(m.addedNodes,function(n){return n.classList&&n.classList.contains("rf-pgr")})&&!m.removedNodes.length}))return;if(c._rft)return;c._rft=requestAnimationFrame(function(){c._rft=0;cal(c)})}).observe(c,{childList:true,subtree:true})}
- var tq=0;function tous(){if(tq)return;tq=requestAnimationFrame(function(){tq=0;document.querySelectorAll(SEL).forEach(function(c){suivre(c);if(!c._rfpgV&&c.offsetParent){c._rfpgV=1;cal(c)}else if(!c.offsetParent)c._rfpgV=0})})}
+ var tq=0;function tous(){if(tq)return;tq=requestAnimationFrame(function(){tq=0;document.querySelectorAll(SEL).forEach(function(c){suivre(c);if(!c._rfpgV&&vu(c)){c._rfpgV=1;cal(c)}else if(!vu(c))c._rfpgV=0})})}
  new MutationObserver(tous).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});addEventListener("resize",tous);tous();
+ /* 11/12 : ouvrir / replier un travail du pré-devis change la place prise → les pages se recalculent */
+ document.addEventListener("toggle",function(ev){var c=ev.target.closest&&ev.target.closest(SEL);if(c){c._rfpgSig="";cal(c)}},true);
  /* 10/12 : la barre d'outils du bas apparaît ou change après coup → les pages se recalculent pour finir au-dessus */
- window.RFPG=function(){document.querySelectorAll(SEL).forEach(function(c){if(c.offsetParent){c._rfpgSig="";cal(c)}})}})();
+ window.RFPG=function(){document.querySelectorAll(SEL).forEach(function(c){if(vu(c)){c._rfpgSig="";cal(c)}})}})();
 
 /* 8/12 18h48 Cyril « je n'aime pas du tout les blocs allongés » : une grille de tuiles qui remplit la place choisit
    son nombre de colonnes pour que chaque tuile garde la forme de celles de l'Accueil (174 × 222, un peu plus haute que large),
