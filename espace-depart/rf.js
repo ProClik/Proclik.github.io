@@ -722,9 +722,12 @@ function nsPlJour(k){var L=evs(k),h="",prev=null;
   return '<div class="ns-h ns-h1">'+esc(nsLab(k))+'</div><div class="ns-grp ns-main">'+h+'</div><div class="ns-opt"><div class="ns-h">'+(k===TOD()?"Demain":esc(nsLab(k2)))+'</div><div class="ns-grp">'+h2+"</div></div>"}
 function nsPlSem(k){var x=dte(k),lun=plus(x,-((x.getDay()+6)%7)),dim=plus(lun,6),h="",JC=["DIM","LUN","MAR","MER","JEU","VEN","SAM"];
   for(var i=0;i<7;i++){var y=plus(lun,i),kk=iso(y),L=evs(kk),t=kk===TOD(),j='<span class="ns-dj'+(t?" ns-auj":"")+'"><small>'+JC[y.getDay()]+"</small><b>"+y.getDate()+"</b></span>";
+    /* 12/12 : samedi et dimanche tous les deux libres = une seule ligne « Week-end libre » */
+    if(!L.length&&y.getDay()===6&&!evs(iso(plus(y,1))).length){h+='<div class="ns-r ns-libre" data-rfp="jr:'+kk+'">'+j+'<span class="ns-tx"><b>Week-end libre</b></span>'+NSCH+"</div>";i++;continue}
     if(!L.length){h+='<div class="ns-r ns-libre" data-rfp="jr:'+kk+'">'+j+'<span class="ns-tx"><b>Libre</b></span>'+NSCH+"</div>";continue}
-    var r=resume(L,kk),ec=t&&L.filter(function(e){return encours(e,kk)})[0];
-    h+='<div class="ns-r" '+jrAt(kk)+">"+j+'<span class="ns-tx"><b>'+esc(r[0])+"</b><small>"+esc(r[1])+"</small></span>"+(L.length>1?'<span class="ns-nb">+'+(L.length-1)+"</span>":"")+NSCH+"</div>"}
+    var r=resume(L,kk),ec=t&&L.filter(function(e){return encours(e,kk)})[0],r0=String(r[0]).split(" · "),aut=L.length>1?(L.length-1)+" autre"+(L.length>2?"s":"")+" · ":"";
+    /* 12/12 : le nom du chantier en entier (sans « · faux plafond… »), et « 2 autres » dans la petite phrase au lieu de « +2 » */
+    h+='<div class="ns-r" '+jrAt(kk)+">"+j+'<span class="ns-tx"><b>'+esc(r0[0])+"</b><small>"+esc(aut+(r0.length>1?r0.slice(1).join(" · ")+" · ":"")+r[1])+"</small></span>"+NSCH+"</div>"}
   var mo=function(z){return ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."][z.getMonth()]};
   return '<div class="ns-h ns-h1">Semaine '+semaineNo(x)+" · "+lun.getDate()+(lun.getMonth()!==dim.getMonth()?" "+esc(mo(lun)):"")+" – "+dim.getDate()+" "+esc(mo(dim))+'</div><div class="ns-grp ns-main ns-sem">'+h+"</div>"}
 function nsPlMois(k){var L=evs(k);
@@ -764,11 +767,15 @@ function nsEqJour(k){var E=window.PCEQ,C=X.CH||{},P=E.EQ.slice(),x=dte(k),reg=""
   reg=nsEqReg(k)+reg;
   return (reg?'<div class="ns-h">À régler · '+(reg.match(/ns-rd/g)||[]).length+'</div><div class="ns-grp ns-reg">'+reg+"</div>":"")+'<div class="ns-h ns-h1">'+esc(nsLab(k))+'</div><div class="ns-grp ns-main">'+h+"</div>"}
 function nsEqSem(k){var E=window.PCEQ,C=X.CH||{},P=E.EQ.slice(),x=dte(k),lun=plus(x,-((x.getDay()+6)%7)),J=[],LT=["D","L","M","M","J","V","S"],h="";for(var i=0;i<7;i++)J.push(plus(lun,i));
-  var court=function(v){if(!v)return "";if(v==="bureau")return "Bur.";if(v==="repos")return "Congé";var c=C[v];if(c){var n=eqCourt(c.n).replace(/^(SCI|SARL|SAS|EURL|Cabinet)\s+/i,"").split(/\s+/);return n[0].length>6?n[0].slice(0,5)+".":n.length>1&&n[0].length<4?n[0]+" "+n[1][0]+".":n[0]}return E.nomCase(v).slice(0,5)};
+  /* 12/12 Cyril « montre-moi » : sur téléphone, les noms de chantier dans les cases étaient illisibles (8 px) → initiales du chantier (comme le rond du Mois) + légende sous le tableau */
+  var iniC=function(c){if(c.ini)return c.ini;var nm=c.court||eqCourt(c.n||""),W=nm.split(/\s+/).map(function(w){return w.replace(/^[^A-Za-zÀ-ÿ0-9]+/,"")}).filter(function(w){return /^[A-Za-zÀ-ÿ]/.test(w)&&!/^(et|de|du|des|la|le|les|d'|l'|mme|m\.?|mr|mlle)$/i.test(w)});return ((W[0]||"?")[0]+(W.length>1?W[W.length-1][0]:"")).toUpperCase()},VU={};
+  var court=function(v){if(!v)return "";if(v==="bureau")return "Bur.";if(v==="repos")return "Congé";var c=C[v];if(c){VU[v]=1;return iniC(c)}return E.nomCase(v).slice(0,5)};
+  var court0=function(v){if(!v)return "";if(v==="bureau")return "Bur.";if(v==="repos")return "Congé";var c=C[v];if(c){var n=eqCourt(c.n).replace(/^(SCI|SARL|SAS|EURL|Cabinet)\s+/i,"").split(/\s+/);return n[0].length>6?n[0].slice(0,5)+".":n.length>1&&n[0].length<4?n[0]+" "+n[1][0]+".":n[0]}return E.nomCase(v).slice(0,5)};
   h+='<div class="ns-qr ns-qh"><span class="ns-qn"></span>'+J.map(function(y){var kk=iso(y);return '<span class="ns-qd'+(kk===TOD()?" ns-auj":"")+'"><small>'+LT[y.getDay()]+"</small><b>"+y.getDate()+"</b></span>"}).join("")+"</div>";
-  P.forEach(function(p){h+='<div class="ns-qr" data-rfp="cp:'+esc(p.n)+":"+k+'"><span class="ns-qn">'+esc(p.n)+"</span>"+J.map(function(y){var kk=iso(y),v=E.get(kk,p.n),cl=!v?"ns-ql":v==="repos"||E.ABS&&E.ABS[v]?"ns-qc":C[v]?"":"ns-qb";
+  P.forEach(function(p){h+='<div class="ns-qr" data-rfp="cp:'+esc(p.n)+":"+k+'"><span class="ns-qn">'+esc(p.n)+"</span>"+J.map(function(y){var kk=iso(y),v=E.get(kk,p.n),cl=!v?"ns-ql":v==="repos"||E.ABS&&E.ABS[v]?"ns-qc":C[v]?"ns-qi":"ns-qb";
       return '<span class="ns-qd'+(kk===TOD()?" ns-tc":"")+'" data-rfp="cp:'+esc(p.n)+":"+kk+'"><i class="'+cl+'">'+esc(v?court(v):(y.getDay()%6?"Libre":""))+"</i></span>"}).join("")+"</div>"});
   h+='<div class="ns-qr ns-qm"><span class="ns-qn">Manque</span>'+J.map(function(y){var kk=iso(y),m=0;Object.keys(C).forEach(function(id){var c=C[id];if(c&&c.st!=="done"){var d0=E.besoin(id,kk)-E.qui(id,kk).length;if(d0>0)m+=d0}});return '<span class="ns-qd'+(kk===TOD()?" ns-tc":"")+'"><b>'+(m||"")+"</b></span>"}).join("")+"</div>";
+  var lg=Object.keys(VU).map(function(id){var c=C[id];return '<span><i>'+esc(iniC(c))+"</i>"+esc(eqCourt(c.n))+"</span>"}).join("");if(lg)h+='<div class="ns-qlg">'+lg+"</div>";
   var rg=nsEqReg(k),lu=nsSemK(k)[0],cp=E.copieDe&&E.copieDe(lu);
   /* 11/12 (Cyril : garder tout ce qui est branché) : les outils de la page d'Équipe d'avant, au nouveau style */
   var ou=(E.copierSem?(cp?'<button type="button" class="ns-bt ns-bt2" data-rfp="anc:'+k+'">Annuler la copie</button>':'<button type="button" class="ns-bt ns-bt2" data-rfp="cop:'+k+'">Copier la semaine d’avant</button>'):"")+(E.pGet?'<button type="button" class="ns-bt ns-bt2" data-rfp="sal:">Vue salarié</button>':"");
@@ -792,7 +799,8 @@ function nsEqMois(k){var E=window.PCEQ,C=X.CH||{},g=vueMois(k),reg="";
     return 'data-rfp="mo:'+kk+'"><span>'+n+(m&&kk>=TOD()?'<em class="ns-moins">−'+m+"</em>":"")+"</span>"});
   Object.keys(C).forEach(function(id){var c=C[id];if(!c||c.st==="done")return;var m=E.besoin(id,k)-E.qui(id,k).length;if(m>0)reg+='<div class="ns-r"><span class="ns-rd"></span><span class="ns-tx"><b>'+esc(eqCourt(c.n))+"</b><small>Il manque "+m+" personne"+(m>1?"s":"")+'</small></span><button type="button" class="ns-bt" data-rfp="cc:'+esc(id)+":"+k+'">Placer</button></div>'});
   reg=nsEqReg(k)+reg;
-  return '<div class="ns-grp ns-mg">'+g+"</div>"+(reg?'<div class="ns-opt"><div class="ns-h">'+esc(nsLab(k))+' · à régler</div><div class="ns-grp ns-main">'+reg+"</div></div>":"")}
+  /* 12/12 : « à régler » n'est plus répété ici (il est dans Équipe · jour) ; le « −1 » rouge des jours reste */
+  return '<div class="ns-grp ns-mg">'+g+"</div>"}
 function nsPlan(k){var h='<div class="rfx nsa nsp nsp-'+PT+'">'+nsPlTop(k),eq=PT==="equipe"&&window.PCEQ&&PCEQ.EQ&&PCEQ.EQ.length;
   if(PT==="jour"){h+=nsPMois(k)+nsBande(k)+nsPlJour(k)}
   else if(PT==="semaine"){h+=nsPMois(k)+nsPlSem(k)}
