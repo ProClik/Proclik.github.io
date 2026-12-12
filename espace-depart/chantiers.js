@@ -1774,7 +1774,7 @@ function phVoir(c,i,OP){var P=c.ph||[],bougee=0;if(!P.length)return;var o=docume
  function m(k){return (k%P.length+P.length)%P.length}
  function pose(x,anim){tr.style.transition=anim?'transform .26s cubic-bezier(.2,.8,.2,1)':'none';tr.style.transform='translateX(calc(-100% + '+x+'px))'}
  /* 7/12 23h57 Cyril : la photo suit le doigt ; à côté, la précédente et la suivante attendent */
- function vue(){i=m(i);[-1,0,1].forEach(function(d,j){var k=m(i+d),q=P[k],e=S[j];e.style.backgroundImage=q[2]?'url('+q[2]+')':'';e.className=q[2]?'':'g'+(k%4);e.style.visibility=P.length<2&&d?'hidden':''});
+ function vue(){i=m(i);[-1,0,1].forEach(function(d,j){var k=m(i+d),q=P[k],e=S[j];/* 12/12 Cyril (bug des angles de la photo) : la photo est une vraie image, arrondie a sa propre taille */e.style.backgroundImage='';e.innerHTML=q[2]?'<img alt="" draggable="false" src="'+String(q[2]).replace(/"/g,'&quot;')+'">':'';e.className=q[2]?'':'g'+(k%4);e.style.visibility=P.length<2&&d?'hidden':''});
   var p=P[i];o.querySelector('.phv-t b').textContent=OP&&OP.c?phCle(p):p[0]||'Photo';o.querySelector('.phv-t small').textContent=[p.length>2?p[1]:'',p.length>2?p[3]:p[1]?'Cliky : '+p[1]:''].filter(Boolean).join(' · ');
   o.querySelector('.phv-n').textContent=(i+1)+' / '+P.length;o.querySelector('[data-phvp]').hidden=o.querySelector('[data-phvn]').hidden=P.length<2;pose(0,false)}
  function va(d){if(bouge||P.length<2)return;bouge=true;var w=tr.offsetWidth;pose(-d*w,true);setTimeout(function(){i+=d;vue();bouge=false},270)}

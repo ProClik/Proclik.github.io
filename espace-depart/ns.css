@@ -753,3 +753,6 @@ html[data-theme=dark] #ch-phv .phv-nm{background:rgba(118,118,128,.28)}
 #ch-phv .phv-nb button{height:50px;border:0;border-radius:25px;font:600 16px 'RFG',system-ui,sans-serif}
 #ch-phv .phv-nx{background:var(--ns-card,#fff);color:var(--ns-fg,#000)}
 #ch-phv .phv-nok{background:var(--ns-fg,#000);color:var(--ns-card,#fff)}
+/* 12/12 18h28 Cyril : angles de la photo en grand = la photo elle-même, arrondi léger, jamais rognée par une case plus grande */
+#ch-phv .phv-im span:not([class^=g]){display:flex;align-items:center;justify-content:center;background:none!important;border-radius:0!important}
+#ch-phv .phv-im span img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:16px;-webkit-user-drag:none;user-select:none;pointer-events:none}
