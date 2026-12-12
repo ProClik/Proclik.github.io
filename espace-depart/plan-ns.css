@@ -102,3 +102,6 @@ html.nsp body:not(#z):not(#y) #sheet .wz-q .qk:has([data-opw],[data-oph]){grid-a
 html.nsp body:not(#z):not(#y) #sheet .wz-f .btn.solid{background:var(--ns-pill)!important;color:var(--ns-pillf)!important}
 html.nsp body:not(#z):not(#y) #sheet .wz-p i.cur{background:var(--ns-fg)!important}
 html.nsp body:not(#z):not(#y) #sheet .wz-p i.ok{background:var(--ns-mu)!important}
+/* 12/12 Cyril « plus de carrés noirs » : le « ! » de la confirmation dans un rond rouge clair (comme les lignes qui retirent) */
+html.nsp body:not(#z):not(#y) #bigconf .bc-ic{border-radius:50%!important;background:rgba(255,59,48,.12)!important}
+html.nsp body:not(#z):not(#y) #bigconf .bc-ic::after{color:#FF3B30!important}

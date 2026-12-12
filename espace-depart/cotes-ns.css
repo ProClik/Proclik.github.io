@@ -177,3 +177,11 @@ html.nsd-on body:not(#z):not(#y) .meas>.mrow.cur label{font-weight:700!important
 /* « Je ne sais pas » sous les choix dessinés : ligne blanche simple, plus de pointillés */
 html.nsd-on body:not(#z):not(#y) .ch.pics>button.dk{background:var(--ns-card)!important;border:0!important;border-radius:14px!important;color:var(--ns-mu)!important;box-shadow:var(--ns-edge)!important}
 html.nsd-on body:not(#z):not(#y) .ch.one:not(.blk>.ch)>button.dk{background:var(--ns-card)!important;border:0!important;border-radius:14px!important;color:var(--ns-mu)!important;box-shadow:var(--ns-edge)!important}
+/* 12/12 Cyril « plus de carrés noirs » : comme l'Accueil, Tout l'Espace et le Planning, les icônes des lignes sont dans des RONDS GRIS
+   (choisi ou pas : le choix se voit au ✓ à droite) ; le numéro de la mesure en cours reste le seul accent noir, en rond. */
+html.nsd-on{--ns-rg:rgba(118,118,128,.12)}html.nsd-on[data-theme=dark]{--ns-rg:rgba(118,118,128,.28)}
+html.nsd-on body:not(#z):not(#y) :is(.ch button>svg:not(.pic),.blk>.ch:not(.pics)>button>svg:not(.pic),.blk>.ch:not(.pics)>button[aria-pressed=true]>svg:not(.pic),.item .ico,.f2pc-i,.cp button .ico){border-radius:50%!important;background:var(--ns-rg)!important;color:var(--ns-fg)!important}
+html.nsd-on body:not(#z):not(#y) .blk>.ch:not(.pics)>button>svg:not(.pic){width:32px!important;height:32px!important;padding:7px!important}
+html.nsd-on body:not(#z):not(#y) :is(.item .ico,.f2pc-i){width:32px!important;height:32px!important}
+html.nsd-on body:not(#z):not(#y) .mrow i{border-radius:50%!important;background:var(--ns-rg)!important}
+html.nsd-on body:not(#z):not(#y) .mrow.cur i{background:var(--ns-icb)!important;color:var(--ns-icf)!important}

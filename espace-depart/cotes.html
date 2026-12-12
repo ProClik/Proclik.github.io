@@ -963,7 +963,7 @@ render();
 window.PCCotes={S:S,render:render};
 /* 11/12 NOUVEAU STYLE (fil « Passer Prise de cotes et Mes plans au nouveau style ») : titre sur le fond, cartes blanches, bas en verre ;
    la liste des menuiseries ne passe plus sous « J'ai terminé » : ce qui ne tient pas va en pages ‹ 1 / 2 › (aucune page ne défile) */
-if(RFD&&PRM.get("ns")==="1"){document.documentElement.classList.add("nsd-on");{const l=document.createElement("link");l.rel="stylesheet";l.href="cotes-ns.css?v=3";document.head.appendChild(l)}
+if(RFD&&PRM.get("ns")==="1"){document.documentElement.classList.add("nsd-on");{const l=document.createElement("link");l.rel="stylesheet";l.href="cotes-ns.css?v=4";document.head.appendChild(l)}
  let LPG=0;const P2=document.getElementById("phone");
  let LK="";
  const pages=()=>{const b=P2&&P2.querySelector(".ph-b");if(!b||(mode!=="list"&&mode!=="new"&&mode!=="wz"))return;let pg=b.querySelector(".ns-lpg");

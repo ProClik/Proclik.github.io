@@ -537,7 +537,7 @@ html.ns .rfpgc .ns-ctb small{display:block;font-size:14px;color:var(--ns-mu);mar
 /* les 3 tuiles : la forme des tuiles de l'Accueil (carrées, coins proportionnels), icône carrée noire, nom et ce qui est déjà mesuré */
 html.ns .rfpgc .ns-ct3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
 html.ns .rfpgc .ns-ctk{container-type:inline-size;aspect-ratio:1/.86;max-height:150px;background:var(--ns-card)!important;border-radius:14px!important;padding:12px!important;display:flex!important;flex-direction:column;justify-content:space-between}
-html.ns .rfpgc .ns-ctki{width:clamp(30px,26cqw,44px);height:clamp(30px,26cqw,44px);border-radius:28%;background:var(--ns-icb);color:var(--ns-icf);display:flex;align-items:center;justify-content:center}
+html.ns .rfpgc .ns-ctki{width:clamp(30px,26cqw,44px);height:clamp(30px,26cqw,44px);border-radius:50%;background:rgba(118,118,128,.12);color:var(--ns-fg);display:flex;align-items:center;justify-content:center}
 html.ns .rfpgc .ns-ctki svg{width:58%;height:58%}
 html.ns .rfpgc .ns-ctkt b{display:block;font-size:clamp(15px,14cqw,19px);font-weight:600;letter-spacing:-.01em;line-height:1.2}
 html.ns .rfpgc .ns-ctkt small{display:block;font-size:clamp(12px,10.5cqw,14px);color:var(--ns-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -551,8 +551,10 @@ html.ns .rfpgc .ns-ctr[hidden]{display:none!important}
 html.ns .rfpgc .ns-ctl .ns-ctr::before{content:"";display:none;position:absolute;top:0;left:56px;right:0;height:.5px;background:var(--ns-sep)}
 html.ns .rfpgc .ns-ctl .ns-ctr:not([hidden])~.ns-ctr:not([hidden])::before{display:block}
 html.ns .rfpgc .ns-ctv{border-radius:14px}
-html.ns .rfpgc .ns-cti{position:relative;flex:none;width:30px;height:30px;border-radius:8px;background:var(--ns-icb);color:var(--ns-icf);display:flex;align-items:center;justify-content:center}
+html.ns .rfpgc .ns-cti{position:relative;flex:none;width:32px;height:32px;border-radius:50%;background:rgba(118,118,128,.12);color:var(--ns-fg);display:flex;align-items:center;justify-content:center}
 html.ns .rfpgc .ns-cti svg{width:17px;height:17px}
+/* 12/12 Cyril « plus de carrés noirs » : icônes des tuiles et des lignes de la page Cotes en ronds gris, comme l'Accueil */
+html.ns[data-theme=dark] .rfpgc :is(.ns-ctki,.ns-cti){background:rgba(118,118,128,.28)}
 html.ns .rfpgc .ns-cti.ns-ptr::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--ns-red);box-shadow:0 0 0 2px var(--ns-card)}
 html.ns .rfpgc .ns-ctx{flex:1;min-width:0}
 html.ns .rfpgc .ns-ctx b{display:block;font-size:17px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
