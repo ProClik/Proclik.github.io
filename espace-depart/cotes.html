@@ -845,7 +845,7 @@ P.addEventListener("click",e=>{
  if(a==="send"){say("Maquette : rien n'est envoyé. En vrai, le PDF part par e-mail.");return}
  if(a==="plan"){S.plan=true;say("Plan fait : les menuiseries sont posées sur les murs, il est ajouté au bon.");return}
  if(a==="devis"){say("Fenêtres ajoutées au pré-devis Durand, « En attente fournisseur ».");return}
- if(b.dataset.cam){camK=b.dataset.cam;let ok=false;try{CAM.click();ok=true}catch(x){}clearTimeout(window._phT);window._phT=setTimeout(()=>{if(!RID&&document.hasFocus()&&!(it.ph||{})[camK]&&!CAM.files.length)savePh(camK,fakePh(camK))},1400);return}
+ if(b.dataset.cam){camK=b.dataset.cam;let ok=false;try{CAM.click();ok=true}catch(x){}clearTimeout(window._phT);window._phT=setTimeout(()=>{if(!RID&&!window._ajPanneau&&document.hasFocus()&&!(it.ph||{})[camK]&&!CAM.files.length)savePh(camK,fakePh(camK))},1400);return}
  if(b.dataset.v!=null&&mode==="wz"){const q=steps(it)[step];
   if(q.kind==="m3"||q.kind==="m1"){it[q.id]=DK}else it[q.id]=b.dataset.v;
   if(q.id==="fab"){S.lastFab=it.fab;V=FABV(it.fab);vs()}
@@ -980,4 +980,5 @@ if(RFD&&PRM.get("ns")==="1"){document.documentElement.classList.add("nsd-on");{c
  const _r2=render;render=function(){_r2();requestAnimationFrame(pages)};window.PCCotes.render=render;addEventListener("resize",()=>requestAnimationFrame(pages));setTimeout(pages,60)}
 })();
 </script>
+<script src="ajout-cadre.js?v=1"></script>
 </body></html>
