@@ -63,7 +63,7 @@ var acc=inp.getAttribute('accept')||'',T=trucs(acc),multi=!!inp.multiple,titre=i
  var pc=!('ontouchstart' in W)&&matchMedia('(pointer:fine)').matches;
  el.innerHTML='<div class="aj-gr" aria-hidden="true"></div><div class="aj-hd"><b>'+esc(titre)+'</b><button type="button" class="aj-x" aria-label="Fermer">'+IC.x+'</button></div>'+
   RANG+
-  '<div class="aj-g">'+(cam?'<button type="button" class="aj-r" data-ajcam><span class="aj-i">'+IC.cam+'</span><span class="aj-tx"><b>Appareil photo</b><small>'+(multi?'Plusieurs photos de suite':'Prendre la photo')+'</small></span>'+IC.go+'</button>':'')+
+  '<div class="aj-g">'+(cam?'<button type="button" class="aj-r" data-ajcam><span class="aj-i">'+IC.cam+'</span><span class="aj-tx"><b>Appareil photo</b><small>'+(!(W.PCCAMDOC&&PCCAMDOC.ok())?'Avec l’appareil du téléphone':multi?'Plusieurs photos de suite':'Prendre la photo')+'</small></span>'+IC.go+'</button>':'')+
   (T.img?'<button type="button" class="aj-r" data-ajpho><span class="aj-i">'+IC.pho+'</span><span class="aj-tx"><b>Photos</b><small>'+(multi?'Celles de l’appareil, plusieurs d’un coup':'Celles de l’appareil')+'</small></span>'+IC.go+'</button>':'')+
   (T.aut?'<button type="button" class="aj-r" data-ajfic><span class="aj-i">'+IC.fic+'</span><span class="aj-tx"><b>Fichiers</b><small>'+(pc?'PDF, documents… ou glissez-les ici':'PDF, documents reçus par mail')+'</small></span>'+IC.go+'</button>':'')+'</div>'+
   '<button type="button" class="aj-ok" hidden></button>';
@@ -94,6 +94,8 @@ var acc=inp.getAttribute('accept')||'',T=trucs(acc),multi=!!inp.multiple,titre=i
    - un champ ouvert par le code (input.click(), ex. boutonFichier) ;
    - un champ touché directement ou par son étiquette (label). */
 function pourNous(inp){if(!inp||inp.type!=='file'||inp._pcPasse||inp.hasAttribute('data-direct'))return false;if(inp.closest&&inp.closest('#ch-cam,#aj-m'))return false;
+ /* pages à part sans l'appareil de l'Espace : un champ « prendre une photo » ouvre l'appareil du téléphone directement (pas d'étape en plus) */
+ if(inp.hasAttribute('capture')&&!(W.PCCAMDOC&&PCCAMDOC.ok()))return false;
  var a=(inp.getAttribute('accept')||'').toLowerCase();return !a||/image/.test(a)}
 var clic0=HTMLInputElement.prototype.click;
 HTMLInputElement.prototype.click=function(){if(pourNous(this)){ouvrir(this);return}return clic0.apply(this,arguments)};
