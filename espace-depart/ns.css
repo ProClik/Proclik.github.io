@@ -830,3 +830,5 @@ html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .
 html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-2l .rf-br em .rf-nm b{flex:0 1 auto!important;min-width:0!important;width:auto!important}
 html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-2l .rf-br em .rf-nm .rf-pb{flex:none!important}
 html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br em .rf-nm{text-shadow:none!important}
+/* maquette : 3e chantier et plus le même jour = « +N » gris dans le coin du jour (toucher le jour = la liste complète) */
+html.ns.ns-mq body:not(#z):not(#y):not(#x):not(#w) #rfpl .ns-mg .rf-plus{position:absolute;top:12px;right:1px;z-index:4;font-size:10px;font-weight:700;line-height:12px;color:var(--ns-mu);letter-spacing:-.02em}
