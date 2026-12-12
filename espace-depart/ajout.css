@@ -10,7 +10,7 @@ html:not(.ns)[data-theme=dark] :is(#aj-m,#ch-phv .phv-ne){--ns-bg:#111112;--ns-f
 @media (min-width:701px){#aj-m{left:50%;right:auto;width:520px;margin-left:-260px;bottom:96px;border-radius:24px;padding-bottom:16px;animation:ajF .2s}}
 #aj-m *{box-sizing:border-box}
 #aj-m.aj-dep{outline:3px dashed #0A84FF;outline-offset:-8px}
-#aj-m .aj-gr{width:36px;height:5px;border-radius:3px;background:var(--ns-sep,#C6C6C8);margin:0 auto 10px;touch-action:none}
+#aj-m .aj-gr{position:relative;width:36px;height:5px;border-radius:3px;background:var(--ns-sep,#C6C6C8);margin:0 auto 10px;touch-action:none}
 #aj-m .aj-hd{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}
 #aj-m .aj-hd b{font-size:20px;font-weight:700;letter-spacing:-.02em}
 #aj-m button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
@@ -45,9 +45,12 @@ html[data-theme=dark] #aj-m .aj-x,html[data-theme=dark] #aj-m .aj-i{background:r
 
 /* l'appareil de l'Espace dans le panneau du bas (tous les appareils : photos du chantier, Scanner, devis fournisseur, panneau Ajouter) */
 #ch-camdim{position:fixed;inset:0;z-index:2147482999;background:rgba(0,0,0,.14);animation:ajF .2s ease-out}
-#ch-cam{transition:top .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1),border-radius .28s}
-#ch-cam:not(.cam-plein){top:auto;bottom:0;height:52vh;height:52dvh;min-height:340px;border-radius:36px 36px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:ajM .3s cubic-bezier(.2,.8,.2,1)}
-@media (min-width:701px){#ch-cam:not(.cam-plein){left:50%;right:auto;width:min(520px,calc(100vw - 48px));transform:translateX(-50%);bottom:96px;height:min(620px,58vh);border-radius:40px;animation:ajF .2s}}
+#ch-cam{transition:top .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1),translate .42s cubic-bezier(.32,.72,0,1),border-radius .42s cubic-bezier(.32,.72,0,1),box-shadow .3s}
+#ch-cam.cam-tire{transition:none}
+#ch-cam{animation:ajM .42s cubic-bezier(.32,.72,0,1)}@media (min-width:701px){#ch-cam{animation:ajF .2s}}
+#ch-camdim{transition:opacity .42s cubic-bezier(.32,.72,0,1)}
+#ch-cam:not(.cam-plein){top:min(48vh,calc(100vh - 340px));top:max(0px,min(48dvh,calc(100dvh - 340px)));bottom:0;height:auto;border-radius:36px 36px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media (min-width:701px){#ch-cam:not(.cam-plein){left:50%;right:auto;width:min(520px,calc(100vw - 48px));transform:translateX(-50%);top:calc(100vh - 96px - min(620px,58vh));bottom:96px;height:auto;border-radius:40px}}
 #ch-cam .cam-grab{position:absolute;top:0;left:50%;width:120px;margin-left:-60px;height:26px;z-index:4;touch-action:none;cursor:grab}
 #ch-cam .cam-grab::before{content:"";position:absolute;top:9px;left:40px;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.78)}
 #ch-cam:not(.cam-plein) .cam-h{padding-top:20px;padding-left:18px;padding-right:18px}
@@ -110,3 +113,4 @@ html[data-theme=dark] #ch-phv .phv-nm{background:rgba(118,118,128,.28)}
 /* 12/12 18h28 Cyril : angles de la photo en grand = la photo elle-même, arrondi léger, jamais rognée par une case plus grande */
 #ch-phv .phv-im span:not([class^=g]){display:flex;align-items:center;justify-content:center;background:none!important;border-radius:0!important}
 #ch-phv .phv-im span img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:16px;-webkit-user-drag:none;user-select:none;pointer-events:none}
+#aj-m .aj-gr::after{content:"";position:absolute;inset:-14px -60px}
