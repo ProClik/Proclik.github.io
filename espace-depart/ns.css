@@ -813,13 +813,13 @@ html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .
 html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br.f{border-right:1px solid rgba(118,118,128,.38)!important}
 html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br.pa{border-color:rgba(118,118,128,.2)!important}
 html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br.f0{background:var(--ns-card)!important}
-html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br.f1{background:#F2F2F4!important}
-html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br.f2{background:repeating-linear-gradient(135deg,rgba(0,0,0,.05) 0 1px,transparent 1px 6px),var(--ns-card)!important}
-html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br.f3{background:repeating-linear-gradient(45deg,rgba(0,0,0,.05) 0 1px,transparent 1px 6px),#F7F7F8!important}
+html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br.f1{background:#F4F4F6!important}
+html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br.f2{background:#E9E9ED!important}
+html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br.f3{background:#DEDEE3!important}
 html.ns.ns-mq.ns-mq2[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br{border-color:rgba(235,235,245,.22)!important}
 html.ns.ns-mq.ns-mq2[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br.f1{background:#2C2C2E!important}
-html.ns.ns-mq.ns-mq2[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br.f2{background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 1px,transparent 1px 6px),var(--ns-card)!important}
-html.ns.ns-mq.ns-mq2[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br.f3{background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 1px,transparent 1px 6px),#232325!important}
+html.ns.ns-mq.ns-mq2[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br.f2{background:#36363A!important}
+html.ns.ns-mq.ns-mq2[data-theme=dark] body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br.f3{background:#414146!important}
 html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-2l .rf-br em{display:flex!important;flex-direction:row!important;align-items:baseline;gap:4px}
 html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-2l .rf-br em .rf-nm{display:flex!important;align-items:baseline;gap:4px;min-width:0}
 html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-2l .rf-br em .rf-nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -829,3 +829,4 @@ html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .
 html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-2l .rf-br em .rf-nm{flex-direction:row!important;align-items:baseline!important;gap:4px!important;width:100%!important}
 html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-2l .rf-br em .rf-nm b{flex:0 1 auto!important;min-width:0!important;width:auto!important}
 html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-2l .rf-br em .rf-nm .rf-pb{flex:none!important}
+html.ns.ns-mq.ns-mq2 body:not(#z):not(#y):not(#x):not(#w):not(#v) #rfpl .ns-mg .rf-br em .rf-nm{text-shadow:none!important}
