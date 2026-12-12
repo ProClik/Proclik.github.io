@@ -897,10 +897,27 @@ function camPan(el,ferme){var g=document.createElement('div');g.className='cam-g
  function sousTitre(){var b=0;[].forEach.call(document.querySelectorAll('.rf-t,.rfpg h1,.rfpg h2,#rfpgh b,.ns-pb .rf-t'),function(t){if(el.contains(t))return;var r=t.getBoundingClientRect();if(r.width&&r.height&&r.top>=0&&r.bottom<220&&r.bottom>b)b=r.bottom});
   el.style.setProperty('--cam-top',(b?Math.round(b+12):96)+'px')}
  new MutationObserver(function(){if(el.classList.contains('cam-plein'))sousTitre()}).observe(el,{attributes:true,attributeFilter:['class']});
- var y0=null,t0=0;function bas(dy){if(dy<-40)el.classList.add('cam-plein');else if(dy>40){if(el.classList.contains('cam-plein'))el.classList.remove('cam-plein');else ferme()}}
- g.addEventListener('pointerdown',function(e){y0=e.clientY;t0=Date.now();try{g.setPointerCapture(e.pointerId)}catch(_){}});
- g.addEventListener('pointerup',function(e){if(y0==null)return;var dy=e.clientY-y0;y0=null;if(Math.abs(dy)<8&&Date.now()-t0<400)el.classList.toggle('cam-plein');else bas(dy)});
- g.addEventListener('pointercancel',function(){y0=null})}
+ /* 12/12 19h10 Cyril « trop brut, on a l'impression que ça bug » : comme dans Claude, le panneau suit le doigt, puis se pose
+    tout seul (plein écran, moitié, ou fermé) selon l'endroit et l'élan ; même courbe que les feuilles de l'iPhone. */
+ function hPan(){var h=innerHeight;return innerWidth>700?h-96-Math.min(620,.58*h):Math.max(0,Math.min(.48*h,h-340))}
+ function hPlein(){sousTitre();return parseFloat(getComputedStyle(el).getPropertyValue('--cam-top'))||96}
+ var y0=null,t0=0,top0=0,tr=0,pts=[],tCur=0;
+ function pose(plein){el.classList.remove('cam-tire');el.classList.toggle('cam-plein',plein);el.style.top='';el.style.translate='';dim.style.opacity=''}
+ el._pcSortie=function(cb){if(el._pcPart)return;el._pcPart=1;el.classList.remove('cam-tire');el.style.pointerEvents='none';el.style.translate='0 calc(100% + 140px)';el.style.boxShadow='none';dim.style.opacity='0';dim.style.transition='opacity .3s';setTimeout(function(){dim.remove();cb()},330)};
+ g.addEventListener('pointerdown',function(e){y0=e.clientY;t0=Date.now();top0=el.getBoundingClientRect().top;tr=0;pts=[[y0,t0]];try{g.setPointerCapture(e.pointerId)}catch(_){}});
+ g.addEventListener('pointermove',function(e){if(y0==null)return;var dy=e.clientY-y0;if(!tr&&Math.abs(dy)<6)return;
+  if(!tr){tr=1;el.classList.add('cam-tire')}var mn=hPlein(),pn=hPan(),t=top0+dy;if(t<mn)t=mn-Math.pow(mn-t,.8)*.35;tCur=t;
+  /* sous la moitié : le panneau entier descend (il ne se tasse pas) */
+  if(t>pn){el.style.top=pn+'px';el.style.translate='0 '+(t-pn)+'px'}else{el.style.top=t+'px';el.style.translate=''}
+  dim.style.opacity=t>pn?String(Math.max(0,1-(t-pn)/Math.max(1,innerHeight-pn))):'';pts.push([e.clientY,Date.now()]);if(pts.length>6)pts.shift()});
+ g.addEventListener('pointerup',function(e){if(y0==null)return;var dy=e.clientY-y0;y0=null;
+  if(!tr){if(Math.abs(dy)<8&&Date.now()-t0<400)el.classList.toggle('cam-plein');return}
+  var a=pts[0],v=(e.clientY-a[0])/Math.max(1,Date.now()-a[1]),mn=hPlein(),pn=hPan(),t=tCur,plein=el.classList.contains('cam-plein');
+  if(v<-.4)return pose(true);
+  if(v>.4)return plein&&t<pn+60?pose(false):ferme();
+  var c=[[mn,'p'],[pn,'m'],[innerHeight,'x']].sort(function(x,y){return Math.abs(x[0]-t)-Math.abs(y[0]-t)})[0][1];
+  if(c==='x')ferme();else pose(c==='p')});
+ g.addEventListener('pointercancel',function(){if(y0==null)return;y0=null;if(tr)pose(el.classList.contains('cam-plein'))})}
 function camDoc(o){
  /* 10/12 Cyril (« le scan de l'Accueil ne fonctionne pas ») : un 2e appui (ou un appui doublé par l'iPhone) rouvrait l'appareil par-dessus
     le premier, encore en train de s'allumer → sur iPhone, l'image restait noire. Un 2e appel tout de suite après est ignoré ; sinon
@@ -921,7 +938,7 @@ function camDoc(o){
  function sansFlux(){ko.hidden=false;el.classList.add('cam-sans')}
  function stop(){if(flux)flux.getTracks().forEach(function(t){t.stop()});flux=null}
  /* « Terminé » touché pendant qu'une page est encore en préparation : on attend qu'elle soit prise (rien ne se perd) */
- function fin(force){if(fini)return;if(!force&&(att||(veut&&flux))){finD=1;return}fini=1;stop();document.removeEventListener('keydown',kb);el.remove();if(o.fin)o.fin(n)}
+ function fin(force){if(fini)return;if(!force&&(att||(veut&&flux))){finD=1;return}fini=1;document.removeEventListener('keydown',kb);var va=function(){stop();el.remove()};if(el._pcSortie)el._pcSortie(va);else va();if(o.fin)o.fin(n)}
  function kb(e){if(e.key==='Escape')fin()}document.addEventListener('keydown',kb);
  var veut=0;vid.addEventListener('playing',function(){if(veut){veut=0;declenche()}});
  function declenche(){if(!flux||!vid.videoWidth){veut=1;return}var w=vid.videoWidth,h=vid.videoHeight,k=Math.min(1,2400/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);
