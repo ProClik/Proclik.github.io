@@ -846,7 +846,7 @@ function champFichier(k,accept,cam,multi,cb){var i=SCF[k];if(!i||!i.isConnected)
  i.addEventListener('change',function(){var L=[].slice.call(i.files||[]);if(L.length&&i._cb)i._cb(L)});document.body.appendChild(i);SCF[k]=i}
  i.accept=accept;if(cam)i.setAttribute('capture','environment');else i.removeAttribute('capture');i.multiple=!!multi;i._cb=cb;return i}
 function boutonFichier(b,k,accept,cam,multi,cb){var x0=0,y0=0,dernier=0;
- function ouvre(){var i=champFichier(k,accept,cam,typeof multi==='function'?multi():multi,cb);try{i.value=''}catch(_){}i._pcCam=b._pcCam||null;i._pcSans=b._pcSans||null;i._pcTitre=b._pcTitre||null;dernier=Date.now();i.click()}
+ function ouvre(){var i=champFichier(k,accept,cam,typeof multi==='function'?multi():multi,cb);try{i.value=''}catch(_){}i._pcCam=b._pcCam||null;i._pcSans=b._pcSans||null;i._pcSansCh=b._pcSansCh!=null?b._pcSansCh:null;i._pcTitre=b._pcTitre||null;dernier=Date.now();i.click()}
  b.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
  b.addEventListener('touchend',function(e){var t=e.changedTouches&&e.changedTouches[0];if(!t||Math.abs(t.clientX-x0)>12||Math.abs(t.clientY-y0)>12)return;
   if(e.cancelable)e.preventDefault();ouvre()},{passive:false});
@@ -914,7 +914,7 @@ function camDoc(o){
     l'ancien appareil est bien éteint avant d'ouvrir le nouveau. */
  var A=window.__camA;if(A&&A.el.isConnected){if(Date.now()-A.t<1500)return;A.ferme()}
  var n=0,flux=null,base=o.base||0,el=document.getElementById('ch-cam');if(el)el.remove();
- el=document.createElement('div');el.id='ch-cam';el.className='cam-scan'+(o.photo?' cam-ph':'');el.setAttribute('role','dialog');el.setAttribute('aria-label',o.photo?'Prendre des photos':'Prendre les pages du document');
+ el=document.createElement('div');el.id='ch-cam';el.className='cam-scan'+(o.photo?' cam-ph':' cam-plein');el.setAttribute('role','dialog');el.setAttribute('aria-label',o.photo?'Prendre des photos':'Prendre les pages du document');
  el.innerHTML='<video playsinline muted autoplay></video><div class="cam-ko" hidden><b>Appareil photo</b><small>ProClik n\'a pas accès à l\'appareil photo. Utilisez celui du téléphone : une photo à chaque appui, chacune devient une page du document.</small><button type="button" class="cam-alt">Prendre une photo</button></div>'+
   '<div class="cam-h"><button type="button" class="cam-r" data-camx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button><span class="cam-t"></span>'+(o.fichier?'<button type="button" class="cam-fi">'+SVG(PW.dl,18)+'<span>Fichier</span></button>':'')+'</div>'+
   '<div class="cam-b"><div class="cam-pcs cam-sc"><span class="cam-p on"></span></div><span class="cam-der" aria-live="polite"></span><button type="button" class="cam-dec" data-camdec aria-label="Prendre la page"><i></i></button><button type="button" class="cam-ok" data-camok>'+(o.photo?'Ajouter':'Terminé')+'</button></div><div class="cam-fl"></div>';
@@ -1986,7 +1986,7 @@ function phAutres(c){var G=phGroupes(c);X.xopen('Toutes les pièces',c.n,'<div c
  '<button class="btn" data-xclose>Fermer</button>',function(){$$('[data-phpc]').forEach(function(b){b.addEventListener('click',function(){phPose(c,b.dataset.phpc);X.xclose();recharger('photo')})})})}
 function phLier(c){var box=$('#ch-phx'),pc=phPiece(c);
  function ajoute(L){if(!L.length)return;var F=[],n=L.length;L.forEach(function(f){reduire(f,function(u){if(u)F.push(u);if(--n===0&&F.length)photoSheet2(c,F,pc)})})}
- var bg=$('#ch-pgal'),bc=$('#ch-pcam');if(bg){bg._pcCam=function(){phRafale(c,phPiece(c)||pc)};bg._pcSans=function(u){return (c.ph||[]).some(function(f){return f[2]===u})};boutonFichier(bg,'ph-gal','image/*',false,true,ajoute)}if(bc)bc.addEventListener('click',function(){phRafale(c,pc)});
+ var bg=$('#ch-pgal'),bc=$('#ch-pcam');if(bg){bg._pcCam=function(){phRafale(c,phPiece(c)||pc)};bg._pcSansCh=c.id;boutonFichier(bg,'ph-gal','image/*',false,true,ajoute)}if(bc)bc.addEventListener('click',function(){phRafale(c,pc)});
  var bs=$('#ch-psel'),bx=$('#ch-psx'),bk=$('#ch-psok');
  if(bs)bs.addEventListener('click',function(){PHSEL={id:c.id,pc:pc,S:[]};recharger('photo')});
  if(bx)bx.addEventListener('click',function(){PHSEL=null;recharger('photo')});
@@ -2044,7 +2044,7 @@ function phPanneau(host,c,cur,titre,cb){var v=host.querySelector('.phd');if(v)v.
 /* 9/12 17h52 Cyril : « pouvoir prendre plusieurs photos à la suite pour chaque pièce » → l'appareil reste ouvert,
    chaque déclenchement range la photo tout de suite dans la pièce choisie en haut ; on change de pièce d'un appui ; Terminé à la fin.
    Sans accès à l'appareil (refusé, vieux téléphone) : l'appareil du téléphone, une photo à chaque appui, toujours dans la même fenêtre. */
-function phRafale(c,pc0){var pc=pc0||'Tout le chantier',n=0,der=null,flux=null,o=document.getElementById('ch-cam');if(o)o.remove();
+function phRafale(c,pc0){var pc=pc0||'Tout le chantier',n=0,der=null,flux=null,o=document.getElementById('ch-cam'),NOTE=null,NOTEF=0;if(o)o.remove();
  o=document.createElement('div');o.id='ch-cam';o.setAttribute('role','dialog');o.setAttribute('aria-label','Prendre des photos');
  o.innerHTML='<video playsinline muted autoplay></video><div class="cam-ko" hidden><b>Appareil photo</b><small>ProClik n\'a pas accès à l\'appareil photo. Utilisez celui du téléphone : une photo à chaque appui, rangée dans la pièce choisie.</small><button type="button" class="cam-alt">Prendre une photo</button></div>'+
   '<div class="cam-h"><button type="button" class="cam-r" data-camx aria-label="Fermer">'+SVG('<path d="M6 6l12 12M18 6L6 18"/>')+'</button><span class="cam-t">'+esc(c.n)+'</span><button type="button" class="cam-pcb" data-campn aria-label="Changer de pièce"><span></span>'+SVG('<path d="M6 9l6 6 6-6"/>')+'</button></div>'+
@@ -2064,19 +2064,33 @@ function phRafale(c,pc0){var pc=pc0||'Tout le chantier',n=0,der=null,flux=null,o
  var gx=null,gy=0;o.addEventListener('pointerdown',function(e){if(e.target.closest('button,.phd,.cam-pcs'))return;gx=e.clientX;gy=e.clientY});
  o.addEventListener('pointerup',function(e){if(gx==null)return;var dx=e.clientX-gx,dy=e.clientY-gy;gx=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))choisit(NOMS.indexOf(pc)+(dx<0?1:-1),true)});
  function vue(){var d=o.querySelector('.cam-der');d.style.backgroundImage=der?'url('+der+')':'';d.innerHTML=n?'<em>'+n+'</em>':'';d.setAttribute('aria-label',n?n+' photo'+(n>1?'s':'')+' prise'+(n>1?'s':''):'')}
- function range(u){if(!u)return;c.ph=c.ph||[];c.ph.push([pc,'',u,maint()]);saveCH();attente('photo');n++;der=u;vue();try{window.PCAJOUT&&PCAJOUT.garde(u)}catch(_){}
+ function range(u){if(!u)return;c.ph=c.ph||[];c.ph.push([pc,'',u,maint()]);if(NOTE)NOTE.i=c.ph.length-1;saveCH();attente('photo');n++;der=u;vue();try{window.PCAJOUT&&PCAJOUT.garde(u,c.id,c.n)}catch(_){}
   var f=o.querySelector('.cam-fl');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
  function sansFlux(){ko.hidden=false;o.classList.add('cam-sans')}
  function stop(){if(flux)flux.getTracks().forEach(function(t){t.stop()});flux=null}
- function fin(){stop();document.removeEventListener('keydown',kb);o.remove();if(n){phPose(c,pc);recharger('photo');X.toast(n>1?n+' photos ajoutées':'Photo ajoutée',pc+(cliky()?' · Cliky les analyse.':''))}}
+ function fin(){noteFin();stop();document.removeEventListener('keydown',kb);o.remove();if(n){phPose(c,pc);recharger('photo');X.toast(n>1?n+' photos ajoutées':'Photo ajoutée',pc+(cliky()?' · Cliky les analyse.':''))}}
  function kb(e){if(e.key==='Escape')fin()}document.addEventListener('keydown',kb);
  var veut=0;vid.addEventListener('playing',function(){if(veut){veut=0;declenche()}});
- function declenche(){if(!flux||!vid.videoWidth){veut=1;return}/* l'appareil s'allume encore : la photo part dès qu'il est prêt */var w=vid.videoWidth,h=vid.videoHeight,s=Math.min(1,640/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*s);cv.height=Math.round(h*s);
-  cv.getContext('2d').drawImage(vid,0,0,cv.width,cv.height);try{range(cv.toDataURL('image/jpeg',.72))}catch(_){X.toast('Photo pas prise','Réessayez.')}}
+ function declenche(){if(!flux||!vid.videoWidth){veut=1;return}/* l'appareil s'allume encore : la photo part dès qu'il est prêt */var w=vid.videoWidth,h=vid.videoHeight,s=Math.min(1,1600/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*s);cv.height=Math.round(h*s);
+  cv.getContext('2d').drawImage(vid,0,0,cv.width,cv.height);try{range(cv.toDataURL('image/jpeg',.82))}catch(_){X.toast('Photo pas prise','Réessayez.')}}
  boutonFichier(o.querySelector('.cam-alt'),'ph-cam','image/*',true,false,function(L){L.forEach(function(f){reduire(f,range)})});
+ /* 12/12 Cyril (« une note dictée sur la photo ») : garder le doigt sur le déclencheur = la photo est prise tout de suite, puis on parle ;
+    en levant le doigt, ce qui a été dit s'écrit sous la photo (comme une légende). Seulement si le téléphone sait écrire la voix
+    dans une page web : sinon l'appui long prend juste la photo (aucun faux bouton). */
+ var SRc=window.SpeechRecognition||window.webkitSpeechRecognition,dec=o.querySelector('[data-camdec]'),tN=0;
+ function noteFin(){clearTimeout(tN);if(!NOTE)return;var N=NOTE;NOTE=null;NOTEF=Date.now();try{N.rec.stop()}catch(_){}dec.classList.remove('cam-rec');var b=o.querySelector('.cam-note');
+  var txt=(N.t||'').trim();if(txt&&N.i!=null&&c.ph[N.i]){c.ph[N.i][1]=txt.charAt(0).toUpperCase()+txt.slice(1);saveCH();if(b){b.classList.add('ok');b.querySelector('span').textContent='« '+c.ph[N.i][1]+' »';setTimeout(function(){b.remove()},1600)}}else if(b)b.remove()}
+ function noteDebut(){if(!SRc||NOTE)return;var rec;try{rec=new SRc();rec.lang='fr-FR';rec.interimResults=true;rec.continuous=true}catch(_){return}
+  NOTE={rec:rec,t:'',i:null};NOTEF=Date.now();declenche();dec.classList.add('cam-rec');try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
+  var b=o.querySelector('.cam-note');if(b)b.remove();b=document.createElement('div');b.className='cam-note';b.innerHTML='<i></i><span>Parlez, la note s’écrit sous la photo…</span>';o.appendChild(b);
+  var N=NOTE;rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;N.t=t;if(t)b.querySelector('span').textContent='« '+t+' »'};
+  rec.onerror=function(){if(NOTE===N)noteFin()};try{rec.start()}catch(_){NOTE=null;dec.classList.remove('cam-rec');b.remove()}}
+ if(SRc){dec.addEventListener('pointerdown',function(){clearTimeout(tN);tN=setTimeout(noteDebut,450)});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(k){dec.addEventListener(k,function(){clearTimeout(tN);if(NOTE)noteFin()})});
+  dec.addEventListener('contextmenu',function(e){e.preventDefault()})}
  o.addEventListener('click',function(e){var t=e.target.closest('button');if(!t||t.closest('.phd'))return;
   if(t.hasAttribute('data-camx')||t.hasAttribute('data-camok'))fin();
-  else if(t.hasAttribute('data-camdec'))declenche();
+  else if(t.hasAttribute('data-camdec')){if(Date.now()-NOTEF<700)return;declenche()}
   else if(t.dataset.campi!=null)choisit(+t.dataset.campi,true);
   else if(t.hasAttribute('data-campn'))phPanneau(o,c,pc,'Ranger les photos dans…',function(p){pc=p;bande();vue()})});
  o.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true});
@@ -2114,7 +2128,8 @@ function photoSheet(c){if(rfOn())return photoSheet2(c);PH={L:[],pc:pieceNoms(c)[
   $$('[data-phf]').forEach(function(b){var cam=b.dataset.phf==='cam';boutonFichier(b,'ph-'+b.dataset.phf,'image/*',cam,!cam,function(F){F.forEach(function(f){reduire(f,function(u){PH.L.push(u);vue()})})})});
   $('#ph-ok').addEventListener('click',function(){if(!PH.L.length){X.toast('Prenez ou choisissez une photo d\'abord','');return}
    var n=PH.L.length,note=$('#ph-n').value.trim(),q=maint();c.ph=c.ph||[];PH.L.forEach(function(u){c.ph.push([PH.pc,note,u,q])});saveCH();attente('photo');X.xclose();recharger('photo');X.toast(n>1?n+' photos ajoutées':'Photo ajoutée',PH.pc+(cliky()?' · Cliky l\'analyse.':''));});});}
-function reduire(f,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=640,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);try{cb(cv.toDataURL('image/jpeg',.72))}catch(e){cb(r.result)}};im.onerror=function(){X.toast('Photo illisible','Essayez avec une autre.')};im.src=r.result};r.readAsDataURL(f);}
+/* 12/12 Cyril (« photos plus nettes ») : 1600 px (avant 640) ; le téléphone reste léger (voir sw.js : copies limitées) */
+function reduire(f,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=1600,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);try{cb(cv.toDataURL('image/jpeg',.82))}catch(e){cb(r.result)}};im.onerror=function(){X.toast('Photo illisible','Essayez avec une autre.')};im.src=r.result};r.readAsDataURL(f);}
 
 /* ---------- Documents : pré-devis, devis, factures d'acompte, factures ---------- */
 function documents(c){var o=dos(c),L=[],vd=dossierVrai(c);
@@ -3669,7 +3684,7 @@ X.fmPages=function(f){if(!f)return;var R=[].slice.call(f.children).filter(functi
  f.addEventListener('focusin',function(ev){var r=R.filter(function(e){return e.contains(ev.target)})[0];if(r&&+r.getAttribute('data-pg')!==f._pg)f._va(+r.getAttribute('data-pg'))});f._va(1)};
 X.fmPage=function(el){var f=el&&el.closest('.iv-fm'),r=el&&el.closest('[data-pg]');if(f&&r&&f._va)f._va(+r.getAttribute('data-pg'))};
 function aFact(s){return !s.fac&&!(s.av&&s.av.st==='rejected')}
-window.PCCH={liste:function(){if(cur==null&&document.getElementById('chx'))liste()},envoiFen:function(){return envoiFen.apply(null,arguments)},estAvenant:function(id){id=String(id);return Object.keys(CH).some(function(k){return (CH[k].sup||[]).some(function(s){return s.av&&String(s.av.id)===id})})},supPour:function(k){var R=[];Object.keys(CH).forEach(function(id){var c=CH[id];if(c&&c.dos===k)supL(c).filter(aFact).forEach(function(s){R.push({c:id,id:s.id,d:s.d,q:s.q,u:s.u,p:s.p,ok:!!s.ok})})});return R},supFacture:function(L,doc){L.forEach(function(x){var c=CH[x.c],s=c&&(c.sup||[]).filter(function(y){return y.id===x.id})[0];if(s)s.fac=String(doc||'1')});saveCH()},datesSuivent:agDatesSuivent,docsALire:function(){return cliky()?docsALire():[]},relire:relireAttente,gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},bout:function(id,k,o){var c=CH[id];if(c)agBout(c,k,o)},jours:function(id){var c=CH[id];return c?agJoursCh(c):[]},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer,calH:agCalH,calLie:agCalLie};
+window.PCCH={cur:function(){var c=cur!=null&&CH[cur];return c?{id:cur,n:c.n}:null},liste:function(){if(cur==null&&document.getElementById('chx'))liste()},envoiFen:function(){return envoiFen.apply(null,arguments)},estAvenant:function(id){id=String(id);return Object.keys(CH).some(function(k){return (CH[k].sup||[]).some(function(s){return s.av&&String(s.av.id)===id})})},supPour:function(k){var R=[];Object.keys(CH).forEach(function(id){var c=CH[id];if(c&&c.dos===k)supL(c).filter(aFact).forEach(function(s){R.push({c:id,id:s.id,d:s.d,q:s.q,u:s.u,p:s.p,ok:!!s.ok})})});return R},supFacture:function(L,doc){L.forEach(function(x){var c=CH[x.c],s=c&&(c.sup||[]).filter(function(y){return y.id===x.id})[0];if(s)s.fac=String(doc||'1')});saveCH()},datesSuivent:agDatesSuivent,docsALire:function(){return cliky()?docsALire():[]},relire:relireAttente,gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},bout:function(id,k,o){var c=CH[id];if(c)agBout(c,k,o)},jours:function(id){var c=CH[id];return c?agJoursCh(c):[]},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer,calH:agCalH,calLie:agCalLie};
 if(X.setCurCh)liste();
 setTimeout(scanReprendre,1200);
 })();

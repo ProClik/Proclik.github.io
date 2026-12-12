@@ -8,7 +8,7 @@
    Rien ne change pour la page qui a demandé les fichiers : elle reçoit les fichiers comme avant (événement change sur son champ),
    donc l'envoi au serveur et la mise en attente hors ligne restent les siens. */
 (function(){
-var d=document,W=window,CLE='pc-recents',MAX=8,camDispo=null,OUV=null;
+var d=document,W=window,CLE='pc-recents',MAX=6,camDispo=null,OUV=null;
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function S(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'}
 var IC={cam:S('<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/>'),
@@ -19,8 +19,12 @@ var IC={cam:S('<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2
 /* ---- dernières photos prises avec l'Espace (gardées sur l'appareil, 8 au plus) ---- */
 function lire(){try{return JSON.parse(localStorage.getItem(CLE)||'[]')||[]}catch(_){return []}}
 function ecrire(L){for(var k=L.length;k>0;k--){try{localStorage.setItem(CLE,JSON.stringify(L.slice(0,k)));return}catch(_){}}}
-function garde(u){if(!u||typeof u!=='string'||u.indexOf('data:image')!==0)return;var L=lire().filter(function(x){return x.u!==u});L.unshift({u:u,t:Date.now()});ecrire(L.slice(0,MAX))}
-function gardeFichier(f){if(!f||!/^image\//.test(f.type||''))return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=1280,s=Math.min(1,m/Math.max(im.width,im.height)),c=d.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{garde(c.toDataURL('image/jpeg',.8))}catch(_){}};im.src=r.result};r.readAsDataURL(f)}
+/* 12/12 : chaque photo garde le chantier d'où elle vient (rangée : « Ce chantier » d'abord) ; copie réduite à 1024 px pour rester léger */
+function chCourant(){try{return W.PCCH&&PCCH.cur&&PCCH.cur()}catch(_){return null}}
+function garde(u,ch,n){if(!u||typeof u!=='string'||u.indexOf('data:image')!==0)return;if(ch==null){var k=chCourant();if(k){ch=k.id;n=k.n}}
+ var im=new Image();im.onload=function(){var s=Math.min(1,1024/Math.max(im.width,im.height)),c=d.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  var v;try{v=c.toDataURL('image/jpeg',.78)}catch(_){return}var L=lire().filter(function(x){return x.o!==u&&x.u!==v});L.unshift({u:v,o:u.length<200?u:u.slice(-120),t:Date.now(),ch:ch==null?null:String(ch),n:n||''});ecrire(L.slice(0,MAX))};im.src=u}
+function gardeFichier(f){if(!f||!/^image\//.test(f.type||''))return;var k=chCourant(),r=new FileReader();r.onload=function(){garde(r.result,k?k.id:null,k?k.n:'')};r.readAsDataURL(f)}
 function enFichier(u,i){var p=u.split(','),b=atob(p[1]),n=b.length,a=new Uint8Array(n);while(n--)a[n]=b.charCodeAt(n);var t=(p[0].match(/:(.*?);/)||[])[1]||'image/jpeg';
  try{return new File([a],'photo-'+(i+1)+'.jpg',{type:t})}catch(_){var bl=new Blob([a],{type:t});bl.name='photo-'+(i+1)+'.jpg';return bl}}
 
@@ -49,12 +53,16 @@ function ouvrir(inp){verifCam();fermer();
  /* un champ « prendre une photo » (capture) : l'appareil de l'Espace tout de suite, dans le panneau, sans étape en plus */
  if(inp.hasAttribute('capture')&&camDispo!==false&&!inp._pcCam&&W.PCCAMDOC&&PCCAMDOC.ok()){appareil(inp,inp._pcTitre||'Prendre une photo');return}
 var acc=inp.getAttribute('accept')||'',T=trucs(acc),multi=!!inp.multiple,titre=inp._pcTitre||(T.img?'Ajouter des photos':'Ajouter des fichiers');
- var cam=T.img&&camDispo!==false,R=T.img?lire().filter(function(x){return !(inp._pcSans&&inp._pcSans(x.u))}):[],sel=[];
+ var cam=T.img&&camDispo!==false,R=T.img?lire().filter(function(x){return !(inp._pcSans&&inp._pcSans(x.o||x.u))&&!(inp._pcSansCh!=null&&x.ch===String(inp._pcSansCh))}):[],sel=[];
+ /* 12/12 Cyril : les photos du chantier ouvert en premier, puis les autres */
+ var K=chCourant(),R1=K?R.filter(function(x){return x.ch===String(K.id)}):[],R2=R.filter(function(x){return R1.indexOf(x)<0});R=R1.concat(R2);
+ function vig(x){var i=R.indexOf(x);return '<button type="button" class="aj-v" data-aji="'+i+'" aria-pressed="false" aria-label="Photo '+(i+1)+'"><img src="'+x.u+'" alt=""><span class="aj-ck"></span></button>'}
+ var RANG=R1.length?'<div class="aj-t">Ce chantier · '+esc(K.n)+'</div><div class="aj-s">'+R1.map(vig).join('')+'</div>'+(R2.length?'<div class="aj-t">Autres chantiers</div><div class="aj-s">'+R2.map(vig).join('')+'</div>':''):
+  (R.length?'<div class="aj-t">Dernières photos prises avec l’Espace</div><div class="aj-s">'+R.map(vig).join('')+'</div>':'');
  var dim=d.createElement('div');dim.id='aj-dim';var el=d.createElement('div');el.id='aj-m';el.setAttribute('role','dialog');el.setAttribute('aria-label',titre);
  var pc=!('ontouchstart' in W)&&matchMedia('(pointer:fine)').matches;
  el.innerHTML='<div class="aj-gr" aria-hidden="true"></div><div class="aj-hd"><b>'+esc(titre)+'</b><button type="button" class="aj-x" aria-label="Fermer">'+IC.x+'</button></div>'+
-  (R.length?'<div class="aj-t">Dernières photos prises avec l’Espace</div><div class="aj-s">'+
-   R.map(function(x,i){return '<button type="button" class="aj-v" data-aji="'+i+'" aria-pressed="false" aria-label="Photo '+(i+1)+'"><img src="'+x.u+'" alt=""><span class="aj-ck"></span></button>'}).join('')+'</div>':'')+
+  RANG+
   '<div class="aj-g">'+(cam?'<button type="button" class="aj-r" data-ajcam><span class="aj-i">'+IC.cam+'</span><span class="aj-tx"><b>Appareil photo</b><small>'+(multi?'Plusieurs photos de suite':'Prendre la photo')+'</small></span>'+IC.go+'</button>':'')+
   (T.img?'<button type="button" class="aj-r" data-ajpho><span class="aj-i">'+IC.pho+'</span><span class="aj-tx"><b>Photos</b><small>'+(multi?'Celles de l’appareil, plusieurs d’un coup':'Celles de l’appareil')+'</small></span>'+IC.go+'</button>':'')+
   (T.aut?'<button type="button" class="aj-r" data-ajfic><span class="aj-i">'+IC.fic+'</span><span class="aj-tx"><b>Fichiers</b><small>'+(pc?'PDF, documents… ou glissez-les ici':'PDF, documents reçus par mail')+'</small></span>'+IC.go+'</button>':'')+'</div>'+
