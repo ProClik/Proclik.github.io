@@ -833,4 +833,16 @@ html.ns[data-theme=dark] body:not(#z) #f2pj.rfj :is(.rfic,.tic,.rond){background
 html.ns body:not(#z):not(#y) #pcgps .gps-ic{width:34px!important;height:34px!important;border-radius:50%!important;background:rgba(118,118,128,.12)!important;color:var(--ns-fg)!important}
 html.ns[data-theme=dark] body:not(#z):not(#y) #pcgps .gps-ic{background:rgba(118,118,128,.28)!important}
 html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) #f2pj.rfj .rfj-dos .rfj-dn{min-width:18px!important;height:18px!important;padding:0 5px!important;box-sizing:border-box!important;border-radius:9px!important;background:var(--ns-red)!important;color:#fff!important;font-size:12px!important;font-weight:700!important;line-height:18px!important;text-align:center!important}
+/* 12/12 Cyril (oui) : 3 lignes de À faire par page sur téléphone au lieu de 2, toujours sans défilement */
+@media (max-width:699px){
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .nsa:not(.nsp) .ns-r{min-height:52px!important;padding-top:7px!important;padding-bottom:7px!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .nsa:not(.nsp) .ns-r.ns-now{padding-top:10px!important;padding-bottom:10px!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .nsa:not(.nsp) .ns-h:has(+.ns-grp){padding:10px 16px 8px!important;margin-top:12px!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .nsa:not(.nsp) .ns-pg{height:38px!important;min-height:0!important}
+}
+@media (max-width:699px) and (max-height:700px){
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .nsa:not(.nsp) .ns-r{min-height:46px!important;padding-top:3px!important;padding-bottom:3px!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .nsa:not(.nsp) .ns-tx b{font-size:16px!important}
+html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) .nsa:not(.nsp) .ns-tx small{font-size:13px!important}
+}
 /* ===== FIN fil Accueil ===== */

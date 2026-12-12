@@ -370,7 +370,7 @@ function nsJour(j){var t=j.k===TOD(),m=moment(j),L;
   return h}
 function nsAfaire(){var L=choses();
   if(!L.length){var dz=evs(iso(plus(auj(),1)))[0];return '<div class="ns-r ns-vide"><span class="ns-ic">'+I.ok+'</span><span class="ns-tx"><b>Tout est à jour</b><small>'+(dz?"Demain "+esc(hh(dz.s))+" · "+esc(dz.t):"Rien à faire de plus aujourd’hui")+"</small></span></div>"}
-  return L.map(function(a){var rouge=a.dk||a.nb||/^Relancer|à valider|pas prévenu/.test(a.t+" "+a.s);
+  return L.map(function(a){/* 12/12 Cyril (oui) : la pastille du titre dit déjà combien ; le point rouge seulement pour ce qui est vraiment en retard */var rouge=a.dk;
     return '<button type="button" class="ns-r" '+a.at+'><span class="ns-ic">'+I[a.ic]+(rouge?'<i class="ns-dot"></i>':"")+'</span><span class="ns-tx"><b>'+esc(a.t)+"</b><small>"+esc(a.s)+"</small></span>"+NSCH+"</button>"}).join("")}
 function nsTitreJour(j){return j.k===TOD()?"Ma journée":lab(j.k)}
 function accueilNS(){var D=jours14(),j=D[SEL];
@@ -391,7 +391,7 @@ function nsArgent(){var CH=X&&X.CH||{},L=Object.keys(CH).map(function(k){return 
   var P=[];try{(F.fa()||[]).forEach(function(f){if(f.st==="pret"){var v=0;try{v=X.cf.ftot(f).ttc}catch(e){}P.push({f:f,v:v})}})}catch(e){}
   var R=enRetard(),rv=R.reduce(function(a,b){return a+b.v},0),pv=P.reduce(function(a,b){return a+b.v},0);
   var h='<button type="button" class="ns-r" data-accv="chantiers">'+nsIco("factures")+'<span class="ns-tx"><b>À encaisser · '+esc(eur2(r))+" €</b><small>"+L.length+" chantier"+(L.length>1?"s":"")+" en cours · signé "+esc(eur2(s))+" €</small></span>"+NSCH+"</button>";
-  if(P.length)h+='<button type="button" class="ns-r" data-accv="factures"><span class="ns-ic">'+I.env+'<i class="ns-dot"></i></span><span class="ns-tx"><b>'+P.length+" facture"+(P.length>1?"s":"")+" à envoyer · "+esc(eur2(pv))+" €</b><small>"+esc(nomCli(P[0].f.cli))+(P.length>1?" et "+(P.length-1)+" autre"+(P.length>2?"s":""):"")+"</small></span>"+NSCH+"</button>";
+  if(P.length)h+='<button type="button" class="ns-r" data-accv="factures"><span class="ns-ic">'+I.env+'</span><span class="ns-tx"><b>'+P.length+" facture"+(P.length>1?"s":"")+" à envoyer · "+esc(eur2(pv))+" €</b><small>"+esc(nomCli(P[0].f.cli))+(P.length>1?" et "+(P.length-1)+" autre"+(P.length>2?"s":""):"")+"</small></span>"+NSCH+"</button>";
   if(R.length)h+='<button type="button" class="ns-r" data-accv="factures"><span class="ns-ic">'+I.rel+'<i class="ns-dot"></i></span><span class="ns-tx"><b>'+R.length+" facture"+(R.length>1?"s":"")+" en retard · "+esc(eur2(rv))+" €</b><small>À relancer</small></span>"+NSCH+"</button>";
   return h}
 function nsGrand(){return '<div class="ns-x ns-x1"><div class="ns-h">Les jours suivants</div><div class="ns-grp">'+nsSuivants()+'</div></div><div class="ns-x ns-x2"><div class="ns-h">Chantiers en cours</div><div class="ns-grp">'+nsChEnCours()+
