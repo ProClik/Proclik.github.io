@@ -751,10 +751,50 @@ html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):n
 html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) :is(#xsheet,.vov,#dsv) .nsl-r.nsl-rouge .nsl-i{background:rgba(255,59,48,.12)!important;color:var(--ns-red)!important;--ns-icf:var(--ns-red)}
 html.ns.rf body:not(#a0):not(#a1):not(#a2):not(#a3):not(#a4):not(#a5):not(#a6):not(#a7):not(#a8):not(#a9):not(#a10):not(#a11):not(#a12):not(#a13):not(#a14):not(#a15):not(#a16):not(#a17):not(#a18):not(#a19) :is(#xsheet,.vov,#dsv) .nsl-r.nsl-rouge .nsl-i svg{color:var(--ns-red)!important}
 /* 12/12 Planning (Cyril « montre-moi ») : Équipe · semaine = initiales du chantier lisibles + légende ; Mois sur téléphone = rond aux initiales seulement (nom entier dans la liste du jour) */
-#rfpl .ns-eqs .ns-qd i.ns-qi{font-size:12px;font-weight:700;letter-spacing:.02em;padding:4px 0}
+#rfpl .ns-eqs .ns-qd i.ns-qi{font-size:10px;font-weight:600;letter-spacing:-.01em;padding:4px 0;text-overflow:ellipsis}
 #rfpl .ns-eqs .ns-qd i{font-size:10.5px}
 #rfpl .ns-eqs .ns-qlg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:10px 14px 12px;border-top:.5px solid var(--ns-sep);font-size:13px;color:var(--ns-mu)}
 #rfpl .ns-eqs .ns-qlg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 #rfpl .ns-eqs .ns-qlg i{font-style:normal;font-size:11px;font-weight:700;color:var(--ns-fg);background:var(--ns-icb2);border-radius:5px;padding:2px 5px}
-@media (max-width:700px){html.ns #rfpl .ns-mg .rf-br em .rf-nm{display:none!important}}
 @media (max-height:700px){#rfpl .ns-eqs .ns-qr{min-height:28px}#rfpl .ns-eqs .ns-qh{min-height:34px}#rfpl .ns-eqs .ns-qlg{padding:6px 14px 7px;font-size:12px}#rfpl .ns-eqo{margin-top:8px}}
+/* 12/12 : cases du tableau Équipe · semaine agrandies jusqu'à la barre → initiales plus grandes */
+#rfpl .ns-eqs.ns-qbig .ns-qd i{font-size:12px;padding:8px 0;border-radius:8px}
+#rfpl .ns-eqs.ns-qbig .ns-qd i.ns-qi{font-size:11px;padding:9px 0}
+#rfpl .ns-eqs.ns-qbig .ns-qn{font-size:14px}
+/* 12/12 11h19 Cyril « beaucoup de problèmes dans les blocs chantier » (Mois) :
+   plus d'initiales → nom du chantier dans le bloc ; jours passés sans rayures (plus de transparence par jour) ;
+   points des rendez-vous en ligne sous le numéro (ne touchent plus le bord) ; 2e chantier du jour = bande grise avec son nom en bas (plus de trait ni de demi-rond coupé) */
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rfmg .rf-pts{top:31px!important;left:0!important;right:0!important;flex-direction:row!important;justify-content:center!important;gap:2px!important}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br.pa{opacity:1!important;background:#F8F8F9!important;border-color:rgba(118,118,128,.18)!important}
+html.ns[data-theme=dark] body:not(#z):not(#y) #rfpl .ns-mg .rf-br.pa{background:#222224!important}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br.pa em{opacity:1!important;color:var(--ns-mu)!important}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br em{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal!important;word-break:break-word;overflow:hidden;top:39px!important;bottom:auto!important;left:6px!important;font-size:11px!important;line-height:12.5px!important;font-weight:600!important;color:var(--ns-fg)}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br em .rf-av{display:none!important}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br em .rf-nm,html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br em .rf-nm b{display:inline!important;font:inherit!important;color:inherit!important}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br.l1{top:auto!important;bottom:4px!important;height:17px!important;background:#E5E5EA!important;border:0!important;border-radius:0!important;left:-4px!important;right:-4px!important;z-index:2}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br.l1.d{left:4px!important;border-top-left-radius:6px!important;border-bottom-left-radius:6px!important}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br.l1.f{right:4px!important;border-top-right-radius:6px!important;border-bottom-right-radius:6px!important}
+html.ns[data-theme=dark] body:not(#z):not(#y) #rfpl .ns-mg .rf-br.l1{background:#3A3A3C!important}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br.l1 em{-webkit-line-clamp:1;display:block!important;white-space:nowrap!important;text-overflow:ellipsis;top:0!important;left:5px!important;font-size:10px!important;line-height:17px!important;width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 8px)!important}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br.l1.pa{background:#EDEDF0!important}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br em .rf-nm b{white-space:normal!important}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br em{max-width:none!important}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br.l1 em small,html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br em small{display:none!important}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-br.l0 em{right:auto!important;width:calc(var(--run,1) * 100% + (var(--run,1) - 1) * 4px - 20px)!important}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-brs:has(.l1) .rf-br.l0 em{-webkit-line-clamp:1;display:block!important;white-space:nowrap!important;text-overflow:ellipsis}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-brs:has(.l1) .rf-br.l0 em .rf-nm b{white-space:nowrap!important}
+/* Équipe · mois : le « −1 » rouge (il manque quelqu'un) sous le numéro, il ne touche plus le jour d'à côté ; les points des rendez-vous passent dessous */
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-mb:has(.ns-moins) .rf-pts{top:51px!important}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .ns-moins{left:50%!important;top:calc(100% + 1px)!important;transform:translateX(-50%);margin:0!important;color:var(--ns-red)!important;font-size:11px!important;line-height:13px;white-space:nowrap}
+html.ns body:not(#z):not(#y) #rfpl .ns-mg .rf-mb:has(.ns-moins) .rf-br.l0 em{top:58px!important}
+/* iPhone SE (cases de 54 px) : nom sur 1 ligne en bas du bloc, bande du 2e chantier plus fine ; un jour avec 2 chantiers (ou un « −1 » en Équipe mois) n'a pas la place des points : ils sont dans la fenêtre du jour */
+@media (max-height:700px){
+html.ns body:not(#z):not(#y):not(#x) #rfpl .ns-mg .rfmg .rf-pts{top:26px!important}
+html.ns body:not(#z):not(#y):not(#x) #rfpl .ns-mg .rf-br em{-webkit-line-clamp:1;display:block!important;white-space:nowrap!important;text-overflow:ellipsis;top:auto!important;bottom:5px!important;font-size:10px!important;line-height:12px!important}
+html.ns body:not(#z):not(#y):not(#x) #rfpl .ns-mg .rf-br em .rf-nm b{white-space:nowrap!important}
+html.ns body:not(#z):not(#y):not(#x) #rfpl .ns-mg .rf-br.l1{height:13px!important;bottom:2px!important}
+html.ns body:not(#z):not(#y):not(#x) #rfpl .ns-mg .rf-br.l1 em{bottom:auto!important;top:0!important;font-size:9.5px!important;line-height:13px!important}
+html.ns body:not(#z):not(#y):not(#x) #rfpl .ns-mg .rf-mb:has(.l1):has(.l0) .rf-pts{display:none!important}
+html.ns body:not(#z):not(#y):not(#x) #rfpl .ns-mg .rf-brs:has(.l1) .rf-br.l0 em{bottom:auto!important;top:26px!important}
+html.ns body:not(#z):not(#y):not(#x) #rfpl .ns-mg .ns-moins{top:-4px!important;left:calc(100% + 1px)!important;transform:none!important;font-size:10px!important}
+}
