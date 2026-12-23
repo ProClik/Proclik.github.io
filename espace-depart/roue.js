@@ -273,10 +273,15 @@ P.ecran="M4.5 5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0
 P.croix="M6.5 6.5l11 11M17.5 6.5l-11 11";
 var GR=[["rg-moi","Mon entreprise","bat"],["rg-trav","Mon travail","cle"],["rg-equ","Mon équipe","Équipe"],["rg-aff","Mon affichage","ecran"],["rg-aide","Aide","bulle"]];
 var RG=null,MCs=null,MCret=null,mc=null;
-function lireRg(cb){var m=$("#menu");if(!m){cb(RG||{});return}R.classList.add("rx-mcl");m.click();
+/* lecture des Réglages en coulisse : la fenêtre et son voile restent invisibles (styles en ligne, plus forts que ceux de l'Espace) */
+function mcl(on){R.classList.toggle("rx-mcl",!!on);["xsheet","xscrim"].forEach(function(id){var e=d.getElementById(id);if(!e)return;if(on){e.style.setProperty("opacity","0","important");e.style.setProperty("pointer-events","none","important");e.style.setProperty("transition","none","important")}else{e.style.removeProperty("opacity");e.style.removeProperty("pointer-events");e.style.removeProperty("transition")}})}
+function lireRg(cb){var m=$("#menu");if(!m){cb(RG||{});return}mcl(1);m.click();
   var n=0;(function att(){var ok=$("#x-in #rg-moi")&&$("#x-in #rl-qv");if(!ok&&n++<25){setTimeout(att,60);return}if(n<99){n=99;setTimeout(att,260);return}
     var o={};GR.forEach(function(g){var c=$("#x-in #"+g[0]);o[g[0]]=c?$$(":scope>button",c).filter(function(b){return !b.hidden&&b.id}).map(function(b){var t=$("b",b),sm=$("small",b);return {id:b.id,n:txt(t||b),s:sm?txt(sm):""}}):[]});
-    RG=o;try{X.xclose()}catch(e){}setTimeout(function(){R.classList.remove("rx-mcl")},80);cb(o)})()}
+    RG=o;try{X.xclose()}catch(e){}setTimeout(function(){mcl(0)},80);cb(o)})()}
+/* les réglages sont lus une fois, en silence, quand l'Espace est au repos : Mon compte s'ouvre ensuite tout de suite */
+(function pre(n){setTimeout(function(){if(RG)return;if(d.hidden||fenOuverte()||autreFen()||(mc&&mc.classList.contains("on"))||R.classList.contains("rx-vt")){if(n<6)pre(n+1);return}
+  var go=function(){if(!RG&&!fenOuverte()&&!autreFen())lireRg(function(){})};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:2000});else go()},n?5000:7000)})(0);
 function ambCour(){var dk=R.getAttribute("data-theme")==="dark";return dk&&R.classList.contains("rf-inv")?"inv":dk?"nuit":"jour"}
 function poseInv(on){R.classList.toggle("rf-inv",!!on);try{on?localStorage.setItem("pc-rf-inv","1"):localStorage.removeItem("pc-rf-inv")}catch(e){}}
 function ambiance(k){var dk=R.getAttribute("data-theme")==="dark";if(k==="jour"){poseInv(false);if(dk&&window.pcTheme)pcTheme()}else{if(!dk&&window.pcTheme)pcTheme();poseInv(k==="inv")}vibre();dessineMC()}
@@ -303,8 +308,8 @@ function ouvrirMC(sec){if(!mc){mc=d.createElement("div");mc.className="rx-mc";mc
   if(!RG)setTimeout(function(){if(mc.classList.contains("on")&&!RG)lireRg(function(){dessineMC()})},380)}
 function fermerMC(){if(!mc)return;mc.classList.remove("on");R.classList.remove("rx-mco")}
 /* une ligne → le vrai réglage ; quand on le quitte (ou qu'il revient sur la liste des Réglages) → retour ici, même partie */
-function ouvrirRg(id){var sec=MCs;fermerMC();RG=null;var m=$("#menu");if(!m)return;R.classList.add("rx-mcl");m.click();
-  var n=0;(function att(){var b=$("#x-in #"+id);if(!b&&n++<20){setTimeout(att,60);return}R.classList.remove("rx-mcl");if(!b)return;MCret={s:sec};b.click();setTimeout(veille,450)})()}
+function ouvrirRg(id){var sec=MCs;fermerMC();RG=null;var m=$("#menu");if(!m)return;mcl(1);m.click();
+  var n=0;(function att(){var b=$("#x-in #"+id);if(!b&&n++<20){setTimeout(att,60);return}mcl(0);if(!b)return;MCret={s:sec};b.click();setTimeout(veille,450)})()}
 function surListe(){var x=$("#xsheet"),g=$("#x-in #rg-moi"),t=$("#x-t");return !!(x&&x.classList.contains("on")&&g&&t&&txt(t)==="Réglages")}
 /* une autre fenêtre plein écran de l'Espace (Mes options, Mon équipe…) est ouverte par-dessus */
 function autreFen(){return [].some.call(d.body.children,function(e){if(e===rx||e===plus||e===mc||e.id==="xsheet"||e.id==="rfnav"||/scrim|rx-gt|rx-red|rx-oc/.test(e.className+" "+e.id))return false;var c=getComputedStyle(e);if(c.position!=="fixed"||c.display==="none"||c.visibility==="hidden"||+c.opacity<.5)return false;var r=e.getBoundingClientRect();return r.top<innerHeight*.3&&r.bottom>innerHeight*.7&&r.left<innerWidth*.3&&r.right>innerWidth*.7})}
@@ -390,7 +395,7 @@ function creer(){var v=courant();
 var tmP=0;
 function peindre(vite){if(vite){clearTimeout(tmP);tmP=0;faire2();return}if(tmP)return;tmP=setTimeout(function(){tmP=0;faire2()},120)}
 function repere(){var n=d.getElementById("rfnav");if(n&&!n.querySelector(".pil")){var i=d.createElement("i");i.className="pil rx-rep";i.setAttribute("aria-hidden","true");n.appendChild(i)}}
-function faire2(){repere();var fo=fenOuverte()||autreFen();if(R.classList.contains("rx-fen")!==fo)R.classList.toggle("rx-fen",fo);var ju=$(".rx-ju",rx),ini=initiales();if(ju.textContent!==ini)ju.textContent=ini;
+function faire2(){repere();var fo=(fenOuverte()||autreFen())&&!R.classList.contains("rx-mcl");if(R.classList.contains("rx-fen")!==fo)R.classList.toggle("rx-fen",fo);var ju=$(".rx-ju",rx),ini=initiales();if(ju.textContent!==ini)ju.textContent=ini;
   var nb=0;try{nb=window.PCNotif&&PCNotif.nb?PCNotif.nb():0}catch(e){}var pt=$(".rx-pt",rx);if(pt.hidden!==!nb)pt.hidden=!nb;
   var v=courant();if(R.dataset.rxv!==v){R.dataset.rxv=v;if(v!=="planning"&&v!=="accueil")SELE=null}
   majRoue();majTete()}
