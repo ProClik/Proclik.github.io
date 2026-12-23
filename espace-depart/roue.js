@@ -224,6 +224,14 @@ function planningHTML(){var V=vue("planning"),T=V&&$(".rfpgh,#rfplh,.rfpl-h",V);
   if(seg.length)h+='<div class="rx-tabs rx-n'+seg.length+'" role="tablist">'+seg.map(function(b,i){var on=b.classList.contains("rf-on");return '<button type="button" role="tab" class="rx-t'+(on?" on":"")+'" data-rxp="'+esc(b.dataset.rfp)+'" aria-selected="'+on+'" style="--i:'+i+'">'+esc(txt(b))+"</button>"}).join("")+"</div>";
   return h}
 
+/* bande des 5 jours : glisser au doigt = jour d'avant / d'après, comme la bande du Planning d'origine (règle du 9/12) */
+(function(){var x0=null,y0=0;
+  rx.addEventListener("touchstart",function(e){if(!e.target.closest(".rx-5j")){x0=null;return}var t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+  rx.addEventListener("touchend",function(e){if(x0==null)return;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<30||Math.abs(dx)<Math.abs(dy))return;
+    var V=vue("planning"),DJ=V?$$('[data-rfp^="pd:"]',V):[],io=-1;DJ.forEach(function(b,i){if(b.classList.contains("rf-on"))io=i});if(io<0)return;
+    var n=Math.max(1,Math.min(3,Math.round(Math.abs(dx)/70))),j=Math.max(0,Math.min(DJ.length-1,io+(dx<0?n:-n)));if(j===io)return;
+    DJ[j].click();vibre();setTimeout(function(){peindre(true)},60)},{passive:true})})();
+
 /* ---------- hauteur de la coque : le contenu de la page commence juste dessous ---------- */
 var tRs=0;function recal(){clearTimeout(tRs);tRs=setTimeout(function(){dispatchEvent(new Event("resize"));try{window.RFPG&&RFPG()}catch(e){}},60)}
 function hauteur(){var b=rx.getBoundingClientRect().bottom;var px=Math.round(b+10)+"px";if(R.style.getPropertyValue("--rx-h")!==px){R.style.setProperty("--rx-h",px);recal()}}
