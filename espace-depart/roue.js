@@ -138,7 +138,11 @@ function majTete(){var v=courant(),h;
   else h=teteHTML(v,lireTete(v));
   if(teteEl._h!==h){var q=$("[data-rxq]",teteEl),qv=q?q.value:"",qf=q&&d.activeElement===q;teteEl._h=h;teteEl.innerHTML=h;
     var q2=$("[data-rxq]",teteEl);if(q2&&qv){q2.value=qv}if(q2&&qf)q2.focus()}
+  /* Accueil : les lignes « À faire » s'arrêtent au-dessus du + (iPhone SE : moins de lignes, « Tout voir » montre le reste) */
+  if(v==="accueil"){var Ls=$$(".rx-l[data-rxaf]",teteEl),dl=Ls[Ls.length-1],pt=plus.getBoundingClientRect().top;
+    if(dl&&AFN>1&&dl.getBoundingClientRect().bottom>pt-10){AFN--;teteEl._h="";faire2();return}}
   hauteur()}
+var AFN=4;addEventListener("resize",function(){AFN=4});
 /* la recherche de la carte tape dans la recherche d'origine de la page (mêmes résultats qu'avant) */
 rx.addEventListener("input",function(e){var q=e.target.closest("[data-rxq]");if(!q)return;var T=tete0(courant()),o=T&&$(".rf-qs input",T);if(!o)return;o.value=q.value;o.dispatchEvent(new Event("input",{bubbles:true}))});
 
@@ -186,7 +190,7 @@ function accueilHTML(){var t=auj(),k0=iso(t),j=plusJ(t,SELJ),kj=iso(j),L=evs(kj)
   var C=choses();
   h+='<div class="rx-cd rx-af"><div class="rx-bd rx-bd2"><b>À faire</b><span> · '+C.length+'</span><span class="rx-sp"></span>'+(C.length>4?'<button type="button" class="rx-tv" data-rx="toutvoir">Tout voir ›</button>':"")+"</div>";
   if(!C.length)h+='<div class="rx-l rx-vide"><span class="rx-li">'+ic("ok",1.6)+'</span><div class="rx-lx"><b>Tout est à jour</b><small>Rien à faire de plus aujourd’hui</small></div></div>';
-  C.slice(0,4).forEach(function(c,i){h+='<button type="button" class="rx-l" data-rxaf="'+i+'" style="--i:'+i+'"><span class="rx-li'+(i===0&&c.r?" dk":"")+'">'+ic(c.ic,1.5)+'</span><div class="rx-lx"><b><strong>'+esc(c.v1)+"</strong> "+esc(c.v2)+"</b><small>"+esc(c.s)+'</small></div><div class="rx-lr"><b>'+esc(c.m)+'</b><small'+(c.r?' class="r"':"")+">"+esc(c.e)+"</small></div></button>"});
+  C.slice(0,AFN).forEach(function(c,i){h+='<button type="button" class="rx-l" data-rxaf="'+i+'" style="--i:'+i+'"><span class="rx-li'+(i===0&&c.r?" dk":"")+'">'+ic(c.ic,1.5)+'</span><div class="rx-lx"><b><strong>'+esc(c.v1)+"</strong> "+esc(c.v2)+"</b><small>"+esc(c.s)+'</small></div><div class="rx-lr"><b>'+esc(c.m)+'</b><small'+(c.r?' class="r"':"")+">"+esc(c.e)+"</small></div></button>"});
   h+="</div>";ACC_C=C;return h}
 var ACC_C=[];
 function faire(c){var g=c&&c.go;if(!g)return;

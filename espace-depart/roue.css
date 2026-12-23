@@ -281,3 +281,7 @@ html.rx-gto #rx-plus svg{transform:rotate(45deg);transition:transform .3s cubic-
 html.rx #rx-plus svg{transition:transform .3s cubic-bezier(.32,.72,0,1)}
 html[data-theme=dark] .rx-gts path{fill:#d6d7d4}
 html[data-theme=dark] .rx-gb{background:radial-gradient(circle at 50% 30%,#fff,#d6d7d4);color:#202125}
+/* tablette / PC : le contenu garde la largeur de la roue et de la carte (même aspect que sur téléphone) */
+html.rx:not(.rx-grand):not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .view:not([hidden]){max-width:var(--rx-w)!important;margin-left:auto!important;margin-right:auto!important}
+html.rx.rfgr:not(.rx-grand):not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9):not(#y10):not(#y11):not(#y12):not(#y13):not(#y14):not(#y15):not(#y16):not(#y17):not(#y18):not(#y19) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .view :is(.card.lst,.cf-l,.dvw-l,.rfgr-pj,.grid2){grid-template-columns:1fr!important}
+html.rx.rfgr:not(.rx-grand):not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9):not(#y10):not(#y11):not(#y12):not(#y13):not(#y14):not(#y15):not(#y16):not(#y17):not(#y18):not(#y19) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .view .rfgr-pj>*+*{display:none!important}
