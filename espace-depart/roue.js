@@ -111,7 +111,7 @@ function tete0(v){var V=vue(v);return V?$(".rfpgh",V):null}
 function lireTete(v){var T=tete0(v);if(!T)return null;
   var h1=txt($(".rft h1",T)),sm=txt($(".rft small",T)),hero=$(".rfhero",T),seg=$$(".rfseg>button",T),add=$('[data-rfg="add"]',T),ret=$('[data-rfg="orig"]',T),qs=$(".rf-qs input",T);
   var TOP={"Devis":1,"Chantiers":1,"Factures":1,"Clients":1,"Dépenses":1,"Produits":1,"Achats":1,"Prise de cotes":1,"Réseaux sociaux":1,"Pré-devis":1,"Mes plans":1,"Équipe":1,"Véhicules":1};
-  var o={titre:h1||NOM[v]||"",det:sm,k:"",n:"",u:"",s:"",more:"",go:!!(hero&&hero.matches(".rf-hgo")),tabs:[],add:!!add,ret:!!ret&&!!h1&&!TOP[h1],q:qs?qs.getAttribute("placeholder")||"Chercher":"",
+  var o={titre:h1||NOM[v]||"",det:sm,k:"",n:"",u:"",s:"",more:"",go:!!(hero&&hero.matches(".rf-hgo")),tabs:[],add:!!add,ret:!!ret&&!!h1&&!TOP[h1],q:qs?qs.getAttribute("placeholder")||"Chercher":"",qm:!!(T&&$('[data-rfg="qmic"]',T)),
     m:$$('[data-rfg^="m:"]',T).map(function(b){return {g:b.dataset.rfg,dis:b.disabled,l:b.getAttribute("aria-label")||""}})};
   if(hero){o.k=txt($(".rfh-k",hero));var nn=$(".rfh-n",hero);if(nn){var em=$("em",nn);o.u=txt(em);var c=nn.cloneNode(true);$$("em",c).forEach(function(x){x.remove()});o.n=txt(c)}o.s=txt($(".rf-s",hero));o.more=txt($(".rfmore",hero))}
   if(!hero){var mt=$(".rf-mt",T);if(mt)o.s=txt(mt)}
@@ -129,7 +129,7 @@ function teteHTML(v,o){
   h+='<div class="rx-cb"'+(o.go?' data-rxg="hero" role="button" tabindex="0"':"")+'><div class="rx-g"><small>'+esc(o.k||o.titre)+'</small><div class="rx-n">'+esc(o.n||"")+(o.u?"<em> "+esc(o.u)+"</em>":"")+'</div></div>'+
    '<div class="rx-dr"><small>'+esc(o.s)+"</small>"+(o.more?"<span>"+esc(o.more)+"</span>":"")+"</div></div></div>";
   if(o.tabs.length)h+='<div class="rx-tabs rx-n'+o.tabs.length+'" role="tablist">'+o.tabs.map(function(t,i){return '<button type="button" role="tab" class="rx-t'+(t.on?" on":"")+'" data-rxg="'+esc(t.g)+'" aria-selected="'+t.on+'" style="--i:'+i+'">'+esc(t.l)+(t.n?' <em'+(t.r?' class="r"':"")+">"+esc(t.n)+"</em>":"")+"</button>"}).join("")+"</div>";
-  if(o.q)h+='<label class="rx-q">'+ic("loupe",1.7)+'<input type="search" data-rxq="1" autocomplete="off" enterkeyhint="search" placeholder="'+esc(o.q)+'" aria-label="'+esc(o.q)+'"></label>';
+  if(o.q)h+='<label class="rx-q">'+ic("loupe",1.7)+'<input type="search" data-rxq="1" autocomplete="off" enterkeyhint="search" placeholder="'+esc(o.q)+'" aria-label="'+esc(o.q)+'">'+(o.qm?'<button type="button" class="rx-qm" data-rxg="qmic" aria-label="Dicter">'+ic("mic",1.6)+"</button>":"")+"</label>";
   return h}
 var teteEl=$(".rx-tete",rx);
 function majTete(){var v=courant(),h;
@@ -204,7 +204,13 @@ function planningHTML(){var V=vue("planning"),T=V&&$(".rfpgh,#rfplh,.rfpl-h",V);
   var h='<div class="rx-cd"><div class="rx-bd"><b>Planning</b><span> · '+L.length+" aujourd’hui</span><span class=\"rx-sp\"></span><button type=\"button\" class=\"rx-ag\" data-rx=\"agrandir\" aria-label=\"Agrandir\">"+ic("agr",1.7)+"</button></div>";
   var on0=seg.filter(function(b){return b.classList.contains("rf-on")})[0],tb=on0?on0.dataset.rfp.slice(2):"jour";
   /* Mois et Carte montrent déjà les jours (grille, carte) : la bande des 5 jours laisse sa place au contenu */
-  if(tb!=="mois"&&tb!=="carte"){h+='<div class="rx-5j">';for(var i=-2;i<=2;i++){var x=plusJ(t,i),E=evs(iso(x));h+='<button type="button" class="rx-j'+(i===0?" on auj":"")+(i<0?" pas":"")+'" data-rxpj="'+iso(x)+'"><small>'+JC[x.getDay()]+"</small><b>"+x.getDate()+"</b>"+(E.length?"<i></i>":"<i class=\"v\"></i>")+"</button>"}h+="</div>"}
+  /* la bande des 5 jours = celle du Planning d'origine (jours pd:N) : toucher un jour choisit ce jour dans le vrai Planning */
+  if(tb!=="mois"&&tb!=="carte"){var DJ=V?$$('[data-rfp^="pd:"]',V):[],io=-1,it=-1;DJ.forEach(function(e,i){if(e.classList.contains("rf-on"))io=i;if(e.classList.contains("rf-tod"))it=i});
+    h+='<div class="rx-5j">';
+    if(DJ.length){if(io<0)io=it<0?0:it;var a0=Math.max(0,Math.min(DJ.length-5,io-2));DJ.slice(a0,a0+5).forEach(function(e,k){var i=a0+k,wl=$(".rf-wl",e),nb=$("b",e),pts=$$(".rf-pts i",e).length;
+      h+='<button type="button" class="rx-j'+(i===io?" on":"")+(i===it?" auj":"")+(it>=0&&i<it?" pas":"")+'" data-rxp="'+esc(e.dataset.rfp)+'"><small>'+esc(txt(wl))+"</small><b>"+esc(txt(nb))+"</b>"+(pts?"<i></i>":"<i class=\"v\"></i>")+"</button>"})}
+    else for(var i=-2;i<=2;i++){var x=plusJ(t,i),E=evs(iso(x));h+='<button type="button" class="rx-j'+(i===0?" on auj":"")+(i<0?" pas":"")+'"><small>'+JC[x.getDay()]+"</small><b>"+x.getDate()+"</b>"+(E.length?"<i></i>":"<i class=\"v\"></i>")+"</button>"}
+    h+="</div>"}
   h+="</div>";
   if(seg.length)h+='<div class="rx-tabs rx-n'+seg.length+'" role="tablist">'+seg.map(function(b,i){var on=b.classList.contains("rf-on");return '<button type="button" role="tab" class="rx-t'+(on?" on":"")+'" data-rxp="'+esc(b.dataset.rfp)+'" aria-selected="'+on+'" style="--i:'+i+'">'+esc(txt(b))+"</button>"}).join("")+"</div>";
   return h}
@@ -264,7 +270,7 @@ function veille(){if(!MCret)return;if(autreFen()){setTimeout(veille,300);return}
 /* ---------- les gestes ---------- */
 rx.addEventListener("click",function(e){var t=e.target,b;
   if((b=t.closest(".rx-m[data-rxv]"))){if(roueEl._stop&&Date.now()-roueEl._stop<350)return;aller(b.dataset.rxv);return}
-  if((b=t.closest("[data-rxg]"))){var g=b.dataset.rxg,v=courant();if(g==="hero"){var T=tete0(v),hr=T&&$(".rfhero",T);if(hr)hr.click()}else proxy(v,g);setTimeout(function(){peindre(true)},60);return}
+  if((b=t.closest("[data-rxg]"))){var g=b.dataset.rxg,v=courant();if(g==="hero"){var T=tete0(v),hr=T&&($('[data-rfg^="px:"]',T)||$(".rfhero",T));if(hr)hr.click()}else proxy(v,g);setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest("[data-rxp]"))){var V=vue("planning"),o=V&&$('[data-rfp="'+b.dataset.rxp+'"]',V);if(o)o.click();setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest("[data-rxpj]"))){var V2=vue("planning"),o2=V2&&$('[data-rfp="j:'+b.dataset.rxpj+'"],[data-rfp="d:'+b.dataset.rxpj+'"]',V2);if(o2)o2.click();setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest("[data-rxj]"))){SELJ=+b.dataset.rxj;SELE=null;vibre();peindre(true);return}
