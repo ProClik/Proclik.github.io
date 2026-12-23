@@ -209,6 +209,54 @@ function planningHTML(){var V=vue("planning"),T=V&&$(".rfpgh,#rfplh,.rfpl-h",V);
 var tRs=0;function recal(){clearTimeout(tRs);tRs=setTimeout(function(){dispatchEvent(new Event("resize"));try{window.RFPG&&RFPG()}catch(e){}},60)}
 function hauteur(){var b=rx.getBoundingClientRect().bottom;var px=Math.round(b+10)+"px";if(R.style.getPropertyValue("--rx-h")!==px){R.style.setProperty("--rx-h",px);recal()}}
 
+
+/* ---------- Mon compte (rond JU) : ambiance + les réglages de l'Espace en lignes ----------
+   Les lignes sont lues dans les vrais Réglages (mon-entreprise.js les range en groupes) : toucher une ligne ouvre
+   le vrai réglage, tel qu'il marche aujourd'hui ; en le quittant on revient ici, sur la même partie. Rien n'est recopié. */
+P.bat="M4 20.5h16M6 20.5V6.2c0-.7.5-1.2 1.2-1.2h5.6c.7 0 1.2.5 1.2 1.2v14.3M14 10h3.8c.7 0 1.2.5 1.2 1.2v9.3M9 8.5h2M9 12h2M9 15.5h2";
+P.ecran="M4.5 5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5zM9 20h6M12 17v3";
+P.croix="M6.5 6.5l11 11M17.5 6.5l-11 11";
+var GR=[["rg-moi","Mon entreprise","bat"],["rg-trav","Mon travail","cle"],["rg-equ","Mon équipe","Équipe"],["rg-aff","Mon affichage","ecran"],["rg-aide","Aide","bulle"]];
+var RG=null,MCs=null,MCret=null,mc=null;
+function lireRg(cb){var m=$("#menu");if(!m){cb(RG||{});return}R.classList.add("rx-mcl");m.click();
+  var n=0;(function att(){var ok=$("#x-in #rg-moi")&&$("#x-in #rl-qv");if(!ok&&n++<25){setTimeout(att,60);return}if(n<99){n=99;setTimeout(att,260);return}
+    var o={};GR.forEach(function(g){var c=$("#x-in #"+g[0]);o[g[0]]=c?$$(":scope>button",c).filter(function(b){return !b.hidden&&b.id}).map(function(b){var t=$("b",b),sm=$("small",b);return {id:b.id,n:txt(t||b),s:sm?txt(sm):""}}):[]});
+    RG=o;try{X.xclose()}catch(e){}setTimeout(function(){R.classList.remove("rx-mcl")},80);cb(o)})()}
+function ambCour(){var dk=R.getAttribute("data-theme")==="dark";return dk&&R.classList.contains("rf-inv")?"inv":dk?"nuit":"jour"}
+function poseInv(on){R.classList.toggle("rf-inv",!!on);try{on?localStorage.setItem("pc-rf-inv","1"):localStorage.removeItem("pc-rf-inv")}catch(e){}}
+function ambiance(k){var dk=R.getAttribute("data-theme")==="dark";if(k==="jour"){poseInv(false);if(dk&&window.pcTheme)pcTheme()}else{if(!dk&&window.pcTheme)pcTheme();poseInv(k==="inv")}vibre();dessineMC()}
+function nomCompte(){var s=String(F.salut&&F.salut()||"").replace(/^Bon(jour|soir)\s*/,"").replace(/[!.,]/g,"").trim();return s||"Mon compte"}
+function ligneMC(ico,n,sm,attr,gros){return '<button type="button" class="rx-mcln'+(gros?" rx-mcg":"")+'" '+attr+'><span class="rx-mci">'+ic(ico,1.5)+'</span><span class="rx-mct"><b>'+esc(n)+"</b>"+(sm?"<small>"+esc(sm)+"</small>":"")+'</span><span class="rx-mcc">'+ic("chev",1.6)+"</span></button>"}
+function dessineMC(){if(!mc)return;var h="",a=ambCour();
+  h+='<button type="button" class="rx-mcx" data-mc="x" aria-label="Fermer">'+ic("croix",1.6)+"</button>";
+  if(!MCs){h+='<div class="rx-mch"><span class="rx-mcju">'+esc(initiales())+'</span><div><b>'+esc(nomCompte())+"</b><small>Mon compte</small></div></div>";
+    h+='<div class="rx-mctt">Ambiance</div><div class="rx-mca">'+[["jour","Jour"],["nuit","Nuit"],["inv","Inversé"]].map(function(x){return '<button type="button" class="rx-mcam rx-am-'+x[0]+(a===x[0]?" on":"")+'" data-mca="'+x[0]+'" aria-pressed="'+(a===x[0])+'"><i></i><span>'+x[1]+"</span></button>"}).join("")+"</div>";
+    h+='<div class="rx-mctt">Réglages</div><div class="rx-mccd">'+GR.filter(function(g){return !RG||(RG[g[0]]||[]).length}).map(function(g){var L=RG?RG[g[0]]:[];return ligneMC(g[2],g[1],L.length?L.map(function(x){return x.n}).slice(0,3).join(" · "):"",'data-mcs="'+g[0]+'"')}).join("")+"</div>"}
+  else{var g=GR.filter(function(x){return x[0]===MCs})[0]||GR[0],L=(RG&&RG[g[0]])||[];
+    h+='<div class="rx-mch"><span class="rx-mcju rx-mcjg">'+ic(g[2],1.5)+'</span><div><b>'+esc(g[1])+"</b><small>Mon compte · "+L.length+" réglage"+(L.length>1?"s":"")+"</small></div></div>";
+    h+='<div class="rx-mctt">Réglages</div><div class="rx-mccd">'+L.map(function(x){return ligneMC(g[2],x.n,x.s,'data-mcr="'+esc(x.id)+'"',1)}).join("")+"</div>";
+    h+='<button type="button" class="rx-mcb" data-mc="ret">'+ic("ret",1.7)+"<span>Mon compte</span></button>"}
+  var p=$(".rx-mcp",mc);if(p._h!==h){p._h=h;p.innerHTML=h}}
+function ouvrirMC(sec){if(!mc){mc=d.createElement("div");mc.className="rx-mc";mc.innerHTML='<div class="rx-mcv" data-mc="x"></div><div class="rx-mcp" role="dialog" aria-label="Mon compte"></div>';d.body.appendChild(mc);
+    mc.addEventListener("click",function(e){var t=e.target,b;
+      if((b=t.closest("[data-mca]"))){ambiance(b.dataset.mca);return}
+      if((b=t.closest("[data-mcs]"))){MCs=b.dataset.mcs;vibre();dessineMC();return}
+      if((b=t.closest("[data-mcr]"))){ouvrirRg(b.dataset.mcr);return}
+      if((b=t.closest("[data-mc]"))){if(b.dataset.mc==="ret"&&MCs){MCs=null;dessineMC();return}fermerMC();return}})}
+  MCs=sec||null;dessineMC();void mc.offsetWidth;mc.classList.add("on");R.classList.add("rx-mco");
+  lireRg(function(){dessineMC()})}
+function fermerMC(){if(!mc)return;mc.classList.remove("on");R.classList.remove("rx-mco")}
+/* une ligne → le vrai réglage ; quand on le quitte (ou qu'il revient sur la liste des Réglages) → retour ici, même partie */
+function ouvrirRg(id){var sec=MCs;fermerMC();var m=$("#menu");if(!m)return;R.classList.add("rx-mcl");m.click();
+  var n=0;(function att(){var b=$("#x-in #"+id);if(!b&&n++<20){setTimeout(att,60);return}R.classList.remove("rx-mcl");if(!b)return;MCret={s:sec};b.click();setTimeout(veille,450)})()}
+function surListe(){var x=$("#xsheet"),g=$("#x-in #rg-moi"),t=$("#x-t");return !!(x&&x.classList.contains("on")&&g&&t&&txt(t)==="Réglages")}
+/* une autre fenêtre plein écran de l'Espace (Mes options, Mon équipe…) est ouverte par-dessus */
+function autreFen(){return [].some.call(d.body.children,function(e){if(e===rx||e===plus||e===mc||e.id==="xsheet"||e.id==="rfnav"||/scrim/.test(e.className))return false;var c=getComputedStyle(e);if(c.position!=="fixed"||c.display==="none"||c.visibility==="hidden"||+c.opacity<.5)return false;var r=e.getBoundingClientRect();return r.top<innerHeight*.3&&r.bottom>innerHeight*.7&&r.left<innerWidth*.3&&r.right>innerWidth*.7})}
+function veille(){if(!MCret)return;if(autreFen()){setTimeout(veille,300);return}var x=$("#xsheet"),ouvert=(x&&x.classList.contains("on"))||!!$(".sheet.on");
+  if(surListe()){try{X.xclose()}catch(e){}var s=MCret.s;MCret=null;setTimeout(function(){ouvrirMC(s)},120);return}
+  if(!ouvert){var s2=MCret.s;MCret=null;ouvrirMC(s2);return}
+  setTimeout(veille,300)}
+
 /* ---------- les gestes ---------- */
 rx.addEventListener("click",function(e){var t=e.target,b;
   if((b=t.closest(".rx-m[data-rxv]"))){if(roueEl._stop&&Date.now()-roueEl._stop<350)return;aller(b.dataset.rxv);return}
@@ -220,7 +268,7 @@ rx.addEventListener("click",function(e){var t=e.target,b;
   if((b=t.closest("[data-rxya]"))){if(window.PCGPS)PCGPS.ouvrir(b.dataset.rxya);return}
   if((b=t.closest("[data-rxaf]"))){faire(ACC_C[+b.dataset.rxaf]);return}
   if((b=t.closest("[data-rx]"))){var a=b.dataset.rx;
-    if(a==="compte"){var m=$("#menu");if(m)m.click();return}
+    if(a==="compte"){ouvrirMC();return}
     if(a==="cherche"){var mb=$('#f2b [data-f2b="menu"]');if(mb){mb.click();setTimeout(function(){var i=$("#f2m input");if(i)i.focus()},120)}return}
     if(a==="notifs"){ouvrirNotifs();return}
     if(a==="toutvoir"){toutVoir();return}
@@ -262,5 +310,5 @@ new MutationObserver(function(M){for(var i=0;i<M.length;i++){var t=M[i].target;i
 addEventListener("resize",function(){peindre()});
 setInterval(function(){if(!d.hidden&&courant()==="accueil")peindre()},30000);
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",poser);else poser();
-window.PCRoue={aller:aller,peindre:function(){peindre(true)},choses:choses};
+window.PCRoue={compte:ouvrirMC,aller:aller,peindre:function(){peindre(true)},choses:choses};
 })();
