@@ -198,8 +198,10 @@ function planningHTML(){var V=vue("planning"),T=V&&$(".rfpgh,#rfplh,.rfpl-h",V);
   var seg=V?$$('[data-rfp^="t:"]',V):[],add=V&&$('[data-rfp="add"]',V);
   var t=auj(),L=evs(iso(t));
   var h='<div class="rx-cd"><div class="rx-bd"><b>Planning</b><span> · '+L.length+" aujourd’hui</span><span class=\"rx-sp\"></span><button type=\"button\" class=\"rx-ag\" data-rx=\"agrandir\" aria-label=\"Agrandir\">"+ic("agr",1.7)+"</button></div>";
-  h+='<div class="rx-5j">';for(var i=-2;i<=2;i++){var x=plusJ(t,i),E=evs(iso(x));h+='<button type="button" class="rx-j'+(i===0?" on auj":"")+(i<0?" pas":"")+'" data-rxpj="'+iso(x)+'"><small>'+JC[x.getDay()]+"</small><b>"+x.getDate()+"</b>"+(E.length?"<i></i>":"<i class=\"v\"></i>")+"</button>"}
-  h+="</div></div>";
+  var on0=seg.filter(function(b){return b.classList.contains("rf-on")})[0],tb=on0?on0.dataset.rfp.slice(2):"jour";
+  /* Mois et Carte montrent déjà les jours (grille, carte) : la bande des 5 jours laisse sa place au contenu */
+  if(tb!=="mois"&&tb!=="carte"){h+='<div class="rx-5j">';for(var i=-2;i<=2;i++){var x=plusJ(t,i),E=evs(iso(x));h+='<button type="button" class="rx-j'+(i===0?" on auj":"")+(i<0?" pas":"")+'" data-rxpj="'+iso(x)+'"><small>'+JC[x.getDay()]+"</small><b>"+x.getDate()+"</b>"+(E.length?"<i></i>":"<i class=\"v\"></i>")+"</button>"}h+="</div>"}
+  h+="</div>";
   if(seg.length)h+='<div class="rx-tabs rx-n'+seg.length+'" role="tablist">'+seg.map(function(b,i){var on=b.classList.contains("rf-on");return '<button type="button" role="tab" class="rx-t'+(on?" on":"")+'" data-rxp="'+esc(b.dataset.rfp)+'" aria-selected="'+on+'" style="--i:'+i+'">'+esc(txt(b))+"</button>"}).join("")+"</div>";
   return h}
 
@@ -209,7 +211,7 @@ function hauteur(){var b=rx.getBoundingClientRect().bottom;var px=Math.round(b+1
 
 /* ---------- les gestes ---------- */
 rx.addEventListener("click",function(e){var t=e.target,b;
-  if((b=t.closest("[data-rxv]"))){if(roueEl._stop&&Date.now()-roueEl._stop<350)return;aller(b.dataset.rxv);return}
+  if((b=t.closest(".rx-m[data-rxv]"))){if(roueEl._stop&&Date.now()-roueEl._stop<350)return;aller(b.dataset.rxv);return}
   if((b=t.closest("[data-rxg]"))){var g=b.dataset.rxg,v=courant();if(g==="hero"){var T=tete0(v),hr=T&&$(".rfhero",T);if(hr)hr.click()}else proxy(v,g);setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest("[data-rxp]"))){var V=vue("planning"),o=V&&$('[data-rfp="'+b.dataset.rxp+'"]',V);if(o)o.click();setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest("[data-rxpj]"))){var V2=vue("planning"),o2=V2&&$('[data-rfp="j:'+b.dataset.rxpj+'"],[data-rfp="d:'+b.dataset.rxpj+'"]',V2);if(o2)o2.click();setTimeout(function(){peindre(true)},60);return}
@@ -250,7 +252,8 @@ function creer(){var v=courant();
 /* ---------- redessin : seulement ce qui a changé (règle : jamais d'écriture dans la page si rien ne change) ---------- */
 var tmP=0;
 function peindre(vite){if(vite){clearTimeout(tmP);tmP=0;faire2();return}if(tmP)return;tmP=setTimeout(function(){tmP=0;faire2()},120)}
-function faire2(){var ju=$(".rx-ju",rx),ini=initiales();if(ju.textContent!==ini)ju.textContent=ini;
+function repere(){var n=d.getElementById("rfnav");if(n&&!n.querySelector(".pil")){var i=d.createElement("i");i.className="pil rx-rep";i.setAttribute("aria-hidden","true");n.appendChild(i)}}
+function faire2(){repere();var ju=$(".rx-ju",rx),ini=initiales();if(ju.textContent!==ini)ju.textContent=ini;
   var nb=0;try{nb=window.PCNotif&&PCNotif.nb?PCNotif.nb():0}catch(e){}var pt=$(".rx-pt",rx);if(pt.hidden!==!nb)pt.hidden=!nb;
   var v=courant();if(R.dataset.rxv!==v){R.dataset.rxv=v;if(v!=="planning"&&v!=="accueil")SELE=null}
   majRoue();majTete()}
