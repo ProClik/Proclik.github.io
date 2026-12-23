@@ -299,10 +299,11 @@ function ouvrirMC(sec){if(!mc){mc=d.createElement("div");mc.className="rx-mc";mc
       if((b=t.closest("[data-mcr]"))){ouvrirRg(b.dataset.mcr);return}
       if((b=t.closest("[data-mc]"))){if(b.dataset.mc==="ret"&&MCs){MCs=null;dessineMC();return}fermerMC();return}})}
   MCs=sec||null;dessineMC();void mc.offsetWidth;mc.classList.add("on");R.classList.add("rx-mco");
-  lireRg(function(){dessineMC()})}
+  /* 24/12 : les réglages déjà lus sont gardés (relire tous les Réglages à chaque ouverture coûtait ~0,9 s) ; relus après un passage dans un réglage */
+  if(!RG)setTimeout(function(){if(mc.classList.contains("on")&&!RG)lireRg(function(){dessineMC()})},380)}
 function fermerMC(){if(!mc)return;mc.classList.remove("on");R.classList.remove("rx-mco")}
 /* une ligne → le vrai réglage ; quand on le quitte (ou qu'il revient sur la liste des Réglages) → retour ici, même partie */
-function ouvrirRg(id){var sec=MCs;fermerMC();var m=$("#menu");if(!m)return;R.classList.add("rx-mcl");m.click();
+function ouvrirRg(id){var sec=MCs;fermerMC();RG=null;var m=$("#menu");if(!m)return;R.classList.add("rx-mcl");m.click();
   var n=0;(function att(){var b=$("#x-in #"+id);if(!b&&n++<20){setTimeout(att,60);return}R.classList.remove("rx-mcl");if(!b)return;MCret={s:sec};b.click();setTimeout(veille,450)})()}
 function surListe(){var x=$("#xsheet"),g=$("#x-in #rg-moi"),t=$("#x-t");return !!(x&&x.classList.contains("on")&&g&&t&&txt(t)==="Réglages")}
 /* une autre fenêtre plein écran de l'Espace (Mes options, Mon équipe…) est ouverte par-dessus */
