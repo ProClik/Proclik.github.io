@@ -271,7 +271,8 @@ html.rx-mcl #xsheet,html.rx-mcl .scrim,html.rx-mcl #xscrim{opacity:0!important;p
 @media (max-height:700px){.rx-mcp{top:calc(var(--rx-top,0px) + 56px);padding:14px 12px 12px}.rx-mctt{margin:12px 4px 6px}.rx-mcln{min-height:44px}.rx-mcam i{width:38px;height:38px}.rx-mca{padding:9px}}
 /* une fenêtre de l'Espace est ouverte (fiche, réglage, recherche…) : elle prend tout l'écran, la roue et le + s'effacent */
 html.rx #rx,html.rx #rx-plus{transition:opacity .16s}
-html.rx.rx-fen #rx,html.rx.rx-fen #rx-plus{opacity:0!important;pointer-events:none!important}
+html.rx.rx-fen #rx,html.rx.rx-fen #rx *,html.rx.rx-fen #rx-plus,html.rx.rx-fen #rx-plus *{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+/* (23/12) sans « #rx * » le rond JU restait touchable sous le ‹ des fiches : toucher Retour ouvrait Mon compte */
 /* goutte du + (appui long) : Dicter à gauche, Scanner à droite */
 .rx-gt{position:fixed;inset:0;z-index:62;pointer-events:none}
 .rx-gts{position:absolute;left:0;top:0}
