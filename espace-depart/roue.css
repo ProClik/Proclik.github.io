@@ -40,7 +40,7 @@ html.rx-grand #rx{display:none}
 .rx-roue{position:relative;height:70px;margin-top:33px;overflow:hidden;--dx:0px;touch-action:pan-y;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}
 .rx-roue::before{content:"";position:absolute;left:50%;top:0;width:67px;height:70px;margin:0;transform:translateX(-50%);border-radius:9px;background:var(--rx-ac);box-shadow:0 1px 3px rgba(30,40,35,.18);z-index:0;pointer-events:none}
 .rx-m{position:absolute;top:0;left:50%;width:73px;height:70px;margin:0!important;padding:0!important;transform:translate3d(calc(-50% + var(--k)*73.3px + var(--dx)),0,0);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
- transition:transform .42s cubic-bezier(.32,.72,0,1),color .25s;color:#3D4045;will-change:transform;-webkit-tap-highlight-color:transparent}
+ transition:transform .34s cubic-bezier(.32,.72,0,1),color .2s;color:#3D4045;will-change:transform;-webkit-tap-highlight-color:transparent}
 .rx-gl .rx-m{transition:none}
 .rx-mi{position:relative;margin-top:14px;width:24px;height:24px;display:grid;place-items:center;transition:margin .25s}
 .rx-mi svg{width:21px;height:21px;transition:width .25s,height .25s}
@@ -331,3 +331,10 @@ html.rx.rx-chg .rx-tete,html.rx.rx-chg body section.view:not([hidden]){opacity:0
 html.rx.rx-chi .rx-tete,html.rx.rx-chi body section.view:not([hidden]){transition:opacity .28s cubic-bezier(.32,.72,0,1),transform .38s cubic-bezier(.32,.72,0,1)!important}
 html.rx.rx-chg body section.view:not([hidden]){transform:translateY(6px)}
 html.rx body section.view.vp-in{animation:none!important}
+html.rx .rx-h{view-transition-name:rx-haut}html.rx .rx-roue{view-transition-name:rx-roue}html.rx #rx-plus{view-transition-name:rx-plus}
+html.rx-vt::view-transition-group(rx-haut),html.rx-vt::view-transition-group(rx-roue),html.rx-vt::view-transition-group(rx-plus){animation:none!important}
+html.rx-vt::view-transition-old(rx-haut),html.rx-vt::view-transition-old(rx-roue),html.rx-vt::view-transition-old(rx-plus){display:none!important}
+html.rx-vt::view-transition-new(rx-haut),html.rx-vt::view-transition-new(rx-roue),html.rx-vt::view-transition-new(rx-plus){animation:none!important}
+html.rx-vt::view-transition-old(root){animation:rxVtOut .2s cubic-bezier(.32,.72,0,1) both!important;box-shadow:none!important}
+html.rx-vt::view-transition-new(root){animation:rxVtIn .3s cubic-bezier(.32,.72,0,1) both!important;box-shadow:none!important}
+@keyframes rxVtOut{to{opacity:0}}@keyframes rxVtIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}

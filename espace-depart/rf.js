@@ -1037,7 +1037,12 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  new MutationObserver(function(M){var R=[];M.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)R.push(n)});if(m.type==="attributes"&&m.target.nodeType===1){INF.delete(m.target);m.target._rfo=0;m.target.style.removeProperty("border-radius");m.target._rfK="";R.push(m.target)}});if(R.length)scanL(R)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
  /* un écran qui s'affiche (ou le style qui change) : on repasse sur tout, une fois, juste après */
  var tp=0;function tout(){if(tp)return;tp=setTimeout(function(){tp=0;scan(document.body,1)},120)}
- new MutationObserver(tout).observe(document.documentElement,{attributes:true,attributeFilter:["class","data-theme"]});
+ /* 24/12 : les classes qui disent seulement quelle page/fenêtre est montrée (rfp-…, rx…, pc-fige…) ne changent aucun arrondi :
+    on ne repasse plus sur tout l'Espace pour elles (~0,25 s à chaque changement de menu) */
+ var SEUL=/^(rfp-|rx|pc-fige|rf-attente|pj-|f2m|f2v$|rfpg-|rf-fen)/;
+ new MutationObserver(function(M){for(var i=0;i<M.length;i++){var m=M[i];if(m.attributeName!=="class"){tout();return}
+   var a=(m.oldValue||"").split(/\s+/),b=document.documentElement.className.split(/\s+/),dif=a.filter(function(x){return x&&b.indexOf(x)<0}).concat(b.filter(function(x){return x&&a.indexOf(x)<0}));
+   if(dif.some(function(x){return !SEUL.test(x)})){tout();return}}}).observe(document.documentElement,{attributes:true,attributeOldValue:true,attributeFilter:["class","data-theme"]});
  new MutationObserver(tout).observe(document.body,{attributes:true,subtree:true,attributeFilter:["hidden"]});
  scan(document.body);addEventListener("load",tout)})();
 

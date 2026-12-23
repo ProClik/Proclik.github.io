@@ -104,10 +104,20 @@ var PAS=73.3,RVA=0;
 function roueDx(x,anim){roueEl.classList.toggle("rx-gl",!anim);roueEl.style.setProperty("--dx",x+"px");
   /* le menu qui passe sous la tuile prend sa couleur */
   var c=Math.round(-x/PAS);$$(".rx-m",roueEl).forEach(function(b){var on=+b.dataset.k===c;if(b.classList.contains("on")!==on)b.classList.toggle("on",on)})}
-/* la page et sa carte apparaissent ensemble, d'un seul fondu, une fois la nouvelle page dessinée (jamais d'écran vide puis de morceaux) */
-var CHG=0;function changePage(fn){var id=++CHG;R.classList.remove("rx-chi");R.classList.add("rx-chg");fn();var t0=Date.now();
-  (function att(){if(id!==CHG)return;var V=$("section.view:not([hidden])");if(V&&V.classList.contains("vp-att")&&Date.now()-t0<400){requestAnimationFrame(att);return}
-    peindre(true);requestAnimationFrame(function(){if(id!==CHG)return;R.classList.add("rx-chi");R.classList.remove("rx-chg");setTimeout(function(){if(id===CHG)R.classList.remove("rx-chi")},400)})})()}
+/* la page et sa carte apparaissent ensemble, d'un seul fondu, une fois la nouvelle page entièrement dessinée :
+   l'ancienne reste à l'écran pendant que la nouvelle se prépare (jamais d'écran vide puis de morceaux qui arrivent).
+   La roue, le haut et le + ne bougent pas pendant le fondu. */
+function pret(){return new Promise(function(ok){var t0=Date.now(),der=Date.now(),fini=false,
+  mo=new MutationObserver(function(){der=Date.now()}),V0=$("section.view:not([hidden])");mo.observe(V0||d.body,{subtree:true,childList:true,characterData:true});
+  function fin(){if(fini)return;fini=true;mo.disconnect();try{peindre(true)}catch(e){}ok()}
+  (function tic(){var V=$("section.view:not([hidden])"),att=V&&V.classList.contains("vp-att"),n=Date.now();
+    if(n-t0>520||(!att&&n-der>=50&&n-t0>=60))return fin();setTimeout(tic,20)})()})}
+var CHG=0;function changePage(fn){var id=++CHG;
+  var calme=matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(d.startViewTransition&&!calme){R.classList.add("rx-vt");var vt;try{vt=d.startViewTransition(function(){fn();return pret()})}catch(e){vt=null}
+    if(vt){vt.finished.then(fin2,fin2);return}R.classList.remove("rx-vt")}
+  function fin2(){if(id===CHG)R.classList.remove("rx-vt")}
+  R.classList.remove("rx-chi");R.classList.add("rx-chg");fn();pret().then(function(){if(id!==CHG)return;requestAnimationFrame(function(){if(id!==CHG)return;R.classList.add("rx-chi");R.classList.remove("rx-chg");setTimeout(function(){if(id===CHG)R.classList.remove("rx-chi")},400)})})}
 function roueVa(c){if(!c){roueDx(0,true);return}var L=liste(),n=L.length,i=0,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
   var v=L[((i+c)%n+n)%n][0],id=++RVA;vibre();roueDx(-c*PAS,true);
   setTimeout(function(){if(id!==RVA)return;roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");CIBLE=v;CIBLEt=Date.now();majRoue();changePage(function(){aller(v)});
