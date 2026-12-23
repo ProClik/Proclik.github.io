@@ -1043,7 +1043,8 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  new MutationObserver(function(M){for(var i=0;i<M.length;i++){var m=M[i];if(m.attributeName!=="class"){tout();return}
    var a=(m.oldValue||"").split(/\s+/),b=document.documentElement.className.split(/\s+/),dif=a.filter(function(x){return x&&b.indexOf(x)<0}).concat(b.filter(function(x){return x&&a.indexOf(x)<0}));
    if(dif.some(function(x){return !SEUL.test(x)})){tout();return}}}).observe(document.documentElement,{attributes:true,attributeOldValue:true,attributeFilter:["class","data-theme"]});
- new MutationObserver(tout).observe(document.body,{attributes:true,subtree:true,attributeFilter:["hidden"]});
+ /* 24/12 avec la roue, un « hidden » qui change DANS une page (.view) ou la coque ne touche aucun arrondi : pas de nouveau passage sur tout l'Espace */
+ new MutationObserver(function(M){var RX=document.documentElement.classList.contains("rx");for(var i=0;i<M.length;i++){var t=M[i].target;if(!RX||!(t.closest&&t.closest(".view,#rx,nav.nav,#rfnav,.badge"))){tout();return}}}).observe(document.body,{attributes:true,subtree:true,attributeFilter:["hidden"]});
  scan(document.body);addEventListener("load",tout)})();
 
 /* 8/12 15h45 idée 1-2 (Cyril : « aucune page ne défile » ; « trop d'éléments → pages ‹ › plutôt que changer la forme »).
@@ -1089,7 +1090,8 @@ page();if(window.PCF2Rendre)PCF2Rendre();
   g.style.setProperty("grid-auto-rows",Math.floor(bh)+"px","important");g.style.setProperty("align-content","start","important");g.dataset.rfcol=bc}
  var RO=window.ResizeObserver?new ResizeObserver(function(E){E.forEach(function(e){var g=e.target,s=g.clientWidth+"x"+g.clientHeight;if(g._rffS!==s){g._rffS=s;cal(g)}})}):null;
  var t=0;function tous(){if(t)return;t=requestAnimationFrame(function(){t=0;document.querySelectorAll(SEL).forEach(function(g){if(!g._rff){g._rff=1;if(RO)RO.observe(g)}cal(g)})})}
- new MutationObserver(tous).observe(document.body,{childList:true,subtree:true});addEventListener("resize",tous);tous()})();
+ /* 24/12 (téléphone lent) : seulement quand ça change dans la fenêtre ou dans Créer (avant : à chaque changement de toute la page) */
+ new MutationObserver(function(M){for(var i=0;i<M.length;i++){var t=M[i].target;if(t.closest&&t.closest("#xsheet,#ep-creer")||[].some.call(M[i].addedNodes,function(n){return n.nodeType===1&&(n.matches(SEL)||n.querySelector(SEL))})){tous();return}}}).observe(document.body,{childList:true,subtree:true});addEventListener("resize",tous);tous()})();
 /* 8/12 RÈGLE Cyril « je n'aime pas du tout les blocs allongés… même s'il y a de la place tant pis » : sur tablette/PC (html.rfgr),
    les rangées de Tout l'Espace (et les dossiers Documents du chantier, tous écrans) ne dépassent pas la forme des tuiles de l'Accueil (hauteur ≤ 222/174 × largeur) ; le vide reste en bas. */
 (function(){var R=222/174,f=0;
