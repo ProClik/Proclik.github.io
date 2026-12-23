@@ -1014,7 +1014,9 @@ page();if(window.PCF2Rendre)PCF2Rendre();
     elle garde des bords droits, collés aux bords de l'écran. Sinon son grand arrondi (76 px) laissait voir l'écran du dessous dans les coins, et la marge ajoutée pour cet arrondi
     décollait le bloc noir du haut et rognait la barre du bas (ex. dossier « Commandes et BL »). */
  var VW=0,VH=0;function page(t,w,h){var a=VW||innerWidth,b=VH||innerHeight;return w>=a-2&&h>=b*.8}
- function pose(t){var o=lit(t),w=t._rfw!=null?t._rfw:t.offsetWidth,h=t._rfh!=null?t._rfh:t.offsetHeight,m=Math.min(w,h);t._rfw=t._rfh=null;if(m<8)return;
+ /* 23/12 la roue : les pages gardent les arrondis de la maquette (12 px), le contenu des pages n'est plus touché ici */
+ function rxSaute(t){return document.documentElement.classList.contains("rx")&&!!(t.closest&&t.closest("#rx,.rx-xl,.view"))}
+ function pose(t){if(rxSaute(t)){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}for(var j=0;j<4;j++)if(t["_rp"+j]){t["_rp"+j]=0;t.style.removeProperty("padding-"+["top","right","bottom","left"][j])}return}var o=lit(t),w=t._rfw!=null?t._rfw:t.offsetWidth,h=t._rfh!=null?t._rfh:t.offsetHeight,m=Math.min(w,h);t._rfw=t._rfh=null;if(m<8)return;
   if(page(t,w,h)){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}for(var i=0;i<4;i++)if(t["_rp"+i]){t["_rp"+i]=0;t.style.removeProperty("padding-"+["top","right","bottom","left"][i])}return}
   var vv=t._rfV!=null?t._rfV:vu(getComputedStyle(t));t._rfV=null;if(!o.tu&&!vv){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}return}
   var v,bas;if(o.tu)v=K*m;else{if(m<MIN||o.pc)return;var r=Math.max(o.tl,o.br);if(r<6||r>=m/2-1)return;if(o.tl>0&&o.br>0)v=K*m;else if(!o.tl&&o.br>0){v=KB*m;bas=1}else return}
@@ -1024,10 +1026,10 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  function lis(L){VW=innerWidth;VH=innerHeight;L.forEach(function(t){t._rfw=t.offsetWidth;t._rfh=t.offsetHeight;t._rfV=vu(getComputedStyle(t));t._rfIn=/\S/.test(t.textContent||"")?dedans(t):null;t._rfC=t._rfIn!=null?abso(t):null})}
  /* 8/12 scan propre : l'image d'un document (aperçu du Scanner, document en grand, doubles côte à côte) garde ses coins :
     un grand arrondi cachait des chiffres dans les coins de la feuille (Cyril : « il ne manque aucune information ») */
- function prend(t,re){if(t._rfo){if(re)pose(t);return}if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return;var o=lit(t);if(!o.tu&&(o.pc||!o.vu||Math.max(o.tl,o.br)<6)){INF.delete(t);return}t._rfo=1;pose(t);RO.observe(t)}
+ function prend(t,re){if(rxSaute(t)){if(t._rfo)pose(t);return}if(t._rfo){if(re)pose(t);return}if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return;var o=lit(t);if(!o.tu&&(o.pc||!o.vu||Math.max(o.tl,o.br)<6)){INF.delete(t);return}t._rfo=1;pose(t);RO.observe(t)}
  /* 9/12 (fluidité) : d'abord on LIT tous les styles, ensuite on écrit (avant : lire / écrire en alternance recalculait la page à chaque bloc, ~0,4 s à chaque ouverture) */
  function scan(r,re){scanL([r],re)}
- function scanL(R,re){var L=[];R.forEach(function(r){if(!r||r.nodeType!==1||!r.isConnected)return;if(r.closest&&r.closest("svg,canvas,#rfnav"))return;L.push(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))L.push(n)});
+ function scanL(R,re){var L=[];R.forEach(function(r){if(!r||r.nodeType!==1||!r.isConnected)return;if(r.closest&&r.closest("svg,canvas,#rfnav,#rx,.rx-xl"))return;L.push(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){/* 23/12 la roue a ses propres arrondis (maquette) */if(n.id==="rx"||n.classList.contains("rx-xl"))return 2;return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))L.push(n)});
   L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;if(t.closest("#aj-m,#ch-cam,#ch-phv"))return false;/* 12/12 panneau Ajouter des photos, appareil, photo en grand : leurs propres angles */if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
   /* 9/12 iPad : « contient une photo ou un bloc arrondi » est lu aussi AVANT d'écrire (sinon ~0,3 s de recalculs à chaque page sur iPad) */
   lis(L);L.forEach(function(t){prend(t,re)});VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})}
