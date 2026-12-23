@@ -318,3 +318,7 @@ html.rx[data-theme=dark]:not(.rx-grand):not(#z1):not(#z2):not(#z3) body:not(#z4)
 .rx-ocl+.rx-ocl{border-top:1px solid var(--rx-bd)}
 .rx-ocl i{width:32px;height:32px;border-radius:50%;background:var(--rx-g2);display:grid;place-items:center;flex:none}
 .rx-ocl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* sous-page du chantier sans outil (Planning du chantier…) : le contenu s'arrête quand même au-dessus du rond + */
+html.rx.rf.rfpg-on.rf-fen0:not(#z1):not(#z2){--rf-nav:calc(var(--rf-nb) + 72px)}
+html.rx.rf.rf-fen0 body:not(#z):not(#y):not(#x):not(#w):not(#v) .rfpage{padding-bottom:calc(var(--rf-nb) + 74px)!important}
+html.rx.rf.rfp.rf-fen0 body:not(#z):not(#y):not(#x) .view.rfpg.rf-act:not(#z):not(#y):not(#x):not(#w){height:var(--rf-bas,760px)!important;max-height:var(--rf-bas,760px)!important}

@@ -118,8 +118,10 @@ function lireTete(v){var T=tete0(v);if(!T)return null;
   $$(".rft [data-rfg]",T).forEach(function(b){var g=b.dataset.rfg;if(g==="orig"||g==="add"||g==="qmic"||/^m:/.test(g)||b.closest(".rfseg"))return;
     if(!o.rg&&h1e&&(b.compareDocumentPosition(h1e)&4))o.rg=g;else{var sv=$("svg",b);o.x.push({g:g,l:b.getAttribute("aria-label")||txt(b),svg:sv?sv.outerHTML:""})}});
   if(o.rg)o.ret=true;
+  /* flèches de mois posées dans la carte d'origine (Planning du chantier : Mois d'avant / d'après) */
+  $$('.rf-mof[data-rfg]',T).forEach(function(b){var l=b.getAttribute("aria-label")||"";o.m.push({g:b.dataset.rfg,dis:b.disabled,l:l,av:/avant|préc/i.test(l)})});
   o.hg=hero&&hero.dataset.rfg||"";var mo=hero&&$(".rfmore[data-rfg]",T);o.mg=mo&&mo!==hero?mo.dataset.rfg:"";
-  if(hero){o.k=txt($(".rfh-k",hero));var nn=$(".rfh-n",hero);if(nn){var em=$("em",nn);o.u=txt(em);var c=nn.cloneNode(true);$$("em",c).forEach(function(x){x.remove()});o.n=txt(c)}o.s=txt($(".rf-s",hero));o.more=txt($(".rfmore",hero))}if(o.mg)o.more=txt(mo);
+  if(hero){var kk=$(".rfh-k",hero);if(kk&&$(".rf-mof",kk)){kk=kk.cloneNode(true);$$(".rf-mof",kk).forEach(function(x){x.parentNode.removeChild(x)})}o.k=txt(kk);var nn=$(".rfh-n",hero);if(nn){var em=$("em",nn);o.u=txt(em);var c=nn.cloneNode(true);$$("em",c).forEach(function(x){x.remove()});o.n=txt(c)}o.s=txt($(".rf-s",hero));o.more=txt($(".rfmore",hero))}if(o.mg)o.more=txt(mo);
   if(!hero){var mt=$(".rf-mt",T);if(mt){var mp=txt(mt).split(" · ");if(mp.length>1&&/^\d/.test(mp[mp.length-1])){o.n=mp.pop();o.k=mp.join(" · ")}else o.n=mp[0]}}/* page sans chiffre (Prise de cotes, Réseaux) : sa phrase passe en grand */
   seg.forEach(function(b,i){var em=$("em",b),c=b.cloneNode(true);$$("em",c).forEach(function(x){x.remove()});
     o.tabs.push({i:i,g:b.dataset.rfg,l:txt(c),n:txt(em),r:!!(em&&em.classList.contains("rf-r")),on:b.classList.contains("rf-on")})});
@@ -131,7 +133,7 @@ function teteHTML(v,o){
   var h='<div class="rx-cd'+(o.go?" rx-go":"")+'"><div class="rx-bd">'+(o.ret?'<button type="button" class="rx-rt" data-rxg="'+esc(o.rg||"orig")+'" aria-label="Retour">'+ic("ret",1.8)+"</button>":"")+
    "<b>"+esc(o.titre)+"</b>"+(det?'<span> · '+esc(det)+"</span>":"")+'<span class="rx-sp"></span>'+
    o.x.map(function(x){return '<button type="button" class="rx-mo rx-xb" data-rxg="'+esc(x.g)+'" aria-label="'+esc(x.l)+'">'+x.svg+"</button>"}).join("")+
-   o.m.map(function(m){return '<button type="button" class="rx-mo" data-rxg="'+esc(m.g)+'"'+(m.dis?" disabled":"")+' aria-label="'+esc(m.l)+'">'+ic(m.g==="m:-1"?"ret":"chev",1.8)+"</button>"}).join("")+
+   o.m.map(function(m){return '<button type="button" class="rx-mo" data-rxg="'+esc(m.g)+'"'+(m.dis?" disabled":"")+' aria-label="'+esc(m.l)+'">'+ic(m.g==="m:-1"||m.av?"ret":"chev",1.8)+"</button>"}).join("")+
    '<button type="button" class="rx-ag" data-rx="agrandir" aria-label="Agrandir">'+ic("agr",1.7)+"</button></div>";
   h+='<div class="rx-cb"'+(o.go?' data-rxg="hero" role="button" tabindex="0"':"")+'><div class="rx-g"><small>'+esc(o.k||o.titre)+'</small><div class="rx-n'+(String(o.n||"").length>13?" rx-nl":"")+'">'+esc(o.n||"")+(o.u?"<em> "+esc(o.u)+"</em>":"")+'</div></div>'+
    (o.s||o.more?'<div class="rx-dr"><small>'+esc(o.s)+"</small>"+(o.more?(o.mg?'<span class="rx-more" data-rxg="'+esc(o.mg)+'" role="button" tabindex="0">':"<span>")+esc(o.more)+"</span>":"")+"</div>":"")+"</div></div>";
