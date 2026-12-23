@@ -604,7 +604,9 @@ window.PCPJ={ouvrir:function(){pjOuvre(null)},fermer:ferme};
 window.PCF2={A:A,X:X,app:app,esc:esc,jour:jour,aFaire:aFaire,nbAFaire:nbAFaire,ligneAF:ligneAF,fa:fa,nomCli:nomCli,eur0:eur0,eur2:eur2,ic:ic,clikyOn:clikyOn,chDe:chDe,manque:manque,titreEv:titreEv,nomEv:nomEv,salut:salut,jourTxt:jourTxt,cap:cap,poser:poser,large:large,deposer:deposer,cree:cree,nav:nav,pjOuvre:pjOuvre};
 
 /* à la 1re ouverture du jour : on attend que le logo, la présentation et la connexion soient partis */
-function auDebut(){var t=new Date(),j=t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate();
+/* 23/12 Cyril : avec la roue, « Voici votre journée » est supprimé (« supprime-le carrément ») : il ne s'ouvre plus du tout */
+function roueOn(){if(/[?&]roue=0\b/.test(location.search))return false;if(/[?&]roue=1\b/.test(location.search))return true;try{return sessionStorage.getItem("pc-roue-off")!=="1"}catch(e){return true}}
+function auDebut(){if(roueOn()){d.documentElement.classList.remove("pj-attend");return}var t=new Date(),j=t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate();
   if(/[?&]point=non/.test(location.search)||(lsG("pc-f2-pj","")===j&&!/[?&]point=oui/.test(location.search)))return;
   /* 8/12 (Cyril : « l'écran saute à l'ouverture ») : la page du matin s'ouvre au moment où le logo commence à s'effacer,
      en dessous de lui, au lieu de l'Accueil qui apparaissait puis sautait sur la page du matin */
@@ -631,6 +633,6 @@ function empreinte(b){return (b.hidden?"h":"v")+"|"+b.textContent}
 d.addEventListener("pc-notifs",function(){CACHE.h=null;rendre()}); /* un pré-devis ouvert ou arrivé (notifs.js) */
 var hl=$("#hello");if(hl){var hl0=hl.textContent;new MutationObserver(function(){if(hl.textContent===hl0)return;hl0=hl.textContent;CACHE.h=null;rendre()}).observe(hl,{childList:true,characterData:true,subtree:true})}
 /* 8/12 : la page du matin va s'ouvrir → le voile/logo d'ouverture l'attend (ouverture.js), pour ne jamais montrer l'Accueil une fraction de seconde avant */
-(function(){var t=new Date(),j=t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate();if(!/[?&]point=non/.test(location.search)&&(lsG("pc-f2-pj","")!==j||/[?&]point=oui/.test(location.search)))d.documentElement.classList.add("pj-attend")})();
+(function(){if(roueOn())return;var t=new Date(),j=t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate();if(!/[?&]point=non/.test(location.search)&&(lsG("pc-f2-pj","")!==j||/[?&]point=oui/.test(location.search)))d.documentElement.classList.add("pj-attend")})();
 setTimeout(auDebut,0);
 })();
