@@ -265,3 +265,6 @@ html.rx-mcl #xsheet,html.rx-mcl .scrim,html.rx-mcl #xscrim{opacity:0!important;p
 .rx-mcb{margin:auto auto 0;display:flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 12px!important;border-radius:20px;background:var(--rx-cd)!important;border:0;font-size:14px!important;color:var(--rx-tx)!important}
 .rx-mcb svg{width:16px;height:16px}
 @media (max-height:700px){.rx-mcp{top:calc(var(--rx-top,0px) + 56px);padding:14px 12px 12px}.rx-mctt{margin:12px 4px 6px}.rx-mcln{min-height:44px}.rx-mcam i{width:38px;height:38px}.rx-mca{padding:9px}}
+/* une fenêtre de l'Espace est ouverte (fiche, réglage, recherche…) : elle prend tout l'écran, la roue et le + s'effacent */
+html.rx #rx,html.rx #rx-plus{transition:opacity .16s}
+html.rx.rx-fen #rx,html.rx.rx-fen #rx-plus{opacity:0!important;pointer-events:none!important}

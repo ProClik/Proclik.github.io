@@ -614,7 +614,7 @@ button.pill{cursor:pointer}
 :root{--pc-anneau:#262628}:root[data-theme="dark"]{--pc-anneau:#F4F4F5}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pc-anneau:#F4F4F5}}path.pcf{fill:var(--pc-anneau)!important}.nv .r{stroke:var(--pc-anneau)!important}.nv .f{fill:var(--pc-anneau)!important}
 </style>
 
-<script>window.PC_PROFIL_DEMO="PRO";</script><script src="ouverture.js?v=39"></script>
+<script>window.PC_PROFIL_DEMO="PRO";</script><script>/* 23/12 : avec la roue, nouvelle ouverture (logo anneau) ; ?roue=0 = Espace d'avant avec son ouverture */(function(){var off=/[?&]roue=0\b/.test(location.search);try{if(!off&&!/[?&]roue=1\b/.test(location.search))off=sessionStorage.getItem("pc-roue-off")==="1"}catch(e){}document.write('<script src="'+(off?"ouverture.js?v=39":"ouverture-roue.js?v=1")+'"><\/script>')})()</script>
 
 <div class="app">
 <header class="head">
