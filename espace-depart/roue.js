@@ -114,7 +114,7 @@ function lireTete(v){var T=tete0(v);if(!T)return null;
   var o={titre:h1||NOM[v]||"",det:sm,k:"",n:"",u:"",s:"",more:"",go:!!(hero&&hero.matches(".rf-hgo")),tabs:[],add:!!add,ret:!!ret&&!!h1&&!TOP[h1],q:qs?qs.getAttribute("placeholder")||"Chercher":"",qm:!!(T&&$('[data-rfg="qmic"]',T)),
     m:$$('[data-rfg^="m:"]',T).map(function(b){return {g:b.dataset.rfg,dis:b.disabled,l:b.getAttribute("aria-label")||""}})};
   if(hero){o.k=txt($(".rfh-k",hero));var nn=$(".rfh-n",hero);if(nn){var em=$("em",nn);o.u=txt(em);var c=nn.cloneNode(true);$$("em",c).forEach(function(x){x.remove()});o.n=txt(c)}o.s=txt($(".rf-s",hero));o.more=txt($(".rfmore",hero))}
-  if(!hero){var mt=$(".rf-mt",T);if(mt){o.n=txt(mt)}}/* page sans chiffre (Prise de cotes, Réseaux) : sa phrase passe en grand */
+  if(!hero){var mt=$(".rf-mt",T);if(mt){var mp=txt(mt).split(" · ");if(mp.length>1&&/^\d/.test(mp[mp.length-1])){o.n=mp.pop();o.k=mp.join(" · ")}else o.n=mp[0]}}/* page sans chiffre (Prise de cotes, Réseaux) : sa phrase passe en grand */
   seg.forEach(function(b,i){var em=$("em",b),c=b.cloneNode(true);$$("em",c).forEach(function(x){x.remove()});
     o.tabs.push({i:i,g:b.dataset.rfg,l:txt(c),n:txt(em),r:!!(em&&em.classList.contains("rf-r")),on:b.classList.contains("rf-on")})});
   return o}
@@ -127,7 +127,7 @@ function teteHTML(v,o){
    o.m.map(function(m){return '<button type="button" class="rx-mo" data-rxg="'+esc(m.g)+'"'+(m.dis?" disabled":"")+' aria-label="'+esc(m.l)+'">'+ic(m.g==="m:-1"?"ret":"chev",1.8)+"</button>"}).join("")+
    '<button type="button" class="rx-ag" data-rx="agrandir" aria-label="Agrandir">'+ic("agr",1.7)+"</button></div>";
   h+='<div class="rx-cb"'+(o.go?' data-rxg="hero" role="button" tabindex="0"':"")+'><div class="rx-g"><small>'+esc(o.k||o.titre)+'</small><div class="rx-n'+(String(o.n||"").length>13?" rx-nl":"")+'">'+esc(o.n||"")+(o.u?"<em> "+esc(o.u)+"</em>":"")+'</div></div>'+
-   '<div class="rx-dr"><small>'+esc(o.s)+"</small>"+(o.more?"<span>"+esc(o.more)+"</span>":"")+"</div></div></div>";
+   (o.s||o.more?'<div class="rx-dr"><small>'+esc(o.s)+"</small>"+(o.more?"<span>"+esc(o.more)+"</span>":"")+"</div>":"")+"</div></div>";
   if(o.tabs.length)h+='<div class="rx-tabs rx-n'+o.tabs.length+'" role="tablist">'+o.tabs.map(function(t,i){return '<button type="button" role="tab" class="rx-t'+(t.on?" on":"")+'" data-rxg="'+esc(t.g)+'" aria-selected="'+t.on+'" style="--i:'+i+'">'+esc(t.l)+(t.n?' <em'+(t.r?' class="r"':"")+">"+esc(t.n)+"</em>":"")+"</button>"}).join("")+"</div>";
   if(o.q)h+='<label class="rx-q">'+ic("loupe",1.7)+'<input type="search" data-rxq="1" autocomplete="off" enterkeyhint="search" placeholder="'+esc(o.q)+'" aria-label="'+esc(o.q)+'">'+(o.qm?'<button type="button" class="rx-qm" data-rxg="qmic" aria-label="Dicter">'+ic("mic",1.6)+"</button>":"")+"</label>";
   return h}
