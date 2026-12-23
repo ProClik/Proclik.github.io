@@ -338,3 +338,14 @@ html.rx-vt::view-transition-new(rx-haut),html.rx-vt::view-transition-new(rx-roue
 html.rx-vt::view-transition-old(root){animation:rxVtOut .2s cubic-bezier(.32,.72,0,1) both!important;box-shadow:none!important}
 html.rx-vt::view-transition-new(root){animation:rxVtIn .3s cubic-bezier(.32,.72,0,1) both!important;box-shadow:none!important}
 @keyframes rxVtOut{to{opacity:0}}@keyframes rxVtIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* 24/12 Véhicules, Équipe, Mes plans = pages de la roue (maquette) : la fenêtre d'origine reste ouverte mais invisible,
+   la coque montre la carte, les onglets et les lignes ; le + fait « Ajouter » */
+html.rx.rx-hp:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) :is(#xsheet,#xscrim,.scrim.on){opacity:0!important;pointer-events:none!important;transition:none!important}
+html.rx.rx-hp:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view{visibility:hidden!important}
+html.rx-hp #rx .rx-ag{display:none}
+.rx-fl{margin-top:12px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rx-fl::-webkit-scrollbar{display:none}
+.rx-fl .rx-l{min-height:62px;flex:none}
+.rx-fl .rx-lx small.r{color:var(--rx-or);font-weight:600}
+#rx .rx-fl .rx-l{background:var(--rx-cd)}#rx .rx-fl .rx-l:nth-child(even){background:var(--rx-alt)}

@@ -65,11 +65,28 @@ function liste(){return PG.filter(function(p){return dispo(p[0])})}
 /* Mes plans, Équipe, Véhicules… n'ont pas de page dans l'Espace actuel : ils s'ouvrent en fenêtre ; la roue reste sur eux tant qu'elle est ouverte */
 var HORS=null;
 function fenOuverte(){return !!$("#xsheet.on,.sheet.on,.pcov:not([hidden])")}
+/* 24/12 (maquette : Véhicules, Équipe, Mes plans sont des pages de la roue) : ces 3 écrans s'ouvraient en fenêtre noire plein écran
+   qui cachait la roue. Leur fenêtre d'origine reste ouverte mais invisible (toutes ses fonctions gardées) ; la coque montre la carte
+   « Page · détail », les onglets et les lignes comme les autres pages, et chaque ligne appuie sur la vraie tuile. Une fiche ouverte
+   depuis la page (un véhicule, un salarié, Nouveau…) garde la fenêtre plein écran comme avant. */
+var PAGEF={vehicules:"Mes véhicules",monequipe:"Mon équipe",plans:"Mes plans"};
+function hp(){if(!HORS||!PAGEF[HORS])return false;var s=d.getElementById("xsheet");if(!s||!s.classList.contains("on"))return false;var t=d.getElementById("x-t");
+  return !!t&&txt(t)===PAGEF[HORS]&&!$(".sheet.on:not(#xsheet),.pcov:not([hidden])")}
+var AJ=["vhn","eqadd","plnew","plphoto"];
+function estAj(b){return AJ.some(function(a){return b.hasAttribute("data-"+a)})}
+function ajouts(){var vu={},o=[];$$('#x-in button,#x-foot button').forEach(function(b){var k=AJ.filter(function(a){return b.hasAttribute("data-"+a)})[0];if(k&&!vu[k]){vu[k]=1;o.push(b)}});return o}
+function fenTuiles(){return $$('#x-in button.rs-t,#x-in button.pl-t').filter(function(b){return !estAj(b)&&!b.closest(".pl-genres")&&!b.hidden})}
+function lireFen(v){var x=$("#x-in .rf-xhd"),ds=x?x.dataset:{};
+  var g=$$("#x-in .pl-genres button[data-plgen]").map(function(b,i){var sm=txt($("small",b));return {i:i,g:"fen:"+i,l:txt($("b",b)),n:(sm.match(/^\d+/)||[""])[0],r:false,on:b.classList.contains("on")}});
+  var sl=ds.s||"";return {titre:NOM[v]||txt(d.getElementById("x-t")),det:sl.length<=28&&sl.indexOf(" · ")<0?sl:"",k:ds.k||"",n:ds.n||"",u:ds.u||"",s:"",more:"",go:false,tabs:g,add:ajouts().length>0,ret:false,q:"",qm:false,m:[],x:[],rg:"",hg:"",mg:""}}
+function fenLignes(){var T=fenTuiles();if(!T.length)return "";
+  return '<div class="rx-xl rx-fl">'+T.map(function(b,i){var al=b.classList.contains("al")||b.hasAttribute("data-pt");
+    return '<button type="button" class="rx-l" data-rxft="'+i+'" style="--i:'+i+'"><span class="rx-li">'+ic(NOM[HORS]||"",1.5)+'</span><div class="rx-lx"><b>'+esc(txt($("b",b)))+"</b><small"+(al?' class="r"':"")+">"+esc(txt($("small",b)))+"</small></div></button>"}).join("")+"</div>"}
 function courant(){if(HORS){if(fenOuverte())return HORS;HORS=null}var b=$("nav.nav [aria-selected=true]");return b&&b.dataset.v?b.dataset.v:"accueil"}
 /* la page « hors roue » (Équipe, Mes plans, Véhicules s'ouvrent en fenêtre dans l'Espace actuel) : on garde le dernier menu choisi */
 var VU=lsG("pc-rx-v","accueil");
 function badge(v){var s=$("#nb-"+v+" .badge");return s&&!s.hidden?+(s.textContent||0)||0:0}
-function aller(v){if(v===VU&&v===courant()){return}VU=v;lsS("pc-rx-v",v);vibre();
+function aller(v){if(v===VU&&v===courant()){return}VU=v;lsS("pc-rx-v",v);vibre();fermerOC();
   /* une fenêtre restée ouverte se ferme avant d'aller ailleurs (même règle que le menu Tout l'Espace) */
   $$(".sheet.on").forEach(function(s){var sc=s.previousElementSibling;if(sc&&sc.classList.contains("scrim")&&sc.classList.contains("on"))sc.click();else s.classList.remove("on")});
   try{if(X.xclose&&$("#xsheet.on"))X.xclose()}catch(e){}
@@ -90,7 +107,7 @@ function initiales(){var s=String(F.salut&&F.salut()||"").replace(/^Bon(jour|soi
 
 /* la roue : 5 menus visibles autour de la page ouverte */
 var ROT=0;/* glissement en cours, en menus */
-var CIBLE=null,CIBLEt=0;function roue(){var L=liste(),cur=courant();if(CIBLE){if(cur===CIBLE||Date.now()-CIBLEt>1500)CIBLE=null;else cur=CIBLE}var n=L.length,i=0;L.forEach(function(p,k){if(p[0]===cur)i=k});
+var CIBLE=null,CIBLEt=0;function roue(){var L=liste(),cur=courant();if(CIBLE){if(cur===CIBLE||Date.now()-CIBLEt>1500)CIBLE=null;else cur=CIBLE}if(!L.some(function(p){return p[0]===cur})){var P=PG.filter(function(p){return p[0]===cur||dispo(p[0])});if(P.length>L.length)L=P}var n=L.length,i=0;L.forEach(function(p,k){if(p[0]===cur)i=k});
   var h="";for(var k=-4;k<=4;k++){var p=L[((i+k)%n+n)%n],v=p[0],on=k===0,b=badge(v);
     h+='<button type="button" role="tab" class="rx-m'+(on?" on":"")+'" data-rxv="'+v+'" data-k="'+k+'" aria-selected="'+on+'" aria-label="'+esc(p[1])+'" style="--k:'+k+'">'+
      '<span class="rx-mi">'+ic(p[1],on?1.6:1.5)+(b&&!on?'<em>'+b+'</em>':"")+'</span><span class="rx-ml">'+esc(p[1])+"</span></button>"}
@@ -135,7 +152,7 @@ function roueVa(c){if(!c){roueDx(0,true);return}var L=liste(),n=L.length,i=0,cur
 /* ---------- la carte de l'essentiel + les onglets, lus dans la tête d'origine (rf.js) de la page ---------- */
 function vue(v){return $("#v-"+v)}
 function tete0(v){var V=vue(v);return V?$(".rfpgh",V):null}
-function lireTete(v){var T=tete0(v);if(!T)return null;
+function lireTete(v){if(v===HORS&&hp())return lireFen(v);var T=tete0(v);if(!T)return null;
   var h1=txt($(".rft h1",T)),sm=txt($(".rft small",T)),hero=$(".rfhero",T),seg=$$(".rfseg>button",T),add=$('[data-rfg="add"]',T),ret=$('[data-rfg="orig"]',T),qs=$(".rf-qs input",T);
   var TOP={"Devis":1,"Chantiers":1,"Factures":1,"Clients":1,"Dépenses":1,"Produits":1,"Achats":1,"Prise de cotes":1,"Réseaux sociaux":1,"Pré-devis":1,"Mes plans":1,"Équipe":1,"Véhicules":1};
   var o={titre:h1||NOM[v]||"",det:sm,k:"",n:"",u:"",s:"",more:"",go:!!(hero&&hero.matches(".rf-hgo")),tabs:[],add:!!add,ret:!!ret&&!!h1&&!TOP[h1],q:qs?qs.getAttribute("placeholder")||"Chercher":"",qm:!!(T&&$('[data-rfg="qmic"]',T)),
@@ -171,12 +188,13 @@ var teteEl=$(".rx-tete",rx);
 function majTete(){var v=courant(),h;
   if(v==="accueil")h=accueilHTML();
   else if(v==="planning")h=planningHTML();
-  else h=teteHTML(v,lireTete(v));
+  else{h=teteHTML(v,lireTete(v));if(v===HORS&&hp())h+=fenLignes()}
   if(teteEl._h!==h){var q=$("[data-rxq]",teteEl),qv=q?q.value:"",qf=q&&d.activeElement===q;teteEl._h=h;teteEl.innerHTML=h;
     var q2=$("[data-rxq]",teteEl);if(q2&&qv){q2.value=qv}if(q2&&qf)q2.focus()}
   /* Accueil : les lignes « À faire » s'arrêtent au-dessus du + (iPhone SE : moins de lignes, « Tout voir » montre le reste) */
   if(v==="accueil"){var Ls=$$(".rx-l[data-rxaf]",teteEl),dl=Ls[Ls.length-1],pt=plus.getBoundingClientRect().top;
     if(dl&&AFN>1&&dl.getBoundingClientRect().bottom>pt-10){AFN--;teteEl._h="";faire2();return}}
+  var fl=$(".rx-fl",teteEl);if(fl){var mh=Math.max(124,Math.round(plus.getBoundingClientRect().top-14-fl.getBoundingClientRect().top))+"px";if(fl.style.maxHeight!==mh)fl.style.maxHeight=mh}
   hauteur()}
 var AFN=4;addEventListener("resize",function(){AFN=4});
 /* la recherche de la carte tape dans la recherche d'origine de la page (mêmes résultats qu'avant) */
@@ -321,6 +339,8 @@ function veille(){if(!MCret)return;if(autreFen()){setTimeout(veille,300);return}
 /* ---------- les gestes ---------- */
 rx.addEventListener("click",function(e){var t=e.target,b;
   if((b=t.closest(".rx-m[data-rxv]"))){if(roueEl._stop&&Date.now()-roueEl._stop<350)return;roueVa(+b.dataset.k);return}
+  if((b=t.closest("[data-rxft]"))){var T=fenTuiles()[+b.dataset.rxft];vibre();if(T)T.click();setTimeout(function(){peindre(true)},60);return}
+  if((b=t.closest('[data-rxg^="fen:"]'))){var G=$$("#x-in .pl-genres button[data-plgen]")[+b.dataset.rxg.slice(4)];vibre();if(G)G.click();setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest("[data-rxg]"))){var g=b.dataset.rxg,v=courant();if(g==="hero"){var T=tete0(v),hr=T&&($('.rfhero[data-rfg]',T)||$(".rfhero",T)||$('[data-rfg^="px:"]',T));if(hr)hr.click()}else proxy(v,g);setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest("[data-rxp]"))){var V=vue("planning"),o=V&&$('[data-rfp="'+b.dataset.rxp+'"]',V);if(o)o.click();setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest("[data-rxpj]"))){var V2=vue("planning"),o2=V2&&$('[data-rfp="j:'+b.dataset.rxpj+'"],[data-rfp="d:'+b.dataset.rxpj+'"]',V2);if(o2)o2.click();setTimeout(function(){peindre(true)},60);return}
@@ -385,6 +405,7 @@ function choixOutils(O){fermerOC();var w=d.createElement("div");w.className="rx-
   w.addEventListener("click",function(e){var r=e.target.closest(".rx-ocl");fermerOC();if(r){var o=O.b._T[+r.dataset.i];if(o&&o.isConnected)o.click()}});
   d.body.appendChild(w);vibre()}
 function creer(){var v=courant();
+  if(hp()){var A=ajouts();if(A.length===1){A[0].click();return}if(A.length>1){choixOutils({b:{_T:A},L:A.map(function(x,i){var c=x.cloneNode(true);c.dataset.i=i;$$("small",c).forEach(function(k){k.parentNode.removeChild(k)});return c})});return}}
   var O=outilsBar();if(O){if(O.L.length===1){var o1=O.b._T[+O.L[0].dataset.i];if(o1){o1.click();return}}else{choixOutils(O);return}}
   if(v==="accueil"){if(window.PCEP&&PCEP.agir&&PCEP.agir("ep-creer"))return;return}
   if(v==="planning"){var V=vue("planning"),a=V&&$('[data-rfp="add"]',V);if(a){a.click();return}if(window.PCPLAN&&PCPLAN.fiche){PCPLAN.fiche({d:iso(auj())});return}}
@@ -395,7 +416,7 @@ function creer(){var v=courant();
 var tmP=0;
 function peindre(vite){if(vite){clearTimeout(tmP);tmP=0;faire2();return}if(tmP)return;tmP=setTimeout(function(){tmP=0;faire2()},120)}
 function repere(){var n=d.getElementById("rfnav");if(n&&!n.querySelector(".pil")){var i=d.createElement("i");i.className="pil rx-rep";i.setAttribute("aria-hidden","true");n.appendChild(i)}}
-function faire2(){repere();var fo=(fenOuverte()||autreFen())&&!R.classList.contains("rx-mcl");if(R.classList.contains("rx-fen")!==fo)R.classList.toggle("rx-fen",fo);var ju=$(".rx-ju",rx),ini=initiales();if(ju.textContent!==ini)ju.textContent=ini;
+function faire2(){repere();var hq=hp();if(R.classList.contains("rx-hp")!==hq)R.classList.toggle("rx-hp",hq);var fo=((fenOuverte()&&!hq)||autreFen())&&!R.classList.contains("rx-mcl");if(R.classList.contains("rx-fen")!==fo)R.classList.toggle("rx-fen",fo);var ju=$(".rx-ju",rx),ini=initiales();if(ju.textContent!==ini)ju.textContent=ini;
   var nb=0;try{nb=window.PCNotif&&PCNotif.nb?PCNotif.nb():0}catch(e){}var pt=$(".rx-pt",rx);if(pt.hidden!==!nb)pt.hidden=!nb;
   var v=courant();if(R.dataset.rxv!==v){R.dataset.rxv=v;if(v!=="planning"&&v!=="accueil")SELE=null}
   majRoue();majTete()}
