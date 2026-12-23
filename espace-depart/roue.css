@@ -268,3 +268,16 @@ html.rx-mcl #xsheet,html.rx-mcl .scrim,html.rx-mcl #xscrim{opacity:0!important;p
 /* une fenêtre de l'Espace est ouverte (fiche, réglage, recherche…) : elle prend tout l'écran, la roue et le + s'effacent */
 html.rx #rx,html.rx #rx-plus{transition:opacity .16s}
 html.rx.rx-fen #rx,html.rx.rx-fen #rx-plus{opacity:0!important;pointer-events:none!important}
+/* goutte du + (appui long) : Dicter à gauche, Scanner à droite */
+.rx-gt{position:fixed;inset:0;z-index:62;pointer-events:none}
+.rx-gts{position:absolute;left:0;top:0}
+.rx-gts path{fill:#2b2d31}
+.rx-gb{position:absolute;left:0;top:0;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 50% 30%,#5d6066,#2e3034 60%,#202125);box-shadow:0 6px 16px rgba(20,22,26,.25),inset 0 1px 0 rgba(255,255,255,.18);transition:box-shadow .15s;will-change:transform}
+.rx-gb svg{width:21px;height:21px;transition:transform .15s}
+.rx-gb.on{box-shadow:0 8px 20px rgba(20,22,26,.32),inset 0 1px 0 rgba(255,255,255,.3),0 0 0 2px rgba(255,255,255,.08)}
+.rx-gb.on svg{transform:scale(1.12)}
+.rx-gt.rx-gtf{opacity:0;transition:opacity .2s}
+html.rx-gto #rx-plus svg{transform:rotate(45deg);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+html.rx #rx-plus svg{transition:transform .3s cubic-bezier(.32,.72,0,1)}
+html[data-theme=dark] .rx-gts path{fill:#d6d7d4}
+html[data-theme=dark] .rx-gb{background:radial-gradient(circle at 50% 30%,#fff,#d6d7d4);color:#202125}

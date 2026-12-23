@@ -251,7 +251,7 @@ function ouvrirRg(id){var sec=MCs;fermerMC();var m=$("#menu");if(!m)return;R.cla
   var n=0;(function att(){var b=$("#x-in #"+id);if(!b&&n++<20){setTimeout(att,60);return}R.classList.remove("rx-mcl");if(!b)return;MCret={s:sec};b.click();setTimeout(veille,450)})()}
 function surListe(){var x=$("#xsheet"),g=$("#x-in #rg-moi"),t=$("#x-t");return !!(x&&x.classList.contains("on")&&g&&t&&txt(t)==="Réglages")}
 /* une autre fenêtre plein écran de l'Espace (Mes options, Mon équipe…) est ouverte par-dessus */
-function autreFen(){return [].some.call(d.body.children,function(e){if(e===rx||e===plus||e===mc||e.id==="xsheet"||e.id==="rfnav"||/scrim/.test(e.className))return false;var c=getComputedStyle(e);if(c.position!=="fixed"||c.display==="none"||c.visibility==="hidden"||+c.opacity<.5)return false;var r=e.getBoundingClientRect();return r.top<innerHeight*.3&&r.bottom>innerHeight*.7&&r.left<innerWidth*.3&&r.right>innerWidth*.7})}
+function autreFen(){return [].some.call(d.body.children,function(e){if(e===rx||e===plus||e===mc||e.id==="xsheet"||e.id==="rfnav"||/scrim|rx-gt|rx-red/.test(e.className))return false;var c=getComputedStyle(e);if(c.position!=="fixed"||c.display==="none"||c.visibility==="hidden"||+c.opacity<.5)return false;var r=e.getBoundingClientRect();return r.top<innerHeight*.3&&r.bottom>innerHeight*.7&&r.left<innerWidth*.3&&r.right>innerWidth*.7})}
 function veille(){if(!MCret)return;if(autreFen()){setTimeout(veille,300);return}var x=$("#xsheet"),ouvert=(x&&x.classList.contains("on"))||!!$(".sheet.on");
   if(surListe()){try{X.xclose()}catch(e){}var s=MCret.s;MCret=null;setTimeout(function(){ouvrirMC(s)},120);return}
   if(!ouvert){var s2=MCret.s;MCret=null;ouvrirMC(s2);return}
@@ -286,11 +286,34 @@ function ouvrirNotifs(){var N=[];try{N=(window.PCNotif&&PCNotif.nouveaux?PCNotif
 function agrandir(){R.classList.add("rx-grand");vibre();var b=d.createElement("button");b.type="button";b.className="rx-red";b.setAttribute("aria-label","Réduire");b.innerHTML=ic("ret",1.8);
   b.addEventListener("click",function(){R.classList.remove("rx-grand");b.remove();peindre(true)});d.body.appendChild(b)}
 
-/* ---------- le rond + : créer selon la page (règle du 14/12 : le + a toujours un rapport avec la page) ; appui long = dicter ---------- */
-(function(){var tm=null,long=false;
-  plus.addEventListener("pointerdown",function(){long=false;clearTimeout(tm);tm=setTimeout(function(){long=true;vibre();var s=$("#speak");if(s)s.click()},550)});
-  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){plus.addEventListener(ev,function(){clearTimeout(tm)})});
-  plus.addEventListener("click",function(e){if(long){e.preventDefault();return}vibre();creer()})})();
+/* ---------- le rond + : créer selon la page (règle du 14/12 : le + a toujours un rapport avec la page) ----------
+   Appui long (choix Cyril 14/12) : la goutte s'étire, Dicter à gauche, Scanner à droite ; on glisse sans lâcher,
+   lâcher = lancer, revenir au centre = annuler. Goutte dessinée en chemin SVG (Safari ne gère pas filter:url sur du HTML). */
+P.scan2="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16";
+(function(){var tm=null,long=false,G=null,x0=0,dx=0,ch=null,k=0,raf=0,GX=74,BR=26,PR=29;
+  function scanOk(){try{return !F.clikyOn||F.clikyOn()}catch(e){return true}}
+  function ouvre(){long=true;vibre();ch=null;dx=0;
+    G=d.createElement("div");G.className="rx-gt";G.innerHTML='<svg class="rx-gts" aria-hidden="true"><path/></svg>'+
+      '<span class="rx-gb rx-gbl">'+ic("mic",1.6)+'</span>'+(scanOk()?'<span class="rx-gb rx-gbr">'+ic("scan2",1.6)+"</span>":"");
+    d.body.appendChild(G);R.classList.add("rx-gto");k=0;var t0=performance.now();
+    (function an(ts){var p=Math.min(1,(ts-t0)/500);k=1-Math.pow(1-p,3);dessine();if(G)raf=requestAnimationFrame(an)})(t0)}
+  function dessine(){if(!G)return;var r=plus.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,W=innerWidth;
+    var sv=$(".rx-gts",G);sv.setAttribute("width",W);sv.setAttribute("height",innerHeight);sv.setAttribute("viewBox","0 0 "+W+" "+innerHeight);
+    var path="",bl=$(".rx-gbl",G),br=$(".rx-gbr",G),L=[[bl,-1,"mic"],[br,1,"scan"]];
+    L.forEach(function(q){if(!q[0])return;var on=ch===q[2],tire=on?Math.max(0,Math.min(8,(Math.abs(dx)-GX)*.2))*q[1]:0,bx=cx+q[1]*GX*k+tire,s=on?1.06:1;
+      q[0].style.transform="translate("+(bx-BR)+"px,"+(cy-BR)+"px) scale("+(s*(.4+.6*k))+")";q[0].style.opacity=k;q[0].classList.toggle("on",on);
+      /* col épais (forme 2, h30) entre le + et la boule, qui s'amincit quand la boule s'éloigne */
+      var h=15*(1-.35*k),a=cx+q[1]*(PR-6),b=bx-q[1]*(BR-6);path+="M"+a+","+(cy-h)+" C"+((a+b)/2)+","+(cy-h*.55)+" "+((a+b)/2)+","+(cy-h*.55)+" "+b+","+(cy-h*.8)+" L"+b+","+(cy+h*.8)+" C"+((a+b)/2)+","+(cy+h*.55)+" "+((a+b)/2)+","+(cy+h*.55)+" "+a+","+(cy+h)+" Z "});
+    $("path",sv).setAttribute("d",path)}
+  function choisir(x){dx=x-x0;var n=dx<-34?"mic":dx>34&&$(".rx-gbr",G)?"scan":null;if(n!==ch){ch=n;if(n)vibre()}dessine()}
+  function ferme(lancer){cancelAnimationFrame(raf);var g=G,c=ch;G=null;R.classList.remove("rx-gto");if(g){g.classList.add("rx-gtf");setTimeout(function(){g.remove()},220)}
+    if(!lancer||!c)return;if(c==="mic"){var s=$("#speak");if(s)s.click()}else{try{F.deposer()}catch(e){}}}
+  plus.addEventListener("pointerdown",function(e){long=false;x0=e.clientX;clearTimeout(tm);try{plus.setPointerCapture(e.pointerId)}catch(x){}tm=setTimeout(ouvre,380)});
+  plus.addEventListener("pointermove",function(e){if(G)choisir(e.clientX)});
+  plus.addEventListener("pointerup",function(){clearTimeout(tm);if(G)ferme(true)});
+  plus.addEventListener("pointercancel",function(){clearTimeout(tm);if(G)ferme(false)});
+  plus.addEventListener("contextmenu",function(e){e.preventDefault()});
+  plus.addEventListener("click",function(e){if(long){e.preventDefault();long=false;return}vibre();creer()})})();
 function creer(){var v=courant();
   if(v==="accueil"){if(window.PCEP&&PCEP.agir&&PCEP.agir("ep-creer"))return;return}
   if(v==="planning"){var V=vue("planning"),a=V&&$('[data-rfp="add"]',V);if(a){a.click();return}if(window.PCPLAN&&PCPLAN.fiche){PCPLAN.fiche({d:iso(auj())});return}}
