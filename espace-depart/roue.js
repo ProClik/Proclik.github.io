@@ -113,7 +113,13 @@ function lireTete(v){var T=tete0(v);if(!T)return null;
   var TOP={"Devis":1,"Chantiers":1,"Factures":1,"Clients":1,"Dépenses":1,"Produits":1,"Achats":1,"Prise de cotes":1,"Réseaux sociaux":1,"Pré-devis":1,"Mes plans":1,"Équipe":1,"Véhicules":1};
   var o={titre:h1||NOM[v]||"",det:sm,k:"",n:"",u:"",s:"",more:"",go:!!(hero&&hero.matches(".rf-hgo")),tabs:[],add:!!add,ret:!!ret&&!!h1&&!TOP[h1],q:qs?qs.getAttribute("placeholder")||"Chercher":"",qm:!!(T&&$('[data-rfg="qmic"]',T)),
     m:$$('[data-rfg^="m:"]',T).map(function(b){return {g:b.dataset.rfg,dis:b.disabled,l:b.getAttribute("aria-label")||""}})};
-  if(hero){o.k=txt($(".rfh-k",hero));var nn=$(".rfh-n",hero);if(nn){var em=$("em",nn);o.u=txt(em);var c=nn.cloneNode(true);$$("em",c).forEach(function(x){x.remove()});o.n=txt(c)}o.s=txt($(".rf-s",hero));o.more=txt($(".rfmore",hero))}
+  /* boutons du haut de la tête d'origine (fiche chantier : « Tous les chantiers », Scanner…) : rien ne se perd */
+  var h1e=$(".rft h1",T);o.rg="";o.x=[];
+  $$(".rft [data-rfg]",T).forEach(function(b){var g=b.dataset.rfg;if(g==="orig"||g==="add"||g==="qmic"||/^m:/.test(g)||b.closest(".rfseg"))return;
+    if(!o.rg&&h1e&&(b.compareDocumentPosition(h1e)&4))o.rg=g;else{var sv=$("svg",b);o.x.push({g:g,l:b.getAttribute("aria-label")||txt(b),svg:sv?sv.outerHTML:""})}});
+  if(o.rg)o.ret=true;
+  o.hg=hero&&hero.dataset.rfg||"";var mo=hero&&$(".rfmore[data-rfg]",T);o.mg=mo&&mo!==hero?mo.dataset.rfg:"";
+  if(hero){o.k=txt($(".rfh-k",hero));var nn=$(".rfh-n",hero);if(nn){var em=$("em",nn);o.u=txt(em);var c=nn.cloneNode(true);$$("em",c).forEach(function(x){x.remove()});o.n=txt(c)}o.s=txt($(".rf-s",hero));o.more=txt($(".rfmore",hero))}if(o.mg)o.more=txt(mo);
   if(!hero){var mt=$(".rf-mt",T);if(mt){var mp=txt(mt).split(" · ");if(mp.length>1&&/^\d/.test(mp[mp.length-1])){o.n=mp.pop();o.k=mp.join(" · ")}else o.n=mp[0]}}/* page sans chiffre (Prise de cotes, Réseaux) : sa phrase passe en grand */
   seg.forEach(function(b,i){var em=$("em",b),c=b.cloneNode(true);$$("em",c).forEach(function(x){x.remove()});
     o.tabs.push({i:i,g:b.dataset.rfg,l:txt(c),n:txt(em),r:!!(em&&em.classList.contains("rf-r")),on:b.classList.contains("rf-on")})});
@@ -122,12 +128,13 @@ function proxy(v,g){var T=tete0(v);if(!T)return false;var b=$('[data-rfg="'+g+'"
 function teteHTML(v,o){
   if(!o)return '<div class="rx-cd rx-cd0"><div class="rx-bd"><b>'+esc(NOM[v]||"")+"</b></div></div>";
   var det=o.det||(o.tabs.filter(function(t){return t.on})[0]||{}).l||"";
-  var h='<div class="rx-cd'+(o.go?" rx-go":"")+'"><div class="rx-bd">'+(o.ret?'<button type="button" class="rx-rt" data-rxg="orig" aria-label="Retour">'+ic("ret",1.8)+"</button>":"")+
+  var h='<div class="rx-cd'+(o.go?" rx-go":"")+'"><div class="rx-bd">'+(o.ret?'<button type="button" class="rx-rt" data-rxg="'+esc(o.rg||"orig")+'" aria-label="Retour">'+ic("ret",1.8)+"</button>":"")+
    "<b>"+esc(o.titre)+"</b>"+(det?'<span> · '+esc(det)+"</span>":"")+'<span class="rx-sp"></span>'+
+   o.x.map(function(x){return '<button type="button" class="rx-mo rx-xb" data-rxg="'+esc(x.g)+'" aria-label="'+esc(x.l)+'">'+x.svg+"</button>"}).join("")+
    o.m.map(function(m){return '<button type="button" class="rx-mo" data-rxg="'+esc(m.g)+'"'+(m.dis?" disabled":"")+' aria-label="'+esc(m.l)+'">'+ic(m.g==="m:-1"?"ret":"chev",1.8)+"</button>"}).join("")+
    '<button type="button" class="rx-ag" data-rx="agrandir" aria-label="Agrandir">'+ic("agr",1.7)+"</button></div>";
   h+='<div class="rx-cb"'+(o.go?' data-rxg="hero" role="button" tabindex="0"':"")+'><div class="rx-g"><small>'+esc(o.k||o.titre)+'</small><div class="rx-n'+(String(o.n||"").length>13?" rx-nl":"")+'">'+esc(o.n||"")+(o.u?"<em> "+esc(o.u)+"</em>":"")+'</div></div>'+
-   (o.s||o.more?'<div class="rx-dr"><small>'+esc(o.s)+"</small>"+(o.more?"<span>"+esc(o.more)+"</span>":"")+"</div>":"")+"</div></div>";
+   (o.s||o.more?'<div class="rx-dr"><small>'+esc(o.s)+"</small>"+(o.more?(o.mg?'<span class="rx-more" data-rxg="'+esc(o.mg)+'" role="button" tabindex="0">':"<span>")+esc(o.more)+"</span>":"")+"</div>":"")+"</div></div>";
   if(o.tabs.length)h+='<div class="rx-tabs rx-n'+o.tabs.length+'" role="tablist">'+o.tabs.map(function(t,i){return '<button type="button" role="tab" class="rx-t'+(t.on?" on":"")+'" data-rxg="'+esc(t.g)+'" aria-selected="'+t.on+'" style="--i:'+i+'">'+esc(t.l)+(t.n?' <em'+(t.r?' class="r"':"")+">"+esc(t.n)+"</em>":"")+"</button>"}).join("")+"</div>";
   if(o.q)h+='<label class="rx-q">'+ic("loupe",1.7)+'<input type="search" data-rxq="1" autocomplete="off" enterkeyhint="search" placeholder="'+esc(o.q)+'" aria-label="'+esc(o.q)+'">'+(o.qm?'<button type="button" class="rx-qm" data-rxg="qmic" aria-label="Dicter">'+ic("mic",1.6)+"</button>":"")+"</label>";
   return h}
@@ -261,7 +268,7 @@ function ouvrirRg(id){var sec=MCs;fermerMC();var m=$("#menu");if(!m)return;R.cla
   var n=0;(function att(){var b=$("#x-in #"+id);if(!b&&n++<20){setTimeout(att,60);return}R.classList.remove("rx-mcl");if(!b)return;MCret={s:sec};b.click();setTimeout(veille,450)})()}
 function surListe(){var x=$("#xsheet"),g=$("#x-in #rg-moi"),t=$("#x-t");return !!(x&&x.classList.contains("on")&&g&&t&&txt(t)==="Réglages")}
 /* une autre fenêtre plein écran de l'Espace (Mes options, Mon équipe…) est ouverte par-dessus */
-function autreFen(){return [].some.call(d.body.children,function(e){if(e===rx||e===plus||e===mc||e.id==="xsheet"||e.id==="rfnav"||/scrim|rx-gt|rx-red/.test(e.className+" "+e.id))return false;var c=getComputedStyle(e);if(c.position!=="fixed"||c.display==="none"||c.visibility==="hidden"||+c.opacity<.5)return false;var r=e.getBoundingClientRect();return r.top<innerHeight*.3&&r.bottom>innerHeight*.7&&r.left<innerWidth*.3&&r.right>innerWidth*.7})}
+function autreFen(){return [].some.call(d.body.children,function(e){if(e===rx||e===plus||e===mc||e.id==="xsheet"||e.id==="rfnav"||/scrim|rx-gt|rx-red|rx-oc/.test(e.className+" "+e.id))return false;var c=getComputedStyle(e);if(c.position!=="fixed"||c.display==="none"||c.visibility==="hidden"||+c.opacity<.5)return false;var r=e.getBoundingClientRect();return r.top<innerHeight*.3&&r.bottom>innerHeight*.7&&r.left<innerWidth*.3&&r.right>innerWidth*.7})}
 function veille(){if(!MCret)return;if(autreFen()){setTimeout(veille,300);return}var x=$("#xsheet"),ouvert=(x&&x.classList.contains("on"))||!!$(".sheet.on");
   if(surListe()){try{X.xclose()}catch(e){}var s=MCret.s;MCret=null;setTimeout(function(){ouvrirMC(s)},120);return}
   if(!ouvert){var s2=MCret.s;MCret=null;ouvrirMC(s2);return}
@@ -270,7 +277,7 @@ function veille(){if(!MCret)return;if(autreFen()){setTimeout(veille,300);return}
 /* ---------- les gestes ---------- */
 rx.addEventListener("click",function(e){var t=e.target,b;
   if((b=t.closest(".rx-m[data-rxv]"))){if(roueEl._stop&&Date.now()-roueEl._stop<350)return;aller(b.dataset.rxv);return}
-  if((b=t.closest("[data-rxg]"))){var g=b.dataset.rxg,v=courant();if(g==="hero"){var T=tete0(v),hr=T&&($('[data-rfg^="px:"]',T)||$(".rfhero",T));if(hr)hr.click()}else proxy(v,g);setTimeout(function(){peindre(true)},60);return}
+  if((b=t.closest("[data-rxg]"))){var g=b.dataset.rxg,v=courant();if(g==="hero"){var T=tete0(v),hr=T&&($('.rfhero[data-rfg]',T)||$(".rfhero",T)||$('[data-rfg^="px:"]',T));if(hr)hr.click()}else proxy(v,g);setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest("[data-rxp]"))){var V=vue("planning"),o=V&&$('[data-rfp="'+b.dataset.rxp+'"]',V);if(o)o.click();setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest("[data-rxpj]"))){var V2=vue("planning"),o2=V2&&$('[data-rfp="j:'+b.dataset.rxpj+'"],[data-rfp="d:'+b.dataset.rxpj+'"]',V2);if(o2)o2.click();setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest("[data-rxj]"))){SELJ=+b.dataset.rxj;SELE=null;vibre();peindre(true);return}
@@ -324,7 +331,17 @@ P.scan2="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M
   plus.addEventListener("pointercancel",function(){clearTimeout(tm);if(G)ferme(false)});
   plus.addEventListener("contextmenu",function(e){e.preventDefault()});
   plus.addEventListener("click",function(e){if(long){e.preventDefault();long=false;return}vibre();creer()})})();
+/* outils d'une sous-page du chantier (Ajouter une note, Prendre en photo, Scanner…) : la barre #rfout d'outils.js est cachée
+   sous la roue, donc le + les reprend : 1 outil = le + le lance, plusieurs = petit choix au-dessus du + (rien ne se perd) */
+function outilsBar(){var b=$("#rfout");if(!b||b.hidden||!b._T)return null;var L=$$("button[data-i]",b).filter(function(x){var o=b._T[+x.dataset.i];return o&&o.isConnected&&!o.disabled});return L.length?{b:b,L:L}:null}
+function fermerOC(){var o=$(".rx-oc");if(o)o.parentNode.removeChild(o)}
+function choixOutils(O){fermerOC();var w=d.createElement("div");w.className="rx-oc";
+  var L=O.L.slice().sort(function(a,b){return (b.classList.contains("rfo-p")?1:0)-(a.classList.contains("rfo-p")?1:0)});
+  w.innerHTML='<div class="rx-ocp" role="menu">'+L.map(function(x){var sv=$("svg",x);return '<button type="button" class="rx-ocl" role="menuitem" data-i="'+x.dataset.i+'"><i>'+(sv?sv.outerHTML:"")+"</i><span>"+esc(txt(x))+"</span></button>"}).join("")+"</div>";
+  w.addEventListener("click",function(e){var r=e.target.closest(".rx-ocl");fermerOC();if(r){var o=O.b._T[+r.dataset.i];if(o&&o.isConnected)o.click()}});
+  d.body.appendChild(w);vibre()}
 function creer(){var v=courant();
+  var O=outilsBar();if(O){if(O.L.length===1){var o1=O.b._T[+O.L[0].dataset.i];if(o1){o1.click();return}}else{choixOutils(O);return}}
   if(v==="accueil"){if(window.PCEP&&PCEP.agir&&PCEP.agir("ep-creer"))return;return}
   if(v==="planning"){var V=vue("planning"),a=V&&$('[data-rfp="add"]',V);if(a){a.click();return}if(window.PCPLAN&&PCPLAN.fiche){PCPLAN.fiche({d:iso(auj())});return}}
   if(proxy(v,"add"))return;
