@@ -81,28 +81,45 @@ rx.innerHTML='<div class="rx-h"><button type="button" class="rx-ju" data-rx="com
  '<div class="rx-pil"><button type="button" data-rx="cherche" aria-label="Chercher">'+ic("loupe",1.7)+'</button><button type="button" data-rx="notifs" aria-label="Notifications">'+ic("cloche",1.6)+'<i class="rx-pt" hidden></i></button></div></div>'+
  '<div class="rx-roue" role="tablist" aria-label="Menus"></div><div class="rx-tete"></div>';
 var plus=d.createElement("button");plus.type="button";plus.id="rx-plus";plus.className="rx-plus";plus.setAttribute("aria-label","Créer");plus.innerHTML=ic("plus",1.8);
-function poser(){if(!d.body){setTimeout(poser,50);return}if(!rx.parentNode)d.body.appendChild(rx);if(!plus.parentNode)d.body.appendChild(plus);peindre(true)}
+/* 24/12 : la coque est posée À CÔTÉ du body (enfant de <html>) : les modules de l'Espace qui surveillent tout le body
+   (une vingtaine) ne recalculent plus rien à chaque mouvement de la roue (avant : ~0,3 s de calcul par toucher) */
+function poser(){if(!d.body){setTimeout(poser,50);return}if(rx.parentNode!==R)R.appendChild(rx);if(plus.parentNode!==R)R.appendChild(plus);peindre(true)}
 
 /* rond Mon compte = initiales du prénom (comme l'avatar de l'Accueil actuel) */
 function initiales(){var s=String(F.salut&&F.salut()||"").replace(/^Bon(jour|soir)\s*/,"").replace(/[!.,]/g,"").trim();return (s||"?").slice(0,2).toUpperCase()}
 
 /* la roue : 5 menus visibles autour de la page ouverte */
 var ROT=0;/* glissement en cours, en menus */
-function roue(){var L=liste(),cur=courant(),n=L.length,i=0;L.forEach(function(p,k){if(p[0]===cur)i=k});
-  var h="";for(var k=-3;k<=3;k++){var p=L[((i+k)%n+n)%n],v=p[0],on=k===0,b=badge(v);
+var CIBLE=null,CIBLEt=0;function roue(){var L=liste(),cur=courant();if(CIBLE){if(cur===CIBLE||Date.now()-CIBLEt>1500)CIBLE=null;else cur=CIBLE}var n=L.length,i=0;L.forEach(function(p,k){if(p[0]===cur)i=k});
+  var h="";for(var k=-4;k<=4;k++){var p=L[((i+k)%n+n)%n],v=p[0],on=k===0,b=badge(v);
     h+='<button type="button" role="tab" class="rx-m'+(on?" on":"")+'" data-rxv="'+v+'" data-k="'+k+'" aria-selected="'+on+'" aria-label="'+esc(p[1])+'" style="--k:'+k+'">'+
      '<span class="rx-mi">'+ic(p[1],on?1.6:1.5)+(b&&!on?'<em>'+b+'</em>':"")+'</span><span class="rx-ml">'+esc(p[1])+"</span></button>"}
   return h}
 var roueEl=$(".rx-roue",rx);
 function majRoue(){var h=roue();if(roueEl._h!==h){roueEl._h=h;roueEl.innerHTML=h}}
-/* glisser la roue du doigt : un menu tous les 73 px, petite vibration à chaque cran */
-(function(){var x0=null,y0=0,dx=0,pris=false,cr=0;
-  roueEl.addEventListener("touchstart",function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;pris=false;cr=0},{passive:true});
-  roueEl.addEventListener("touchmove",function(e){if(x0==null)return;var t=e.touches[0];dx=t.clientX-x0;if(!pris&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(t.clientY-y0))pris=true;
-    if(pris){roueEl.style.setProperty("--dx",dx+"px");roueEl.classList.add("rx-gl");var c=Math.round(-dx/73);if(c!==cr){cr=c;vibre()}}},{passive:true});
-  function fin(){if(x0==null)return;x0=null;roueEl.classList.remove("rx-gl");roueEl.style.removeProperty("--dx");if(!pris)return;var c=Math.round(-dx/73);
-    if(c){var L=liste(),n=L.length,i=0;L.forEach(function(p,k){if(p[0]===courant())i=k});aller(L[((i+c)%n+n)%n][0])}
-    roueEl._stop=Date.now()}
+/* 24/12 (vidéo Cyril « le menu est inutilisable, les mouvements ne sont pas bons ») : la roue suit le doigt, garde son élan,
+   s'arrête en douceur sur le menu le plus proche ; un toucher fait glisser le menu touché au milieu. La page change
+   une fois la roue posée (comme la maquette), jamais pendant le mouvement. */
+var PAS=73.3,RVA=0;
+function roueDx(x,anim){roueEl.classList.toggle("rx-gl",!anim);roueEl.style.setProperty("--dx",x+"px");
+  /* le menu qui passe sous la tuile prend sa couleur */
+  var c=Math.round(-x/PAS);$$(".rx-m",roueEl).forEach(function(b){var on=+b.dataset.k===c;if(b.classList.contains("on")!==on)b.classList.toggle("on",on)})}
+/* la page et sa carte apparaissent ensemble, d'un seul fondu, une fois la nouvelle page dessinée (jamais d'écran vide puis de morceaux) */
+var CHG=0;function changePage(fn){var id=++CHG;R.classList.remove("rx-chi");R.classList.add("rx-chg");fn();var t0=Date.now();
+  (function att(){if(id!==CHG)return;var V=$("section.view:not([hidden])");if(V&&V.classList.contains("vp-att")&&Date.now()-t0<400){requestAnimationFrame(att);return}
+    peindre(true);requestAnimationFrame(function(){if(id!==CHG)return;R.classList.add("rx-chi");R.classList.remove("rx-chg");setTimeout(function(){if(id===CHG)R.classList.remove("rx-chi")},400)})})()}
+function roueVa(c){if(!c){roueDx(0,true);return}var L=liste(),n=L.length,i=0,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
+  var v=L[((i+c)%n+n)%n][0],id=++RVA;vibre();roueDx(-c*PAS,true);
+  setTimeout(function(){if(id!==RVA)return;roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");CIBLE=v;CIBLEt=Date.now();majRoue();changePage(function(){aller(v)});
+    requestAnimationFrame(function(){requestAnimationFrame(function(){if(id===RVA)roueEl.classList.remove("rx-gl")})})},300)}
+(function(){var x0=null,y0=0,dx=0,pris=false,cr=0,pts=[];
+  function cran(){var c=Math.round(-dx/PAS);if(c!==cr){cr=c;vibre()}}
+  roueEl.addEventListener("touchstart",function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;pris=false;cr=0;pts=[[t.clientX,performance.now()]]},{passive:true});
+  roueEl.addEventListener("touchmove",function(e){if(x0==null)return;var t=e.touches[0];dx=t.clientX-x0;if(!pris&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(t.clientY-y0))pris=true;
+    if(pris){RVA++;pts.push([t.clientX,performance.now()]);if(pts.length>5)pts.shift();var m=4*PAS,x=Math.abs(dx)>m?Math.sign(dx)*(m+(Math.abs(dx)-m)*.3):dx;roueDx(x,false);cran()}},{passive:true});
+  function fin(){if(x0==null)return;x0=null;if(!pris)return;roueEl._stop=Date.now();
+    var a=pts[0],b=pts[pts.length-1],vx=b&&a&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0;/* px/ms : l'élan ajoute ~180 ms de course */
+    var c=Math.round(-(dx+vx*180)/PAS);c=Math.max(-4,Math.min(4,c));roueVa(c)}
   roueEl.addEventListener("touchend",fin);roueEl.addEventListener("touchcancel",fin)})();
 
 /* ---------- la carte de l'essentiel + les onglets, lus dans la tête d'origine (rf.js) de la page ---------- */
@@ -287,7 +304,7 @@ function veille(){if(!MCret)return;if(autreFen()){setTimeout(veille,300);return}
 
 /* ---------- les gestes ---------- */
 rx.addEventListener("click",function(e){var t=e.target,b;
-  if((b=t.closest(".rx-m[data-rxv]"))){if(roueEl._stop&&Date.now()-roueEl._stop<350)return;aller(b.dataset.rxv);return}
+  if((b=t.closest(".rx-m[data-rxv]"))){if(roueEl._stop&&Date.now()-roueEl._stop<350)return;roueVa(+b.dataset.k);return}
   if((b=t.closest("[data-rxg]"))){var g=b.dataset.rxg,v=courant();if(g==="hero"){var T=tete0(v),hr=T&&($('.rfhero[data-rfg]',T)||$(".rfhero",T)||$('[data-rfg^="px:"]',T));if(hr)hr.click()}else proxy(v,g);setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest("[data-rxp]"))){var V=vue("planning"),o=V&&$('[data-rfp="'+b.dataset.rxp+'"]',V);if(o)o.click();setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest("[data-rxpj]"))){var V2=vue("planning"),o2=V2&&$('[data-rfp="j:'+b.dataset.rxpj+'"],[data-rfp="d:'+b.dataset.rxpj+'"]',V2);if(o2)o2.click();setTimeout(function(){peindre(true)},60);return}

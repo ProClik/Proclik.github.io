@@ -33,21 +33,24 @@ html.rx-grand #rx{display:none}
 .rx-pil svg{width:19px;height:19px}
 .rx-pt{position:absolute;right:9px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--rx-r);box-shadow:0 0 0 2px var(--rx-pil)}
 
-/* la roue : 5 menus visibles, le choisi au milieu en tuile de couleur */
-.rx-roue{position:relative;height:70px;margin-top:33px;overflow:hidden;--dx:0px;touch-action:pan-y}
-.rx-m{position:absolute;top:0;left:50%;width:73px;height:70px;margin-left:-36.5px;transform:translateX(calc(var(--k)*73.3px + var(--dx)));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
- transition:transform .38s cubic-bezier(.32,.72,0,1),opacity .3s;color:#3D4045}
+/* la roue : 5 menus visibles, le choisi au milieu en tuile de couleur.
+   24/12 (vidéo Cyril) : la tuile de couleur reste fixe au milieu et les menus glissent dessous, au doigt (suit le doigt,
+   s'arrête sur le menu le plus proche) ou au toucher (le menu touché vient au milieu) ; bords en fondu comme la maquette.
+   Le centrage passe par transform (un style de l'Espace remettait margin-left à 0 : roue décalée de 36 px à droite). */
+.rx-roue{position:relative;height:70px;margin-top:33px;overflow:hidden;--dx:0px;touch-action:pan-y;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}
+.rx-roue::before{content:"";position:absolute;left:50%;top:0;width:67px;height:70px;margin:0;transform:translateX(-50%);border-radius:9px;background:var(--rx-ac);box-shadow:0 1px 3px rgba(30,40,35,.18);z-index:0;pointer-events:none}
+.rx-m{position:absolute;top:0;left:50%;width:73px;height:70px;margin:0!important;padding:0!important;transform:translate3d(calc(-50% + var(--k)*73.3px + var(--dx)),0,0);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+ transition:transform .42s cubic-bezier(.32,.72,0,1),color .25s;color:#3D4045;will-change:transform;-webkit-tap-highlight-color:transparent}
 .rx-gl .rx-m{transition:none}
-.rx-m:is([data-k="-3"],[data-k="3"]){opacity:0;pointer-events:none}
-.rx-mi{position:relative;margin-top:14px;width:24px;height:24px;display:grid;place-items:center}
-.rx-mi svg{width:21px;height:21px}
+.rx-mi{position:relative;margin-top:14px;width:24px;height:24px;display:grid;place-items:center;transition:margin .25s}
+.rx-mi svg{width:21px;height:21px;transition:width .25s,height .25s}
 .rx-mi em{position:absolute;right:-9px;top:-5px;font-style:normal;font-size:11.5px;font-weight:600;color:var(--rx-or)}
 .rx-ml{margin-top:7px;font-size:10.7px;letter-spacing:-.01em;white-space:nowrap}
 .rx-m.on{color:var(--rx-act)}
-.rx-m.on::before{content:"";position:absolute;left:3px;top:0;width:67px;height:70px;border-radius:9px;background:var(--rx-ac);box-shadow:0 1px 3px rgba(30,40,35,.18);z-index:-1}
 .rx-m.on .rx-mi{margin-top:12px}.rx-m.on .rx-mi svg{width:24px;height:24px}
 .rx-m.on .rx-ml{font-size:11.66px;font-weight:600;margin-top:8px}
 .rx-m{z-index:1}
+.rx-roue.rx-va .rx-m.on{color:#3D4045}.rx-roue.rx-va .rx-m.on .rx-ml{font-weight:400}
 
 /* la tête de la page : carte de l'essentiel, onglets */
 .rx-tete{margin:27px 12px 0}
@@ -81,7 +84,7 @@ html.rx-grand #rx{display:none}
 .rx-t.on em{color:inherit;opacity:.85}
 .rx-q{margin-top:10px;height:40px;border-radius:12px;background:var(--rx-cd);display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--rx-mu)}
 .rx-q svg{width:16px;height:16px;flex:none}
-html.rx body #rx .rx-q input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;font:inherit;font-size:15px!important;color:var(--rx-tx)!important;outline:0!important;padding:0!important;height:auto!important;margin:0!important;-webkit-appearance:none;appearance:none}
+html.rx html #rx .rx-q input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;font:inherit;font-size:15px!important;color:var(--rx-tx)!important;outline:0!important;padding:0!important;height:auto!important;margin:0!important;-webkit-appearance:none;appearance:none}
 
 /* Accueil */
 .rx-5j{display:flex;justify-content:space-between;padding:6px 10px 10px}
@@ -322,3 +325,9 @@ html.rx[data-theme=dark]:not(.rx-grand):not(#z1):not(#z2):not(#z3) body:not(#z4)
 html.rx.rf.rfpg-on.rf-fen0:not(#z1):not(#z2){--rf-nav:calc(var(--rf-nb) + 72px)}
 html.rx.rf.rf-fen0 body:not(#z):not(#y):not(#x):not(#w):not(#v) .rfpage{padding-bottom:calc(var(--rf-nb) + 74px)!important}
 html.rx.rf.rfp.rf-fen0 body:not(#z):not(#y):not(#x) .view.rfpg.rf-act:not(#z):not(#y):not(#x):not(#w){height:var(--rf-bas,760px)!important;max-height:var(--rf-bas,760px)!important}
+
+/* 24/12 changement de menu : la page et la carte du haut arrivent ensemble, d'un fondu doux */
+html.rx.rx-chg .rx-tete,html.rx.rx-chg body section.view:not([hidden]){opacity:0!important;transition:none!important}
+html.rx.rx-chi .rx-tete,html.rx.rx-chi body section.view:not([hidden]){transition:opacity .28s cubic-bezier(.32,.72,0,1),transform .38s cubic-bezier(.32,.72,0,1)!important}
+html.rx.rx-chg body section.view:not([hidden]){transform:translateY(6px)}
+html.rx body section.view.vp-in{animation:none!important}

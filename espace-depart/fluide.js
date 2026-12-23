@@ -239,6 +239,8 @@ d.addEventListener("click",function(e){
   if(b.tagName==="A"&&b.target==="_blank")return;
   /* 10/12 : toucher la bande des jours du bloc noir de l'Accueil = on reste sur place : pas de passage */
   if(t.closest(".rfa .rfwk"))return;
+  /* 24/12 la roue a ses propres mouvements (menus qui glissent, fondu de la page) : pas de passage par-dessus */
+  if(t.closest("#rx,#rx-plus,.rx-mc,.rx-oc,.rx-gt"))return;
   if(EN){return}
   e.preventDefault();e.stopImmediatePropagation();passe(e)},true);
 W.PCFluide={dernier:null,vt:null,vibre:vibre,en:function(){return EN},_etat:etat,_bloc:bloc,_barre:barre,_fen:fenetre};
