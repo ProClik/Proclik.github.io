@@ -182,7 +182,7 @@ function choses(){var D=A.donnees(),L=[];
     L.push({ic:T?T[0]:"chev",v1:T?T[1]:String(x[2]||""),v2:T?(n>1?n+" "+T[3]:T[2]):String(x[3]||""),s:x[6]||"",m:n>1?String(n):"",e:T?T[4]:"",go:{accv:x[5]||"devis"}})});
   return L}
 function accueilHTML(){var t=auj(),k0=iso(t),j=plusJ(t,SELJ),kj=iso(j),L=evs(kj);
-  var h='<div class="rx-cd rx-jr"><div class="rx-bd"><b>'+esc(cap(JL[j.getDay()]))+" "+j.getDate()+'</b><span> · '+esc(cap(MO[j.getMonth()]))+" "+j.getFullYear()+'</span><span class="rx-sp"></span>'+(window.PCPJ&&SELJ===0?'<button type="button" class="rx-tv" data-rx="pj">Ma journée ›</button>':"")+'</div><div class="rx-5j">';
+  var h='<div class="rx-cd rx-jr"><div class="rx-bd"><b>'+esc(cap(JL[j.getDay()]))+" "+j.getDate()+'</b><span> · '+esc(cap(MO[j.getMonth()]))+" "+j.getFullYear()+'</span><span class="rx-sp"></span>'+'</div><div class="rx-5j">';
   for(var i=-2;i<=2;i++){var x=plusJ(j,i),k=iso(x),E=evs(k),on=i===0,pas=k<k0;
     h+='<button type="button" class="rx-j'+(on?" on":"")+(pas?" pas":"")+(k===k0?" auj":"")+'" data-rxj="'+(SELJ+i)+'" aria-label="'+esc(JL[x.getDay()]+" "+x.getDate())+'"><small>'+JC[x.getDay()]+"</small><b>"+x.getDate()+"</b>"+(E.length?"<i></i>":"<i class=\"v\"></i>")+"</button>"}
   h+="</div></div>";
@@ -300,7 +300,6 @@ rx.addEventListener("click",function(e){var t=e.target,b;
     if(a==="cherche"){var mb=$('#f2b [data-f2b="menu"]');if(mb){mb.click();setTimeout(function(){var i=$("#f2m input");if(i)i.focus()},120)}return}
     if(a==="notifs"){ouvrirNotifs();return}
     if(a==="toutvoir"){toutVoir();return}
-    if(a==="pj"){try{PCPJ.ouvrir()}catch(e){}return}/* « Voici votre journée » se rouvre comme le « Point du jour » d'avant */
     if(a==="agrandir"){agrandir();return}}});
 /* Tout voir (À faire) : la liste complète, chaque ligne fait la même chose que sur l'Accueil */
 function toutVoir(){var C=choses();X.xopen("À faire",C.length+" chose"+(C.length>1?"s":"")+" à faire",'<div class="rx-xl">'+C.map(function(c,i){return '<button type="button" class="rx-l" data-rxtv="'+i+'"><span class="rx-li">'+ic(c.ic,1.5)+'</span><div class="rx-lx"><b><strong>'+esc(c.v1)+"</strong> "+esc(c.v2)+"</b><small>"+esc(c.s)+'</small></div><div class="rx-lr"><b>'+esc(c.m)+'</b><small'+(c.r?' class="r"':"")+">"+esc(c.e)+"</small></div></button>"}).join("")+"</div>","",function(){
