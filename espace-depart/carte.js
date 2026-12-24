@@ -139,7 +139,10 @@
     document.addEventListener("keydown",function(e){if(e.key==="Escape")plein(false)});
 
     if(navigator.onLine===false){repli();return api}
-    var delai=setTimeout(repli,9000);
+    /* 24/12 (téléphone lent, connexion faible) : la carte (≈1 Mo + le fond) ne se charge que quand elle s'affiche,
+       plus à l'ouverture de l'Espace où elle prenait du temps et du réseau pour rien */
+    var delai=0;
+    function demarre(){delai=setTimeout(repli,9000);
     bibliotheque().then(function(){
       if(secours)return;
       map=new maplibregl.Map({container:el.querySelector(".pcx-fond"),style:STYLE,center:[base.lon,base.lat],zoom:9,attributionControl:{compact:true},
@@ -152,7 +155,8 @@
       // Le jour et la nuit suivent le bouton lune/soleil
       new MutationObserver(function(){if(map&&map.isStyleLoaded())peindre(map)}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
       matchMedia("(prefers-color-scheme:dark)").addEventListener("change",function(){if(map&&map.isStyleLoaded())peindre(map)});
-    },repli);
+    },repli)}
+    if(window.IntersectionObserver){var io=new IntersectionObserver(function(E){if(E.some(function(e){return e.isIntersecting})){io.disconnect();demarre()}});io.observe(el)}else demarre();
     return api;
   };
 })();

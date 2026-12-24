@@ -145,7 +145,7 @@ var FONDS={};function fonds(){var E=ecran()||d.body,att=false;[].forEach.call(E.
 function pose(){return new Promise(function(res){var t0=performance.now(),der=t0,sig="";
   (function tic(){if(CAPT)roTic();var n=performance.now(),att=d.querySelector(".vp-att,.rfa-att"),g=signature();if(g!==sig){if(W.FLDBG&&sig){var i=0;while(i<g.length&&g[i]===sig[i])i++;console.log("FLDBG sig "+Math.round(n-t0)+" @"+i+" "+sig.slice(Math.max(0,i-30),i+30)+" => "+g.slice(Math.max(0,i-30),i+30))}sig=g;der=n}
     var photos=[].some.call(d.querySelectorAll("img"),function(i){return !i.complete&&i.src&&vis(i)})||fonds();
-    if((n-t0>30&&n-der>=50&&!att&&(!photos||n-t0>400))||n-t0>600){if(W.FLDBG)console.log("FLDBG fin attente "+Math.round(n-t0)+" calme="+Math.round(n-der)+" att="+!!att+" photos="+photos);res()}else setTimeout(tic,15)})()})}
+    if((n-t0>30&&n-der>=50&&!att&&(!photos||n-t0>260))||n-t0>300){if(W.FLDBG)console.log("FLDBG fin attente "+Math.round(n-t0)+" calme="+Math.round(n-der)+" att="+!!att+" photos="+photos);res()}else setTimeout(tic,15)})()})}
 
 /* ---------- noms des morceaux qui traversent ---------- */
 /* nom posé par un attribut (pas dans style=) : rf.js réécrit le style des blocs juste avant la capture et effaçait le nom */
@@ -239,6 +239,8 @@ d.addEventListener("click",function(e){
   if(b.tagName==="A"&&b.target==="_blank")return;
   /* 10/12 : toucher la bande des jours du bloc noir de l'Accueil = on reste sur place : pas de passage */
   if(t.closest(".rfa .rfwk"))return;
+  /* 24/12 la roue a ses propres mouvements (menus qui glissent, fondu de la page) : pas de passage par-dessus */
+  if(t.closest("#rx,#rx-plus,.rx-mc,.rx-oc,.rx-gt"))return;
   if(EN){return}
   e.preventDefault();e.stopImmediatePropagation();passe(e)},true);
 W.PCFluide={dernier:null,vt:null,vibre:vibre,en:function(){return EN},_etat:etat,_bloc:bloc,_barre:barre,_fen:fenetre};

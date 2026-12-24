@@ -91,10 +91,13 @@
     if(c.contains("tm"))return 20;if(c.contains("seg")||c.contains("dp-mois"))return 50;
     if(c.contains("cf-cherche")||c.contains("pr-q"))return 60;
     return 70}
-  function range(c,plat,suf,id){c.classList.add("ord-"+suf);
+  /* 24/12 : on n'écrit que ce qui change (réécrire la même classe ou le même ordre relançait les observateurs de l'Espace :
+     boucle sans fin après Factures / Produits, téléphone qui travaille sans arrêt) */
+  function cl(e,k){if(!e.classList.contains(k))e.classList.add(k)}
+  function range(c,plat,suf,id){cl(c,"ord-"+suf);
     (function tour(p){[].forEach.call(p.children,function(x){if(x.tagName==="SCRIPT"||x.tagName==="STYLE")return;
-      if(plat.some(function(s){return x.matches(s)})){x.classList.add("fl-"+suf);tour(x)}
-      else{var o=rang(x,id);x.classList.add("oi-"+suf);x.style.order=o;x.setAttribute("data-r",o)}})})(c)}
+      if(plat.some(function(s){return x.matches(s)})){cl(x,"fl-"+suf);tour(x)}
+      else{var o=rang(x,id),so=String(o);cl(x,"oi-"+suf);if(x.style.order!==so)x.style.order=so;if(x.getAttribute("data-r")!==so)x.setAttribute("data-r",so)}})})(c)}
   var ORD={
     devis:function(v){var c=vrai()?$("#vd",v):$(".cf.dv",v);if(c)range(c,vrai()?[".cf"]:[".grid2",".col"],"a","devis")},
     factures:function(v){if(vrai())range(v,[".cf",".grid2",".col"],"a","factures");else{var c=$(":scope>.cf",v);if(c)range(c,[".grid2",".col"],"a","factures")}},
@@ -145,7 +148,7 @@
     /* 1/12 Cyril : la page Devis a ses propres tuiles carrées (devis.js .dvw-f), pas de 2e rangée */
     if(v.querySelector(".dvw-f")){var o0=v.querySelector(":scope .tb");if(o0)o0.remove();return true}
     if(!essai||!f)return false;var r=null;try{r=f(v)}catch(e){}if(!r)return false;
-    r.b[0].parentNode.classList.add("tm");r.b[0].parentNode.style.setProperty("--n",r.b.length);
+    var pn9=r.b[0].parentNode;cl(pn9,"tm");if(pn9.style.getPropertyValue("--n")!==String(r.b.length))pn9.style.setProperty("--n",r.b.length);
     r.b.forEach(function(b,i){var k=r.N[i]+"|"+r.S[i]+"|"+r.T[i];if(b._tm===k&&b.querySelector(".tm-n"))return;b._tm=k;
       $$(".tm-n,.tm-s",b).forEach(function(x){x.remove()});
       if(r.I&&!b.querySelector("svg"))b.insertAdjacentHTML("afterbegin",I(IC[r.I[i]]));

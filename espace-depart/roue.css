@@ -33,21 +33,24 @@ html.rx-grand #rx{display:none}
 .rx-pil svg{width:19px;height:19px}
 .rx-pt{position:absolute;right:9px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--rx-r);box-shadow:0 0 0 2px var(--rx-pil)}
 
-/* la roue : 5 menus visibles, le choisi au milieu en tuile de couleur */
-.rx-roue{position:relative;height:70px;margin-top:33px;overflow:hidden;--dx:0px;touch-action:pan-y}
-.rx-m{position:absolute;top:0;left:50%;width:73px;height:70px;margin-left:-36.5px;transform:translateX(calc(var(--k)*73.3px + var(--dx)));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
- transition:transform .38s cubic-bezier(.32,.72,0,1),opacity .3s;color:#3D4045}
+/* la roue : 5 menus visibles, le choisi au milieu en tuile de couleur.
+   24/12 (vidéo Cyril) : la tuile de couleur reste fixe au milieu et les menus glissent dessous, au doigt (suit le doigt,
+   s'arrête sur le menu le plus proche) ou au toucher (le menu touché vient au milieu) ; bords en fondu comme la maquette.
+   Le centrage passe par transform (un style de l'Espace remettait margin-left à 0 : roue décalée de 36 px à droite). */
+.rx-roue{position:relative;height:70px;margin-top:33px;overflow:hidden;--dx:0px;touch-action:pan-y;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}
+.rx-roue::before{content:"";position:absolute;left:50%;top:0;width:67px;height:70px;margin:0;transform:translateX(-50%);border-radius:9px;background:var(--rx-ac);box-shadow:0 1px 3px rgba(30,40,35,.18);z-index:0;pointer-events:none}
+.rx-m{position:absolute;top:0;left:50%;width:73px;height:70px;margin:0!important;padding:0!important;transform:translate3d(calc(-50% + var(--k)*73.3px + var(--dx)),0,0);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+ transition:transform .34s cubic-bezier(.32,.72,0,1),color .2s;color:#3D4045;will-change:transform;-webkit-tap-highlight-color:transparent}
 .rx-gl .rx-m{transition:none}
-.rx-m:is([data-k="-3"],[data-k="3"]){opacity:0;pointer-events:none}
-.rx-mi{position:relative;margin-top:14px;width:24px;height:24px;display:grid;place-items:center}
-.rx-mi svg{width:21px;height:21px}
+.rx-mi{position:relative;margin-top:14px;width:24px;height:24px;display:grid;place-items:center;transition:margin .25s}
+.rx-mi svg{width:21px;height:21px;transition:width .25s,height .25s}
 .rx-mi em{position:absolute;right:-9px;top:-5px;font-style:normal;font-size:11.5px;font-weight:600;color:var(--rx-or)}
 .rx-ml{margin-top:7px;font-size:10.7px;letter-spacing:-.01em;white-space:nowrap}
 .rx-m.on{color:var(--rx-act)}
-.rx-m.on::before{content:"";position:absolute;left:3px;top:0;width:67px;height:70px;border-radius:9px;background:var(--rx-ac);box-shadow:0 1px 3px rgba(30,40,35,.18);z-index:-1}
 .rx-m.on .rx-mi{margin-top:12px}.rx-m.on .rx-mi svg{width:24px;height:24px}
 .rx-m.on .rx-ml{font-size:11.66px;font-weight:600;margin-top:8px}
 .rx-m{z-index:1}
+.rx-roue.rx-va .rx-m.on{color:#3D4045}.rx-roue.rx-va .rx-m.on .rx-ml{font-weight:400}
 
 /* la tête de la page : carte de l'essentiel, onglets */
 .rx-tete{margin:27px 12px 0}
@@ -81,7 +84,7 @@ html.rx-grand #rx{display:none}
 .rx-t.on em{color:inherit;opacity:.85}
 .rx-q{margin-top:10px;height:40px;border-radius:12px;background:var(--rx-cd);display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--rx-mu)}
 .rx-q svg{width:16px;height:16px;flex:none}
-html.rx body #rx .rx-q input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;font:inherit;font-size:15px!important;color:var(--rx-tx)!important;outline:0!important;padding:0!important;height:auto!important;margin:0!important;-webkit-appearance:none;appearance:none}
+html.rx html #rx .rx-q input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;font:inherit;font-size:15px!important;color:var(--rx-tx)!important;outline:0!important;padding:0!important;height:auto!important;margin:0!important;-webkit-appearance:none;appearance:none}
 
 /* Accueil */
 .rx-5j{display:flex;justify-content:space-between;padding:6px 10px 10px}
@@ -322,3 +325,258 @@ html.rx[data-theme=dark]:not(.rx-grand):not(#z1):not(#z2):not(#z3) body:not(#z4)
 html.rx.rf.rfpg-on.rf-fen0:not(#z1):not(#z2){--rf-nav:calc(var(--rf-nb) + 72px)}
 html.rx.rf.rf-fen0 body:not(#z):not(#y):not(#x):not(#w):not(#v) .rfpage{padding-bottom:calc(var(--rf-nb) + 74px)!important}
 html.rx.rf.rfp.rf-fen0 body:not(#z):not(#y):not(#x) .view.rfpg.rf-act:not(#z):not(#y):not(#x):not(#w){height:var(--rf-bas,760px)!important;max-height:var(--rf-bas,760px)!important}
+
+/* 24/12 changement de menu : la page et la carte du haut arrivent ensemble, d'un fondu doux */
+html.rx.rx-chg .rx-tete,html.rx.rx-chg body section.view:not([hidden]){opacity:0!important;transition:none!important}
+html.rx.rx-chi .rx-tete,html.rx.rx-chi body section.view:not([hidden]){transition:opacity .28s cubic-bezier(.32,.72,0,1),transform .38s cubic-bezier(.32,.72,0,1)!important}
+html.rx.rx-chg body section.view:not([hidden]){transform:translateY(6px)}
+html.rx body section.view.vp-in{animation:none!important}
+html.rx .rx-h{view-transition-name:rx-haut}html.rx .rx-roue{view-transition-name:rx-roue}html.rx #rx-plus{view-transition-name:rx-plus}
+html.rx-vt::view-transition-group(rx-haut),html.rx-vt::view-transition-group(rx-roue),html.rx-vt::view-transition-group(rx-plus){animation:none!important}
+html.rx-vt::view-transition-old(rx-haut),html.rx-vt::view-transition-old(rx-roue),html.rx-vt::view-transition-old(rx-plus){display:none!important}
+html.rx-vt::view-transition-new(rx-haut),html.rx-vt::view-transition-new(rx-roue),html.rx-vt::view-transition-new(rx-plus){animation:none!important}
+html.rx-vt::view-transition-old(root){animation:rxVtOut .2s cubic-bezier(.32,.72,0,1) both!important;box-shadow:none!important}
+html.rx-vt::view-transition-new(root){animation:rxVtIn .3s cubic-bezier(.32,.72,0,1) both!important;box-shadow:none!important}
+@keyframes rxVtOut{to{opacity:0}}@keyframes rxVtIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* 24/12 Véhicules, Équipe, Mes plans = pages de la roue (maquette) : la fenêtre d'origine reste ouverte mais invisible,
+   la coque montre la carte, les onglets et les lignes ; le + fait « Ajouter » */
+html.rx.rx-hp:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) :is(#xsheet,#xscrim,.scrim.on){opacity:0!important;pointer-events:none!important;transition:none!important}
+html.rx.rx-hp:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view{visibility:hidden!important}
+html.rx-hp #rx .rx-ag{display:none}
+.rx-fl{margin-top:12px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rx-fl::-webkit-scrollbar{display:none}
+.rx-fl .rx-l{min-height:62px;flex:none}
+.rx-fl .rx-lx small.r{color:var(--rx-or);font-weight:600}
+#rx .rx-fl .rx-l{background:var(--rx-cd)}#rx .rx-fl .rx-l:nth-child(even){background:var(--rx-alt)}
+/* 24/12 pendant le fondu d'une page, la roue et les boutons répondent tout de suite au doigt (avant : ~1 s sans réponse juste après un changement de menu) */
+html.rx-vt::view-transition{pointer-events:none}
+
+/* 24/12 loupe comme la maquette : la pilule s'ouvre en case « Rechercher » (PROCLIK et la cloche s'effacent), résultats en lignes */
+.rx-qf{position:absolute;left:58px;right:0;top:0;height:46px;border-radius:99px;background:var(--rx-pil);box-shadow:var(--rx-sh);display:flex;align-items:center;gap:9px;padding:0 18px;box-sizing:border-box;
+ clip-path:inset(0 0 0 calc(100% - 92px) round 99px);opacity:0;pointer-events:none;transition:clip-path .36s cubic-bezier(.32,.72,0,1),opacity .2s}
+.rx-qf svg{width:17px;height:17px;flex:none;color:var(--rx-tx)}
+#rx .rx-qf input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:16px;color:var(--rx-tx);padding:0;margin:0;-webkit-appearance:none;appearance:none}
+#rx .rx-qf input::placeholder{color:var(--rx-sb)}
+#rx .rx-qf input::-webkit-search-cancel-button{display:none}
+html.rx-q .rx-qf{clip-path:inset(0 0 0 0 round 99px);opacity:1;pointer-events:auto}
+.rx-pc,.rx-pil{transition:opacity .2s}
+html.rx-q .rx-pc,html.rx-q .rx-pil{opacity:0;pointer-events:none}
+html.rx.rx-q:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) #f2m{opacity:0!important;pointer-events:none!important;transition:none!important}
+html.rx.rx-qv:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view{visibility:hidden!important}
+#rx .rx-qr .rx-l{animation:rxQr .28s cubic-bezier(.32,.72,0,1) both}
+@keyframes rxQr{from{opacity:0;transform:translateY(6px)}}
+html.rx-sx #rx{max-height:var(--rx-kb,100%);overflow:hidden}html.rx-sx #rx-plus{opacity:0!important;pointer-events:none!important}
+#rx .rx-qf input.sx-cible{box-shadow:none!important;border-radius:0!important}
+
+/* ---------- 24/12 iPad et PC (Accueil validé par Cyril le 24/12) ----------
+   Debout : menus en rangée sous le haut. Couché : menus en colonne à gauche, PROCLIK et + centrés sur la zone des blocs.
+   PC (couché, ≥ 1300 px) : la page de l'iPad couché agrandie (--rx-z). Le téléphone ne change pas. */
+html.rx-tab{--rx-zz:var(--rx-z,1);--rx-vh:calc(100vh / var(--rx-zz));--rx-vw:calc(100vw / var(--rx-zz))}
+html.rx-tab #rx{left:0;transform:none;width:var(--rx-vw);padding-top:calc(var(--rx-top) + 22px)}
+html.rx-pcz #rx{zoom:var(--rx-z)}
+html.rx-tab .rx-h{height:60px;margin:0 28px}
+html.rx-tab .rx-ju{width:56px;height:56px;font-size:17px!important;font-weight:500!important}
+html.rx-tab .rx-pil{width:102px;height:56px}
+html.rx-tab .rx-pil svg{width:21px;height:21px}
+html.rx-tab .rx-pc{font-size:23px;letter-spacing:.18em;padding-left:.18em}
+html.rx-co .rx-pc{left:calc(50% + 51px)}
+/* la roue : mêmes menus, même tuile pleine, plus grands */
+html.rx-tab .rx-m{width:96px;height:84px;transform:translate3d(calc(-50% + var(--k)*var(--rx-pas) + var(--dx)),0,0)}
+html.rx-tab .rx-roue::before{width:96px;height:84px;border-radius:16px}
+html.rx-tab .rx-mi{margin-top:19px}html.rx-tab .rx-mi svg{width:22px;height:22px}
+html.rx-tab .rx-m.on .rx-mi{margin-top:18px}html.rx-tab .rx-m.on .rx-mi svg{width:23px;height:23px}
+html.rx-tab .rx-ml,html.rx-tab .rx-m.on .rx-ml{font-size:13.5px;margin-top:9px}
+html.rx-tab .rx-mi em{font-size:11px;right:-12px;top:-7px}
+html.rx-dbt .rx-roue{width:calc(5 * var(--rx-pas));height:84px;margin:20px auto 0}
+html.rx-co .rx-roue{position:absolute;left:22px;top:calc((96px + var(--rx-vh) - 104px) / 2 - 2.5 * var(--rx-pas));width:92px;height:calc(5 * var(--rx-pas));margin:0;touch-action:pan-x;
+ -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+html.rx-co .rx-roue::before{left:0;top:50%;width:92px;height:80px;transform:translateY(-50%)}
+html.rx-co .rx-m{left:0;top:50%;width:92px;height:80px;transform:translate3d(0,calc(-50% + var(--k)*var(--rx-pas) + var(--dx)),0)}
+html.rx-co .rx-mi{margin-top:17px}html.rx-co .rx-m.on .rx-mi{margin-top:16px}
+/* la tête : les autres pages gardent la largeur du téléphone, centrée sur la zone des blocs */
+html.rx-dbt .rx-tete{margin:26px 28px 0}
+html.rx-co .rx-tete{margin:12px 28px 0 130px}
+html.rx-tab:not([data-rxv=accueil]) .rx-tete{width:calc(var(--rx-w) - 24px);margin-left:auto;margin-right:auto}
+html.rx-co:not([data-rxv=accueil]) .rx-tete{position:relative;left:51px}
+html.rx-tab .rx-plus{width:76px;height:76px;margin-left:-38px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+html.rx-tab .rx-plus svg{width:30px;height:30px}
+html.rx-co .rx-plus{left:calc(50% + 51px * var(--rx-zz));bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+html.rx-pcz .rx-plus{width:calc(76px * var(--rx-zz));height:calc(76px * var(--rx-zz));margin-left:calc(-38px * var(--rx-zz));bottom:calc(12px * var(--rx-zz))}html.rx-pcz .rx-plus svg{width:calc(30px * var(--rx-zz));height:calc(30px * var(--rx-zz))}
+@media (min-width:600px){html.rx.rx-co:not(.rx-grand):not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .view:not([hidden]){position:relative!important;left:calc(51px * var(--rx-zz,1))!important}}
+
+/* l'Accueil : 5 blocs fixes (rien ne défile) */
+.rx-T{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html.rx-co .rx-T{height:calc(var(--rx-vh) - 96px - 104px - var(--rx-top));grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"jr af" "rv af" "ca dm"}
+html.rx-dbt .rx-T{height:calc(var(--rx-vh) - 214px - 108px - var(--rx-top));grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"jr rv" "af af" "ca dm"}
+.rx-T .rx-cd{margin:0!important;border-radius:18px;display:flex;flex-direction:column;min-height:0;box-shadow:0 2px 10px rgba(20,25,35,.07)}
+#rx .rx-T .rx-bd{height:52px;flex:none;padding:0 24px!important;font-size:18px;background:var(--rx-bd)!important;border-radius:0}
+.rx-T .rx-bd>span:not(.rx-sp){margin-left:5px}
+.rx-T .rx-bdg{width:100%;text-align:left;cursor:pointer}
+.rx-T .rx-bd svg{width:16px;height:16px;flex:none}
+.rx-T .rx-tv,.rx-T .rx-Tlk{font-size:16px!important;font-weight:500!important;color:var(--rx-tx)!important;display:flex;align-items:center;gap:4px;padding:0!important;margin:0!important}
+.rx-T .rx-Tlk{margin-left:0!important;color:var(--rx-tx)!important}
+.rx-T .rx-tv{padding-right:0!important}
+/* Aujourd'hui */
+.rx-T .rx-5j{padding:10px 12px 14px;justify-content:stretch}
+.rx-T .rx-j{flex:1;width:auto;height:70px;border-radius:14px;gap:6px}
+html.rx-dbt .rx-T .rx-j{height:66px}
+.rx-T .rx-j small{font-size:12px;font-weight:600;letter-spacing:0;color:var(--rx-tx)}
+.rx-T .rx-j b{font-size:27px;font-weight:300;color:var(--rx-mu)}
+.rx-T .rx-j.on{background:var(--rx-g2)}.rx-T .rx-j.on b{color:var(--rx-tx);font-weight:500}
+.rx-T .rx-j i{margin-top:0}
+.rx-T .rx-hrs{margin:0 16px 16px;height:58px;border-radius:14px;flex:none}
+html.rx-dbt .rx-T .rx-hrs{height:48px}
+.rx-T .rx-hr{font-size:16px!important;gap:9px;background:var(--rx-g1)!important}
+.rx-T .rx-hr svg{width:22px;height:22px}
+.rx-T .rx-hr.fait{color:var(--rx-mu)!important}
+.rx-T .rx-hr:nth-child(2){background:var(--rx-g2)!important}.rx-T .rx-hr:nth-child(3){background:var(--rx-g3)!important}.rx-T .rx-hr:nth-child(4){background:var(--rx-g4)!important}
+#rx .rx-T .rx-hr.on{background:var(--rx-ac)!important;color:var(--rx-act)!important}
+.rx-T .rx-Tlib{background:var(--rx-g3);align-items:center;justify-content:center;color:var(--rx-mu);font-size:15px}
+/* le rendez-vous */
+.rx-Tor{font-style:normal;font-size:16px;font-weight:600;color:var(--rx-or);margin-left:8px;flex:none}
+.rx-Trv .rx-bd span:not(.rx-sp){flex:none}
+.rx-Trb{flex:1;min-height:0;display:flex;align-items:center;gap:20px;padding:12px 24px}
+.rx-Tri{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--rx-ac);box-shadow:inset 0 0 0 1.5px var(--rx-ac)}
+html.rx-dbt .rx-Tri{width:48px;height:48px}
+.rx-Tri svg{width:22px;height:22px}
+.rx-Trc .rx-Tri{color:var(--rx-mu);box-shadow:inset 0 0 0 1.5px var(--rx-bd)}
+.rx-Trx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.rx-Trx b{font-size:22px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rx-Trx span{font-size:15px;color:var(--rx-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rx-Trx small{margin-top:6px;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--rx-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rx-Tya{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 22px!important;border-radius:24px;box-shadow:inset 0 0 0 1.5px var(--rx-bd)!important;font-size:15px!important;font-weight:600!important;color:var(--rx-tx)!important;text-decoration:none;white-space:nowrap}
+.rx-Tya svg{width:18px;height:18px}
+.rx-Trf{padding:0 24px 16px;flex:none}.rx-Trf .rx-Tya{width:100%;height:46px}
+/* À faire */
+.rx-Tal{flex:1;min-height:0;display:flex;flex-direction:column}
+.rx-Tl{flex:1 1 0;min-height:76px;max-height:96px;border-top:1px solid var(--rx-bd)!important;align-items:stretch}
+.rx-Tal>.rx-Tl:first-child{border-top:0!important}
+.rx-Tl .rx-li{width:64px;background:var(--rx-g4)}
+.rx-Tal>.rx-Tl:nth-child(1) .rx-li{background:var(--rx-g1)}.rx-Tal>.rx-Tl:nth-child(2) .rx-li{background:var(--rx-g2)}.rx-Tal>.rx-Tl:nth-child(3) .rx-li{background:var(--rx-g3)}.rx-Tal>.rx-Tl:nth-child(4) .rx-li{background:var(--rx-g4)}
+.rx-Tl .rx-li svg{width:20px;height:20px}
+.rx-T .rx-li.dk{color:var(--rx-ac)}.rx-T .rx-li.dk::before{width:44px;height:44px;background:none;box-shadow:inset 0 0 0 1.5px var(--rx-ac)}
+.rx-Tl .rx-lx{padding:8px 18px;gap:4px}
+.rx-Tl .rx-lx>b{font-size:18px}
+.rx-Tl .rx-lx>small{font-size:11.5px;margin-top:0;color:var(--rx-mu)}
+.rx-Tm{display:flex;align-items:baseline;gap:10px;white-space:nowrap;overflow:hidden}
+.rx-Tm b{font-size:16px;font-weight:400}.rx-Tm small{font-size:11px!important;letter-spacing:.09em;text-transform:uppercase;color:var(--rx-mu);font-weight:500}.rx-Tm small.r{color:var(--rx-r);font-weight:600}
+.rx-Tok{flex:1;min-height:76px;cursor:default}
+.rx-Tok .rx-li{background:none!important}
+.rx-Tok .rx-lx>b{font-size:16px;font-weight:600}.rx-Tok .rx-lx>span{font-size:13px;color:var(--rx-mu)}
+.rx-ring{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--rx-bd);position:relative;display:block}
+.rx-ring::after{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--rx-bd)}
+.rx-T22{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.rx-T22>.rx-Tl{min-height:0;border-top:1px solid var(--rx-bd)!important}
+.rx-T22>.rx-Tl:nth-child(-n+2){border-top:0!important}
+.rx-T22>.rx-Tl:nth-child(even){border-left:1px solid var(--rx-bd)!important}
+.rx-T22 .rx-Tm{margin-top:6px}
+/* chiffre d'affaires */
+.rx-Tcb{display:flex;gap:22px;padding:14px 24px 14px;flex:1;min-height:0}
+.rx-Tcg{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.rx-Tct{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.rx-Tam{font-size:31px;font-weight:500;letter-spacing:-.02em;white-space:nowrap}.rx-Tam span{font-size:20px;color:var(--rx-mu);font-weight:400}
+.rx-Tcm{font-size:13px;color:var(--rx-mu);white-space:nowrap}
+.rx-Tmo{margin-top:1px}.rx-Tmo>span{color:var(--rx-tx);font-weight:600}
+.rx-up{color:#3F8F5A;font-weight:600}.rx-up.bas{color:var(--rx-r)}
+html.rx.nuit .rx-up,html.rx[data-theme=dark] .rx-up{color:#7FCF98}
+.rx-Tcz{position:relative;flex:1;min-height:40px;max-height:74px;margin-top:10px;touch-action:none;cursor:crosshair}
+.rx-cv{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rx-Tlg{display:flex;justify-content:space-between;font-size:13px;color:var(--rx-mu);margin-top:8px}.rx-Tlg .on{color:var(--rx-tx);font-weight:600}
+.rx-Tcs{flex:0 0 auto;min-width:118px;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--rx-bd);padding-left:18px;white-space:nowrap}
+.rx-Tcs small{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--rx-mu);margin-bottom:3px}
+.rx-Tcs b{font-size:17px;font-weight:600}.rx-Tcs b+small{margin-top:16px}
+html.rx-dbt .rx-Tcs{display:none}
+/* Demain */
+.rx-Tdb{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:10px 24px}
+.rx-Tde{display:flex;align-items:center;gap:18px;min-height:62px}
+.rx-Tdh{width:46px;flex:none;font-variant-numeric:tabular-nums}.rx-Tdh b{display:block;font-size:16px;font-weight:400}.rx-Tdh small{display:block;font-size:12px;color:var(--rx-mu)}
+.rx-Tdi{flex:none;color:var(--rx-tx)}.rx-Tdi svg{width:20px;height:20px}
+.rx-Tde .rx-Trx b{font-size:17px}.rx-Tde .rx-Trx span{font-size:13px}
+.rx-Tdp{font-size:13px;color:var(--rx-mu);padding-left:64px}
+.rx-Tdb.rx-Trc{flex-direction:row;align-items:center;justify-content:flex-start;gap:20px}
+.rx-Tdb .rx-Trx b{font-size:17px}
+.rx-T .rx-j i{flex:none}.rx-T .rx-j b{line-height:1}.rx-T .rx-j small{line-height:1}
+.rx-T22{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.rx-T22>.rx-Tl{max-height:none}
+#rx .rx-T .rx-Tor{color:var(--rx-or)!important}
+#rx .rx-T .rx-j.on{background:var(--rx-g2)!important}
+#rx .rx-m.on{color:var(--rx-act)}
+/* iPad plus petits couchés (mini, 9,7 pouces) : mêmes blocs, un peu plus serrés pour que tout rentre */
+@media (max-height:800px){
+ html.rx-co #rx .rx-T .rx-bd{height:46px;font-size:17px}
+ html.rx-co .rx-T .rx-5j{padding:6px 12px 8px}html.rx-co .rx-T .rx-j{height:58px;gap:4px}html.rx-co .rx-T .rx-j b{font-size:24px}
+ html.rx-co .rx-T .rx-hrs{height:46px;margin-bottom:12px}
+ html.rx-co .rx-Trb{padding:8px 22px;gap:16px}html.rx-co .rx-Tri{width:48px;height:48px}html.rx-co .rx-Trb .rx-Trx b{font-size:20px}html.rx-co .rx-Trx small{margin-top:3px}
+ html.rx-co .rx-Tcb{padding:10px 22px}html.rx-co .rx-Tam{font-size:27px}html.rx-co .rx-Tcz{max-height:56px;margin-top:6px}html.rx-co .rx-Tlg{margin-top:5px}
+ html.rx-co .rx-Tdb{padding:6px 22px}html.rx-co .rx-Tde{min-height:54px}
+ html.rx-co .rx-Tl{min-height:64px}html.rx-co .rx-Tl .rx-lx{padding:6px 16px;gap:2px}
+}
+@media (max-width:1100px){
+ html.rx-co .rx-Tcb{gap:14px}html.rx-co .rx-Tcg{overflow:hidden}html.rx-co .rx-Tcs{min-width:0;padding-left:14px}html.rx-co .rx-Tcs b{font-size:15px}
+ html.rx-co .rx-Tam{font-size:25px}html.rx-co .rx-Tam span{font-size:17px}html.rx-co .rx-Tct .rx-Tcm{font-size:12px}
+ html.rx-co .rx-Tya{padding:0 16px!important}
+}
+.rx-Tcv{align-items:center;gap:20px}
+.rx-Tcz .rx-cv{inset:auto;left:0;top:0}
+.rx-Tcv .rx-Trx b{font-size:18px}
+/* 24/12 Cyril « le défilement des pages suit la roue, avec un fondu digne des grandes applis » : la page et sa carte glissent
+   dans le sens de la roue (menu de droite = la page arrive de la droite) en se fondant ; le haut, la roue et le + ne bougent pas.
+   iPad couché : la roue est verticale, la page glisse de haut en bas. Sans sens (recherche, lien) : fondu seul. */
+html.rx-vt .rx-tete{view-transition-name:rx-tete}
+html.rx-vt:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]){view-transition-name:rx-vue}
+html.rx-vt::view-transition-old(root){animation:rxVtOut .16s ease-out both!important}
+html.rx-vt::view-transition-new(root){animation:rxVtIn2 .3s ease-out both!important}
+html.rx-vt::view-transition-group(rx-tete),html.rx-vt::view-transition-group(rx-vue){animation:none!important}
+html.rx-vt::view-transition-old(rx-tete),html.rx-vt::view-transition-old(rx-vue){animation:rxSlOut .2s cubic-bezier(.4,0,1,1) both!important}
+html.rx-vt::view-transition-new(rx-tete),html.rx-vt::view-transition-new(rx-vue){animation:rxSlIn .44s cubic-bezier(.22,.8,.24,1) .07s both!important}
+html.rx-vt::view-transition-new(rx-vue){animation-delay:.1s!important}
+html.rx-vt.rx-co::view-transition-old(rx-tete),html.rx-vt.rx-co::view-transition-old(rx-vue){animation-name:rxSlOutY!important}
+html.rx-vt.rx-co::view-transition-new(rx-tete),html.rx-vt.rx-co::view-transition-new(rx-vue){animation-name:rxSlInY!important}
+@keyframes rxVtIn2{from{opacity:0}to{opacity:1}}
+@keyframes rxSlOut{to{opacity:0;transform:translateX(calc(var(--rx-sd,0) * -56px)) scale(.985)}}
+@keyframes rxSlIn{from{opacity:0;transform:translateX(calc(var(--rx-sd,0) * 88px)) scale(.985)}to{opacity:1;transform:none}}
+@keyframes rxSlOutY{to{opacity:0;transform:translateY(calc(var(--rx-sd,0) * -48px)) scale(.985)}}
+@keyframes rxSlInY{from{opacity:0;transform:translateY(calc(var(--rx-sd,0) * 72px)) scale(.985)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html.rx-vt::view-transition-old(rx-tete),html.rx-vt::view-transition-old(rx-vue),html.rx-vt::view-transition-new(rx-tete),html.rx-vt::view-transition-new(rx-vue){animation-name:rxVtOut!important}}
+/* 24/12 Cyril « la page suit exactement le mouvement de la barre de menu » : pendant qu'on glisse la roue, la page glisse
+   du même nombre de pixels (et s'efface doucement) ; au lâcher elle part avec la roue, même durée, même courbe ;
+   la nouvelle page arrive du côté opposé, de la même distance qu'un menu. */
+html.rx.rx-pg .rx-tete:not(.rx-told),html.rx.rx-pg:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]):not(.rx-vold){transform:translate3d(var(--rx-pdx,0px),0,0)!important;opacity:var(--rx-pop,1)!important;transition:transform .34s cubic-bezier(.32,.72,0,1),opacity .34s cubic-bezier(.32,.72,0,1)!important;will-change:transform}
+html.rx.rx-pg.rx-co .rx-tete:not(.rx-told),html.rx.rx-pg.rx-co:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]):not(.rx-vold){transform:translate3d(0,var(--rx-pdx,0px),0)!important}
+html.rx.rx-pg.rx-pan .rx-tete:not(.rx-told),html.rx.rx-pg.rx-pan:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]):not(.rx-vold){transition:none!important}
+html.rx-vt::view-transition-old(rx-tete),html.rx-vt::view-transition-old(rx-vue){animation:rxVtOut .18s ease-out both!important}
+html.rx-vt::view-transition-new(rx-tete),html.rx-vt::view-transition-new(rx-vue){animation:rxPgIn .4s cubic-bezier(.32,.72,0,1) both!important}
+html.rx-vt.rx-co::view-transition-new(rx-tete),html.rx-vt.rx-co::view-transition-new(rx-vue){animation-name:rxPgInY!important}
+@keyframes rxPgIn{from{opacity:0;transform:translate3d(calc(var(--rx-sd,0) * var(--rx-pas,73.3px)),0,0)}to{opacity:1;transform:none}}
+@keyframes rxPgInY{from{opacity:0;transform:translate3d(0,calc(var(--rx-sd,0) * var(--rx-pas,73.3px)),0)}to{opacity:1;transform:none}}
+/* l'ancienne page continue son mouvement en s'effaçant (la nouvelle est prête plus tôt) */
+html.rx-vt::view-transition-old(rx-tete),html.rx-vt::view-transition-old(rx-vue){animation:rxPgOut .22s cubic-bezier(.2,.6,.4,1) both!important}
+html.rx-vt.rx-co::view-transition-old(rx-tete),html.rx-vt.rx-co::view-transition-old(rx-vue){animation-name:rxPgOutY!important}
+@keyframes rxPgOut{from{opacity:var(--rx-poo,1);transform:translate3d(var(--rx-pof,0px),0,0)}to{opacity:0;transform:translate3d(calc(var(--rx-pof,0px) + var(--rx-sd,0) * -22px),0,0)}}
+@keyframes rxPgOutY{from{opacity:var(--rx-poo,1);transform:translate3d(0,var(--rx-pof,0px),0)}to{opacity:0;transform:translate3d(0,calc(var(--rx-pof,0px) + var(--rx-sd,0) * -22px),0)}}
+/* départ : la page glisse avec la roue et s'efface en 0,14 s ; arrivée : glisse jusqu'en place (même courbe) en apparaissant */
+html.rx.rx-pg.rx-pgo .rx-tete:not(.rx-told),html.rx.rx-pg.rx-pgo:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]):not(.rx-vold){transition:transform .34s cubic-bezier(.32,.72,0,1),opacity .14s linear!important}
+html.rx.rx-pg.rx-pgi .rx-tete:not(.rx-told),html.rx.rx-pg.rx-pgi:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]):not(.rx-vold){transition:transform .36s cubic-bezier(.32,.72,0,1),opacity .24s ease-out!important}
+/* la copie de la page qui part avec la roue (règles plus fortes que celles de la nouvelle page) */
+html.rx #rx .rx-tete.rx-told{position:absolute!important;margin:0!important;pointer-events:none!important;z-index:0}
+html.rx:not(#z0) #rx .rx-tete.rx-told,html.rx:not(#z0):not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vold{transition:none!important;will-change:transform,opacity}
+html.rx.rx-opan:not(#z0) #rx .rx-tete.rx-told,html.rx.rx-opan:not(#z0):not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vold{transition:none!important}
+html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vold[hidden]{display:block!important}
+
+/* 24/12 page déjà vue remontrée tout de suite pendant le changement de menu */
+html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vnew[hidden]{display:block!important}
+html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vdess{position:relative!important;z-index:2!important}
+html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vdess.vp-att>*{visibility:visible!important}
+/* 24/12 chauffe : la page dessinée en coulisse reste invisible, l'écran affiché (rx-vold) ne bouge pas */
+html.rx.rx-chauffe:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not(.rx-vold){visibility:hidden!important}
+/* 24/12 tuile du menu = fenêtre fixe sur une rangée de menus blancs (roue.js roue()) : la couleur change au passage exact sous la tuile */
+.rx-cpl{position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--rx-ac);-webkit-clip-path:inset(0 calc(50% - 33.5px) calc(100% - 70px) round 9px);clip-path:inset(0 calc(50% - 33.5px) calc(100% - 70px) round 9px)}
+.rx-cpl .rx-m{pointer-events:none}.rx-cpl .rx-m em{display:none}
+html.rx-tab .rx-cpl{-webkit-clip-path:inset(0 calc(50% - 48px) calc(100% - 84px) round 16px);clip-path:inset(0 calc(50% - 48px) calc(100% - 84px) round 16px)}
+html.rx-co .rx-cpl{-webkit-clip-path:inset(calc(50% - 40px) calc(100% - 92px) calc(50% - 40px) 0 round 16px);clip-path:inset(calc(50% - 40px) calc(100% - 92px) calc(50% - 40px) 0 round 16px)}
+/* 24/12 durée du lâcher selon l'élan du doigt (roue.js roueVa → --rx-d) */
+.rx-roue .rx-m{transition-duration:var(--rx-d,.34s),.2s}
+.rx-roue.rx-gl .rx-m{transition:none}
+/* 24/12 (oui Cyril) : sous la tuile, le menu garde exactement sa taille ; seule sa couleur change */
+#rx .rx-cpl .rx-m.rx-cp{color:var(--rx-act)}

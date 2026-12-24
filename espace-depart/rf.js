@@ -1015,30 +1015,38 @@ page();if(window.PCF2Rendre)PCF2Rendre();
     décollait le bloc noir du haut et rognait la barre du bas (ex. dossier « Commandes et BL »). */
  var VW=0,VH=0;function page(t,w,h){var a=VW||innerWidth,b=VH||innerHeight;return w>=a-2&&h>=b*.8}
  /* 23/12 la roue : les pages gardent les arrondis de la maquette (12 px), le contenu des pages n'est plus touché ici */
- function rxSaute(t){return document.documentElement.classList.contains("rx")&&!!(t.closest&&t.closest("#rx,.rx-xl,.view"))}
+ /* 24/12 (téléphone lent) : la roue est connue dès le début (PC_ROUE posé par la page), avant même que roue.js pose html.rx : les pages ne sont plus lues pour rien pendant l'ouverture */
+ function RXon(){return window.PC_ROUE===true||document.documentElement.classList.contains("rx")}
+ function rxSaute(t){return RXon()&&!!(t.closest&&t.closest("#rx,.rx-xl,.view"))}
  function pose(t){if(rxSaute(t)){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}for(var j=0;j<4;j++)if(t["_rp"+j]){t["_rp"+j]=0;t.style.removeProperty("padding-"+["top","right","bottom","left"][j])}return}var o=lit(t),w=t._rfw!=null?t._rfw:t.offsetWidth,h=t._rfh!=null?t._rfh:t.offsetHeight,m=Math.min(w,h);t._rfw=t._rfh=null;if(m<8)return;
   if(page(t,w,h)){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}for(var i=0;i<4;i++)if(t["_rp"+i]){t["_rp"+i]=0;t.style.removeProperty("padding-"+["top","right","bottom","left"][i])}return}
   var vv=t._rfV!=null?t._rfV:vu(getComputedStyle(t));t._rfV=null;if(!o.tu&&!vv){if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}return}
   var v,bas;if(o.tu)v=K*m;else{if(m<MIN||o.pc)return;var r=Math.max(o.tl,o.br);if(r<6||r>=m/2-1)return;if(o.tl>0&&o.br>0)v=K*m;else if(!o.tl&&o.br>0){v=KB*m;bas=1}else return}
   marge(t,o,v,bas);v=Math.round(v)+"px";var val=bas?"0 0 "+v+" "+v:v;if(t._rfK!==val){t._rfK=val;t.style.setProperty("border-radius",val,"important")}}
  /* 9/12 iPad : tout lire d'abord, puis écrire (même principe que scanL) */
- var RO=new ResizeObserver(function(E){var L=E.map(function(e){return e.target}).filter(function(t){return t.isConnected});lis(L);L.forEach(pose);VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})});
+ var RO=new ResizeObserver(function(E){var L=E.map(function(e){return e.target}).filter(function(t){if(!t.isConnected)return false;if(rxSaute(t)){RO.unobserve(t);t._rfo=0;if(t._rfK){t._rfK="";t.style.removeProperty("border-radius")}return false}return true});lis(L);L.forEach(pose);VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})});
  function lis(L){VW=innerWidth;VH=innerHeight;L.forEach(function(t){t._rfw=t.offsetWidth;t._rfh=t.offsetHeight;t._rfV=vu(getComputedStyle(t));t._rfIn=/\S/.test(t.textContent||"")?dedans(t):null;t._rfC=t._rfIn!=null?abso(t):null})}
  /* 8/12 scan propre : l'image d'un document (aperçu du Scanner, document en grand, doubles côte à côte) garde ses coins :
     un grand arrondi cachait des chiffres dans les coins de la feuille (Cyril : « il ne manque aucune information ») */
  function prend(t,re){if(rxSaute(t)){if(t._rfo)pose(t);return}if(t._rfo){if(re)pose(t);return}if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return;var o=lit(t);if(!o.tu&&(o.pc||!o.vu||Math.max(o.tl,o.br)<6)){INF.delete(t);return}t._rfo=1;pose(t);RO.observe(t)}
  /* 9/12 (fluidité) : d'abord on LIT tous les styles, ensuite on écrit (avant : lire / écrire en alternance recalculait la page à chaque bloc, ~0,4 s à chaque ouverture) */
  function scan(r,re){scanL([r],re)}
- function scanL(R,re){var L=[];R.forEach(function(r){if(!r||r.nodeType!==1||!r.isConnected)return;if(r.closest&&r.closest("svg,canvas,#rfnav,#rx,.rx-xl"))return;L.push(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){/* 23/12 la roue a ses propres arrondis (maquette) */if(n.id==="rx"||n.classList.contains("rx-xl"))return 2;return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))L.push(n)});
+ function scanL(R,re){var L=[];R.forEach(function(r){if(!r||r.nodeType!==1||!r.isConnected)return;if(r.closest&&r.closest("svg,canvas,#rfnav,#rx,.rx-xl,[data-rxk]"))return;var RX=RXon();/* 23/12 avec la roue, les pages (.view) ne sont plus touchées ici : on ne les lit même plus (vidéo Cyril 23h42 : page vide ~0,5 s à chaque changement) */if(RX&&r.closest&&r.closest(".view"))return;/* 24/12 (téléphone lent) : un menu caché (ancienne barre du bas, bande cachée…) redessiné à chaque page n'est pas lu ; il le sera quand il s'affiche (classe ou hidden qui change) */if(RX&&!re&&!r.getClientRects().length)return;L.push(r);var w=document.createTreeWalker(r,1,{acceptNode:function(n){/* 23/12 la roue a ses propres arrondis (maquette) */if(n.id==="rx"||n.classList.contains("rx-xl")||(RX&&n.classList.contains("view")))return 2;/* 24/12 (téléphone lent) : ce qui est caché (hidden) n'est pas lu ; un « hidden » qui change relance un passage */if(RX&&n.hidden)return 2;/* 24/12 : un morceau caché par le style (display:none) n'est pas lu non plus : relire le style de chaque élément caché coûtait ~1 s à l'ouverture sur un vieux téléphone ; il est lu quand il s'affiche */if(RX&&n.nodeType===1&&!n.getClientRects().length&&getComputedStyle(n).display==="none")return 2;return n instanceof HTMLElement&&!/^(SVG|CANVAS|SCRIPT|STYLE|IFRAME|INPUT|TEXTAREA|SELECT|OPTION|BR|I|B|SMALL|EM|STRONG)$/.test(n.tagName)?1:3}});var n;while((n=w.nextNode()))L.push(n)});
   L=L.filter(function(t){if(!(t instanceof HTMLElement))return false;if(t.closest("#aj-m,#ch-cam,#ch-phv"))return false;/* 12/12 panneau Ajouter des photos, appareil, photo en grand : leurs propres angles */if(t._rfo&&!re)return false;if(t.tagName==="IMG"&&t.closest(".chs-ap,#ch-phv,.chs-dbl"))return false;var o=lit(t);return o.tu||!(o.pc||!o.vu||Math.max(o.tl,o.br)<6)});
   /* 9/12 iPad : « contient une photo ou un bloc arrondi » est lu aussi AVANT d'écrire (sinon ~0,3 s de recalculs à chaque page sur iPad) */
   lis(L);L.forEach(function(t){prend(t,re)});VW=VH=0;L.forEach(function(t){t._rfw=t._rfh=t._rfIn=t._rfV=t._rfC=null})}
  /* les tuiles sont redessinées souvent : on les prend tout de suite (avant l'affichage), pas après coup */
- new MutationObserver(function(M){var R=[];M.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)R.push(n)});if(m.type==="attributes"&&m.target.nodeType===1){INF.delete(m.target);m.target._rfo=0;m.target.style.removeProperty("border-radius");m.target._rfK="";R.push(m.target)}});if(R.length)scanL(R)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+ new MutationObserver(function(M){var R=[];M.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)R.push(n)});if(m.type==="attributes"&&m.target.nodeType===1){INF.delete(m.target);m.target._rfo=0;m.target.style.removeProperty("border-radius");m.target._rfK="";R.push(m.target)}});if(!R.length)return;/* 24/12 (téléphone lent) : avec la roue (pages non touchées ici), les ajouts sont regroupés jusqu'à l'image suivante, toujours avant qu'elle soit dessinée : un seul recalcul du style par image au lieu d'un par ajout */if(RXon()){[].push.apply(FQ,R);if(!FQr){FQr=1;requestAnimationFrame(function(){FQr=0;var q=FQ;FQ=[];scanL(q)})}return}scanL(R)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});var FQ=[],FQr=0;
  /* un écran qui s'affiche (ou le style qui change) : on repasse sur tout, une fois, juste après */
  var tp=0;function tout(){if(tp)return;tp=setTimeout(function(){tp=0;scan(document.body,1)},120)}
- new MutationObserver(tout).observe(document.documentElement,{attributes:true,attributeFilter:["class","data-theme"]});
- new MutationObserver(tout).observe(document.body,{attributes:true,subtree:true,attributeFilter:["hidden"]});
+ /* 24/12 : les classes qui disent seulement quelle page/fenêtre est montrée (rfp-…, rx…, pc-fige…) ne changent aucun arrondi :
+    on ne repasse plus sur tout l'Espace pour elles (~0,25 s à chaque changement de menu) */
+ var SEUL=/^(rfp-|rx|pc-fige|rf-attente|pj-|f2m|f2v$|rfpg-|rf-fen)/;
+ new MutationObserver(function(M){for(var i=0;i<M.length;i++){var m=M[i];if(m.attributeName!=="class"){tout();return}
+   var a=(m.oldValue||"").split(/\s+/),b=document.documentElement.className.split(/\s+/),dif=a.filter(function(x){return x&&b.indexOf(x)<0}).concat(b.filter(function(x){return x&&a.indexOf(x)<0}));
+   if(dif.some(function(x){return !SEUL.test(x)})){tout();return}}}).observe(document.documentElement,{attributes:true,attributeOldValue:true,attributeFilter:["class","data-theme"]});
+ /* 24/12 avec la roue, un « hidden » qui change DANS une page (.view) ou la coque ne touche aucun arrondi : pas de nouveau passage sur tout l'Espace */
+ new MutationObserver(function(M){var RX=RXon();for(var i=0;i<M.length;i++){var t=M[i].target;if(!RX||!(t.closest&&t.closest(".view,#rx,nav.nav,#rfnav,.badge"))){tout();return}}}).observe(document.body,{attributes:true,subtree:true,attributeFilter:["hidden"]});
  scan(document.body);addEventListener("load",tout)})();
 
 /* 8/12 15h45 idée 1-2 (Cyril : « aucune page ne défile » ; « trop d'éléments → pages ‹ › plutôt que changer la forme »).
@@ -1049,12 +1057,16 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  function unites(c){var U=[];(function f(el){[].forEach.call(el.children,function(k){if(k.classList.contains("rf-pgr"))return;if(k.matches(WR)&&k.children.length&&!k.matches(".prw-l>.bk"))f(k);else U.push(k)})})(c);return U}
  function bar(c){var b=c.querySelector(":scope>.rf-pgr");if(!b){b=document.createElement("div");b.className="rf-pgr";b.innerHTML='<button type="button" class="rf-pgp" aria-label="Page précédente">‹</button><span></span><button type="button" class="rf-pgs" aria-label="Page suivante">›</button>';
    b.addEventListener("click",function(e){var t=e.target.closest("button");if(!t||t.disabled)return;e.stopPropagation();var k=cle(c);PGS[k]=(PGS[k]||0)+(t.classList.contains("rf-pgs")?1:-1);try{sessionStorage.setItem("rf-pages",JSON.stringify(PGS))}catch(x){}c._rfpgSig="";cal(c)});c.appendChild(b)}return b}
- function cal(c){if(!c.isConnected||!c.offsetParent)return;var U=unites(c).filter(function(u){return !u.hidden&&(u.style.display!=="none"||u._rfpgH)});
+ /* 24/12 (téléphone lent) : une liste qui n'a pas changé (taille, contenu, page choisie) depuis le dernier calcul n'est pas recalculée
+    (avant : chaque observateur recalculait toutes les listes en entier, ~1 s par changement de menu sur un téléphone lent) */
+ function sgOf(c){return c.clientWidth+"x"+c.clientHeight+"|"+c.childElementCount+"|"+(c._rfmv||0)+"|"+innerWidth+"x"+innerHeight+"|"+(PGS[cle(c)]||0)}
+ function cal(c){if(!c.isConnected||!c.offsetParent||c.closest("[data-rxk]"))return;var g0=sgOf(c);if(c._rfpgSig&&c._rfpgSig===g0)return;cal0(c);if(c.isConnected)c._rfpgSig=sgOf(c)}
+ function cal0(c){/* 24/12 : la copie figée de la roue ne se recalcule jamais */var U=unites(c).filter(function(u){return !u.hidden&&(u.style.display!=="none"||u._rfpgH)});
   U.forEach(function(u){if(u._rfpgH){u.style.removeProperty("display");u._rfpgH=0}});U=U.filter(function(u){return u.getClientRects().length});var b=c.querySelector(":scope>.rf-pgr");if(b)b.hidden=true;c.classList.remove("rf-pg-on");var w=c.closest(".dvw-lw");if(w)w.classList.remove("rf-pg-on");
   var H=c.clientHeight,lim=null;
   /* 9/12 rien sous la barre : une liste qui ne déborde pas d'elle-même mais que son cadre (ou la barre du bas) coupe (Photos, Travaux du chantier sur iPhone SE) */
   if(c.matches(CLIP)){for(var pp=c.parentElement;pp&&pp!==document.body;pp=pp.parentElement){if(/hidden|clip|auto|scroll/.test(getComputedStyle(pp).overflowY)){var pb=pp.getBoundingClientRect().bottom;lim=lim===null?pb:Math.min(lim,pb)}}
-   [].forEach.call(document.querySelectorAll("body *"),function(e){if(e.closest("#chx")===null&&!e.closest("nav")&&e.id!=="rfout")return;/* 10/12 : la barre d'outils de la sous-page (#rfout) compte aussi */var cs=getComputedStyle(e);if(cs.position!=="fixed"||!e.getClientRects().length)return;var r=e.getBoundingClientRect();if(r.top>innerHeight*.6&&r.height<140&&r.height>30&&r.width>innerWidth*.4)lim=lim===null?r.top-8:Math.min(lim,r.top-8)});
+   /* 24/12 (téléphone lent) : seulement les éléments du chantier ouvert, des barres et de #rfout (avant : tout l'Espace, élément par élément) */[].forEach.call(document.querySelectorAll("#chx,#chx *,nav,nav *,#rfout"),function(e){/* 10/12 : la barre d'outils de la sous-page (#rfout) compte aussi */var cs=getComputedStyle(e);if(cs.position!=="fixed"||!e.getClientRects().length)return;var r=e.getBoundingClientRect();if(r.top>innerHeight*.6&&r.height<140&&r.height>30&&r.width>innerWidth*.4)lim=lim===null?r.top-8:Math.min(lim,r.top-8)});
    if(lim!==null&&c.getBoundingClientRect().bottom<=lim+1)lim=null}
   if(lim===null&&(!H||c.scrollHeight<=H+2||U.length<2))return;if(U.length<2)return;
   var avail=lim!==null?lim-c.getBoundingClientRect().top-56:H-56,top0=c.getBoundingClientRect().top-c.scrollTop,P=[],deb=null,pi=0;
@@ -1062,13 +1074,13 @@ page();if(window.PCF2Rendre)PCF2Rendre();
    if(bt-deb>avail&&i>0&&P[i-1]===pi){pi++;deb=t;var j=i-1;while(j>=0&&P[j]===pi-1&&U[j].matches(TT)&&j>0&&P[j-1]===pi-1){P[j]=pi;deb=U[j].getBoundingClientRect().top-top0;j--}}P[i]=pi});
   var np=pi+1;if(np<2)return;var k=cle(c),p=Math.max(0,Math.min(np-1,PGS[k]||0));PGS[k]=p;
   U.forEach(function(u,i){if(P[i]!==p){u.style.setProperty("display","none","important");u._rfpgH=1}});
-  c.scrollTop=0;c.classList.add("rf-pg-on");if(w)w.classList.add("rf-pg-on");b=bar(c);b.hidden=false;b.querySelector("span").textContent=(p+1)+" / "+np;b.querySelector(".rf-pgp").disabled=p===0;b.querySelector(".rf-pgs").disabled=p>=np-1}
+  c.scrollTop=0;c.classList.add("rf-pg-on");if(w)w.classList.add("rf-pg-on");b=bar(c);b.hidden=false;/* 24/12 : le texte « 1 / 2 » n'est réécrit que s'il change (sinon la liste se recalculait elle-même sans fin) */var sp9=b.querySelector("span"),tx9=(p+1)+" / "+np;if(sp9.textContent!==tx9)sp9.textContent=tx9;b.querySelector(".rf-pgp").disabled=p===0;b.querySelector(".rf-pgs").disabled=p>=np-1}
  var RO=window.ResizeObserver?new ResizeObserver(function(E){E.forEach(function(e){var c=e.target,s=c.clientWidth+"x"+c.clientHeight;if(c._rfpgS!==s){c._rfpgS=s;cal(c)}})}):null,MO={};
- function suivre(c){if(c._rfpg)return;c._rfpg=1;if(RO)RO.observe(c);new MutationObserver(function(M){if(M.every(function(m){return [].every.call(m.addedNodes,function(n){return n.classList&&n.classList.contains("rf-pgr")})&&!m.removedNodes.length}))return;if(c._rft)return;c._rft=requestAnimationFrame(function(){c._rft=0;cal(c)})}).observe(c,{childList:true,subtree:true})}
+ function suivre(c){if(c._rfpg)return;c._rfpg=1;if(RO)RO.observe(c);new MutationObserver(function(M){c._rfmv=(c._rfmv||0)+1;if(M.every(function(m){return [].every.call(m.addedNodes,function(n){return n.classList&&n.classList.contains("rf-pgr")})&&!m.removedNodes.length}))return;if(c._rft)return;c._rft=requestAnimationFrame(function(){c._rft=0;cal(c)})}).observe(c,{childList:true,subtree:true})}
  var tq=0;function tous(){if(tq)return;tq=requestAnimationFrame(function(){tq=0;document.querySelectorAll(SEL).forEach(function(c){suivre(c);if(!c._rfpgV&&c.offsetParent){c._rfpgV=1;cal(c)}else if(!c.offsetParent)c._rfpgV=0})})}
  new MutationObserver(tous).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});addEventListener("resize",tous);tous();
  /* 10/12 : la barre d'outils du bas apparaît ou change après coup → les pages se recalculent pour finir au-dessus */
- window.RFPG=function(){document.querySelectorAll(SEL).forEach(function(c){if(c.offsetParent){c._rfpgSig="";cal(c)}})}})();
+ /* 24/12 (téléphone lent) : RFPG(page) ne recalcule que les listes de cette page */window.RFPG=function(root){var L=[].slice.call((root||document).querySelectorAll(SEL));if(root&&root.matches&&root.matches(SEL))L.push(root);L.forEach(function(c){if(c.offsetParent){c._rfpgSig="";cal(c)}})}})();
 
 /* 8/12 18h48 Cyril « je n'aime pas du tout les blocs allongés » : une grille de tuiles qui remplit la place choisit
    son nombre de colonnes pour que chaque tuile garde la forme de celles de l'Accueil (174 × 222, un peu plus haute que large),
@@ -1084,16 +1096,19 @@ page();if(window.PCF2Rendre)PCF2Rendre();
   g.style.setProperty("grid-auto-rows",Math.floor(bh)+"px","important");g.style.setProperty("align-content","start","important");g.dataset.rfcol=bc}
  var RO=window.ResizeObserver?new ResizeObserver(function(E){E.forEach(function(e){var g=e.target,s=g.clientWidth+"x"+g.clientHeight;if(g._rffS!==s){g._rffS=s;cal(g)}})}):null;
  var t=0;function tous(){if(t)return;t=requestAnimationFrame(function(){t=0;document.querySelectorAll(SEL).forEach(function(g){if(!g._rff){g._rff=1;if(RO)RO.observe(g)}cal(g)})})}
- new MutationObserver(tous).observe(document.body,{childList:true,subtree:true});addEventListener("resize",tous);tous()})();
+ /* 24/12 (téléphone lent) : seulement quand ça change dans la fenêtre ou dans Créer (avant : à chaque changement de toute la page) */
+ new MutationObserver(function(M){for(var i=0;i<M.length;i++){var t=M[i].target;if(t.closest&&t.closest("#xsheet,#ep-creer")||[].some.call(M[i].addedNodes,function(n){return n.nodeType===1&&(n.matches(SEL)||n.querySelector(SEL))})){tous();return}}}).observe(document.body,{childList:true,subtree:true});addEventListener("resize",tous);tous()})();
 /* 8/12 RÈGLE Cyril « je n'aime pas du tout les blocs allongés… même s'il y a de la place tant pis » : sur tablette/PC (html.rfgr),
    les rangées de Tout l'Espace (et les dossiers Documents du chantier, tous écrans) ne dépassent pas la forme des tuiles de l'Accueil (hauteur ≤ 222/174 × largeur) ; le vide reste en bas. */
 (function(){var R=222/174,f=0;
- function cal(){f=0;[].forEach.call(document.querySelectorAll("html.rfgr #f2m .rfmo,#chx .chw-sous .ch-dos"),un);[].forEach.call(document.querySelectorAll(TM),marge)}
+ function cal(){f=0;[].forEach.call(document.querySelectorAll("html.rfgr #f2m .rfmo,#chx .chw-sous .ch-dos"),un);
+  /* 24/12 (rapidité) : d'abord on lit toutes les tailles, ensuite on écrit (avant : lire/écrire tuile par tuile recalculait la page à chaque tuile, ~0,2 s) */
+  var L=[].filter.call(document.querySelectorAll(TM),function(t){return t.offsetParent});L.forEach(function(t){t._rfW=t.offsetWidth;t._rfH=t.offsetHeight;if(t._rfP0==null){var cs=getComputedStyle(t);t._rfP0=Math.max(parseFloat(cs.paddingLeft)||0,parseFloat(cs.paddingTop)||0)}});L.forEach(marge)}
  /* 8/12 23h26 Cyril « les textes touchent presque les bords » : la marge intérieure grandit avec la tuile,
     même proportion que la tuile de l'Accueil (18 px pour 174 px = 10,3 % du petit côté), jamais moins qu'avant. */
  var TM="#ep-creer>button,.rg-home:not([data-o])>.ch-stg>.ch-st,#xsheet .pl-t,#f2m .rfmo>.rf-bg,.rfga>.rftl,.rfga .rf-pt,#chx .chw-sous .ch-dos-t",RB=window.ResizeObserver?new ResizeObserver(go):null;
- function marge(t){if(!t.offsetParent)return;if(RB&&!t._rfMo){t._rfMo=1;try{RB.observe(t,{box:"border-box"})}catch(e){RB.observe(t)}}
-  var w=t.offsetWidth,h=t.offsetHeight,p=Math.round(Math.min(w,h)*.103);
+ function marge(t){if(t._rfW==null&&!t.offsetParent)return;if(RB&&!t._rfMo){t._rfMo=1;try{RB.observe(t,{box:"border-box"})}catch(e){RB.observe(t)}}
+  var w=t._rfW!=null?t._rfW:t.offsetWidth,h=t._rfH!=null?t._rfH:t.offsetHeight,p=Math.round(Math.min(w,h)*.103);t._rfW=t._rfH=null;
   if(t._rfP0==null){var cs=getComputedStyle(t);t._rfP0=Math.max(parseFloat(cs.paddingLeft)||0,parseFloat(cs.paddingTop)||0)}
   if(p>t._rfP0+1){if(t._rfP!==p){t._rfP=p;t.style.setProperty("padding",p+"px","important");t.style.setProperty("--rfp",p+"px")}}
   else if(t._rfP){t._rfP=0;t.style.removeProperty("padding");t.style.removeProperty("--rfp")}}

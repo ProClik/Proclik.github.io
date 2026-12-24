@@ -52,7 +52,8 @@ function barre(){var bas=B.bas(),cur=courant(),h="";
   bas.slice(0,2).forEach(function(v){h+=rond(v,v===cur?" on":"")});
   h+='<button type="button" class="og mid" data-f2b="menu" aria-expanded="'+ouvert+'" aria-label="'+(ouvert?"Fermer le menu":"Tout l\'Espace")+'"><span class="r">'+(ouvert?I.x:I.menu)+"</span>"+(totalMenu()&&!ouvert?'<span class="b">'+totalMenu()+"</span>":"")+"</button>";
   bas.slice(2,4).forEach(function(v){h+=rond(v,v===cur?" on":"")});
-  if(bar.innerHTML!==h)bar.innerHTML=h}
+  /* 24/12 : on compare a ce qui a ete ecrit (poussoir et icones ajoutent des marques : la barre se refaisait toutes les 3 s) */
+  if(bar._h!==h){bar._h=h;bar.innerHTML=h}}
 bar.addEventListener("click",function(e){var b=e.target.closest("[data-f2b]");if(!b)return;var v=b.dataset.f2b;
   if(v==="menu"){ouvert?ferme():ouvre();return}ferme();agit(v)});
 
