@@ -100,7 +100,7 @@ rx.innerHTML='<div class="rx-h"><button type="button" class="rx-ju" data-rx="com
 var plus=d.createElement("button");plus.type="button";plus.id="rx-plus";plus.className="rx-plus";plus.setAttribute("aria-label","Créer");plus.innerHTML=ic("plus",1.8);
 /* 24/12 : la coque est posée À CÔTÉ du body (enfant de <html>) : les modules de l'Espace qui surveillent tout le body
    (une vingtaine) ne recalculent plus rien à chaque mouvement de la roue (avant : ~0,3 s de calcul par toucher) */
-function poser(){if(!d.body){setTimeout(poser,50);return}if(rx.parentNode!==R)R.appendChild(rx);if(plus.parentNode!==R)R.appendChild(plus);peindre(true)}
+function poser(){if(!d.body){setTimeout(poser,50);return}if(rx.parentNode!==R)R.appendChild(rx);if(plus.parentNode!==R)R.appendChild(plus);peindre(true);setTimeout(function(){try{prepPlus()}catch(e){}},2500)}
 
 /* rond Mon compte = initiales du prénom (comme l'avatar de l'Accueil actuel) */
 function initiales(){var s=String(F.salut&&F.salut()||"").replace(/^Bon(jour|soir)\s*/,"").replace(/[!.,]/g,"").trim();return (s||"?").slice(0,2).toUpperCase()}
@@ -164,11 +164,11 @@ function roueVa(c){if(!c){roueDx(0,true);pageDx(0,true);return}var L=liste(),n=L
   R.classList.add("rx-pan");R.classList.remove("rx-pg","rx-pgi","rx-pgo");R.style.setProperty("--rx-pdx","0px");R.style.setProperty("--rx-pop","1");teteEl.style.opacity="0";
   /* la roue et l'ancienne page sont lancées d'abord (elles tournent seules) ; la nouvelle page se calcule ensuite
      et arrive du côté opposé, même courbe, dès qu'elle est dessinée */
-  requestAnimationFrame(function(){setTimeout(function(){if(id!==RVA){teteEl.style.opacity="";return}CIBLE=v;CIBLEt=Date.now();aller(v);R.classList.remove("rx-pan");
+  requestAnimationFrame(function(){setTimeout(function(){if(id!==RVA){teteEl.style.opacity="";return}CIBLE=v;CIBLEt=Date.now();if(TC[v]&&!QON){teteEl._h=TC[v];teteEl.innerHTML=TC[v]}aller(v);R.classList.remove("rx-pan");
     var NV=$("section.view:not([hidden]):not(.rx-vold)"),tr=function(x){return CO?"translate3d(0,"+x+"px,0)":"translate3d("+x+"px,0,0)"},
       K=[{transform:tr(sd*PAS),opacity:0},{transform:"translate3d(0,0,0)",opacity:1}],O={duration:380,delay:0,easing:"cubic-bezier(.32,.72,0,1)",fill:"backwards"};
     [teteEl,NV].forEach(function(e){if(e&&e.animate)try{e.animate(K,O)}catch(_){}});teteEl.style.opacity=""},0)});
-  setTimeout(function(){if(id!==RVA){RANIM=0;return}RANIM=0;roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");majRoue();
+  setTimeout(function(){if(id!==RVA){RANIM=0;return}RANIM=0;prepPlus();roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");majRoue();
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(id===RVA)roueEl.classList.remove("rx-gl")})})},360)}
 (function(){var x0=null,y0=0,dx=0,pris=false,cr=0,pts=[];
   function cran(){var c=Math.round(-dx/PAS);if(c!==cr){cr=c;vibre()}}
@@ -231,6 +231,7 @@ function majTete(){var v=courant(),h;
   if(v==="accueil")h=TAB?accueilTab():accueilHTML();
   else if(v==="planning")h=planningHTML();
   else{h=teteHTML(v,lireTete(v));if(v===HORS&&hp())h+=fenLignes()}
+  if(!QON)TC[v]=h;
   if(teteEl._h!==h){var q=$("[data-rxq]",teteEl),qv=q?q.value:"",qf=q&&d.activeElement===q;teteEl._h=h;teteEl.innerHTML=h;
     var q2=$("[data-rxq]",teteEl);if(q2&&qv){q2.value=qv}if(q2&&qf)q2.focus()}
   /* Accueil : les lignes « À faire » s'arrêtent au-dessus du + (iPhone SE : moins de lignes, « Tout voir » montre le reste) */
@@ -239,7 +240,15 @@ function majTete(){var v=courant(),h;
   if(v==="accueil"&&TAB)courbe();
   var fl=$(".rx-fl",teteEl);if(fl){var mh=Math.max(124,Math.round(plus.getBoundingClientRect().top-14-fl.getBoundingClientRect().top))+"px";if(fl.style.maxHeight!==mh)fl.style.maxHeight=mh}
   hauteur()}
-var AFN=4;addEventListener("resize",function(){AFN=4});
+var AFN=4;addEventListener("resize",function(){AFN=4;TC={}});
+/* 24/12 la carte des pages voisines est préparée d'avance (au repos, jamais pendant un geste) : en changeant de menu,
+   la nouvelle carte est là tout de suite, puis se met à jour si besoin */
+var TC={};function carteDe(v){try{if(v==="accueil")return TAB?accueilTab():accueilHTML();if(v==="planning")return planningHTML();var o=lireTete(v);return o?teteHTML(v,o):null}catch(e){return null}}
+function prepVoisins(){var L=liste(),n=L.length,cur=courant(),i=-1;L.forEach(function(p,k){if(p[0]===cur)i=k});if(i<0)return;
+  var Q=[1,-1,2,-2].map(function(k){return L[((i+k)%n+n)%n][0]}).filter(function(v){return v!==cur});
+  (function un(){if(!Q.length||R.classList.contains("rx-pg")||RANIM)return;var v=Q.shift(),acc=ACC_C,h=carteDe(v);ACC_C=acc;if(h)TC[v]=h;
+    (window.requestIdleCallback||function(f){setTimeout(f,60)})(un,{timeout:600})})()}
+var tPV=0;function prepPlus(){clearTimeout(tPV);tPV=setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,30)})(prepVoisins,{timeout:1500})},700)}
 /* la recherche de la carte tape dans la recherche d'origine de la page (mêmes résultats qu'avant) */
 rx.addEventListener("input",function(e){var q=e.target.closest("[data-rxq]");if(!q)return;var T=tete0(courant()),o=T&&$(".rf-qs input",T);if(!o)return;o.value=q.value;o.dispatchEvent(new Event("input",{bubbles:true}))});
 
