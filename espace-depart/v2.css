@@ -642,3 +642,9 @@ html.v2.nuit #v2 .v2-evr button:nth-child(4){background:var(--v-g4)}
 .v2-mgg .br small{overflow:hidden;text-overflow:ellipsis}
 html.v2-grand .v2-ar{margin:0 12px;padding:12px 14px;border-radius:16px;background:var(--v-cd)}
 .v2-ongg.v2-gf{margin:10px 12px 0}
+/* ---------- pages à listes en grand (maquette ⤢ et « +N autres › ») ---------- */
+html.v2-grand .v2-pg{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:130px;contain:none}
+#v2 .v2-hd .v2-rtg{width:30px;height:30px;margin:0 9px 0 -6px;border-radius:50%;background:var(--v-cd);display:grid;place-items:center;flex:none}
+#v2 .v2-hd .v2-rtg svg{width:14px;height:14px}
+html.v2-grand #v2 .v2-ong:not(.v2-ongg) .v2-o.on{background:var(--v-cd);color:var(--v-tx);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+#v2 .v2-plus-n{display:block;width:100%;height:36px;margin-top:2px;text-align:center;font-size:14px;color:var(--v-mu)}

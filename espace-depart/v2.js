@@ -522,7 +522,8 @@ function genRendu(v,el){var V=vueOld(v),c=GEN[v],T,H,on,Ls;
   if(c.fix)try{c.fix(Ls,on)}catch(_){}
   el._T=T;el._L=Ls;el._H=H;
   var det=on?((on.n?on.n+" ":"")+on.l.toLowerCase()):c.src==="x"&&H&&H.n?String(H.n).toLowerCase():(H&&H.s?String(H.s).split(" · ")[0]:"");
-  var h='<div class="v2-cd v2-tt"><div class="v2-hd"><b>'+esc(nom(v))+"</b>"+(det?"<span>· "+esc(det)+"</span>":"")+'<span class="sp"></span></div>';
+  var GR=R.classList.contains("v2-grand");
+  var h='<div class="v2-cd v2-tt"><div class="v2-hd">'+(GR?'<button type="button" class="v2-rtg" data-v2g="0" aria-label="Réduire">'+ic("ret",1.8)+"</button>":"")+"<b>"+esc(nom(v))+"</b>"+(det?"<span>· "+esc(det)+"</span>":"")+'<span class="sp"></span>'+(GR?"":'<button type="button" class="v2-ag" data-v2g="1" aria-label="Ouvrir en grand">'+agVert()+"</button>")+"</div>";
   /* les 2 chiffres : à gauche l'essentiel de la page (le même qu'avant), à droite un autre onglet qui compte */
   var num=function(x){return /\d/.test(String(x||""))},au=T.filter(function(t){return !t.on&&t.n})[0],g,dr="";
   if(H&&H.n&&(num(H.n)||c.src==="x")&&!H.mot)g='<div><span class="v2-cap">'+esc(H.k||"")+'</span><span class="g">'+esc(H.n)+(H.u?"<em>"+esc(H.u)+"</em>":"")+"</span></div>";
@@ -537,10 +538,12 @@ function genRendu(v,el){var V=vueOld(v),c=GEN[v],T,H,on,Ls;
   /* autant de lignes qu'il en tient au-dessus du + ; sinon des pages ‹ 1 / 2 › (rien ne défile) */
   var haut=118+(T.length>1?48:0)+12,pt=plusHaut(),dispo=pt-10-haut,n=Ls.length,k=(on?on.l:"")+"|"+v,pg=PGN[k]||0;
   if(!n)return h+'<div class="v2-cd v2-vd"><b>Rien ici pour l’instant</b>'+esc(on?"Aucune ligne dans « "+on.l+" »":"")+"</div>";
-  var par=Math.max(1,Math.floor(dispo/54)),pages=n>par?Math.max(1,Math.floor((dispo-34)/54)):n,np=Math.ceil(n/pages);if(pg>=np)pg=np-1;PGN[k]=pg;
-  var M=Ls.slice(pg*pages,pg*pages+pages),lh=np>1?54:Math.max(54,Math.min(70,Math.floor(dispo/M.length)));
+  /* maquette : ce qui ne tient pas = « +N autres › » qui ouvre la page en grand (toutes les lignes, on peut faire défiler) */
+  var par=Math.max(1,Math.floor(dispo/54)),pages=GR?n:n>par?Math.max(1,Math.floor((dispo-38)/54)):n,np=1;pg=0;PGN[k]=0;
+  var M=Ls.slice(0,pages),lh=GR?58:n>pages?54:Math.max(54,Math.min(70,Math.floor(dispo/M.length)));
   h+='<div class="v2-cd v2-li" style="--lh:'+lh+'px;--lg:'+(lh>=66?1:0)+'">'+M.map(function(o,i){var ii=pg*pages+i;
     return '<button type="button" class="v2-l" data-v2l="'+ii+'"><span class="ic">'+ic(o.ic||c.ic,1.4)+'</span><div class="x"><b>'+esc(o.t)+'</b><span class="v2-cap">'+esc(o.s)+'</span></div><div class="r">'+(o.v?"<b>"+esc(o.v)+"</b>":"")+'<span class="v2-cap'+(o.r?" rg":o.o?" or":"")+'">'+esc(o.e)+"</span></div></button>"}).join("")+"</div>";
+  if(n>M.length)h+='<button type="button" class="v2-plus-n" data-v2g="1">+'+(n-M.length)+" autre"+(n-M.length>1?"s":"")+" ›</button>";
   if(np>1)h+='<div class="v2-pgr"><button type="button" data-v2pg="-1" aria-label="Page d’avant"'+(pg?"":" disabled")+'>'+ic("ret",1.7)+"</button><span>"+(pg+1)+" / "+np+'</span><button type="button" data-v2pg="1" aria-label="Page d’après"'+(pg<np-1?"":" disabled")+">"+ic("chev",1.7)+"</button></div>";
   el._k=k;return h}
 
@@ -701,6 +704,7 @@ V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest(".v2-pg");i
   if((b=t.closest("[data-v2cf]"))){vibre();chClic(b.dataset.v2cf);return}
   if((b=t.closest("[data-v2o]"))){var T=pg._T&&pg._T[+b.dataset.v2o];vibre();if(T&&T.el&&!T.el.isConnected){var T2=lireTabs(v,vueOld(v))[+b.dataset.v2o];if(T2)T=T2}if(T&&T.el){T.el.click();[0,120,400].forEach(function(ms){setTimeout(function(){remplir(v)},ms)})}return}
   if((b=t.closest("[data-v2l]"))){var o=pg._L&&pg._L[+b.dataset.v2l];vibre();if(o&&o.go){o.go();return}var el=o&&ligneVive(o);if(el&&el.dataset.rfg&&el.dataset.rfg.indexOf("px:")===0){var k=el.dataset.rfg.slice(3),Vo=el.closest(".view")||d,px=$$("[data-rfpx]",Vo).filter(function(x){return x.dataset.rfpx===k})[0];if(px)el=px}if(el){el.click();[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}return}
+  if((b=t.closest("[data-v2g]"))){vibre();R.classList.toggle("v2-grand",b.dataset.v2g==="1");remplir(v);pg.scrollTop=0;return}
   if((b=t.closest("[data-v2pg]"))){PGN[pg._k]=(PGN[pg._k]||0)+(+b.dataset.v2pg);vibre();remplir(v);return}});
 
 
