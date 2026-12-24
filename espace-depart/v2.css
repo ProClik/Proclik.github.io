@@ -323,3 +323,13 @@ html.v2-q #v2-plus{opacity:0;pointer-events:none}
 .v2-tvl .v2-mcln .r small{display:block;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--v-mu);white-space:nowrap}
 .v2-tvl .v2-mcln .r small.rg{color:#D23B2F}
 .v2-tvp .v2-mcp{bottom:auto;max-height:calc(100% - var(--v-top) - 96px - var(--v-bot))}
+/* nom long (Prise de cotes) : rentre dans la tuile du centre au lieu d'être coupé */
+.v2-m .l.lg{font-size:calc(10.56px + .3px * var(--z,0));letter-spacing:-.03em}
+.v2-hd span{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.v2-hd b{flex:none}
+/* iPad et PC (en attendant l'Accueil iPad validé) : la colonne du téléphone, centrée, rien d'étiré */
+html.v2-tab{--v-col:600px}
+html.v2-tab .v2-haut{left:calc(50% - var(--v-col) / 2 + 24px);right:calc(50% - var(--v-col) / 2 + 24px)}
+html.v2-tab .v2-roue,html.v2-tab .v2-pages,html.v2-tab .v2-qres{left:calc(50% - var(--v-col) / 2);right:calc(50% - var(--v-col) / 2)}
+html.v2-tab .v2-pages{overflow:hidden}
+html.v2-tab .v2-mcp{max-width:560px}

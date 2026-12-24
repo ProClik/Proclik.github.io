@@ -69,7 +69,7 @@ var roue=$(".v2-roue",V),MX=$(".v2-mx",V),MW=$(".v2-mw",V),PGS=$(".v2-pages",V),
 function poser(){if(!d.body){setTimeout(poser,30);return}if(V.parentNode!==R)R.appendChild(V);if(plus.parentNode!==R)R.appendChild(plus)}
 
 /* les menus : une copie claire (dans la tuile) et une copie normale (hors tuile), qui glissent ensemble */
-function menuHTML(p){var b=badge(p[0]);return '<span class="o">'+ic(p[1],1.68)+(b?"<b>"+b+"</b>":"")+'</span><span class="l">'+esc(p[1])+"</span>"}
+function menuHTML(p){var b=badge(p[0]);return '<span class="o">'+ic(p[1],1.68)+(b?"<b>"+b+"</b>":"")+'</span><span class="l'+(p[1].length>11?" lg":"")+'">'+esc(p[1])+"</span>"}
 var MB=[],MC=[];
 function menus(){MX.innerHTML="";MW.innerHTML="";MB=[];MC=[];
   L.forEach(function(p,i){var a=d.createElement("button");a.type="button";a.className="v2-m";a.setAttribute("role","tab");a.dataset.i=i;a.setAttribute("aria-label",p[1]);a.innerHTML=menuHTML(p);MX.appendChild(a);MB.push(a);
@@ -77,7 +77,8 @@ function menus(){MX.innerHTML="";MW.innerHTML="";MB=[];MC=[];
 
 /* ---------- position de la roue : POS = menu au centre (nombre à virgule pendant un geste) ---------- */
 var PAS=73,W=innerWidth,POS=idx(ssG("pc-v2-v","accueil")),CUR=Math.round(POS);
-function mesure(){W=PGS.clientWidth||innerWidth;PAS=Math.min(73,Math.max(62,(W-24)/5))}
+function modeTab(){var t=innerWidth>=740&&innerHeight>=600;R.classList.toggle("v2-tab",t);R.classList.toggle("v2-co",t&&innerWidth>innerHeight)}
+function mesure(){modeTab();W=PGS.clientWidth||innerWidth;PAS=Math.min(73,Math.max(62,(W-24)/5))}
 function wrap(o){o=((o%N)+N)%N;return o>N/2?o-N:o}
 var PAGE={};/* v → élément de page */
 function dessiner(){
