@@ -568,3 +568,5 @@ html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(
 html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vnew[hidden]{display:block!important}
 html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vdess{position:relative!important;z-index:2!important}
 html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vdess.vp-att>*{visibility:visible!important}
+/* 24/12 chauffe : la page dessinée en coulisse reste invisible, l'écran affiché (rx-vold) ne bouge pas */
+html.rx.rx-chauffe:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not(.rx-vold){visibility:hidden!important}

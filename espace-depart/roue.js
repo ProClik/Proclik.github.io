@@ -86,7 +86,7 @@ function courant(){if(HORS){if(fenOuverte())return HORS;HORS=null}var b=$("nav.n
 /* la page « hors roue » (Équipe, Mes plans, Véhicules s'ouvrent en fenêtre dans l'Espace actuel) : on garde le dernier menu choisi */
 var VU=lsG("pc-rx-v","accueil");
 function badge(v){var s=$("#nb-"+v+" .badge");return s&&!s.hidden?+(s.textContent||0)||0:0}
-function aller(v){if(v===VU&&v===courant()){return}VU=v;lsS("pc-rx-v",v);vibre();fermerOC();if(QON)finChercher();
+function aller(v){if(CHf){CHf();}LTI=Date.now();if(v===VU&&v===courant()){return}VU=v;lsS("pc-rx-v",v);vibre();fermerOC();if(QON)finChercher();
   /* une fenêtre restée ouverte se ferme avant d'aller ailleurs (même règle que le menu Tout l'Espace) */
   $$(".sheet.on").forEach(function(s){var sc=s.previousElementSibling;if(sc&&sc.classList.contains("scrim")&&sc.classList.contains("on"))sc.click();else s.classList.remove("on")});
   try{if(X.xclose&&$("#xsheet.on"))X.xclose()}catch(e){}
@@ -100,7 +100,7 @@ rx.innerHTML='<div class="rx-h"><button type="button" class="rx-ju" data-rx="com
 var plus=d.createElement("button");plus.type="button";plus.id="rx-plus";plus.className="rx-plus";plus.setAttribute("aria-label","Créer");plus.innerHTML=ic("plus",1.8);
 /* 24/12 : la coque est posée À CÔTÉ du body (enfant de <html>) : les modules de l'Espace qui surveillent tout le body
    (une vingtaine) ne recalculent plus rien à chaque mouvement de la roue (avant : ~0,3 s de calcul par toucher) */
-function poser(){if(!d.body){setTimeout(poser,50);return}if(rx.parentNode!==R)R.appendChild(rx);if(plus.parentNode!==R)R.appendChild(plus);peindre(true);setTimeout(function(){try{prepPlus()}catch(e){}},2500)}
+function poser(){if(!d.body){setTimeout(poser,50);return}if(rx.parentNode!==R)R.appendChild(rx);if(plus.parentNode!==R)R.appendChild(plus);peindre(true);setTimeout(function(){try{prepPlus();chPlus()}catch(e){}},2500)}
 
 /* rond Mon compte = initiales du prénom (comme l'avatar de l'Accueil actuel) */
 function initiales(){var s=String(F.salut&&F.salut()||"").replace(/^Bon(jour|soir)\s*/,"").replace(/[!.,]/g,"").trim();return (s||"?").slice(0,2).toUpperCase()}
@@ -113,7 +113,7 @@ var CIBLE=null,CIBLEt=0;function roue(){var L=liste(),cur=courant();if(CIBLE){if
      '<span class="rx-mi">'+ic(p[1],on?1.6:1.5)+(b&&!on?'<em>'+b+'</em>':"")+'</span><span class="rx-ml">'+esc(p[1])+"</span></button>"}
   return h}
 var roueEl=$(".rx-roue",rx);
-var RANIM=0;function majRoue(){if(Date.now()<RANIM)return;var h=roue();if(roueEl._h!==h){roueEl._h=h;roueEl.innerHTML=h}}
+var RANIM=0;function majRoue(){if(Date.now()<RANIM||CH)return;var h=roue();if(roueEl._h!==h){roueEl._h=h;roueEl.innerHTML=h}}
 /* 24/12 (vidéo Cyril « le menu est inutilisable, les mouvements ne sont pas bons ») : la roue suit le doigt, garde son élan,
    s'arrête en douceur sur le menu le plus proche ; un toucher fait glisser le menu touché au milieu. La page change
    une fois la roue posée (comme la maquette), jamais pendant le mouvement. */
@@ -162,11 +162,112 @@ function partOld(c,att){finOld();var V=$("section.view:not([hidden])"),x0=parseF
   [TOLD,VOLD].forEach(function(e){if(e&&e.animate)try{e.animate(K,O)}catch(_){}});
   tOLD=setTimeout(att?function(){if(SUITE)SUITE();}:finOld,att?900:480)}
 var SUITE=null;
+
+/* 24/12 8h39 RÈGLE Cyril « le bouton doit être accroché à la page » : la page est une BANDE collée à la roue.
+   Un cran de roue = un écran de page, au doigt (la page voisine apparaît à côté) et au lâcher (même durée, même courbe
+   que la roue). La page voisine doit avoir déjà été dessinée (chauffe() la prépare au repos) ; sinon ancien passage. */
+var ST=null,STD=340,STE="cubic-bezier(.32,.72,0,1)";
+function Wp(){return CO?innerHeight:innerWidth}
+function trp(x){return CO?"translate3d(0,"+x+"px,0)":"translate3d("+x+"px,0,0)"}
+/* filet de sécurité : aucune page ne garde un décalage ou un masquage de geste une fois le geste fini */
+function propre(){$$("section.view").forEach(function(e){if(!e._rxfx&&(e.style.visibility||e.style.transform)){e.style.removeProperty("visibility");e.style.removeProperty("transform")}})}
+function stDeb(){if(ST)return ST;if(QON||CH)return null;propre();var L=liste(),n=L.length,i=-1,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
+  var V=$("section.view:not([hidden]):not(.rx-vold)");if(!V||i<0)return null;var r=V.getBoundingClientRect(),cs=getComputedStyle(V);
+  V._rxpt=cs.paddingTop;V._rxh=r.height;V._rxd=cs.display;geo();ST={L:L,n:n,i:i,V:V,R:{l:r.left,t:r.top,w:r.width,h:r.height,p:cs.paddingTop},P:{},k:Wp()/PAS,x:0};return ST}
+function stFixe(s,z,pe){if(s._rxfx)return;s._rxfx=1;__rxOld.push(s);s._st2=s.getAttribute("style");var Rr=ST.R;
+  s.style.cssText+=";display:"+(s._rxd||"flex")+"!important;position:fixed!important;left:"+Rr.l+"px!important;top:"+Rr.t+"px!important;width:"+Rr.w+"px!important;height:"+(s._rxh||Rr.h)+"px!important;padding-top:"+(s._rxpt||Rr.p)+"!important;margin:0!important;z-index:"+z+"!important;"+(pe?"":"pointer-events:none!important;")+"overflow:hidden!important"}
+function stLibre(s){if(!s||!s._rxfx)return;s._rxfx=0;try{s.getAnimations().forEach(function(a){a.cancel()})}catch(_){}
+  if(s._st2==null)s.removeAttribute("style");else s.setAttribute("style",s._st2);s.classList.remove("rx-vnew","rx-vold");if(s._rxact){s._rxact=0;if(s.hidden)s.classList.remove("rf-act")}
+  setTimeout(function(){var k=__rxOld.indexOf(s);if(k>=0)__rxOld.splice(k,1)},600)}
+/* place de la carte de chaque page (sur iPad la carte de l'Accueil est plus large que celle des autres pages) */
+var TG={};function geo(){if(CH)return;var v=courant(),g={l:teteEl.offsetLeft,t:teteEl.offsetTop,w:teteEl.offsetWidth};TG[v]=g;if(v!=="accueil")TG._a=g}
+function geoDe(v){if(TG[v])return TG[v];if(!TAB||v!=="accueil"&&TG._a)return TG._a||{l:teteEl.offsetLeft,t:teteEl.offsetTop,w:teteEl.offsetWidth};
+  var V=ST&&ST.R;return v!=="accueil"&&V?{l:V.l+12-rx.getBoundingClientRect().left,t:teteEl.offsetTop,w:V.w-24}:{l:teteEl.offsetLeft,t:teteEl.offsetTop,w:teteEl.offsetWidth}}
+function stTete(h,v){var t=d.createElement("div"),g=v?geoDe(v):{l:teteEl.offsetLeft,t:teteEl.offsetTop,w:teteEl.offsetWidth};t.className="rx-tete rx-told";t.setAttribute("aria-hidden","true");t.innerHTML=h;
+  t.style.left=g.l+"px";t.style.top=g.t+"px";t.style.width=g.w+"px";rx.insertBefore(t,teteEl);return t}
+function stVoisin(m){if(m===0)return {t:teteEl,s:ST.V,v:ST.L[ST.i][0]};if(ST.P[m]!==undefined)return ST.P[m];
+  var v=ST.L[((ST.i+m)%ST.n+ST.n)%ST.n][0];if(!TC[v]){try{var h0=carteDe(v);if(h0)TC[v]=h0}catch(_){}}var sv=TC[v]?vueDe(v):null,o=null;
+  if(sv){var tt=stTete(TC[v],v);/* même calcul que hauteur() : la page commence 10 px sous la coque */sv._rxpt=Math.round(rx.getBoundingClientRect().bottom-teteEl.offsetHeight+tt.offsetHeight+10)+"px";stFixe(sv,3);sv.classList.add("rx-vnew");/* mise en page de page affichée (rf-act), sinon la liste n'a pas la même hauteur */if(!sv.classList.contains("rf-act")){sv.classList.add("rf-act");sv._rxact=1}o={t:tt,s:sv,v:v}}
+  ST.P[m]=o;return o}
+function stMontre(o,x,vis){[o.t,o.s].forEach(function(e){/* une animation restée accrochée empêcherait la page de suivre le doigt */try{var A=e.getAnimations();if(A.length)A.forEach(function(a){a.cancel()})}catch(_){}e.style.transform=trp(x);e.style.visibility=vis?"":"hidden"})}
+/* au doigt : les deux pages autour de la position de la roue sont posées côte à côte */
+function stPose(x){var S=stDeb();if(!S)return;S.x=x;var a=Math.floor(-x/PAS),W=Wp(),k=S.k,vu={};
+  [a,a+1].forEach(function(m){var o=stVoisin(m);if(o){var q=(x+m*PAS)*k;stMontre(o,Math.max(-W,Math.min(W,q)),true);vu[m]=1}});
+  if(!vu[0])stMontre({t:teteEl,s:S.V},0,false);
+  Object.keys(S.P).forEach(function(m){if(!vu[m]&&S.P[m])stMontre(S.P[m],0,false)})}
+function stRange(){var S=ST;ST=null;if(!S)return;[teteEl,S.V].forEach(function(e){try{e.getAnimations().forEach(function(a){a.cancel()})}catch(_){}e.style.transform="";e.style.visibility=""});
+  Object.keys(S.P).forEach(function(m){var o=S.P[m];if(!o)return;if(o.t.parentNode)o.t.parentNode.removeChild(o.t);o.s.style.transform="";o.s.style.visibility="";stLibre(o.s)});propre()}
+function anim(e,a,b,fin,ent){try{var A=e.animate([{transform:trp(a)},{transform:trp(b)}],{duration:STD,easing:STE,fill:ent?"backwards":"forwards"});if(fin)A.onfinish=fin;return A}catch(_){if(fin)fin()}}
+/* lâché sans changer de menu : tout revient en place */
+function stRetour(){var S=ST;if(!S)return;var W=Wp(),n=0,f=function(){if(--n<=0&&ST===S)stRange()};
+  [0].concat(Object.keys(S.P).map(Number)).forEach(function(m){var o=m?S.P[m]:{t:teteEl,s:S.V};if(!o||o.t.style.visibility==="hidden")return;
+    var a=Math.max(-W,Math.min(W,(S.x+m*PAS)*S.k)),b=Math.max(-W,Math.min(W,m*W));[o.t,o.s].forEach(function(e){e.style.transform="";n++;anim(e,a,b,f)})});if(!n)stRange()}
+/* changement de menu : la page part d'un écran pendant que la roue avance d'un cran, la nouvelle arrive collée */
+function stVa(c,v,id){var S=stDeb();if(!S)return false;var tg=stVoisin(c);if(!tg||tg.v!==v){return false}
+  var W=Wp(),cl=function(q){return Math.max(-W,Math.min(W,q))},a0=cl(S.x*S.k),b0=cl(-c*W),a1=cl((S.x+c*PAS)*S.k);if(Math.abs(a1)<1&&!S.x)a1=c>0?W:-W;
+  if(!S.x&&!(S.P[c]&&S.P[c].t.style.visibility!=="hidden"))a1=c>0?W:-W;
+  /* l'ancienne carte devient une copie qui part ; la vraie carte prend la nouvelle page */
+  var TO=stTete(teteEl.innerHTML,courant());TO.style.transform=trp(a0);
+  var TN=tg.t;TN.style.transform="";TN.style.visibility="";teteEl.style.transform="";teteEl.style.visibility="hidden";
+  var V=S.V;stFixe(V,2);V.classList.add("rx-vold");V.style.transform="";V.style.visibility="";
+  var T=tg.s;T.style.transform="";T.style.visibility="";
+  Object.keys(S.P).forEach(function(m){var o=S.P[m];if(o&&+m!==c){if(o.t.parentNode)o.t.parentNode.removeChild(o.t);o.s.style.transform="";o.s.style.visibility="";stLibre(o.s)}});
+  ST=null;var fini=0,pret=0;
+  function range(){if(!fini||!pret||!TO)return;[TO,TN].forEach(function(e){if(e.parentNode)e.parentNode.removeChild(e)});TO=null;teteEl.style.visibility="";
+    stLibre(V);stLibre(T);propre();if(id===RVA){peindre(true);setTimeout(geo,60)}}
+  anim(TO,a0,b0);anim(V,a0,b0);anim(TN,a1,0,null,1);anim(T,a1,0,function(){fini=1;range()},1);
+  requestAnimationFrame(function(){setTimeout(function(){CIBLE=v;CIBLEt=Date.now();if(!T._vp){T._vp=1;setTimeout(function(){T._vp=null},0)}
+    aller(v);pret=1;range()},0)});
+  setTimeout(function(){fini=1;pret=1;range()},STD+900);
+  return true}
+
+
+function stTard(c,v,id,part){var S=stDeb();if(!S)return false;var b=$("#nb-"+v),T=b&&b.dataset.v?d.getElementById("v-"+b.dataset.v):null;if(!T)return false;
+  var W=Wp(),cl=function(q){return Math.max(-W,Math.min(W,q))},a0=cl(S.x*S.k),b0=cl(-c*W),a1=c>0?W:-W;
+  var TO=stTete(teteEl.innerHTML);TO.style.transform=trp(a0);teteEl.style.visibility="hidden";teteEl.style.transform="";
+  var V=S.V;stFixe(V,2);V.classList.add("rx-vold");V.style.transform=trp(a0);V.style.visibility="";
+  Object.keys(S.P).forEach(function(m){var o=S.P[m];if(o){if(o.t.parentNode)o.t.parentNode.removeChild(o.t);o.s.style.transform="";o.s.style.visibility="";stLibre(o.s)}});
+  ST=null;CH=1;R.classList.add("rx-chauffe");CIBLE=v;CIBLEt=Date.now();
+  try{aller(v)}catch(_){}
+  var t0=Date.now(),tp=0,ok=0;
+  (function pret(){var tn=performance.now();ok=tp&&tn-tp<40?ok+1:0;tp=tn;
+    if(id===RVA&&Date.now()-t0<650&&(T.hidden||T.classList.contains("vp-att")||ok<2)){requestAnimationFrame(pret);return}
+    T._rxvu=1;CH=0;try{var h=carteDe(v);if(h){TC[v]=h;teteEl._h=h;teteEl.innerHTML=h}}catch(_){}
+    R.classList.remove("rx-chauffe");teteEl.style.visibility="";V.style.transform="";part();
+    var fin=function(){if(TO.parentNode)TO.parentNode.removeChild(TO);[teteEl,T].forEach(function(e){try{e.getAnimations().forEach(function(x){x.cancel()})}catch(_){}});stLibre(V);propre();peindre(true);setTimeout(geo,60)};
+    if(id!==RVA){fin();return}
+    anim(TO,a0,b0);anim(V,a0,b0);anim(teteEl,a1,0,null,1);anim(T,a1,0,fin,1);setTimeout(fin,STD+400)})();
+  return true}
+/* chauffe : au repos, chaque page de la roue est dessinée une fois sans qu'on la voie (l'écran affiché reste figé),
+   pour qu'elle puisse ensuite glisser collée à la roue dès le premier changement de menu */
+var CH=0,CHf=null,tCH=0,LTI=0,CHc=0;["visibilitychange","pagehide","blur"].forEach(function(t){addEventListener(t,function(){chFin()},true)});d.addEventListener("visibilitychange",function(){chFin()},true);["touchstart","pointerdown","keydown"].forEach(function(t){addEventListener(t,function(){LTI=Date.now();chFin()},{capture:true,passive:true})});["touchmove","touchend","pointerup","click","input","focusin"].forEach(function(t){addEventListener(t,function(){if(CHc)return;LTI=Date.now();if(t==="click"||t==="focusin")chFin()},{capture:true,passive:true})});
+function chauffe(){if(Date.now()-LTI<900||CH||RANIM||ST){chPlus();return}if(QON||HORS||d.hidden||R.classList.contains("rx-fen")||fenOuverte()||$(".sheet.on,#xsheet.on"))return;
+  var L=liste(),n=L.length,cur=courant(),i=-1;L.forEach(function(p,k){if(p[0]===cur)i=k});if(i<0)return;
+  var V=$("section.view:not([hidden]):not(.rx-vold)"),bc=$("#nb-"+cur);if(!V||!bc||!bc.dataset.v)return;
+  var q=null;for(var dd=1;dd<n&&!q;dd++)[dd,-dd].forEach(function(k){if(q)return;var v=L[((i+k)%n+n)%n][0],b=$("#nb-"+v),sv=b&&b.dataset.v?d.getElementById("v-"+b.dataset.v):null;if(sv&&!sv._rxvu&&!sv._rxch)q=[v,b,sv]});
+  if(!q)return;q[2]._rxch=1;CH=1;var r=V.getBoundingClientRect(),cs=getComputedStyle(V);V._rxpt=cs.paddingTop;
+  /* l'écran affiché reste touchable : un appui pendant la préparation arrive bien sur ce qu'on voit */ST={R:{l:r.left,t:r.top,w:r.width,h:r.height,p:cs.paddingTop}};V._rxd=cs.display;stFixe(V,4,1);ST=null;V.classList.add("rx-vold");R.classList.add("rx-chauffe");
+  var fin=CHf=function(){if(CHf!==fin)return;CHf=null;clearTimeout(tCH);
+    if(!q[2].hidden){q[2]._rxvu=1;try{q[2]._rxd=getComputedStyle(q[2]).display;if(pas2)q[2]._rxh=q[2].getBoundingClientRect().height}catch(_){}try{var h=carteDe(q[0]);if(h)TC[q[0]]=h}catch(_){}}
+    CHc=1;try{bc.click()}catch(_){}CHc=0;if(hOld!=null){R.style.setProperty("--rx-h",hOld);hOld=null}stLibre(V);R.classList.remove("rx-chauffe");CH=0;try{majRoue()}catch(_){}setTimeout(function(){peindre(true)},0)};
+  CHc=1;try{q[1].click()}catch(_){CHc=0;fin();return}CHc=0;tCH=setTimeout(fin,1000);var t0=Date.now(),tp=0,ok=0,pas2=0,hOld=null;(function pr(){if(CHf!==fin)return;var tn=performance.now();ok=tp&&tn-tp<40?ok+1:0;tp=tn;if(Date.now()-t0<120||q[2].hidden||q[2].classList.contains("vp-att")||ok<3){requestAnimationFrame(pr);return}
+      /* 2e temps : la page est remise en page avec SA hauteur de carte (sinon une liste en pages ‹ › se recoupe à l'arrivée) */
+      if(!pas2){pas2=1;try{var h=carteDe(q[0]);if(h){TC[q[0]]=h;var tt=stTete(h,q[0]),px=Math.round(rx.getBoundingClientRect().bottom-teteEl.offsetHeight+tt.offsetHeight+10)+"px";tt.parentNode.removeChild(tt);
+        hOld=R.style.getPropertyValue("--rx-h");if(px!==hOld){R.style.setProperty("--rx-h",px);try{recal()}catch(_){}t0=Date.now();ok=0;requestAnimationFrame(pr);return}}}catch(_){}}
+      fin()})()}
+function chFin(){if(CHf)CHf()}
+var tCHp=0;function chPlus(){clearTimeout(tCHp);tCHp=setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,50)})(function(){chauffe();if(!CH)return;setTimeout(chPlus,0)},{timeout:2000})},CHn++?150:700)}var CHn=0;
 /* 24/12 une page déjà vue garde son contenu une fois cachée : on la remontre tout de suite (avant le calcul de
    l'Espace) pour qu'elle glisse avec la roue pendant que l'ancienne part : jamais d'écran vide entre les deux */
 function vueDe(v){var b=$("#nb-"+v),s=b&&b.dataset.v?d.getElementById("v-"+b.dataset.v):null;return s&&s._rxvu&&s.hidden?s:null}
-function roueVa(c){if(!c){roueDx(0,true);pageDx(0,true);return}var L=liste(),n=L.length,i=0,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
-  var v=L[((i+c)%n+n)%n][0],id=++RVA,sd=c>0?1:-1;vibre();roueDx(-c*PAS,true);RANIM=Date.now()+360;
+function roueVa(c){chFin();if(!c){roueDx(0,true);stRetour();return}var L=liste(),n=L.length,i=0,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
+  var v=L[((i+c)%n+n)%n][0],id=++RVA,sd=c>0?1:-1;vibre();
+  var part=function(){roueDx(-c*PAS,true);RANIM=Date.now()+360;setTimeout(function(){if(id!==RVA){RANIM=0;return}RANIM=0;prepPlus();chPlus();roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");majRoue();
+    requestAnimationFrame(function(){requestAnimationFrame(function(){if(id===RVA)roueEl.classList.remove("rx-gl")})})},360)};
+  if(stVa(c,v,id)){part();return}
+  /* page jamais dessinée : la roue et la page attendent ensemble qu'elle soit prête, puis partent collées */
+  if(stTard(c,v,id,part))return;
+  stRange();roueDx(-c*PAS,true);RANIM=Date.now()+360;
   var PV=!QON&&TC[v]?vueDe(v):null;
   partOld(c,!PV);
   /* la vraie carte se cache le temps que la nouvelle arrive (la copie part avec la roue) */
@@ -193,9 +294,9 @@ function roueVa(c){if(!c){roueDx(0,true);pageDx(0,true);return}var L=liste(),n=L
 (function(){var x0=null,y0=0,dx=0,pris=false,cr=0,pts=[];
   function cran(){var c=Math.round(-dx/PAS);if(c!==cr){cr=c;vibre()}}
   function ax(t){return CO?t.clientY:t.clientX}function ay(t){return CO?t.clientX:t.clientY}
-  function deb(e){var t=e.touches[0];x0=ax(t);y0=ay(t);dx=0;pris=false;cr=0;pts=[[ax(t),performance.now()]]}
+  function deb(e){chFin();var t=e.touches[0];x0=ax(t);y0=ay(t);dx=0;pris=false;cr=0;pts=[[ax(t),performance.now()]]}
   function mv(e){if(x0==null)return;var t=e.touches[0];dx=ax(t)-x0;if(!pris&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(ay(t)-y0))pris=true;
-    if(pris){RVA++;pts.push([ax(t),performance.now()]);if(pts.length>5)pts.shift();var m=4*PAS,x=Math.abs(dx)>m?Math.sign(dx)*(m+(Math.abs(dx)-m)*.3):dx;roueDx(x,false);pageDx(x,false);cran()}}
+    if(pris){RVA++;pts.push([ax(t),performance.now()]);if(pts.length>5)pts.shift();var m=4*PAS,x=Math.abs(dx)>m?Math.sign(dx)*(m+(Math.abs(dx)-m)*.3):dx;roueDx(x,false);stPose(x);cran()}}
   function fin(){if(x0==null)return;var xt=x0;x0=null;if(!pris){if(VTd){VTd=0;var B=$$(".rx-m",roueEl).filter(function(b){var q=b.getBoundingClientRect();return CO?xt>=q.top&&xt<=q.bottom:xt>=q.left&&xt<=q.right})[0];if(B)roueVa(+B.dataset.k)}return}VTd=0;roueEl._stop=Date.now();
     var a=pts[0],b=pts[pts.length-1],vx=b&&a&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0;/* px/ms : l'élan ajoute ~60 ms de course (comme la maquette : un glissé de 2 menus = 2 menus) */
     var c=Math.round(-(dx+vx*60)/PAS);c=Math.max(-4,Math.min(4,c));roueVa(c)}
@@ -245,7 +346,7 @@ function teteHTML(v,o){
   if(o.q)h+='<label class="rx-q">'+ic("loupe",1.7)+'<input type="search" data-rxq="1" autocomplete="off" enterkeyhint="search" placeholder="'+esc(o.q)+'" aria-label="'+esc(o.q)+'">'+(o.qm?'<button type="button" class="rx-qm" data-rxg="qmic" aria-label="Dicter">'+ic("mic",1.6)+"</button>":"")+"</label>";
   return h}
 var teteEl=$(".rx-tete",rx);
-function majTete(){var v=courant(),h;
+function majTete(){if(CH)return;var v=courant(),h;
   if(QON&&QI.value.trim()){h=qHTML();if(teteEl._h!==h){teteEl._h=h;teteEl.innerHTML=h}R.classList.add("rx-qv");var fq=$(".rx-fl",teteEl);if(fq){var sx=$("#sx.on"),bt=sx?innerHeight-sx.offsetHeight:plus.getBoundingClientRect().top;fq.style.maxHeight=Math.max(124,Math.round(bt-14-fq.getBoundingClientRect().top))+"px"}hauteur();return}
   R.classList.remove("rx-qv");
   if(v==="accueil")h=TAB?accueilTab():accueilHTML();
@@ -261,7 +362,7 @@ function majTete(){var v=courant(),h;
   if(v==="accueil"&&TAB)courbe();
   var fl=$(".rx-fl",teteEl);if(fl){var mh=Math.max(124,Math.round(plus.getBoundingClientRect().top-14-fl.getBoundingClientRect().top))+"px";if(fl.style.maxHeight!==mh)fl.style.maxHeight=mh}
   hauteur()}
-var AFN=4;addEventListener("resize",function(){AFN=4;TC={}});
+var AFN=4,TCw=innerWidth;addEventListener("resize",function(){AFN=4;/* la barre de Safari qui bouge change la hauteur : les cartes prêtes restent bonnes */if(innerWidth!==TCw){TCw=innerWidth;TC={};TG={}}});
 /* 24/12 la carte des pages voisines est préparée d'avance (au repos, jamais pendant un geste) : en changeant de menu,
    la nouvelle carte est là tout de suite, puis se met à jour si besoin */
 var TC={};function carteDe(v){try{if(v==="accueil")return TAB?accueilTab():accueilHTML();if(v==="planning")return planningHTML();var o=lireTete(v);return o?teteHTML(v,o):null}catch(e){return null}}
