@@ -86,7 +86,7 @@ function courant(){if(HORS){if(fenOuverte())return HORS;HORS=null}var b=$("nav.n
 /* la page « hors roue » (Équipe, Mes plans, Véhicules s'ouvrent en fenêtre dans l'Espace actuel) : on garde le dernier menu choisi */
 var VU=lsG("pc-rx-v","accueil");
 function badge(v){var s=$("#nb-"+v+" .badge");return s&&!s.hidden?+(s.textContent||0)||0:0}
-function aller(v){if(v===VU&&v===courant()){return}VU=v;lsS("pc-rx-v",v);vibre();fermerOC();
+function aller(v){if(v===VU&&v===courant()){return}VU=v;lsS("pc-rx-v",v);vibre();fermerOC();if(QON)finChercher();
   /* une fenêtre restée ouverte se ferme avant d'aller ailleurs (même règle que le menu Tout l'Espace) */
   $$(".sheet.on").forEach(function(s){var sc=s.previousElementSibling;if(sc&&sc.classList.contains("scrim")&&sc.classList.contains("on"))sc.click();else s.classList.remove("on")});
   try{if(X.xclose&&$("#xsheet.on"))X.xclose()}catch(e){}
@@ -95,7 +95,7 @@ function aller(v){if(v===VU&&v===courant()){return}VU=v;lsS("pc-rx-v",v);vibre()
 /* ---------- la coque ---------- */
 var rx=d.createElement("div");rx.id="rx";rx.className="rx-c";
 rx.innerHTML='<div class="rx-h"><button type="button" class="rx-ju" data-rx="compte" aria-label="Mon compte"></button><span class="rx-pc">PROCLIK</span>'+
- '<div class="rx-pil"><button type="button" data-rx="cherche" aria-label="Chercher">'+ic("loupe",1.7)+'</button><button type="button" data-rx="notifs" aria-label="Notifications">'+ic("cloche",1.6)+'<i class="rx-pt" hidden></i></button></div></div>'+
+ '<label class="rx-qf">'+ic("loupe",1.7)+'<input type="search" data-rxs data-sxq autocomplete="off" enterkeyhint="search" placeholder="Rechercher" aria-label="Chercher dans l\u2019Espace"></label>'+'<div class="rx-pil"><button type="button" data-rx="cherche" aria-label="Chercher">'+ic("loupe",1.7)+'</button><button type="button" data-rx="notifs" aria-label="Notifications">'+ic("cloche",1.6)+'<i class="rx-pt" hidden></i></button></div></div>'+
  '<div class="rx-roue" role="tablist" aria-label="Menus"></div><div class="rx-tete"></div>';
 var plus=d.createElement("button");plus.type="button";plus.id="rx-plus";plus.className="rx-plus";plus.setAttribute("aria-label","Créer");plus.innerHTML=ic("plus",1.8);
 /* 24/12 : la coque est posée À CÔTÉ du body (enfant de <html>) : les modules de l'Espace qui surveillent tout le body
@@ -194,6 +194,8 @@ function teteHTML(v,o){
   return h}
 var teteEl=$(".rx-tete",rx);
 function majTete(){var v=courant(),h;
+  if(QON&&QI.value.trim()){h=qHTML();if(teteEl._h!==h){teteEl._h=h;teteEl.innerHTML=h}R.classList.add("rx-qv");var fq=$(".rx-fl",teteEl);if(fq){var sx=$("#sx.on"),bt=sx?innerHeight-sx.offsetHeight:plus.getBoundingClientRect().top;fq.style.maxHeight=Math.max(124,Math.round(bt-14-fq.getBoundingClientRect().top))+"px"}hauteur();return}
+  R.classList.remove("rx-qv");
   if(v==="accueil")h=accueilHTML();
   else if(v==="planning")h=planningHTML();
   else{h=teteHTML(v,lireTete(v));if(v===HORS&&hp())h+=fenLignes()}
@@ -358,10 +360,27 @@ rx.addEventListener("click",function(e){var t=e.target,b;
   if((b=t.closest("[data-rxaf]"))){faire(ACC_C[+b.dataset.rxaf]);return}
   if((b=t.closest("[data-rx]"))){var a=b.dataset.rx;
     if(a==="compte"){ouvrirMC();return}
-    if(a==="cherche"){var mb=$('#f2b [data-f2b="menu"]');if(mb){mb.click();setTimeout(function(){var i=$("#f2m input");if(i)i.focus()},120)}return}
+    if(a==="cherche"){chercher();return}
     if(a==="notifs"){ouvrirNotifs();return}
     if(a==="toutvoir"){toutVoir();return}
     if(a==="agrandir"){agrandir();return}}});
+/* 24/12 la loupe comme la maquette : la pilule s'ouvre en case « Rechercher » à la place de PROCLIK, le clavier de l'Espace monte,
+   les écrans trouvés s'affichent en lignes sous la roue. La recherche est celle de Tout l'Espace (ouvert mais invisible) :
+   toucher une ligne = toucher la vraie tuile (mêmes écrans, mêmes retours qu'avant). */
+var QI=$(".rx-qf input",rx),QON=false;
+function chercher(){if(QON)return;QON=true;QI.value="";R.classList.add("rx-q");vibre();
+  if(!(window.PCBarre&&PCBarre.ouvert&&PCBarre.ouvert())){var mb=$('#f2b [data-f2b="menu"]');if(mb)mb.click()}
+  setTimeout(function(){if(!QON)return;if(window.PCSaisie&&PCSaisie.ouvre)PCSaisie.ouvre(QI);else QI.focus()},200);peindre(true)}
+function finChercher(){if(!QON)return;QON=false;R.classList.remove("rx-q");QI.value="";try{if(window.PCBarre&&PCBarre.ouvert&&PCBarre.ouvert())PCBarre.ferme()}catch(e){}peindre(true)}
+function qTuiles(){var m=d.getElementById("f2m");return m?$$(".rfmo [data-f2m]",m).filter(function(b){return !b.hidden}):[]}
+function qMaj(){var q=$("#rfm-q");if(q&&q.value!==QI.value){q.value=QI.value;q.dispatchEvent(new Event("input",{bubbles:true}))}peindre(true)}
+function qHTML(){var t=QI.value.trim();if(!t)return "";var T=qTuiles();
+  if(!T.length)return '<div class="rx-xl rx-fl rx-qr"><div class="rx-l rx-vide"><span class="rx-li">'+ic("loupe",1.5)+'</span><div class="rx-lx"><b>Aucun écran ne porte ce nom</b><small>Essayez un autre mot</small></div></div></div>';
+  return '<div class="rx-xl rx-fl rx-qr">'+T.slice(0,8).map(function(b,i){var nb=$("b",b)||$("span:not(.rf-ri):not(.rfic)",b),sm=$("small",b);
+    return '<button type="button" class="rx-l" data-rxqr="'+i+'"><span class="rx-li">'+ic(NOM[b.dataset.f2m]||"chev",1.5)+'</span><div class="rx-lx"><b>'+esc(txt(nb))+"</b>"+(sm&&txt(sm)?"<small>"+esc(txt(sm))+"</small>":"")+"</div></button>"}).join("")+"</div>"}
+QI.addEventListener("input",qMaj);
+QI.addEventListener("pc-sxferme",function(e){setTimeout(function(){if(!QI.value.trim()||!(e.detail&&e.detail.garde))finChercher()},30)});
+rx.addEventListener("click",function(e){var b=e.target.closest("[data-rxqr]");if(!b)return;var T=qTuiles()[+b.dataset.rxqr];vibre();QON=false;R.classList.remove("rx-q");QI.value="";if(T)T.click();setTimeout(function(){peindre(true)},60)});
 /* Tout voir (À faire) : la liste complète, chaque ligne fait la même chose que sur l'Accueil */
 function toutVoir(){var C=choses();X.xopen("À faire",C.length+" chose"+(C.length>1?"s":"")+" à faire",'<div class="rx-xl">'+C.map(function(c,i){return '<button type="button" class="rx-l" data-rxtv="'+i+'"><span class="rx-li">'+ic(c.ic,1.5)+'</span><div class="rx-lx"><b><strong>'+esc(c.v1)+"</strong> "+esc(c.v2)+"</b><small>"+esc(c.s)+'</small></div><div class="rx-lr"><b>'+esc(c.m)+'</b><small'+(c.r?' class="r"':"")+">"+esc(c.e)+"</small></div></button>"}).join("")+"</div>","",function(){
   $$("[data-rxtv]").forEach(function(b){b.addEventListener("click",function(){var c=C[+b.dataset.rxtv];try{X.xclose()}catch(e){}faire(c)})})})}
@@ -424,7 +443,11 @@ function creer(){var v=courant();
 var tmP=0;
 function peindre(vite){if(vite){clearTimeout(tmP);tmP=0;faire2();return}if(tmP)return;tmP=setTimeout(function(){tmP=0;faire2()},120)}
 function repere(){var n=d.getElementById("rfnav");if(n&&!n.querySelector(".pil")){var i=d.createElement("i");i.className="pil rx-rep";i.setAttribute("aria-hidden","true");n.appendChild(i)}}
-function faire2(){repere();var hq=hp();if(R.classList.contains("rx-hp")!==hq)R.classList.toggle("rx-hp",hq);var fo=((fenOuverte()&&!hq)||autreFen())&&!R.classList.contains("rx-mcl");if(R.classList.contains("rx-fen")!==fo)R.classList.toggle("rx-fen",fo);var ju=$(".rx-ju",rx),ini=initiales();if(ju.textContent!==ini)ju.textContent=ini;
+/* 24/12 le clavier de l'Espace (#sx, dans le body) passe SOUS la coque (posée à côté du body) : tant qu'il est ouvert, la coque
+   s'arrête au-dessus de lui et le + s'efface (avant : les touches du bas ne répondaient pas) */
+function clavier(){var sx=d.getElementById("sx"),on=!!sx&&sx.classList.contains("on"),kb=on?Math.max(0,innerHeight-sx.offsetHeight)+"px":"";
+  if(R.classList.contains("rx-sx")!==on)R.classList.toggle("rx-sx",on);if(on&&R.style.getPropertyValue("--rx-kb")!==kb)R.style.setProperty("--rx-kb",kb)}
+function faire2(){repere();clavier();var hq=hp();if(R.classList.contains("rx-hp")!==hq)R.classList.toggle("rx-hp",hq);var fo=!QON&&((fenOuverte()&&!hq)||autreFen())&&!R.classList.contains("rx-mcl");if(R.classList.contains("rx-fen")!==fo)R.classList.toggle("rx-fen",fo);var ju=$(".rx-ju",rx),ini=initiales();if(ju.textContent!==ini)ju.textContent=ini;
   var nb=0;try{nb=window.PCNotif&&PCNotif.nb?PCNotif.nb():0}catch(e){}var pt=$(".rx-pt",rx);if(pt.hidden!==!nb)pt.hidden=!nb;
   var v=courant();if(R.dataset.rxv!==v){R.dataset.rxv=v;if(v!=="planning"&&v!=="accueil")SELE=null}
   majRoue();majTete()}

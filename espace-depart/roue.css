@@ -351,3 +351,20 @@ html.rx-hp #rx .rx-ag{display:none}
 #rx .rx-fl .rx-l{background:var(--rx-cd)}#rx .rx-fl .rx-l:nth-child(even){background:var(--rx-alt)}
 /* 24/12 pendant le fondu d'une page, la roue et les boutons répondent tout de suite au doigt (avant : ~1 s sans réponse juste après un changement de menu) */
 html.rx-vt::view-transition{pointer-events:none}
+
+/* 24/12 loupe comme la maquette : la pilule s'ouvre en case « Rechercher » (PROCLIK et la cloche s'effacent), résultats en lignes */
+.rx-qf{position:absolute;left:58px;right:0;top:0;height:46px;border-radius:99px;background:var(--rx-pil);box-shadow:var(--rx-sh);display:flex;align-items:center;gap:9px;padding:0 18px;box-sizing:border-box;
+ clip-path:inset(0 0 0 calc(100% - 92px) round 99px);opacity:0;pointer-events:none;transition:clip-path .36s cubic-bezier(.32,.72,0,1),opacity .2s}
+.rx-qf svg{width:17px;height:17px;flex:none;color:var(--rx-tx)}
+#rx .rx-qf input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:16px;color:var(--rx-tx);padding:0;margin:0;-webkit-appearance:none;appearance:none}
+#rx .rx-qf input::placeholder{color:var(--rx-sb)}
+#rx .rx-qf input::-webkit-search-cancel-button{display:none}
+html.rx-q .rx-qf{clip-path:inset(0 0 0 0 round 99px);opacity:1;pointer-events:auto}
+.rx-pc,.rx-pil{transition:opacity .2s}
+html.rx-q .rx-pc,html.rx-q .rx-pil{opacity:0;pointer-events:none}
+html.rx.rx-q:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) #f2m{opacity:0!important;pointer-events:none!important;transition:none!important}
+html.rx.rx-qv:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view{visibility:hidden!important}
+#rx .rx-qr .rx-l{animation:rxQr .28s cubic-bezier(.32,.72,0,1) both}
+@keyframes rxQr{from{opacity:0;transform:translateY(6px)}}
+html.rx-sx #rx{max-height:var(--rx-kb,100%);overflow:hidden}html.rx-sx #rx-plus{opacity:0!important;pointer-events:none!important}
+#rx .rx-qf input.sx-cible{box-shadow:none!important;border-radius:0!important}
