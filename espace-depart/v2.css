@@ -212,3 +212,51 @@ html.v2-hp #xsheet,html.v2-hp .scrim{opacity:0!important;pointer-events:none!imp
 .v2-ocb button{display:block;width:100%;text-align:left;padding:13px 18px;border:0;background:none;font:inherit;color:inherit}
 .v2-ocb button+button{border-top:1px solid var(--v-g3)}
 .v2-ocb b{display:block;font-size:15px;font-weight:600}.v2-ocb small{display:block;font-size:12.5px;color:var(--v-sb);margin-top:1px}
+/* Carte du Planning : la carte de l'Espace (#pcmap), sans ses boutons (maquette) ; sa petite fiche en bas quand on touche un repère */
+#v2 .v2-mapz{position:relative;overflow:hidden;padding:0;border-radius:12px}
+#v2 .v2-map{position:absolute!important;inset:0!important;height:auto!important;aspect-ratio:auto!important;max-height:none!important;min-height:0!important;margin:0!important;border-radius:0!important}
+#v2 .v2-map .pcx-fond{position:absolute!important;inset:0!important;height:auto!important;width:auto!important}
+#v2 .v2-map .pcm-ui,#v2 .v2-map .pcm-zoom,#v2 .v2-map .pcx-plein-b{display:none!important}
+#v2 .v2-pinc{position:absolute;left:8px;right:8px;bottom:8px;margin:0;z-index:5;border-radius:12px;background:var(--v-card,#fff);box-shadow:0 6px 20px rgba(0,0,0,.12);padding:12px 14px;transform:translateY(130%);transition:transform .28s cubic-bezier(.32,.72,0,1)}
+#v2 .v2-pinc.on{transform:none}
+/* repères et bulle comme la maquette : anneau foncé, bulle blanche (nom + lieu) */
+#v2 .v2-map .pcx svg circle[style*="stroke"],#v2 .v2-map .pcx svg path[style*="stroke"]{stroke:var(--v-tx,#141518)!important}
+#v2 .v2-map .pcx svg circle[style*="fill"]{fill:var(--v-tx,#141518)!important}
+#v2 .v2-map .pcx svg .pcm-pt{stroke:var(--v-cd,#fff)!important}
+#v2 .v2-map .pcx svg .pcm-pb{fill:var(--v-cd,#fff)!important}
+#v2 .v2-map .pcx-l{background:var(--v-cd,#fff)!important;border-radius:10px;padding:7px 12px 7px 9px;box-shadow:0 4px 14px rgba(0,0,0,.12)!important;grid-template-columns:3px auto;column-gap:9px}
+#v2 .v2-map .pcx-l i{background:var(--v-tx,#141518)!important;min-height:30px}
+#v2 .v2-map .pcx-l b{font:600 14.5px var(--v-f,inherit);color:var(--v-tx,#141518);letter-spacing:-.01em}
+#v2 .v2-map .pcx-l small{font:400 12px var(--v-f,inherit);color:var(--v-mu,#6B6E74)}
+#v2 .v2-map .maplibregl-ctrl-attrib{background:rgba(255,255,255,.6);font-size:9px;min-height:0}
+#v2 .v2-map .maplibregl-ctrl-attrib:not(.maplibregl-compact-show) .maplibregl-ctrl-attrib-inner{display:none}
+#v2 .v2-map .pcx-l{display:grid!important;grid-template-columns:3px auto!important;grid-template-rows:auto auto;align-items:center}
+#v2 .v2-map .pcx-l i{grid-row:1/3;grid-column:1}
+#v2 .v2-map .pcx-l b,#v2 .v2-map .pcx-l small{grid-column:2;display:block}
+/* petite fiche du repère : mêmes boutons que la maquette (gris, et le principal foncé) */
+#v2 .v2-pinc .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#v2 .v2-pinc .row b{font:600 15px var(--v-f);color:var(--v-tx);letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v2 .v2-pinc .row .pill{font:600 9.5px var(--v-f);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:var(--v-hd)!important;color:var(--v-sb)!important;flex:none}
+#v2 .v2-pinc .hint{font:400 13px/1.35 var(--v-f);color:#5C5F65;margin:5px 0 10px!important}
+#v2 .v2-pinc .acts{gap:8px!important}
+#v2 .v2-pinc .acts .btn{appearance:none;border:0;height:38px;padding:0 16px;border-radius:10px;background:#ECEDEF;color:var(--v-tx);font:500 14px var(--v-f);box-shadow:none;flex:1;min-width:0;white-space:nowrap}
+#v2 .v2-pinc .acts .btn.go{background:var(--v-tx);color:var(--v-cd)}
+html.v2.nuit #v2 .v2-pinc .acts .btn:not(.go),html.v2[data-theme=dark] #v2 .v2-pinc .acts .btn:not(.go){background:#2A2C30}
+/* Planning › Équipe (maquette) */
+.v2-ar{margin:0 15px;display:grid;gap:10px}
+.v2-ar .x b{display:flex;align-items:center;gap:9px;font-size:15px;line-height:20px;font-weight:500}
+.v2-ar .x b i{width:6px;height:6px;border-radius:50%;background:#D23B2F;flex:none}
+.v2-ar .x small{display:block;margin:2px 0 0 15px;font-size:13px;line-height:17px;color:#5C5F65}
+.v2-ar .b{display:flex;justify-content:flex-end;gap:8px}
+#v2 .v2-bt2{height:38px;padding:0 18px;border-radius:10px;background:#E4E6E9;color:var(--v-tx);font:500 14.5px var(--v-f);display:inline-flex;align-items:center;gap:8px}
+#v2 .v2-bt2.go{background:#141518;color:#fff}
+#v2 .v2-bt2.go i{width:5px;height:5px;border-radius:50%;background:#C9A45C}
+html.v2.nuit #v2 .v2-bt2{background:#2A2C30}html.v2.nuit #v2 .v2-bt2.go{background:#F1F2F3;color:#141518}
+.v2-le .v2-l .ic{display:grid!important;align-content:center;justify-items:center;gap:0}
+.v2-le .v2-l .ic b{font-size:17px;line-height:19px;font-weight:500;color:var(--v-tx)}
+.v2-le .v2-l .ic small{font-size:9.5px;line-height:11px;color:var(--v-mu)}
+.v2-le .v2-l.lib .x b{color:var(--v-sb);font-weight:400}
+.v2-le .v2-l .ic{background:transparent!important}
+/* messages courts de l'Espace (toast, bandeau d'erreur) : toujours visibles au-dessus du nouvel Espace */
+html.v2 #toast{z-index:9600!important}
+html.v2 #pc-err{z-index:9601!important}
