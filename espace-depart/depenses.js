@@ -86,13 +86,14 @@ function duMois(L,m){return L.filter(function(x){return x.j&&moisDe(x.j)===m})}
 /* 2/12 Cyril : Dépenses au style des widgets (comme Devis et Factures) : le mois sur une ligne, 3 tuiles avec leur nombre
    (Chantiers, Frais généraux, À ranger), puis une seule liste dans un bloc qui défile seul jusqu'à la barre du bas. */
 var SEG='',SEGC=0;
-var ICS={ch:IC.chantier,fg:I('<path d="M4 7.5h15a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 19 20H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 7.5V6a2 2 0 0 1 2-2h10.5v3.5"/><path d="M16 13.8h1.5"/>'),rg:IC.photo};
+var ICS={mo:IC.chantier,cpt:IC.compta,ch:IC.chantier,fg:I('<path d="M4 7.5h15a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 19 20H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 7.5V6a2 2 0 0 1 2-2h10.5v3.5"/><path d="M16 13.8h1.5"/>'),rg:IC.photo};
 var FLH='<i class="dvw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="dvw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i>';
 function vue(){var vrai=document.documentElement.classList.contains('pcvrai'),T=tout(),L=duMois(T,MOIS),R=DEP.filter(function(x){return x.ranger}),auj=moisDe(isoJ(new Date()));
  var ch=L.filter(function(x){return x.ch}),fg=L.filter(function(x){return !x.ch});
  if(vrai)R=R.filter(function(x){return !/^d[1-6]$/.test(x.id)});
  /* tant que l'artisan n'a pas choisi : ce qui est à ranger d'abord, sinon les chantiers */
- if(!SEGC)SEG=R.length?'rg':ch.length?'ch':'fg';
+ /* 24/12 maquette : À classer / Ce mois / Comptable (Ce mois = les chantiers puis les frais généraux, comme avant dans 2 onglets) */
+ if(SEG==='ch'||SEG==='fg')SEG='mo';if(!SEGC)SEG=R.length?'rg':'mo';var cptN=CPT.on&&!CPT.env[MOIS]?1:0;
  var gt=function(t,d){return '<div class="fvw-gt"><b>'+t+'</b><span>'+d+'</span></div>'};
  var h=(vrai?'<div class="vexemple"><b>Exemple</b> : vos vraies dépenses s\'afficheront ici dès le branchement. Vous pouvez déjà essayer, rien n\'est envoyé.</div>':'')+
 
@@ -100,16 +101,19 @@ function vue(){var vrai=document.documentElement.classList.contains('pcvrai'),T=
   '<button class="btn go cf-go" type="button" data-depadd><span class="lab"><span class="ic">'+IC.photo+'</span><span>Ajouter une dépense</span></span></button>'+
   '</div><div class="col">'+
   '<div class="dp-mois dpw-mois"><button type="button" class="dp-fl" data-depmois="-1" aria-label="Mois précédent">‹</button><div class="dp-mt"><b>'+nomMois(MOIS)+'</b><small>'+(L.length?eur(somme(L))+' HT · '+L.length+' dépense'+(L.length>1?'s':''):'aucune dépense')+'</small></div><button type="button" class="dp-fl" data-depmois="1" aria-label="Mois suivant"'+(MOIS>=auj?' disabled':'')+'>›</button></div>'+
-  '<div class="dvw-f" role="tablist" aria-label="Dépenses">'+[['ch','Chantiers',ch.length,somme(ch)],['fg','Frais',fg.length,somme(fg)],['rg','À ranger',R.length,null]].map(function(z){
-   return '<button type="button" class="dvw-t" role="tab" data-depseg="'+z[0]+'" aria-selected="'+(SEG===z[0])+'"><span class="dvw-h"><span class="dvw-i">'+ICS[z[0]]+'</span><span class="dvw-n">'+z[2]+'</span></span><b>'+z[1]+'</b>'+(z[3]!=null?'<span class="dvw-m">'+eur(z[3])+' HT</span>':'<span class="dvw-m">'+(z[2]?'sans chantier':'tout est rangé')+'</span>')+'</button>'}).join('')+'</div>';
+  '<div class="dvw-f" role="tablist" aria-label="Dépenses">'+[['rg','À classer',R.length,null],['mo','Ce mois',L.length,somme(L)],['cpt','Comptable',cptN,null]].map(function(z){
+   return '<button type="button" class="dvw-t" role="tab" data-depseg="'+z[0]+'" aria-selected="'+(SEG===z[0])+'"><span class="dvw-h"><span class="dvw-i">'+ICS[z[0]]+'</span><span class="dvw-n">'+z[2]+'</span></span><b>'+z[1]+'</b>'+(z[3]!=null?'<span class="dvw-m">'+eur(z[3])+' HT</span>':'<span class="dvw-m">'+(z[0]==='cpt'?(CPT.on?'dossier du mois':'option'):z[2]?'sans chantier':'tout est rangé')+'</span>')+'</button>'}).join('')+'</div>';
  var li='';
  if(SEG==='rg')li=R.map(function(x){return '<button class="cf-li" type="button" data-depadd="'+x.id+'"><span class="cf-av cf-doc">'+IC.photo+'</span><span class="tx"><b>'+esc(x.lu||'Ticket photographié')+'</b><small>'+esc(x.j?jourDe(x.j):x.d)+(x.src==='cliky'?' · lu par Cliky':'')+'</small></span><span class="cf-m"><span class="pill todo">À ranger</span></span></button>'}).join('');
+ else if(SEG==='cpt')li='';
+ else if(SEG==='mo')li=Object.keys(CH).filter(function(k){return ch.some(function(x){return x.ch===k})}).map(function(k){var c=CH[k],G=ch.filter(function(x){return x.ch===k}),tot=somme(T.filter(function(x){return x.ch===k})),p=c.prev||0,pc=p?Math.min(100,Math.round(tot/p*100)):0;
+   return '<div class="fvw-gt"><b>'+esc(c.n)+'</b><span>'+eur(somme(G))+' HT</span></div>'+(p?'<span class="dp-bar dpw-bar'+(tot>p?' trop':'')+'" title="'+pc+' % du prévu"><i style="width:'+pc+'%"></i></span>':'')+G.map(function(x){return ligne(x,1)}).join('')}).join('')+(fg.length?gt('Frais généraux',eur(somme(fg))+' HT')+fg.map(function(x){return ligne(x,1)}).join(''):'');
  else if(SEG==='ch')li=Object.keys(CH).filter(function(k){return ch.some(function(x){return x.ch===k})}).map(function(k){var c=CH[k],G=ch.filter(function(x){return x.ch===k}),tot=somme(T.filter(function(x){return x.ch===k})),p=c.prev||0,pc=p?Math.min(100,Math.round(tot/p*100)):0;
    return '<div class="fvw-gt"><b>'+esc(c.n)+'</b><span>'+eur(somme(G))+' HT</span></div>'+(p?'<span class="dp-bar dpw-bar'+(tot>p?' trop':'')+'" title="'+pc+' % du prévu"><i style="width:'+pc+'%"></i></span>':'')+G.map(function(x){return ligne(x,1)}).join('')}).join('');
  else li=ORD.map(function(k){return [k,fg.filter(function(x){return (x.cat||'autre')===k})]}).filter(function(z){return z[1].length}).map(function(z){return gt(CAT[z[0]][0],eur(somme(z[1]))+' HT')+z[1].map(function(x){return ligne(x,1)}).join('')}).join('');
- if(!li)li='<div class="dpw-rien"><b>'+(SEG==='rg'?'Tout est rangé':'Rien en '+JM[+MOIS.split('-')[1]-1]+' pour l\'instant')+'</b><span>'+(SEG==='rg'?'Les tickets sans chantier arrivent ici.':MOIS===auj?'Touchez l\'appareil photo pour le premier ticket du mois.':'Aucune dépense ce mois-là.')+'</span></div>';
+ if(!li&&SEG!=='cpt')li='<div class="dpw-rien"><b>'+(SEG==='rg'?'Tout est rangé':'Rien en '+JM[+MOIS.split('-')[1]-1]+' pour l\'instant')+'</b><span>'+(SEG==='rg'?'Les tickets sans chantier arrivent ici.':MOIS===auj?'Touchez l\'appareil photo pour le premier ticket du mois.':'Aucune dépense ce mois-là.')+'</span></div>';
  h+='<div class="dvw-lw"><div class="card lst cf-l dvw-l">'+li+'</div>'+FLH+'</div>'+
-  '<button type="button" class="dp-bas dpw-cpt" data-depcompta><span class="dpw-ci">'+IC.compta+'</span><span class="dpw-ct"><b>Pour le comptable</b><small>'+(CPT.on?'Dossier de '+JM[+MOIS.split('-')[1]-1]+' · '+(CPT.env[MOIS]?'envoyé':'se prépare tout seul'):'Option à cocher si vous en avez un')+'</small></span><svg class="dpw-cc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'+
+  (SEG!=='cpt'?'':'<button type="button" class="dp-bas dpw-cpt" data-depcompta><span class="dpw-ci">'+IC.compta+'</span><span class="dpw-ct"><b>Pour le comptable</b><small>'+(CPT.on?'Dossier de '+JM[+MOIS.split('-')[1]-1]+' · '+(CPT.env[MOIS]?'envoyé':'se prépare tout seul'):'Option à cocher si vous en avez un')+'</small></span><svg class="dpw-cc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>')+
   '<span class="exemple">Exemples de démonstration · montants fictifs</span></div></div>';
  var v=$('#v-depenses');if(!v)return;var c2=v.querySelector(':scope>.cf');if(!c2){c2=document.createElement('div');c2.className='cf';v.appendChild(c2)}c2.innerHTML=h;
  var b=$('#badge-d');if(b){b.textContent=R.length;b.hidden=!R.length}
