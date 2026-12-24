@@ -173,9 +173,9 @@ function trp(x){return CO?"translate3d(0,"+x+"px,0)":"translate3d("+x+"px,0,0)"}
 function propre(){$$("section.view").forEach(function(e){if(!e._rxfx&&(e.style.visibility||e.style.transform)){e.style.removeProperty("visibility");e.style.removeProperty("transform")}})}
 function stDeb(){if(ST)return ST;if(QON||CH)return null;propre();var L=liste(),n=L.length,i=-1,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
   var V=$("section.view:not([hidden]):not(.rx-vold)");if(!V||i<0)return null;var r=V.getBoundingClientRect(),cs=getComputedStyle(V);
-  V._rxpt=cs.paddingTop;V._rxh=r.height;V._rxd=cs.display;geo();ST={L:L,n:n,i:i,V:V,R:{l:r.left,t:r.top,w:r.width,h:r.height,p:cs.paddingTop},P:{},k:Wp()/PAS,x:0};return ST}
+  V._rxpt=cs.paddingTop;V._rxh=r.height;V._rxl=r.left;V._rxw=r.width;V._rxd=cs.display;geo();ST={L:L,n:n,i:i,V:V,R:{l:r.left,t:r.top,w:r.width,h:r.height,p:cs.paddingTop},P:{},k:Wp()/PAS,x:0};return ST}
 function stFixe(s,z,pe){if(s._rxfx)return;s._rxfx=1;__rxOld.push(s);s._st2=s.getAttribute("style");var Rr=ST.R;
-  s.style.cssText+=";display:"+(s._rxd||"flex")+"!important;position:fixed!important;left:"+Rr.l+"px!important;top:"+Rr.t+"px!important;width:"+Rr.w+"px!important;height:"+(s._rxh||Rr.h)+"px!important;padding-top:"+(s._rxpt||Rr.p)+"!important;margin:0!important;z-index:"+z+"!important;"+(pe?"":"pointer-events:none!important;")+"overflow:hidden!important"}
+  s.style.cssText+=";display:"+(s._rxd||"flex")+"!important;position:fixed!important;left:"+(s._rxl!=null?s._rxl:Rr.l)+"px!important;top:"+Rr.t+"px!important;width:"+(s._rxw||Rr.w)+"px!important;height:"+(s._rxh||Rr.h)+"px!important;padding-top:"+(s._rxpt||Rr.p)+"!important;margin:0!important;z-index:"+z+"!important;"+(pe?"":"pointer-events:none!important;")+"overflow:hidden!important"}
 function stLibre(s){if(!s||!s._rxfx)return;s._rxfx=0;try{s.getAnimations().forEach(function(a){a.cancel()})}catch(_){}
   if(s._st2==null)s.removeAttribute("style");else s.setAttribute("style",s._st2);s.classList.remove("rx-vnew","rx-vold");if(s._rxact){s._rxact=0;if(s.hidden)s.classList.remove("rf-act")}
   setTimeout(function(){var k=__rxOld.indexOf(s);if(k>=0)__rxOld.splice(k,1)},600)}
@@ -248,7 +248,7 @@ function chauffe(){if(Date.now()-LTI<900||CH||RANIM||ST){chPlus();return}if(QON|
   if(!q)return;q[2]._rxch=1;CH=1;var r=V.getBoundingClientRect(),cs=getComputedStyle(V);V._rxpt=cs.paddingTop;
   /* l'écran affiché reste touchable : un appui pendant la préparation arrive bien sur ce qu'on voit */ST={R:{l:r.left,t:r.top,w:r.width,h:r.height,p:cs.paddingTop}};V._rxd=cs.display;stFixe(V,4,1);ST=null;V.classList.add("rx-vold");R.classList.add("rx-chauffe");
   var fin=CHf=function(){if(CHf!==fin)return;CHf=null;clearTimeout(tCH);
-    if(!q[2].hidden){q[2]._rxvu=1;try{q[2]._rxd=getComputedStyle(q[2]).display;if(pas2)q[2]._rxh=q[2].getBoundingClientRect().height}catch(_){}try{var h=carteDe(q[0]);if(h)TC[q[0]]=h}catch(_){}}
+    if(!q[2].hidden){q[2]._rxvu=1;try{q[2]._rxd=getComputedStyle(q[2]).display;var q2=q[2].getBoundingClientRect();q[2]._rxl=q2.left;q[2]._rxw=q2.width;if(pas2)q[2]._rxh=q2.height}catch(_){}try{var h=carteDe(q[0]);if(h)TC[q[0]]=h}catch(_){}}
     CHc=1;try{bc.click()}catch(_){}CHc=0;if(hOld!=null){R.style.setProperty("--rx-h",hOld);hOld=null}stLibre(V);R.classList.remove("rx-chauffe");CH=0;try{majRoue()}catch(_){}setTimeout(function(){peindre(true)},0)};
   CHc=1;try{q[1].click()}catch(_){CHc=0;fin();return}CHc=0;tCH=setTimeout(fin,1000);var t0=Date.now(),tp=0,ok=0,pas2=0,hOld=null;(function pr(){if(CHf!==fin)return;var tn=performance.now();ok=tp&&tn-tp<40?ok+1:0;tp=tn;if(Date.now()-t0<120||q[2].hidden||q[2].classList.contains("vp-att")||ok<3){requestAnimationFrame(pr);return}
       /* 2e temps : la page est remise en page avec SA hauteur de carte (sinon une liste en pages ‹ › se recoupe à l'arrivée) */
@@ -262,12 +262,12 @@ var tCHp=0;function chPlus(){clearTimeout(tCHp);tCHp=setTimeout(function(){(wind
 function vueDe(v){var b=$("#nb-"+v),s=b&&b.dataset.v?d.getElementById("v-"+b.dataset.v):null;return s&&s._rxvu&&s.hidden?s:null}
 function roueVa(c){chFin();if(!c){roueDx(0,true);stRetour();return}var L=liste(),n=L.length,i=0,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
   var v=L[((i+c)%n+n)%n][0],id=++RVA,sd=c>0?1:-1;vibre();
-  var part=function(){roueDx(-c*PAS,true);RANIM=Date.now()+360;setTimeout(function(){if(id!==RVA){RANIM=0;return}RANIM=0;prepPlus();chPlus();roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");majRoue();
+  var part=function(){roueDx(-c*PAS,true);RANIM=Date.now()+1e6;var t0=Date.now();setTimeout(function rz(){if(id!==RVA){RANIM=0;return}if(courant()!==v&&Date.now()-t0<1200){setTimeout(rz,30);return}RANIM=0;prepPlus();chPlus();roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");majRoue();
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(id===RVA)roueEl.classList.remove("rx-gl")})})},360)};
   if(stVa(c,v,id)){part();return}
   /* page jamais dessinée : la roue et la page attendent ensemble qu'elle soit prête, puis partent collées */
   if(stTard(c,v,id,part))return;
-  stRange();roueDx(-c*PAS,true);RANIM=Date.now()+360;
+  stRange();roueDx(-c*PAS,true);RANIM=Date.now()+1e6;var t1=Date.now();
   var PV=!QON&&TC[v]?vueDe(v):null;
   partOld(c,!PV);
   /* la vraie carte se cache le temps que la nouvelle arrive (la copie part avec la roue) */
@@ -289,7 +289,7 @@ function roueVa(c){chFin();if(!c){roueDx(0,true);stRetour();return}var L=liste()
     var tp=0,ok=0;(function pret(){if(id!==RVA){teteEl.style.opacity="";if(NV)NV.style.opacity="";return}var tn=performance.now();ok=tp&&tn-tp<34?ok+1:0;tp=tn;
       if(Date.now()-t0<550&&((NV&&NV.classList.contains("vp-att"))||ok<2)){requestAnimationFrame(pret);return}
       teteEl.style.opacity="";if(NV)NV.style.opacity="";O.delay=50;O.duration=380;entre([teteEl,NV]);if(SUITE)SUITE()})()},0)});
-  setTimeout(function(){if(id!==RVA){RANIM=0;return}RANIM=0;prepPlus();roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");majRoue();
+  setTimeout(function rz2(){if(id!==RVA){RANIM=0;return}if(courant()!==v&&Date.now()-t1<1200){setTimeout(rz2,30);return}RANIM=0;prepPlus();roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");majRoue();
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(id===RVA)roueEl.classList.remove("rx-gl")})})},360)}
 (function(){var x0=null,y0=0,dx=0,pris=false,cr=0,pts=[];
   function cran(){var c=Math.round(-dx/PAS);if(c!==cr){cr=c;vibre()}}
@@ -353,7 +353,7 @@ function majTete(){if(CH)return;var v=courant(),h;
   else if(v==="planning")h=planningHTML();
   else{h=teteHTML(v,lireTete(v));if(v===HORS&&hp())h+=fenLignes()}
   if(!QON)TC[v]=h;
-  var VV=$("section.view:not([hidden]):not(.rx-vold)");if(VV)VV._rxvu=1;
+  var VV=$("section.view:not([hidden]):not(.rx-vold)");if(VV){VV._rxvu=1;if(!VV._rxfx)try{var vq=VV.getBoundingClientRect();if(vq.width){VV._rxl=vq.left;VV._rxw=vq.width}}catch(_){}}
   if(teteEl._h!==h){var q=$("[data-rxq]",teteEl),qv=q?q.value:"",qf=q&&d.activeElement===q;teteEl._h=h;teteEl.innerHTML=h;
     var q2=$("[data-rxq]",teteEl);if(q2&&qv){q2.value=qv}if(q2&&qf)q2.focus()}
   /* Accueil : les lignes « À faire » s'arrêtent au-dessus du + (iPhone SE : moins de lignes, « Tout voir » montre le reste) */
