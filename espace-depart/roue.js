@@ -133,11 +133,11 @@ var CHG=0;function changePage(fn){var id=++CHG;
   var calme=matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(d.startViewTransition&&!calme){R.classList.add("rx-vt");var vt;try{vt=d.startViewTransition(function(){fn();return pret()})}catch(e){vt=null}
     if(vt){vt.finished.then(fin2,fin2);return}R.classList.remove("rx-vt")}
-  function fin2(){if(id===CHG)R.classList.remove("rx-vt")}
+  function fin2(){if(id===CHG){R.classList.remove("rx-vt");R.style.setProperty("--rx-sd","0")}}
   R.classList.remove("rx-chi");R.classList.add("rx-chg");fn();pret().then(function(){if(id!==CHG)return;requestAnimationFrame(function(){if(id!==CHG)return;R.classList.add("rx-chi");R.classList.remove("rx-chg");setTimeout(function(){if(id===CHG)R.classList.remove("rx-chi")},400)})})}
 function roueVa(c){if(!c){roueDx(0,true);return}var L=liste(),n=L.length,i=0,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
   var v=L[((i+c)%n+n)%n][0],id=++RVA;vibre();roueDx(-c*PAS,true);
-  setTimeout(function(){if(id!==RVA)return;roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");CIBLE=v;CIBLEt=Date.now();majRoue();changePage(function(){aller(v)});
+  setTimeout(function(){if(id!==RVA)return;roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");CIBLE=v;CIBLEt=Date.now();majRoue();R.style.setProperty("--rx-sd",c>0?"1":"-1");changePage(function(){aller(v)});
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(id===RVA)roueEl.classList.remove("rx-gl")})})},300)}
 (function(){var x0=null,y0=0,dx=0,pris=false,cr=0,pts=[];
   function cran(){var c=Math.round(-dx/PAS);if(c!==cr){cr=c;vibre()}}

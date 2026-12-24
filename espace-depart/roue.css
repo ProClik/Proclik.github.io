@@ -520,3 +520,22 @@ html.rx-dbt .rx-Tcs{display:none}
 .rx-Tcv{align-items:center;gap:20px}
 .rx-Tcz .rx-cv{inset:auto;left:0;top:0}
 .rx-Tcv .rx-Trx b{font-size:18px}
+/* 24/12 Cyril « le défilement des pages suit la roue, avec un fondu digne des grandes applis » : la page et sa carte glissent
+   dans le sens de la roue (menu de droite = la page arrive de la droite) en se fondant ; le haut, la roue et le + ne bougent pas.
+   iPad couché : la roue est verticale, la page glisse de haut en bas. Sans sens (recherche, lien) : fondu seul. */
+html.rx-vt .rx-tete{view-transition-name:rx-tete}
+html.rx-vt:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]){view-transition-name:rx-vue}
+html.rx-vt::view-transition-old(root){animation:rxVtOut .16s ease-out both!important}
+html.rx-vt::view-transition-new(root){animation:rxVtIn2 .3s ease-out both!important}
+html.rx-vt::view-transition-group(rx-tete),html.rx-vt::view-transition-group(rx-vue){animation:none!important}
+html.rx-vt::view-transition-old(rx-tete),html.rx-vt::view-transition-old(rx-vue){animation:rxSlOut .2s cubic-bezier(.4,0,1,1) both!important}
+html.rx-vt::view-transition-new(rx-tete),html.rx-vt::view-transition-new(rx-vue){animation:rxSlIn .44s cubic-bezier(.22,.8,.24,1) .07s both!important}
+html.rx-vt::view-transition-new(rx-vue){animation-delay:.1s!important}
+html.rx-vt.rx-co::view-transition-old(rx-tete),html.rx-vt.rx-co::view-transition-old(rx-vue){animation-name:rxSlOutY!important}
+html.rx-vt.rx-co::view-transition-new(rx-tete),html.rx-vt.rx-co::view-transition-new(rx-vue){animation-name:rxSlInY!important}
+@keyframes rxVtIn2{from{opacity:0}to{opacity:1}}
+@keyframes rxSlOut{to{opacity:0;transform:translateX(calc(var(--rx-sd,0) * -56px)) scale(.985)}}
+@keyframes rxSlIn{from{opacity:0;transform:translateX(calc(var(--rx-sd,0) * 88px)) scale(.985)}to{opacity:1;transform:none}}
+@keyframes rxSlOutY{to{opacity:0;transform:translateY(calc(var(--rx-sd,0) * -48px)) scale(.985)}}
+@keyframes rxSlInY{from{opacity:0;transform:translateY(calc(var(--rx-sd,0) * 72px)) scale(.985)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html.rx-vt::view-transition-old(rx-tete),html.rx-vt::view-transition-old(rx-vue),html.rx-vt::view-transition-new(rx-tete),html.rx-vt::view-transition-new(rx-vue){animation-name:rxVtOut!important}}
