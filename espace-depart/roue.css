@@ -575,3 +575,8 @@ html.rx.rx-chauffe:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):no
 .rx-cpl .rx-m{pointer-events:none}.rx-cpl .rx-m em{display:none}
 html.rx-tab .rx-cpl{-webkit-clip-path:inset(0 calc(50% - 48px) calc(100% - 84px) round 16px);clip-path:inset(0 calc(50% - 48px) calc(100% - 84px) round 16px)}
 html.rx-co .rx-cpl{-webkit-clip-path:inset(calc(50% - 40px) calc(100% - 92px) calc(50% - 40px) 0 round 16px);clip-path:inset(calc(50% - 40px) calc(100% - 92px) calc(50% - 40px) 0 round 16px)}
+/* 24/12 durée du lâcher selon l'élan du doigt (roue.js roueVa → --rx-d) */
+.rx-roue .rx-m{transition-duration:var(--rx-d,.34s),.2s}
+.rx-roue.rx-gl .rx-m{transition:none}
+/* 24/12 (oui Cyril) : sous la tuile, le menu garde exactement sa taille ; seule sa couleur change */
+#rx .rx-cpl .rx-m.rx-cp{color:var(--rx-act)}

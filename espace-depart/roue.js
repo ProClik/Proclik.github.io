@@ -21,7 +21,7 @@ var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){r
 var txt=function(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim():""};
 var lsG=function(k,v){try{var x=localStorage.getItem(k);return x==null?v:JSON.parse(x)}catch(e){return v}};
 var lsS=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-function vibre(){try{if(navigator.vibrate)navigator.vibrate(6)}catch(e){}}
+/* 24/12 iPhone : Safari n'a pas navigator.vibrate ; toucher un interrupteur caché (input switch, iOS 18+) donne le petit « tic » du système, comme rf.js */var VIB=null;function vibre(){try{if(navigator.vibrate){navigator.vibrate(6);return}if(!VIB){VIB=d.createElement("label");VIB.setAttribute("aria-hidden","true");VIB.style.cssText="position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";VIB.innerHTML='<input type="checkbox" switch tabindex="-1">';d.body.appendChild(VIB)}VIB.click()}catch(e){}}
 
 /* ---------- icônes trait fin de la maquette (CIJ) ---------- */
 var P={"Accueil":"M10.5 3.9a2.4 2.4 0 0 1 3 0l6.3 5.2c.5.4.8 1.1.8 1.8v7.6a2.6 2.6 0 0 1-2.6 2.6h-2.7v-4.4a2 2 0 0 0-2-2h-2.6a2 2 0 0 0-2 2v4.4H6a2.6 2.6 0 0 1-2.6-2.6v-7.6c0-.7.3-1.4.8-1.8Z",
@@ -111,7 +111,7 @@ var CIBLE=null,CIBLEt=0;function roue(){var L=liste(),cur=courant();if(CIBLE){if
   var h="",cp="";for(var k=-4;k<=4;k++){var p=L[((i+k)%n+n)%n],v=p[0],on=k===0,b=badge(v);
     h+='<button type="button" role="tab" class="rx-m" data-rxv="'+v+'" data-k="'+k+'" aria-selected="'+on+'" aria-label="'+esc(p[1])+'" style="--k:'+k+'">'+
      '<span class="rx-mi">'+ic(p[1],1.5)+(b&&!on?'<em>'+b+'</em>':"")+'</span><span class="rx-ml">'+esc(p[1])+"</span></button>";
-    cp+='<span class="rx-m on rx-cp" style="--k:'+k+'"><span class="rx-mi">'+ic(p[1],1.6)+'</span><span class="rx-ml">'+esc(p[1])+"</span></span>"}
+    cp+='<span class="rx-m rx-cp" style="--k:'+k+'"><span class="rx-mi">'+ic(p[1],1.5)+'</span><span class="rx-ml">'+esc(p[1])+"</span></span>"}
   /* 24/12 (Cyril « la couleur de l'icône quand on change de page rend mal ») : la tuile foncée est une fenêtre fixe sur une
      2e rangée de menus en blanc qui glisse exactement comme la première : chaque menu devient blanc pile au moment où il
      passe sous la tuile, à moitié s'il est à moitié dessous (plus de menu blanc sur fond clair ni foncé sous la tuile) */
@@ -170,7 +170,7 @@ var SUITE=null;
 /* 24/12 8h39 RÈGLE Cyril « le bouton doit être accroché à la page » : la page est une BANDE collée à la roue.
    Un cran de roue = un écran de page, au doigt (la page voisine apparaît à côté) et au lâcher (même durée, même courbe
    que la roue). La page voisine doit avoir déjà été dessinée (chauffe() la prépare au repos) ; sinon ancien passage. */
-var ST=null,STD=340,STE="cubic-bezier(.32,.72,0,1)";
+var ST=null,STD=340,DUR=340,RVEL=0,RDX=0,STE="cubic-bezier(.32,.72,0,1)";
 function Wp(){return CO?innerHeight:innerWidth}
 function trp(x){return CO?"translate3d(0,"+x+"px,0)":"translate3d("+x+"px,0,0)"}
 /* filet de sécurité : aucune page ne garde un décalage ou un masquage de geste une fois le geste fini */
@@ -202,7 +202,7 @@ function stPose(x){var S=stDeb();if(!S)return;S.x=x;var a=Math.floor(-x/PAS),W=W
   Object.keys(S.P).forEach(function(m){if(!vu[m]&&S.P[m])stMontre(S.P[m],0,false)})}
 function stRange(){var S=ST;ST=null;if(!S)return;[teteEl,S.V].forEach(function(e){try{e.getAnimations().forEach(function(a){a.cancel()})}catch(_){}e.style.transform="";e.style.visibility=""});
   Object.keys(S.P).forEach(function(m){var o=S.P[m];if(!o)return;if(o.t.parentNode)o.t.parentNode.removeChild(o.t);o.s.style.transform="";o.s.style.visibility="";stLibre(o.s)});propre()}
-function anim(e,a,b,fin,ent){try{var A=e.animate([{transform:trp(a)},{transform:trp(b)}],{duration:STD,easing:STE,fill:ent?"backwards":"forwards"});if(fin)A.onfinish=fin;return A}catch(_){if(fin)fin()}}
+function anim(e,a,b,fin,ent){try{var A=e.animate([{transform:trp(a)},{transform:trp(b)}],{duration:DUR,easing:STE,fill:ent?"backwards":"forwards"});if(fin)A.onfinish=fin;return A}catch(_){if(fin)fin()}}
 /* lâché sans changer de menu : tout revient en place */
 function stRetour(){var S=ST;if(!S)return;var W=Wp(),n=0,f=function(){if(--n<=0&&ST===S)stRange()};
   [0].concat(Object.keys(S.P).map(Number)).forEach(function(m){var o=m?S.P[m]:{t:teteEl,s:S.V};if(!o||o.t.style.visibility==="hidden")return;
@@ -274,7 +274,11 @@ var tCHp=0;function chPlus(){clearTimeout(tCHp);tCHp=setTimeout(function(){(wind
 /* 24/12 une page déjà vue garde son contenu une fois cachée : on la remontre tout de suite (avant le calcul de
    l'Espace) pour qu'elle glisse avec la roue pendant que l'ancienne part : jamais d'écran vide entre les deux */
 function vueDe(v){var b=$("#nb-"+v),s=b&&b.dataset.v?d.getElementById("v-"+b.dataset.v):null;return s&&s._rxvu&&s.hidden?s:null}
-function roueVa(c){chFin();if(!c){roueDx(0,true);stRetour();return}var L=liste(),n=L.length,i=0,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
+function roueVa(c){chFin();
+  /* 24/12 (oui Cyril) : le lâcher garde l'élan du doigt. La courbe démarre à ~2,25 × la vitesse moyenne : on choisit la durée
+     pour que la roue et la page repartent à la vitesse du doigt (geste vif = arrivée vive, geste lent = pose douce), 200 à 340 ms */
+  var vv=RVEL,dd=Math.abs(-c*PAS-RDX);RVEL=0;DUR=STD;if(c&&vv&&Math.sign(-vv)===Math.sign(c)&&Math.abs(vv)>.15){DUR=Math.round(Math.max(200,Math.min(STD,2.25*dd/Math.abs(vv))))}
+  roueEl.style.setProperty("--rx-d",DUR+"ms");if(!c){roueDx(0,true);stRetour();return}var L=liste(),n=L.length,i=0,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
   var v=L[((i+c)%n+n)%n][0],id=++RVA,sd=c>0?1:-1;vibre();
   var part=function(){roueDx(-c*PAS,true);RANIM=Date.now()+1e6;var t0=Date.now();setTimeout(function rz(){if(id!==RVA){RANIM=0;return}if(courant()!==v&&Date.now()-t0<1200){setTimeout(rz,30);return}RANIM=0;prepPlus();chPlus();roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");majRoue();
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(id===RVA)roueEl.classList.remove("rx-gl")})})},360)};
@@ -313,7 +317,7 @@ function roueVa(c){chFin();if(!c){roueDx(0,true);stRetour();return}var L=liste()
     if(pris){RVA++;pts.push([ax(t),performance.now()]);if(pts.length>5)pts.shift();var m=4*PAS,x=Math.abs(dx)>m?Math.sign(dx)*(m+(Math.abs(dx)-m)*.3):dx;roueDx(x,false);stPose(x);cran()}}
   function fin(){if(x0==null)return;var xt=x0;x0=null;if(!pris){if(VTd){VTd=0;var B=$$(".rx-m:not(.rx-cp)",roueEl).filter(function(b){var q=b.getBoundingClientRect();return CO?xt>=q.top&&xt<=q.bottom:xt>=q.left&&xt<=q.right})[0];if(B)roueVa(+B.dataset.k)}return}VTd=0;roueEl._stop=Date.now();
     var a=pts[0],b=pts[pts.length-1],vx=b&&a&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0;/* px/ms : l'élan ajoute ~60 ms de course (comme la maquette : un glissé de 2 menus = 2 menus) */
-    var c=Math.round(-(dx+vx*60)/PAS);c=Math.max(-4,Math.min(4,c));roueVa(c)}
+    var c=Math.round(-(dx+vx*60)/PAS);c=Math.max(-4,Math.min(4,c));var m4=4*PAS;RDX=Math.abs(dx)>m4?Math.sign(dx)*(m4+(Math.abs(dx)-m4)*.3):dx;RVEL=vx;roueVa(c)}
   roueEl.addEventListener("touchstart",deb,{passive:true});roueEl.addEventListener("touchmove",mv,{passive:true});
   roueEl.addEventListener("touchend",fin);roueEl.addEventListener("touchcancel",fin);
   /* 24/12 pendant le fondu d'une page, le navigateur envoie les touchers à <html> : la roue et le + les reprennent d'après la place
