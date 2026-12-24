@@ -563,3 +563,8 @@ html.rx #rx .rx-tete.rx-told{position:absolute!important;margin:0!important;poin
 html.rx:not(#z0) #rx .rx-tete.rx-told,html.rx:not(#z0):not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vold{transition:none!important;will-change:transform,opacity}
 html.rx.rx-opan:not(#z0) #rx .rx-tete.rx-told,html.rx.rx-opan:not(#z0):not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vold{transition:none!important}
 html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vold[hidden]{display:block!important}
+
+/* 24/12 page déjà vue remontrée tout de suite pendant le changement de menu */
+html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vnew[hidden]{display:block!important}
+html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vdess{position:relative!important;z-index:2!important}
+html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vdess.vp-att>*{visibility:visible!important}

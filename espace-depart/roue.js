@@ -140,10 +140,10 @@ var CHG=0;function changePage(fn,vite){var id=++CHG;
 /* 24/12 Cyril « la page suit exactement le mouvement de la roue » (puis « il y a encore un décalage ») :
    au départ, une copie de la page affichée (carte + page) part avec la roue, même distance, même courbe, en s'effaçant ;
    pendant ce temps la nouvelle page se prépare dessous et arrive du côté opposé. Plus de passage figé, plus de temps mort. */
-var VOLD=null,TOLD=null,tOLD=0;window.__rxOld=window.__rxOld||[];
+var OLDR=null,VOLD=null,TOLD=null,tOLD=0;window.__rxOld=window.__rxOld||[];
 function finOld(){clearTimeout(tOLD);if(TOLD&&TOLD.parentNode)TOLD.parentNode.removeChild(TOLD);TOLD=null;
-  if(VOLD){var v=VOLD;v.classList.remove("rx-vold");v.removeAttribute("style");if(v._st)v.setAttribute("style",v._st);setTimeout(function(){var i=__rxOld.indexOf(v);if(i>=0)__rxOld.splice(i,1)},200)}VOLD=null}
-function partOld(c){finOld();var V=$("section.view:not([hidden])"),x0=parseFloat(R.style.getPropertyValue("--rx-pdx"))||0,o0=parseFloat(R.style.getPropertyValue("--rx-pop"));if(isNaN(o0))o0=1;
+  R.classList.remove("rx-opan");if(VOLD){var v=VOLD;try{v.getAnimations().forEach(function(a){a.cancel()})}catch(_){}v.classList.remove("rx-vold");v.removeAttribute("style");if(v._st)v.setAttribute("style",v._st);setTimeout(function(){var i=__rxOld.indexOf(v);if(i>=0)__rxOld.splice(i,1)},200)}VOLD=null}
+function partOld(c,att){finOld();var V=$("section.view:not([hidden])"),x0=parseFloat(R.style.getPropertyValue("--rx-pdx"))||0,o0=parseFloat(R.style.getPropertyValue("--rx-pop"));if(isNaN(o0))o0=1;
   if(!R.classList.contains("rx-pg"))x0=0,o0=1;
   R.classList.add("rx-opan");R.style.setProperty("--rx-podx",x0+"px");R.style.setProperty("--rx-poop",String(o0));
   /* la carte : copie posée exactement à la même place */
@@ -152,22 +152,42 @@ function partOld(c){finOld();var V=$("section.view:not([hidden])"),x0=parseFloat
   /* la page : elle reste dessinée (fixe, à sa place) le temps de partir */
   if(V){var r=V.getBoundingClientRect(),cs=getComputedStyle(V);__rxOld.push(V);V._st=V.getAttribute("style");
     V.style.cssText+=";position:fixed!important;left:"+(r.left-(CO?0:x0))+"px!important;top:"+(r.top-(CO?x0:0))+"px!important;width:"+r.width+"px!important;height:"+r.height+"px!important;padding-top:"+cs.paddingTop+"!important;margin:0!important;z-index:2!important;pointer-events:none!important;overflow:hidden!important";
-    V.classList.add("rx-vold");VOLD=V}
+    V.classList.add("rx-vold");VOLD=V;V._rxpt=cs.paddingTop;OLDR={l:r.left-(CO?0:x0),t:r.top-(CO?x0:0),w:r.width,h:r.height,p:cs.paddingTop}}else OLDR=null
   /* animations lancées hors du fil principal (elles continuent pendant que la nouvelle page se calcule) */
-  var tr=function(x){return CO?"translate3d(0,"+x+"px,0)":"translate3d("+x+"px,0,0)"},K=[{transform:tr(x0),opacity:o0},{transform:tr(-c*PAS*.82),opacity:o0*.7,offset:.45},{transform:tr(-c*PAS),opacity:0}],O={duration:440,easing:"cubic-bezier(.32,.72,0,1)",fill:"forwards"};
+  var tr=function(x){return CO?"translate3d(0,"+x+"px,0)":"translate3d("+x+"px,0,0)"},K=[{transform:tr(x0),opacity:o0},{transform:tr(-c*PAS*.62),opacity:o0*.3,offset:.38},{transform:tr(-c*PAS*.9),opacity:0,offset:.7},{transform:tr(-c*PAS),opacity:0}],O={duration:440,easing:"cubic-bezier(.32,.72,0,1)",fill:"forwards"};
+  /* att : la nouvelle page n'a jamais été ouverte (elle doit se calculer) : l'ancienne glisse avec la roue et reste
+     visible (pâlie) jusqu'à ce que la nouvelle soit prête, puis les deux se croisent : jamais d'écran vide */
+  if(att){K=[K[0],{transform:tr(-c*PAS*.82),opacity:o0*.72}];O={duration:260,easing:"cubic-bezier(.32,.72,0,1)",fill:"forwards"};
+    SUITE=function(){SUITE=null;[TOLD,VOLD].forEach(function(e){if(e&&e.animate)try{e.animate([{transform:tr(-c*PAS*.82),opacity:o0*.72},{transform:tr(-c*PAS),opacity:0}],{duration:170,easing:"cubic-bezier(.32,.72,0,1)",fill:"forwards"})}catch(_){}});clearTimeout(tOLD);tOLD=setTimeout(finOld,220)}}
   [TOLD,VOLD].forEach(function(e){if(e&&e.animate)try{e.animate(K,O)}catch(_){}});
-  tOLD=setTimeout(finOld,480)}
+  tOLD=setTimeout(att?function(){if(SUITE)SUITE();}:finOld,att?900:480)}
+var SUITE=null;
+/* 24/12 une page déjà vue garde son contenu une fois cachée : on la remontre tout de suite (avant le calcul de
+   l'Espace) pour qu'elle glisse avec la roue pendant que l'ancienne part : jamais d'écran vide entre les deux */
+function vueDe(v){var b=$("#nb-"+v),s=b&&b.dataset.v?d.getElementById("v-"+b.dataset.v):null;return s&&s._rxvu&&s.hidden?s:null}
 function roueVa(c){if(!c){roueDx(0,true);pageDx(0,true);return}var L=liste(),n=L.length,i=0,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
   var v=L[((i+c)%n+n)%n][0],id=++RVA,sd=c>0?1:-1;vibre();roueDx(-c*PAS,true);RANIM=Date.now()+360;
-  partOld(c);
+  var PV=!QON&&TC[v]?vueDe(v):null;
+  partOld(c,!PV);
   /* la vraie carte se cache le temps que la nouvelle arrive (la copie part avec la roue) */
   R.classList.add("rx-pan");R.classList.remove("rx-pg","rx-pgi","rx-pgo");R.style.setProperty("--rx-pdx","0px");R.style.setProperty("--rx-pop","1");teteEl.style.opacity="0";
   /* la roue et l'ancienne page sont lancées d'abord (elles tournent seules) ; la nouvelle page se calcule ensuite
      et arrive du côté opposé, même courbe, dès qu'elle est dessinée */
-  requestAnimationFrame(function(){setTimeout(function(){if(id!==RVA){teteEl.style.opacity="";return}CIBLE=v;CIBLEt=Date.now();if(TC[v]&&!QON){teteEl._h=TC[v];teteEl.innerHTML=TC[v]}aller(v);R.classList.remove("rx-pan");
-    var NV=$("section.view:not([hidden]):not(.rx-vold)"),tr=function(x){return CO?"translate3d(0,"+x+"px,0)":"translate3d("+x+"px,0,0)"},
-      K=[{transform:tr(sd*PAS),opacity:0},{transform:"translate3d(0,0,0)",opacity:1}],O={duration:380,delay:0,easing:"cubic-bezier(.32,.72,0,1)",fill:"backwards"};
-    [teteEl,NV].forEach(function(e){if(e&&e.animate)try{e.animate(K,O)}catch(_){}});teteEl.style.opacity=""},0)});
+  var tr=function(x){return CO?"translate3d(0,"+x+"px,0)":"translate3d("+x+"px,0,0)"},
+    K=[{transform:tr(sd*PAS),opacity:0},{transform:tr(sd*PAS*.4),opacity:.6,offset:.45},{transform:"translate3d(0,0,0)",opacity:1}],O={duration:420,delay:90,easing:"cubic-bezier(.32,.72,0,1)",fill:"backwards"},
+    tot=0;
+  function entre(es){es.forEach(function(e){if(e&&e.animate)try{e.animate(K,O)}catch(_){}})}
+  if(PV){/* la nouvelle carte et la page déjà prêtes entrent EN MÊME TEMPS que l'ancienne sort (fondu croisé) */
+    teteEl._h=TC[v];teteEl.innerHTML=TC[v];teteEl.style.opacity="";R.classList.remove("rx-pan");__rxOld.push(PV);if(OLDR){PV._st2=PV.getAttribute("style");PV.style.cssText+=";position:fixed!important;left:"+OLDR.l+"px!important;top:"+OLDR.t+"px!important;width:"+OLDR.w+"px!important;height:"+OLDR.h+"px!important;padding-top:"+(PV._rxpt||OLDR.p)+"!important;margin:0!important;z-index:3!important;pointer-events:none!important;overflow:hidden!important"}
+    PV.classList.add("rx-vnew");entre([teteEl,PV]);tot=1}
+  function lache(){if(!PV)return;PV.classList.remove("rx-vnew");if(OLDR){if(PV._st2==null)PV.removeAttribute("style");else PV.setAttribute("style",PV._st2)}var P=PV;if(VOLD){VOLD.style.setProperty("z-index","1","important");P.classList.add("rx-vdess");setTimeout(function(){P.classList.remove("rx-vdess")},520)}setTimeout(function(){var k=__rxOld.indexOf(P);if(k>=0)__rxOld.splice(k,1)},600)}
+  requestAnimationFrame(function(){setTimeout(function(){if(id!==RVA){teteEl.style.opacity="";lache();return}CIBLE=v;CIBLEt=Date.now();if(!tot&&TC[v]&&!QON){teteEl._h=TC[v];teteEl.innerHTML=TC[v]}if(PV&&!PV._vp){PV._vp=1;setTimeout(function(){PV._vp=null},0)}/* page déjà prête : vue-prete ne la recache pas */aller(v);R.classList.remove("rx-pan");
+    if(PV){lache();return}
+    /* page jamais ouverte : on attend qu'elle soit dessinée (vue-prete la garde cachée le temps des retouches), puis fondu croisé */
+    var NV=$("section.view:not([hidden]):not(.rx-vold)"),t0=Date.now();teteEl.style.opacity="0";if(NV)NV.style.opacity="0";
+    var tp=0,ok=0;(function pret(){if(id!==RVA){teteEl.style.opacity="";if(NV)NV.style.opacity="";return}var tn=performance.now();ok=tp&&tn-tp<34?ok+1:0;tp=tn;
+      if(Date.now()-t0<550&&((NV&&NV.classList.contains("vp-att"))||ok<2)){requestAnimationFrame(pret);return}
+      teteEl.style.opacity="";if(NV)NV.style.opacity="";O.delay=50;O.duration=380;entre([teteEl,NV]);if(SUITE)SUITE()})()},0)});
   setTimeout(function(){if(id!==RVA){RANIM=0;return}RANIM=0;prepPlus();roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");majRoue();
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(id===RVA)roueEl.classList.remove("rx-gl")})})},360)}
 (function(){var x0=null,y0=0,dx=0,pris=false,cr=0,pts=[];
@@ -232,6 +252,7 @@ function majTete(){var v=courant(),h;
   else if(v==="planning")h=planningHTML();
   else{h=teteHTML(v,lireTete(v));if(v===HORS&&hp())h+=fenLignes()}
   if(!QON)TC[v]=h;
+  var VV=$("section.view:not([hidden]):not(.rx-vold)");if(VV)VV._rxvu=1;
   if(teteEl._h!==h){var q=$("[data-rxq]",teteEl),qv=q?q.value:"",qf=q&&d.activeElement===q;teteEl._h=h;teteEl.innerHTML=h;
     var q2=$("[data-rxq]",teteEl);if(q2&&qv){q2.value=qv}if(q2&&qf)q2.focus()}
   /* Accueil : les lignes « À faire » s'arrêtent au-dessus du + (iPhone SE : moins de lignes, « Tout voir » montre le reste) */
