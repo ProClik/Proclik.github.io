@@ -19,12 +19,25 @@ var ST={envoyee:['Envoyée','todo'],conf:['Confirmée','warn'],livree:['Livrée'
 function aPrevoir(k){var c=CH[k];return ((c.four||[]).concat(c.extra||[])).filter(function(x){return x[2]==='à prévoir'})}
 function chantiersA(){return Object.keys(CH).filter(function(k){return CH[k].st!=='done'&&aPrevoir(k).length})}
 
-function vue(){var z=$('#a-cmd');if(!z)return;var K=chantiersA();
+/* 24/12 maquette (choix Cyril) : Achats = À commander (chantiers + demandes de prix) / Commandés / Livrés ; Mes prix passe dans Produits */
+var MODE='att';
+function vue(){var z=$('#a-cmd');if(!z)return;var K=chantiersA();z.dataset.mode=MODE;
+ var nC=CMD.filter(function(c){return c.st!=='livree'}).length,nL=CMD.length-nC;
+ [['cmd',nC],['liv',nL]].forEach(function(t){var b=$('#achseg [data-a='+t[0]+'] .dvw-n');if(b&&b.textContent!==String(t[1]||''))b.textContent=t[1]||''});
+ if(MODE!=='att'){var M=CMD.filter(function(c){return MODE==='liv'?c.st==='livree':c.st!=='livree'});
+  var f=M[0],hs=f?(SUP[f.sup]||{n:''}).n+(CH[f.ch]?' · '+CH[f.ch].n:''):'';
+  z.innerHTML='<div class="cf"><div class="grid2"><div class="col"><div class="card f2a-hero f2a-heroz"><small class="f2a-src">'+(MODE==='liv'?'Livrées':'En route')+'</small><div class="f2a-l"><b class="f2a-big">'+M.length+'</b><span class="f2a-u">'+(M.length>1?'commandes':'commande')+'</span></div><b class="f2a-qui">'+(MODE==='liv'?'En route : '+nC:'Livrées : '+nL)+'</b><small class="f2a-det">'+esc(hs)+'</small></div>'+(M.length?'<div class="card lst cf-l">'+M.map(function(c){var s=ST[c.st];return '<button class="cf-li" type="button" data-cmd="'+c.id+'"><span class="cf-av cf-doc">'+IC.cmd+'</span><span class="tx"><b>'+esc(SUP[c.sup].n)+'</b><small>'+esc(CH[c.ch]?CH[c.ch].n:'')+' · '+esc(c.d)+(c.quand?' · livraison '+esc(c.quand):'')+'</small></span><span class="cf-m"><span class="pill '+s[1]+'">'+s[0]+'</span></span></button>'}).join('')+'</div>':'<div class="card cf-rien"><b>'+(MODE==='liv'?'Rien de livré pour l\'instant':'Aucune commande en route')+'</b><span>'+(MODE==='liv'?'Une commande marquée livrée arrive ici, avec son bon de livraison.':'Une commande envoyée à un fournisseur arrive ici jusqu\'à sa livraison.')+'</span></div>')+
+  '<p class="hint">Les confirmations et bons de livraison du fournisseur se rangent tout seuls avec la commande.</p><span class="exemple">Exemples de démonstration · rien n\'est envoyé</span></div></div></div>';return}
  var h='<div class="cf"><div class="grid2"><div class="col">'+
   '<button class="btn go cf-go" type="button" data-cmdnew="'+(K[0]||'')+'"><span class="lab"><span class="ic">'+IC.cmd+'</span><span>Nouvelle commande</span></span></button>'+
-  (K.length?'<div class="sec-h"><h2>À commander</h2><span>pris dans vos chantiers</span></div><div class="card lst cf-l">'+K.map(function(k){var n=aPrevoir(k).length;return '<button class="cf-li" type="button" data-cmdnew="'+k+'"><span class="cf-av cf-doc">'+IC.plus+'</span><span class="tx"><b>'+esc(CH[k].n)+'</b><small>'+n+' article'+(n>1?'s':'')+' à prévoir</small></span><span class="go">›</span></button>'}).join('')+'</div>':'<div class="card cf-rien"><b>Rien à commander</b><span>Ce que vous ajoutez aux fournitures d\'un chantier arrive ici.</span></div>')+
-  '</div><div class="col"><div class="sec-h"><h2>Vos commandes</h2><span>de la plus récente</span></div><div class="card lst cf-l">'+CMD.map(function(c){var s=ST[c.st];return '<button class="cf-li" type="button" data-cmd="'+c.id+'"><span class="cf-av cf-doc">'+IC.cmd+'</span><span class="tx"><b>'+esc(SUP[c.sup].n)+'</b><small>'+esc(CH[c.ch]?CH[c.ch].n:'')+' · '+esc(c.d)+(c.quand?' · livraison '+esc(c.quand):'')+'</small></span><span class="cf-m"><span class="pill '+s[1]+'">'+s[0]+'</span></span></button>'}).join('')+'</div>'+
-  '<p class="hint">Les confirmations et bons de livraison du fournisseur se rangent tout seuls avec la commande.</p><span class="exemple">Exemples de démonstration · rien n\'est envoyé</span></div></div></div>';
+  (function(){var D=X.DP||[],DS={wait:['Sans réponse','todo'],recu:['Réponse lue','warn'],done:['Commandé','ok'],sent:['Envoyée','todo']},DOS=X.DOS||{},ini=function(n){return String(n||'').split(/\s+/).filter(function(w){return /^[A-ZÉÈÀ]/.test(w)}).map(function(w){return w[0]}).join('').slice(0,2)||'·'};
+   /* une seule liste : chantiers à commander, puis demandes de prix, puis vos fournisseurs (toucher = leur écrire), comme avant dans l'onglet Fournisseurs */
+   var li=K.map(function(k){var n=aPrevoir(k).length;return '<button class="cf-li" type="button" data-cmdnew="'+k+'"><span class="cf-av cf-doc">'+IC.plus+'</span><span class="tx"><b>'+esc(CH[k].n)+'</b><small>'+n+' article'+(n>1?'s':'')+' à prévoir</small></span><span class="go">›</span></button>'}).join('');
+   var dp=D.filter(function(x){return x.st!=='done'}).map(function(x){var su=SUP[x.sup]||{n:''},o=DOS[x.dos]||{n:'',t:''},t=DS[x.st]||['',''];return '<button class="cf-li" type="button" data-cmdp="'+esc(x.id)+'"><span class="cf-av f2a-ini">'+esc(ini(su.n))+'</span><span class="tx"><b>'+esc(su.n)+'</b><small>'+esc([o.n,o.t].filter(Boolean).join(' · '))+'</small></span><span class="cf-m"><span class="pill '+t[1]+'">'+t[0]+'</span></span></button>'}).join('');
+   var fo=Object.keys(SUP).map(function(k){var su=SUP[k];return '<a class="cf-li" href="mailto:'+esc(su.m||'')+'" style="color:inherit;text-decoration:none"><span class="cf-av f2a-ini">'+esc(ini(su.n))+'</span><span class="tx"><b>'+esc(su.n)+'</b><small>'+esc(su.t||'Fournisseur')+' · lui écrire</small></span><span class="go">›</span></a>'}).join('');
+   var g=function(t,n){return '<div class="fvw-gt"><b>'+t+'</b><span>'+n+'</span></div>'};
+   return li||dp||fo?'<div class="card lst cf-l">'+(li?g('Pris dans vos chantiers',K.length)+li:'')+(dp?g('Demandes de prix',D.filter(function(x){return x.st!=='done'}).length)+dp:'')+(fo?g('Vos fournisseurs',Object.keys(SUP).length)+fo:'')+'</div>':'<div class="card cf-rien"><b>Rien à commander</b><span>Ce que vous ajoutez aux fournitures d\'un chantier arrive ici.</span></div>'})()+
+  '</div></div></div>';
  z.innerHTML=h;}
 
 /* Préparer une commande : cocher, choisir le fournisseur, la livraison, puis deux appuis */
@@ -53,17 +66,25 @@ function fiche(id){var c=CMD.filter(function(x){return x.id===id})[0];if(!c)retu
 
 /* Achats : un troisième choix « Commandes », et son panneau */
 (function(){var seg=$('#achseg'),four=$('#a-four');if(!seg||!four||$('#a-cmd'))return;
- seg.insertAdjacentHTML('beforeend','<button role="tab" data-a="cmd" aria-selected="false">Commandes</button>');
- var p=document.createElement('div');p.id='a-cmd';p.className='pv2';p.hidden=true;four.parentNode.appendChild(p);
- seg.lastElementChild.addEventListener('click',function(){$$('#v-prix .pv2').forEach(function(x){x.hidden=x.id!=='a-cmd'});$$('#achseg button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.a==='cmd'))});vue()});
- vue();})();
+ var p=document.createElement('div');p.id='a-cmd';p.className='pv2';four.parentNode.insertBefore(p,four);
+ var bf=seg.querySelector('[data-a=four]'),bp=seg.querySelector('[data-a=prix]');if(bf)bf.textContent='À commander';if(bp)bp.hidden=true;
+ seg.insertAdjacentHTML('beforeend','<button role="tab" data-a="cmd" aria-selected="false">Commandés <span class="dvw-n"></span></button><button role="tab" data-a="liv" aria-selected="false">Livrés <span class="dvw-n"></span></button>');
+ if(bp)seg.appendChild(bp);
+ var old=window.achPane;
+ window.achPane=function(a){if(a==='prix'){if(window.PCPRIX)return window.PCPRIX();return old&&old(a)}
+  MODE=a==='cmd'||a==='liv'?a:'att';
+  $$('#v-prix .pv2').forEach(function(x){x.hidden=x.id!=='a-cmd'});
+  $$('#achseg button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.a===(MODE==='att'?'four':MODE)))});vue()};
+ seg.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-a]');if(!b)return;e.stopPropagation();window.achPane(b.dataset.a)},true);
+ window.achPane('four');})();
 /* Fiche du chantier : « Commander » sous les fournitures */
 var chx=$('#chx');if(chx)new MutationObserver(function(){var f=$('#ch-four'),k=X.curCh&&X.curCh();if(!f||!k||f.querySelector('[data-cmnew2]')||!CH[k]||CH[k].st==='done')return;
  var tu=f.querySelector('.fo-tus');/* 7/12 : en tuile à côté d'Achats et Livraisons (résumé des fournitures) */
  if(tu)tu.insertAdjacentHTML('beforeend','<button type="button" class="fo-tu cm-ch" data-cmnew2="'+k+'"><span class="fo-ti">'+IC.cart+'</span><b>Commander</b><small>les fournitures</small></button>');
  else f.insertAdjacentHTML('beforeend','<button type="button" class="btn sm cm-ch" data-cmnew2="'+k+'">'+IC.cmd+'Commander les fournitures</button>')}).observe(chx,{childList:true,subtree:true});
 
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cmdnew],[data-cmnew2],[data-cmd],[data-cmadd],[data-cmliv],[data-cmarm],[data-cmgo],[data-cmliv2]');if(!b)return;var a=function(n){return b.getAttribute(n)};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cmdp],[data-cmdnew],[data-cmnew2],[data-cmd],[data-cmadd],[data-cmliv],[data-cmarm],[data-cmgo],[data-cmliv2]');if(!b)return;var a=function(n){return b.getAttribute(n)};
+ if(b.hasAttribute('data-cmdp')){var r=document.querySelector('#dplist [data-dp="'+a('data-cmdp')+'"]');if(r)r.click();return}
  if(b.hasAttribute('data-cmdnew'))form(a('data-cmdnew'));
  else if(b.hasAttribute('data-cmnew2'))form(a('data-cmnew2'));
  else if(b.hasAttribute('data-cmd'))fiche(a('data-cmd'));

@@ -21,7 +21,7 @@ function micro(){var l=$(".pr-q",v);if(!l||!SR||$(".f2p-mic",l))return;var b=d.c
     r.onend=function(){b.classList.remove("on")};r.start()}catch(x){b.classList.remove("on")}})}
 function range(){var c=$(":scope>.cf",v);if(!c)return;var s=seg(),fams=$$(".sec-h.pr-fam",c),liste=s!=="cliky";
   /* en-tête et onglet « Fournitures » */
-  var t=$('[data-prodseg="produit"] span',c);if(t&&t.textContent!=="Fournitures")t.textContent="Fournitures";
+  var t=$('[data-prodseg="produit"] span',c);if(t&&t.textContent!=="Mes produits")t.textContent="Mes produits";
   if(!liste){FAM=null}
   if(FAM&&!fams.some(function(f){return nomF(f)===FAM})&&!q())FAM=null;
   root.classList.toggle("f2p-in",!!FAM);c.classList.toggle("f2p-fam",!!FAM);c.classList.toggle("f2p-acc",liste&&!FAM&&!q());

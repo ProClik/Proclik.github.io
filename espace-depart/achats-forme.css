@@ -66,3 +66,8 @@ html.f2on body:not(#z) #v-prix:not(#z)>.row>.f2a-hd{order:-1;margin:4px 0 2px}
 html.f2on body:not(#z) #v-prix:not(#z) #upd .upd>div:first-child small b{font-size:inherit!important;display:inline!important}
 html.f2on body:not(#z) #v-prix:not(#z) .f2a-hd{order:5!important;grid-column:1/-1}
 html.f2on body:not(#z) #v-prix:not(#z) :is(#f2a-hero4,#f2a-heroc) .card.f2a-hero{background:var(--z-tile)!important;box-shadow:var(--z-ombre)!important;padding:16px!important;border-radius:22px!important;margin-bottom:18px!important}
+/* 24/12 : titres de groupe de la liste À commander (comme Dépenses) */
+html body:not(#z) #v-prix:not(#z) .fvw-gt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 4px 4px;font-size:13px}
+html body:not(#z) #v-prix:not(#z) .fvw-gt b{font-weight:800}
+html body:not(#z) #v-prix:not(#z) .fvw-gt span{color:var(--muted);font-size:12px}
+html body:not(#z) #v-prix:not(#z) .card.lst .fvw-gt+.cf-li{border-top:0!important}

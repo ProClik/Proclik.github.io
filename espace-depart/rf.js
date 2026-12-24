@@ -760,7 +760,7 @@ var PG={
  clients:{tabs:".clw-f .clw",add:".cf-go[data-cadd]",q:".cf-cherche",hero:heroClients},
  depenses:{tabs:".dvw-f .dvw-t",add:".cf-go[data-depadd]",mois:".dp-mois",hero:heroDepenses},
  produits:{tabs:".prw-t .prw-d",add:".cf-go[data-prodnew]",q:".pr-q",hero:heroProduits},
- prix:{tabs:"#achseg button",add:".f2a-plus",tete:".f2a-hd",hero:heroPrix},
+ prix:{tabs:"#achseg button:not([hidden])",add:".f2a-plus",tete:".f2a-hd",hero:heroPrix},
  cotes:{add:".ct-go",tete:".row",ligne:function(V){return "Fenêtres, portes et volets · une question à la fois"},corps:corpsCotes},
  reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete",ligne:function(V){var o=$(".rs-tag .opt-s",V),c=$("[data-rs=comptes] small",V);return o?esc(txt(o))+(c?" · "+esc(txt(c)):""):""},corps:corpsReseaux},
  predevis:{tabs:"#vpd .pdv-pills button",add:"#vpd .pdv-big",hero:heroPredevis}

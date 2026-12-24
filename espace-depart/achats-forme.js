@@ -72,7 +72,7 @@ function prix(){var U=$("#upd");if(!U)return;
   var ad=$("#a-prix .adds");if(ad&&!$("#a-prix .f2a-ha")){var p=d.createElement("p");p.className="hint f2a-ha";p.textContent="Vous ne tapez jamais vos prix : ProClik les lit pour vous.";ad.parentNode.insertBefore(p,ad.nextSibling)}}
 
 /* ---- Commandes : le chantier à commander en grand ---- */
-function cmd(){var z=$("#a-cmd");if(!z||!$(".cf",z))return;var K=aCmd(),k=K[0],hero=$("#f2a-heroc",z);
+function cmd(){var z=$("#a-cmd");if(!z||!$(".cf",z))return;if(z.dataset.mode&&z.dataset.mode!=="att"){var h0=$("#f2a-heroc",z);if(h0)h0.parentNode.removeChild(h0);return}var K=aCmd(),k=K[0],hero=$("#f2a-heroc",z);
   if(!k){if(hero)hero.parentNode.removeChild(hero)}
   else{var c=CH[k],n=aPrevoir(k).length,sous=[c.st==="run"||c.st==="cours"?"Chantier en cours":"Chantier",c.v||c.ville||""].filter(Boolean).join(" · ");
     var h='<div class="sec-h f2a-sh"><h2>À commander</h2><span>pris dans vos chantiers</span></div><div class="card f2a-hero"><small class="f2a-src">'+esc(sous)+'</small>'+

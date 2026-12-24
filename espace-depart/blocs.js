@@ -136,9 +136,9 @@
       act=L.filter(function(x){return x.st==="run"||x.st==="cours"}),moy=0;act.forEach(function(x){try{moy+=P.avc(x)}catch(e){}});
       var N=bs.map(function(b){var i=b.querySelector("i");return i?(parseInt(txt(i),10)||0):L.length});
       return {b:bs,N:N,S:[N[0]?"chantiers ouverts":"aucun en cours","depuis le début"],T:[N[0]?"chaud":"",""]}},
-    prix:function(v){var bs=$$("#achseg button",v);if(bs.length<3)return null;var D=P.DP||[],C=P.CMD?P.CMD():[],k=function(x){return D.filter(function(d){return d.st===x}).length},
+    prix:function(v){var bs=$$("#achseg button:not([hidden])",v);if(bs.length<3)return null;var D=P.DP||[],C=P.CMD?P.CMD():[],k=function(x){return D.filter(function(d){return d.st===x}).length},
       w=k("wait"),r=k("recu"),c=C.filter(function(x){return x.st==="envoyee"||x.st==="conf"}).length;
-      return {b:bs,N:[w+r,"",c],S:[r?nb(r,"réponse","réponses"):w?"en attente":"aucune demande","vos tarifs",c?"en route":"rien en route"],T:[r?"chaud":"","",""],I:["camion","euro","boite"]}},
+      var l=C.filter(function(x){return x.st==="livree"}).length;return {b:bs,N:[w+r,c,l],S:[r?nb(r,"réponse","réponses"):w?"en attente":"aucune demande",c?"en route":"rien en route",l?"livrées":"rien de livré"],T:[r?"chaud":"","",""],I:["camion","boite","euro"]}},
     produits:function(v){var c=$(".cf.pr",v),bs=c?$$(":scope>.dv-seg button",c):[];if(bs.length<3)return null;
       var N=bs.map(function(b){var i=b.querySelector("i");return i?(parseInt(txt(i),10)||0):""});return {b:bs,N:N,S:["fournitures","main-d'œuvre","référence"],T:["","",""]}},
     clients:function(v){var c=$(".cl",v),bs=c?$$(":scope>.cl-seg button",c):[];if(bs.length<3)return null;
