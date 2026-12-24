@@ -71,3 +71,7 @@ html body:not(#z) #v-prix:not(#z) .fvw-gt{display:flex;justify-content:space-bet
 html body:not(#z) #v-prix:not(#z) .fvw-gt b{font-weight:800}
 html body:not(#z) #v-prix:not(#z) .fvw-gt span{color:var(--muted);font-size:12px}
 html body:not(#z) #v-prix:not(#z) .card.lst .fvw-gt+.cf-li{border-top:0!important}
+/* 24/12 PC / iPad : les listes d'Achats et Mes prix (dans Produits) sur une seule colonne pleine largeur */
+html body:not(#z) #a-cmd:not(#z) .grid2,html body:not(#z) #pr-prix:not(#z) .grid2{display:block!important}
+html body:not(#z) #pr-prix:not(#z) .grid2>.col+.col{margin-top:12px}
+html body:not(#z) #v-prix:not(#z)>#a-cmd{flex:1 1 100%;width:100%;min-width:0}

@@ -439,7 +439,7 @@ function vue(){var v=$('#v-produits');if(!v)return;rendPrix(document.createEleme
     h+='<div class="sec-h pr-fam"><h2>'+(icone(i)?'<span class="pr-fi">'+icone(i)+'</span>':'')+esc(f)+'</h2><span>'+G[f].length+'</span></div><div class="card lst cf-l">'+G[f].map(ligne).join('')+'</div>'})}
   if(seg==='prestation')h+='<p class="hint">Une prestation, c\'est un ouvrage tout compris à un prix : « Pose cloison simple peau, laine 45 mm, montant 48 accolé, hauteur 2,50 m · 50 €/m² ». Elle s\'ajoute d\'un appui au pré-devis.</p>';
   if(L.some(function(p){return p.ex}))h+='<span class="exemple">Lignes « exemple » : à garder, modifier ou supprimer</span>';}
- var c=v.querySelector(':scope>.cf');if(!c){v.innerHTML='';c=document.createElement('div');c.className='cf pr';v.appendChild(c)}c.innerHTML=h;rendPrix(v);
+ var c=v.querySelector(':scope>.cf');if(!c){v.innerHTML='';c=document.createElement('div');c.className='cf pr';v.appendChild(c)}c.innerHTML=h;rendPrix(v);if(seg==='prix'){[80,400,1200].forEach(function(t){setTimeout(function(){if(seg==='prix'&&!v.hidden)v.dispatchEvent(new Event('click'))},t)})}
  var ic=$('#pr-qc');if(ic)ic.addEventListener('input',function(){qc=ic.value;var s=ic.selectionStart;vue();var n=$('#pr-qc');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(e){}}});
  var inp=$('#pr-q');if(inp)inp.addEventListener('input',function(){q=inp.value;var s=inp.selectionStart;vue();var n=$('#pr-q');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(e){}}});}
 
