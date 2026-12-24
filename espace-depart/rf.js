@@ -761,7 +761,7 @@ var PG={
  depenses:{tabs:".dvw-f .dvw-t",add:".cf-go[data-depadd]",mois:".dp-mois",hero:heroDepenses},
  produits:{tabs:".prw-t .prw-d",add:".cf-go[data-prodnew]",q:".pr-q",hero:heroProduits},
  prix:{tabs:"#achseg button:not([hidden])",add:".f2a-plus",tete:".f2a-hd",hero:heroPrix},
- cotes:{add:".ct-go",tete:".row",ligne:function(V){return "Fenêtres, portes et volets · une question à la fois"},corps:corpsCotes},
+ cotes:{tabs:".ct-seg2 button",add:".ct-go",tete:".row",hero:heroCotes,corps:corpsCotes},
  reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete",ligne:function(V){var o=$(".rs-tag .opt-s",V),c=$("[data-rs=comptes] small",V);return o?esc(txt(o))+(c?" · "+esc(txt(c)):""):""},corps:corpsReseaux},
  predevis:{tabs:"#vpd .pdv-pills button",add:"#vpd .pdv-big",hero:heroPredevis}
 };
@@ -853,24 +853,32 @@ var CTD={
  c:/* relevé : la fenêtre en perspective, points mesurés */ '<svg viewBox="0 0 200 150" class="rf-des"><g class="t"><path d="M50 30l100-16v122l-100-14z"/><path d="M58 37l84-13v104l-84-12z"/><path d="M100 30v91"/><path d="M50 30l-12 6v92l12-6" class="p"/></g><g class="c"><path d="M50 30l100-16" class="m"/><path d="M150 14v122" class="m"/><circle cx="50" cy="30" r="3"/><circle cx="150" cy="14" r="3"/><circle cx="150" cy="136" r="3"/><circle cx="50" cy="122" r="3"/><text x="96" y="14">1</text><text x="160" y="78">2</text></g></svg>'};
 function ctDes(){var k=lsG("pc-rf-ctdes","a");return CTD[k]?k:"a"}
 /* Prise de cotes : grande tuile noire (comme la tuile urgente de l'Accueil) + 3 tuiles + la liste en cartes du Planning */
-function corpsCotes(V){var go=$(".ct-go",V);if(!go)return null;var L=$$(".ct-r",V);
+/* 24/12 maquette (Cyril : « comme la maquette ») : onglets À faire / Faites ; À faire = les clients qui attendent leur prise de cotes
+   (les mêmes que la prise de cotes propose), Fenêtres / Portes / Volets gardés dessous ; Faites = vos prises de cotes */
+function ctAFaire(){var N=[],vu={};((lsG("pc-vrai-liste",null)||{}).demandes||[]).forEach(function(x){var n=String(x.client||"").trim();if(n&&!vu[n]){vu[n]=1;N.push(n+(x.ville?" · "+x.ville:""))}});
+  if(!N.length&&!root.classList.contains("pcvrai"))N=["M. et Mme Durand · Voiron"];return N}
+function ctOnglets(V){var L=$$(".ct-r",V),N=ctAFaire(),s=$(".ct-seg2",V),k=lsG("pc-ct-tab","fa");
+  if(!s){s=d.createElement("div");s.className="ct-seg2";s.hidden=true;s.innerHTML='<button type="button" data-ctt="fa">À faire <span class="dvw-n"></span></button><button type="button" data-ctt="fi">Faites <span class="dvw-n"></span></button>';V.appendChild(s);
+    s.addEventListener("click",function(e){var b=e.target.closest("[data-ctt]");if(!b)return;lsS("pc-ct-tab",b.getAttribute("data-ctt"));ctOnglets(V)})}
+  $$("button",s).forEach(function(b){var on=String(b.getAttribute("data-ctt")===k),n=b.getAttribute("data-ctt")==="fa"?N.length:L.length,e=$(".dvw-n",b);if(b.getAttribute("aria-selected")!==on)b.setAttribute("aria-selected",on);if(e.textContent!==String(n||""))e.textContent=n||""});
+  return k}
+function heroCotes(V){var L=$$(".ct-r",V),N=ctAFaire();return {k:"À faire",n:String(N.length),u:N.length>1?"prises de cotes":"prise de cotes",s:"Faites : "+L.length}}
+function corpsCotes(V){var go=$(".ct-go",V);if(!go)return null;var L=$$(".ct-r",V),TAB=ctOnglets(V);
   [go,$(".lead",V),$(".ct-l",V),$(".ct-vide",V)].forEach(function(e){if(e&&!e.classList.contains("rf-cache"))e.classList.add("rf-cache")});
   var ic=go.querySelector("svg"),fen=L.length?$(".ct-r .i svg",V):null;
   /* les chantiers proposés = ceux que la prise de cotes propose elle-même (mêmes demandes, même ordre) */
-  var N=[],vu={};((lsG("pc-vrai-liste",null)||{}).demandes||[]).forEach(function(x){var n=String(x.client||"").trim();if(n&&!vu[n]){vu[n]=1;N.push(n+(x.ville?" · "+x.ville:""))}});
-  if(!N.length&&!root.classList.contains("pcvrai"))N=["M. et Mme Durand · Voiron"];N=N.slice(0,3);
+  var N=ctAFaire().slice(0,3);
   /* départ choisi par Cyril (4/12 8h21, « la A ») : la fenêtre en pointillés, cotée L × H, et « Mesurer une fenêtre » au milieu ;
      en haut les chantiers (le premier = le plus récent, c'est lui que « Mesurer » ouvre) */
   var GH='<svg viewBox="0 0 300 200" class="rf-des rf-gh"><g class="t"><rect x="90" y="8" width="120" height="160" rx="2"/><rect x="96" y="14" width="108" height="148" rx="1"/><path d="M150 8v160"/><path d="M145 14L100 88l45 74M155 14l45 74-45 74" class="p"/></g><g class="c"><path d="M90 182h120M90 177v10M210 177v10"/><path d="M76 8v160M71 8h10M71 168h10"/><text x="150" y="198">L</text><text x="64" y="92">H</text><text x="218" y="20" class="v">vu de</text><text x="218" y="33" class="v">l’intérieur</text></g></svg>';
   var g0=N.length?"ch:"+N[0]:"add";
-  var h='<div class="rftl rf-dk rf-ctgo">'+(N.length?'<span class="rf-ctst">'+N.map(function(n,i){return '<span class="rfpill'+(i?"":" on")+'" role="button" tabindex="0" data-rfg="ch:'+esc(n)+'">'+esc(n.split(" · ")[0])+'</span>'}).join("")+'</span>':"")+
-   '<button type="button" class="rf-desw" data-rfg="'+esc(g0)+'">'+GH+'<span class="rf-hint">'+I.plus+'Mesurer une fenêtre</span></button>'+
-   '<span class="rf-bot"><b style="font-size:21px">'+(L.length?"Nouvelle prise de cotes":"Rien de mesuré pour l’instant")+'</b><small>Fenêtres, portes et volets, une question à la fois</small></span></div>';
-  h+='<div class="rf-ct3">'+[["Fenêtres",'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M12 3v18M5 12h14"/>'],["Portes",'<rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r=".9"/>'],["Volets",'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 7h14M5 11h14M5 15h14"/>']].map(function(x){return '<button type="button" class="rftl rf-ctk" data-rfg="add"><span class="rfic">'+sv(x[1])+'</span><b>'+x[0]+'</b></button>'}).join("")+'</div>';
-  h+='<div class="rf-sh"><b>Vos prises de cotes</b>'+(L.length?"<small>"+L.length+"</small>":"")+'</div>';
-  if(L.length)h+='<div class="rf-ctl">'+L.map(function(r){var k=r.dataset.ctOpen;r.dataset.rfpx="ct"+k;var b=$("b",r),sm=$("small",r),em=$("em",r);
+  var T3='<div class="rf-ct3">'+[["Fenêtres",'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M12 3v18M5 12h14"/>'],["Portes",'<rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r=".9"/>'],["Volets",'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 7h14M5 11h14M5 15h14"/>']].map(function(x){return '<button type="button" class="rftl rf-ctk" data-rfg="add"><span class="rfic">'+sv(x[1])+'</span><b>'+x[0]+'</b></button>'}).join("")+'</div>';
+  var h='';
+  if(TAB==="fi"){  if(L.length)h+='<div class="rf-ctl">'+L.map(function(r){var k=r.dataset.ctOpen;r.dataset.rfpx="ct"+k;var b=$("b",r),sm=$("small",r),em=$("em",r);
     return '<button type="button" class="rfcd" data-rfg="px:ct'+esc(k)+'"><span class="rf-rb">'+(fen?fen.outerHTML:"")+'</span><span class="rf-x"><b>'+esc(txt(b))+'</b><small>'+esc(txt(sm))+'</small></span>'+(em?'<span class="rf-st2">'+esc(txt(em).replace(" ✓",""))+'</span>':"")+'</button>'}).join("")+'</div>';
-  else h+='<div class="rfgap rf-l" data-rfg="add">'+esc(txt($(".ct-vide",V))||"Aucune prise de cotes pour l’instant.")+'</div>';
+  else h+='<div class="rfgap rf-l" data-rfg="add">'+esc(txt($(".ct-vide",V))||"Aucune prise de cotes pour l’instant.")+'</div>';}
+  else{h+=N.length?'<div class="rf-ctl">'+N.map(function(n){var p=n.split(" · ");return '<button type="button" class="rfcd" data-rfg="ch:'+esc(n)+'"><span class="rf-rb">'+(ic?ic.outerHTML:"")+'</span><span class="rf-x"><b>'+esc(p[0])+'</b><small>'+esc(p[1]||"Prise de cotes")+'</small></span><span class="rf-st2">Mesurer</span></button>'}).join("")+'</div>':'<div class="rfgap rf-l" data-rfg="add">Personne n’attend sa prise de cotes.</div>';
+   h+=T3}
   return h}
 /* Réseaux : les posts en rangées du Planning Semaine (jour à gauche, carte à droite ; l'idée de Cliky à relire en noir),
    dessous deux tuiles : Messages reçus, Vos comptes */
