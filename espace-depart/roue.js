@@ -205,6 +205,7 @@ function majTete(){var v=courant(),h;
   /* Accueil : les lignes « À faire » s'arrêtent au-dessus du + (iPhone SE : moins de lignes, « Tout voir » montre le reste) */
   if(v==="accueil"&&!TAB){var Ls=$$(".rx-l[data-rxaf]",teteEl),dl=Ls[Ls.length-1],pt=plus.getBoundingClientRect().top;
     if(dl&&AFN>1&&dl.getBoundingClientRect().bottom>pt-10){AFN--;teteEl._h="";faire2();return}}
+  if(v==="accueil"&&TAB)courbe();
   var fl=$(".rx-fl",teteEl);if(fl){var mh=Math.max(124,Math.round(plus.getBoundingClientRect().top-14-fl.getBoundingClientRect().top))+"px";if(fl.style.maxHeight!==mh)fl.style.maxHeight=mh}
   hauteur()}
 var AFN=4;addEventListener("resize",function(){AFN=4});
@@ -268,33 +269,44 @@ function modeTab(){var w=innerWidth,h=innerHeight,t=w>=740&&h>=600,c=t&&w>h,p=c&
   PAS=c?88:t?102:73.3;R.style.setProperty("--rx-pas",PAS+"px");
   var z=p?Math.min(w/1180,h/820):1;R.style.setProperty("--rx-z",String(Math.round(z*1000)/1000))}
 var MODE0="";modeTab();MODE0=TAB+"/"+CO+"/"+PCZ;
-addEventListener("resize",function(){modeTab();var m=TAB+"/"+CO+"/"+PCZ;if(m!==MODE0){MODE0=m;teteEl._h="";roueDx(0,true);majTete()}});
+addEventListener("resize",function(){modeTab();var m=TAB+"/"+CO+"/"+PCZ;if(m!==MODE0){MODE0=m;teteEl._h="";roueDx(0,true);majTete()}else if(TAB)courbe()});
 function dur(e){var m=A.hm(e.e||e.s)-A.hm(e.s);if(!(m>0))return "";if(m<60)return m+" min";var h=Math.floor(m/60),r=m%60;return h+" h"+(r?" "+p2(r):"")}
 function objet(e,lieu){var w=String(e.w||"").split(" · ").filter(function(x){return x&&x!==lieu});return cap(w.join(" · "))}
 function telDe(e){try{var x=e.x||{},C=X.CH||{},c=null;Object.keys(C).forEach(function(k){var y=C[k];if(!c&&y&&(y.id===x.ch||y.n===e.t))c=y});var t=x.tel||(c&&c.tel)||"";
   if(!t&&c&&X.DOS){var D=[].concat(X.DOS||[]).filter(function(o){return o&&(o.id===c.dos||o.contact===c.dos)})[0];t=D&&(D.tel||D.phone)||""}return String(t||"")}catch(_){return ""}}
 var T_EUR=function(n){var s=(Math.round((n||0)*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/[\u202f\u00a0]/g,"\u00a0"),i=s.lastIndexOf(",");return [s.slice(0,i),s.slice(i)+"\u00a0€"]};
-/* chiffre d'affaires : factures de l'année mois par mois (HT) ; compte de démonstration = exemple, comme « Mes chiffres » */
-function dateFa(f){var s=f.date||f.issue_date||f.env||f.paye||f.cree||"";var m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3],12);
-  m=String(s).match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);if(!m)return null;var t=auj(),y=m[3]?(+m[3]<100?2000+(+m[3]):+m[3]):t.getFullYear(),x=new Date(y,+m[2]-1,+m[1],12);if(!m[3]&&x>t)x.setFullYear(y-1);return x}
-function caData(){var t=auj(),y=t.getFullYear(),M=[0,0,0,0,0,0,0,0,0,0,0,0],P=[0,0,0,0,0,0,0,0,0,0,0,0],enc=0,ht=function(f){try{return X.cf.ftot(f).ht}catch(e){return +f.ht||0}};
-  var V=window.PCV&&PCV.factures,L=V||(F.fa?F.fa():[])||[];
-  L.forEach(function(f){var h=V?(+f.ht||0):ht(f),dx=dateFa(f);if(V?(f.statut==="sent"||f.statut==="partial"):f.st==="attente")enc+=h;if(!dx)return;if(dx.getFullYear()===y)M[dx.getMonth()]+=h;else if(dx.getFullYear()===y-1)P[dx.getMonth()]+=h});
-  if(!window.PCSANSDEMO){/* démo : exemple (mêmes chiffres que la maquette validée) */M=[6240,7700,5680,8900,7820,9300,6870,7460,9200,8800,7900,8450];P=[5600,6400,5100,7300,7000,7700,6200,6600,7500,7100,9000,8700];if(!enc)enc=1445}
+/* chiffre d'affaires (Cyril 24/12 : vraies données, jamais d'exemple) : factures PAYÉES de l'année, mois par mois (HT, avoirs déduits),
+   comparées à l'année d'avant et au mois d'avant ; moyenne = total / mois écoulés ; À encaisser = factures envoyées pas encore payées.
+   Vrai compte = factures du serveur (PCV.factures) ; compte de démonstration = ses factures de démonstration (les mêmes que la page Factures). */
+function dateFa(f,paye){var s=paye?(f.paye||f.paid_at||f.date||f.env):(f.date||f.env||f.cree)||"";s=String(s||"");var m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3],12);
+  m=s.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);if(!m)return null;var t=auj(),y=m[3]?(+m[3]<100?2000+(+m[3]):+m[3]):t.getFullYear(),x=new Date(y,+m[2]-1,+m[1],12);if(!m[3]&&x>t)x.setFullYear(y-1);return x}
+function caData(){var t=auj(),y=t.getFullYear(),M=[0,0,0,0,0,0,0,0,0,0,0,0],P=[0,0,0,0,0,0,0,0,0,0,0,0],enc=0,np=0,ht=function(f){try{return X.cf.ftot(f).ht}catch(e){return +f.ht||0}};
+  var V=window.PCV&&PCV.factures,L=V||(window.PCSANSDEMO?null:(F.fa?F.fa():[]));
+  if(!L)return {charge:true,y:y};
+  L.forEach(function(f){var h=V?(+f.ht||0)*(f.type==="avoir"?-1:1):ht(f),paye=V?f.statut==="paid":f.st==="payee";
+    if(V?(f.statut==="sent"||f.statut==="partial"):f.st==="attente")enc+=h;if(!paye)return;var dx=dateFa(f,true);if(!dx)return;
+    if(dx.getFullYear()===y){M[dx.getMonth()]+=h;np++}else if(dx.getFullYear()===y-1)P[dx.getMonth()]+=h});
   var c=t.getMonth(),an=M.slice(0,c+1).reduce(function(a,b){return a+b},0),pr=P.slice(0,c+1).reduce(function(a,b){return a+b},0);
-  return {M:M,c:c,y:y,an:an,ev:pr>0?Math.round((an-pr)/pr*100):null,em:c&&M[c-1]>0?Math.round((M[c]-M[c-1])/M[c-1]*100):null,moy:an/(c+1),enc:enc}}
-var CAM=null;/* mois montré au doigt sur la courbe */
+  return {M:M,c:c,y:y,np:np,an:an,ev:pr>0?Math.round((an-pr)/pr*100):null,em:c&&M[c-1]>0?Math.round((M[c]-M[c-1])/M[c-1]*100):null,moy:an/(c+1-Math.max(0,M.slice(0,c+1).findIndex(function(v){return v!==0}))),enc:enc}}
+var CAM=null,CAS=null;/* mois montré au doigt sur la courbe ; derniers chiffres dessinés */
 function fl(v){return v==null?"":'<b class="rx-up'+(v<0?" bas":"")+'">'+(v<0?"↘ ":"↗ +")+Math.abs(v)+" %</b>"}
-function caHTML(){var S=caData(),m=CAM!=null?CAM:S.c,e=T_EUR(S.an),em=T_EUR(S.M[m]),mx=Math.max.apply(null,S.M.slice(0,S.c+1).concat([1])),mn=Math.min.apply(null,S.M.slice(0,S.c+1));mn=Math.max(0,mn-(mx-mn)*.6);
-  var xy=S.M.slice(0,S.c+1).map(function(v,k){return [k*(100/11),40-(v-mn)/Math.max(1,mx-mn)*40]}),d=xy.map(function(p,k){return (k?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}).join(" "),pt=xy[m]||xy[xy.length-1];
-  var svg='<svg class="rx-cv" viewBox="-2 -4 104 50" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rxcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--rx-ac)" stop-opacity=".22"/><stop offset="1" stop-color="var(--rx-ac)" stop-opacity="0"/></linearGradient></defs>'+
-    '<path d="'+d+" L"+xy[xy.length-1][0].toFixed(1)+' 44 L0 44 Z" fill="url(#rxcg)"/><path d="'+d+'" fill="none" stroke="var(--rx-ac)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>'+
-    (CAM!=null?'<path d="M'+pt[0].toFixed(1)+' -2 L'+pt[0].toFixed(1)+' 44" stroke="var(--rx-ac)" stroke-width="1" opacity=".35" vector-effect="non-scaling-stroke"/>':"")+
-    '<path d="M'+pt[0].toFixed(1)+" "+pt[1].toFixed(1)+' l0 0" stroke="var(--rx-cd)" stroke-width="13" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M'+pt[0].toFixed(1)+" "+pt[1].toFixed(1)+' l0 0" stroke="var(--rx-ac)" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
-  return '<div class="rx-cd rx-Tca" style="grid-area:ca"><button type="button" class="rx-bd rx-bdg" data-rxv2="factures"><b>Chiffre d’affaires</b><span> · '+S.y+'</span><span class="rx-sp"></span>'+ic("chev",1.8)+'</button><div class="rx-Tcb"><div class="rx-Tcg">'+
-    '<div class="rx-Tct"><div class="rx-Tam">'+esc(e[0])+"<span>"+esc(e[1])+'</span></div><div class="rx-Tcm">'+fl(S.ev)+" vs "+(S.y-1)+"</div></div>"+
-    '<div class="rx-Tcm rx-Tmo">'+esc(cap(MO[m]))+' · <span>'+esc(em[0]+em[1])+"</span> "+(m===S.c?fl(S.em)+" vs "+esc(MO[(S.c+11)%12]):"")+"</div>"+
-    '<div class="rx-Tcz" data-rxcv="'+(S.c+1)+'">'+svg+'</div><div class="rx-Tlg"><span>Janvier</span><span>Mois par mois</span><span class="on">'+esc(cap(MO[S.c]))+"</span></div></div>"+
+/* la courbe est dessinée à la vraie taille de sa place (rien d'étiré : même trait, même point, sur iPad comme sur PC) */
+function courbe(){var z=$(".rx-Tcz",teteEl),S=CAS;if(!z||!S||S.charge)return;var r=z.getBoundingClientRect(),zz=PCZ?(+getComputedStyle(R).getPropertyValue("--rx-z")||1):1,w=Math.round(r.width/zz),h=Math.round(r.height/zz);if(w<20||h<20)return;
+  var k0=w+"x"+h+"|"+S.M.join(",")+"|"+CAM;if(z._k===k0)return;z._k=k0;
+  var m=CAM!=null?CAM:S.c,V=S.M.slice(0,S.c+1),mx=Math.max.apply(null,V.concat([1])),mn=Math.min.apply(null,V);mn=Math.max(0,mn-(mx-mn)*.6);
+  var px=6,top=7,bas=h-3,xy=V.map(function(v,k){return [px+k*(w-2*px)/11,bas-(v-mn)/Math.max(1,mx-mn)*(bas-top)]}),d=xy.map(function(p,k){return (k?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}).join(" "),pt=xy[m]||xy[xy.length-1],L=xy[xy.length-1];
+  z.innerHTML='<svg class="rx-cv" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+" "+h+'" aria-hidden="true"><defs><linearGradient id="rxcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--rx-ac)" stop-opacity=".22"/><stop offset="1" stop-color="var(--rx-ac)" stop-opacity="0"/></linearGradient></defs>'+
+    '<path d="'+d+" L"+L[0].toFixed(1)+" "+h+" L"+px+" "+h+' Z" fill="url(#rxcg)"/><path d="'+d+'" fill="none" stroke="var(--rx-ac)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>'+
+    (CAM!=null?'<path d="M'+pt[0].toFixed(1)+" 0 L"+pt[0].toFixed(1)+" "+h+'" stroke="var(--rx-ac)" stroke-width="1" opacity=".35"/>':"")+
+    '<circle cx="'+pt[0].toFixed(1)+'" cy="'+pt[1].toFixed(1)+'" r="5" fill="var(--rx-ac)" stroke="var(--rx-cd)" stroke-width="2.5"/></svg>'}
+function caHTML(){var S=caData();CAS=S;
+  var hd='<div class="rx-cd rx-Tca" style="grid-area:ca"><button type="button" class="rx-bd rx-bdg" data-rxv2="factures"><b>Chiffre d’affaires</b><span> · '+S.y+'</span><span class="rx-sp"></span>'+ic("chev",1.8)+"</button>";
+  if(S.charge||!S.np)return hd+'<div class="rx-Tcb rx-Tcv"><span class="rx-Tri">'+ic("eur",1.6)+'</span><div class="rx-Trx"><b>'+(S.charge?"Vos factures arrivent":"Aucune facture payée en "+S.y)+"</b><span>"+(S.charge?"Le chiffre d’affaires s’affiche dès qu’elles sont là":S.enc>0?"À encaisser : "+esc(T_EUR(S.enc)[0].replace(/,\d+$/,""))+"\u00a0€":"Il se remplit tout seul à chaque facture payée")+"</span></div></div></div>";
+  var m=CAM!=null?CAM:S.c,e=T_EUR(S.an),em=T_EUR(S.M[m]);
+  return hd+'<div class="rx-Tcb"><div class="rx-Tcg">'+
+    '<div class="rx-Tct"><div class="rx-Tam">'+esc(e[0])+"<span>"+esc(e[1])+"</span></div>"+(S.ev!=null?'<div class="rx-Tcm">'+fl(S.ev)+" vs "+(S.y-1)+"</div>":"")+"</div>"+
+    '<div class="rx-Tcm rx-Tmo">'+esc(cap(MO[m]))+' · <span>'+esc(em[0]+em[1])+"</span> "+(m===S.c&&S.em!=null?fl(S.em)+" vs "+esc(MO[(S.c+11)%12]):"")+"</div>"+
+    '<div class="rx-Tcz" data-rxcv="'+(S.c+1)+'"></div><div class="rx-Tlg"><span>Janvier</span><span>Mois par mois</span><span class="on">'+esc(cap(MO[S.c]))+"</span></div></div>"+
     '<div class="rx-Tcs"><small>Moyenne</small><b>'+esc(T_EUR(S.moy)[0].replace(/,\d+$/,""))+"\u00a0€ / mois</b><small>À encaisser</small><b>"+esc(T_EUR(S.enc)[0].replace(/,\d+$/,""))+"\u00a0€</b></div></div></div>"}
 function rdvHTML(t,k0,kj,L){var n=nowMin(),auj0=kj===k0,e=null,st="avant";
   if(SELE!=null&&L[SELE]){e=L[SELE];st=auj0&&A.hm(e.s)<=n&&A.hm(e.e||e.s)>n?"pendant":auj0&&A.hm(e.e||e.s)<=n?"fait":"avant"}
@@ -335,7 +347,7 @@ function accueilTab(){var t=auj(),k0=iso(t),j=plusJ(t,SELJ),kj=iso(j),L=evs(kj);
   h+="</div>"+rdvHTML(t,k0,kj,L)+afTabHTML()+caHTML()+demainHTML(t)+"</div>";return h}
 /* doigt sur la courbe : le mois touché s'affiche (Cyril 23/12) ; on lâche = retour au mois en cours */
 rx.addEventListener("pointerdown",function(e){var z=e.target.closest&&e.target.closest(".rx-Tcz");if(!z)return;var n=+z.dataset.rxcv||12;
-  function va(ev){var r=z.getBoundingClientRect(),k=Math.round((ev.clientX-r.left)/r.width*11);k=Math.max(0,Math.min(n-1,k));if(k!==CAM){CAM=k;vibre();teteEl._h="";majTete()}}
+  function va(ev){var r=($(".rx-Tcz",teteEl)||z).getBoundingClientRect(),k=Math.round((ev.clientX-r.left)/r.width*11);k=Math.max(0,Math.min(n-1,k));if(k!==CAM){CAM=k;vibre();teteEl._h="";majTete()}}
   function fin(){CAM=null;teteEl._h="";majTete();d.removeEventListener("pointermove",va);d.removeEventListener("pointerup",fin);d.removeEventListener("pointercancel",fin)}
   va(e);d.addEventListener("pointermove",va);d.addEventListener("pointerup",fin);d.addEventListener("pointercancel",fin)});
 rx.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-rxv2]");if(b){vibre();roueAller(b.dataset.rxv2)}});
