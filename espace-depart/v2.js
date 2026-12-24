@@ -77,13 +77,14 @@ function menus(){MX.innerHTML="";MW.innerHTML="";MB=[];MC=[];
 
 /* ---------- position de la roue : POS = menu au centre (nombre à virgule pendant un geste) ---------- */
 var PAS=73,W=innerWidth,POS=idx(ssG("pc-v2-v","accueil")),CUR=Math.round(POS);
-function modeTab(){var t=innerWidth>=740&&innerHeight>=600;R.classList.toggle("v2-tab",t);R.classList.toggle("v2-co",t&&innerWidth>innerHeight)}
-function mesure(){modeTab();W=PGS.clientWidth||innerWidth;PAS=Math.min(73,Math.max(62,(W-24)/5))}
+function modeTab(){var t=innerWidth>=740&&innerHeight>=600,c=t&&innerWidth>innerHeight;R.classList.toggle("v2-tab",t);R.classList.toggle("v2-co",c);R.classList.toggle("v2-dbt",t&&!c);R.classList.toggle("v2-pcz",c&&innerWidth>=1300)}
+/* iPad et PC couchés (validé 23-24/12) : la roue passe en colonne à gauche, un cran = 88 px, les pages glissent de haut en bas */
+var VERT=false;function mesure(){modeTab();VERT=R.classList.contains("v2-co");W=VERT?(PGS.clientHeight||innerHeight):(PGS.clientWidth||innerWidth);PAS=VERT?88:R.classList.contains("v2-tab")?96:Math.min(73,Math.max(62,(W-24)/5))}
 function wrap(o){o=((o%N)+N)%N;return o>N/2?o-N:o}
 var PAGE={};/* v → élément de page */
 function dessiner(){
   for(var i=0;i<N;i++){var o=wrap(i-POS),a=Math.abs(o),vis=a<3.2;
-    var zz=a<1?1-.75*a:a<2?.25-.25*(a-1):0,op=a<1?1-.07*a:a<2?.93-.07*(a-1):.86,t="translate3d("+(o*PAS).toFixed(2)+"px,0,0)";
+    var zz=a<1?1-.75*a:a<2?.25-.25*(a-1):0,op=a<1?1-.07*a:a<2?.93-.07*(a-1):.86,t=VERT?"translate3d(0,"+(o*PAS).toFixed(2)+"px,0)":"translate3d("+(o*PAS).toFixed(2)+"px,0,0)";
     var b=MB[i],c=MC[i];
     if(!vis){if(!b.hidden){b.hidden=true;c.hidden=true}continue}
     if(b.hidden){b.hidden=false;c.hidden=false}
@@ -92,12 +93,12 @@ function dessiner(){
   /* les pages : celle du centre et ses voisines suivent la roue (1 cran de roue = 1 écran) */
   var i0=Math.floor(POS),f=POS-i0,need={};need[((i0%N)+N)%N]=1;if(f>0.001)need[(((i0+1)%N)+N)%N]=1;
   L.forEach(function(p,i){var el=PAGE[p[0]];if(!need[i]){if(el&&!el.hidden)el.hidden=true;return}
-    el=page(p[0]);var o=wrap(i-POS);el.style.transform="translate3d("+(o*W).toFixed(2)+"px,0,0)";if(el.hidden)el.hidden=false})}
+    el=page(p[0]);var o=wrap(i-POS);el.style.transform=VERT?"translate3d(0,"+(o*W).toFixed(2)+"px,0)":"translate3d("+(o*W).toFixed(2)+"px,0,0)";if(el.hidden)el.hidden=false})}
 
 /* ---------- les pages ---------- */
 var RENDU={};/* v → fonction(el) qui dessine la page avec les vraies données */
 function page(v){var el=PAGE[v];if(el)return el;el=d.createElement("div");el.className="v2-pg";el.dataset.v=v;el.hidden=true;PGS.appendChild(el);PAGE[v]=el;remplir(v);return el}
-function remplir(v){var el=PAGE[v];if(!el)return;var h="";try{h=(RENDU[v]||pasFaite)(v,el)}catch(e){h=pasFaite(v);try{console.error(e)}catch(_){}}if(h!=null&&el._h!==h){el._h=h;if(MAPE&&el.contains(MAPE))carteRend();el.innerHTML=h;var mz=el.querySelector(".v2-mapz");if(mz)carteDans(mz)}}
+function remplir(v){var el=PAGE[v];if(!el)return;if(v==="accueil"&&tabOn())requestAnimationFrame(courbe);var h="";try{h=(RENDU[v]||pasFaite)(v,el)}catch(e){h=pasFaite(v);try{console.error(e)}catch(_){}}if(h!=null&&el._h!==h){el._h=h;if(MAPE&&el.contains(MAPE))carteRend();el.innerHTML=h;var mz=el.querySelector(".v2-mapz");if(mz)carteDans(mz)}}
 function pasFaite(v){return '<div class="v2-bt"><b>'+esc(nom(v))+"</b>Cette page est en train d’être refaite d’après la maquette.</div>"}
 function nom(v){for(var i=0;i<N;i++)if(L[i][0]===v)return L[i][1];return v}
 function courant(){return L[((CUR%N)+N)%N][0]}
@@ -121,11 +122,11 @@ var tV=0;function voisins(){clearTimeout(tV);tV=setTimeout(function(){(window.re
 
 /* ---------- le geste sur la roue ---------- */
 (function(){var x0=0,y0=0,p0=0,on=false,glisse=false,H=[],id=null;
-  roue.addEventListener("pointerdown",function(e){if(e.button>0)return;on=true;glisse=false;x0=e.clientX;y0=e.clientY;H=[[e.timeStamp,e.clientX]];id=e.pointerId;
+  roue.addEventListener("pointerdown",function(e){if(e.button>0)return;on=true;glisse=false;x0=VERT?e.clientY:e.clientX;y0=VERT?e.clientX:e.clientY;H=[[e.timeStamp,x0]];id=e.pointerId;
     if(ANIM){cancelAnimationFrame(RAF);ANIM=null}p0=POS});
-  roue.addEventListener("pointermove",function(e){if(!on||e.pointerId!==id)return;var dx=e.clientX-x0;
-    if(!glisse){if(Math.abs(dx)<6)return;if(Math.abs(e.clientY-y0)>Math.abs(dx)){on=false;return}glisse=true;try{roue.setPointerCapture(id)}catch(_){}}
-    H.push([e.timeStamp,e.clientX]);if(H.length>6)H.shift();POS=p0-dx/PAS;dessiner()});
+  roue.addEventListener("pointermove",function(e){if(!on||e.pointerId!==id)return;var cx=VERT?e.clientY:e.clientX,cy=VERT?e.clientX:e.clientY,dx=cx-x0;
+    if(!glisse){if(Math.abs(dx)<6)return;if(Math.abs(cy-y0)>Math.abs(dx)){on=false;return}glisse=true;try{roue.setPointerCapture(id)}catch(_){}}
+    H.push([e.timeStamp,cx]);if(H.length>6)H.shift();POS=p0-dx/PAS;dessiner()});
   function fin(e){if(!on)return;on=false;if(!glisse){if(p0!==Math.round(p0))va(Math.round(POS));return}
     var a=H[0],b=H[H.length-1],dt=Math.max(1,b[0]-a[0]),vx=(b[1]-a[1])/dt;if(e&&e.timeStamp-b[0]>80)vx=0;/* px/ms */
     var cible=Math.round(POS-vx*150/PAS);var reste=Math.abs(cible-POS)*PAS,dur=Math.abs(vx)>.05?Math.max(200,Math.min(340,2.25*reste/Math.abs(vx))):340;
@@ -279,7 +280,7 @@ function choses(){var D=A.donnees(),C=[];
   return C}
 var SELJ=0,SELE=null,ACC_C=[];
 function lieuDe(e){try{return A.lieu(e)||""}catch(_){return ""}}
-RENDU.accueil=function(v,el){var t=auj(),k0=iso(t),j=plusJ(t,SELJ),kj=iso(j),E=evs(kj);
+RENDU.accueil=function(v,el){if(tabOn()){el.classList.add("v2-pgT");var hT=accTab();requestAnimationFrame(courbe);return hT}el.classList.remove("v2-pgT");var t=auj(),k0=iso(t),j=plusJ(t,SELJ),kj=iso(j),E=evs(kj);
   var h='<div class="v2-cd v2-jr"><div class="v2-hd"><b>'+esc(cap(JL[j.getDay()]))+" "+j.getDate()+"</b><span>· "+esc(cap(MO[j.getMonth()]))+" "+j.getFullYear()+'</span></div><div class="v2-5j" data-v2j>';
   for(var i=-2;i<=2;i++){var x=plusJ(j,i),k=iso(x),n=evs(k).length;
     h+='<button type="button" class="v2-j'+(i===0?" on":"")+(k<k0?" pas":"")+'" data-v2d="'+(SELJ+i)+'" aria-label="'+esc(JL[x.getDay()]+" "+x.getDate())+'"><small>'+JC[x.getDay()]+"</small><b>"+x.getDate()+"</b>"+(n?"<i></i>":"")+"</button>"}
@@ -299,6 +300,74 @@ RENDU.accueil=function(v,el){var t=auj(),k0=iso(t),j=plusJ(t,SELJ),kj=iso(j),E=e
   if(!C.length)h+='<div class="v2-l v2-vide"><span class="ic">'+ic("ok",1.4)+'</span><div class="x"><b>Tout est à jour</b><span class="v2-cap">Rien à faire de plus aujourd’hui</span></div></div>';
   C.slice(0,nb).forEach(function(c,i){h+='<button type="button" class="v2-l" data-v2af="'+i+'"><span class="ic'+(i===0&&c.r?" dk":"")+'">'+(i===0&&c.r?"<span>"+ic(c.ic,1.5)+"</span>":ic(c.ic,1.4))+'</span><div class="x"><b><strong>'+esc(c.v1)+"</strong> "+esc(c.v2)+'</b><span class="v2-cap">'+esc(c.s)+'</span></div><div class="r"><b>'+esc(c.m)+'</b><span class="v2-cap'+(c.r?" rg":"")+'">'+esc(c.e)+"</span></div></button>"});
   return h+"</div>"};
+/* ============================== ACCUEIL iPAD ET PC (validé par Cyril le 23-24/12) ==============================
+   Mêmes blocs couché et debout : Aujourd'hui (date, jours, bande des heures), le rendez-vous (prochain / en cours / fini),
+   À faire, Chiffre d'affaires (courbe de l'année, doigt = le mois), Demain. Couché : grille « jr af / rv af / ca dm » ;
+   debout : « jr rv / af af / ca dm » (À faire en 2 × 2). PC (≥ 1300 px couché) : semaine entière. Vraies données. */
+function tabOn(){return R.classList.contains("v2-tab")}
+function durE(e){var m=A.hm(e.e||e.s)-A.hm(e.s);if(!(m>0))return "";if(m<60)return m+" min";var h=Math.floor(m/60),r=m%60;return h+" h"+(r?" "+p2(r):"")}
+function objetE(e,lieu){var w=String(e.w||"").split(" · ").filter(function(x){return x&&x!==lieu});return cap(w.join(" · "))}
+function telDe(e){try{var x=e.x||{},C=X.CH||{},c=null;Object.keys(C).forEach(function(k){var y=C[k];if(!c&&y&&(y.id===x.ch||y.n===e.t))c=y});return String(x.tel||(c&&c.tel)||"")}catch(_){return ""}}
+function eurE(n){var s=(Math.round((n||0)*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/[\u202f\u00a0]/g,"\u00a0"),i=s.lastIndexOf(",");return [s.slice(0,i),s.slice(i)+"\u00a0€"]}
+function dateFa(f,paye){var s=String((paye?(f.paye||f.paid_at||f.date||f.env):(f.date||f.env||f.cree))||"");var m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3],12);
+  m=s.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);if(!m)return null;var t=auj(),y=m[3]?(+m[3]<100?2000+(+m[3]):+m[3]):t.getFullYear(),x=new Date(y,+m[2]-1,+m[1],12);if(!m[3]&&x>t)x.setFullYear(y-1);return x}
+/* chiffre d'affaires = factures PAYÉES de l'année, HT, avoirs déduits (vrai compte : PCV.factures ; démo : ses factures) */
+function caData(){var t=auj(),y=t.getFullYear(),M=[0,0,0,0,0,0,0,0,0,0,0,0],P=[0,0,0,0,0,0,0,0,0,0,0,0],enc=0,np=0,ht=function(f){try{return X.cf.ftot(f).ht}catch(e){return +f.ht||0}};
+  var VV=window.PCV&&PCV.factures,Lf=VV||(window.PCSANSDEMO?null:(F.fa?F.fa():[]));if(!Lf)return {charge:true,y:y};
+  Lf.forEach(function(f){var h=VV?(+f.ht||0)*(f.type==="avoir"?-1:1):ht(f),paye=VV?f.statut==="paid":f.st==="payee";
+    if(VV?(f.statut==="sent"||f.statut==="partial"):f.st==="attente")enc+=h;if(!paye)return;var dx=dateFa(f,true);if(!dx)return;
+    if(dx.getFullYear()===y){M[dx.getMonth()]+=h;np++}else if(dx.getFullYear()===y-1)P[dx.getMonth()]+=h});
+  var c=t.getMonth(),an=M.slice(0,c+1).reduce(function(a,b){return a+b},0),pr=P.slice(0,c+1).reduce(function(a,b){return a+b},0),f0=M.slice(0,c+1).findIndex(function(v){return v!==0});
+  return {M:M,c:c,y:y,np:np,an:an,ev:pr>0?Math.round((an-pr)/pr*100):null,em:c&&M[c-1]>0?Math.round((M[c]-M[c-1])/M[c-1]*100):null,moy:an/(c+1-Math.max(0,f0)),enc:enc}}
+var CAM=null,CAS=null;
+function fl(v){return v==null?"":'<b class="v2-up'+(v<0?" bas":"")+'">'+(v<0?"↘ ":"↗ +")+Math.abs(v)+" %</b>"}
+function courbe(){var el=PAGE.accueil,z=el&&$(".v2-Tcz",el),S=CAS;if(!z||!S||S.charge)return;var r=z.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(w<20||h<20)return;
+  var k0=w+"x"+h+"|"+S.M.join(",")+"|"+CAM;if(z._k===k0)return;z._k=k0;
+  var m=CAM!=null?CAM:S.c,Vv=S.M.slice(0,S.c+1),mx=Math.max.apply(null,Vv.concat([1])),mn=Math.min.apply(null,Vv);mn=Math.max(0,mn-(mx-mn)*.6);
+  var px=6,top=7,bas=h-3,xy=Vv.map(function(v,k){return [px+k*(w-2*px)/11,bas-(v-mn)/Math.max(1,mx-mn)*(bas-top)]}),dd=xy.map(function(q,k){return (k?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)}).join(" "),pt=xy[m]||xy[xy.length-1],La=xy[xy.length-1];
+  z.innerHTML='<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+" "+h+'" aria-hidden="true"><defs><linearGradient id="v2cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--v-ac)" stop-opacity=".22"/><stop offset="1" stop-color="var(--v-ac)" stop-opacity="0"/></linearGradient></defs>'+
+    '<path d="'+dd+" L"+La[0].toFixed(1)+" "+h+" L"+px+" "+h+' Z" fill="url(#v2cg)" stroke="none"/><path d="'+dd+'" fill="none" stroke="var(--v-ac)" stroke-width="1.6"/>'+
+    (CAM!=null?'<path d="M'+pt[0].toFixed(1)+" 0 L"+pt[0].toFixed(1)+" "+h+'" stroke="var(--v-ac)" stroke-width="1" opacity=".35"/>':"")+
+    '<circle cx="'+pt[0].toFixed(1)+'" cy="'+pt[1].toFixed(1)+'" r="5" fill="var(--v-ac)" stroke="var(--v-cd)" stroke-width="2.5"/></svg>'}
+function caTab(){var S=caData(),co=R.classList.contains("v2-co");CAS=S;
+  var hd='<div class="v2-cd v2-Tca" style="grid-area:ca"><button type="button" class="v2-hd v2-Tbg" data-v2go="factures"><b>Chiffre d’affaires</b><span>· '+S.y+'</span><span class="sp"></span>'+ic("chev",1.8)+"</button>";
+  if(S.charge||!S.np)return hd+'<div class="v2-Trb v2-Trc"><span class="v2-Tri">'+ic("eur",1.6)+'</span><div class="v2-Trx"><b>'+(S.charge?"Vos factures arrivent":"Aucune facture payée en "+S.y)+"</b><span>"+(S.charge?"Le chiffre d’affaires s’affiche dès qu’elles sont là":S.enc>0?"À encaisser : "+esc(eurE(S.enc)[0].replace(/,\d+$/,""))+"\u00a0€":"Il se remplit tout seul à chaque facture payée")+"</span></div></div></div>";
+  var m=CAM!=null?CAM:S.c,e=eurE(S.an),em=eurE(S.M[m]);
+  return hd+'<div class="v2-Tcb"><div class="v2-Tcg"><div class="v2-Tct"><div class="v2-Tam">'+esc(e[0])+"<span>"+esc(e[1])+"</span></div>"+(S.ev!=null?'<div class="v2-Tcm">'+fl(S.ev)+" vs "+(S.y-1)+"</div>":"")+"</div>"+
+    '<div class="v2-Tcm v2-Tmo">'+esc(cap(MO[m]))+" · <span>"+esc(em[0]+em[1])+"</span> "+(m===S.c&&S.em!=null?fl(S.em)+" vs "+esc(MO[(S.c+11)%12]):"")+"</div>"+
+    '<div class="v2-Tcz" data-v2cv="'+(S.c+1)+'"></div><div class="v2-Tlg"><span>Janvier</span><span>Mois par mois</span><span class="on">'+esc(cap(MO[S.c]))+"</span></div></div>"+
+    (co?'<div class="v2-Tcs"><small>Moyenne</small><b>'+esc(eurE(S.moy)[0].replace(/,\d+$/,""))+"\u00a0€ / mois</b><small>À encaisser</small><b>"+esc(eurE(S.enc)[0].replace(/,\d+$/,""))+"\u00a0€</b></div>":"")+"</div></div>"}
+function rdvTab(t,k0,kj,Ls){var n=nowMin(),auj0=kj===k0,e=null,st="avant",co=R.classList.contains("v2-co");
+  if(SELE!=null&&Ls[SELE]){e=Ls[SELE];st=auj0&&A.hm(e.s)<=n&&A.hm(e.e||e.s)>n?"pendant":auj0&&A.hm(e.e||e.s)<=n?"fait":"avant"}
+  else if(auj0){Ls.forEach(function(x){if(!e&&A.hm(x.s)<=n&&A.hm(x.e||x.s)>n){e=x;st="pendant"}});if(!e)Ls.forEach(function(x){if(!e&&A.hm(x.s)>n){e=x;st="avant"}});if(!e&&Ls.length)st="soir"}
+  else if(Ls.length)e=Ls[0];
+  if(!e){var fini=st==="soir",hd0=fini?"Fini pour aujourd’hui":auj0?"Aujourd’hui":cap(JL[plusJ(t,SELJ).getDay()]);
+    return '<div class="v2-cd v2-Trv" style="grid-area:rv"><div class="v2-hd"><b>'+esc(hd0)+'</b></div><div class="v2-Trb v2-Trc"><span class="v2-Tri">'+(fini?ic("ok",1.6):ic("horl",1.6))+'</span><div class="v2-Trx"><b>'+(fini?"Journée terminée":"Journée libre")+"</b><span>"+(fini?Ls.length+" rendez-vous fait"+(Ls.length>1?"s":"")+" aujourd’hui":"Rien de prévu ce jour-là")+"</span></div></div></div>"}
+  var lieu=lieuDe(e),ob=objetE(e,lieu),du=durE(e),tel=st==="pendant"?telDe(e):"",hd,rt="";
+  if(st==="pendant"){hd="En cours<span>· finit à "+esc(hh(e.e||e.s))+"</span>";var r=A.hm(e.e||e.s)-n;rt="encore "+(r<60?r+" min":Math.floor(r/60)+" h"+(r%60?" "+p2(r%60):""))}
+  else{hd=(auj0&&st==="avant"&&co?"Prochain rendez-vous":"Rendez-vous")+"<span>· "+esc(hh(e.s))+"</span>";rt=auj0&&st==="avant"?dans(e):""}
+  var bt=tel?'<a class="v2-Tya" href="tel:'+esc(tel.replace(/[^\d+]/g,""))+'">'+ic("tel",1.6)+"<span>Appeler</span></a>":lieu?'<button type="button" class="v2-Tya" data-v2ya="'+esc(lieu)+'">'+ic("nav",1.6)+"<span>Y aller</span></button>":"";
+  return '<div class="v2-cd v2-Trv" style="grid-area:rv"><div class="v2-hd"><b>'+hd+'</b><span class="sp"></span>'+(rt?'<em class="v2-Tor">'+esc(rt)+"</em>":"")+'</div><div class="v2-Trb"><span class="v2-Tri">'+ic(icEv(e),1.5)+'</span><div class="v2-Trx"><b>'+esc(e.t)+"</b>"+(ob||du?"<span>"+esc([ob,du].filter(Boolean).join(" · "))+"</span>":"")+(lieu?"<small>"+esc(lieu)+"</small>":"")+"</div>"+(co?bt:"")+"</div>"+(!co&&bt?'<div class="v2-Trf">'+bt+"</div>":"")+"</div>"}
+function demainTab(t){var j=plusJ(t,1),Ls=evs(iso(j));
+  var h='<div class="v2-cd v2-Tdm" style="grid-area:dm"><button type="button" class="v2-hd v2-Tbg" data-v2go="planning"><b>Demain</b><span>· '+esc(cap(JL[j.getDay()]))+" "+j.getDate()+'</span><span class="sp"></span><span class="v2-Tlk">Planning '+ic("chev",1.8)+"</span></button>";
+  if(!Ls.length)return h+'<div class="v2-Trb v2-Trc"><span class="v2-Tri">'+ic("ok",1.6)+'</span><div class="v2-Trx"><b>Rien de prévu demain</b><span>Votre journée est libre</span></div></div></div>';
+  return h+'<div class="v2-Tdb">'+Ls.slice(0,2).map(function(x){var li=lieuDe(x);return '<div class="v2-Tde"><div class="v2-Tdh"><b>'+esc(hh(x.s))+"</b>"+(x.e?"<small>"+esc(hh(x.e))+"</small>":"")+'</div><span class="v2-Tdi">'+ic(icEv(x),1.5)+'</span><div class="v2-Trx"><b>'+esc(x.t)+"</b><span>"+esc([objetE(x,li),li].filter(Boolean).join(" · "))+"</span></div></div>"}).join("")+
+    (Ls.length>2?'<div class="v2-Tdp">+ '+(Ls.length-2)+" autre"+(Ls.length>3?"s":"")+" demain</div>":"")+"</div></div>"}
+function afTab(){var C=choses(),co=R.classList.contains("v2-co"),Nn=4,mo=C.length>Nn,Vv=C.slice(0,Nn),cal=!mo&&Vv.length<Nn;ACC_C=C;
+  var h='<div class="v2-cd v2-Taf" style="grid-area:af"><div class="v2-hd"><b>À faire</b><span>· '+C.length+'</span><span class="sp"></span>'+(C.length?'<button type="button" class="v2-tv" data-v2="toutvoir">Tout voir ›</button>':"")+'</div><div class="v2-Tal'+(co?"":" v2-T22")+'">';
+  Vv.forEach(function(c,i){h+='<button type="button" class="v2-l v2-Tl" data-v2af="'+i+'"><span class="ic'+(i===0&&c.r?" dk":"")+'">'+(i===0&&c.r?"<span>"+ic(c.ic,1.5)+"</span>":ic(c.ic,1.4))+'</span><div class="x"><b><strong>'+esc(c.v1)+"</strong> "+esc(c.v2)+'</b><span class="v2-cap">'+esc(c.s)+"</span>"+(c.m||c.e?'<span class="v2-Tm">'+(c.m?"<b>"+esc(c.m)+"</b>":"")+'<small'+(c.r?' class="r"':"")+">"+esc(c.e)+"</small></span>":"")+"</div></button>"});
+  if(cal||!C.length)h+='<div class="v2-l v2-Tl v2-Tok"><span class="ic"><i class="v2-ring"></i></span><div class="x"><b>'+(C.length?"Tout le reste est à jour":"Tout est à jour")+'</b><span class="v2-cap">Rien d’autre ne vous attend</span></div></div>';
+  return h+"</div></div>"}
+function accTab(){var t=auj(),k0=iso(t),j=plusJ(t,SELJ),kj=iso(j),E=evs(kj),pc=R.classList.contains("v2-pcz");
+  var h='<div class="v2-T"><div class="v2-cd v2-jr v2-Tjr" style="grid-area:jr"><div class="v2-hd"><b>'+esc(cap(JL[j.getDay()]))+" "+j.getDate()+"</b><span>· "+esc(cap(MO[j.getMonth()]))+" "+j.getFullYear()+'</span></div><div class="v2-5j" data-v2j>';
+  var a=-2,b=2;if(pc){var dw=(j.getDay()+6)%7;a=-dw;b=6-dw}
+  for(var i=a;i<=b;i++){var x=plusJ(j,i),k=iso(x),n=evs(k).length;h+='<button type="button" class="v2-j'+(i===0?" on":"")+(k<k0?" pas":"")+'" data-v2d="'+(SELJ+i)+'" aria-label="'+esc(JL[x.getDay()]+" "+x.getDate())+'"><small>'+JC[x.getDay()]+"</small><b>"+x.getDate()+"</b>"+(n?"<i></i>":"")+"</button>"}
+  h+="</div>";
+  var nm=nowMin(),cur=-1;E.forEach(function(e,q){if(cur<0&&kj===k0&&A.hm(e.e||e.s)>nm)cur=q});if(cur<0&&E.length)cur=kj===k0?E.length-1:0;var sel=SELE!=null&&E[SELE]?SELE:cur;
+  if(E.length){var a0=Math.max(0,Math.min(sel-1,E.length-4));h+='<div class="v2-hrs">'+E.slice(a0,a0+4).map(function(e,q){var ii=a0+q,fait=kj<k0||(kj===k0&&A.hm(e.e||e.s)<=nm);
+      return '<button type="button" class="v2-hr'+(ii===sel?" on":fait?" fait":ii===sel+1?" n2":"")+'" data-v2e="'+ii+'">'+ic(fait&&ii!==sel?"ok":icEv(e),1.5)+"<span>"+esc(hh(e.s))+"</span></button>"}).join("")+"</div>"}
+  else h+='<div class="v2-hrs v2-Tlib"><span>Journée libre</span></div>';
+  return h+"</div>"+rdvTab(t,k0,kj,E)+afTab()+caTab()+demainTab(t)+"</div>"}
 /* autant de lignes À faire qu'il en tient au-dessus du + (iPhone SE : moins de lignes, « Tout voir » montre le reste) */
 function lignesAF(el){var H=PGS.clientHeight||(innerHeight-236),pt=plus.getBoundingClientRect().top-PGS.getBoundingClientRect().top;if(!(pt>0))pt=H-90;
   var haut=innerHeight<=700?104+10+36+10+62+10+36:118+12+36+12+62+12+36;return Math.max(1,Math.floor((pt-10-haut)/54))}
@@ -310,7 +379,12 @@ V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest(".v2-pg");i
   if((b=t.closest("[data-v2e]"))){SELE=+b.dataset.v2e;vibre();remplir("accueil");return}
   if((b=t.closest("[data-v2ya]"))){vibre();if(window.PCGPS)PCGPS.ouvrir(b.dataset.v2ya);return}
   if((b=t.closest("[data-v2af]"))){vibre();faire(ACC_C[+b.dataset.v2af]);return}
-  if((b=t.closest('[data-v2="toutvoir"]'))){vibre();toutVoir();return}});
+  if((b=t.closest('[data-v2="toutvoir"]'))){vibre();toutVoir();return}
+  if((b=t.closest('[data-v2go]'))){vibre();aller(b.dataset.v2go);return}});
+PGS.addEventListener("pointerdown",function(e){var z=e.target.closest&&e.target.closest(".v2-Tcz");if(!z)return;var n=+z.dataset.v2cv||12;
+  function mv(ev){var r=z.getBoundingClientRect(),k=Math.round((ev.clientX-r.left)/r.width*11);k=Math.max(0,Math.min(n-1,k));if(k!==CAM){CAM=k;vibre();remplir("accueil");z=$(".v2-Tcz",PAGE.accueil)||z;courbe()}}
+  function fin(){CAM=null;remplir("accueil");courbe();d.removeEventListener("pointermove",mv);d.removeEventListener("pointerup",fin);d.removeEventListener("pointercancel",fin)}
+  mv(e);d.addEventListener("pointermove",mv);d.addEventListener("pointerup",fin);d.addEventListener("pointercancel",fin)});
 /* glisser la bande des 5 jours = jour par jour (comme la maquette) */
 (function(){var x0=0,y0=0,on=0,el=null;
   PGS.addEventListener("pointerdown",function(e){el=e.target.closest("[data-v2j]");if(!el)return;on=1;x0=e.clientX;y0=e.clientY});
