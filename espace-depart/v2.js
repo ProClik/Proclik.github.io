@@ -899,6 +899,38 @@ d.addEventListener("keydown",function(e){if(e.key==="Escape"&&EVF)evFerme()});
   PGS.addEventListener("pointerdown",function(e){if(!e.target.closest("[data-v2pj]"))return;on=1;x0=e.clientX;y0=e.clientY});
   PGS.addEventListener("pointerup",function(e){if(!on)return;on=0;var dx=e.clientX-x0;if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(e.clientY-y0)){SELP+=dx<0?1:-1;vibre();remplir("planning");PGS._nc=Date.now()}})})();
 
+
+/* Équipe (maquette) : Aujourd'hui / Tous / Congés ; en haut « Sur chantier 3 sur 4 » + « Congés · N demande ».
+   Données : l'équipe de l'Espace (PCEQ : qui est où, heures du chantier, absences). Toucher une personne = sa fiche comme avant
+   (la vraie tuile de Mon équipe, ouverte invisible dessous) ; une demande d'absence : Refuser / Accepter (mêmes fonctions). */
+var EQT=ssG("pc-v2-eqt","auj");
+function hm2(t){return String(t||"").replace(/(\d+)h(\d\d)/g,function(_,h,m){return h+":"+m})}
+function eqLignes(){var Q=window.PCEQ,k0=iso(auj()),C=X.CH||{},A=(Q.absences?Q.absences():[]),L=[];
+  if(EQT==="conges"){A.slice().sort(function(a,b){return (a.st==="att"?0:1)-(b.st==="att"?0:1)}).forEach(function(a,i){L.push({t:a.qui+" · "+((Q.ABS||{})[a.ty]||"Absence"),s:a.du===a.au?"le "+jourMoisL(a.du):"du "+jourMoisL(a.du)+" au "+jourMoisL(a.au),v:"",e:a.st==="att"?"À répondre":a.st==="ok"?"Accepté":"Refusé",r:a.st==="att",abs:a})});return L}
+  Q.EQ.forEach(function(p){var w=Q.get(k0,p.n),ab=A.filter(function(a){return a.qui===p.n&&a.st==="ok"&&a.du<=k0&&a.au>=k0})[0];
+    if(EQT==="tous"){L.push({t:p.n,s:(p.r||"")+(w&&C[w]?" · "+C[w].n:""),v:"",e:"",p:p.n});return}
+    if(ab)L.push({t:p.n,s:(Q.ABS||{})[ab.ty]||"Absent",v:"",e:"Absent",p:p.n});
+    else if(w&&C[w])L.push({t:p.n,s:C[w].n+(C[w].v?" · "+C[w].v:""),v:hm2(Q.heures?Q.heures(w,k0):"").replace(/\b0(\d):/g,"$1:").replace(" – ","\u2009–\u2009"),e:"Sur chantier",p:p.n});
+    else if(w)L.push({t:p.n,s:Q.nomCase?Q.nomCase(w):w,v:"",e:"",p:p.n});
+    else L.push({t:p.n,s:"Rien de prévu",v:"",e:"Libre",o:1,p:p.n})});return L}
+RENDU.monequipe=function(v,el){var Q=window.PCEQ;var g0=genRendu(v,el);if(!Q||!Q.EQ||!Q.EQ.length)return g0;
+  var k0=iso(auj()),C=X.CH||{},sur=Q.EQ.filter(function(p){return C[Q.get(k0,p.n)]}).length,A=(Q.absences?Q.absences():[]),att=A.filter(function(a){return a.st==="att"}).length;
+  var T=[["auj","Aujourd’hui",""],["tous","Tous",String(Q.EQ.length)],["conges","Congés",att?String(att):""]],GR=R.classList.contains("v2-grand");
+  var h='<div class="v2-cd v2-tt"><div class="v2-hd">'+(GR?'<button type="button" class="v2-rtg" data-v2g="0" aria-label="Réduire">'+ic("ret",1.8)+"</button>":"")+"<b>Équipe</b><span>· "+sur+' sur chantier</span><span class="sp"></span>'+(GR?"":'<button type="button" class="v2-ag" data-v2g="1" aria-label="Ouvrir en grand">'+agVert()+"</button>")+"</div>"+
+    '<div class="v2-hero"><div><span class="v2-cap">Sur chantier</span><span class="g">'+sur+" sur "+Q.EQ.length+'</span></div><div class="d"><span class="v2-cap">Congés</span><b>'+att+" demande"+(att>1?"s":"")+"</b></div></div></div>";
+  h+='<div class="v2-ong" role="tablist">'+T.map(function(t){var on=EQT===t[0];return '<button type="button" class="v2-o'+(on?" on":"")+'" role="tab" aria-selected="'+on+'" data-v2qt="'+t[0]+'">'+t[1]+(t[2]&&t[2]!=="0"&&!on?"<i>"+t[2]+"</i>":"")+"</button>"}).join("")+"</div>";
+  var Ls=eqLignes();el._Q=Ls;
+  if(!Ls.length)return h+'<div class="v2-cd v2-vd"><b>'+(EQT==="conges"?"Aucune demande":"Rien ici pour l’instant")+"</b>"+(EQT==="conges"?"Les demandes de congé de l’équipe arrivent ici":"")+"</div>";
+  var dispo=plusHaut()-10-(118+48+12),n=Ls.length,par=Math.max(1,Math.floor(dispo/54)),M=GR?Ls:n>par?Ls.slice(0,Math.max(1,Math.floor((dispo-38)/54))):Ls,lh=GR?58:n>M.length?54:Math.max(54,Math.min(66,Math.floor(dispo/M.length)));
+  h+='<div class="v2-cd v2-li" style="--lh:'+lh+'px">'+M.map(function(o,i){return '<button type="button" class="v2-l" data-v2ql="'+i+'"><span class="ic">'+ic(o.abs?"horl":"Équipe",1.4)+'</span><div class="x"><b>'+esc(o.t)+'</b><span class="v2-cap">'+esc(o.s)+'</span></div><div class="r">'+(o.v?"<b>"+esc(o.v)+"</b>":"")+'<span class="v2-cap'+(o.r?" rg":o.o?" or":"")+'">'+esc(o.e)+"</span></div></button>"}).join("")+"</div>";
+  if(n>M.length)h+='<button type="button" class="v2-plus-n" data-v2g="1">+'+(n-M.length)+" autre"+(n-M.length>1?"s":"")+" ›</button>";
+  return h};
+function eqTuile(n){var xi=d.getElementById("x-in");if(!xi)return null;return $$("button.rs-t,button.pl-t",xi).filter(function(b){var t=txt($("b",b)||b);return t===n||t.indexOf(n)===0})[0]||null}
+V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[data-v="monequipe"]');if(!pg)return;
+  if((b=t.closest("[data-v2qt]"))){EQT=b.dataset.v2qt;ssS("pc-v2-eqt",EQT);vibre();remplir("monequipe");return}
+  if((b=t.closest("[data-v2ql]"))){var o=pg._Q&&pg._Q[+b.dataset.v2ql];vibre();if(!o)return;
+    if(o.abs){if(o.abs.st!=="att")return;choix([{l:"Accepter",s:o.t+" · "+o.s,go:function(){var r0=PCEQ.repondreAbs(o.abs.id,true);if(r0&&X.toast)X.toast("Absence acceptée",r0.qui+" le voit sur son téléphone.");remplir("monequipe")}},{l:"Refuser",s:"La personne est prévenue",go:function(){var r0=PCEQ.repondreAbs(o.abs.id,false);if(r0&&X.toast)X.toast("Absence refusée",r0.qui+" est prévenu.");remplir("monequipe")}}]);return}
+    var tl=eqTuile(o.p);if(tl){tl.click();[60,200,450].forEach(function(ms){setTimeout(veille,ms)})}return}});
 /* ---------- départ ---------- */
 function depart(){try{ambAppliquer();setInterval(function(){if(ambLit().a==="auto")ambAppliquer()},60000)}catch(e){}poser();menus();mesure();dessiner();arrive();majHaut();
   addEventListener("resize",function(){mesure();dessiner();remplir(courant())});
