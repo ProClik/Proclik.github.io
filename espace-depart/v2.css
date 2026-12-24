@@ -167,3 +167,48 @@ html.v2.nuit .v2-o:nth-child(n+5){background:var(--v-g4)}
 .v2-pgr svg{width:15px;height:15px;stroke-width:1.7}
 .v2-vd{margin-top:12px;padding:22px 18px;text-align:center;color:var(--v-sb);font-size:14px;line-height:20px}
 .v2-vd b{display:block;color:var(--v-tx);font-size:16px;font-weight:500;margin-bottom:2px}
+
+/* ---------- Planning ---------- */
+.v2-st{margin:22px 15px 8px;font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-lp .v2-l .ic{background:var(--v-g2)!important}
+.v2-lp .v2-l .x b{font-size:15px;line-height:19px}
+.v2-lp .v2-l .x small,.v2-ls .v2-l .x small{display:block;margin-top:1px;font-size:13px;line-height:17px;color:#5C5F65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2.nuit .v2-lp .v2-l .x small,html.v2.nuit .v2-ls .v2-l .x small{color:var(--v-sb)}
+.v2-lp .v2-l .r b{font-size:17px}
+.v2-lp .v2-l .r small{display:block;font-size:12px;line-height:16px;color:#5C5F65}
+.v2-pl-p .x b{font-weight:600!important}
+.v2-hero .v2-pp{display:flex;flex:0 0 auto;margin-bottom:18px;border-radius:9px;background:var(--v-g1);overflow:hidden}
+#v2 .v2-pp button{width:36px;height:30px;display:grid;place-items:center;color:var(--v-tx)}
+.v2-pp button+button{box-shadow:inset 1px 0 0 rgba(255,255,255,.6)}
+.v2-pp svg{width:14px;height:14px;stroke-width:1.7}
+.v2-ls{margin-top:12px}
+.v2-ls .v2-l{align-items:center}
+.v2-ls .v2-l .ic{flex-direction:column;gap:0;background:var(--v-g2)!important}
+.v2-ls .v2-l .ic small{font-size:9.5px;letter-spacing:.09em;color:var(--v-sb);font-weight:500;line-height:12px}
+.v2-ls .v2-l .ic b{font-size:15px;line-height:20px;font-weight:400}
+.v2-ls .v2-l .ic.auj b{width:26px;height:26px;border-radius:50%;border:1.5px solid #C9A46A;display:grid;place-items:center;line-height:1}
+.v2-ls .v2-l .x{padding-left:12px}
+.v2-ls .v2-l .x b{font-size:15px;line-height:19px}
+.v2-ls .v2-l .x em{display:flex;gap:8px;margin-top:2px;font-style:normal;font-size:12px;line-height:15px;color:var(--v-sb);white-space:nowrap;overflow:hidden}
+.v2-ls .v2-l .x em span{display:inline-flex;align-items:center;gap:3px}
+.v2-ls .v2-l .x em svg{width:11px;height:11px}
+.v2-mg{margin-top:12px;padding:4px 0;overflow:hidden}
+.v2-mg .wk{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:28px 13px 13px;height:var(--rh);align-content:start;row-gap:3px;overflow:hidden}
+.v2-mg .wk:nth-child(even){background:var(--v-alt)}
+#v2 .v2-mg .c{grid-row:1 / 4;height:var(--rh);display:flex;justify-content:center;align-items:flex-start;padding-top:6px;font-size:13.5px;color:var(--v-tx)}
+.v2-mg .c b{font-weight:400;width:24px;height:24px;line-height:22px;text-align:center;border-radius:50%}
+.v2-mg .c.h b{color:var(--v-pa)}
+.v2-mg .c.auj b{border:1.5px solid #C9A46A;font-weight:600}
+.v2-mg .br{position:relative;z-index:1;margin:0 3px;height:13px;line-height:11px;padding:0 5px;border-radius:4px;background:var(--v-cd);border:1px solid rgba(20,21,24,.14);font-size:9px;color:var(--v-sb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;align-self:center}
+html.v2-grand .v2-haut,html.v2-grand .v2-roue{display:none}
+html.v2-grand .v2-pages{top:calc(var(--v-top) + 13px)}
+/* Mes plans, Mon équipe, Mes véhicules : la fenêtre d'origine reste ouverte sous la page, invisible */
+html.v2-hp #xsheet,html.v2-hp .scrim{opacity:0!important;pointer-events:none!important}
+/* petit choix au-dessus du + */
+.v2-oc{position:fixed;inset:0;z-index:9002}
+.v2-ocv{position:absolute;inset:0;background:rgba(20,21,24,.18);opacity:0;transition:opacity .22s}
+.v2-ocb{position:absolute;left:50%;bottom:calc(max(35px,var(--v-bot) + 2px) + 70px);width:min(300px,calc(100% - 48px));transform:translate(-50%,12px) scale(.96);opacity:0;transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .22s;background:var(--v-cd);border-radius:16px;box-shadow:0 12px 34px rgba(20,22,26,.18);overflow:hidden;font-family:var(--v-f);color:var(--v-tx)}
+.v2-oc.on .v2-ocv{opacity:1}.v2-oc.on .v2-ocb{opacity:1;transform:translate(-50%,0) scale(1)}
+.v2-ocb button{display:block;width:100%;text-align:left;padding:13px 18px;border:0;background:none;font:inherit;color:inherit}
+.v2-ocb button+button{border-top:1px solid var(--v-g3)}
+.v2-ocb b{display:block;font-size:15px;font-weight:600}.v2-ocb small{display:block;font-size:12.5px;color:var(--v-sb);margin-top:1px}
