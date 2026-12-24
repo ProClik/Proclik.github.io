@@ -333,3 +333,17 @@ html.v2-tab .v2-haut{left:calc(50% - var(--v-col) / 2 + 24px);right:calc(50% - v
 html.v2-tab .v2-roue,html.v2-tab .v2-pages,html.v2-tab .v2-qres{left:calc(50% - var(--v-col) / 2);right:calc(50% - var(--v-col) / 2)}
 html.v2-tab .v2-pages{overflow:hidden}
 html.v2-tab .v2-mcp{max-width:560px}
+/* fiche du chantier (maquette « Alpes Kiné · Chantier ») */
+#v2 .v2-hd .v2-rt{flex:0 0 auto;width:28px;height:28px;margin-right:-8px;border-radius:50%;display:grid;place-items:center;background:var(--v-cd);color:var(--v-tx)}
+#v2 .v2-hd .v2-rt svg{width:14px;height:14px}
+.v2-chh{position:relative}
+.v2-chh .g sup{font-size:13px;vertical-align:top;position:relative;top:2px;margin-left:1px;letter-spacing:0}
+.v2-chh .d .mu{color:var(--v-mu);margin:0;font-weight:400}
+.v2-chh .v2-bar{position:absolute;left:18px;right:18px;bottom:10px;height:3px;border-radius:2px;background:var(--v-hd);overflow:hidden}
+.v2-chh .v2-bar i{display:block;height:100%;border-radius:2px;background:var(--v-tx)}
+.v2-der{margin-top:12px}
+.v2-der .v2-l .x .v2-cap{margin:0 0 2px}
+.v2-der .v2-l .x b{font-size:15px}
+.v2-chh .g{font-size:32px;line-height:36px;margin-bottom:14px}
+.v2-chh .g sup{font-size:14px;top:-1px}
+.v2-chh .g em{font-size:13px}

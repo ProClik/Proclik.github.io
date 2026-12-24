@@ -243,10 +243,10 @@ plus.addEventListener("click",function(){vibre();var v=courant(),f=PLUS[v];if(f&
 
 /* ---------- une fenêtre de l'Espace actuel ouverte par-dessus (fiche pas encore redessinée) ---------- */
 /* sous-page ouverte dans l'ancienne page (fiche chantier, Messages reçus…) : on la montre telle quelle jusqu'au retour */
-function ficheVue(){return $$("#chx>.chw-p,#chx>.chw-sous,.view .rs-ret").some(function(b){var w=b.closest(".view");return w&&!w.closest("#v2,[data-rxk]")&&getComputedStyle(w).display!=="none"})}
+function ficheVue(){return $$("#chx>.chw-p,#chx>.chw-sous,.view .rs-ret").some(function(b){if(b.classList.contains("chw-p")&&courant()==="chantiers")return false;var w=b.closest(".view");return w&&!w.closest("#v2,[data-rxk]")&&getComputedStyle(w).display!=="none"})}
 function fenOuverte(){return !!$("#xsheet.on,.sheet.on,.pcov:not([hidden])")||ficheVue()}
 function autreFen(){return [].some.call(d.body.children,function(e){if(e===V||e===plus||e.id==="rfnav"||(QON&&(e.id==="f2m"||e.classList.contains("f2")))||/^sx/.test(e.id)||/scrim/.test(e.className+" "+e.id))return false;var c=getComputedStyle(e);if(c.position!=="fixed"||c.display==="none"||c.visibility==="hidden"||+c.opacity<.5)return false;var r=e.getBoundingClientRect();return r.top<innerHeight*.3&&r.bottom>innerHeight*.7&&r.left<innerWidth*.3&&r.right>innerWidth*.7})}
-var FEN=false;function veille(){if(typeof xOn==="function"&&xOn()){var tt=xTitre(),cv=courant();if(tt!==PAGEF[cv]&&Object.keys(PAGEF).some(function(k){return PAGEF[k]===tt})){try{X.xclose()}catch(e){}if(PAGEF[cv])setTimeout(function(){remplir(cv)},200)}}var hq=typeof hpOk==="function"&&hpOk();if(R.classList.contains("v2-hp")!==hq&&!(R.classList.contains("v2-hp")&&!xOn()&&PAGEF[courant()]))R.classList.toggle("v2-hp",hq);var f=(fenOuverte()||autreFen())&&!hq&&!R.classList.contains("v2-mcl");if(f!==FEN){FEN=f;R.classList.toggle("v2-fen",f);if(!f){remplir(courant());majHaut()}}}
+var FEN=false,CHK=null;function veille(){var ck=courant()==="chantiers"?chVue():null;if(ck!==CHK){CHK=ck;remplir("chantiers")}if(typeof xOn==="function"&&xOn()){var tt=xTitre(),cv=courant();if(tt!==PAGEF[cv]&&Object.keys(PAGEF).some(function(k){return PAGEF[k]===tt})){try{X.xclose()}catch(e){}if(PAGEF[cv])setTimeout(function(){remplir(cv)},200)}}var hq=typeof hpOk==="function"&&hpOk();if(R.classList.contains("v2-hp")!==hq&&!(R.classList.contains("v2-hp")&&!xOn()&&PAGEF[courant()]))R.classList.toggle("v2-hp",hq);var f=(fenOuverte()||autreFen())&&!hq&&!R.classList.contains("v2-mcl");if(f!==FEN){FEN=f;R.classList.toggle("v2-fen",f);if(!f){remplir(courant());majHaut()}}}
 setInterval(veille,250);
 function majHaut(){var ini=initiales();if(JU.textContent!==ini)JU.textContent=ini;var cl=$(".v2-cl",V),n=0;try{n=choses().length}catch(e){}cl.classList.toggle("on",n>0)}
 
@@ -414,8 +414,58 @@ function choix(O){var w=d.createElement("div");w.className="v2-oc";w.innerHTML='
   w.addEventListener("click",function(e){var b=e.target.closest("[data-v2oc]");if(!b)return;var k=b.dataset.v2oc;w.classList.remove("on");setTimeout(function(){w.remove()},220);if(k!=="x"){vibre();O[+k].go()}})}
 
 Object.keys(GEN).forEach(function(v){RENDU[v]=genRendu;if(PLUS[v])return;PLUS[v]=function(){var c=window.RFV2&&RFV2.PG[v],V=vueOld(v),a=c&&c.add&&V&&$$(c.add,V).filter(function(b){return !b.hidden})[0];if(a){a.click();return}return false}});
+RENDU.chantiers=function(v,el){var f=chFiche(el);el.classList.toggle("v2-fch",f!=null);return f!=null?f:genRendu(v,el)};
+var PLCH=PLUS.chantiers;PLUS.chantiers=function(){if(chVue()!=null){if(chClic("[data-chscan]"))return;}return PLCH()};
 P.ret="M15 6l-6 6 6 6";
+/* ============================== FICHE DU CHANTIER (maquette « Alpes Kiné · Chantier ») ==============================
+   Carte : il vous reste · % (marge du chantier), dépenses / prévu, barre d'avancement. Onglets Préparer / Sur place / Suivre.
+   Chaque ligne ouvre la vraie partie du chantier de l'Espace actuel (Fournitures, Planning, Plan, Boîte à clé, Travaux, Réserves,
+   Photos, Notes, Conversation, Finances, Documents, Client) : toutes les fonctions restent les siennes. ‹ = tous les chantiers. */
+P.four="M4.5 8l7.5-4 7.5 4v8.5L12 20.5l-7.5-4z M4.5 8L12 12l7.5-4 M12 12v8.5 M8.3 6l7.5 4";
+P.cle="M7.5 11V8.5a4.5 4.5 0 0 1 9 0V11 M6.5 11h11a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z";
+P.trav="M6.5 4h11a2.5 2.5 0 0 1 2.5 2.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11A2.5 2.5 0 0 1 6.5 4z M8.5 12.2l2.4 2.4 4.6-4.8";
+P.res="M12 4.5l8.5 14.5h-17z M12 10v4 M12 16.6v.1";
+P.photo="M4 8.5A2 2 0 0 1 6 6.5h2l1.5-2h5l1.5 2h2a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z M15.3 12.5a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 0 1 6.6 0z";
+P.notes="M15.5 4.5l4 4L9 19l-4.5.5L5 15z M13.5 6.5l4 4";
+P.conv="M5 18.5V6.8A2.3 2.3 0 0 1 7.3 4.5h9.4A2.3 2.3 0 0 1 19 6.8v6.4a2.3 2.3 0 0 1-2.3 2.3H9z M9 9.5h6 M9 12h4";
+P.eur="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0z M15 9a3.5 3.5 0 1 0 0 6 M7.8 11h5.4 M7.8 13h5.4";
+P.docs="M3.8 7.5A2 2 0 0 1 5.8 5.5h4l2 2h6.4a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H5.8a2 2 0 0 1-2-2z";
+P.pers="M15.5 8.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z M5 19.5a7 7 0 0 1 14 0";
+var FCHT={};/* onglet ouvert, par chantier (on revient comme on l'a laissé) */
+function chVue(){var V=vueOld("chantiers");if(!V||getComputedStyle(V).display==="none")return null;var w=$("#chx>.chw-p",V);if(!w)return null;var I=window.PCCH&&PCCH.ici?PCCH.ici():null;return I&&I.c!=null&&!I.o?String(I.c):null}
+function eurN(n){n=Math.round((+n||0)*100)/100;var e=Math.floor(Math.abs(n)),c=Math.round((Math.abs(n)-e)*100);return {e:(n<0?"−":"")+String(e).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0"),c:(c<10?"0":"")+c}}
+function chFiche(el){var id=chVue();if(id==null||!window.PCCH||!PCCH.v2)return null;var F=PCCH.v2(id);if(!F)return null;
+  var nm=String(F.n).replace(/^Cabinet\s+/i,""),t=FCHT[id]||0;
+  var jr=function(s){return String(s||"").replace(/^(lun|mar|mer|jeu|ven|sam|dim)\.?\s*/i,function(a,b){return b+". "})},f=F.four,a=F.agenda;
+  var G=[
+   [{k:"four",go:'[data-chwgo="four"]',i:"four",dk:f.n+f.rq>0,t:"Fournitures",s:f.liv?"livraison "+f.liv.split(" ")[0]:f.n?"à commander":f.tot?"tout est prêt":"rien à prévoir",v:f.n||f.rq||"",e:f.rq?f.rq+" à réclamer ›":f.n?"à prévoir ›":"",o:f.n>0,r:f.rq>0},
+    {k:"agenda",go:'[data-chwgo="agenda"]',i:"Planning",t:"Planning",s:a.n?(a.liv?"prochaine livraison":"prochain jour"):"rien de prévu",v:a.liv?"":jr(a.j),e:a.liv?a.t:a.t},
+    {k:"plan",go:'[data-chwgo="plan"]',i:"Mes plans",t:"Plan",s:"plan et murs",v:F.plan.n||"",e:F.plan.n?(F.plan.n>1?"pièces":"pièce"):"à dessiner"},
+    {k:"cle",go:"[data-chwcle]",i:"cle",t:"Boîte à clé",s:F.cle.c?(F.cle.ou||"code de la boîte"):"code, accès",v:F.cle.c||"",e:F.cle.c?"":"à ajouter"}],
+   [{k:"trav",go:'[data-chwgo="trav"]',i:"trav",dk:F.trav.b>0,t:"Travaux",s:F.trav.en||"travaux finis",v:F.trav.b||F.trav.a+"\u00a0%",e:F.trav.b?"à cocher ›":"fait",o:F.trav.b>0},
+    {k:"res",go:'[data-chwgo="equipe"]',i:"res",dk:F.res.c+F.res.o>0,t:"Réserves",s:F.res.t||"aucune réserve",v:F.res.c||F.res.o||"",e:F.res.c?"à valider ›":F.res.o?"à lever ›":"",o:F.res.c+F.res.o>0},
+    {k:"photo",go:'[data-chwgo="photo"]',i:"photo",t:"Photos",s:F.photo.t||"aucune photo",v:F.photo.n||"",e:F.photo.n?(F.photo.n>1?"photos":"photo"):""},
+    {k:"notes",go:'[data-chwgo="notes"]',i:"notes",t:"Notes",s:F.notes.t||"aucune note",v:F.notes.n||"",e:F.notes.n?(F.notes.n>1?"notes":"note"):""}],
+   [{k:"conv",go:"[data-chwconv]",i:"conv",dk:F.conv.nl>0,t:"Conversation",s:F.conv.n?"avec les entreprises":"pas encore de message",v:F.conv.nl||"",e:F.conv.nl?"à lire ›":"",o:F.conv.nl>0},
+    {k:"fin",go:'[data-chwgo="fin"]',i:"eur",t:"Finances",s:F.pct!=null?(F.reste<0?"perte":"il vous reste"):"encaissé",v:F.pct!=null?(F.reste<0?"−":"")+Math.abs(F.pct)+"\u00a0%":"",e:""},
+    {k:"docs",go:'[data-chwgo="docs"]',i:"docs",t:"Documents",s:"devis, factures",v:F.docs.n||"",e:""},
+    {k:"cli",go:'[data-chwgo="cli"]',i:"pers",t:"Client",s:F.cli.t,v:"",e:""}]];
+  var nb=function(g){return g.filter(function(o){return o.dk||(o.o&&o.v)}).length},T=["Préparer","Sur place","Suivre"];
+  var h='<div class="v2-cd v2-tt"><div class="v2-hd"><b>'+esc(nm)+"</b><span>· Chantier</span><span class=\"sp\"></span><button type=\"button\" class=\"v2-rt\" data-v2cf=\"#ch-back\" aria-label=\"Tous les chantiers\">"+ic("ret",1.7)+"</button></div>";
+  var R=F.pct!=null?eurN(F.reste):eurN(F.rest);
+  h+='<div class="v2-hero v2-chh"><div><span class="v2-cap">'+(F.pct!=null?"Il vous reste · "+F.pct+"\u00a0%":"À encaisser")+'</span><span class="g">'+R.e+"<sup>"+R.c+"</sup><em>"+(F.pct!=null?"€ HT":"€")+'</em></span></div><div class="d"><span class="v2-cap">Dépenses</span><b>'+Math.round(F.dep)+(F.prev?'<span class="mu"> / '+Math.round(F.prev)+" €</span>":" €")+'</b></div><i class="v2-bar"><i style="width:'+Math.max(0,Math.min(100,F.av))+'%"></i></i></div></div>';
+  h+='<div class="v2-ong" role="tablist">'+T.map(function(l,i){var n=nb(G[i]);return '<button type="button" class="v2-o'+(i===t?" on":"")+'" role="tab" aria-selected="'+(i===t)+'" data-v2ct="'+i+'" data-v2cid="'+esc(id)+'">'+l+(n&&i!==t?"<i>"+n+"</i>":"")+"</button>"}).join("")+"</div>";
+  var Ls=G[t],haut=118+48+12,dispo=plusHaut()-10-haut,der=F.der&&dispo-Ls.length*54>=72,lh=Math.max(54,Math.min(64,Math.floor((dispo-(der?72:0))/Ls.length)));
+  el._CF=Ls;
+  h+='<div class="v2-cd v2-li" style="--lh:'+lh+'px;--lg:0">'+Ls.map(function(o,i){return '<button type="button" class="v2-l" data-v2cl="'+i+'"><span class="ic'+(o.dk?" dk":"")+'">'+(o.dk?"<span>"+ic(o.i,1.5)+"</span>":ic(o.i,1.4))+'</span><div class="x"><b>'+esc(o.t)+'</b><span class="v2-cap">'+esc(o.s)+'</span></div><div class="r">'+(o.v!==""&&o.v!=null?"<b>"+esc(String(o.v))+"</b>":"")+'<span class="v2-cap'+(o.r?" rg":o.o?" or":"")+'">'+esc(o.e||"")+"</span></div></button>"}).join("")+"</div>";
+  if(der)h+='<div class="v2-cd v2-li v2-der"><button type="button" class="v2-l" data-v2cf=\'[data-chwgo="photo"]\'><span class="ic">'+ic("photo",1.4)+'</span><div class="x"><span class="v2-cap">Dernièrement · '+esc(F.der.t)+"</span><b>"+esc(F.der.s)+'</b></div><div class="r"><span class="v2-cap or">à voir ›</span></div></button></div>';
+  return h}
+function chClic(sel){var V=vueOld("chantiers"),w=V&&$("#chx>.chw-p",V),b=w&&$(sel,w);if(!b&&sel==="#ch-back")b=$("#ch-back");if(b){b.click();[20,90,200,450].forEach(function(ms){setTimeout(veille,ms)})}return !!b}
+
 V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest(".v2-pg");if(!pg)return;var v=pg.dataset.v;
+  if((b=t.closest("[data-v2ct]"))){vibre();FCHT[b.dataset.v2cid]=+b.dataset.v2ct;remplir(v);return}
+  if((b=t.closest("[data-v2cl]"))){var oc=pg._CF&&pg._CF[+b.dataset.v2cl];vibre();if(oc)chClic(oc.go);return}
+  if((b=t.closest("[data-v2cf]"))){vibre();chClic(b.dataset.v2cf);return}
   if((b=t.closest("[data-v2o]"))){var T=pg._T&&pg._T[+b.dataset.v2o];vibre();if(T&&T.el&&!T.el.isConnected){var T2=lireTabs(v,vueOld(v))[+b.dataset.v2o];if(T2)T=T2}if(T&&T.el){T.el.click();[0,120,400].forEach(function(ms){setTimeout(function(){remplir(v)},ms)})}return}
   if((b=t.closest("[data-v2l]"))){var o=pg._L&&pg._L[+b.dataset.v2l];vibre();if(o&&o.go){o.go();return}var el=o&&ligneVive(o);if(el&&el.dataset.rfg&&el.dataset.rfg.indexOf("px:")===0){var k=el.dataset.rfg.slice(3),Vo=el.closest(".view")||d,px=$$("[data-rfpx]",Vo).filter(function(x){return x.dataset.rfpx===k})[0];if(px)el=px}if(el){el.click();[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}return}
   if((b=t.closest("[data-v2pg]"))){PGN[pg._k]=(PGN[pg._k]||0)+(+b.dataset.v2pg);vibre();remplir(v);return}});
