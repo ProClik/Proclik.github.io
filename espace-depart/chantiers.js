@@ -3711,6 +3711,21 @@ X.fmPages=function(f){if(!f)return;var R=[].slice.call(f.children).filter(functi
 X.fmPage=function(el){var f=el&&el.closest('.iv-fm'),r=el&&el.closest('[data-pg]');if(f&&r&&f._va)f._va(+r.getAttribute('data-pg'))};
 function aFact(s){return !s.fac&&!(s.av&&s.av.st==='rejected')}
 window.PCCH={cur:function(){var c=cur!=null&&CH[cur];return c?{id:cur,n:c.n}:null},estAvenant:function(id){id=String(id);return Object.keys(CH).some(function(k){return (CH[k].sup||[]).some(function(s){return s.av&&String(s.av.id)===id})})},supPour:function(k){var R=[];Object.keys(CH).forEach(function(id){var c=CH[id];if(c&&c.dos===k)supL(c).filter(aFact).forEach(function(s){R.push({c:id,id:s.id,d:s.d,q:s.q,u:s.u,p:s.p,ok:!!s.ok})})});return R},supFacture:function(L,doc){L.forEach(function(x){var c=CH[x.c],s=c&&(c.sup||[]).filter(function(y){return y.id===x.id})[0];if(s)s.fac=String(doc||'1')});saveCH()},datesSuivent:agDatesSuivent,docsALire:function(){return cliky()?docsALire():[]},relire:relireAttente,gerer:function(id,o){var c=CH[id];if(c)agGerer(c,o)},bout:function(id,k,o){var c=CH[id];if(c)agBout(c,k,o)},jours:function(id){var c=CH[id];return c?agJoursCh(c):[]},apercu:function(id,k,n){var c=CH[id];return c?agApercu(c,k,n):[]},glisse:function(id,k,n,o){var c=CH[id];return c?agGlisse(c,k,n,o):false},ouvPlus:function(k,n){return agOuvPlus(k,n)},pasPrevenus:agPasPrev,prevenir:function(id,p){var c=typeof id==="object"?id:CH[id];if(c)agPrevenir(c,p)},ici:function(){return {c:cur,o:ong}},metPath:function(e){var k=e&&(e.ic||metDe(e.m)),x=MET.filter(function(y){return y[0]===k})[0]||MET[MET.length-1];return {p:x[3],t:x[1]}},dos:function(k){return k?dos({dos:k}):null},liste:liste,ouvrir:function(id,o){ouvrir(id,o||null)},nouveau:nouveau,suggerer:suggerer,calH:agCalH,calLie:agCalLie};
+/* 24/12 nouvel Espace (?v2=1) : la fiche du chantier au style de la maquette lit ces chiffres (mêmes calculs que les tuiles) */
+window.PCCH.v2=function(id){var c=CH[id==null?cur:id];if(!c)return null;var m=window.PCMARGE&&c.fin&&c.fin.ht?PCMARGE.ch(c):null,f=cfin(c),reel=(c.reel||[]).reduce(function(s2,r){return s2+num(r[1])},0);
+ var P=chwProchains(c),p0=P[0],lv=liv(c).filter(function(x){return !x.passe})[0],en=(c.ouv||[]).filter(function(y){return y[2]<100})[0];
+ var R=resL(c),rc=R.filter(function(r){return r.st==='corr'}).length,ro=resOuv(c),r0=R.filter(function(r){return r.st!=='val'})[0];
+ var N=c.notes||[],n0=N[N.length-1],PH=c.ph||[],ph0=PH[PH.length-1],pc=pieceNoms(c),d0=dos(c),M=matL(c);
+ return {id:c.id,n:c.n,v:c.v||'',e:etat(c)[0],st:c.st,av:avc(c),reste:m?m.reste:null,pct:m?m.pct:null,rest:f.rest,ttc:f.ttc,dep:reel,prev:c.prev||0,
+  four:{n:aPrevoir(c),rq:aReclamer(c).length,tot:(c.four||[]).length,liv:lv?String(lv.quand||''):'',mat:M.filter(function(x){return x.st!=='ok'}).length},
+  agenda:{j:p0?(p0.liv?(p0.s||''):p0.j):'',t:p0?p0.t:'',liv:!!(p0&&p0.liv),n:P.length},
+  plan:{n:pc.length,p:pc.slice(0,2)},cle:{c:String(c.cle||'').trim(),ou:c.cleOu||''},
+  trav:{a:avc(c),en:en?String(en[0]):'',b:c.st==='run'&&!c.pointSent?1:0},
+  res:{c:rc,o:ro,t:r0?r0.t:''},photo:{n:PH.length,t:ph0?String(ph0[0]||''):''},
+  notes:{n:N.length,t:n0?String(Array.isArray(n0)?n0[1]||n0[0]:n0.t||''):''},
+  conv:{nl:nonLus(c),n:((c.part||{}).msgs||[]).length},docs:{n:(c.docs||[]).length+(c.scans||[]).length},
+  cli:{t:d0?(d0.prenom?d0.prenom+' '+(d0.nom||''):d0.contact||d0.n||c.n):c.n},
+  der:ph0?{t:String(ph0[0]||''),s:String(ph0[1]||'').split(/\s*[:.]\s*/)[0]}:null}};
 if(X.setCurCh)liste();
 setTimeout(scanReprendre,1200);
 })();

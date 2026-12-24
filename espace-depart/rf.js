@@ -743,10 +743,12 @@ function heroFiche0(V,t){cache(t);var av=$(".chw-av",V),fin=$('[data-epk="fin"]'
   return {fiche:1,back:px($("#ch-back",V),"hback"),scan:px($("[data-chscan]",V),"hscan"),titre:txt($(".chw-t b",t)),sous:txt($(".chw-t small",t)),
    k:rest?"Il vous reste":dep?"Dépensé":"Encaissé",n:rest?txt(rest).replace(/\s*(HT|TTC)$/,""):dep?dep[1]+" €":enc,u:rest?(/(HT|TTC)$/.exec(txt(rest))||[""])[0]:dep?"HT":"",s:rest?"encaissé "+enc+" "+sur.replace(/^encaissé /,""):dep?"pas encore de devis":sur,go:px(fin,"hfin"),bar:pc,
    more:"Avancement "+pc+" %"+(mo?" · en ce moment : "+mo:""),ens:pj?("Ensuite "+txt($(".d",pj)).replace(/\.(\d)/,". $1")+" · "+txt($(".tx b",pj))+" · "+txt($(".tx small",pj))):"",ensgo:px(pj,"hpj"),em:plus?txt(plus).replace(/\s*›/,""):""}}
-function heroClients(V){var L=$$("[data-cli]",V),c=L.filter(function(x){return $(".cf-et.on",x)})[0];
+function heroClients(V){var L=$$("[data-cli],[data-cvf]",V),c=L.filter(function(x){return $(".cf-et.on",x)})[0];
   /* 24/12 onglet Entretiens : le premier contrat à faire en grand (avant : carte vide) */
   if(!c&&$("[data-entnew]",V)){var li=$$(".cf-li",V)[0],cd=li&&li.closest(".card"),gt=cd&&cd.previousElementSibling;if(!li)return null;
     return {k:gt&&gt.firstElementChild?txt(gt.firstElementChild):"Entretiens",n:txt($(".tx b",li)),mot:1,s:txt($(".tx small",li)),go:px(li,"hent")}}
+  /* 24/12 vrai compte : aucun client « en cours » marqué → le premier de la liste, plutôt qu'une carte vide */
+  if(!c&&L[0]){var f=L[0];return {k:L.length+" client"+(L.length>1?"s":""),n:txt($(".tx b",f)),mot:1,s:txt($(".tx small",f)),go:px(f,"hcli")}}
   if(!c)return null;var et=$(".cf-et.on",c);
   return {k:txt(et),n:txt($(".tx b",c)),mot:1,s:txt($(".clw-pl",c)),go:px(c,"hcli")}}
 function heroDepenses(V){var mt=$(".dp-mt",V);if(!mt)return null;var sm=txt($("small",mt)).split(" · "),m=/^(.*?)\s*(HT|TTC)$/.exec(sm[0]||"");
@@ -769,6 +771,7 @@ var PG={
  reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete",ligne:function(V){var o=$(".rs-tag .opt-s",V),c=$("[data-rs=comptes] small",V);return o?esc(txt(o))+(c?" · "+esc(txt(c)):""):""},corps:corpsReseaux},
  predevis:{tabs:"#vpd .pdv-pills button",add:"#vpd .pdv-big",hero:heroPredevis}
 };
+/* 24/12 nouvel Espace (v2.js) : il lit ici les chiffres et les onglets de chaque page (mêmes fonctions qu'avant) */window.RFV2={PG:PG,info:function(b){return ongletInfo(b)},ctAFaire:function(){return ctAFaire()}};
 /* go de Cyril 4/12 14h17 : tout l'Espace au nouveau style pour tout le monde (6/12 : l'ancien n'existe plus) */
 /* la barre d'état de l'iPhone prend la couleur du bloc noir (le noir monte jusqu'en haut) */
 (function(){var m=d.querySelector('meta[name="theme-color"]');if(!m){m=d.createElement("meta");m.name="theme-color";d.head.appendChild(m)}
