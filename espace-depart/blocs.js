@@ -48,7 +48,7 @@
       F.forEach(function(f){var h=t(f);tout+=h;if(f.st==="attente"){ht+=h;na++}if(f.ty==="ac"&&f.st==="pret")ac++});
       return [["facture","À envoyer",n,aEnv(n)],["euro","À encaisser",eur0(ht),na?nb(na,"facture","factures")+" · HT":"rien en attente",1,na?"cor":""],
         ["signe","Facturé",eur0(tout),"HT, toutes les factures",1],["ok","Acomptes",ac,"à envoyer"]]},
-    clients:function(){var v=$("#v-clients"),t=segN(v,"Tous"),s=segN(v,"À suivre"),p=segN(v,"Pros");if(t==null)return null;
+    clients:function(){var v=$("#v-clients"),t=segN(v,"Tous"),s=segN(v,"En cours"),p=segN(v,"Pros");if(t==null)return null;
       return [["gens","Clients",t,"en tout"],["horloge","À suivre",s||0,"devis ou chantier en cours"],["pro","Pros",p||0,"entreprises"],["maison","Particuliers",Math.max(0,t-(p||0)),"maisons et appartements"]]},
     /* Lire seulement le petit texte du montant : avant, le nom du mois (« Octobre 2026 ») se collait au montant → « 2026172,18 € » (bug 19/11). */
     depenses:function(){var mt0=$("#v-depenses .dp-mt"),m=txt(mt0&&mt0.querySelector("small")),mo=txt(mt0&&mt0.querySelector("b")),r=badge("#badge-d"),mt=m.match(/\d[\d\s  ]*,\d\d\s*€/),cur=!mo||/mois en cours/.test(m);

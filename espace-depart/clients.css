@@ -373,3 +373,7 @@ html body:not(#z):not(#y):not(#w):not(#v) #v-clients .cl .clw-dt b{font-size:12p
 html.rf #x-in>.cl-form{flex:1 1 auto;min-height:0;overflow:hidden}
 html.rf #x-in>.cl-form .cf-pgx{display:none!important}
 html.rf #x-in>.cl-form.cf-pgon>.iv-pg{margin-top:auto}
+/* 24/12 : groupes Professionnels / Particuliers dans Tous (comme Dépenses) */
+html body:not(#z) #v-clients:not(#z) .fvw-gt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 4px 4px;font-size:13px}
+html body:not(#z) #v-clients:not(#z) .fvw-gt b{font-weight:800}
+html body:not(#z) #v-clients:not(#z) .fvw-gt span{color:var(--muted);font-size:12px}
