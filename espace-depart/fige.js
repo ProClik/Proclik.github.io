@@ -22,7 +22,10 @@ function applique(){
   else{root.classList.remove('pc-fige');b.style.top='';window.scrollTo(0,Y)}
 }
 function verifie(){if(!prevu)prevu=requestAnimationFrame(applique)}
-new MutationObserver(verifie).observe(b,{subtree:true,attributes:true,attributeFilter:['class','hidden','style','aria-modal'],childList:true});
+/* 24/12 (téléphone lent) : ce qui change DANS une page ou dans la roue n'ouvre aucune fenêtre : on ne revérifie pas
+   (avant : chaque image d'un glissé de la roue relisait le style de tout l'Espace) */
+function horsPage(M){for(var i=0;i<M.length;i++){var t=M[i].target;if(t===b||!(t.closest&&t.closest('.view,#rx,.rx-xl,[data-rxk]'))||(t.matches&&t.matches('.sheet,.scrim,.pcov,[aria-modal],#welcome')))return true}return false}
+new MutationObserver(function(M){if(horsPage(M))verifie()}).observe(b,{subtree:true,attributes:true,attributeFilter:['class','hidden','style','aria-modal'],childList:true});
 new MutationObserver(verifie).observe(root,{attributes:true,attributeFilter:['class']});
 /* iPhone : un glissé sur une partie de la fenêtre qui ne défile pas (titre, boutons, fond grisé) faisait bouger tout l'écran.
    Tant qu'une fenêtre est ouverte, on n'autorise le glissé que dans une zone qui peut vraiment défiler dans ce sens. */

@@ -218,7 +218,7 @@ function stVa(c,v,id){var S=stDeb();if(!S)return false;var tg=stVoisin(c);if(!tg
   var T=tg.s;T.style.transform="";T.style.visibility="";
   /* 24/12 (Cyril « la page clignote quand elle prend sa place ») : c'est une COPIE figée de la page prête qui glisse ;
      la vraie page se redessine dessous, cachée, et ne remplace la copie qu'une fois immobile (plus de liste qui se recoupe à l'arrivée) */
-  try{window.RFPG&&RFPG()}catch(_){}var K=T.cloneNode(true);K.hidden=true;K.setAttribute("aria-hidden","true");K.inert=true;K._rxk=1;K.setAttribute("data-rxk","");T.parentNode.insertBefore(K,T.nextSibling);fige(K);
+  try{window.RFPG&&RFPG(T)}catch(_){}var K=T.cloneNode(true);K.hidden=true;K.setAttribute("aria-hidden","true");K.inert=true;K._rxk=1;K.setAttribute("data-rxk","");T.parentNode.insertBefore(K,T.nextSibling);fige(K);
   T.style.cssText+=";visibility:hidden!important";
   Object.keys(S.P).forEach(function(m){var o=S.P[m];if(o&&+m!==c){if(o.t.parentNode)o.t.parentNode.removeChild(o.t);o.s.style.transform="";o.s.style.visibility="";stLibre(o.s)}});
   ST=null;var fini=0,pret=0;
@@ -231,7 +231,7 @@ function stVa(c,v,id){var S=stDeb();if(!S)return false;var tg=stVoisin(c);if(!tg
     stLibre(V);stLibre(T);propre();if(id===RVA){peindre(true);setTimeout(geo,60)}}
   anim(TO,a0,b0);anim(V,a0,b0);anim(TN,a1,0,null,1);anim(K,a1,0,function(){fini=1;range()},1);FINK=function(){FINK=null;fini=pret=1;t9=1;range()};
   requestAnimationFrame(function(){setTimeout(function(){CIBLE=v;CIBLEt=Date.now();if(!T._vp){T._vp=1;setTimeout(function(){T._vp=null},0)}
-    aller(v);try{window.RFPG&&RFPG()}catch(_){}pret=1;range()},0)});
+    aller(v);try{window.RFPG&&RFPG(T)}catch(_){}pret=1;range()},0)});
   setTimeout(function(){fini=1;pret=1;range()},STD+900);
   return true}
 
@@ -258,19 +258,19 @@ var CH=0,CHf=null,tCH=0,LTI=0,CHc=0;["visibilitychange","pagehide","blur"].forEa
 function chauffe(){if(Date.now()-LTI<900||CH||RANIM||ST||FINK||KCH){chPlus();return}if(QON||HORS||d.hidden||R.classList.contains("rx-fen")||fenOuverte()||$(".sheet.on,#xsheet.on"))return;
   var L=liste(),n=L.length,cur=courant(),i=-1;L.forEach(function(p,k){if(p[0]===cur)i=k});if(i<0)return;
   var V=$("section.view:not([hidden]):not(.rx-vold)"),bc=$("#nb-"+cur);if(!V||!bc||!bc.dataset.v)return;
-  var q=null;for(var dd=1;dd<n&&!q;dd++)[dd,-dd].forEach(function(k){if(q)return;var v=L[((i+k)%n+n)%n][0],b=$("#nb-"+v),sv=b&&b.dataset.v?d.getElementById("v-"+b.dataset.v):null;if(sv&&!sv._rxvu&&!sv._rxch)q=[v,b,sv]});
+  var q=null;for(var dd=1;dd<(CHlent?2:n)&&!q;dd++)[dd,-dd].forEach(function(k){if(q)return;var v=L[((i+k)%n+n)%n][0],b=$("#nb-"+v),sv=b&&b.dataset.v?d.getElementById("v-"+b.dataset.v):null;if(sv&&!sv._rxvu&&!sv._rxch)q=[v,b,sv]});
   if(!q)return;q[2]._rxch=1;CH=1;var r=V.getBoundingClientRect(),cs=getComputedStyle(V);V._rxpt=cs.paddingTop;
   /* l'écran affiché reste touchable : un appui pendant la préparation arrive bien sur ce qu'on voit */ST={R:{l:r.left,t:r.top,w:r.width,h:r.height,p:cs.paddingTop}};V._rxd=cs.display;stFixe(V,4,1);ST=null;V.classList.add("rx-vold");/* 24/12 : une COPIE figée de l'écran reste affichée pendant la préparation ; la vraie page, transparente mais touchable, peut se redessiner dessous sans que ça se voie */var KV=V.cloneNode(true);KV.hidden=true;KV.inert=true;KV._rxk=1;KV.setAttribute("data-rxk","");KV.setAttribute("aria-hidden","true");KV.style.cssText+=";z-index:5!important;pointer-events:none!important";V.parentNode.insertBefore(KV,V.nextSibling);fige(KV);V.style.cssText+=";opacity:0!important";R.classList.add("rx-chauffe");
   var fin=CHf=function(){if(CHf!==fin)return;CHf=null;clearTimeout(tCH);
     if(!q[2].hidden){q[2]._rxvu=1;try{q[2]._rxd=getComputedStyle(q[2]).display;var q2=q[2].getBoundingClientRect(),c8=getComputedStyle(q[2]);q[2]._rxpl=c8.paddingLeft;q[2]._rxpr=c8.paddingRight;q[2]._rxl=q2.left;q[2]._rxw=q2.width;if(pas2)q[2]._rxh=q2.height}catch(_){}try{var h=carteDe(q[0]);if(h)TC[q[0]]=h}catch(_){}}
     V._vp=1;setTimeout(function(){V._vp=null},0);CHc=1;try{bc.click()}catch(_){}CHc=0;if(hOld!=null){R.style.setProperty("--rx-h",hOld);hOld=null}R.classList.remove("rx-chauffe");CH=0;var sgV=function(){var p=V.querySelector(".rf-pgr");return V.innerHTML.length+"|"+(p?p.textContent:"")},svV="",cV=0,tV=Date.now();KCH=function(){KCH=null;if(KV.parentNode)KV.parentNode.removeChild(KV);stLibre(V)};(function att(){if(!KCH)return;var g=sgV();if(g===svV)cV++;else{cV=0;svV=g}if(cV<3&&Date.now()-tV<600){requestAnimationFrame(att);return}KCH()})();try{majRoue()}catch(_){}setTimeout(function(){peindre(true)},0)};
-  CHc=1;try{q[1].click()}catch(_){CHc=0;fin();return}CHc=0;tCH=setTimeout(fin,1000);var t0=Date.now(),tp=0,ok=0,pas2=0,hOld=null;(function pr(){if(CHf!==fin)return;var tn=performance.now();ok=tp&&tn-tp<40?ok+1:0;tp=tn;if(Date.now()-t0<120||q[2].hidden||q[2].classList.contains("vp-att")||ok<3){requestAnimationFrame(pr);return}
+  var tq=performance.now();CHc=1;try{q[1].click()}catch(_){CHc=0;fin();return}CHc=0;/* 24/12 (téléphone lent) : si préparer une page prend du temps, on ne prépare que les 2 voisines, espacées, pour ne jamais retarder un appui */if(performance.now()-tq>180)CHlent=1;tCH=setTimeout(fin,1000);var t0=Date.now(),tp=0,ok=0,pas2=0,hOld=null;(function pr(){if(CHf!==fin)return;var tn=performance.now();ok=tp&&tn-tp<40?ok+1:0;tp=tn;if(Date.now()-t0<120||q[2].hidden||q[2].classList.contains("vp-att")||ok<3){requestAnimationFrame(pr);return}
       /* 2e temps : la page est remise en page avec SA hauteur de carte (sinon une liste en pages ‹ › se recoupe à l'arrivée) */
       if(!pas2){pas2=1;try{var h=carteDe(q[0]);if(h){TC[q[0]]=h;var tt=stTete(h,q[0]),px=Math.round(rx.getBoundingClientRect().bottom-teteEl.offsetHeight+tt.offsetHeight+10)+"px";tt.parentNode.removeChild(tt);
         hOld=R.style.getPropertyValue("--rx-h");if(px!==hOld){R.style.setProperty("--rx-h",px);try{recal()}catch(_){}t0=Date.now();ok=0;requestAnimationFrame(pr);return}}}catch(_){}}
       fin()})()}
 function chFin(){if(CHf)CHf()}
-var tCHp=0;function chPlus(){clearTimeout(tCHp);tCHp=setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,50)})(function(){chauffe();if(!CH)return;setTimeout(chPlus,0)},{timeout:2000})},CHn++?150:700)}var CHn=0;
+var tCHp=0;function chPlus(){clearTimeout(tCHp);tCHp=setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,50)})(function(){chauffe();if(!CH)return;setTimeout(chPlus,0)},{timeout:2000})},CHn++?(CHlent?2500:150):700)}var CHn=0,CHlent=0;
 /* 24/12 une page déjà vue garde son contenu une fois cachée : on la remontre tout de suite (avant le calcul de
    l'Espace) pour qu'elle glisse avec la roue pendant que l'ancienne part : jamais d'écran vide entre les deux */
 function vueDe(v){var b=$("#nb-"+v),s=b&&b.dataset.v?d.getElementById("v-"+b.dataset.v):null;return s&&s._rxvu&&s.hidden?s:null}
