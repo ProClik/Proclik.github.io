@@ -1775,7 +1775,8 @@ function fourTuiles(c){var BLs=(c.scans||[]).filter(function(d){return d.ty==='b
  var td=(c.four||[]).filter(function(x){return x[2]==='à prévoir'}).length;if(td&&c.st!=='done')h+='<button type="button" class="fo-tu" data-fotu="prix"><span class="fo-ti">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span><b>Prix</b><small>'+td+' à demander</small></button>';
  h+=matTuile(c);
  h=(c.st!=='done'||(c.four||[]).length?fourLi(c):'')+h;
- return h?'<div class="fo-tus">'+h+'</div>':''}
+ /* 24/12 : fo-hl = contient la tuile Fournitures (avant lu par :has(.fo-lst), qui faisait recalculer tout l'Espace) */
+ return h?'<div class="fo-tus'+(h.indexOf('class="fo-tu fo-lst"')>=0?' fo-hl':'')+'">'+h+'</div>':''}
 /* les dossiers de la page Documents : la liste du dossier en fenêtre (cartes), le plus récent en haut */
 /* 8/12 0h23 Cyril : le dossier « Devis et factures » ne compte que les vrais devis et factures (pas la demande du formulaire ni ses pré-devis, data-vc) */
 function dosVrais(){var v=document.getElementById('ch-vdos');return v?[].slice.call(v.querySelectorAll('.rfl-c')).filter(function(x){return !x.hasAttribute('data-vc')}):[]}

@@ -1080,7 +1080,7 @@ page();if(window.PCF2Rendre)PCF2Rendre();
  var tq=0;function tous(){if(tq)return;tq=requestAnimationFrame(function(){tq=0;document.querySelectorAll(SEL).forEach(function(c){suivre(c);if(!c._rfpgV&&c.offsetParent){c._rfpgV=1;cal(c)}else if(!c.offsetParent)c._rfpgV=0})})}
  new MutationObserver(tous).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});addEventListener("resize",tous);tous();
  /* 10/12 : la barre d'outils du bas apparaît ou change après coup → les pages se recalculent pour finir au-dessus */
- /* 24/12 (téléphone lent) : RFPG(page) ne recalcule que les listes de cette page */window.RFPG=function(root){var L=[].slice.call((root||document).querySelectorAll(SEL));if(root&&root.matches&&root.matches(SEL))L.push(root);L.forEach(function(c){if(c.offsetParent){c._rfpgSig="";cal(c)}})}})();
+ /* 24/12 (téléphone lent) : RFPG(page) ne recalcule que les listes de cette page */window.RFPG=function(root){/* appelé aussi par requestAnimationFrame(RFPG) (outils.js) : un nombre = tout l'Espace */if(!root||!root.querySelectorAll)root=null;var L=[].slice.call((root||document).querySelectorAll(SEL));if(root&&root.matches&&root.matches(SEL))L.push(root);L.forEach(function(c){if(c.offsetParent){c._rfpgSig="";cal(c)}})}})();
 
 /* 8/12 18h48 Cyril « je n'aime pas du tout les blocs allongés » : une grille de tuiles qui remplit la place choisit
    son nombre de colonnes pour que chaque tuile garde la forme de celles de l'Accueil (174 × 222, un peu plus haute que large),

@@ -201,7 +201,7 @@ html.f2on body:not(#z) #v-chantiers:not(#z) #chx .ch-menu.ch-mini>button i{posit
 html.f2on.f2pg body #xsheet.sheet.on{transform:none!important;transition:none!important;opacity:1;animation:none}
 html.f2on.f2pg body #xsheet.sheet.on>.xhead,html.f2on.f2pg body #xsheet.sheet.on>#x-in{animation:f2pgC .36s cubic-bezier(.22,.7,.2,1) both!important}
 html.f2on.f2pg body #xsheet.sheet.on>.sheet-foot{animation:f2pgF .36s ease-out both}
-html.f2on.f2pg body #xsheet.sheet.on:has(#x-in.rg-cache)>*{animation-play-state:paused!important}
+html.f2on.f2pg body #xsheet.sheet.on.pc-rgc>*{animation-play-state:paused!important}
 @keyframes f2pgC{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes f2pgF{from{opacity:0}to{opacity:1}}
 /* le panneau « Tout l'Espace » disparaît d'un coup sous une page qui s'ouvre (plus de fantôme qui s'efface par-dessus) */
