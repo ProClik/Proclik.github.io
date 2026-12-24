@@ -771,6 +771,7 @@ var PG={
  reseaux:{add:".cf-go[data-rs=write]",tete:".rs-tete",ligne:function(V){var o=$(".rs-tag .opt-s",V),c=$("[data-rs=comptes] small",V);return o?esc(txt(o))+(c?" · "+esc(txt(c)):""):""},corps:corpsReseaux},
  predevis:{tabs:"#vpd .pdv-pills button",add:"#vpd .pdv-big",hero:heroPredevis}
 };
+/* 24/12 nouvel Espace (v2.js) : il lit ici les chiffres et les onglets de chaque page (mêmes fonctions qu'avant) */window.RFV2={PG:PG,info:function(b){return ongletInfo(b)},ctAFaire:function(){return ctAFaire()}};
 /* go de Cyril 4/12 14h17 : tout l'Espace au nouveau style pour tout le monde (6/12 : l'ancien n'existe plus) */
 /* la barre d'état de l'iPhone prend la couleur du bloc noir (le noir monte jusqu'en haut) */
 (function(){var m=d.querySelector('meta[name="theme-color"]');if(!m){m=d.createElement("meta");m.name="theme-color";d.head.appendChild(m)}
