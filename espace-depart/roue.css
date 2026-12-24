@@ -570,3 +570,8 @@ html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(
 html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vdess.vp-att>*{visibility:visible!important}
 /* 24/12 chauffe : la page dessinée en coulisse reste invisible, l'écran affiché (rx-vold) ne bouge pas */
 html.rx.rx-chauffe:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not(.rx-vold){visibility:hidden!important}
+/* 24/12 tuile du menu = fenêtre fixe sur une rangée de menus blancs (roue.js roue()) : la couleur change au passage exact sous la tuile */
+.rx-cpl{position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--rx-ac);-webkit-clip-path:inset(0 calc(50% - 33.5px) calc(100% - 70px) round 9px);clip-path:inset(0 calc(50% - 33.5px) calc(100% - 70px) round 9px)}
+.rx-cpl .rx-m{pointer-events:none}.rx-cpl .rx-m em{display:none}
+html.rx-tab .rx-cpl{-webkit-clip-path:inset(0 calc(50% - 48px) calc(100% - 84px) round 16px);clip-path:inset(0 calc(50% - 48px) calc(100% - 84px) round 16px)}
+html.rx-co .rx-cpl{-webkit-clip-path:inset(calc(50% - 40px) calc(100% - 92px) calc(50% - 40px) 0 round 16px);clip-path:inset(calc(50% - 40px) calc(100% - 92px) calc(50% - 40px) 0 round 16px)}

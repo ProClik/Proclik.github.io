@@ -108,10 +108,14 @@ function initiales(){var s=String(F.salut&&F.salut()||"").replace(/^Bon(jour|soi
 /* la roue : 5 menus visibles autour de la page ouverte */
 var ROT=0;/* glissement en cours, en menus */
 var CIBLE=null,CIBLEt=0;function roue(){var L=liste(),cur=courant();if(CIBLE){if(cur===CIBLE||Date.now()-CIBLEt>1500)CIBLE=null;else cur=CIBLE}if(!L.some(function(p){return p[0]===cur})){var P=PG.filter(function(p){return p[0]===cur||dispo(p[0])});if(P.length>L.length)L=P}var n=L.length,i=0;L.forEach(function(p,k){if(p[0]===cur)i=k});
-  var h="";for(var k=-4;k<=4;k++){var p=L[((i+k)%n+n)%n],v=p[0],on=k===0,b=badge(v);
-    h+='<button type="button" role="tab" class="rx-m'+(on?" on":"")+'" data-rxv="'+v+'" data-k="'+k+'" aria-selected="'+on+'" aria-label="'+esc(p[1])+'" style="--k:'+k+'">'+
-     '<span class="rx-mi">'+ic(p[1],on?1.6:1.5)+(b&&!on?'<em>'+b+'</em>':"")+'</span><span class="rx-ml">'+esc(p[1])+"</span></button>"}
-  return h}
+  var h="",cp="";for(var k=-4;k<=4;k++){var p=L[((i+k)%n+n)%n],v=p[0],on=k===0,b=badge(v);
+    h+='<button type="button" role="tab" class="rx-m" data-rxv="'+v+'" data-k="'+k+'" aria-selected="'+on+'" aria-label="'+esc(p[1])+'" style="--k:'+k+'">'+
+     '<span class="rx-mi">'+ic(p[1],1.5)+(b&&!on?'<em>'+b+'</em>':"")+'</span><span class="rx-ml">'+esc(p[1])+"</span></button>";
+    cp+='<span class="rx-m on rx-cp" style="--k:'+k+'"><span class="rx-mi">'+ic(p[1],1.6)+'</span><span class="rx-ml">'+esc(p[1])+"</span></span>"}
+  /* 24/12 (Cyril « la couleur de l'icône quand on change de page rend mal ») : la tuile foncée est une fenêtre fixe sur une
+     2e rangée de menus en blanc qui glisse exactement comme la première : chaque menu devient blanc pile au moment où il
+     passe sous la tuile, à moitié s'il est à moitié dessous (plus de menu blanc sur fond clair ni foncé sous la tuile) */
+  return h+'<span class="rx-cpl" aria-hidden="true">'+cp+"</span>"}
 var roueEl=$(".rx-roue",rx);
 var RANIM=0;function majRoue(){if(Date.now()<RANIM||CH)return;var h=roue();if(roueEl._h!==h){roueEl._h=h;roueEl.innerHTML=h}}
 /* 24/12 (vidéo Cyril « le menu est inutilisable, les mouvements ne sont pas bons ») : la roue suit le doigt, garde son élan,
@@ -122,7 +126,7 @@ function pageDx(x,anim){R.classList.toggle("rx-pan",!anim);if(x)R.classList.add(
   if(!x&&anim){clearTimeout(pageDx.t);pageDx.t=setTimeout(function(){if(R.style.getPropertyValue("--rx-pdx")==="0px")R.classList.remove("rx-pg")},380)}}
 function roueDx(x,anim){roueEl.classList.toggle("rx-gl",!anim);roueEl.style.setProperty("--dx",x+"px");
   /* le menu qui passe sous la tuile prend sa couleur */
-  var c=Math.round(-x/PAS);$$(".rx-m",roueEl).forEach(function(b){var on=+b.dataset.k===c;if(b.classList.contains("on")!==on)b.classList.toggle("on",on)})}
+  var c=Math.round(-x/PAS);$$(".rx-m:not(.rx-cp)",roueEl).forEach(function(b){var on=+b.dataset.k===c;if(b.getAttribute("aria-selected")!==String(on))b.setAttribute("aria-selected",String(on))})}
 /* la page et sa carte apparaissent ensemble, d'un seul fondu, une fois la nouvelle page entièrement dessinée :
    l'ancienne reste à l'écran pendant que la nouvelle se prépare (jamais d'écran vide puis de morceaux qui arrivent).
    La roue, le haut et le + ne bougent pas pendant le fondu. */
@@ -307,7 +311,7 @@ function roueVa(c){chFin();if(!c){roueDx(0,true);stRetour();return}var L=liste()
   function deb(e){chFin();var t=e.touches[0];x0=ax(t);y0=ay(t);dx=0;pris=false;cr=0;pts=[[ax(t),performance.now()]]}
   function mv(e){if(x0==null)return;var t=e.touches[0];dx=ax(t)-x0;if(!pris&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(ay(t)-y0))pris=true;
     if(pris){RVA++;pts.push([ax(t),performance.now()]);if(pts.length>5)pts.shift();var m=4*PAS,x=Math.abs(dx)>m?Math.sign(dx)*(m+(Math.abs(dx)-m)*.3):dx;roueDx(x,false);stPose(x);cran()}}
-  function fin(){if(x0==null)return;var xt=x0;x0=null;if(!pris){if(VTd){VTd=0;var B=$$(".rx-m",roueEl).filter(function(b){var q=b.getBoundingClientRect();return CO?xt>=q.top&&xt<=q.bottom:xt>=q.left&&xt<=q.right})[0];if(B)roueVa(+B.dataset.k)}return}VTd=0;roueEl._stop=Date.now();
+  function fin(){if(x0==null)return;var xt=x0;x0=null;if(!pris){if(VTd){VTd=0;var B=$$(".rx-m:not(.rx-cp)",roueEl).filter(function(b){var q=b.getBoundingClientRect();return CO?xt>=q.top&&xt<=q.bottom:xt>=q.left&&xt<=q.right})[0];if(B)roueVa(+B.dataset.k)}return}VTd=0;roueEl._stop=Date.now();
     var a=pts[0],b=pts[pts.length-1],vx=b&&a&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0;/* px/ms : l'élan ajoute ~60 ms de course (comme la maquette : un glissé de 2 menus = 2 menus) */
     var c=Math.round(-(dx+vx*60)/PAS);c=Math.max(-4,Math.min(4,c));roueVa(c)}
   roueEl.addEventListener("touchstart",deb,{passive:true});roueEl.addEventListener("touchmove",mv,{passive:true});
