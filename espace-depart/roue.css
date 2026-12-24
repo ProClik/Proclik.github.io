@@ -349,3 +349,5 @@ html.rx-hp #rx .rx-ag{display:none}
 .rx-fl .rx-l{min-height:62px;flex:none}
 .rx-fl .rx-lx small.r{color:var(--rx-or);font-weight:600}
 #rx .rx-fl .rx-l{background:var(--rx-cd)}#rx .rx-fl .rx-l:nth-child(even){background:var(--rx-alt)}
+/* 24/12 pendant le fondu d'une page, la roue et les boutons répondent tout de suite au doigt (avant : ~1 s sans réponse juste après un changement de menu) */
+html.rx-vt::view-transition{pointer-events:none}

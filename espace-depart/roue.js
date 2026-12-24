@@ -141,13 +141,21 @@ function roueVa(c){if(!c){roueDx(0,true);return}var L=liste(),n=L.length,i=0,cur
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(id===RVA)roueEl.classList.remove("rx-gl")})})},300)}
 (function(){var x0=null,y0=0,dx=0,pris=false,cr=0,pts=[];
   function cran(){var c=Math.round(-dx/PAS);if(c!==cr){cr=c;vibre()}}
-  roueEl.addEventListener("touchstart",function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;pris=false;cr=0;pts=[[t.clientX,performance.now()]]},{passive:true});
-  roueEl.addEventListener("touchmove",function(e){if(x0==null)return;var t=e.touches[0];dx=t.clientX-x0;if(!pris&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(t.clientY-y0))pris=true;
-    if(pris){RVA++;pts.push([t.clientX,performance.now()]);if(pts.length>5)pts.shift();var m=4*PAS,x=Math.abs(dx)>m?Math.sign(dx)*(m+(Math.abs(dx)-m)*.3):dx;roueDx(x,false);cran()}},{passive:true});
-  function fin(){if(x0==null)return;x0=null;if(!pris)return;roueEl._stop=Date.now();
-    var a=pts[0],b=pts[pts.length-1],vx=b&&a&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0;/* px/ms : l'élan ajoute ~180 ms de course */
-    var c=Math.round(-(dx+vx*180)/PAS);c=Math.max(-4,Math.min(4,c));roueVa(c)}
-  roueEl.addEventListener("touchend",fin);roueEl.addEventListener("touchcancel",fin)})();
+  function deb(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;pris=false;cr=0;pts=[[t.clientX,performance.now()]]}
+  function mv(e){if(x0==null)return;var t=e.touches[0];dx=t.clientX-x0;if(!pris&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(t.clientY-y0))pris=true;
+    if(pris){RVA++;pts.push([t.clientX,performance.now()]);if(pts.length>5)pts.shift();var m=4*PAS,x=Math.abs(dx)>m?Math.sign(dx)*(m+(Math.abs(dx)-m)*.3):dx;roueDx(x,false);cran()}}
+  function fin(){if(x0==null)return;var xt=x0;x0=null;if(!pris){if(VTd){VTd=0;var B=$$(".rx-m",roueEl).filter(function(b){var q=b.getBoundingClientRect();return xt>=q.left&&xt<=q.right})[0];if(B)roueVa(+B.dataset.k)}return}VTd=0;roueEl._stop=Date.now();
+    var a=pts[0],b=pts[pts.length-1],vx=b&&a&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0;/* px/ms : l'élan ajoute ~60 ms de course (comme la maquette : un glissé de 2 menus = 2 menus) */
+    var c=Math.round(-(dx+vx*60)/PAS);c=Math.max(-4,Math.min(4,c));roueVa(c)}
+  roueEl.addEventListener("touchstart",deb,{passive:true});roueEl.addEventListener("touchmove",mv,{passive:true});
+  roueEl.addEventListener("touchend",fin);roueEl.addEventListener("touchcancel",fin);
+  /* 24/12 pendant le fondu d'une page, le navigateur envoie les touchers à <html> : la roue et le + les reprennent d'après la place
+     du doigt (avant : la roue ne répondait pas pendant ~1 s juste après un changement de menu) */
+  var VTd=0,VTp=0;
+  d.addEventListener("touchstart",function(e){if(e.target!==R||!R.classList.contains("rx-vt"))return;var t=e.touches[0],r=roueEl.getBoundingClientRect(),q=plus.getBoundingClientRect();
+    if(t.clientY>=r.top&&t.clientY<=r.bottom){VTd=1;deb(e)}else if(t.clientX>=q.left&&t.clientX<=q.right&&t.clientY>=q.top&&t.clientY<=q.bottom)VTp=1},{passive:true});
+  d.addEventListener("touchmove",function(e){if(VTd)mv(e)},{passive:true});
+  d.addEventListener("touchend",function(e){if(VTd)fin();if(VTp){VTp=0;plus.click()}});d.addEventListener("touchcancel",function(){if(VTd)fin();VTp=0})})();
 
 /* ---------- la carte de l'essentiel + les onglets, lus dans la tête d'origine (rf.js) de la page ---------- */
 function vue(v){return $("#v-"+v)}
