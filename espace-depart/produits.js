@@ -87,7 +87,7 @@ var IC={plus:I('<path d="M12 5v14M5 12h14"/>'),cherche:I('<circle cx="11" cy="11
  cliky:'<svg viewBox="0 0 100 100" aria-hidden="true" viewBox="22 22 56 56"><path fill="var(--pc-logo,#262628)" fill-rule="evenodd" stroke="none" d="M24.50 50.00A25.50 25.50 0 1 1 75.50 50.00A25.50 25.50 0 1 1 24.50 50.00ZM57.73 67.72A19.34 19.34 0 1 0 42.27 67.72A3.92 3.92 0 0 0 47.76 64.13L47.76 61.21A2.24 2.24 0 0 1 52.24 61.21L52.24 64.13A3.92 3.92 0 0 0 57.73 67.72Z"/><circle cx="50" cy="48.32" r="4.71" fill="#A8823F" stroke="none"/></svg>',
  cle:I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>')};
 IC.doc=I('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>');
-var seg=lsG('pc-prod-seg','produit'),q='';
+var seg=lsG('pc-prod-seg','produit'),q='';if(seg==='prestation')seg='produit';
 
 /* ---------- la base de Cliky en direct (17/11, Cyril) : les articles que Cliky utilise, prix modifiables ----------
    GET /espace/base → articles {c, d, cond, pc (prix du conditionnement), pu, u, f (famille), k, modifie, ajoute, provisoire}.
@@ -415,12 +415,17 @@ function contenance(p){if(!p)return null;if(+p.q>0&&(p.qu==='m²'||p.qu==='ml'))
  return null}
 function prixPar(p){var c=contenance(p);if(!c||!(c.q>0)||!(+p.p>0))return '';return prix(+p.p/c.q)+' / '+c.u}
 function ligne(p){var i=icoDe(p);return '<button class="cf-li pr-li" type="button" data-prod="'+esc(p.c)+'"><span class="cf-av pr-av'+(i?'':' vide')+'">'+(icone(i)||esc((p.d||'?').charAt(0).toUpperCase()))+'</span><span class="tx"><b>'+esc(p.d)+'</b><small>'+esc([p.x,famille(p)].filter(Boolean).join(' · '))+(p.ex?' · exemple':'')+'</small></span><span class="cf-m pr-px" data-prpx="'+esc(p.c)+'" title="Changer le prix"><b>'+prix(p.p)+'</b><small>/ '+esc(p.u||'u')+'</small>'+(prixPar(p)?'<em class="pr-pm">'+prixPar(p)+'</em>':'')+'</span></button>'}
-function vue(){var v=$('#v-produits');if(!v)return;
- var L=chercher(q),P=L.filter(function(p){return genre(p)===(seg==='cliky'?'produit':seg)}),nP=liste().filter(function(p){return genre(p)==='produit'}).length,nS=liste().length-nP;
+/* 24/12 maquette (choix Cyril) : Mes produits (fournitures + prestations) / Mes prix (venu d'Achats) / Base Cliky */
+window.PCPRIX=function(){seg='prix';lsS('pc-prod-seg',seg);if(typeof go==='function')go('produits');vue()};
+function rendPrix(v){var a=$('#a-prix'),pv=$('#v-prix');if(!a)return;var la=$('#pr-prix',v);
+ if(la){if(a.parentNode!==la)la.appendChild(a);a.hidden=false;var C=a.querySelectorAll('.grid2>.col');if(C.length===2&&C[0].querySelector('.adds'))C[0].parentNode.insertBefore(C[1],C[0])}else if(pv&&!pv.contains(a)){var f=$('#a-four',pv);(f?f.parentNode:pv).appendChild(a);a.hidden=true}}
+function vue(){var v=$('#v-produits');if(!v)return;rendPrix(document.createElement('div'));
+ var L=chercher(q),P=L.filter(function(p){return seg==='produit'?genre(p)==='produit'||genre(p)==='prestation':genre(p)==='produit'}),nU=$$('#upd .upd:not(.done)').length,nP=liste().filter(function(p){return genre(p)==='produit'}).length,nS=liste().length-nP;
  var h='<div class="row cf-top"><h2>Produits</h2><span class="cf-n">'+liste().length+' dans votre base</span></div>'+
   '<button class="btn go cf-go pr-go" type="button" data-prodnew><span class="lab"><span class="ic">'+IC.plus+'</span><span>Créer un produit</span></span></button>'+
-  '<div class="seg cf-seg dv-seg" role="tablist" aria-label="Produits">'+[['produit','Produits',IC.prod,nP],['prestation','Prestations',IC.presta,nS],['cliky','Base Cliky',IC.cliky,enDirect()&&BC.articles?BC.articles.length:0]].map(function(s){return '<button role="tab" type="button" data-prodseg="'+s[0]+'" aria-selected="'+(seg===s[0])+'">'+s[2]+'<span>'+s[1]+'</span>'+(s[3]?'<i>'+s[3]+'</i>':'')+'</button>'}).join('')+'</div>';
- if(seg==='cliky'&&enDirect()){chargerBC();h+=vueBC()}
+  '<div class="seg cf-seg dv-seg" role="tablist" aria-label="Produits">'+[['produit','Mes produits',IC.prod,nP+nS],['prix','Mes prix',IC.presta,nU],['cliky','Base Cliky',IC.cliky,enDirect()&&BC.articles?BC.articles.length:0]].map(function(s){return '<button role="tab" type="button" data-prodseg="'+s[0]+'" aria-selected="'+(seg===s[0])+'">'+s[2]+'<span>'+s[1]+'</span>'+(s[3]?'<i>'+s[3]+'</i>':'')+'</button>'}).join('')+'</div>';
+ if(seg==='prix')h+='<div id="pr-prix"></div>';
+ else if(seg==='cliky'&&enDirect()){chargerBC();h+=vueBC()}
  else if(seg==='cliky'){
   h+='<div class="card pr-info"><span class="pr-ci">'+IC.cliky+'</span><div><b>Avec Cliky, votre base est déjà remplie</b><p>Les prix de matériaux et de pose qu\'il utilise pour vos pré-devis sont là dès le départ. Un produit que vous créez vous-même : Cliky s\'en sert dès votre prochain pré-devis. ProClik vérifie aussi son prix pour la base de tous.</p></div></div>'+
    '<div class="card pr-info"><div style="flex:1;min-width:0">'+(window.PCTAG?PCTAG('cliky','Mise en service'):'<b>Mise en service</b>')+'<p>On crée votre base complète avec vous, ou à partir de vos documents (tarifs fournisseurs, anciens devis). Vous arrivez sur un Espace prêt pour faire vos devis.</p><button class="btn sm" type="button" data-prodmes>Ça m\'intéresse</button></div></div>'+
@@ -434,7 +439,7 @@ function vue(){var v=$('#v-produits');if(!v)return;
     h+='<div class="sec-h pr-fam"><h2>'+(icone(i)?'<span class="pr-fi">'+icone(i)+'</span>':'')+esc(f)+'</h2><span>'+G[f].length+'</span></div><div class="card lst cf-l">'+G[f].map(ligne).join('')+'</div>'})}
   if(seg==='prestation')h+='<p class="hint">Une prestation, c\'est un ouvrage tout compris à un prix : « Pose cloison simple peau, laine 45 mm, montant 48 accolé, hauteur 2,50 m · 50 €/m² ». Elle s\'ajoute d\'un appui au pré-devis.</p>';
   if(L.some(function(p){return p.ex}))h+='<span class="exemple">Lignes « exemple » : à garder, modifier ou supprimer</span>';}
- var c=v.querySelector(':scope>.cf');if(!c){v.innerHTML='';c=document.createElement('div');c.className='cf pr';v.appendChild(c)}c.innerHTML=h;
+ var c=v.querySelector(':scope>.cf');if(!c){v.innerHTML='';c=document.createElement('div');c.className='cf pr';v.appendChild(c)}c.innerHTML=h;rendPrix(v);if(seg==='prix'){[80,400,1200].forEach(function(t){setTimeout(function(){if(seg==='prix'&&!v.hidden)v.dispatchEvent(new Event('click'))},t)})}
  var ic=$('#pr-qc');if(ic)ic.addEventListener('input',function(){qc=ic.value;var s=ic.selectionStart;vue();var n=$('#pr-qc');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(e){}}});
  var inp=$('#pr-q');if(inp)inp.addEventListener('input',function(){q=inp.value;var s=inp.selectionStart;vue();var n=$('#pr-q');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(e){}}});}
 
@@ -492,6 +497,7 @@ function ok(){lireForm();var d=(F.d||'').trim();
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-prod],[data-prodnew],[data-prodseg],[data-prodok],[data-prodsup],[data-prodmes],[data-propen],[data-prico],[data-prk],[data-pru],[data-prqu]');if(!b)return;
  var a=function(n){return b.getAttribute(n)};
  if(b.hasAttribute('data-prodseg')){seg=a('data-prodseg');lsS('pc-prod-seg',seg);vue();}
+ else if(b.hasAttribute('data-prodnew')&&seg==='prix'&&b.classList.contains('pr-go')){var ph=$('#a-prix [data-add="photo"]');if(ph)ph.click()}
  else if(b.hasAttribute('data-prodnew')){RAPPEL=null;form(null,a('data-prodnew')||'');}
  else if(b.hasAttribute('data-prod'))form(a('data-prod'));
  else if(b.hasAttribute('data-prodok'))ok();

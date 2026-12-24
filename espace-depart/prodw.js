@@ -30,6 +30,8 @@ function net(c){var hd=$(":scope>.f2p-hd h2",c),fam=hd?hd.textContent.trim():"";
  $$(".prw-l .pr-li .tx small",c).forEach(function(sm){var t=sm.textContent.split(" · ").filter(function(x){return x!==fam}).join(" · ");if(t!==sm.textContent)sm.textContent=t||"\u00a0"})}
 function fl(w){var l=w.firstChild;w.classList.toggle("peut-h",l.scrollTop>4);w.classList.toggle("peut-b",l.scrollTop+l.clientHeight<l.scrollHeight-4)}
 function hauteur(w){var l=w.firstChild;l.style.height="";if(!l.offsetParent)return;
+ /* 24/12 : sur PC le cadre (overflow caché) restait défilé, la liste était mesurée trop haut et son début coupé */
+ for(var z=w.parentNode;z&&z!==d.body;z=z.parentNode){if(z.scrollTop)z.scrollTop=0}
  var nav=[d.getElementById("f2b"),$("nav.nav")].filter(function(x){return x&&x.getBoundingClientRect().height>0})[0],nr=nav&&nav.getBoundingClientRect(),bas=nr&&nr.top>100?nr.top:innerHeight;
  var c=w.parentNode,ex=$(":scope>.exemple",c),t=l.getBoundingClientRect().top,h=Math.floor(bas-t-12-(ex?ex.offsetHeight+8:0));
  if(h>140){l.style.height=h+"px";var trop=d.documentElement.scrollHeight-innerHeight;if(trop>0&&h-trop>140)l.style.height=(h-trop)+"px"}fl(w)}

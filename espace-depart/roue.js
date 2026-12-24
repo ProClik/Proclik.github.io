@@ -176,9 +176,16 @@ function trp(x){return CO?"translate3d(0,"+x+"px,0)":"translate3d("+x+"px,0,0)"}
 /* filet de sécurité : aucune page ne garde un décalage ou un masquage de geste une fois le geste fini */
 /* une copie figée garde l'aspect de la page affichée même quand l'Espace change les classes des pages (rf-act) */function fige(K){K.setAttribute("data-rxk","");var f=function(){if(!K.classList.contains("rf-act"))K.classList.add("rf-act");if(!K.hidden)K.hidden=true};f();try{new MutationObserver(f).observe(K,{attributes:true,attributeFilter:["class","hidden"]})}catch(_){}}
 var FINK=null,KCH=null;function propre(){if(FINK)FINK();if(KCH)KCH();$$("section.view").forEach(function(e){if(e._rxk&&e.parentNode)e.parentNode.removeChild(e)});$$("section.view").forEach(function(e){if(!e._rxfx&&(e.style.visibility||e.style.transform)){e.style.removeProperty("visibility");e.style.removeProperty("transform")}})}
+/* 24/12 16h (vidéo Cyril) : place d'une page lue dans la mise en page (offsetLeft), jamais à l'écran : une page encore en train
+   de glisser ou restée posée en position fixe était mesurée décalée, et ensuite posée à moitié par-dessus sa voisine */
+function place(V,r){if(V._rxfx||getComputedStyle(V).position==="fixed")return null;var P=V.offsetParent;if(!P)return r;var q=P.getBoundingClientRect();
+  return {left:q.left+P.clientLeft+V.offsetLeft-P.scrollLeft,top:q.top+P.clientTop+V.offsetTop-P.scrollTop,width:V.offsetWidth,height:V.offsetHeight}}
 function stDeb(){if(ST)return ST;if(QON||CH)return null;propre();var L=liste(),n=L.length,i=-1,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
   var V=$("section.view:not([hidden]):not(.rx-vold)");if(!V||i<0)return null;var r=V.getBoundingClientRect(),cs=getComputedStyle(V);
-  V._rxpt=cs.paddingTop;V._rxh=r.height;V._rxl=r.left;V._rxw=r.width;V._rxd=cs.display;geo();ST={L:L,n:n,i:i,V:V,R:{l:r.left,t:r.top,w:r.width,h:r.height,p:cs.paddingTop},P:{},k:Wp()/PAS,x:0};return ST}
+  /* 24/12 16h (vidéo Cyril) : un geste qui commence pendant que la page glisse encore la mesurait décalée → la page suivante
+     se posait à moitié par-dessus. On mesure sa place sans le glissement en cours */
+  var r9=place(V,r);if(!r9)return null;r=r9;
+    V._rxpt=cs.paddingTop;V._rxh=r.height;V._rxl=r.left;V._rxw=r.width;V._rxd=cs.display;geo();ST={L:L,n:n,i:i,V:V,R:{l:r.left,t:r.top,w:r.width,h:r.height,p:cs.paddingTop},P:{},k:Wp()/PAS,x:0};return ST}
 function stFixe(s,z,pe){if(s._rxfx)return;s._rxfx=1;try{window.PCPK&&PCPK(s)}catch(_){}__rxOld.push(s);s._st2=s.getAttribute("style");var Rr=ST.R;try{if(s.getClientRects().length){var c9=getComputedStyle(s);s._rxpl=c9.paddingLeft;s._rxpr=c9.paddingRight}}catch(_){}
   s.style.cssText+=";display:"+(s._rxd||"flex")+"!important;position:fixed!important;box-sizing:border-box!important;left:"+(s._rxl!=null?s._rxl:Rr.l)+"px!important;top:"+Rr.t+"px!important;width:"+(s._rxw||Rr.w)+"px!important;height:"+(s._rxh||Rr.h)+"px!important;padding-top:"+(s._rxpt||Rr.p)+"!important;"+(s._rxpl?"padding-left:"+s._rxpl+"!important;padding-right:"+s._rxpr+"!important;":"")+"margin:0!important;z-index:"+z+"!important;"+(pe?"":"pointer-events:none!important;")+"overflow:hidden!important"}
 function stLibre(s){if(!s||!s._rxfx)return;s._rxfx=0;try{s.getAnimations().forEach(function(a){a.cancel()})}catch(_){}
@@ -229,9 +236,12 @@ function stVa(c,v,id){var S=stDeb();if(!S)return false;var tg=stVoisin(c);if(!tg
     if(calme<3&&Date.now()-t9<700&&FINK){if(!st0){st0=1;requestAnimationFrame(function(){st0=0;range()})}return}
     FINK=null;[TO,TN,K].forEach(function(e){if(e&&e.parentNode)e.parentNode.removeChild(e)});TO=null;K=null;teteEl.style.visibility="";
     stLibre(V);stLibre(T);propre();if(id===RVA){peindre(true);setTimeout(geo,60)}}
-  anim(TO,a0,b0);anim(V,a0,b0);anim(TN,a1,0,null,1);anim(K,a1,0,function(){fini=1;range()},1);FINK=function(){FINK=null;fini=pret=1;t9=1;range()};
-  requestAnimationFrame(function(){setTimeout(function(){CIBLE=v;CIBLEt=Date.now();if(!T._vp){T._vp=1;setTimeout(function(){T._vp=null},0)}
-    aller(v);try{window.RFPG&&RFPG(T)}catch(_){}try{window.PCPK&&PCPK(T)}catch(_){}pret=1;range()},0)});
+  /* 24/12 16h (vidéo Cyril, gestes rapides) : un nouveau geste qui arrive avant que la page soit vraiment ouverte l'ouvre
+     tout de suite (avant : la bande suivante partait de l'ancienne page, puis la nouvelle s'ouvrait par-dessus = pages mélangées) */
+  var ale=0;function go(){if(ale)return;ale=1;CIBLE=v;CIBLEt=Date.now();if(!T._vp){T._vp=1;setTimeout(function(){T._vp=null},0)}
+    try{aller(v)}catch(_){}try{window.RFPG&&RFPG(T)}catch(_){}try{window.PCPK&&PCPK(T)}catch(_){}pret=1}
+  anim(TO,a0,b0);anim(V,a0,b0);anim(TN,a1,0,null,1);anim(K,a1,0,function(){fini=1;range()},1);FINK=function(){FINK=null;go();fini=pret=1;t9=1;range()};
+  requestAnimationFrame(function(){setTimeout(function(){go();range()},0)});
   setTimeout(function(){fini=1;pret=1;range()},STD+900);
   return true}
 
@@ -262,9 +272,12 @@ function chauffe(){if(Date.now()-LTI<900||CH||RANIM||ST||FINK||KCH){chPlus();ret
   if(!q)return;q[2]._rxch=1;CH=1;var r=V.getBoundingClientRect(),cs=getComputedStyle(V);V._rxpt=cs.paddingTop;
   /* l'écran affiché reste touchable : un appui pendant la préparation arrive bien sur ce qu'on voit */ST={R:{l:r.left,t:r.top,w:r.width,h:r.height,p:cs.paddingTop}};V._rxd=cs.display;stFixe(V,4,1);ST=null;V.classList.add("rx-vold");/* 24/12 : une COPIE figée de l'écran reste affichée pendant la préparation ; la vraie page, transparente mais touchable, peut se redessiner dessous sans que ça se voie */var KV=V.cloneNode(true);KV.hidden=true;KV.inert=true;KV._rxk=1;KV.setAttribute("data-rxk","");KV.setAttribute("aria-hidden","true");KV.style.cssText+=";z-index:5!important;pointer-events:none!important";V.parentNode.insertBefore(KV,V.nextSibling);fige(KV);V.style.cssText+=";opacity:0!important";R.classList.add("rx-chauffe");
   var fin=CHf=function(){if(CHf!==fin)return;CHf=null;clearTimeout(tCH);
-    if(!q[2].hidden){q[2]._rxvu=1;try{q[2]._rxd=getComputedStyle(q[2]).display;var q2=q[2].getBoundingClientRect(),c8=getComputedStyle(q[2]);q[2]._rxpl=c8.paddingLeft;q[2]._rxpr=c8.paddingRight;q[2]._rxl=q2.left;q[2]._rxw=q2.width;if(pas2)q[2]._rxh=q2.height}catch(_){}try{var h=carteDe(q[0]);if(h)TC[q[0]]=h}catch(_){}}
+    if(!q[2].hidden){q[2]._rxvu=1;try{q[2]._rxd=getComputedStyle(q[2]).display;var q2=q[2].getBoundingClientRect(),c8=getComputedStyle(q[2]);/* sa place sans glissement en cours (sinon la page se posait à moitié par-dessus la voisine) */q2=place(q[2],q2)||{left:q[2]._rxl,width:q[2]._rxw,height:q[2]._rxh};q[2]._rxpl=c8.paddingLeft;q[2]._rxpr=c8.paddingRight;q[2]._rxl=q2.left;q[2]._rxw=q2.width;if(pas2)q[2]._rxh=q2.height}catch(_){}try{var h=carteDe(q[0]);if(h)TC[q[0]]=h}catch(_){}}
     V._vp=1;setTimeout(function(){V._vp=null},0);CHc=1;try{bc.click()}catch(_){}CHc=0;if(hOld!=null){R.style.setProperty("--rx-h",hOld);hOld=null}R.classList.remove("rx-chauffe");CH=0;var sgV=function(){var p=V.querySelector(".rf-pgr");return V.innerHTML.length+"|"+(p?p.textContent:"")},svV="",cV=0,tV=Date.now();KCH=function(){KCH=null;if(KV.parentNode)KV.parentNode.removeChild(KV);stLibre(V)};(function att(){if(!KCH)return;var g=sgV();if(g===svV)cV++;else{cV=0;svV=g}if(cV<3&&Date.now()-tV<600){requestAnimationFrame(att);return}KCH()})();try{majRoue()}catch(_){}setTimeout(function(){peindre(true)},0)};
-  var tq=performance.now();CHc=1;try{q[1].click()}catch(_){CHc=0;fin();return}CHc=0;/* 24/12 (téléphone lent) : si préparer une page prend du temps, on ne prépare que les 2 voisines, espacées, pour ne jamais retarder un appui */if(performance.now()-tq>180)CHlent=1;tCH=setTimeout(fin,1000);var t0=Date.now(),tp=0,ok=0,pas2=0,hOld=null;(function pr(){if(CHf!==fin)return;var tn=performance.now();ok=tp&&tn-tp<40?ok+1:0;tp=tn;if(Date.now()-t0<120||q[2].hidden||q[2].classList.contains("vp-att")||ok<3){requestAnimationFrame(pr);return}
+  /* 24/12 17h (Planning sans « Demain ») : la page se prépare tout de suite avec SA hauteur de carte quand on la connaît déjà ;
+     sinon elle se calculait d'abord sous la grande carte de l'Accueil et l'Espace retirait ce qui « ne tenait pas » (Demain, jours suivants) */
+  var hOld=null,pas2=0;try{var h0=TC[q[0]]||carteDe(q[0]);if(h0){TC[q[0]]=h0;var t9=stTete(h0,q[0]),px9=Math.round(rx.getBoundingClientRect().bottom-teteEl.offsetHeight+t9.offsetHeight+10)+"px";t9.parentNode.removeChild(t9);hOld=R.style.getPropertyValue("--rx-h");if(px9!==hOld)R.style.setProperty("--rx-h",px9);pas2=1}}catch(_){}
+  var tq=performance.now();CHc=1;try{q[1].click()}catch(_){CHc=0;fin();return}CHc=0;/* 24/12 (téléphone lent) : si préparer une page prend du temps, on ne prépare que les 2 voisines, espacées, pour ne jamais retarder un appui */if(performance.now()-tq>180)CHlent=1;tCH=setTimeout(fin,1000);var t0=Date.now(),tp=0,ok=0;(function pr(){if(CHf!==fin)return;var tn=performance.now();ok=tp&&tn-tp<40?ok+1:0;tp=tn;if(Date.now()-t0<120||q[2].hidden||q[2].classList.contains("vp-att")||ok<3){requestAnimationFrame(pr);return}
       /* 2e temps : la page est remise en page avec SA hauteur de carte (sinon une liste en pages ‹ › se recoupe à l'arrivée) */
       if(!pas2){pas2=1;try{var h=carteDe(q[0]);if(h){TC[q[0]]=h;var tt=stTete(h,q[0]),px=Math.round(rx.getBoundingClientRect().bottom-teteEl.offsetHeight+tt.offsetHeight+10)+"px";tt.parentNode.removeChild(tt);
         hOld=R.style.getPropertyValue("--rx-h");if(px!==hOld){R.style.setProperty("--rx-h",px);try{recal()}catch(_){}t0=Date.now();ok=0;requestAnimationFrame(pr);return}}}catch(_){}}
@@ -371,7 +384,7 @@ function majTete(){if(CH)return;var v=courant(),h;
   else if(v==="planning")h=planningHTML();
   else{h=teteHTML(v,lireTete(v));if(v===HORS&&hp())h+=fenLignes()}
   if(!QON)TC[v]=h;
-  var VV=$("section.view:not([hidden]):not(.rx-vold)");if(VV){VV._rxvu=1;if(!VV._rxfx)try{var vq=VV.getBoundingClientRect();if(vq.width){VV._rxl=vq.left;VV._rxw=vq.width}}catch(_){}}
+  var VV=$("section.view:not([hidden]):not(.rx-vold)");if(VV){VV._rxvu=1;try{var vq=place(VV,VV.getBoundingClientRect());if(vq&&vq.width){VV._rxl=vq.left;VV._rxw=vq.width}}catch(_){}}
   if(teteEl._h!==h){var q=$("[data-rxq]",teteEl),qv=q?q.value:"",qf=q&&d.activeElement===q;teteEl._h=h;teteEl.innerHTML=h;
     var q2=$("[data-rxq]",teteEl);if(q2&&qv){q2.value=qv}if(q2&&qf)q2.focus()}
   /* Accueil : les lignes « À faire » s'arrêtent au-dessus du + (iPhone SE : moins de lignes, « Tout voir » montre le reste) */
@@ -601,7 +614,7 @@ function dessineMC(){if(!mc)return;var h="",a=ambCour();
     h+='<div class="rx-mctt">Réglages</div><div class="rx-mccd">'+L.map(function(x){return ligneMC(g[2],x.n,x.s,'data-mcr="'+esc(x.id)+'"',1)}).join("")+"</div>";
     h+='<button type="button" class="rx-mcb" data-mc="ret">'+ic("ret",1.7)+"<span>Mon compte</span></button>"}
   var p=$(".rx-mcp",mc);if(p._h!==h){p._h=h;p.innerHTML=h}}
-function ouvrirMC(sec){if(!mc){mc=d.createElement("div");mc.className="rx-mc";mc.innerHTML='<div class="rx-mcv" data-mc="x"></div><div class="rx-mcp" role="dialog" aria-label="Mon compte"></div>';d.body.appendChild(mc);
+function ouvrirMC(sec){if(!mc){mc=d.createElement("div");mc.className="rx-mc";mc.innerHTML='<div class="rx-mcv" data-mc="x"></div><div class="rx-mcp" role="dialog" aria-label="Mon compte"></div>';R.appendChild(mc);
     mc.addEventListener("click",function(e){var t=e.target,b;
       if((b=t.closest("[data-mca]"))){ambiance(b.dataset.mca);return}
       if((b=t.closest("[data-mcs]"))){MCs=b.dataset.mcs;vibre();dessineMC();return}
@@ -623,8 +636,11 @@ function veille(){if(!MCret)return;if(autreFen()){setTimeout(veille,300);return}
   setTimeout(veille,300)}
 
 /* ---------- les gestes ---------- */
-rx.addEventListener("click",function(e){var t=e.target,b;
-  if((b=t.closest(".rx-m[data-rxv]"))){if(roueEl._stop&&Date.now()-roueEl._stop<350)return;roueVa(+b.dataset.k);return}
+var DBL=0;rx.addEventListener("click",function(e){var t=e.target,b;
+  if((b=t.closest(".rx-m[data-rxv]"))){if(roueEl._stop&&Date.now()-roueEl._stop<350)return;var k9=+b.dataset.k;
+    /* 24/12 (Cyril) double appui sur le menu du centre = la roue revient sur l'Accueil (comme la maquette) */
+    if(!k9){var tn9=Date.now();if(DBL&&tn9-DBL<450){DBL=0;if(courant()!=="accueil"){vibre();roueAller("accueil")}return}DBL=tn9}else DBL=0;
+    roueVa(k9);return}
   if((b=t.closest("[data-rxft]"))){var T=fenTuiles()[+b.dataset.rxft];vibre();if(T)T.click();setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest('[data-rxg^="fen:"]'))){var G=$$("#x-in .pl-genres button[data-plgen]")[+b.dataset.rxg.slice(4)];vibre();if(G)G.click();setTimeout(function(){peindre(true)},60);return}
   if((b=t.closest("[data-rxg]"))){var g=b.dataset.rxg,v=courant();if(g==="hero"){var T=tete0(v),hr=T&&($('.rfhero[data-rfg]',T)||$(".rfhero",T)||$('[data-rfg^="px:"]',T));if(hr)hr.click()}else proxy(v,g);setTimeout(function(){peindre(true)},60);return}

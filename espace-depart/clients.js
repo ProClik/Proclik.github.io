@@ -98,18 +98,21 @@ function aEnt(k){try{return entOn()&&PCENT.liste().some(function(c){return c.cle
 function icoGr(pro,k,suivre){var g=pro?'pro':aEnt(k)?'ent':suivre?'sui':'per';return '<span class="cf-av cf-doc clw-gr g-'+g+'">'+(pro?ICP.pro:aEnt(k)?window.PCENT_IC:suivre?ICP.suivre:IC.perso)+'</span>'}
 function ligneCli(k){var o=DOS[k],e=etat(k);
  return '<button class="cf-li" type="button" data-cli="'+k+'">'+icoGr(estPro(o),k,e[1])+'<span class="tx"><b>'+esc(o.n)+'</b><small class="clw-pl">'+esc(o.v||'')+(o.t?' · '+esc(o.t):'')+'</small><small class="cf-et'+(e[1]?' on':'')+'">'+(e[1]?'<i class="clw-pt"></i>':'')+esc(e[0])+'</small></span><span class="go">›</span></button>'}
-var filtre='',cseg='tous';
+var filtre='',cseg='suivre';
+/* 24/12 maquette (Cyril) : onglets En cours / Tous / Entretiens ; l'ancien onglet Pros devient un groupe « Professionnels » en tête de Tous */
+function grTous(K,pro,li){if(cseg!=='tous'||filtre)return K.map(li).join('');var P=K.filter(pro),A=K.filter(function(x){return !pro(x)}),g=function(t,n){return '<div class="fvw-gt clw-gt"><b>'+t+'</b><span>'+n+'</span></div>'};
+ if(!P.length)return K.map(li).join('');return g('Professionnels',P.length)+P.map(li).join('')+(A.length?g('Particuliers',A.length)+A.map(li).join(''):'')}
 function entOn(){return !!(window.PCENT&&PCENT.on())}
-function menuClients(n){if(entOn())n.ent=PCENT.urgents().length;else if(cseg==='ent')cseg='tous';
+function menuClients(n){if(cseg==='pro')cseg='tous';if(entOn())n.ent=PCENT.urgents().length;else if(cseg==='ent')cseg='tous';
  /* 1/12 Cyril : liste des clients au style du chantier : les filtres deviennent des tuiles avec leur nombre */
- return '<div class="clw-d3 clw-f'+(entOn()?' clw-f4':'')+'" role="tablist" aria-label="Clients">'+[['tous','Tous'],['suivre','À suivre'],['pro','Pros']].concat(entOn()?[['ent','Entretiens']]:[]).map(function(x){
+ return '<div class="clw-d3 clw-f'+(entOn()?' clw-f4':'')+'" role="tablist" aria-label="Clients">'+[['suivre','En cours'],['tous','Tous']].concat(entOn()?[['ent','Entretiens']]:[]).map(function(x){
   return '<button type="button" class="clw clw-dt" role="tab" data-clseg="'+x[0]+'" aria-selected="'+(cseg===x[0])+'"><span class="clw-h"><span class="clw-i">'+(x[0]==='ent'?window.PCENT_IC:ICP[x[0]])+'</span><span class="clw-n">'+(n[x[0]]||0)+'</span></span><b>'+x[1]+'</b></button>'}).join('')+'</div>'}
 /* Contrats d'entretien (entretiens.js, Cyril 17/11) : même en-tête et même menu, la liste des contrats à la place des clients */
 function vueEnt(n,txt){poser('#v-clients','<div class="cl"><div class="row cf-top"><h2>Clients</h2><span class="cf-n">'+txt+'</span></div>'+menuClients(n)+PCENT.vue()+'</div>')}
 function enTete(n,txt){return '<div class="row cf-top"><h2>Clients</h2><span class="cf-n">'+txt+'</span></div>'+
  '<button class="btn go cf-go" type="button" data-cadd><span class="lab"><span class="ic">'+IC.perso+'</span><span>Ajouter un client</span></span></button>'+
  menuClients(n)+'<label class="cf-cherche">'+IC.cherche+'<input type="search" id="cf-q" placeholder="Nom, ville ou travaux" autocomplete="off" value="'+esc(filtre)+'" aria-label="Chercher un client"></label>'}
-var AIDE={tous:'Tous vos clients, de A à Z. Chaque demande du site, du chatbot ou du téléphone crée la fiche toute seule.',suivre:'Les clients pour qui il y a quelque chose à faire : un pré-devis, une facture, une réponse à attendre.',pro:'Entreprises, commerces, syndics : les clients professionnels.'};
+var AIDE={tous:'Tous vos clients, de A à Z. Chaque demande du site, du chatbot ou du téléphone crée la fiche toute seule.',suivre:'Les clients en cours, pour qui il y a quelque chose à faire : un pré-devis, une facture, une réponse à attendre.',pro:'Entreprises, commerces, syndics : les clients professionnels.'};
 function vueClients(){var vrai=document.documentElement.classList.contains('pcvrai');
  if(vrai)return clientsVrais();
  var tous=cles(),nom=function(x){return DOS[x].n.replace(/^(M\.|Mme)\s+/,'')};
@@ -118,7 +121,7 @@ function vueClients(){var vrai=document.documentElement.classList.contains('pcvr
  var K=tous.filter(function(k){return cseg==='suivre'?etat(k)[1]:cseg==='pro'?estPro(DOS[k]):1}).filter(function(k){var o=DOS[k];return !filtre||(o.n+' '+(o.v||'')+' '+(o.t||'')).toLowerCase().indexOf(filtre)>=0});
  if(cseg!=='suivre')K.sort(function(x,y){return nom(x).localeCompare(nom(y),'fr')});
  var h='<div class="cl">'+enTete(n,tous.length+' clients')+
-  (K.length?'<div class="clw-lw"><div class="card lst cf-l clw-l">'+K.map(ligneCli).join('')+'</div><i class="clw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="clw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div>':'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':cseg==='suivre'?'Rien à suivre : tout le monde est servi.':'Aucun client ici pour l\'instant.')+'</p>')+
+  (K.length?'<div class="clw-lw"><div class="card lst cf-l clw-l">'+grTous(K,function(k){return estPro(DOS[k])},ligneCli)+'</div><i class="clw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="clw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div>':'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':cseg==='suivre'?'Rien à suivre : tout le monde est servi.':'Aucun client ici pour l\'instant.')+'</p>')+
   '<p class="hint">'+AIDE[cseg]+'</p><span class="exemple">Clients fictifs de démonstration</span></div>';
  poser('#v-clients',h);ecoute();listeFixeV();}
 function ecoute(){var q=$('#cf-q');if(q)q.addEventListener('input',function(){filtre=q.value.trim().toLowerCase();var p=q.selectionStart;vueClients();var n=$('#cf-q');n.focus();try{n.setSelectionRange(p,p)}catch(e){}});}
@@ -145,7 +148,7 @@ function clientsVrais(){chargerVC();var R=vraisClients(),C=R.liste;
  var K=C.filter(function(c){return cseg==='suivre'?c.suivre:cseg==='pro'?c.type==='pro':1}).filter(function(c){return !filtre||((c.nom||'')+' '+(c.ville||'')+' '+(c.demande||'')).toLowerCase().indexOf(filtre)>=0})
   .sort(function(x,y){return String(x.nom||'').replace(/^(M\.|Mme)\s+/,'').localeCompare(String(y.nom||'').replace(/^(M\.|Mme)\s+/,''),'fr')});
  var h='<div class="cl">'+enTete(n,R.charge?C.length+' client'+(C.length>1?'s':''):'Chargement…')+
-  (K.length?'<div class="clw-lw"><div class="card lst cf-l clw-l">'+K.map(ligneVC).join('')+'</div><i class="clw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="clw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div>':(R.charge?'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':'Aucun client ici pour l\'instant.')+'</p>':''))+
+  (K.length?'<div class="clw-lw"><div class="card lst cf-l clw-l">'+grTous(K,function(c){return c.type==='pro'},ligneVC)+'</div><i class="clw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="clw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div>':(R.charge?'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':'Aucun client ici pour l\'instant.')+'</p>':''))+
   '<p class="hint">'+AIDE[cseg]+' Les clients ajoutés ici sont créés aussi dans VosFactures.</p></div>';
  poser('#v-clients',h);ecoute();listeFixeV();}
 function poser(sel,h){var v=$(sel);if(!v)return;var c=v.querySelector(':scope>.cf');if(!c){c=document.createElement('div');c.className='cf';v.appendChild(c)}c.innerHTML=h}

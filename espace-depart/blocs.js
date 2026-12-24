@@ -48,7 +48,7 @@
       F.forEach(function(f){var h=t(f);tout+=h;if(f.st==="attente"){ht+=h;na++}if(f.ty==="ac"&&f.st==="pret")ac++});
       return [["facture","À envoyer",n,aEnv(n)],["euro","À encaisser",eur0(ht),na?nb(na,"facture","factures")+" · HT":"rien en attente",1,na?"cor":""],
         ["signe","Facturé",eur0(tout),"HT, toutes les factures",1],["ok","Acomptes",ac,"à envoyer"]]},
-    clients:function(){var v=$("#v-clients"),t=segN(v,"Tous"),s=segN(v,"À suivre"),p=segN(v,"Pros");if(t==null)return null;
+    clients:function(){var v=$("#v-clients"),t=segN(v,"Tous"),s=segN(v,"En cours"),p=segN(v,"Pros");if(t==null)return null;
       return [["gens","Clients",t,"en tout"],["horloge","À suivre",s||0,"devis ou chantier en cours"],["pro","Pros",p||0,"entreprises"],["maison","Particuliers",Math.max(0,t-(p||0)),"maisons et appartements"]]},
     /* Lire seulement le petit texte du montant : avant, le nom du mois (« Octobre 2026 ») se collait au montant → « 2026172,18 € » (bug 19/11). */
     depenses:function(){var mt0=$("#v-depenses .dp-mt"),m=txt(mt0&&mt0.querySelector("small")),mo=txt(mt0&&mt0.querySelector("b")),r=badge("#badge-d"),mt=m.match(/\d[\d\s  ]*,\d\d\s*€/),cur=!mo||/mois en cours/.test(m);
@@ -136,9 +136,9 @@
       act=L.filter(function(x){return x.st==="run"||x.st==="cours"}),moy=0;act.forEach(function(x){try{moy+=P.avc(x)}catch(e){}});
       var N=bs.map(function(b){var i=b.querySelector("i");return i?(parseInt(txt(i),10)||0):L.length});
       return {b:bs,N:N,S:[N[0]?"chantiers ouverts":"aucun en cours","depuis le début"],T:[N[0]?"chaud":"",""]}},
-    prix:function(v){var bs=$$("#achseg button",v);if(bs.length<3)return null;var D=P.DP||[],C=P.CMD?P.CMD():[],k=function(x){return D.filter(function(d){return d.st===x}).length},
+    prix:function(v){var bs=$$("#achseg button:not([hidden])",v);if(bs.length<3)return null;var D=P.DP||[],C=P.CMD?P.CMD():[],k=function(x){return D.filter(function(d){return d.st===x}).length},
       w=k("wait"),r=k("recu"),c=C.filter(function(x){return x.st==="envoyee"||x.st==="conf"}).length;
-      return {b:bs,N:[w+r,"",c],S:[r?nb(r,"réponse","réponses"):w?"en attente":"aucune demande","vos tarifs",c?"en route":"rien en route"],T:[r?"chaud":"","",""],I:["camion","euro","boite"]}},
+      var l=C.filter(function(x){return x.st==="livree"}).length;return {b:bs,N:[w+r,c,l],S:[r?nb(r,"réponse","réponses"):w?"en attente":"aucune demande",c?"en route":"rien en route",l?"livrées":"rien de livré"],T:[r?"chaud":"","",""],I:["camion","boite","euro"]}},
     produits:function(v){var c=$(".cf.pr",v),bs=c?$$(":scope>.dv-seg button",c):[];if(bs.length<3)return null;
       var N=bs.map(function(b){var i=b.querySelector("i");return i?(parseInt(txt(i),10)||0):""});return {b:bs,N:N,S:["fournitures","main-d'œuvre","référence"],T:["","",""]}},
     clients:function(v){var c=$(".cl",v),bs=c?$$(":scope>.cl-seg button",c):[];if(bs.length<3)return null;

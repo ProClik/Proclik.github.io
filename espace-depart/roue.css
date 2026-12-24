@@ -66,7 +66,7 @@ html.rx-grand #rx{display:none}
 .rx-mo{width:30px;height:30px;display:grid;place-items:center}.rx-mo[disabled]{opacity:.3}
 .rx-ag{width:30px;height:30px;border-radius:50%;background:var(--rx-cd)!important;display:grid;place-items:center;flex:none}
 .rx-ag svg{width:12px;height:12px}
-.rx-tv{font-size:13px;font-weight:600;padding:0 10px!important}
+#rx .rx-tv{font-size:13px;font-weight:600;padding:0 10px!important}
 .rx-cb{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 18px 0;height:76px;box-sizing:border-box;overflow:hidden}
 .rx-cb small{display:block;font-size:9.5px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--rx-sb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rx-g{min-width:0;flex:1 1 55%}
@@ -93,7 +93,7 @@ html.rx html #rx .rx-q input{flex:1;min-width:0;border:0!important;background:no
 .rx-j b{font-size:19px;font-weight:300;letter-spacing:-.03em}
 .rx-j.pas b{color:#A9AAAD}
 .rx-j i{width:5px;height:5px;border-radius:50%;background:var(--rx-or);margin-top:3px}.rx-j i.v{background:none}
-.rx-j.on{background:rgba(20,21,24,.06)}.rx-j.on b{font-weight:500}.rx-j.on small{font-weight:600;color:var(--rx-tx)}
+#rx .rx-j.on{background:rgba(20,21,24,.06)}.rx-j.on b{font-weight:500}.rx-j.on small{font-weight:600;color:var(--rx-tx)}
 .rx-hrs{display:flex;height:36px;border-radius:12px;overflow:hidden}
 .rx-hr{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13.5px!important;color:var(--rx-sb)!important;background:var(--rx-g3)!important}
 .rx-hr:nth-child(1){background:var(--rx-g1)!important}.rx-hr:nth-child(2){background:var(--rx-g2)!important}.rx-hr:nth-child(4){background:var(--rx-g4)!important}
@@ -109,8 +109,8 @@ html.rx html #rx .rx-q input{flex:1;min-width:0;border:0!important;background:no
 .rx-mx em{font-style:normal;color:var(--rx-or)}
 .rx-ya{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(20,21,24,.14)!important;display:grid;place-items:center;margin-right:16px!important;flex:none}
 .rx-ya svg{width:14px;height:14px}
-.rx-af .rx-l:nth-child(odd){background:var(--rx-alt)}
-.rx-l{display:flex;align-items:stretch;width:100%;min-height:54px;text-align:left;background:var(--rx-cd)}
+#rx .rx-af .rx-l:nth-child(odd){background:var(--rx-alt)}
+#rx .rx-l{display:flex;align-items:stretch;width:100%;min-height:54px;text-align:left;background:var(--rx-cd)}
 .rx-li{width:58px;flex:none;display:grid;place-items:center;background:var(--rx-g3)}
 .rx-l:nth-child(2) .rx-li{background:var(--rx-g1)}.rx-l:nth-child(3) .rx-li{background:var(--rx-g2)}.rx-l:nth-child(5) .rx-li{background:var(--rx-g4)}
 .rx-li svg{width:19px;height:19px}
@@ -125,12 +125,12 @@ html.rx html #rx .rx-q input{flex:1;min-width:0;border:0!important;background:no
 .rx-lr small.r{color:var(--rx-r);font-weight:600}
 .rx-vide .rx-lx b{font-weight:600}
 .rx-xl{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;font-family:var(--rx-f)}
-.rx-xl .rx-l:nth-child(odd){background:var(--rx-alt)}
+#rx .rx-xl .rx-l:nth-child(odd){background:var(--rx-alt)}
 .rx-xl .rx-l{border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
 
 /* le rond + */
 .rx-plus{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);width:58px;height:58px;margin-left:-29px;border-radius:50%;border:0;z-index:61;
- background:radial-gradient(circle at 35% 25%,#5d6066,#2e3034 55%,#202125);color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.28),inset 0 -3px 6px rgba(0,0,0,.28),0 8px 18px rgba(20,22,26,.2);
+ /* 24/12 (Cyril) le + suit la couleur du thème : même couleur que le menu choisi, même relief */background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--rx-ac) 78%,#fff),var(--rx-ac) 55%,color-mix(in srgb,var(--rx-ac) 72%,#000));color:var(--rx-act);box-shadow:inset 0 1px 1px rgba(255,255,255,.28),inset 0 -3px 6px rgba(0,0,0,.28),0 8px 18px rgba(20,22,26,.2);
  display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.32,.72,0,1);touch-action:manipulation}
 .rx-plus:active{transform:scale(.94)}
 .rx-plus svg{width:24px;height:24px}

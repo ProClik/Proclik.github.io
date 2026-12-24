@@ -42,3 +42,5 @@ html.f2on body:not(#z) #v-produits:not(#z) .f2p-acc .sec-h.pr-fam.f2p-pn{border-
 html.f2on body:not(#z) #v-produits:not(#z) .f2p-acc .sec-h.pr-fam.f2p-p1.f2p-pn{border-radius:20px!important}
 html.f2on body:not(#z) #v-produits:not(#z) .f2p-acc .sec-h.pr-fam .pr-fi,html.f2on body:not(#z) #v-produits:not(#z) .f2p-fam .pr-li .pr-av{color:var(--z-fg)!important;background:var(--z-tile2)!important}
 html.f2on body:not(#z) #v-produits:not(#z) .f2p-acc .sec-h.pr-fam .pr-fi svg{stroke:currentColor!important}
+/* 24/12 PC : le cadre centrait son contenu ; une liste plus haute que lui débordait vers le haut et son début était coupé */
+html body:not(#z) #v-produits:not(#z)>.cf{align-content:start;align-items:start}
