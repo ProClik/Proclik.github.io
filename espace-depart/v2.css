@@ -536,3 +536,20 @@ html.v2-a-mat .v2-mcp .v2-mch .ju{background:#fff}
 .v2-mcln:not(.g) .i{background:transparent;box-shadow:inset 0 0 0 1px var(--v-ln)}
 @media (max-height:700px){.v2-mcln:not(.g){min-height:35px}.v2-mcln:not(.g) .i{width:26px;height:26px}.v2-mc .v2-mcg .am i{width:30px;height:30px}.v2-mc .v2-mcg .am{gap:3px;font-size:10.5px}.v2-mca{padding:8px 10px 9px}.v2-mcs .sg button{height:25px}.v2-mch{margin-bottom:0}.v2-mcp .v2-mch .ju{width:38px;height:38px}}
 @media (max-height:700px){.v2-mcd{gap:4px 0;margin-top:5px}.v2-mcd button{width:20px;height:20px}.v2-mcp .v2-mctt{margin:9px 4px 5px}.v2-mcln:not(.g){min-height:33px}}
+
+/* ---------- 24/12 nuit : parties du chantier sous le haut du nouvel Espace ---------- */
+.v2-sh,.v2-shbg{display:none}
+html.v2-fen.v2-sous #v2{visibility:visible;background:transparent;pointer-events:none}
+html.v2-sous #v2 .v2-pages,html.v2-sous #v2 .v2-qres{visibility:hidden}
+html.v2-sous #v2 .v2-haut,html.v2-sous #v2 .v2-roue,html.v2-sous #v2 .v2-sh{pointer-events:auto}
+html.v2-sous #v2 .v2-shbg{display:block;position:absolute;left:0;right:0;top:0;height:var(--v-shb,360px);background:var(--v-pg,var(--v-bg));pointer-events:auto}
+html.v2-sous #v2 .v2-sh{display:block;position:absolute;left:12px;right:12px;max-width:var(--v-col,none);margin:0 auto}
+html.v2-sous #rfnav,html.v2-sous nav.nav{visibility:hidden!important}
+html.v2-sous body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19) #v-chantiers #rfpgh{visibility:hidden!important;height:var(--v-shb,360px)!important;min-height:0!important;overflow:hidden!important;margin:0!important}
+#v2 .v2-sh .v2-hd .mu{color:var(--v-mu);font-weight:400}#v2 .v2-sh .v2-hd .sp{flex:1}
+#v2 .v2-sh .v2-hd .v2-rt+.v2-rt{margin-left:8px}
+#v2 .v2-shb{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:12px 18px 14px;text-align:left;font-family:var(--v-f);color:var(--v-tx)}
+#v2 .v2-shb .x{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#v2 .v2-shb .n{font-size:30px;font-weight:300;letter-spacing:-.02em;line-height:1.1}#v2 .v2-shb .n em{font-style:normal;font-size:14px;color:var(--v-mu);font-weight:400;letter-spacing:0}
+#v2 .v2-shb .s{font-size:13px;color:var(--v-sb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2 .v2-shb .go{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--v-pil);color:var(--v-tx);flex:none}#v2 .v2-shb .go svg{width:16px;height:16px}
