@@ -498,8 +498,8 @@ function vueOld(v){var b=$("#nb-"+v);return d.getElementById("v-"+((b&&b.dataset
 function visDans(r,V){for(var e=r;e&&e!==V;e=e.parentElement){if(e.hidden)return false;if(e.classList.contains("rf-cache")&&e!==r)return false;if(e.style&&e.style.display==="none"&&!e._rfpgH)return false}return !!e}
 var GEN={
  devis:{ic:"Devis",rows:".cf-li"},factures:{ic:"Factures",rows:".cf-li"},clients:{ic:"Clients",rows:".cf-li"},
- chantiers:{ic:"Chantiers",rows:".chrow,.cf-li",fix:chFix,hero2:chHero},depenses:{ic:"Dépenses",rows:".cf-li"},prix:{ic:"Achats",rows:".cf-li"},
- predevis:{ic:"Pré-devis",rows:".cf-li,.pdv-li,.pdv-r"},produits:{ic:"Produits",rows:".cf-li,.prw-r,.pr-li"},cotes:{ic:"Prise de cotes",rows:".ct-r",lignes:function(V,on){if(on&&!/faire/i.test(on.l))return null;var N=window.RFV2&&RFV2.ctAFaire?RFV2.ctAFaire():[];
+ chantiers:{ic:"Chantiers",rows:".chrow,.cf-li",fix:chFix,hero2:chHero,grandL:chGrandL},depenses:{ic:"Dépenses",rows:".cf-li",hero2:function(L,on,T,H){var a=tabN(T,/class/i);if(a===-1)a=L.length;if(!H||!H.n)return null;return {det:a!=null?a+" à classer":"",g:'<div><span class="v2-cap">Ce mois</span><span class="g">'+esc(H.n)+(H.u?"<em>"+esc(H.u)+"</em>":"")+"</span></div>",d:a!=null?'<div class="d"><span class="v2-cap">À classer</span><b>'+a+" dépense"+(a>1?"s":"")+"</b></div>":""}}},prix:{ic:"Achats",rows:".cf-li"},
+ predevis:{ic:"Pré-devis",rows:".cf-li,.pdv-li,.pdv-r"},produits:{ic:"Produits",rows:".cf-li,.prw-r,.pr-li",hero2:function(L,on,T){var m=tabN(T,/mes produits/i),v=tabN(T,/cliky/i);if(m===-1)m=L.length;if(v===-1)v=L.length;if(m==null)return null;return {det:m+" produit"+(m>1?"s":""),g:'<div><span class="v2-cap">Mes produits</span><span class="g">'+m+"<em>produit"+(m>1?"s":"")+"</em></span></div>",d:v?'<div class="d"><span class="v2-cap">À vérifier par Cliky</span><b>'+v+" prix</b></div>":""}}},cotes:{ic:"Prise de cotes",rows:".ct-r",hero2:function(L,on,T,H){var f=tabN(T,/faite/i),a=tabN(T,/faire/i);if(f===-1)f=L.length;if(a===-1)a=L.length;if(a==null&&!H)return null;var n=a!=null?a:+(H&&H.n||0);return {det:n+" à faire",g:'<div><span class="v2-cap">À faire</span><span class="g">'+n+"<em>prise"+(n>1?"s":"")+" de cotes</em></span></div>",d:'<div class="d"><span class="v2-cap">Faites</span><b>'+(f||0)+" faite"+((f||0)>1?"s":"")+"</b></div>"}},lignes:function(V,on){if(on&&!/faire/i.test(on.l))return null;var N=window.RFV2&&RFV2.ctAFaire?RFV2.ctAFaire():[];
    return N.map(function(n){var p=n.split(" · ");return {t:p[0],s:p.slice(1).join(" · "),v:"",e:"Mesurer",o:true,go:function(){var g=V&&$(".ct-go",V);if(g)g.click();setTimeout(function(){var cb=$$("[data-ct-c]").filter(function(x){return x.getAttribute("data-ct-c")===n})[0];if(cb)cb.click()},60)}}})}}};
 function lireTabs(v,V){var c=window.RFV2&&RFV2.PG[v];if(!c||!c.tabs||!V)return [];return $$(c.tabs,V).filter(function(b){return !b.hidden}).map(function(b,i){var o=RFV2.info(b)||{};
   var on=b.getAttribute("aria-selected")==="true"||b.getAttribute("aria-pressed")==="true"||b.classList.contains("on")||b.classList.contains("rf-on");return {l:o.l||txt(b),n:o.n||"",on:on,el:b}})}
@@ -532,7 +532,7 @@ function genRendu(v,el){var V=vueOld(v),c=GEN[v],T,H,on,Ls;
   var sp=H&&H.s?String(H.s).split(" · ").filter(num):[],m=sp[0]&&/^(.*?\d[\d\s\u00a0\u202f.,]*\s?(?:€|%)?)\s+(.+)$/.exec(sp[0]);
   if(m)dr='<div class="d"><span class="v2-cap">'+esc(m[2])+"</span><b>"+esc(m[1])+"</b></div>";
   else if(au)dr='<div class="d"><span class="v2-cap">'+esc(au.l)+"</span><b>"+esc(au.n)+"</b></div>";
-  if(c.hero2){var H2=null;try{H2=c.hero2(Ls,on)}catch(_){}if(H2){h=h.replace(/<span>· [^<]*<\/span>/,H2.det?"<span>· "+esc(H2.det)+"</span>":"");g=H2.g;dr=H2.d}}
+  if(c.hero2){var H2=null;try{H2=c.hero2(Ls,on,T,H)}catch(_){}if(H2){h=h.replace(/<span>· [^<]*<\/span>/,H2.det?"<span>· "+esc(H2.det)+"</span>":"");g=H2.g;dr=H2.d}}
   h+='<div class="v2-hero">'+g+dr+"</div></div>";
   if(T.length>1)h+='<div class="v2-ong" role="tablist">'+T.map(function(t,i){return '<button type="button" class="v2-o'+(t.on?" on":"")+'" role="tab" aria-selected="'+t.on+'" data-v2o="'+i+'">'+esc(t.l)+(t.n&&t.n!=="0"&&!t.on?"<i>"+esc(t.n)+"</i>":"")+"</button>"}).join("")+"</div>";
   /* autant de lignes qu'il en tient au-dessus du + ; sinon des pages ‹ 1 / 2 › (rien ne défile) */
@@ -542,6 +542,7 @@ function genRendu(v,el){var V=vueOld(v),c=GEN[v],T,H,on,Ls;
   var par=Math.max(1,Math.floor(dispo/54)),pages=GR?n:n>par?Math.max(1,Math.floor((dispo-38)/54)):n,np=1;pg=0;PGN[k]=0;
   var M=Ls.slice(0,pages),lh=GR?58:n>pages?54:Math.max(54,Math.min(70,Math.floor(dispo/M.length)));
   h+='<div class="v2-cd v2-li" style="--lh:'+lh+'px;--lg:'+(lh>=66?1:0)+'">'+M.map(function(o,i){var ii=pg*pages+i;
+    if(GR&&c.grandL){var gl=c.grandL(o,ii);if(gl)return gl}
     return '<button type="button" class="v2-l" data-v2l="'+ii+'"><span class="ic">'+ic(o.ic||c.ic,1.4)+'</span><div class="x"><b>'+esc(o.t)+'</b><span class="v2-cap">'+esc(o.s)+'</span></div><div class="r">'+(o.v?"<b>"+esc(o.v)+"</b>":"")+'<span class="v2-cap'+(o.r?" rg":o.o?" or":"")+'">'+esc(o.e)+"</span></div></button>"}).join("")+"</div>";
   if(n>M.length)h+='<button type="button" class="v2-plus-n" data-v2g="1">+'+(n-M.length)+" autre"+(n-M.length>1?"s":"")+" ›</button>";
   if(np>1)h+='<div class="v2-pgr"><button type="button" data-v2pg="-1" aria-label="Page d’avant"'+(pg?"":" disabled")+'>'+ic("ret",1.7)+"</button><span>"+(pg+1)+" / "+np+'</span><button type="button" data-v2pg="1" aria-label="Page d’après"'+(pg<np-1?"":" disabled")+">"+ic("chev",1.7)+"</button></div>";
@@ -549,11 +550,30 @@ function genRendu(v,el){var V=vueOld(v),c=GEN[v],T,H,on,Ls;
 
 /* Chantiers (maquette) : en haut « Prochain jour de chantier » + « Fin prévue » ; lignes : coche pour les terminés,
    « Fin le 21 déc. » / « Fini le 9 déc. » / « À démarrer » sous le pourcentage. Données : chantiers et planning de l'Espace. */
+
+/* Chantiers en grand (maquette) : À encaisser + Prochain jour ; chaque chantier déplié : barre d'avancement,
+   cette semaine / la suivante (jours de chantier du Planning), Ensuite (la prochaine chose à faire), À encaisser · reçu. */
+function chV2(id){try{return window.PCCH&&PCCH.v2?PCCH.v2(id):null}catch(_){return null}}
+function chHeroG(){var C=X.CH||{},tot=0,enc=0;Object.keys(C).forEach(function(id){if(C[id].st==="done")return;enc++;var f=chV2(id);if(f&&f.rest>0)tot+=f.rest});
+  var h=chHeroN(),E=eurE(tot);return {det:enc+" en cours",g:'<div><span class="v2-cap">À encaisser</span><span class="g">'+esc(eur(tot))+"</span></div>",d:h?'<div class="d"><span class="v2-cap">Prochain jour</span><b>'+esc(h)+"</b></div>":""}}
+function chHeroN(){var t=auj();for(var i=0;i<120;i++){var x=plusJ(t,i),L=evs(iso(x)).filter(estCh);if(L.length)return jcourt(x)+" · "+hh(L[0].s)}return ""}
+function chJours(id,l0){var k0=iso(auj()),h="";for(var i=0;i<5;i++){var x=plusJ(l0,i),k=iso(x),w=evs(k).some(function(e){return estCh(e)&&e.x&&(e.x.ch===id||(e.x.ch===1&&id==="alpes"))});
+  h+='<span class="'+(w?(k<k0?"f p":"f"):"")+(k===k0?" auj":"")+'"><small>'+JC[x.getDay()]+"</small>"+x.getDate()+"</span>"}return h}
+function chEnsuite(f){if(!f)return null;if(f.trav&&f.trav.b)return {t:"Point du jour à envoyer au client",o:1};if(f.four&&f.four.rq)return {t:f.four.rq+" fourniture"+(f.four.rq>1?"s":"")+" à réclamer",o:1};if(f.four&&f.four.n)return {t:"Fournitures à prévoir"};if(f.res&&f.res.o)return {t:"Réserves à lever"};if(f.trav&&f.trav.en)return {t:f.trav.en};return null}
+function chGrandL(o,ii){var c=chPar(o.t);if(!c)return null;var f=chV2(c.id),l0=lundi(auj()),l1=plusJ(l0,7),pc=parseInt(String(o.v).replace(/\D/g,""),10)||0,en=chEnsuite(f);
+  var a=function(x){return x.getDate()},per=function(x){return a(x)+"–"+a(plusJ(x,4))};
+  var h='<button type="button" class="v2-l v2-lgc" data-v2l="'+ii+'"><span class="ic">'+ic(o.ic||"Chantiers",1.4)+'</span><div class="x">'+
+    '<div class="v2-lgt"><div><b>'+esc(o.t)+'</b><span class="v2-cap">'+esc(o.s)+'</span></div><div class="r">'+(o.v?"<b>"+esc(o.v)+"</b>":"")+'<span class="v2-cap'+(o.r?" rg":"")+'">'+esc(o.e)+"</span></div></div>"+
+    (c.st!=="done"?'<i class="v2-av"><i style="width:'+Math.max(0,Math.min(100,pc))+'%"></i></i><div class="v2-sem"><div><span class="v2-cap">Cette semaine · '+per(l0)+'</span><div class="v2-j5">'+chJours(c.id,l0)+'</div></div><i class="sep"></i><div><span class="v2-cap">La suivante · '+per(l1)+'</span><div class="v2-j5">'+chJours(c.id,l1)+"</div></div></div>":"")+
+    (en?'<div class="v2-kv"><span class="v2-cap">Ensuite</span><b class="'+(en.o?"or":"")+'">'+esc(en.t)+"</b></div>":"")+
+    (f&&f.ttc?'<div class="v2-kv"><span class="v2-cap">À encaisser</span><b>'+esc(eur(Math.max(0,f.rest||0))+" · reçu "+eur(Math.max(0,(f.ttc||0)-(f.rest||0))))+"</b></div>":"")+
+    "</div></button>";return h}
+function tabN(T,re){var t=(T||[]).filter(function(x){return re.test(x.l)})[0];if(!t)return null;var n=parseInt(String(t.n||"").replace(/\D/g,""),10);return isNaN(n)?(t.on?-1:0):n}
 function chPar(n){var C=X.CH||{};for(var id in C)if(C[id].n===n)return C[id];return null}
 function chFinD(c){var m=/→\s*(?:(\S+)\s+)?(\d{1,2})(?:\/(\d{1,2}))?/.exec(String(c&&c.dates||""));if(!m)return null;var t=auj(),mo=m[3]?+m[3]-1:t.getMonth(),y=t.getFullYear();var x=new Date(y,mo,+m[2],12);if(x-t>200*864e5)x.setFullYear(y-1);if(t-x>200*864e5)x.setFullYear(y+1);return x}
 function jcourt(x){return JC3[x.getDay()].toLowerCase()+". "+x.getDate()}
 function chFix(Ls){Ls.forEach(function(o){var c=chPar(o.t);if(!c)return;var tr=String(c.t||"").split(" · ")[0].replace(/\s+\d.*$/,"");if(c.v&&tr)o.s=c.v+" · "+tr;var f=chFinD(c),dn=c.st==="done"||/termin/i.test(o.e);if(dn){o.ic="ok";if(f)o.e="Fini le "+f.getDate()+" "+MO3[f.getMonth()]}else if(/^0\s?%?$/.test(String(o.v).replace(/\u00a0/g,""))||c.st==="plan")o.e="À démarrer";else if(f)o.e="Fin le "+f.getDate()+" "+MO3[f.getMonth()]})}
-function chHero(){var t=auj(),C=X.CH||{},enc=Object.keys(C).filter(function(id){return C[id].st!=="done"}).length,pj=null,pe=null;
+function chHero(){if(R.classList.contains("v2-grand"))return chHeroG();var t=auj(),C=X.CH||{},enc=Object.keys(C).filter(function(id){return C[id].st!=="done"}).length,pj=null,pe=null;
   for(var i=0;i<120&&!pj;i++){var x=plusJ(t,i),L=evs(iso(x)).filter(estCh);if(i===0){var hn=new Date();L=L.filter(function(e){var q=String(e.e||e.s||"").split(":");return !e.e||(+q[0]*60+(+q[1]||0))>hn.getHours()*60+hn.getMinutes()})}if(L.length){pj=x;pe=L[0]}}
   var c=pe&&pe.x&&pe.x.ch?C[pe.x.ch===1?"alpes":pe.x.ch]:null,f=c?chFinD(c):null;
   if(!pj)return {det:enc+" en cours",g:'<div><span class="v2-cap">Prochain jour de chantier</span><span class="g v2-gs">Rien de prévu</span></div>',d:""};
