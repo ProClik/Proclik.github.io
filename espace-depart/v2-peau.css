@@ -1,0 +1,22 @@
+/* 24/12 nuit : « peau » du nouvel Espace (?v2=1) posée sur les écrans de l'ancien Espace qui s'ouvrent encore dessous
+   (sous-pages du chantier, fenêtres de saisie, réglages…) : mêmes couleurs que l'ambiance choisie, plus de bloc noir,
+   boutons noirs à la couleur du thème, police du nouvel Espace. Le contenu et les boutons restent les vrais. */
+html.v2.rf{--rf-bg:var(--v-bg);--rf-card:var(--v-cd);--rf-soft:var(--v-g2);--rf-ink:var(--v-tx);--rf-mute:var(--v-mu);--rf-la:var(--v-or);--rf-red:var(--v-r)}
+html.v2.rf:not(.v2-a-nuit):not(.v2-a-lis){--rf-card2:var(--v-alt)}
+html.v2.rf body{font-family:var(--v-f)}
+html.v2.rf .app,html.v2.rf body,html.v2.rf .sheet{background-color:var(--v-bg)}
+/* les blocs noirs du haut et des fenêtres deviennent des cartes claires (même astuce que l'ambiance Inversé : couleurs justes, photos gardées) */
+html.v2.rf:not(.v2-a-nuit):not(.v2-a-lis) body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17) :is(.rfb,.sheet .xhead.rf-dk,.rfx .rf-dk:not(.rfb),.rftl.rf-dk,.rfcd.rf-dk,.mo-pan .mq-hero){background:#000!important;filter:invert(1) hue-rotate(180deg);box-shadow:none!important}
+html.v2.rf:not(.v2-a-nuit):not(.v2-a-lis) body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17) :is(.rfb,.rfx .rf-dk,.rftl.rf-dk,.rfcd.rf-dk) :is(img,.rfav,canvas,video,.ph,[style*="background-image"]){filter:invert(1) hue-rotate(180deg)}
+/* boutons et pieds noirs = couleur du thème */
+html.v2.rf body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17) :is(.btn.go,.ct-go,.rf-ctgo,#x-foot.rf-pied,.sheet-foot.rf-pied){background:var(--v-pl,var(--v-ac))!important;color:var(--v-plc,#fff)!important;filter:none!important}
+html.v2.rf body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17) :is(#x-foot.rf-pied,.sheet-foot.rf-pied) .btn{background:var(--v-cd)!important;color:var(--v-tx)!important}
+html.v2.rf .sheet{color:var(--v-tx)}
+html.v2.v2-a-jour body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18) .v2-dkb{background:#000!important;filter:invert(1) hue-rotate(180deg);box-shadow:none!important}
+html.v2.v2-a-jour body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18) .v2-dkb :is(img,canvas,video,.ph,.rfav){filter:invert(1) hue-rotate(180deg)}
+html.v2.v2-a-jour body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18) .v2-dks{background:var(--v-pl,var(--v-ac))!important;color:var(--v-plc,#fff)!important;border-color:transparent!important}
+html.v2.v2-a-jour body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18) .v2-dkb .v2-dks{filter:invert(1) hue-rotate(180deg)}
+html.v2.v2-a-jour body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18) .v2-dkf{background:var(--v-bg)!important}
+html.v2.v2-a-jour body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18) .v2-dkb .v2-dki{filter:invert(1) hue-rotate(180deg);background:var(--v-pil)!important;box-shadow:none!important}
+html.v2.v2-a-jour body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18) .v2-dkb.v2-dkb{background:#000!important}
+html.v2.v2-a-jour body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18) .v2-dkh .v2-dki{filter:invert(1) hue-rotate(180deg);background:var(--v-pil)!important;box-shadow:none!important}
