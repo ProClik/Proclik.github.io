@@ -367,3 +367,6 @@ html.v2-xo #v2-plus{opacity:0;pointer-events:none}
 #v2 .v2-xft button{flex:1;height:48px;border-radius:24px;border:1px solid var(--v-pa);font-size:15px;color:var(--v-tx);background:var(--v-cd)}
 #v2 .v2-xft button.pl{border-color:var(--v-tx);font-weight:600}
 #v2 .v2-xft button{display:flex;align-items:center;justify-content:center}
+#v2-xvb{position:fixed;z-index:9500;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#v2-xvb[hidden]{display:none}
+#v2-xvb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
