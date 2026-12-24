@@ -175,9 +175,9 @@ html.rf .rfmo [hidden]{display:none!important}
 html.rf .rfmo .rf-vide{grid-column:span 4;text-align:center;color:#8E8E93;font-size:14px;padding:20px}
 
 /* ---------- Planning ---------- */
-html.rf.rfp-planning #v-planning>:not(#rfpl):not(#p-carte){display:none!important}
-html.rf.rfp-planning #v-planning>#p-carte:not(.rfon){display:none!important}
-html.rf.rfp-planning #v-planning{padding:0!important;margin:0!important;display:flex;flex-direction:column}
+/* 24/12 avec la roue : le Planning garde sa forme même quand une autre page est préparée en coulisse ou qu'il glisse en partant (avant : vieux titre « Planning + » visible un instant) */html.rf.rfp-planning #v-planning>:not(#rfpl):not(#p-carte),html.rf.rfp.rx #v-planning>:not(#rfpl):not(#p-carte){display:none!important}
+html.rf.rfp-planning #v-planning>#p-carte:not(.rfon),html.rf.rfp.rx #v-planning>#p-carte:not(.rfon){display:none!important}
+html.rf.rfp-planning #v-planning,html.rf.rfp.rx #v-planning{padding:0!important;margin:0!important;display:flex;flex-direction:column}
 html.rf #rfpl{order:-1}
 html.rf .rfrw{display:flex;gap:12px;align-items:stretch}
 html.rf .rfrw .rf-tc{width:44px;text-align:right;padding-top:14px;flex:none}
@@ -214,7 +214,7 @@ html.rf .rfmg button .rf-pts i.rf-c{background:var(--rf-la)}
 html.rf .rfmg button.rf-on .rf-pts i{background:#fff}html.rf .rfmg button.rf-on .rf-pts i.rf-c{background:var(--rf-la)}
 html[data-theme=dark] .rfmg button.rf-on .rf-pts i{background:#111}
 /* Carte : la vraie carte de l'Espace, fond blanc + détails (bloquée 4/12 1h08) */
-html.rf.rfp-planning #p-carte.rfon{margin:14px 8px 0!important;display:flex!important;flex-direction:column}
+html.rf.rfp-planning #p-carte.rfon,html.rf.rfp.rx #v-planning>#p-carte.rfon{margin:14px 8px 0!important;display:flex!important;flex-direction:column}
 html.rf #p-carte.rfon>*{order:5}
 html.rf #p-carte.rfon #pcmap,html.rf #p-carte.rfon .pcm{order:1;border-radius:34px!important;overflow:hidden;box-shadow:none!important;border:0!important}
 html.rf #p-carte.rfon #flt{order:3;display:flex!important;gap:6px;margin:10px 0 0!important;padding:0!important;flex-wrap:nowrap;overflow:hidden}

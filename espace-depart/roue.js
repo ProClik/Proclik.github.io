@@ -13,7 +13,7 @@ var d=document,R=d.documentElement;
 if(/[?&]roue=0\b/.test(location.search)){try{sessionStorage.setItem("pc-roue-off","1")}catch(e){}return}
 if(/[?&]roue=1\b/.test(location.search)){try{sessionStorage.removeItem("pc-roue-off")}catch(e){}}
 try{if(sessionStorage.getItem("pc-roue-off")==="1")return}catch(e){}
-var F=window.PCF2;if(!F||!F.A||!F.X)return;
+var F=window.PCF2;if(!F||!F.A||!F.X){window.PC_ROUE=false;return}
 var A=F.A,X=F.X;
 R.classList.add("rx");
 var $=function(s,r){return (r||d).querySelector(s)},$$=function(s,r){return [].slice.call((r||d).querySelectorAll(s))};
@@ -179,7 +179,7 @@ var FINK=null,KCH=null;function propre(){if(FINK)FINK();if(KCH)KCH();$$("section
 function stDeb(){if(ST)return ST;if(QON||CH)return null;propre();var L=liste(),n=L.length,i=-1,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
   var V=$("section.view:not([hidden]):not(.rx-vold)");if(!V||i<0)return null;var r=V.getBoundingClientRect(),cs=getComputedStyle(V);
   V._rxpt=cs.paddingTop;V._rxh=r.height;V._rxl=r.left;V._rxw=r.width;V._rxd=cs.display;geo();ST={L:L,n:n,i:i,V:V,R:{l:r.left,t:r.top,w:r.width,h:r.height,p:cs.paddingTop},P:{},k:Wp()/PAS,x:0};return ST}
-function stFixe(s,z,pe){if(s._rxfx)return;s._rxfx=1;__rxOld.push(s);s._st2=s.getAttribute("style");var Rr=ST.R;try{if(s.getClientRects().length){var c9=getComputedStyle(s);s._rxpl=c9.paddingLeft;s._rxpr=c9.paddingRight}}catch(_){}
+function stFixe(s,z,pe){if(s._rxfx)return;s._rxfx=1;try{window.PCPK&&PCPK(s)}catch(_){}__rxOld.push(s);s._st2=s.getAttribute("style");var Rr=ST.R;try{if(s.getClientRects().length){var c9=getComputedStyle(s);s._rxpl=c9.paddingLeft;s._rxpr=c9.paddingRight}}catch(_){}
   s.style.cssText+=";display:"+(s._rxd||"flex")+"!important;position:fixed!important;box-sizing:border-box!important;left:"+(s._rxl!=null?s._rxl:Rr.l)+"px!important;top:"+Rr.t+"px!important;width:"+(s._rxw||Rr.w)+"px!important;height:"+(s._rxh||Rr.h)+"px!important;padding-top:"+(s._rxpt||Rr.p)+"!important;"+(s._rxpl?"padding-left:"+s._rxpl+"!important;padding-right:"+s._rxpr+"!important;":"")+"margin:0!important;z-index:"+z+"!important;"+(pe?"":"pointer-events:none!important;")+"overflow:hidden!important"}
 function stLibre(s){if(!s||!s._rxfx)return;s._rxfx=0;try{s.getAnimations().forEach(function(a){a.cancel()})}catch(_){}
   if(s._st2==null)s.removeAttribute("style");else s.setAttribute("style",s._st2);s.classList.remove("rx-vnew","rx-vold");if(s._rxact){s._rxact=0;if(s.hidden)s.classList.remove("rf-act")}
@@ -218,7 +218,7 @@ function stVa(c,v,id){var S=stDeb();if(!S)return false;var tg=stVoisin(c);if(!tg
   var T=tg.s;T.style.transform="";T.style.visibility="";
   /* 24/12 (Cyril « la page clignote quand elle prend sa place ») : c'est une COPIE figée de la page prête qui glisse ;
      la vraie page se redessine dessous, cachée, et ne remplace la copie qu'une fois immobile (plus de liste qui se recoupe à l'arrivée) */
-  try{window.RFPG&&RFPG(T)}catch(_){}var K=T.cloneNode(true);K.hidden=true;K.setAttribute("aria-hidden","true");K.inert=true;K._rxk=1;K.setAttribute("data-rxk","");T.parentNode.insertBefore(K,T.nextSibling);fige(K);
+  try{window.RFPG&&RFPG(T)}catch(_){}try{window.PCPK&&PCPK(T)}catch(_){}var K=T.cloneNode(true);K.hidden=true;K.setAttribute("aria-hidden","true");K.inert=true;K._rxk=1;K.setAttribute("data-rxk","");T.parentNode.insertBefore(K,T.nextSibling);fige(K);
   T.style.cssText+=";visibility:hidden!important";
   Object.keys(S.P).forEach(function(m){var o=S.P[m];if(o&&+m!==c){if(o.t.parentNode)o.t.parentNode.removeChild(o.t);o.s.style.transform="";o.s.style.visibility="";stLibre(o.s)}});
   ST=null;var fini=0,pret=0;
@@ -231,7 +231,7 @@ function stVa(c,v,id){var S=stDeb();if(!S)return false;var tg=stVoisin(c);if(!tg
     stLibre(V);stLibre(T);propre();if(id===RVA){peindre(true);setTimeout(geo,60)}}
   anim(TO,a0,b0);anim(V,a0,b0);anim(TN,a1,0,null,1);anim(K,a1,0,function(){fini=1;range()},1);FINK=function(){FINK=null;fini=pret=1;t9=1;range()};
   requestAnimationFrame(function(){setTimeout(function(){CIBLE=v;CIBLEt=Date.now();if(!T._vp){T._vp=1;setTimeout(function(){T._vp=null},0)}
-    aller(v);try{window.RFPG&&RFPG(T)}catch(_){}pret=1;range()},0)});
+    aller(v);try{window.RFPG&&RFPG(T)}catch(_){}try{window.PCPK&&PCPK(T)}catch(_){}pret=1;range()},0)});
   setTimeout(function(){fini=1;pret=1;range()},STD+900);
   return true}
 
