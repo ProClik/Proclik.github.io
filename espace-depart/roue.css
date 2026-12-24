@@ -539,3 +539,14 @@ html.rx-vt.rx-co::view-transition-new(rx-tete),html.rx-vt.rx-co::view-transition
 @keyframes rxSlOutY{to{opacity:0;transform:translateY(calc(var(--rx-sd,0) * -48px)) scale(.985)}}
 @keyframes rxSlInY{from{opacity:0;transform:translateY(calc(var(--rx-sd,0) * 72px)) scale(.985)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){html.rx-vt::view-transition-old(rx-tete),html.rx-vt::view-transition-old(rx-vue),html.rx-vt::view-transition-new(rx-tete),html.rx-vt::view-transition-new(rx-vue){animation-name:rxVtOut!important}}
+/* 24/12 Cyril « la page suit exactement le mouvement de la barre de menu » : pendant qu'on glisse la roue, la page glisse
+   du même nombre de pixels (et s'efface doucement) ; au lâcher elle part avec la roue, même durée, même courbe ;
+   la nouvelle page arrive du côté opposé, de la même distance qu'un menu. */
+html.rx.rx-pg .rx-tete,html.rx.rx-pg:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]){transform:translate3d(var(--rx-pdx,0px),0,0)!important;opacity:var(--rx-pop,1)!important;transition:transform .34s cubic-bezier(.32,.72,0,1),opacity .34s cubic-bezier(.32,.72,0,1)!important;will-change:transform}
+html.rx.rx-pg.rx-co .rx-tete,html.rx.rx-pg.rx-co:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]){transform:translate3d(0,var(--rx-pdx,0px),0)!important}
+html.rx.rx-pg.rx-pan .rx-tete,html.rx.rx-pg.rx-pan:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]){transition:none!important}
+html.rx-vt::view-transition-old(rx-tete),html.rx-vt::view-transition-old(rx-vue){animation:rxVtOut .18s ease-out both!important}
+html.rx-vt::view-transition-new(rx-tete),html.rx-vt::view-transition-new(rx-vue){animation:rxPgIn .4s cubic-bezier(.32,.72,0,1) both!important}
+html.rx-vt.rx-co::view-transition-new(rx-tete),html.rx-vt.rx-co::view-transition-new(rx-vue){animation-name:rxPgInY!important}
+@keyframes rxPgIn{from{opacity:0;transform:translate3d(calc(var(--rx-sd,0) * var(--rx-pas,73.3px)),0,0)}to{opacity:1;transform:none}}
+@keyframes rxPgInY{from{opacity:0;transform:translate3d(0,calc(var(--rx-sd,0) * var(--rx-pas,73.3px)),0)}to{opacity:1;transform:none}}

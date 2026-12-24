@@ -118,6 +118,8 @@ function majRoue(){var h=roue();if(roueEl._h!==h){roueEl._h=h;roueEl.innerHTML=h
    s'arrête en douceur sur le menu le plus proche ; un toucher fait glisser le menu touché au milieu. La page change
    une fois la roue posée (comme la maquette), jamais pendant le mouvement. */
 var PAS=73.3,RVA=0;
+function pageDx(x,anim){R.classList.toggle("rx-pan",!anim);if(x)R.classList.add("rx-pg");R.style.setProperty("--rx-pdx",x+"px");R.style.setProperty("--rx-pop",String(Math.max(.2,1-Math.abs(x)/(PAS*1.6))));
+  if(!x&&anim){clearTimeout(pageDx.t);pageDx.t=setTimeout(function(){if(R.style.getPropertyValue("--rx-pdx")==="0px")R.classList.remove("rx-pg")},380)}}
 function roueDx(x,anim){roueEl.classList.toggle("rx-gl",!anim);roueEl.style.setProperty("--dx",x+"px");
   /* le menu qui passe sous la tuile prend sa couleur */
   var c=Math.round(-x/PAS);$$(".rx-m",roueEl).forEach(function(b){var on=+b.dataset.k===c;if(b.classList.contains("on")!==on)b.classList.toggle("on",on)})}
@@ -135,16 +137,16 @@ var CHG=0;function changePage(fn){var id=++CHG;
     if(vt){vt.finished.then(fin2,fin2);return}R.classList.remove("rx-vt")}
   function fin2(){if(id===CHG){R.classList.remove("rx-vt");R.style.setProperty("--rx-sd","0")}}
   R.classList.remove("rx-chi");R.classList.add("rx-chg");fn();pret().then(function(){if(id!==CHG)return;requestAnimationFrame(function(){if(id!==CHG)return;R.classList.add("rx-chi");R.classList.remove("rx-chg");setTimeout(function(){if(id===CHG)R.classList.remove("rx-chi")},400)})})}
-function roueVa(c){if(!c){roueDx(0,true);return}var L=liste(),n=L.length,i=0,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
-  var v=L[((i+c)%n+n)%n][0],id=++RVA;vibre();roueDx(-c*PAS,true);
-  setTimeout(function(){if(id!==RVA)return;roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");CIBLE=v;CIBLEt=Date.now();majRoue();R.style.setProperty("--rx-sd",c>0?"1":"-1");changePage(function(){aller(v)});
+function roueVa(c){if(!c){roueDx(0,true);pageDx(0,true);return}var L=liste(),n=L.length,i=0,cur=courant();L.forEach(function(p,k){if(p[0]===cur)i=k});
+  var v=L[((i+c)%n+n)%n][0],id=++RVA;vibre();roueDx(-c*PAS,true);pageDx(-c*PAS,true);
+  setTimeout(function(){if(id!==RVA)return;roueEl.classList.add("rx-gl");roueEl.style.setProperty("--dx","0px");CIBLE=v;CIBLEt=Date.now();majRoue();R.style.setProperty("--rx-sd",c>0?"1":"-1");changePage(function(){R.classList.add("rx-pan");R.classList.remove("rx-pg");R.style.setProperty("--rx-pdx","0px");R.style.setProperty("--rx-pop","1");aller(v)});
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(id===RVA)roueEl.classList.remove("rx-gl")})})},300)}
 (function(){var x0=null,y0=0,dx=0,pris=false,cr=0,pts=[];
   function cran(){var c=Math.round(-dx/PAS);if(c!==cr){cr=c;vibre()}}
   function ax(t){return CO?t.clientY:t.clientX}function ay(t){return CO?t.clientX:t.clientY}
   function deb(e){var t=e.touches[0];x0=ax(t);y0=ay(t);dx=0;pris=false;cr=0;pts=[[ax(t),performance.now()]]}
   function mv(e){if(x0==null)return;var t=e.touches[0];dx=ax(t)-x0;if(!pris&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(ay(t)-y0))pris=true;
-    if(pris){RVA++;pts.push([ax(t),performance.now()]);if(pts.length>5)pts.shift();var m=4*PAS,x=Math.abs(dx)>m?Math.sign(dx)*(m+(Math.abs(dx)-m)*.3):dx;roueDx(x,false);cran()}}
+    if(pris){RVA++;pts.push([ax(t),performance.now()]);if(pts.length>5)pts.shift();var m=4*PAS,x=Math.abs(dx)>m?Math.sign(dx)*(m+(Math.abs(dx)-m)*.3):dx;roueDx(x,false);pageDx(x,false);cran()}}
   function fin(){if(x0==null)return;var xt=x0;x0=null;if(!pris){if(VTd){VTd=0;var B=$$(".rx-m",roueEl).filter(function(b){var q=b.getBoundingClientRect();return CO?xt>=q.top&&xt<=q.bottom:xt>=q.left&&xt<=q.right})[0];if(B)roueVa(+B.dataset.k)}return}VTd=0;roueEl._stop=Date.now();
     var a=pts[0],b=pts[pts.length-1],vx=b&&a&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0;/* px/ms : l'élan ajoute ~60 ms de course (comme la maquette : un glissé de 2 menus = 2 menus) */
     var c=Math.round(-(dx+vx*60)/PAS);c=Math.max(-4,Math.min(4,c));roueVa(c)}
