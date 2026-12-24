@@ -23,6 +23,8 @@ function seulPassage(a,b){var A=jetons(a),B=jetons(b),i;
 function filtre(M){if(!roue())return M;var out=[];
   for(var i=0;i<M.length;i++){var m=M[i],t=m.target;
     if(dansCoque(t))continue;
+    /* 24/12 la page qui part avec la roue (copie passagère) : rien à recalculer */
+    if(m.type==="attributes"&&(m.attributeName==="class"||m.attributeName==="style")&&window.__rxOld&&__rxOld.indexOf(t)>=0)continue;
     if(m.type==="childList"&&t===R){var tout=true,k;for(k=0;k<m.addedNodes.length;k++)if(!dansCoque(m.addedNodes[k])&&!(m.addedNodes[k].matches&&m.addedNodes[k].matches(COQUE))){tout=false;break}
       if(tout)for(k=0;k<m.removedNodes.length;k++)if(!(m.removedNodes[k].matches&&m.removedNodes[k].matches(COQUE))){tout=false;break}
       if(tout&&(m.addedNodes.length||m.removedNodes.length))continue}

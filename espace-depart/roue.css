@@ -542,11 +542,24 @@ html.rx-vt.rx-co::view-transition-new(rx-tete),html.rx-vt.rx-co::view-transition
 /* 24/12 Cyril « la page suit exactement le mouvement de la barre de menu » : pendant qu'on glisse la roue, la page glisse
    du même nombre de pixels (et s'efface doucement) ; au lâcher elle part avec la roue, même durée, même courbe ;
    la nouvelle page arrive du côté opposé, de la même distance qu'un menu. */
-html.rx.rx-pg .rx-tete,html.rx.rx-pg:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]){transform:translate3d(var(--rx-pdx,0px),0,0)!important;opacity:var(--rx-pop,1)!important;transition:transform .34s cubic-bezier(.32,.72,0,1),opacity .34s cubic-bezier(.32,.72,0,1)!important;will-change:transform}
-html.rx.rx-pg.rx-co .rx-tete,html.rx.rx-pg.rx-co:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]){transform:translate3d(0,var(--rx-pdx,0px),0)!important}
-html.rx.rx-pg.rx-pan .rx-tete,html.rx.rx-pg.rx-pan:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]){transition:none!important}
+html.rx.rx-pg .rx-tete:not(.rx-told),html.rx.rx-pg:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]):not(.rx-vold){transform:translate3d(var(--rx-pdx,0px),0,0)!important;opacity:var(--rx-pop,1)!important;transition:transform .34s cubic-bezier(.32,.72,0,1),opacity .34s cubic-bezier(.32,.72,0,1)!important;will-change:transform}
+html.rx.rx-pg.rx-co .rx-tete:not(.rx-told),html.rx.rx-pg.rx-co:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]):not(.rx-vold){transform:translate3d(0,var(--rx-pdx,0px),0)!important}
+html.rx.rx-pg.rx-pan .rx-tete:not(.rx-told),html.rx.rx-pg.rx-pan:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]):not(.rx-vold){transition:none!important}
 html.rx-vt::view-transition-old(rx-tete),html.rx-vt::view-transition-old(rx-vue){animation:rxVtOut .18s ease-out both!important}
 html.rx-vt::view-transition-new(rx-tete),html.rx-vt::view-transition-new(rx-vue){animation:rxPgIn .4s cubic-bezier(.32,.72,0,1) both!important}
 html.rx-vt.rx-co::view-transition-new(rx-tete),html.rx-vt.rx-co::view-transition-new(rx-vue){animation-name:rxPgInY!important}
 @keyframes rxPgIn{from{opacity:0;transform:translate3d(calc(var(--rx-sd,0) * var(--rx-pas,73.3px)),0,0)}to{opacity:1;transform:none}}
 @keyframes rxPgInY{from{opacity:0;transform:translate3d(0,calc(var(--rx-sd,0) * var(--rx-pas,73.3px)),0)}to{opacity:1;transform:none}}
+/* l'ancienne page continue son mouvement en s'effaçant (la nouvelle est prête plus tôt) */
+html.rx-vt::view-transition-old(rx-tete),html.rx-vt::view-transition-old(rx-vue){animation:rxPgOut .22s cubic-bezier(.2,.6,.4,1) both!important}
+html.rx-vt.rx-co::view-transition-old(rx-tete),html.rx-vt.rx-co::view-transition-old(rx-vue){animation-name:rxPgOutY!important}
+@keyframes rxPgOut{from{opacity:var(--rx-poo,1);transform:translate3d(var(--rx-pof,0px),0,0)}to{opacity:0;transform:translate3d(calc(var(--rx-pof,0px) + var(--rx-sd,0) * -22px),0,0)}}
+@keyframes rxPgOutY{from{opacity:var(--rx-poo,1);transform:translate3d(0,var(--rx-pof,0px),0)}to{opacity:0;transform:translate3d(0,calc(var(--rx-pof,0px) + var(--rx-sd,0) * -22px),0)}}
+/* départ : la page glisse avec la roue et s'efface en 0,14 s ; arrivée : glisse jusqu'en place (même courbe) en apparaissant */
+html.rx.rx-pg.rx-pgo .rx-tete:not(.rx-told),html.rx.rx-pg.rx-pgo:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]):not(.rx-vold){transition:transform .34s cubic-bezier(.32,.72,0,1),opacity .14s linear!important}
+html.rx.rx-pg.rx-pgi .rx-tete:not(.rx-told),html.rx.rx-pg.rx-pgi:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view:not([hidden]):not(.rx-vold){transition:transform .36s cubic-bezier(.32,.72,0,1),opacity .24s ease-out!important}
+/* la copie de la page qui part avec la roue (règles plus fortes que celles de la nouvelle page) */
+html.rx #rx .rx-tete.rx-told{position:absolute!important;margin:0!important;pointer-events:none!important;z-index:0}
+html.rx:not(#z0) #rx .rx-tete.rx-told,html.rx:not(#z0):not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vold{transition:none!important;will-change:transform,opacity}
+html.rx.rx-opan:not(#z0) #rx .rx-tete.rx-told,html.rx.rx-opan:not(#z0):not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vold{transition:none!important}
+html.rx:not(#z1):not(#z2):not(#z3) body:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) section.view.rx-vold[hidden]{display:block!important}
