@@ -641,6 +641,28 @@ function lireX(v){var xi=d.getElementById("x-in");if(!xi||!xOn()||xTitre()!==PAG
 function plusHP(v){var L=[],vu={};$$("#x-in button,#x-foot button").forEach(function(b){var k=AJ.filter(function(a){return b.hasAttribute("data-"+a)})[0];if(k&&!vu[k]){vu[k]=1;L.push(b)}});
   if(L.length===1){R.classList.remove("v2-hp");L[0].click();return}if(L.length>1){choix(L.map(function(b){return {l:txt($("b",b))||txt(b),s:txt($("small",b)),go:function(){R.classList.remove("v2-hp");b.click()}}}));return}return false}
 Object.keys(PAGEF).forEach(function(v){PLUS[v]=function(){return plusHP(v)}});
+/* Réseaux comme la maquette : onglets À publier / Publiés, carte « À publier N publication · Publiés N publications »,
+   lignes = les vrais posts de reseaux.js (PCRS). Messages reçus et Vos comptes restent en lignes sous les posts (fonctions gardées). */
+var RST=ssG("pc-v2-rst")||"ap";
+function rsRendu(v,el){var g0=genRendu(v,el),S=window.PCRS;if(!S)return g0;var V=vueOld("reseaux");if(!V||!$("[data-rs=messages]",V))return g0;
+  var P=S.posts().slice().sort(function(a,b){return (a.q||9e15)-(b.q||9e15)}),ap=P.filter(function(p){return p.e!=="parti"}),pu=P.filter(function(p){return p.e==="parti"}).reverse(),M=S.messages(),C=S.comptes();
+  var nN=M.filter(function(m){return m.neuf}).length,nC=S.RS.filter(function(r){return C[r.k]}).length,GR=R.classList.contains("v2-grand"),pl=function(n){return n+" publication"+(n>1?"s":"")};
+  var h='<div class="v2-cd v2-tt"><div class="v2-hd">'+(GR?'<button type="button" class="v2-rtg" data-v2g="0" aria-label="Réduire">'+ic("ret",1.8)+"</button>":"")+"<b>Réseaux</b><span>· "+ap.length+' à publier</span><span class="sp"></span>'+(GR?"":'<button type="button" class="v2-ag" data-v2g="1" aria-label="Ouvrir en grand">'+agVert()+"</button>")+"</div>"+
+    '<div class="v2-hero"><div><span class="v2-cap">À publier</span><span class="g">'+pl(ap.length)+'</span></div><div class="d"><span class="v2-cap">Publiés</span><b>'+pl(pu.length)+"</b></div></div></div>";
+  var T=[["ap","À publier",ap.length],["pu","Publiés",pu.length]];
+  h+='<div class="v2-ong" role="tablist">'+T.map(function(t){var on=RST===t[0];return '<button type="button" class="v2-o'+(on?" on":"")+'" role="tab" aria-selected="'+on+'" data-v2rt="'+t[0]+'">'+t[1]+(t[2]&&!on?"<i>"+t[2]+"</i>":"")+"</button>"}).join("")+"</div>";
+  var L=(RST==="pu"?pu:ap).map(function(p){var r=(p.r||[]).map(S.nom).join(" · "),d=p.q?new Date(p.q):null;
+    return {t:p.t,s:p.e==="brouillon"?"Brouillon de Cliky · à relire":r||"Aucun réseau",v:d?d.getDate()+" "+MO3[d.getMonth()]+".":"",e:p.e==="brouillon"?"à relire":p.e==="parti"?"publié":"prévu "+(d?hh(("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)):""),o:p.e==="brouillon",ic:"Réseaux"}});
+  L.push({t:"Messages reçus",s:"Ils arrivent aussi dans la fiche du client",v:"",e:nN?nN+" à lire":"",r:nN>0,ic:"bulle",go:"messages"});
+  L.push({t:"Vos comptes",s:nC+" réseau"+(nC>1?"x":"")+" relié"+(nC>1?"s":"")+" sur "+S.RS.length,v:"",e:"",ic:"cle",go:"comptes"});
+  el._RS=L;
+  var dispo=plusHaut()-10-(118+48+12),n=L.length,par=Math.max(1,Math.floor(dispo/54)),Mx=GR?L:n>par?L.slice(0,Math.max(1,Math.floor((dispo-38)/54))):L,lh=GR?58:n>Mx.length?54:Math.max(54,Math.min(66,Math.floor(dispo/Mx.length)));
+  h+='<div class="v2-cd v2-li" style="--lh:'+lh+'px">'+Mx.map(function(o,i){var tg=o.go?"button":"div";return "<"+tg+(o.go?' type="button"':"")+' class="v2-l'+(o.go?"":" v2-lnb")+'" data-v2rl="'+i+'"><span class="ic">'+ic(o.ic,1.4)+'</span><div class="x"><b>'+esc(o.t)+'</b><span class="v2-cap">'+esc(o.s)+'</span></div><div class="r">'+(o.v?"<b>"+esc(o.v)+"</b>":"")+'<span class="v2-cap'+(o.r?" rg":o.o?" or":"")+'">'+esc(o.e)+"</span></div></"+tg+">"}).join("")+"</div>";
+  if(n>Mx.length)h+='<button type="button" class="v2-plus-n" data-v2g="1">+'+(n-Mx.length)+" autre"+(n-Mx.length>1?"s":"")+" ›</button>";
+  return h};
+V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[data-v="reseaux"]');if(!pg||!pg._RS)return;
+  if((b=t.closest("[data-v2rt]"))){RST=b.dataset.v2rt;ssS("pc-v2-rst",RST);vibre();remplir("reseaux");return}
+  if((b=t.closest("[data-v2rl]"))){var o=pg._RS[+b.dataset.v2rl];if(!o||!o.go)return;vibre();var Vo=vueOld("reseaux"),a=Vo&&$("[data-rs="+(o.go||"write")+"]",Vo);if(a)a.click();[60,250].forEach(function(ms){setTimeout(veille,ms)})}});
 PLUS.reseaux=function(){var V=vueOld("reseaux"),a=V&&$(".cf-go[data-rs=write]",V);if(a){a.click();return}return false};
 /* petit choix au-dessus du + (2 façons d'ajouter) */
 function choix(O){var w=d.createElement("div");w.className="v2-oc";w.innerHTML='<div class="v2-ocv" data-v2oc="x"></div><div class="v2-ocb">'+O.map(function(o,i){return '<button type="button" data-v2oc="'+i+'"><b>'+esc(o.l)+"</b>"+(o.s?"<small>"+esc(o.s)+"</small>":"")+"</button>"}).join("")+"</div>";
@@ -649,6 +671,7 @@ function choix(O){var w=d.createElement("div");w.className="v2-oc";w.innerHTML='
 
 PLUS.devis=function(){ndFen()};
 Object.keys(GEN).forEach(function(v){RENDU[v]=genRendu;if(PLUS[v])return;PLUS[v]=function(){var c=window.RFV2&&RFV2.PG[v],V=vueOld(v),a=c&&c.add&&V&&$$(c.add,V).filter(function(b){return !b.hidden})[0];if(a){a.click();return}return false}});
+RENDU.reseaux=rsRendu;
 RENDU.chantiers=function(v,el){var f=chFiche(el);el.classList.toggle("v2-fch",f!=null);return f!=null?f:genRendu(v,el)};
 var PLCH=PLUS.chantiers;PLUS.chantiers=function(){if(chVue()!=null){if(chClic("[data-chscan]"))return;}if(window.PCCH&&PCCH.nouveau){nchFen();return}return PLCH()};
 /* + de Chantiers (maquette) : fenêtre « Nouveau chantier » : depuis un devis accepté (sans chantier) ou sans devis
