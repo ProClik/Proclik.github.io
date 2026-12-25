@@ -804,7 +804,7 @@ function dvfRendu(){var X1=dvfData(),k=X1.k,op=X1.op,et=(op.etape||"").toLowerCa
   var dispo=Math.max(200,innerHeight-(Math.round(innerHeight*0.04)+128+56+30)-(acts?96:0)),n=L.length,lh=Math.max(52,Math.min(62,Math.floor(dispo/Math.max(1,n))));
   h+=acts+'<div class="v2-cd v2-li v2-dfl" style="--lh:'+lh+'px">'+L.map(dvfLigne).join("")+"</div>";
   return {h:h,X:X1}}
-function dvfVeille(){var ok=dvfOk();if(R.classList.contains("v2-dvf")!==ok)R.classList.toggle("v2-dvf",ok);
+function dvfVeille(){var vl=!!d.querySelector(".vov:not([hidden]) .vla");if(R.classList.contains("v2-vla")!==vl)R.classList.toggle("v2-vla",vl);var ok=dvfOk();if(R.classList.contains("v2-dvf")!==ok)R.classList.toggle("v2-dvf",ok);
   if(!ok){if(DVF&&DVF.w){DVF.w.remove();DVF=null}return}
   var r;try{r=dvfRendu()}catch(e){try{console.error(e)}catch(_){}R.classList.remove("v2-dvf");return}
   if(!DVF){var w=d.createElement("div");w.className="v2-dvw";V.appendChild(w);DVF={w:w};w.addEventListener("click",dvfClic)}
