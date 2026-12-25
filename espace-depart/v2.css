@@ -1053,3 +1053,7 @@ html.v2-tso #v2-plus{opacity:0;pointer-events:none}
 html.v2-tso .v2-mx .v2-m:not(.c) .o::before{content:"";position:absolute;inset:13px;border-radius:50%;border:1.4px dashed var(--v-pa);transition:border-color .15s,transform .15s}
 html.v2-tso .v2-m.v2-tcb .o::before{border-style:solid;border-color:var(--v-tx);transform:scale(1.1)}
 @media (max-height:700px){#v2 .v2-tous{top:calc(var(--v-top) + 166px)}#v2 .v2-tsg{row-gap:4px}#v2 .v2-tsc{padding:12px 8px 12px}}
+/* 25/12 22h40 (vidéo Cyril : noms des menus en double pendant le glissé) : l'effet d'appui des boutons de l'Espace d'avant
+   (fluide.js, html.rf-fluide .pk : transform .32s) faisait suivre les menus de la roue en retard sur leur copie colorée.
+   Tout ce que le nouvel Espace déplace au doigt bouge sans transition. */
+html #v2 .v2-mx .v2-m,html #v2 .v2-mw .v2-m,html #v2 .v2-pg,html #v2 .v2-j{transition:none!important}
