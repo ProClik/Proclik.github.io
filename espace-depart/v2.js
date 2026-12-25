@@ -131,7 +131,7 @@ function arrive(){if(EVF)evFerme(true);if(FP)fpFerme(true);var vn=L[((Math.round
   requestAnimationFrame(function(){setTimeout(function(){if(courant()!==v||ANIM)return;ancien(v);remplir(v);[150,600].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});voisins()},0)})}
 /* la page de l'Espace actuel est ouverte dessous (ses données, ses boutons) */
 /* 25/12 « tout seul » : l'Accueil du nouvel Espace lit ses données lui-même (PCF2) : l'Accueil d'avant n'est plus ouvert dessous */
-var SEUL={accueil:1};
+var SEUL={accueil:1,planning:1};
 function ancien(v){if(SEUL[v]&&!/[?&]v2seul=0\b/.test(location.search))return;var b=$("#nb-"+v);if(b&&b.dataset.v&&b.getAttribute("aria-selected")!=="true"){try{b.click()}catch(e){}}}
 function aller(v){var i=idx(v),o=wrap(i-POS);if(Math.abs(o)<.01){arrive();return}vibre();va(POS+o,340)}
 
