@@ -210,7 +210,7 @@ var VF={c:null,dem:null,docs:null,err:''};
 var TYPV={devis:'Devis',facture:'Facture',acompte:'Facture d\'acompte',solde:'Facture finale',avoir:'Avoir'};
 function jour(s){var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?m[3]+'/'+m[2]+'/'+m[1]:''}
 function ligneVdoc(d){var ok=d.statut==='paid'||d.statut==='accepted';
- return '<button class="cf-li" type="button" data-cpdf="'+esc(d.id)+'"><span class="cf-av cf-doc">'+(d.type==='devis'?ICP.ok:IC.fact)+'</span><span class="tx"><b>'+esc(TYPV[d.type]||d.type)+' n° '+esc(d.numero||'')+'</b><small>'+esc(jour(d.date))+' · Voir le PDF</small></span><span class="cf-m"><b>'+eur(+d.ht||0)+'</b><span class="pill '+(ok?'ok':'warn')+'">'+esc(d.statut_libelle||d.statut||'')+'</span></span></button>'}
+ return '<button class="cf-li" type="button" data-cpdf="'+esc(d.id)+'"><span class="cf-av cf-doc">'+(d.type==='devis'?ICP.ok:IC.fact)+'</span><span class="tx"><b>'+esc(TYPV[d.type]||d.type)+' n° '+esc(d.numero||'')+'</b><small>'+esc(jour(d.date))+' · Voir le PDF</small></span><span class="cf-m"><b>'+eur(+d.ht||0)+'</b><span class="pill '+(ok?'ok':'warn')+'">'+esc(d.statut_libelle||({issued:'À envoyer',created:'À envoyer',sent:'Envoyé',accepted:'Accepté',rejected:'Refusé',paid:'Payée',partial:'En partie payée'})[d.statut]||d.statut||'')+'</span></span></button>'}
 function ficheVraie(c){var V=window.PCV;if(!V||!V.api)return;
  if(VF.c!==c){VF={c:c,dem:null,docs:null,err:''};fseg=null;
   V.api('/espace/demande?c='+encodeURIComponent(c)).then(function(x){if(VF.c!==c)return;VF.dem=x.demande;rendreVraie(1)},function(e){if(VF.c!==c)return;VF.err=e.message;rendreVraie(1)});

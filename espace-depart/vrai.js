@@ -1145,7 +1145,8 @@ function toastV(t,s){var tt=$('#tt'),ts=$('#ts'),to=$('#toast');if(!to)return;tt
 // Un seul gros bouton : l'étape suivante. Rien ne part chez le client sans une confirmation de l'artisan.
 function pctDef(){var v=lsG('pc-acompte');return v!=null&&v>=0&&v<100?v:30}
 var TYP={devis:'Devis',facture:'Facture',acompte:'Facture d\'acompte',solde:'Facture finale',avoir:'Avoir'},DOCS=null,DOCC=null,ARME='',ERRDOC='';
-function pillDoc(d){var c=d.statut==='paid'||d.statut==='accepted'?'t':d.statut==='rejected'||d.statut==='issued'?'w':'';return '<span class="vp '+c+'">'+esc(d.statut_libelle||d.statut)+'</span>'}
+function pillDoc(d){var c=d.statut==='paid'||d.statut==='accepted'?'t':d.statut==='rejected'||d.statut==='issued'?'w':'';return '<span class="vp '+c+'">'+esc(d.statut_libelle||STFR[d.statut]||d.statut)+'</span>'}
+var STFR={issued:'À envoyer',created:'À envoyer',sent:'Envoyé',accepted:'Accepté',rejected:'Refusé',paid:'Payée',partial:'En partie payée'};
 function jourDoc(s){var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?m[3]+'/'+m[2]+'/'+m[1]:''}
 /* Devis pas encore accepté : « Modifier » rouvre le devis DÉTAILLÉ (gardé dans l'Espace) ; le devis du client suit (Cyril 26/11). */
 function ligneDoc(d){var md=d.type==='devis'&&(d.statut==='issued'||d.statut==='sent')&&window.PCDS&&PCDS.modifier;return '<div class="vli"><span>'+esc(TYP[d.type]||d.type)+' n° '+esc(d.numero)+'</span><span class="x">'+eur(d.ht)+' HT</span><small>'+esc(jourDoc(d.date))+' · '+pillDoc(d)+' · <a href="#" style="color:inherit;font-weight:800" data-vdoc="pdf" data-id="'+d.id+'">'+icv('doc')+'Voir le PDF</a>'+(md?' · <a href="#" style="color:inherit;font-weight:800" data-vdoc="mdet" data-id="'+d.id+'" data-num="'+esc(d.numero)+'">'+icv('crayon')+'Modifier</a>':'')+'</small></div>'}
