@@ -644,10 +644,21 @@ PGS.addEventListener("pointerdown",function(e){var z=e.target.closest&&e.target.
   function mv(ev){var r=z.getBoundingClientRect(),k=Math.round((ev.clientX-r.left)/r.width*11);k=Math.max(0,Math.min(n-1,k));if(k!==CAM){CAM=k;vibre();remplir("accueil");z=$(".v2-Tcz",PAGE.accueil)||z;courbe()}}
   function fin(){CAM=null;remplir("accueil");courbe();d.removeEventListener("pointermove",mv);d.removeEventListener("pointerup",fin);d.removeEventListener("pointercancel",fin)}
   mv(e);d.addEventListener("pointermove",mv);d.addEventListener("pointerup",fin);d.addEventListener("pointercancel",fin)});
-/* glisser la bande des 5 jours = jour par jour (comme la maquette) */
-(function(){var x0=0,y0=0,on=0,el=null;
-  PGS.addEventListener("pointerdown",function(e){el=e.target.closest("[data-v2j]");if(!el)return;on=1;x0=e.clientX;y0=e.clientY});
-  PGS.addEventListener("pointerup",function(e){if(!on)return;on=0;var dx=e.clientX-x0;if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(e.clientY-y0)){SELJ+=dx<0?1:-1;SELE=null;vibre();remplir("accueil");PGS._nc=Date.now()}})})();
+/* glisser la bande des 5 jours (comme la maquette) : la bande suit le doigt, un jour passé = petite vibration, élan au lâcher (3 jours au plus) */
+(function(){var x0=0,y0=0,on=0,mv=false,H=[],PIT=70;
+  function bande(){return $('.v2-pg[data-v="accueil"] [data-v2j]')}
+  function pose(dx,tr){var b=bande();if(!b)return;$$(".v2-j",b).forEach(function(j){j.style.transition=tr||"none";j.style.transform=dx?"translateX("+dx.toFixed(1)+"px)":""})}
+  PGS.addEventListener("pointerdown",function(e){var el=e.target.closest("[data-v2j]");if(!el)return;on=1;mv=false;x0=e.clientX;y0=e.clientY;H=[[e.clientX,e.timeStamp]];PIT=el.clientWidth/5||70});
+  PGS.addEventListener("pointermove",function(e){if(!on)return;var dx=e.clientX-x0;
+    if(!mv){if(Math.abs(dx)<6)return;if(Math.abs(e.clientY-y0)>Math.abs(dx)){on=0;return}mv=true}
+    H.push([e.clientX,e.timeStamp]);if(H.length>6)H.shift();
+    while(dx<=-PIT){SELJ++;SELE=null;x0-=PIT;dx+=PIT;vibre();remplir("accueil")}
+    while(dx>=PIT){SELJ--;SELE=null;x0+=PIT;dx-=PIT;vibre();remplir("accueil")}
+    pose(dx*.9)});
+  function fin(e){if(!on)return;on=0;if(!mv)return;PGS._nc=Date.now();var dx=e.clientX-x0,a=H[0],z=H[H.length-1],v=(e.timeStamp-z[1])<90&&z[1]>a[1]?(z[0]-a[0])/(z[1]-a[1]):0;
+    var st=Math.max(-3,Math.min(3,Math.round(-v*110/PIT)));if(!st&&Math.abs(dx)>PIT*.45)st=dx<0?1:-1;
+    if(st){SELJ+=st;SELE=null;vibre();remplir("accueil");pose(0)}else pose(0,"transform .3s cubic-bezier(.32,.72,0,1)")}
+  PGS.addEventListener("pointerup",fin);PGS.addEventListener("pointercancel",fin)})();
 PGS.addEventListener("click",function(e){if(PGS._nc&&Date.now()-PGS._nc<300){e.stopPropagation();e.preventDefault()}},true);
 /* Tout voir (À faire) : la liste complète dans la même fenêtre que Mon compte ; chaque ligne fait la même chose que sur l'Accueil */
 var TV=null,TVC=[];
