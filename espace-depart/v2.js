@@ -528,7 +528,7 @@ var txt=function(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim(
 function vueOld(v){var b=$("#nb-"+v);return d.getElementById("v-"+((b&&b.dataset.v)||v))}
 function visDans(r,V){for(var e=r;e&&e!==V;e=e.parentElement){if(e.hidden)return false;if(e.classList.contains("rf-cache")&&e!==r)return false;if(e.style&&e.style.display==="none"&&!e._rfpgH)return false}return !!e}
 var GEN={
- devis:{ic:"Devis",rows:".cf-li",grandL:function(o,i){return dvGrandL(o,i)},lignes:function(V,on){return dvVraiL(on)},hero2:function(L,on,T){return dvVraiH(T)}},factures:{ic:"Factures",rows:".cf-li",lignes:function(V,on){return faVraiL(on)},hero2:function(){return faVraiH()}},clients:{ic:"Clients",rows:".cf-li"},
+ devis:{ic:"Devis",rows:".cf-li",grandL:function(o,i){return dvGrandL(o,i)},lignes:function(V,on){return dvVraiL(on)},hero2:function(L,on,T){return dvVraiH(T)}},factures:{ic:"Factures",rows:".cf-li",tabs2:function(T){return faTabs(T)},lignes:function(V,on){return faVraiL(on)},hero2:function(){return faVraiH()}},clients:{ic:"Clients",rows:".cf-li"},
  chantiers:{ic:"Chantiers",rows:".chrow,.cf-li",fix:chFix,hero2:chHero,grandL:chGrandL},depenses:{ic:"Dépenses",rows:".cf-li",hero2:function(L,on,T,H){var a=tabN(T,/class/i);if(a===-1)a=L.length;if(!H||!H.n)return null;return {det:a!=null?a+" à classer":"",g:'<div><span class="v2-cap">Ce mois</span><span class="g">'+esc(H.n)+(H.u?"<em>"+esc(H.u)+"</em>":"")+"</span></div>",d:a!=null?'<div class="d"><span class="v2-cap">À classer</span><b>'+a+" dépense"+(a>1?"s":"")+"</b></div>":""}}},prix:{ic:"Achats",rows:".cf-li"},
  predevis:{ic:"Pré-devis",rows:".cf-li,.pdv-li,.pdv-r",lignes:function(V,on){return pdVraiL(on)},hero2:function(L,on,T){return pdVraiH()}},produits:{ic:"Produits",rows:".cf-li,.prw-r,.pr-li",hero2:function(L,on,T){var m=tabN(T,/mes produits/i),v=tabN(T,/cliky/i);if(m===-1)m=L.length;if(v===-1)v=L.length;if(m==null)return null;return {det:m+" produit"+(m>1?"s":""),g:'<div><span class="v2-cap">Mes produits</span><span class="g">'+m+"<em>produit"+(m>1?"s":"")+"</em></span></div>",d:v?'<div class="d"><span class="v2-cap">À vérifier par Cliky</span><b>'+v+" prix</b></div>":""}}},cotes:{ic:"Prise de cotes",rows:".ct-r",hero2:function(L,on,T,H){var f=tabN(T,/faite/i),a=tabN(T,/faire/i);if(f===-1)f=L.length;if(a===-1)a=L.length;if(a==null&&!H)return null;var n=a!=null?a:+(H&&H.n||0);return {det:n+" à faire",g:'<div><span class="v2-cap">À faire</span><span class="g">'+n+"<em>prise"+(n>1?"s":"")+" de cotes</em></span></div>",d:'<div class="d"><span class="v2-cap">Faites</span><b>'+(f||0)+" faite"+((f||0)>1?"s":"")+"</b></div>"}},lignes:function(V,on){if(on&&!/faire/i.test(on.l))return null;var N=window.RFV2&&RFV2.ctAFaire?RFV2.ctAFaire():[];
    return N.map(function(n){var p=n.split(" · ");return {t:p[0],s:p.slice(1).join(" · "),v:"",e:"Mesurer",o:true,go:function(){var g=V&&$(".ct-go",V);if(g)g.click();setTimeout(function(){var cb=$$("[data-ct-c]").filter(function(x){return x.getAttribute("data-ct-c")===n})[0];if(cb)cb.click()},60)}}})}}};
@@ -575,17 +575,28 @@ function pdVraiH(){var P=pdVrai();if(!P||!P.L)return null;var som=function(L){re
 /* Factures du vrai compte (maquette) : en haut « À encaisser » (envoyées pas encore payées) et « Payées » ; lignes = vraies factures
    de l'onglet, montant HT, état en dessous ; toucher = le PDF, comme avant. « Reçues » (factures fournisseurs) n'existe pas encore. */
 function faVrai(){try{return window.PCV&&PCV.fal?PCV.fal():null}catch(_){return null}}
-function faVraiL(on){var G=faVrai();if(!G)return null;var l=on?on.l:"",g=G.filter(function(x){return x[1]===l})[0]||G[0];if(!g)return [];
+function faVraiL(on){var G=faVrai();if(!G)return null;if(on&&on.rec)return faRecL();var l=on?on.l:"",g=G.filter(function(x){return x[1]===l})[0]||G[0];if(!g)return [];
   return g[2].map(function(x,i){var e,o=0,r=0;if(x.statut==="issued"){e="Prête à envoyer";o=1}else if(x.statut==="paid")e="Payée";else if(x.statut==="partial"){e="En partie payée";o=1}else if(x.statut==="sent")e="En attente";else e=x.statut||"";
     var ty={acompte:"Acompte",solde:"Finale",facture:"Facture",avoir:"Avoir"}[x.type]||"Facture";
     return {t:x.client||ty,s:(x.titre?x.titre+" · ":"")+ty+(x.numero?" "+x.numero:""),v:eur(+x.ht||0),e:e,o:o,r:r,ix:i,vv:"factures",go:function(){var b=d.querySelector('#vfa [data-vdoc="pdf"][data-id="'+x.id+'"]');if(b){b.click();[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}}}})}
 function faVraiH(){var G=faVrai();if(!G)return null;var A=[];G.forEach(function(g){A=A.concat(g[2])});var som=function(f){return A.filter(f).reduce(function(t,x){return t+(+x.ht||0)},0)},
   ne=A.filter(function(x){return x.statut==="issued"}).length;
   return {det:ne+" à envoyer",g:'<div><span class="v2-cap">À encaisser</span><span class="g">'+esc(eur(som(function(x){return x.statut==="sent"||x.statut==="partial"})))+"<em>HT</em></span></div>",d:'<div class="d"><span class="v2-cap">Payées</span><b>'+esc(eur(som(function(x){return x.statut==="paid"})))+" HT</b></div>"}}
+/* Factures › Reçues (maquette, choix du 25/12) : les factures de fournisseurs et achats de matériaux déjà dans l'Espace
+   (scannées dans un chantier ou rangées dans Dépenses, PCDEP) ; toucher = la fiche de la dépense (depenses.js [data-dep]).
+   La date « à payer » n'existe pas encore dans l'Espace : on montre la date de la facture. */
+var FAREC=ssG("pc-v2-farec","0")==="1";
+function faRec(){var L=(window.PCDEP&&PCDEP.liste&&PCDEP.liste())||[];return L.filter(function(x){return x.doc||x.cat==="mat"}).sort(function(a,b){return String(b.j||"").localeCompare(String(a.j||""))})}
+function faTabs(T){if(!faVrai())return T;var n=faRec().length;if(!n&&!FAREC)return T;
+  if(FAREC)T.forEach(function(t){t.on=false});
+  return T.concat([{l:"Reçues",n:n?String(n):"",on:FAREC,rec:1,go:function(){FAREC=1;ssS("pc-v2-farec","1")}}])}
+function faRecL(){var C=X.CH||{};return faRec().map(function(x,i){var c=x.ch&&C[x.ch],ht=x.ht!=null?+x.ht:(+x.ttc||0)/(1+(+x.tva||0)/100);
+  return {t:x.ou||"Facture fournisseur",s:[x.doc?"Facture scannée":"Achat",c?c.n:"Frais généraux"].join(" · "),v:eur(Math.round(ht*100)/100),e:x.j?"Reçue le "+dvJ(x.j):"Reçue",ic:"Factures",ix:i,vv:"factures",
+    go:function(){var b=d.createElement("button");b.type="button";b.hidden=true;b.setAttribute("data-dep",x.id);d.body.appendChild(b);b.click();b.parentNode&&b.parentNode.removeChild(b);[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}}})}
 var TABL={"Attente fournisseur":"Fournisseur"};
 function genRendu(v,el){var V=vueOld(v),c=GEN[v],T,H,on,Ls;
   if(c.src==="x"){var X0=lireX(v);if(X0)el._X0=X0;else if(xOn()&&!Object.keys(PAGEF).some(function(k){return PAGEF[k]===xTitre()})&&el._X0)X0=el._X0;if(!X0){hpOuvre(v);[250,700].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});X0={H:null,T:[],L:[]}}T=X0.T;H=X0.H;Ls=X0.L;on=T.filter(function(t){return t.on})[0]}
-  else{T=lireTabs(v,V);H=lireHero(v,V);on=T.filter(function(t){return t.on})[0];Ls=(c.lignes&&c.lignes(V,on))||lireLignes(v,V)}
+  else{T=lireTabs(v,V);if(c.tabs2)try{T=c.tabs2(T)||T}catch(_){}H=lireHero(v,V);on=T.filter(function(t){return t.on})[0];Ls=(c.lignes&&c.lignes(V,on))||lireLignes(v,V)}
   if(c.fix)try{c.fix(Ls,on)}catch(_){}
   el._T=T;el._L=Ls;el._H=H;
   var det=on?((on.n?on.n+" ":"")+on.l.toLowerCase()):c.src==="x"&&H&&H.n?String(H.n).toLowerCase():(H&&H.s?String(H.s).split(" · ")[0]:"");
@@ -977,7 +988,7 @@ V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest(".v2-pg");i
   if((b=t.closest("[data-v2ct]"))){vibre();FCHT[b.dataset.v2cid]=+b.dataset.v2ct;remplir(v);return}
   if((b=t.closest("[data-v2cl]"))){var oc=pg._CF&&pg._CF[+b.dataset.v2cl];vibre();if(oc)chClic(oc.go);return}
   if((b=t.closest("[data-v2cf]"))){vibre();chClic(b.dataset.v2cf);return}
-  if((b=t.closest("[data-v2o]"))){var T=pg._T&&pg._T[+b.dataset.v2o];vibre();if(T&&T.el&&!T.el.isConnected){var T2=lireTabs(v,vueOld(v))[+b.dataset.v2o];if(T2)T=T2}if(T&&T.el){T.el.click();[0,120,400].forEach(function(ms){setTimeout(function(){remplir(v)},ms)})}return}
+  if((b=t.closest("[data-v2o]"))){var T=pg._T&&pg._T[+b.dataset.v2o];vibre();if(T&&T.go){T.go();remplir(v);return}if(v==="factures"&&FAREC){FAREC=0;ssS("pc-v2-farec","0")}if(T&&T.el&&!T.el.isConnected){var T2=lireTabs(v,vueOld(v))[+b.dataset.v2o];if(T2)T=T2}if(T&&T.el){T.el.click();[0,120,400].forEach(function(ms){setTimeout(function(){remplir(v)},ms)})}return}
   if((b=t.closest("[data-v2l]"))){var o=pg._L&&pg._L[+b.dataset.v2l];vibre();if(o&&o.go){o.go();return}var el=o&&ligneVive(o);if(el&&el.dataset.rfg&&el.dataset.rfg.indexOf("px:")===0){var k=el.dataset.rfg.slice(3),Vo=el.closest(".view")||d,px=$$("[data-rfpx]",Vo).filter(function(x){return x.dataset.rfpx===k})[0];if(px)el=px}if(el){el.click();[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}return}
   if((b=t.closest("[data-v2g]"))){vibre();R.classList.toggle("v2-grand",b.dataset.v2g==="1");remplir(v);pg.scrollTop=0;return}
   if((b=t.closest("[data-v2pg]"))){PGN[pg._k]=(PGN[pg._k]||0)+(+b.dataset.v2pg);vibre();remplir(v);return}});
