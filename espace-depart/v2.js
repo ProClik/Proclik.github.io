@@ -138,7 +138,7 @@ var SEUL={accueil:1,planning:1};
    un onglet caché suffit pour remettre leurs lignes à jour, sans faire changer de page tout l'Espace d'avant (~0,1-0,3 s de moins) ;
    la toute première fois, la vraie page est ouverte comme avant */
 var DOUX={depenses:1,devis:1,produits:1,reseaux:1,clients:1,factures:1,predevis:1,cotes:1,prix:1,chantiers:1},DVU={};
-function ancien(v){var q=/[?&]v2seul=0\b/.test(location.search);if(v==="predevis"&&demo())v="devis";if(SEUL[v]&&!q)return;
+function ancien(v){var q=/[?&]v2seul=0\b/.test(location.search);if(v==="predevis"&&demo())v="devis";if(SEUL[v]&&!q)return;if(!q&&GEN[v]&&GEN[v].data&&seulD(v))return;
   if(DOUX[v]&&!q&&DVU[v]){var tb=d.createElement("button");tb.type="button";tb.hidden=true;tb.setAttribute("role","tab");tb.dataset.v=v;tb.className="v2-doux";d.body.appendChild(tb);try{tb.click()}catch(e){}tb.remove();return}
   DVU[v]=1;var b=$("#nb-"+v);if(b&&b.dataset.v&&b.getAttribute("aria-selected")!=="true"){try{b.click()}catch(e){}}}
 function aller(v){var i=idx(v),o=wrap(i-POS);if(Math.abs(o)<.01){arrive();return}vibre();va(POS+o,340)}
@@ -697,7 +697,7 @@ function vueOld(v){if(v==="predevis"&&demo())v="devis";var b=$("#nb-"+v);return 
 function visDans(r,V){for(var e=r;e&&e!==V;e=e.parentElement){if(e.hidden)return false;if(e.classList.contains("rf-cache")&&e!==r)return false;if(e.style&&e.style.display==="none"&&!e._rfpgH)return false}return !!e}
 var GEN={
  devis:{ic:"Devis",rows:".cf-li",grandL:function(o,i){return dvGrandL(o,i)},lignes:function(V,on){return dvVraiL(on)},hero2:function(L,on,T){return dvVraiH(T)}},factures:{ic:"Factures",rows:".cf-li",tabs2:function(T){return faTabs(T)},lignes:function(V,on){return faVraiL(on)},hero2:function(){return faVraiH()}},clients:{ic:"Clients",rows:".cf-li"},
- chantiers:{ic:"Chantiers",rows:".chrow,.cf-li",fix:chFix,hero2:chHero,grandL:chGrandL},depenses:{ic:"Dépenses",rows:".cf-li",hero2:function(L,on,T,H){var a=tabN(T,/class/i);if(a===-1)a=L.length;if(!H||!H.n)return null;return {det:a!=null?a+" à classer":"",g:'<div><span class="v2-cap">Ce mois</span><span class="g">'+esc(H.n)+(H.u?"<em>"+esc(H.u)+"</em>":"")+"</span></div>",d:a!=null?'<div class="d"><span class="v2-cap">À classer</span><b>'+a+" dépense"+(a>1?"s":"")+"</b></div>":""}}},prix:{ic:"Achats",rows:".cf-li"},
+ chantiers:{ic:"Chantiers",rows:".chrow,.cf-li",fix:chFix,hero2:chHero,grandL:chGrandL},depenses:{ic:"Dépenses",rows:".cf-li",data:function(){return depData()},hero2:function(L,on,T,H){var a=tabN(T,/class/i);if(a===-1)a=L.length;if(!H||!H.n)return null;return {det:a!=null?a+" à classer":"",g:'<div><span class="v2-cap">'+esc(H.k||"Ce mois")+'</span><span class="g">'+esc(H.n)+(H.u?"<em>"+esc(H.u)+"</em>":"")+"</span></div>",d:a!=null?'<div class="d"><span class="v2-cap">À classer</span><b>'+a+" dépense"+(a>1?"s":"")+"</b></div>":""}}},prix:{ic:"Achats",rows:".cf-li"},
  predevis:{ic:"Pré-devis",rows:".cf-li,.pdv-li,.pdv-r",lignes:function(V,on){return pdVraiL(on)},hero2:function(L,on,T){return pdVraiH()}},produits:{ic:"Produits",rows:".cf-li,.prw-r,.pr-li",lignes:function(V,on){return prPrixL(on)},hero2:function(L,on,T){var m=tabN(T,/mes produits/i),v=tabN(T,/cliky/i);if(m===-1)m=L.length;if(v===-1)v=L.length;if(m==null)return null;return {det:m+" produit"+(m>1?"s":""),g:'<div><span class="v2-cap">Mes produits</span><span class="g">'+m+"<em>produit"+(m>1?"s":"")+"</em></span></div>",d:v?'<div class="d"><span class="v2-cap">À vérifier par Cliky</span><b>'+v+" prix</b></div>":""}}},cotes:{ic:"Prise de cotes",rows:".ct-r",hero2:function(L,on,T,H){var f=tabN(T,/faite/i),a=tabN(T,/faire/i);if(f===-1)f=L.length;if(a===-1)a=L.length;if(a==null&&!H)return null;var n=a!=null?a:+(H&&H.n||0);return {det:n+" à faire",g:'<div><span class="v2-cap">À faire</span><span class="g">'+n+"<em>prise"+(n>1?"s":"")+" de cotes</em></span></div>",d:'<div class="d"><span class="v2-cap">Faites</span><b>'+(f||0)+" faite"+((f||0)>1?"s":"")+"</b></div>"}},lignes:function(V,on){if(on&&!/faire/i.test(on.l))return null;var N=window.RFV2&&RFV2.ctAFaire?RFV2.ctAFaire():[];
    return N.map(function(n){var p=n.split(" · ");return {t:p[0],s:p.slice(1).join(" · "),v:"",e:"Mesurer",o:true,go:function(){var g=V&&$(".ct-go",V);if(g)g.click();setTimeout(function(){var cb=$$("[data-ct-c]").filter(function(x){return x.getAttribute("data-ct-c")===n})[0];if(cb)cb.click()},60)}}})}}};
 /* 26/12 Produits · Mes prix : les mises à jour proposées (.upd : nouveau prix d'un fournisseur, nouvel article) n'étaient pas lues
@@ -709,6 +709,14 @@ function prPrixL(on){if(!on||!/prix/i.test(on.l))return null;var W=d.getElementB
       go:function(){var O=[];if(ok)O.push({l:txt(ok),s:nb?txt(b)+" à "+txt(nb):"",go:function(){ok.click();[60,300].forEach(function(ms){setTimeout(function(){remplir("produits")},ms)})}});
         if(no)O.push({l:txt(no),go:function(){no.click();[60,300].forEach(function(ms){setTimeout(function(){remplir("produits")},ms)})}});
         var tout=d.getElementById("okall"),reste=$$(".upd:not(.done)",W).length;if(tout&&reste>1)O.push({l:"Tout accepter",s:reste+" propositions",go:function(){tout.click();[60,300].forEach(function(ms){setTimeout(function(){remplir("produits")},ms)})}});if(O.length)choix(O)}}})}
+/* 26/12 « tout seul » : une page dont le module donne ses données (GEN[v].data) n'ouvre plus l'ancienne page dessous.
+   Toucher une ligne = un bouton de l'Espace d'avant, recréé le temps du clic avec le même attribut (les modules écoutent tout le document). */
+function seulD(v){var c=GEN[v];if(!c||!c.data||/[?&]v2seul=0\b/.test(location.search))return null;try{return c.data()||null}catch(e){return null}}
+function clicA(a,v){var x=d.createElement("button");x.type="button";x.hidden=true;x.setAttribute(a[0],a[1]==null?"":a[1]);d.body.appendChild(x);try{x.click()}catch(e){}x.remove();
+  [20,90,200,450].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v);veille()},ms)})}
+function depData(){var A=window.PCDEP&&PCDEP.v2&&PCDEP.v2();if(!A)return null;
+  return {T:A.tabs.map(function(t){return {l:t[1],n:t[2]?String(t[2]):"",on:t[0]===A.seg,go:function(){A.seg2(t[0])}}}),H:{k:A.cur?"Ce mois":A.mois,n:A.total,u:"HT"},
+    L:A.L.map(function(o){return {t:o.t,s:o.s,v:o.v,e:o.e,o:o.o,ic:o.ic,go:function(){clicA(o.a,"depenses")}}})}}
 function lireTabs(v,V){var c=window.RFV2&&RFV2.PG[v];if(!c||!c.tabs||!V)return [];return (v==="factures"&&$("#vfa .dvw-t",V)?$$("#vfa .dvw-t",V):$$(c.tabs,V)).filter(function(b){return !b.hidden}).map(function(b,i){var o=RFV2.info(b)||{};
   var on=b.getAttribute("aria-selected")==="true"||b.getAttribute("aria-pressed")==="true"||b.classList.contains("on")||b.classList.contains("rf-on");var em=$("em",b);return {l:o.l||(em?txt(b).replace(txt(em),"").trim():txt(b)),n:o.n||(em?txt(em):""),on:on,el:b}})}
 function lireHero(v,V){var c=window.RFV2&&RFV2.PG[v];if(!c||!c.hero||!V)return null;try{return c.hero(V)}catch(e){return null}}
@@ -771,8 +779,9 @@ function faRecL(){var C=X.CH||{};return faRec().map(function(x,i){var c=x.ch&&C[
   return {t:x.ou||"Facture fournisseur",s:[x.doc?"Facture scannée":"Achat",c?c.n:"Frais généraux"].join(" · "),v:eur(Math.round(ht*100)/100),e:x.j?"Reçue le "+dvJ(x.j):"Reçue",ic:"Factures",ix:i,vv:"factures",
     go:function(){var b=d.createElement("button");b.type="button";b.hidden=true;b.setAttribute("data-dep",x.id);d.body.appendChild(b);b.click();b.parentNode&&b.parentNode.removeChild(b);[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}}})}
 var TABL={"Attente fournisseur":"Fournisseur"};
-function genRendu(v,el){var V=vueOld(v),c=GEN[v],T,H,on,Ls;
+function genRendu(v,el){var c=GEN[v],Z0=null,V=c.data&&seulD(v)?null:vueOld(v),T,H,on,Ls;
   if(c.src==="x"){var X0=lireX(v);if(X0)el._X0=X0;else if(xOn()&&!Object.keys(PAGEF).some(function(k){return PAGEF[k]===xTitre()})&&el._X0)X0=el._X0;if(!X0){hpOuvre(v);[250,700].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});X0={H:null,T:[],L:[]}}T=X0.T;H=X0.H;Ls=X0.L;on=T.filter(function(t){return t.on})[0]}
+  else if(c.data&&(Z0=seulD(v))){T=Z0.T;H=Z0.H;Ls=Z0.L;on=T.filter(function(t){return t.on})[0]}
   else{T=lireTabs(v,V);if(c.tabs2)try{T=c.tabs2(T)||T}catch(_){}H=lireHero(v,V);on=T.filter(function(t){return t.on})[0];Ls=(c.lignes&&c.lignes(V,on))||lireLignes(v,V)}
   if(c.fix)try{c.fix(Ls,on)}catch(_){}
   el._T=T;el._L=Ls;el._H=H;
@@ -1253,6 +1262,7 @@ function choix(O){var w=d.createElement("div");w.className="v2-oc";w.innerHTML='
   w.addEventListener("click",function(e){var b=e.target.closest("[data-v2oc]");if(!b)return;var k=b.dataset.v2oc;w.classList.remove("on");setTimeout(function(){w.remove()},220);if(k!=="x"){vibre();O[+k].go()}})}
 
 PLUS.devis=function(){ndFen()};
+PLUS.depenses=function(){if(!seulD("depenses"))return false;clicA(["data-depadd",""],"depenses")};
 Object.keys(GEN).forEach(function(v){RENDU[v]=genRendu;if(PLUS[v])return;PLUS[v]=function(){var c=window.RFV2&&RFV2.PG[v],V=vueOld(v),a=c&&c.add&&V&&$$(c.add,V).filter(function(b){return !b.hidden})[0];if(a){a.click();return}return false}});
 /* 25/12 22h démo (tous les menus pour les tests) : la démo n'a pas de page Pré-devis à elle, ses pré-devis d'exemple sont dans Devis :
    le menu Pré-devis les montre (mêmes lignes, mêmes onglets, mêmes boutons) */
