@@ -149,7 +149,7 @@ var sonde=null;function nb(){if(!sonde){sonde=d.createElement("div");sonde.setAt
 function cale(f){var sh=f.parentElement;if(!sh||!vu(f))return;var pb=parseFloat(getComputedStyle(sh).paddingBottom)||0,bar=f.classList.contains("rf-pied")?0:(parseFloat(getComputedStyle(f).paddingBottom)||0);
  if(!f.classList.contains("rf-pied")&&!f.querySelector(".chs-bar")){f.style.removeProperty("margin-bottom");return}
  var m=Math.round(nb()-pb-bar)+"px";if(f.style.getPropertyValue("margin-bottom")!==m)f.style.setProperty("margin-bottom",m,"important")}
-function maj(){rq=0;if(!H.classList.contains("rf"))return;[].forEach.call(d.querySelectorAll("#xsheet>.sheet-foot,#sheet>.sheet-foot"),function(f){if(f.closest("#vsheet"))return;try{pied(f);cale(f)}catch(e){}})}
+function maj(){rq=0;if(!H.classList.contains("rf"))return;/* 25/12 vitesse : aucune fenêtre ouverte = rien à caler (elle l'est à son ouverture) */if(!d.querySelector("#xsheet.on,#sheet.on"))return;[].forEach.call(d.querySelectorAll("#xsheet>.sheet-foot,#sheet>.sheet-foot"),function(f){if(f.closest("#vsheet"))return;try{pied(f);cale(f)}catch(e){}})}
 function plus(){if(!rq)rq=requestAnimationFrame(maj)}
 new MutationObserver(plus).observe(d.body||H,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["class","hidden","disabled"]});
 plus()})();
