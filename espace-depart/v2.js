@@ -111,7 +111,7 @@ var EASE=bez(.32,.72,0,1),RAF=0,ANIM=null;
 function va(cible,dur){cancelAnimationFrame(RAF);var p0=POS,t0=performance.now();dur=dur||340;ANIM={c:cible};
   (function pas(ts){var k=Math.min(1,(ts-t0)/dur);POS=p0+(cible-p0)*EASE(k);dessiner();if(k<1){RAF=requestAnimationFrame(pas);return}
     POS=cible;ANIM=null;arrive()})(t0)}
-function arrive(){if(EVF)evFerme(true);var vn=L[((Math.round(POS)%N)+N)%N][0];hpFerme(vn);if(R.classList.contains("v2-grand")&&courant()!==L[((Math.round(POS)%N)+N)%N][0])R.classList.remove("v2-grand");var n=((Math.round(POS)%N)+N)%N;POS=n;CUR=n;dessiner();var v=courant();ssS("pc-v2-v",v);ancien(v);remplir(v);[150,600].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});plusMaj();voisins()}
+function arrive(){if(EVF)evFerme(true);if(FP)fpFerme(true);var vn=L[((Math.round(POS)%N)+N)%N][0];hpFerme(vn);if(R.classList.contains("v2-grand")&&courant()!==L[((Math.round(POS)%N)+N)%N][0])R.classList.remove("v2-grand");var n=((Math.round(POS)%N)+N)%N;POS=n;CUR=n;dessiner();var v=courant();ssS("pc-v2-v",v);ancien(v);remplir(v);[150,600].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});plusMaj();voisins()}
 /* la page de l'Espace actuel est ouverte dessous (ses données, ses boutons) */
 function ancien(v){var b=$("#nb-"+v);if(b&&b.dataset.v&&b.getAttribute("aria-selected")!=="true"){try{b.click()}catch(e){}}}
 function aller(v){var i=idx(v),o=wrap(i-POS);if(Math.abs(o)<.01){arrive();return}vibre();va(POS+o,340)}
@@ -291,7 +291,7 @@ function fermerNotifs(){if(!NO)return;NO.classList.remove("on");R.classList.remo
 /* ---------- le rond + : créer selon la page ---------- */
 var PLUS={};
 function plusMaj(){}
-plus.addEventListener("click",function(){vibre();var v=courant(),f=PLUS[v];if(f&&f()!==false)return;if(window.PCEP&&PCEP.agir)PCEP.agir("ep-creer")});
+plus.addEventListener("click",function(){vibre();if(EVF&&EVF.classList.contains("v2-crw")){evFerme();return}var v=courant(),f=PLUS[v];if(f&&f()!==false)return;if(window.PCF2&&PCF2.cree){crFen();return}if(window.PCEP&&PCEP.agir)PCEP.agir("ep-creer")});
 
 /* ---------- une fenêtre de l'Espace actuel ouverte par-dessus (fiche pas encore redessinée) ---------- */
 /* sous-page ouverte dans l'ancienne page (fiche chantier, Messages reçus…) : on la montre telle quelle jusqu'au retour */
@@ -457,6 +457,34 @@ function accTab(){var t=auj(),k0=iso(t),j=plusJ(t,SELJ),kj=iso(j),E=evs(kj),pc=R
 /* autant de lignes À faire qu'il en tient au-dessus du + (iPhone SE : moins de lignes, « Tout voir » montre le reste) */
 function lignesAF(el){var H=PGS.clientHeight||(innerHeight-236),pt=plus.getBoundingClientRect().top-PGS.getBoundingClientRect().top;if(!(pt>0))pt=H-90;
   var haut=innerHeight<=700?104+10+36+10+62+10+36:118+12+36+12+62+12+36;return Math.max(1,Math.floor((pt-10-haut)/54))}
+/* Pages pleines de l'Accueil (maquette) : « N rendez-vous » (toucher le rendez-vous du moment) et le détail d'une chose À faire.
+   Le haut et la roue sont cachés, ‹ rond en haut à droite revient à l'Accueil tel qu'on l'a laissé. */
+var FP=null;
+function fpOuvre(h,on){fpFerme(true);var w=d.createElement("div");w.className="v2-fp";w.innerHTML=h;d.getElementById("v2").appendChild(w);FP=w;R.classList.add("v2-fpo");
+  requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("on")})});
+  w.addEventListener("click",function(e){if(e.target.closest("[data-v2fx]")){vibre();fpFerme();return}if(on)on(e)})}
+function fpFerme(vite){var w=FP;if(!w)return;FP=null;R.classList.remove("v2-fpo");if(vite){w.remove();return}w.classList.remove("on");setTimeout(function(){w.remove()},300)}
+function fpHaut(p,t){return '<div class="v2-fph"><div><small>'+esc(p)+"</small><b>"+esc(t)+'</b></div><button type="button" class="v2-fpx" data-v2fx aria-label="Revenir">'+ic("ret",1.6)+"</button></div>"}
+function jourFen(kj){var t=auj(),k0=iso(t),j=new Date(kj+"T12:00:00"),E=evs(kj),n=new Date(),nm=n.getHours()*60+n.getMinutes();
+  var h0=7,h1=20;E.forEach(function(e){var a=Math.floor(A.hm(e.s)/60),b=Math.ceil(A.hm(e.e||e.s)/60);if(a<h0)h0=a;if(b>h1)h1=Math.min(23,b)});
+  var NH=h1-h0+1,top=function(m){return "calc("+((m/60-h0)/NH*100).toFixed(3)+"% + 0px)"};
+  var h=fpHaut((kj===k0?"Aujourd’hui · ":"")+cap(JL[j.getDay()])+" "+j.getDate()+" "+MO[j.getMonth()],E.length?E.length+" rendez-vous":"Journée libre")+'<div class="v2-tl">';
+  for(var i=0;i<NH;i++)h+='<div class="v2-tlh" style="top:'+(i/NH*100).toFixed(3)+'%"><span>'+(h0+i)+":00</span><i></i></div>";
+  E.forEach(function(e,q){var m=A.hm(e.s),fait=kj<k0||(kj===k0&&A.hm(e.e||e.s)<=nm),qq=String(e.w||"").split(" · ").filter(Boolean),dt=(lieuDe(e)?qq.slice(1):qq).join(" · ");
+    h+='<button type="button" class="v2-tle'+(fait?" fait":"")+'" data-v2te="'+q+'" style="top:'+top(m+30)+'"><b>'+esc(hh(e.s))+"</b><strong>"+esc(e.t)+"</strong>"+(fait?ic("ok",1.6):"")+(dt?"<span>· "+esc(dt)+"</span>":"")+"</button>"});
+  if(kj===k0&&nm>=h0*60&&nm<=(h1+1)*60)h+='<div class="v2-tln" style="top:'+top(nm)+'"></div>';
+  h+="</div>";
+  fpOuvre(h,function(e){var b=e.target.closest("[data-v2te]");if(!b)return;vibre();var ev=E[+b.dataset.v2te];if(ev)evFen(ev,kj)})}
+function afFen(c){if(!c)return;var parts=String(c.s||"").split(" · ").filter(Boolean),K=[],et=String(c.e||"").replace(/\s*›\s*$/,"");
+  var PG={facture:"Facture",factures:"Factures",devis:"Devis",predevis:"Pré-devis",depenses:"Dépenses",achats:"Achats",clients:"Clients",entretiens:"Entretiens"};
+  var g=c.go||{},quoi=g.prev?"Chantier":PG[g.accv]||"";
+  if(g.prev){K.push(["Chantier",c.v2]);if(parts[0])K.push(["Qui",parts[0]]);if(et)K.push(["État",cap(et)])}
+  else{if(parts[0])K.push(["Client",parts[0]]);if(c.m)K.push([/€/.test(c.m)?"Montant":"Nombre",c.m]);
+    parts.slice(1).forEach(function(p){var m=/^(\S+)\s+(.+)$/.exec(p);if(m)K.push([cap(m[1]),m[2]]);else K.push(["",p])});
+    if(et)K.push(["État",cap(et)])}
+  var h=fpHaut("À faire"+(quoi?" · "+quoi:""),c.v1+" "+c.v2)+'<div class="v2-kvl">'+K.map(function(k){return "<div><span>"+esc(k[0])+"</span><b>"+esc(k[1])+"</b></div>"}).join("")+"</div>"+
+    '<button type="button" class="v2-fpgo" data-v2fg>'+esc(c.v1+" "+c.v2)+ic("chev",1.8)+"</button>";
+  fpOuvre(h,function(e){if(!e.target.closest("[data-v2fg]"))return;vibre();fpFerme(true);faire(c)})}
 function faire(c){var g=c&&c.go;if(!g)return;
   if(g.prev){var n=$("#nb-chantiers");if(n)n.click();setTimeout(function(){if(window.PCCH)PCCH.ouvrir(g.prev,"agenda")},80);return}
   if(g.accv){if(g.accv==="entretiens"){aller("clients");return}if(L.some(function(p){return p[0]===g.accv}))aller(g.accv);else{var b=$("#nb-"+g.accv);if(b)b.click()}}}
@@ -464,7 +492,7 @@ V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest(".v2-pg");i
   if((b=t.closest("[data-v2d]"))){SELJ=+b.dataset.v2d;SELE=null;vibre();remplir("accueil");return}
   if((b=t.closest("[data-v2e]"))){SELE=+b.dataset.v2e;vibre();remplir("accueil");return}
   if((b=t.closest("[data-v2ya]"))){vibre();if(window.PCGPS)PCGPS.ouvrir(b.dataset.v2ya);return}
-  if((b=t.closest("[data-v2af]"))){vibre();faire(ACC_C[+b.dataset.v2af]);return}
+  if((b=t.closest("[data-v2af]"))){vibre();afFen(ACC_C[+b.dataset.v2af]);return}if((b=t.closest(".v2-mom"))&&!t.closest("[data-v2ya]")&&b.closest(".v2-pg")&&!b.closest(".v2-pgT")){vibre();jourFen(iso(plusJ(auj(),SELJ)));return}
   if((b=t.closest('[data-v2="toutvoir"]'))){vibre();toutVoir();return}
   if((b=t.closest('[data-v2go]'))){vibre();aller(b.dataset.v2go);return}});
 PGS.addEventListener("pointerdown",function(e){var z=e.target.closest&&e.target.closest(".v2-Tcz");if(!z)return;var n=+z.dataset.v2cv||12;
@@ -486,7 +514,7 @@ function toutVoir(){var C=choses();TVC=C;
     '<div class="v2-mctt">Aujourd’hui</div><div class="v2-mccd v2-tvl">'+(C.length?C.map(function(c,i){return '<button type="button" class="v2-mcln g" data-v2tv="'+i+'"><span class="i">'+ic(c.ic,1.5)+'</span><span class="t"><b><strong>'+esc(c.v1)+"</strong> "+esc(c.v2)+"</b><small>"+esc(c.s)+'</small></span><span class="r"><b>'+esc(c.m)+"</b><small"+(c.r?' class="rg"':"")+">"+esc(c.e)+"</small></span></button>"}).join(""):ligneMC("ok","Tout est à jour","Rien d’autre à faire","data-tvx",1))+"</div>";
   $(".v2-mcp",TV).innerHTML=h;void TV.offsetWidth;TV.classList.add("on");R.classList.add("v2-mco")}
 function fermerTV(){if(!TV)return;TV.classList.remove("on");R.classList.remove("v2-mco")}
-PLUS.accueil=function(){if(window.PCEP&&PCEP.agir&&PCEP.agir("ep-creer"))return;return false};
+PLUS.accueil=function(){if(window.PCF2&&PCF2.cree){crFen();return}if(window.PCEP&&PCEP.agir&&PCEP.agir("ep-creer"))return;return false};
 
 
 /* ============================== MODÈLE COMMUN DES PAGES ==============================
@@ -625,6 +653,20 @@ function nchFen(){var L=devisAcceptes(),ini=function(n){return String(n).replace
   w.addEventListener("click",function(e){var b=e.target.closest("[data-v2nc]");if(!b)return;vibre();var k=b.dataset.v2nc;evFerme();if(k==="x")return;
     setTimeout(function(){if(k==="s")PCCH.nouveau(null);else{var o=L[+k];if(o)PCCH.nouveau({cli:o.dos,t:o.t,v:o.v,dv:String(o.d.id)})}[60,250].forEach(function(ms){setTimeout(veille,ms)})},120)})}
 P.ret="M15 6l-6 6 6 6";
+/* + de l'Accueil (maquette « Créer ») : feuille du bas, Parler / Scanner en pilules puis les 6 créations en icônes ;
+   le + devient × pour fermer. Chaque bouton lance la vraie création de l'Espace (PCF2.cree, #speak, PCF2.deposer). */
+P.mic="M12 3.5a2.8 2.8 0 0 1 2.8 2.8v5.4a2.8 2.8 0 0 1-5.6 0V6.3A2.8 2.8 0 0 1 12 3.5z M6.5 11.5a5.5 5.5 0 0 0 11 0 M12 17v3.5";
+P.scan="M4 8.5V6a2 2 0 0 1 2-2h2.5 M15.5 4H18a2 2 0 0 1 2 2v2.5 M20 15.5V18a2 2 0 0 1-2 2h-2.5 M8.5 20H6a2 2 0 0 1-2-2v-2.5 M7.5 12h9";
+function crFen(){var F=window.PCF2||{},ck=true;try{ck=!F.clikyOn||F.clikyOn()}catch(_){}
+  var L=[["rdv","Planning","Rendez-vous"]].concat(ck?[["predevis","Pré-devis","Pré-devis"]]:[]).concat([["devis","Devis","Devis"],["facture","Factures","Facture"],["depense","Dépenses","Dépense"],["client","Clients","Client"]]);
+  var h='<div class="v2-evv" data-v2cr="x"></div><div class="v2-evb v2-cr" role="dialog" aria-label="Créer"><i class="v2-evp"></i><div class="v2-crt">Créer</div><div class="v2-crp">'+
+    '<button type="button" data-v2cr="mic">'+ic("mic",1.6)+"<span>Parler</span></button>"+(ck&&F.deposer?'<button type="button" data-v2cr="scan">'+ic("scan",1.6)+"<span>Scanner</span></button>":"")+'</div><div class="v2-crg">'+
+    L.map(function(x){return '<button type="button" data-v2cr="'+x[0]+'">'+ic(x[1],1.4)+"<span>"+esc(x[2])+"</span></button>"}).join("")+"</div></div>";
+  evFerme(true);var w=d.createElement("div");w.className="v2-ev v2-crw";w.innerHTML=h;d.getElementById("v2").appendChild(w);EVF=w;R.classList.add("v2-cro");
+  requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("on")})});
+  w.addEventListener("click",function(e){var b=e.target.closest("[data-v2cr]");if(!b)return;vibre();var k=b.dataset.v2cr;evFerme();if(k==="x")return;
+    setTimeout(function(){try{if(k==="mic"){var s=d.getElementById("speak");if(s)s.click()}else if(k==="scan")F.deposer();else{var pg={devis:"devis",facture:"factures",depense:"depenses",client:"clients"}[k];if(pg&&PLUS[pg]){if(courant()!==pg)aller(pg);var n=0;(function go(){if(courant()===pg&&n>4){if(PLUS[pg]()===false)F.cree(k);return}if(n++<30)setTimeout(go,80);else F.cree(k)})()}else F.cree(k)}}catch(_){}[60,250].forEach(function(ms){setTimeout(veille,ms)})},120)})}
+
 /* ============================== FICHE DU CHANTIER (maquette « Alpes Kiné · Chantier ») ==============================
    Carte : il vous reste · % (marge du chantier), dépenses / prévu, barre d'avancement. Onglets Préparer / Sur place / Suivre.
    Chaque ligne ouvre la vraie partie du chantier de l'Espace actuel (Fournitures, Planning, Plan, Boîte à clé, Travaux, Réserves,
@@ -903,8 +945,8 @@ function evFen(e,k){var cache=d.getElementById("v2-evd");if(!cache){cache=d.crea
   evFerme(true);var w=d.createElement("div");w.className="v2-ev";w.innerHTML=h;d.getElementById("v2").appendChild(w);EVF=w;w._A=A;
   requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("on")})});
   w.addEventListener("click",function(ev){var b=ev.target.closest("[data-v2ev]");if(!b)return;vibre();var a=b.dataset.v2ev;evFerme();if(a!=="x"&&w._A[+a])setTimeout(function(){w._A[+a].go();[60,250].forEach(function(ms){setTimeout(veille,ms)})},a==="x"?0:120)})}
-function evFerme(vite){var w=EVF;if(!w)return;EVF=null;if(vite){w.remove();return}w.classList.remove("on");setTimeout(function(){w.remove()},260)}
-d.addEventListener("keydown",function(e){if(e.key==="Escape"&&EVF)evFerme()});
+function evFerme(vite){var w=EVF;R.classList.remove("v2-cro");if(!w)return;EVF=null;if(vite){w.remove();return}w.classList.remove("on");setTimeout(function(){w.remove()},260)}
+d.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(EVF)evFerme();else if(FP)fpFerme()});
 /* glisser la bande des jours du Planning = jour par jour */
 (function(){var x0=0,y0=0,on=0;
   PGS.addEventListener("pointerdown",function(e){if(!e.target.closest("[data-v2pj]"))return;on=1;x0=e.clientX;y0=e.clientY});
