@@ -61,7 +61,9 @@ var PG=[["accueil","Accueil"],["devis","Devis"],["chantiers","Chantiers"],["fact
  ["cotes","Prise de cotes"],["plans","Mes plans"],["monequipe","Équipe"],["vehicules","Véhicules"],["reseaux","Réseaux"],["depenses","Dépenses"],
  ["predevis","Pré-devis"],["clients","Clients"],["planning","Planning"]];
 /* un menu caché par l'Admin (menus.js) ou une option non prise (Pré-devis = Cliky, Réseaux) ne vient pas dans la roue */
-function dispo(v){if(v==="accueil")return true;var b=$("#nb-"+v);return !!b&&!b.hidden}
+/* 25/12 22h Cyril « mets tous les menus possibles pour les tests » : sur la démo (pas connecté), tous les menus sont dans la roue */
+function demo(){return !R.classList.contains("pcvrai")}
+function dispo(v){if(v==="accueil")return true;var b=$("#nb-"+v);return !!b&&(!b.hidden||demo())}
 /* 25/12 rangement de la roue (comme la maquette) : l'ordre choisi par l'artisan est gardé sur l'appareil */
 var ORDK="pc-v2-ordre";function ordre(A){var o=[];try{o=JSON.parse(localStorage.getItem(ORDK)||"[]")||[]}catch(e){}if(!o.length)return A;
   return A.slice().sort(function(a,b){var i=o.indexOf(a[0]),j=o.indexOf(b[0]);if(i<0)i=99+PG.indexOf(a);if(j<0)j=99+PG.indexOf(b);return i-j})}
@@ -136,7 +138,7 @@ var SEUL={accueil:1,planning:1};
    un onglet caché suffit pour remettre leurs lignes à jour, sans faire changer de page tout l'Espace d'avant (~0,1-0,3 s de moins) ;
    la toute première fois, la vraie page est ouverte comme avant */
 var DOUX={depenses:1,devis:1,produits:1,reseaux:1,clients:1,factures:1,predevis:1,cotes:1,prix:1,chantiers:1},DVU={};
-function ancien(v){var q=/[?&]v2seul=0\b/.test(location.search);if(SEUL[v]&&!q)return;
+function ancien(v){var q=/[?&]v2seul=0\b/.test(location.search);if(v==="predevis"&&demo())v="devis";if(SEUL[v]&&!q)return;
   if(DOUX[v]&&!q&&DVU[v]){var tb=d.createElement("button");tb.type="button";tb.hidden=true;tb.setAttribute("role","tab");tb.dataset.v=v;tb.className="v2-doux";d.body.appendChild(tb);try{tb.click()}catch(e){}tb.remove();return}
   DVU[v]=1;var b=$("#nb-"+v);if(b&&b.dataset.v&&b.getAttribute("aria-selected")!=="true"){try{b.click()}catch(e){}}}
 function aller(v){var i=idx(v),o=wrap(i-POS);if(Math.abs(o)<.01){arrive();return}vibre();va(POS+o,340)}
@@ -691,7 +693,7 @@ PLUS.accueil=function(){if(window.PCF2&&PCF2.cree){crFen();return}if(window.PCEP
    (colonne d'icônes en dégradé, nom, petite ligne en capitales, montant et état à droite). Les chiffres, les onglets et les
    lignes sont ceux de la page de l'Espace actuel (mêmes données, mêmes calculs), et chaque ligne ouvre ce qu'elle ouvrait. */
 var txt=function(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim():""};
-function vueOld(v){var b=$("#nb-"+v);return d.getElementById("v-"+((b&&b.dataset.v)||v))}
+function vueOld(v){if(v==="predevis"&&demo())v="devis";var b=$("#nb-"+v);return d.getElementById("v-"+((b&&b.dataset.v)||v))}
 function visDans(r,V){for(var e=r;e&&e!==V;e=e.parentElement){if(e.hidden)return false;if(e.classList.contains("rf-cache")&&e!==r)return false;if(e.style&&e.style.display==="none"&&!e._rfpgH)return false}return !!e}
 var GEN={
  devis:{ic:"Devis",rows:".cf-li",grandL:function(o,i){return dvGrandL(o,i)},lignes:function(V,on){return dvVraiL(on)},hero2:function(L,on,T){return dvVraiH(T)}},factures:{ic:"Factures",rows:".cf-li",tabs2:function(T){return faTabs(T)},lignes:function(V,on){return faVraiL(on)},hero2:function(){return faVraiH()}},clients:{ic:"Clients",rows:".cf-li"},
@@ -1243,6 +1245,10 @@ function choix(O){var w=d.createElement("div");w.className="v2-oc";w.innerHTML='
 
 PLUS.devis=function(){ndFen()};
 Object.keys(GEN).forEach(function(v){RENDU[v]=genRendu;if(PLUS[v])return;PLUS[v]=function(){var c=window.RFV2&&RFV2.PG[v],V=vueOld(v),a=c&&c.add&&V&&$$(c.add,V).filter(function(b){return !b.hidden})[0];if(a){a.click();return}return false}});
+/* 25/12 22h démo (tous les menus pour les tests) : la démo n'a pas de page Pré-devis à elle, ses pré-devis d'exemple sont dans Devis :
+   le menu Pré-devis les montre (mêmes lignes, mêmes onglets, mêmes boutons) */
+(function(){var r0=RENDU.predevis,p0=PLUS.predevis;RENDU.predevis=function(v,el){if(!demo())return r0(v,el);var h=genRendu("devis",el);return h.replace("<b>"+esc(nom("devis"))+"</b>","<b>"+esc(nom("predevis"))+"</b>")};
+  PLUS.predevis=function(){if(demo()&&PLUS.devis)return PLUS.devis();return p0?p0():false}})();
 RENDU.reseaux=rsRendu;RENDU.vehicules=vhRendu;RENDU.plans=plRendu;
 RENDU.chantiers=function(v,el){var f=chFiche(el);el.classList.toggle("v2-fch",f!=null);return f!=null?f:genRendu(v,el)};
 var PLCH=PLUS.chantiers;PLUS.chantiers=function(){if(R.classList.contains("v2-sl")){var O=$$("#rfout button").filter(function(b){return txt(b)}).map(function(b){var t=txt(b);return {l:t,go:function(){if(/^ajouter$/i.test(t)&&SL){var ia=$('[data-v2si="ch-fa"]',SL);if(ia){try{ia.focus()}catch(_){}return}}b.click();[100,400].forEach(function(ms){setTimeout(veille,ms)})}}});if(O.length===1){O[0].go();return}if(O.length){choix(O);return}}if(chVue()!=null){if(chClic("[data-chscan]"))return;}if(window.PCCH&&PCCH.nouveau){nchFen();return}return PLCH()};
