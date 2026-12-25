@@ -150,6 +150,30 @@ var tV=0;function voisins(){clearTimeout(tV);tV=setTimeout(function(){(window.re
 var DBL=0;
 MX.addEventListener("click",function(e){var b=e.target.closest(".v2-m");if(!b)return;if(TS.lp){TS.lp=0;return}if(TS.el)tousFermer();if(roue._stop&&Date.now()-roue._stop<350)return;var i=+b.dataset.i,o=wrap(i-POS);
   if(Math.abs(o)<.5){var t=Date.now();if(DBL&&t-DBL<450){DBL=0;if(courant()!=="accueil")aller("accueil");return}DBL=t;return}DBL=0;vibre();va(POS+o,340)});
+
+/* ---------- 25/12 (maquette) tirer vers le bas pour fermer : toute fenêtre, fiche, feuille ou page en grand du nouvel Espace
+   (départ dans le haut de la fenêtre, comme la maquette : 170 px ; au-delà de 110 px elle part, sinon elle revient) ---------- */
+(function(){var NOMS=/^(Fermer|Réduire|Réduire le planning|Retour|Retour à la fiche|Retour à la journée)$/;
+  function fermeur(){var L=$$('#v2 button[aria-label],html>[class^="v2-"] button[aria-label],html>[class*=" v2-"] button[aria-label]').filter(function(b){
+      if(!NOMS.test(b.getAttribute("aria-label")||""))return false;var r=b.getBoundingClientRect();if(!r.width||!r.height||r.bottom<0||r.top>innerHeight)return false;
+      var e=d.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!e&&(e===b||b.contains(e))});
+    if(!L.length)return null;L.sort(function(a,b){return a.getBoundingClientRect().top-b.getBoundingClientRect().top});return L[0]}
+  function panneau(b){for(var e=b.parentElement;e&&e!==R&&e!==V;e=e.parentElement){var r=e.getBoundingClientRect(),cs=getComputedStyle(e);
+      if((cs.position==="fixed"||cs.position==="absolute")&&r.height>innerHeight*.45&&r.width>innerWidth*.8)return e}
+    return R.classList.contains("v2-grand")?PGS:null}
+  function defile(t,p){for(var e=t;e&&e!==p;e=e.parentElement){if(e.scrollTop>0)return true}return false}
+  d.addEventListener("pointerdown",function(e){if(e.button>0||(e.pointerType==="mouse"&&e.buttons!==1))return;if(!R.classList.contains("v2")||R.classList.contains("v2-fen"))return;
+    var t=e.target;if(!t.closest||t.closest("input,textarea,select,[contenteditable],.v2-roue,canvas,svg[data-psw]"))return;
+    var b,p;if(EVF&&EVF.isConnected&&EVF.classList.contains("v2-crw")){b=plus;p=EVF}else{b=fermeur();if(!b)return;p=panneau(b)}if(!p||!p.contains(t))return;var r=p.getBoundingClientRect();if(e.clientY-r.top>170)return;if(defile(t,p))return;
+    var y0=e.clientY,x0=e.clientX,o=p.style.transform||"",dy=0,on=false;
+    function set(v,tr,op){p.style.transition=tr;p.style.transform=v==null?o:(o+" translateY("+v+"px)").trim();if(op!=null)p.style.opacity=op}
+    function end(){removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true)}
+    function mv(ev){dy=ev.clientY-y0;if(!on){if(dy>8&&dy>Math.abs(ev.clientX-x0))on=true;else if(Math.abs(ev.clientX-x0)>10||dy<-8)end();if(!on)return}set(Math.max(0,dy),"none")}
+    function up(){end();if(!on)return;addEventListener("click",function(ev){ev.stopPropagation();ev.preventDefault()},{capture:true,once:true});
+      if(dy>110){vibre();set(Math.max(dy,innerHeight*.6),"transform .3s cubic-bezier(.32,.72,0,1),opacity .3s","0");
+        setTimeout(function(){try{b.click()}catch(_){}setTimeout(function(){if(p.isConnected){p.style.transition="";p.style.transform=o;p.style.opacity=""}},60)},280)}
+      else{set(null,"transform .38s cubic-bezier(.32,.72,0,1)");setTimeout(function(){p.style.transition=""},400)}}
+    addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)},true)})();
 /* ---------- 25/12 (maquette) appui long sur le menu du milieu = « Tous les menus » : les autres menus en ronds sous la roue ;
    toucher = ouvrir la page, glisser un rond sur un menu de la roue = il prend sa place (ordre gardé), Terminé = fermer ---------- */
 var TS={lp:0,el:null,tm:0};
@@ -340,17 +364,17 @@ function plusMaj(){}
   function scanOk(){try{return !!F.deposer&&(!F.clikyOn||F.clikyOn())}catch(e){return false}}
   function ouvre(){plus._long=true;vibre();ch=null;dx=0;
     G=d.createElement("div");G.className="v2-gt";G.innerHTML='<svg class="v2-gts" aria-hidden="true"><path/></svg>'+
-      '<span class="v2-gb v2-gbl">'+ic("mic",1.6)+'</span>'+(scanOk()?'<span class="v2-gb v2-gbr">'+ic("scan",1.6)+"</span>":"");
+      '<span class="v2-gtb v2-gtl">'+ic("mic",1.6)+'</span>'+(scanOk()?'<span class="v2-gtb v2-gtr">'+ic("scan",1.6)+"</span>":"");
     R.appendChild(G);R.classList.toggle("v2-gto",true);k=0;var t0=performance.now();
     (function an(ts){var p=Math.min(1,(ts-t0)/500);k=1-Math.pow(1-p,3);dessine();if(G&&p<1)raf=requestAnimationFrame(an)})(t0)}
   function dessine(){if(!G)return;var r=plus.getBoundingClientRect(),o=G.getBoundingClientRect(),cx=r.left+r.width/2-o.left,cy=r.top+r.height/2-o.top,W=innerWidth,Hh=innerHeight;
     var sv=$(".v2-gts",G);sv.setAttribute("width",W);sv.setAttribute("height",Hh);sv.setAttribute("viewBox","0 0 "+W+" "+Hh);
-    var path="",L=[[$(".v2-gbl",G),-1,"mic"],[$(".v2-gbr",G),1,"scan"]];
+    var path="",L=[[$(".v2-gtl",G),-1,"mic"],[$(".v2-gtr",G),1,"scan"]];
     L.forEach(function(q){if(!q[0])return;var on=ch===q[2],tire=on?Math.max(0,Math.min(8,(Math.abs(dx)-GX)*.2))*q[1]:0,bx=cx+q[1]*GX*k+tire,sc=on?1.06:1;
       q[0].style.transform="translate("+(bx-BR)+"px,"+(cy-BR)+"px) scale("+(sc*(.4+.6*k))+")";q[0].style.opacity=k;q[0].classList.toggle("on",on);
       var h=15*(1-.35*k),a=cx+q[1]*(PR-6),b=bx-q[1]*(BR-6),m=(a+b)/2;path+="M"+a+","+(cy-h)+" C"+m+","+(cy-h*.55)+" "+m+","+(cy-h*.55)+" "+b+","+(cy-h*.8)+" L"+b+","+(cy+h*.8)+" C"+m+","+(cy+h*.55)+" "+m+","+(cy+h*.55)+" "+a+","+(cy+h)+" Z "});
     $("path",sv).setAttribute("d",path)}
-  function choisir(x){dx=x-x0;var n=dx<-34?"mic":dx>34&&$(".v2-gbr",G)?"scan":null;if(n!==ch){ch=n;if(n)vibre()}dessine()}
+  function choisir(x){dx=x-x0;var n=dx<-34?"mic":dx>34&&$(".v2-gtr",G)?"scan":null;if(n!==ch){ch=n;if(n)vibre()}dessine()}
   function ferme(lancer){cancelAnimationFrame(raf);var g=G,c=ch;G=null;R.classList.toggle("v2-gto",false);if(g){g.classList.add("v2-gtf");setTimeout(function(){g.remove()},220)}
     if(!lancer||!c)return;if(c==="mic"){var s=d.getElementById("speak");if(s)s.click()}else{try{F.deposer()}catch(e){}}}
   plus.addEventListener("pointerdown",function(e){if(e.button>0)return;plus._long=false;x0=e.clientX;clearTimeout(tm);try{plus.setPointerCapture(e.pointerId)}catch(x){}tm=setTimeout(ouvre,380)});
