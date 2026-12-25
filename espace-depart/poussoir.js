@@ -24,6 +24,7 @@
       var l=seul?[r]:[].slice.call(r.querySelectorAll(SEL));if(!seul&&r.matches&&r.matches(SEL))l.unshift(r);
       l.forEach(function(b){
         if(b.hasAttribute("data-pk")||b._pk)return;
+        if(b.closest("#v2,.v2-mc"))return; /* 25/12 bulle du nouvel Espace : il a ses propres effets au toucher (v2.css) */
         if(IO&&!force&&!b.getClientRects().length){if(!ATT.has(b)){ATT.add(b);IO.observe(b)}return}
         if(ATT&&ATT.has(b)){ATT.delete(b);IO.unobserve(b)}
         b._pk=1;vus.push(b);

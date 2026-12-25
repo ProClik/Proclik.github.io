@@ -1057,3 +1057,16 @@ html.v2-tso .v2-m.v2-tcb .o::before{border-style:solid;border-color:var(--v-tx);
    (fluide.js, html.rf-fluide .pk : transform .32s) faisait suivre les menus de la roue en retard sur leur copie colorée.
    Tout ce que le nouvel Espace déplace au doigt bouge sans transition. */
 html #v2 .v2-mx .v2-m,html #v2 .v2-mw .v2-m,html #v2 .v2-pg,html #v2 .v2-j{transition:none!important}
+/* 25/12 23h BULLE (choix Cyril : plus aucune règle de l'ancien Espace ne doit toucher le nouveau) :
+   1) le nouvel Espace a ses propres bases (copie exacte de celles qu'il recevait de l'ancien, sans poids : rien ne change à l'écran,
+      et elles restent quand l'ancien sera retiré) ;
+   2) l'effet d'appui des boutons est le sien (avant : celui de l'ancien, posé par poussoir.js + fluide.js) — même effet, mais jamais sur
+      ce que le doigt déplace (menus de la roue, jours, menu qu'on range, goutte du +). */
+:where(#v2,.v2-mc),:where(#v2,.v2-mc) *{box-sizing:border-box}
+:where(#v2,.v2-mc) :where(button){font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:where(#v2,.v2-mc) :where(button:focus-visible,[tabindex]:focus-visible){outline:2px solid var(--turq);outline-offset:2px;border-radius:10px}
+:where(html.f2ep) :where(#v2,.v2-mc) :where(em){font-style:normal;color:var(--acc)}
+:where(#v2,.v2-mc) :where(svg.rfi){fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;overflow:visible;background:none;-webkit-mask:none;mask:none}
+:where(#v2,.v2-mc) :where(svg.rfi [fill="currentColor"]){stroke:none}
+html.rf-fluide :is(#v2,.v2-mc) :is(button,a[href],summary,[role=button],[role=tab],label,[data-vc]):not(.v2-m,.v2-j,.v2-tfl,.v2-gtl,.v2-gtr,#v2-plus){transition:transform .32s cubic-bezier(.32,.72,0,1),background-color .25s,color .25s,width .3s}
+html.rf-fluide :is(#v2,.v2-mc) button:not(.v2-m,.v2-j,.v2-tfl,.v2-gtl,.v2-gtr,#v2-plus):active{transform:scale(.92);transition-duration:.12s}
