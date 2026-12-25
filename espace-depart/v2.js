@@ -525,7 +525,7 @@ var txt=function(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim(
 function vueOld(v){var b=$("#nb-"+v);return d.getElementById("v-"+((b&&b.dataset.v)||v))}
 function visDans(r,V){for(var e=r;e&&e!==V;e=e.parentElement){if(e.hidden)return false;if(e.classList.contains("rf-cache")&&e!==r)return false;if(e.style&&e.style.display==="none"&&!e._rfpgH)return false}return !!e}
 var GEN={
- devis:{ic:"Devis",rows:".cf-li"},factures:{ic:"Factures",rows:".cf-li"},clients:{ic:"Clients",rows:".cf-li"},
+ devis:{ic:"Devis",rows:".cf-li",grandL:function(o,i){return dvGrandL(o,i)}},factures:{ic:"Factures",rows:".cf-li"},clients:{ic:"Clients",rows:".cf-li"},
  chantiers:{ic:"Chantiers",rows:".chrow,.cf-li",fix:chFix,hero2:chHero,grandL:chGrandL},depenses:{ic:"Dépenses",rows:".cf-li",hero2:function(L,on,T,H){var a=tabN(T,/class/i);if(a===-1)a=L.length;if(!H||!H.n)return null;return {det:a!=null?a+" à classer":"",g:'<div><span class="v2-cap">Ce mois</span><span class="g">'+esc(H.n)+(H.u?"<em>"+esc(H.u)+"</em>":"")+"</span></div>",d:a!=null?'<div class="d"><span class="v2-cap">À classer</span><b>'+a+" dépense"+(a>1?"s":"")+"</b></div>":""}}},prix:{ic:"Achats",rows:".cf-li"},
  predevis:{ic:"Pré-devis",rows:".cf-li,.pdv-li,.pdv-r"},produits:{ic:"Produits",rows:".cf-li,.prw-r,.pr-li",hero2:function(L,on,T){var m=tabN(T,/mes produits/i),v=tabN(T,/cliky/i);if(m===-1)m=L.length;if(v===-1)v=L.length;if(m==null)return null;return {det:m+" produit"+(m>1?"s":""),g:'<div><span class="v2-cap">Mes produits</span><span class="g">'+m+"<em>produit"+(m>1?"s":"")+"</em></span></div>",d:v?'<div class="d"><span class="v2-cap">À vérifier par Cliky</span><b>'+v+" prix</b></div>":""}}},cotes:{ic:"Prise de cotes",rows:".ct-r",hero2:function(L,on,T,H){var f=tabN(T,/faite/i),a=tabN(T,/faire/i);if(f===-1)f=L.length;if(a===-1)a=L.length;if(a==null&&!H)return null;var n=a!=null?a:+(H&&H.n||0);return {det:n+" à faire",g:'<div><span class="v2-cap">À faire</span><span class="g">'+n+"<em>prise"+(n>1?"s":"")+" de cotes</em></span></div>",d:'<div class="d"><span class="v2-cap">Faites</span><b>'+(f||0)+" faite"+((f||0)>1?"s":"")+"</b></div>"}},lignes:function(V,on){if(on&&!/faire/i.test(on.l))return null;var N=window.RFV2&&RFV2.ctAFaire?RFV2.ctAFaire():[];
    return N.map(function(n){var p=n.split(" · ");return {t:p[0],s:p.slice(1).join(" · "),v:"",e:"Mesurer",o:true,go:function(){var g=V&&$(".ct-go",V);if(g)g.click();setTimeout(function(){var cb=$$("[data-ct-c]").filter(function(x){return x.getAttribute("data-ct-c")===n})[0];if(cb)cb.click()},60)}}})}}};
@@ -596,6 +596,15 @@ function chGrandL(o,ii){var c=chPar(o.t);if(!c)return null;var f=chV2(c.id),l0=l
     (en?'<div class="v2-kv"><span class="v2-cap">Ensuite</span><b class="'+(en.o?"or":"")+'">'+esc(en.t)+"</b></div>":"")+
     (f&&f.ttc?'<div class="v2-kv"><span class="v2-cap">À encaisser</span><b>'+esc(eur(Math.max(0,f.rest||0))+" · reçu "+eur(Math.max(0,(f.ttc||0)-(f.rest||0))))+"</b></div>":"")+
     "</div></button>";return h}
+/* Devis en grand (maquette) : chaque ligne déplie Ensuite (la prochaine chose à faire) et Travaux (les postes du devis). */
+function dvDe(o){var m=/data-dvo="([^"]+)"/.exec(String(o.cle||"")),id=m?m[1].replace(/\\3(\d) ?/g,"$1"):"";return (X.D||[]).filter(function(d){return String(d.id)===id})[0]||null}
+function dvGrandL(o,ii){var dv=dvDe(o);if(!dv)return null;var n=dv.client||o.t,st=dv.statut,f=dv.fil||[],der=f.length?f[f.length-1]:null;
+  var en={todo:"Valider puis envoyer à "+n,warn:"Revoir le prix qui a changé",four:"Attendre le prix du fournisseur",draft:"Envoyer à "+n,ready:"Envoyer à "+n,sent:(der&&/relance/i.test(der[1])?"Appeler ":"Relancer ")+n,signed:"Créer le chantier",ok:"Créer le chantier",refused:"Archiver ou refaire le devis"}[st]||(/envoy/i.test(o.e||"")?"Relancer "+n:"Envoyer à "+n);
+  var vu={},T=[];(dv.L||[]).forEach(function(l){var t=String(l.d||l.t||"").split(/[,(]/)[0].trim();if(!t||vu[t.toLowerCase()])return;vu[t.toLowerCase()]=1;T.push(T.length?t.charAt(0).toLowerCase()+t.slice(1):t)});
+  var tr=T.slice(0,3).join(" · ")+(T.length>3?" …":"");
+  return '<button type="button" class="v2-l v2-lgc v2-lgd" data-v2l="'+ii+'"><span class="ic">'+ic(o.ic||"Devis",1.4)+'</span><div class="x">'+
+    '<div class="v2-lgt"><div><b>'+esc(o.t)+'</b><span class="v2-cap">D'+esc(String(dv.id))+" · "+esc(o.s)+'</span></div><div class="r">'+(o.v?"<b>"+esc(o.v)+"</b>":"")+'<span class="v2-cap'+(o.r?" rg":"")+'">'+esc(o.e)+"</span></div></div>"+
+    '<div class="v2-kv"><span class="v2-cap">Ensuite</span><b>'+esc(en)+"</b></div>"+(tr?'<div class="v2-kv"><span class="v2-cap">Travaux</span><b>'+esc(tr)+"</b></div>":"")+"</div></button>"}
 function tabN(T,re){var t=(T||[]).filter(function(x){return re.test(x.l)})[0];if(!t)return null;var n=parseInt(String(t.n||"").replace(/\D/g,""),10);return isNaN(n)?(t.on?-1:0):n}
 function chPar(n){var C=X.CH||{};for(var id in C)if(C[id].n===n)return C[id];return null}
 function chFinD(c){var m=/→\s*(?:(\S+)\s+)?(\d{1,2})(?:\/(\d{1,2}))?/.exec(String(c&&c.dates||""));if(!m)return null;var t=auj(),mo=m[3]?+m[3]-1:t.getMonth(),y=t.getFullYear();var x=new Date(y,mo,+m[2],12);if(x-t>200*864e5)x.setFullYear(y-1);if(t-x>200*864e5)x.setFullYear(y+1);return x}
@@ -638,6 +647,7 @@ function choix(O){var w=d.createElement("div");w.className="v2-oc";w.innerHTML='
   R.appendChild(w);requestAnimationFrame(function(){w.classList.add("on")});
   w.addEventListener("click",function(e){var b=e.target.closest("[data-v2oc]");if(!b)return;var k=b.dataset.v2oc;w.classList.remove("on");setTimeout(function(){w.remove()},220);if(k!=="x"){vibre();O[+k].go()}})}
 
+PLUS.devis=function(){ndFen()};
 Object.keys(GEN).forEach(function(v){RENDU[v]=genRendu;if(PLUS[v])return;PLUS[v]=function(){var c=window.RFV2&&RFV2.PG[v],V=vueOld(v),a=c&&c.add&&V&&$$(c.add,V).filter(function(b){return !b.hidden})[0];if(a){a.click();return}return false}});
 RENDU.chantiers=function(v,el){var f=chFiche(el);el.classList.toggle("v2-fch",f!=null);return f!=null?f:genRendu(v,el)};
 var PLCH=PLUS.chantiers;PLUS.chantiers=function(){if(chVue()!=null){if(chClic("[data-chscan]"))return;}if(window.PCCH&&PCCH.nouveau){nchFen();return}return PLCH()};
@@ -653,6 +663,30 @@ function nchFen(){var L=devisAcceptes(),ini=function(n){return String(n).replace
   w.addEventListener("click",function(e){var b=e.target.closest("[data-v2nc]");if(!b)return;vibre();var k=b.dataset.v2nc;evFerme();if(k==="x")return;
     setTimeout(function(){if(k==="s")PCCH.nouveau(null);else{var o=L[+k];if(o)PCCH.nouveau({cli:o.dos,t:o.t,v:o.v,dv:String(o.d.id)})}[60,250].forEach(function(ms){setTimeout(veille,ms)})},120)})}
 P.ret="M15 6l-6 6 6 6";
+/* + de Devis (maquette « Nouveau devis ») : Client, Partir de (page vide / ancien devis), Annuler / Créer.
+   Créer ouvre la vraie création de l'Espace : compte réel = devis en 3 étapes (PCDS) au bon client, démo = éditeur de devis.js. */
+function ndClients(){var L=[];try{L=(window.PCV&&PCV.clients&&PCV.clients())||[]}catch(_){}if(L.length)return {vrai:1,L:L.map(function(c){return {id:c.id,n:c.n,s:c.t||""}})};
+  var D=X.DOS||{};return {vrai:0,L:Object.keys(D).map(function(k){return {id:k,n:D[k].n||k,s:D[k].v||""}})}}
+function ndFen(){var C=ndClients(),S={c:null,p:"vide"};
+  var w=d.createElement("div");w.className="v2-ev v2-ndw";
+  function corps(){var c=S.c?C.L.filter(function(x){return x.id===S.c})[0]:null;
+    return '<div class="v2-evv" data-v2nd="x"></div><div class="v2-evb v2-nd" role="dialog" aria-label="Nouveau devis"><i class="v2-evp"></i><button type="button" class="v2-evx v2-ncx" data-v2nd="x" aria-label="Fermer">'+ic("croix",1.8)+'</button>'+
+      '<div class="v2-ncs v2-ndk">NOUVEAU DEVIS</div><div class="v2-evt">Nouveau devis</div><div class="v2-nds">'+(S.p==="anc"?"Vous repartez d’un devis déjà fait, aux prix d’aujourd’hui.":"Une page vide : vous piochez dans la bibliothèque.")+"</div>"+
+      '<div class="v2-ndl"><button type="button" data-v2nd="cli"><span>Client</span><b>'+esc(c?c.n:"Choisir")+"</b>"+ic("chev",1.6)+"</button></div>"+
+      (C.vrai?'<div class="v2-ncs">PARTIR DE</div><div class="v2-ndp"><button type="button" data-v2nd="p:vide" class="'+(S.p==="vide"?"on":"")+'">Une page vide</button><button type="button" data-v2nd="p:anc" class="'+(S.p==="anc"?"on":"")+'">Un ancien devis</button></div>':"")+
+      '<div class="v2-ndb"><button type="button" data-v2nd="x">Annuler</button><button type="button" class="go" data-v2nd="ok">Créer</button></div></div>'}
+  w.innerHTML=corps();evFerme(true);d.getElementById("v2").appendChild(w);EVF=w;requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("on")})});
+  function maj(){var b=w.querySelector(".v2-evb");var n=d.createElement("div");n.innerHTML=corps();var nb=n.querySelector(".v2-evb");b.innerHTML=nb.innerHTML}
+  w.addEventListener("click",function(e){var b=e.target.closest("[data-v2nd]");if(!b)return;vibre();var k=b.dataset.v2nd;
+    if(k==="x"){evFerme();return}
+    if(k==="cli"){if(!C.L.length){evFerme();aller("clients");return}choix(C.L.slice(0,8).map(function(c){return {l:c.n,s:c.s,go:function(){S.c=c.id;maj()}}}).concat(C.L.length>8?[{l:"Autre client…",s:"Tous vos clients",go:function(){S.c=null;evFerme();ndCree(C,S)}}]:[]));return}
+    if(k.indexOf("p:")===0){S.p=k.slice(2);maj();return}
+    if(k==="ok"){if(!S.c){var r=w.querySelector('[data-v2nd="cli"]');if(r){r.classList.toggle("v2-ndr",false);void r.offsetWidth;r.classList.add("v2-ndr")}return}evFerme();setTimeout(function(){ndCree(C,S)},120)}})}
+function ndCree(C,S){
+  if(C.vrai&&window.PCDS&&PCDS.ouvrir){PCDS.ouvrir(S.c||undefined);if(S.p==="anc"){var n=0;(function go(){var b=d.querySelector('#dsv [data-ds="anciens"]');if(b){b.click();return}if(n++<20)setTimeout(go,100)})()}return}
+  var V=vueOld("devis"),a=V&&$$("#vd [data-vnd],.cf-go[data-dvnew]",V).filter(function(b){return !b.hidden})[0];if(!a){var F=window.PCF2;if(F&&F.cree)F.cree("devis");return}a.click();
+  if(S.c){var n=0;(function go(){var sl=d.getElementById("dv-c");if(sl){if(sl.value!==S.c){sl.value=S.c;sl.dispatchEvent(new Event("change",{bubbles:true}))}return}if(n++<20)setTimeout(go,80)})()}}
+
 /* + de l'Accueil (maquette « Créer ») : feuille du bas, Parler / Scanner en pilules puis les 6 créations en icônes ;
    le + devient × pour fermer. Chaque bouton lance la vraie création de l'Espace (PCF2.cree, #speak, PCF2.deposer). */
 P.mic="M12 3.5a2.8 2.8 0 0 1 2.8 2.8v5.4a2.8 2.8 0 0 1-5.6 0V6.3A2.8 2.8 0 0 1 12 3.5z M6.5 11.5a5.5 5.5 0 0 0 11 0 M12 17v3.5";

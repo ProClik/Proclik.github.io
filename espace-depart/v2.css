@@ -712,3 +712,19 @@ html.v2-cro #v2-plus svg{transform:rotate(45deg)}
 #v2 .v2-fpgo{margin-top:26px;height:52px;border-radius:26px;background:var(--v-ac,#4A6078);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500}
 #v2 .v2-fpgo svg{width:15px;height:15px}
 @media (max-height:700px){.v2-fph{margin-bottom:14px}.v2-fph b{font-size:21px}.v2-kvl>div{min-height:44px}}
+/* Nouveau devis (+ de Devis) */
+.v2-ndk{margin:4px 2px 4px!important;font-size:11px!important;letter-spacing:.04em}
+.v2-nds{font-size:13.5px;color:var(--v-mu);margin:4px 0 16px}
+.v2-ndl{border-radius:18px;background:var(--v-cd);overflow:hidden}
+#v2 .v2-ndl button{width:100%;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;font-size:15.5px;color:var(--v-tx)}
+.v2-ndl button span{flex:1;text-align:left}.v2-ndl button b{font-weight:500}
+#v2 .v2-ndl svg{width:14px;height:14px;color:var(--v-mu)}
+.v2-ndl button.v2-ndr{animation:v2ndr .4s}
+@keyframes v2ndr{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.v2-ndp{display:flex;border-radius:16px;background:var(--v-pil,#EBECEE);padding:3px}
+#v2 .v2-ndp button{flex:1;height:44px;border-radius:13px;font-size:14px;color:var(--v-tx)}
+#v2 .v2-ndp button.on{background:var(--v-cd);font-weight:600;box-shadow:var(--v-sh)}
+.v2-ndb{display:flex;gap:10px;margin-top:22px}
+#v2 .v2-ndb button{flex:1;display:flex;align-items:center;justify-content:center;height:52px;border-radius:26px;box-shadow:inset 0 0 0 1.2px var(--v-g2,rgba(0,0,0,.15));font-size:16px;color:var(--v-tx)}
+#v2 .v2-ndb button.go{box-shadow:inset 0 0 0 1.4px var(--v-tx);font-weight:600}
+html:has(.v2-ndw) #v2-plus{opacity:0;pointer-events:none}
