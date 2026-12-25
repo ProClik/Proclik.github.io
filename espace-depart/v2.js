@@ -686,6 +686,31 @@ function vhRendu(v,el){var g0=genRendu(v,el),J=window.PCJR;if(!J||!J.vehs)return
 V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[data-v="vehicules"]');if(!pg||!pg._VH)return;
   if((b=t.closest("[data-v2vt]"))){VHT=b.dataset.v2vt;ssS("pc-v2-vht",VHT);vibre();remplir("vehicules");return}
   if((b=t.closest("[data-v2vl]"))){var o=pg._VH[+b.dataset.v2vl];if(!o)return;vibre();var xi=d.getElementById("x-in"),a=xi&&xi.querySelector('[data-vhs="'+o.id+'"]');if(a)a.click();[60,250].forEach(function(ms){setTimeout(veille,ms)})}});
+/* Mes plans comme la maquette : onglets Récents (7 derniers jours) / Tous, carte « Plans N · Dernier modifié », lignes = vrais plans
+   (plans.js, PCPLANS.lire) + ceux dessinés par les clients ; toucher = le vrai plan. Sans plan : la page d'origine. */
+var PLT=ssG("pc-v2-plt")||"r";
+function relJ(t){var x=new Date(t);if(isNaN(x))return "";var a=iso(auj()),k=iso(x),hier=iso(plusJ(auj(),-1));return k===a?"aujourd’hui":k===hier?"hier":x.getDate()+" "+MO3[x.getMonth()]}
+function plRendu(v,el){var g0=genRendu(v,el),Pp=window.PCPLANS;if(!Pp||!Pp.lire)return g0;var L0=Pp.lire()||[],DC=[];try{DC=Pp.deClients()||[]}catch(_){}if(!L0.length&&!DC.length)return g0;
+  var A=L0.map(function(p){var c=null;try{c=Pp.client(p.cli)}catch(_){}var M=[];try{M=Pp.manque(p)}catch(_){}var np=0;try{(p.plan&&p.plan.floors||[]).forEach(function(f){np+=(f.pieces||[]).length})}catch(_){}
+      var t=p.maj||p.cree||0;return {id:p.id,t:c?c.n:(p.nom||"Plan sans client"),s:[c&&c.v,np?np+" pièce"+(np>1?"s":""):""].filter(Boolean).join(" · ")||(c?"":"sans client · à ranger"),v:"",e:M.length?"manque "+M[0]:t?"modifié "+relJ(t):"",o:M.length>0,q:+new Date(t)||0}})
+    .concat(DC.map(function(x){return {cl:x.contact,t:x.client||"Client",s:[x.ville,x.resume||x.titre].filter(Boolean).join(" · "),v:"",e:"dessiné par le client",q:0}}));
+  A.sort(function(a,b){return b.q-a.q});var sem=+plusJ(auj(),-7),Rc=A.filter(function(o){return o.q>=sem}),GR=R.classList.contains("v2-grand"),n0=A.length,np=n0+" plan"+(n0>1?"s":"");
+  var der=A.filter(function(o){return o.q})[0];
+  var h='<div class="v2-cd v2-tt"><div class="v2-hd">'+(GR?'<button type="button" class="v2-rtg" data-v2g="0" aria-label="Réduire">'+ic("ret",1.8)+"</button>":"")+"<b>Mes plans</b><span>· "+(Rc.length?Rc.length+" plan"+(Rc.length>1?"s":"")+" récent"+(Rc.length>1?"s":""):np)+'</span><span class="sp"></span>'+(GR?"":'<button type="button" class="v2-ag" data-v2g="1" aria-label="Ouvrir en grand">'+agVert()+"</button>")+"</div>"+
+    '<div class="v2-hero"><div><span class="v2-cap">Plans</span><span class="g">'+np+'</span></div><div class="d"><span class="v2-cap">Dernier</span><b>'+(der?"modifié "+esc(relJ(der.q)):"—")+"</b></div></div></div>";
+  if(!Rc.length&&PLT==="r")PLT="t";
+  var T=[["r","Récents",Rc.length],["t","Tous",n0]];
+  h+='<div class="v2-ong" role="tablist">'+T.map(function(t){var on=PLT===t[0];return '<button type="button" class="v2-o'+(on?" on":"")+'" role="tab" aria-selected="'+on+'" data-v2pt="'+t[0]+'">'+t[1]+(t[2]&&!on?"<i>"+t[2]+"</i>":"")+"</button>"}).join("")+"</div>";
+  var L=PLT==="r"?Rc:A;el._PL=L;
+  var dispo=plusHaut()-10-(118+48+12),n=L.length,par=Math.max(1,Math.floor(dispo/54)),Mx=GR?L:n>par?L.slice(0,Math.max(1,Math.floor((dispo-38)/54))):L,lh=GR?58:n>Mx.length?54:Math.max(54,Math.min(66,Math.floor(dispo/Mx.length)));
+  h+='<div class="v2-cd v2-li" style="--lh:'+lh+'px">'+Mx.map(function(o,i){return '<button type="button" class="v2-l" data-v2pll="'+i+'"><span class="ic">'+ic("Mes plans",1.4)+'</span><div class="x"><b>'+esc(o.t)+'</b><span class="v2-cap">'+esc(o.s)+'</span></div><div class="r"><span class="v2-cap'+(o.o?" or":"")+'">'+esc(o.e)+"</span></div></button>"}).join("")+"</div>";
+  if(n>Mx.length)h+='<button type="button" class="v2-plus-n" data-v2g="1">+'+(n-Mx.length)+" autre"+(n-Mx.length>1?"s":"")+" ›</button>";
+  return h}
+V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[data-v="plans"]');if(!pg||!pg._PL)return;
+  if((b=t.closest("[data-v2pt]"))){PLT=b.dataset.v2pt;ssS("pc-v2-plt",PLT);vibre();remplir("plans");return}
+  if((b=t.closest("[data-v2pll]"))){var o=pg._PL[+b.dataset.v2pll];if(!o)return;vibre();var xi=d.getElementById("x-in"),sel=o.cl?'[data-plcl="'+o.cl+'"]':'[data-plo="'+o.id+'"]',a=xi&&xi.querySelector(sel);
+    if(a)a.click();else if(o.id&&window.PCPLANS&&PCPLANS.montrerPd)PCPLANS.montrerPd(o.id);else{var g=xi&&xi.querySelector('[data-plgen="Dessinés par vos clients"]');if(g){g.click();setTimeout(function(){var a2=xi.querySelector(sel);if(a2)a2.click()},120)}}
+    [60,250].forEach(function(ms){setTimeout(veille,ms)})}});
 PLUS.reseaux=function(){var V=vueOld("reseaux"),a=V&&$(".cf-go[data-rs=write]",V);if(a){a.click();return}return false};
 /* petit choix au-dessus du + (2 façons d'ajouter) */
 function choix(O){var w=d.createElement("div");w.className="v2-oc";w.innerHTML='<div class="v2-ocv" data-v2oc="x"></div><div class="v2-ocb">'+O.map(function(o,i){return '<button type="button" data-v2oc="'+i+'"><b>'+esc(o.l)+"</b>"+(o.s?"<small>"+esc(o.s)+"</small>":"")+"</button>"}).join("")+"</div>";
@@ -694,7 +719,7 @@ function choix(O){var w=d.createElement("div");w.className="v2-oc";w.innerHTML='
 
 PLUS.devis=function(){ndFen()};
 Object.keys(GEN).forEach(function(v){RENDU[v]=genRendu;if(PLUS[v])return;PLUS[v]=function(){var c=window.RFV2&&RFV2.PG[v],V=vueOld(v),a=c&&c.add&&V&&$$(c.add,V).filter(function(b){return !b.hidden})[0];if(a){a.click();return}return false}});
-RENDU.reseaux=rsRendu;RENDU.vehicules=vhRendu;
+RENDU.reseaux=rsRendu;RENDU.vehicules=vhRendu;RENDU.plans=plRendu;
 RENDU.chantiers=function(v,el){var f=chFiche(el);el.classList.toggle("v2-fch",f!=null);return f!=null?f:genRendu(v,el)};
 var PLCH=PLUS.chantiers;PLUS.chantiers=function(){if(chVue()!=null){if(chClic("[data-chscan]"))return;}if(window.PCCH&&PCCH.nouveau){nchFen();return}return PLCH()};
 /* + de Chantiers (maquette) : fenêtre « Nouveau chantier » : depuis un devis accepté (sans chantier) ou sans devis
