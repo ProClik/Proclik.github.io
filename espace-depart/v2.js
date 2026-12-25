@@ -12,6 +12,12 @@
 var d=document,R=d.documentElement;
 var F=window.PCF2;if(!F||!F.A||!F.X){window.PC_V2=false;R.classList.remove("v2");return}
 var A=F.A,X=F.X;
+/* <html> : une classe posée ou retirée alors qu'elle y est déjà (ou n'y est pas) crée quand même une mutation, et toutes les pages
+   de l'Espace qui surveillent la classe de <html> se redessinaient (boucle au repos, saccades). On n'écrit que si ça change. */
+(function(){var c=R.classList;if(c._v2g)return;var A0=DOMTokenList.prototype.add,R0=DOMTokenList.prototype.remove,T0=DOMTokenList.prototype.toggle,H=DOMTokenList.prototype.contains;
+  c.add=function(){var a=[].filter.call(arguments,function(k){return !H.call(c,k)});if(a.length)A0.apply(c,a)};
+  c.remove=function(){var a=[].filter.call(arguments,function(k){return H.call(c,k)});if(a.length)R0.apply(c,a)};
+  c.toggle=function(k,f){var on=H.call(c,k),v=arguments.length>1?!!f:!on;if(v!==on)T0.call(c,k,v);return v};c._v2g=1})();
 var $=function(s,r){return (r||d).querySelector(s)},$$=function(s,r){return [].slice.call((r||d).querySelectorAll(s))};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var ssG=function(k,v){try{var x=sessionStorage.getItem(k);return x==null?v:x}catch(e){return v}},ssS=function(k,v){try{sessionStorage.setItem(k,v)}catch(e){}};
@@ -111,14 +117,18 @@ var EASE=bez(.32,.72,0,1),RAF=0,ANIM=null;
 function va(cible,dur){cancelAnimationFrame(RAF);var p0=POS,t0=performance.now();dur=dur||340;ANIM={c:cible};
   (function pas(ts){var k=Math.min(1,(ts-t0)/dur);POS=p0+(cible-p0)*EASE(k);dessiner();if(k<1){RAF=requestAnimationFrame(pas);return}
     POS=cible;ANIM=null;arrive()})(t0)}
-function arrive(){if(EVF)evFerme(true);if(FP)fpFerme(true);var vn=L[((Math.round(POS)%N)+N)%N][0];hpFerme(vn);if(R.classList.contains("v2-grand")&&courant()!==L[((Math.round(POS)%N)+N)%N][0])R.classList.remove("v2-grand");var n=((Math.round(POS)%N)+N)%N;POS=n;CUR=n;dessiner();var v=courant();ssS("pc-v2-v",v);ancien(v);remplir(v);[150,600].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});plusMaj();voisins()}
+function arrive(){if(EVF)evFerme(true);if(FP)fpFerme(true);var vn=L[((Math.round(POS)%N)+N)%N][0];hpFerme(vn);if(R.classList.contains("v2-grand")&&courant()!==L[((Math.round(POS)%N)+N)%N][0])R.classList.remove("v2-grand");var n=((Math.round(POS)%N)+N)%N;POS=n;CUR=n;dessiner();var v=courant();ssS("pc-v2-v",v);plusMaj();
+  /* 25/12 fluidité : la page est posée tout de suite ; l'ancienne page (données, boutons) s'ouvre dessous juste APRÈS l'image d'arrivée,
+     sinon son dessin (0,1-0,4 s sur un téléphone lent) figeait la dernière image du glissé */
+  requestAnimationFrame(function(){setTimeout(function(){if(courant()!==v||ANIM)return;ancien(v);remplir(v);[150,600].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});voisins()},0)})}
 /* la page de l'Espace actuel est ouverte dessous (ses données, ses boutons) */
 function ancien(v){var b=$("#nb-"+v);if(b&&b.dataset.v&&b.getAttribute("aria-selected")!=="true"){try{b.click()}catch(e){}}}
 function aller(v){var i=idx(v),o=wrap(i-POS);if(Math.abs(o)<.01){arrive();return}vibre();va(POS+o,340)}
 
 /* les pages voisines sont préparées au repos : jamais de page vide pendant un geste */
 var tV=0;function voisins(){clearTimeout(tV);tV=setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,40)})(function(){
-  [-1,1,-2,2].forEach(function(k){var p=L[(((CUR+k)%N)+N)%N];if(p){if(!PAGE[p[0]])page(p[0]);else remplir(p[0])}})},{timeout:1200})},500)}
+  /* une voisine par moment libre : jamais une longue tâche qui retarde le geste suivant */
+  var K=[-1,1,-2,2];(function un(){var k=K.shift();if(k==null||ANIM)return;var p=L[(((CUR+k)%N)+N)%N];if(p){if(!PAGE[p[0]])page(p[0]);else remplir(p[0])}if(K.length)(window.requestIdleCallback||function(f){setTimeout(f,40)})(un,{timeout:1200})})()},{timeout:1200})},500)}
 
 /* ---------- le geste sur la roue ---------- */
 (function(){var x0=0,y0=0,p0=0,on=false,glisse=false,H=[],id=null;

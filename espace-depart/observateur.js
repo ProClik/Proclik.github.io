@@ -6,14 +6,15 @@
    - des changements à l'intérieur de la roue (#rx, rond +, fenêtre Mon compte, goutte) : ils ne concernent qu'elle ;
    - des classes de <html> qui disent seulement quelle page ou quelle fenêtre est montrée, ou qu'un mouvement est
      en cours (rx…, rfp-…, pc-fige, rf-attente…, pj-attend, f2v) : elles ne changent les données d'aucune page.
+   25/12 : pareil pour le nouvel Espace (?v2=1) : ses classes v2… sur <html> et ce qui se passe dans #v2 ne concernent que lui.
    Tout le reste arrive comme avant. Avec ?roue=0 (ancien Espace) rien n'est filtré. */
 (function(){
 "use strict";
 var MO=window.MutationObserver;if(!MO||/[?&]obs=0\b/.test(location.search))return;
 var R=document.documentElement;
-var PASSE=/^(rx($|-)|rfp-|pc-fige$|rf-attente|pj-attend$|f2v$|fl-|f2nb$|f2fi$|f2pg$|rf-fen)/;
-var COQUE="#rx,#rx-plus,.rx-mc,.rx-gt,.rx-oc,.rx-red";
-function roue(){return R.classList.contains("rx")}
+var PASSE=/^(rx($|-)|v2($|-)|rfp-|pc-fige$|rf-attente|pj-attend$|f2v$|fl-|f2nb$|f2fi$|f2pg$|rf-fen)/;
+var COQUE="#rx,#rx-plus,.rx-mc,.rx-gt,.rx-oc,.rx-red,#v2,.v2-mc";
+function roue(){return R.classList.contains("rx")||R.classList.contains("v2")}
 function dansCoque(n){var e=n&&(n.nodeType===1?n:n.parentElement);return !!(e&&e.closest&&e.closest(COQUE))}
 function jetons(s){return (s||"").split(/\s+/).filter(Boolean)}
 function seulPassage(a,b){var A=jetons(a),B=jetons(b),i;
