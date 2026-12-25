@@ -340,7 +340,7 @@ var SLS=[
    $$(".ch-acts [data-cact]",w).forEach(function(b){var k=b.dataset.cact;o.push({e:b,t:slT(b),s:k==="tel"||k==="sms"?sp[2]||"":k==="route"?sp[1]||"":"",ico:IC[k]||"Réseaux",r:"›"})});
    var dos=$("[data-chdos]",w);if(dos)o.push({e:dos,t:slT(dos),s:"Devis, factures, documents",ico:"Devis",r:"voir ›"});return o}],
  ["notes","#ch-notes",function(w){var o=$$("#ch-notes>.n",w).map(function(n){return {e:n,t:slT(n),s:txt($("small",n)),ico:"Devis"}}),h=$("#ch-notes>h3",w);if(h)o.cap=txt(h);if(!o.length)o.push({t:"Aucune note pour l’instant",s:"Touchez + pour en ajouter une",ico:"Devis"});return o}],
- ["plan","#ch-plan",function(w){var c=$("#ch-plan",w),pi=$(".pill",c),st=$$(".pcstats>div",c).map(function(x){return txt($("b",x))+" "+txt($("span",x))}),o=[{e:c,t:slT($(".row b",c)||c),s:pi?txt(pi):"",ico:"Mes plans",r:"voir ›"}];if(st.length)o.push({e:c,t:st.join(" · "),s:txt($(".hint",c)),ico:"Prise de cotes"});return o}],
+ /* Plan : laissé comme avant, le dessin du vrai plan (pièces) est l’essentiel de la page */
  ["trav","#ch-trav,.rf-pgr",function(w){if($(".ch-ed",w))return null;var o=$$("#ch-trav .ch-o",w).filter(slVu).map(function(r){var nm=$(".nm",r),f=r.classList.contains("trw-fini");return {e:$("[data-omod]",r)||r,t:slT(nm),s:txt($("small",nm)),r:txt($(".pc",r)),ico:f?"ok":"Chantiers",mu:f}}),pg=$(".rf-pgr",w);if(slVu(pg))o.pgo=txt($("span",pg));return o}]];
 function slSpec(V){var w=$("#chx>.chw-sous",V);if(!w)return null;var pane=$("#ch-pane",w)||w;
   for(var i=0;i<SLS.length;i++){var S=SLS[i],ok=S[1];if(!$(ok.split(",").map(function(x){return "#ch-pane>"+x.trim()}).join(","),w)&&!$(ok,pane))continue;
