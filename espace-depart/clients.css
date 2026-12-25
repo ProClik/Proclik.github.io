@@ -247,7 +247,7 @@ html body:not(#z) #xsheet .cl-f .cl-docs>.card:not(#z){background:var(--clw-card
  #xsheet .cl-f .clw-g{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:10px!important}
  #xsheet .cl-f .clw-g .clw-id{grid-column:1;grid-row:1/3;align-content:start}
  #xsheet .cl-f .clw-g .clw-r{min-height:84px!important}
- #xsheet .cl-f .clw-ou:has(+.ent-bloc),#xsheet .cl-f .clw-ou+.ent-bloc{grid-column:auto}
+ #xsheet .cl-f .clw-ou.pch-32,#xsheet .cl-f .clw-ou+.ent-bloc{grid-column:auto}
  html body:not(#z) #xsheet .cl-f .clw-ou+.ent-bloc:not(#z){grid-template-columns:1fr;align-content:space-between}
  #xsheet .cl-f .clw-ou+.ent-bloc .ent-add{justify-self:start}
  #xsheet .cl-f .clw-ou .btn.cf-in{margin-top:auto!important}

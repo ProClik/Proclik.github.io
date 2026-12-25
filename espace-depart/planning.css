@@ -139,7 +139,7 @@ html body .pcm-relief,html body .pcm-urban,html body .pcm-sroads,html body .pcm-
 html body .pcm-neigh,html body .pcm-massif,html body .pcm-peak,html body .pcm-ptxt,html body .pcm-alt,
 html body .pcm-rtagbg,html body .pcm-rtag,html body .pcm-rname,html body .pcm-lname{display:none}
 html body .pcm-peak,html body .pcm-ptxt{display:none}
-html body svg g:has(>.pcm-peak){display:none}
+html body svg g.pch-59{display:none}
 html body .pcm-border{stroke:color-mix(in srgb,var(--acc) 40%,transparent);stroke-dasharray:none;stroke-width:1.2px}
 html body .pcm-zone{stroke:color-mix(in srgb,var(--acc) 55%,transparent);stroke-dasharray:2 4}
 html body .pcm-roads path{stroke:color-mix(in srgb,var(--fg) 11%,transparent);stroke-width:2.2px}
@@ -232,7 +232,7 @@ html[data-theme=dark] body:not(#z) #v-planning:not(#z) #p-semaine .wkc-h>div.tdy
 .plw-fl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .plw-fl.h{top:6px}.plw-fl.b{bottom:6px}
 .plw-w.peut-h .plw-fl.h,.plw-w.peut-b .plw-fl.b{opacity:.9}
-.plw-w:has(>.pv[hidden]){display:contents}
+.plw-w.pch-60:not(.pcm-z){display:contents}
 @media (max-width:699px){
  html body:not(#z) #v-planning:not(#z) #p-mois .cal-key,html body:not(#z) #v-planning:not(#z) #p-carte .hint,html body:not(#z) #v-planning:not(#z) #p-carte .legend{display:none!important}
  html body:not(#z) #v-planning:not(#z) #p-mois .cal-top{flex-wrap:nowrap!important;align-items:center!important}

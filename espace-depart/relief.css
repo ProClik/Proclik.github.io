@@ -238,7 +238,7 @@ html body .acc .instb .ic{width:34px;height:34px}html body .acc .instb .ic .ri{w
 .acc .courbe .bulle rect{fill:var(--fg)}
 .acc .courbe .bulle text{font:700 11px var(--f);fill:var(--bg)}
 .acc .courbe .bulle .bt{font-weight:800;font-size:12px}
-.acc .courbe:has(.pt:hover) .fin,.acc .courbe:has(.pt.on) .fin{opacity:.25;transition:opacity .3s}
+.acc .courbe:has(.pt:hover) .fin,.acc .courbe.pch-63:not(.pcm-z) .fin{opacity:.25;transition:opacity .3s}
 /* Le point du mois en cours : seule touche laiton */
 .acc .courbe .fin circle:last-of-type,.acc .courbe .pouls{fill:var(--acc)!important}
 @keyframes acc-trace{to{stroke-dashoffset:0}}

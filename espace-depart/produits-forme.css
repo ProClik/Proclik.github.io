@@ -13,7 +13,7 @@ html.f2on body:not(#z) #v-produits:not(#z) .f2p-fh{margin:18px 0 8px!important}
 html.f2on body:not(#z) #v-produits:not(#z) .f2p-fh h2,html.f2on body:not(#z) #v-produits:not(#z) .f2p-top .sec-h h2{font-size:17px!important;font-weight:700!important}
 html.f2on body:not(#z) #v-produits:not(#z) .f2p-acc .sec-h.pr-fam{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:14px 16px!important;background:var(--z-tile)!important;border-bottom:1px solid var(--z-line);cursor:pointer}
 html.f2on body:not(#z) #v-produits:not(#z) .f2p-acc .f2p-fh+.sec-h.pr-fam{border-radius:20px 20px 0 0}
-html.f2on body:not(#z) #v-produits:not(#z) .f2p-acc .sec-h.pr-fam:has(+.cf-l:last-of-type){border-radius:0 0 20px 20px;border-bottom:0}
+html.f2on body:not(#z) #v-produits:not(#z) .f2p-acc .sec-h.pr-fam.pch-61:not(.pcm-z){border-radius:0 0 20px 20px;border-bottom:0}
 html.f2on body:not(#z) #v-produits:not(#z) .f2p-acc .sec-h.pr-fam h2{flex:1;display:flex;align-items:center;gap:12px;font-size:15px!important;font-weight:600!important;margin:0!important}
 html.f2on body:not(#z) #v-produits:not(#z) .f2p-acc .sec-h.pr-fam>span{font-size:13px;color:var(--z-mut)}
 html.f2on body:not(#z) #v-produits:not(#z) .f2p-go{font-style:normal;color:var(--z-mut);font-size:20px;line-height:1;margin-left:4px}

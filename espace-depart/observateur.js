@@ -12,7 +12,7 @@
 "use strict";
 var MO=window.MutationObserver;if(!MO||/[?&]obs=0\b/.test(location.search))return;
 var R=document.documentElement;
-var PASSE=/^(rx($|-)|v2($|-)|rfp-|pc-fige$|rf-attente|pj-attend$|f2v$|fl-|f2nb$|f2fi$|f2pg$|rf-fen)/;
+var PASSE=/^(rx($|-)|v2($|-)|pcm-|pch-|rfp-|pc-fige$|rf-attente|pj-attend$|f2v$|fl-|f2nb$|f2fi$|f2pg$|rf-fen)/;
 var COQUE="#rx,#rx-plus,.rx-mc,.rx-gt,.rx-oc,.rx-red,#v2,.v2-mc";
 function roue(){return R.classList.contains("rx")||R.classList.contains("v2")}
 function dansCoque(n){var e=n&&(n.nodeType===1?n:n.parentElement);return !!(e&&e.closest&&e.closest(COQUE))}

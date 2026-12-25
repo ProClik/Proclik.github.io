@@ -272,7 +272,7 @@ body{padding:0!important;overflow:hidden;background:var(--bg)}
 /* Cyril 23/11 : récapitulatif lisible sur téléphone (tailles sur une ligne, pièce sous le nom) */
 table.sum .dimc b{white-space:nowrap}table.sum .dbr{display:none}table.sum .pcm{display:none}table.sum .dna{font-style:normal;font-weight:800;color:var(--laiton);white-space:nowrap;font-size:12.5px}
 @media screen and (max-width:560px){table.sum .pcc,table.sum th:nth-child(4){display:none}table.sum .pcm{display:inline}table.sum th.dimh{white-space:nowrap}table.sum td.th svg{width:30px;height:auto}table.sum td,table.sum th{padding-left:4px!important;padding-right:4px!important}}
-</style><link rel="stylesheet" href="cotes-forme.css?v=7"><script src="cotes-forme.js?v=4"></script></head><body>
+</style><link rel="stylesheet" href="cotes-forme.css?v=8"><script src="cotes-forme.js?v=4"></script><script src="has-marques.js?v=1"></script></head><body>
 <div class="phone" id="phone"></div>
 <script>
 (function(){
@@ -935,7 +935,7 @@ function rfPose(){const old=document.querySelector(".rfd");if(old)old.remove();i
  /* la page ne doit jamais défiler : le dessin prend la place libre (180 px au plus), rétrécit, ou s'efface s'il n'y a pas la place */
  const over=()=>Math.max(document.documentElement.scrollHeight-innerHeight,P.scrollHeight-P.clientHeight,0);
  let hh=180;const fit=()=>{if(!b.isConnected)return;const o=over();if(o>0){hh=Math.max(0,hh-o-4);b.style.height=hh+"px"}if(hh<96)b.remove()};b.style.height=hh+"px";fit();requestAnimationFrame(fit);setTimeout(fit,300)}
-if(RFD){window.PCRfFin=rfFin;document.documentElement.classList.add("rfd-on");{const l=document.createElement("link");l.rel="stylesheet";l.href="cotes-rf.css?v=5";document.head.appendChild(l)}
+if(RFD){window.PCRfFin=rfFin;document.documentElement.classList.add("rfd-on");{const l=document.createElement("link");l.rel="stylesheet";l.href="cotes-rf.css?v=6";document.head.appendChild(l)}
  /* « Mesurer une fenêtre » : on arrive directement sur la première question */
  setTimeout(()=>{if(mode==="list"&&!(S.items||[]).length){const a=document.querySelector('[data-a="add"]');if(a)a.click()}},0);
  const _r=render;render=function(){_r();rfPose()};

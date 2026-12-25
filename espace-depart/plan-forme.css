@@ -102,5 +102,5 @@ html.pro:not(.client) body #clbanner>#chk-btn b{height:18px;min-width:18px;font-
 }
 @media (max-width:380px) and (orientation:portrait){html.pro:not(.client) body #clbanner>#clb-x{margin-left:0!important}html.pro:not(.client) body #clbanner>:is(#clb-x,#clb-nx,#chk-btn){padding:0 8px!important;font-size:11.5px!important}}
 #cot-btn b{background:#D4B483!important;color:#262628!important;opacity:1!important}
-@media (max-width:560px) and (orientation:portrait){html.pro:not(.client) body #clbanner:has(>#clb-b:not([hidden])) >#clb-x{margin-left:0!important}html.pro:not(.client) body #clbanner>#clb-b{margin-left:30px!important}}
-body:has(#opp:not([hidden])) #cot-btn,body:has(#sheet:not([hidden])) #cot-btn{display:none!important}
+@media (max-width:560px) and (orientation:portrait){html.pro:not(.client) body #clbanner.pch-56:not(#pcm-z) >#clb-x{margin-left:0!important}html.pro:not(.client) body #clbanner>#clb-b{margin-left:30px!important}}
+body.pch-57:not(#pcm-z) #cot-btn,body.pch-58:not(#pcm-z) #cot-btn{display:none!important}
