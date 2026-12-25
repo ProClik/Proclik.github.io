@@ -786,7 +786,7 @@ function dvfRendu(){var X1=dvfData(),k=X1.k,op=X1.op,et=(op.etape||"").toLowerCa
   var TB=[["trav","Travaux"],["mat","Matériaux"],["pose","Pose"],["cli","Client"],["suivi","Suivi"]];
   h+='<div class="v2-ong v2-dfo" role="tablist">'+TB.map(function(t){var on=DVT===t[0];return '<button type="button" class="v2-o'+(on?" on":"")+'" role="tab" aria-selected="'+on+'" data-v2dt="'+t[0]+'">'+t[1]+"</button>"}).join("")+"</div>";
   var L=[];
-  if(DVT==="trav"){X1.T.forEach(function(t){L.push({t:t.n,s:t.d1,v:t.m,e:"HT",ic:"trav",at:'data-v2df="plein"'})});if(!L.length)L.push({t:"Voir et modifier le pré-devis",s:"Tous les travaux",ic:"trav",at:'data-v2df="plein"'})}
+  if(DVT==="trav"){X1.T.forEach(function(t){var g=String(t.n||"").split(" · ")[0],tv=null;try{tv=window.PCV&&PCV.tva?PCV.tva(g):null}catch(_){}var pz=String(t.n||"").split(" · ");L.push({t:pz[0],s:pz.slice(1).concat([String(t.d1||"").replace(/Fourniture/,"fourniture").replace(/Pose/,"pose").replace(/\s?€ HT/g," €")]).filter(Boolean).join(" · "),v:t.m,e:tv==null?"HT":"HT · "+(tv?"TVA "+String(tv).replace(".",",")+" %":"sans TVA"),ic:"trav",at:'data-v2df="plein"'})});if(!L.length)L.push({t:"Voir et modifier le pré-devis",s:"Tous les travaux",ic:"trav",at:'data-v2df="plein"'})}
   else if(DVT==="mat"){if(X1.env)L.push({t:"Envoyer la liste au fournisseur",s:"Liste du matériel · copier, imprimer",e:"voir ›",ic:"nav",at:'data-v2df="env"'});
     X1.M.forEach(function(x){var l=x.l;L.push({t:l.libelle,s:String(l.quantite).replace(".",",")+" "+(l.unite||"")+" × "+eur(l.pu),v:eur(l.total),e:l.off?"pas compté":l.a_verifier?"à vérifier":"HT",r:!!l.a_verifier,ic:"Achats",at:'data-vlg="materiaux|'+x.i+'"'})});
     L.push({t:"Ajouter un matériau",ic:"plus",at:'data-vlg="+materiaux"'})}
