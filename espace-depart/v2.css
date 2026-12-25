@@ -853,3 +853,16 @@ html.v2-xs #v2 .v2-lgw .vl-t{font-size:19px}
 #v2 .v2-lgw .vl-st input{text-align:center;width:4.2ch}
 #v2 .v2-lgw .vl-seg{background:var(--v-g2,rgba(0,0,0,.06))}
 #v2 .v2-lgw .vl-seg button+button:not(.on){box-shadow:inset 1px 0 0 rgba(0,0,0,.04)}
+
+/* 25/12 écran 28 : feuille « Travail » (v2.js tvRendu), même habit que Modifier la ligne */
+html.v2-tvo #v2 .v2-tvw:not([hidden]){visibility:visible!important}
+#v2 .v2-tvw .tv-ck{margin-bottom:12px}
+#v2 .v2-tvw .tv-mi{font-size:12px;color:var(--v-mu);margin:-6px 2px 10px;flex:none}
+#v2 .v2-tvw .tv-r{width:100%;border:0;background:transparent;color:var(--v-tx);font:inherit;text-align:left}
+#v2 .v2-tvw .tv-r>b{font-size:15px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+#v2 .v2-tvw .tv-r>i{font-style:normal;color:var(--v-mu);flex:none;margin-left:2px}
+#v2 .v2-tvw .tv-r+.tv-r{border-top:1px solid var(--v-bg)}
+#v2 .v2-tvw .tv-cl{white-space:normal}
+#v2 .v2-tvw .tv-tx{font-size:12px;color:var(--v-mu);margin:8px 2px 0;flex:none}
+#v2 .v2-tvw .vl-sh{height:auto}
+#v2 .v2-tvw .vl-fill{flex:0 0 18px}

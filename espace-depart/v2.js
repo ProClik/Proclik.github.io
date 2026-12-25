@@ -776,7 +776,8 @@ function dvfData(){var o=dvfOv(),c=PCV.fiche(),D=c.d,k=D.contact||{},op=(D.oppor
   var go=$('#vov-f .vbtn.go',o),dv=D.devis_pd||null,num=(D.devis&&D.devis.numero)||"";
   var T=$$(".pdw-ap-r",pn).map(function(r){var t=$(".pdw-ap-t",r),n=t&&t.firstElementChild;return {n:dvfT(n),m:dvfT(t&&$("b",t)),d1:dvfT($(".pdw-ap-d1",r)),d2:dvfT($(".pdw-ap-d2",r))}});
   var L=function(cle){return ed&&ed[cle]?ed[cle].map(function(l,i){return {i:i,l:l}}).filter(function(x){return x.l&&x.l.libelle}):[]};
-  return {o:o,D:D,k:k,op:op,t:c.t,rv:rv,pc:pc,go:go,num:num,T:T,M:L("materiaux"),P:L("main_oeuvre"),cl:cl,plan:cl&&$("[data-vplan],[data-vplannew]",cl),form:cl&&$('[data-pdw="form"]',cl),
+  var G=tvG(pn);
+  return {o:o,D:D,k:k,op:op,t:c.t,rv:rv,pc:pc,go:go,num:num,T:T,G:G,M:L("materiaux"),P:L("main_oeuvre"),cl:cl,plan:cl&&$("[data-vplan],[data-vplannew]",cl),form:cl&&$('[data-pdw="form"]',cl),
     acts:cl?$$(".vfc-acts>.vfc-a",cl):[],env:$('[data-vlmenv]',o),docs:$("#vdocs",o)}}
 function dvfLigne(o){var tg=o.at?"button":"div";return "<"+tg+(o.at?' type="button" '+o.at:"")+' class="v2-l'+(o.at?"":" v2-lnb")+'"><span class="ic">'+ic(o.ic||"Devis",1.4)+'</span><div class="x"><b>'+esc(o.t)+"</b>"+(o.s?'<span class="v2-cap">'+esc(o.s)+"</span>":"")+'</div><div class="r">'+(o.v?"<b>"+esc(o.v)+"</b>":"")+(o.e?'<span class="v2-cap'+(o.r?" rg":o.or?" or":"")+'">'+esc(o.e)+"</span>":"")+"</div></"+tg+">"}
 function dvfRendu(){var X1=dvfData(),k=X1.k,op=X1.op,et=(op.etape||"").toLowerCase().replace(/^(devis|demande)\s+(?=à |envoy|accept|sign|refus)/,""),nm=k.nom||op.client||"Client";
@@ -786,7 +787,7 @@ function dvfRendu(){var X1=dvfData(),k=X1.k,op=X1.op,et=(op.etape||"").toLowerCa
   var TB=[["trav","Travaux"],["mat","Matériaux"],["pose","Pose"],["cli","Client"],["suivi","Suivi"]];
   h+='<div class="v2-ong v2-dfo" role="tablist">'+TB.map(function(t){var on=DVT===t[0];return '<button type="button" class="v2-o'+(on?" on":"")+'" role="tab" aria-selected="'+on+'" data-v2dt="'+t[0]+'">'+t[1]+"</button>"}).join("")+"</div>";
   var L=[];
-  if(DVT==="trav"){X1.T.forEach(function(t){var g=String(t.n||"").split(" · ")[0],tv=null;try{tv=window.PCV&&PCV.tva?PCV.tva(g):null}catch(_){}var pz=String(t.n||"").split(" · ");L.push({t:pz[0],s:pz.slice(1).concat([String(t.d1||"").replace(/Fourniture/,"fourniture").replace(/Pose/,"pose").replace(/\s?€ HT/g," €")]).filter(Boolean).join(" · "),v:t.m,e:tv==null?"HT":"HT · "+(tv?"TVA "+String(tv).replace(".",",")+" %":"sans TVA"),ic:"trav",at:'data-v2df="plein"'})});if(!L.length)L.push({t:"Voir et modifier le pré-devis",s:"Tous les travaux",ic:"trav",at:'data-v2df="plein"'})}
+  if(DVT==="trav"){X1.G.forEach(function(t,ix){var tv=null;try{tv=window.PCV&&PCV.tva?PCV.tva(t.g):null}catch(_){}L.push({t:t.g,s:[t.m2,t.fo&&"fourniture "+t.fo.replace(/\s?HT/,""),t.po&&"pose "+t.po.replace(/\s?HT/,"")].filter(Boolean).join(" · "),v:t.v,e:t.et==="non"?"pas compté":tv==null?"HT":"HT · "+(tv?"TVA "+String(tv).replace(".",",")+" %":"sans TVA"),ic:"trav",at:'data-v2df="trav" data-v2ti="'+ix+'"'})});if(!L.length)L.push({t:"Voir et modifier le pré-devis",s:"Tous les travaux",ic:"trav",at:'data-v2df="plein"'});else L.push({t:"Tout le détail",s:"Déplacement, comment ce total est fait, outils",e:"voir ›",ic:"Devis",at:'data-v2df="plein"'})}
   else if(DVT==="mat"){if(X1.env)L.push({t:"Envoyer la liste au fournisseur",s:"Liste du matériel · copier, imprimer",e:"voir ›",ic:"nav",at:'data-v2df="env"'});
     X1.M.forEach(function(x){var l=x.l;L.push({t:l.libelle,s:String(l.quantite).replace(".",",")+" "+(l.unite||"")+" × "+eur(l.pu),v:eur(l.total),e:l.off?"pas compté":l.a_verifier?"à vérifier":"HT",r:!!l.a_verifier,ic:"Achats",at:'data-vlg="materiaux|'+x.i+'"'})});
     L.push({t:"Ajouter un matériau",ic:"plus",at:'data-vlg="+materiaux"'})}
@@ -853,11 +854,51 @@ function lgVeille(){var o=lgRe(),L=$(".v2-lgw",V);
     L.addEventListener("input",function(e){var i=e.target.closest("[data-v2li]");if(!i)return;lgSet(i.getAttribute("data-v2li"),i.value);setTimeout(veille,30)})}
   var k=(($("[data-vlok]",o)||$("[data-vretour]",o)||{}).outerHTML||"")+"|"+txt(d.getElementById("vov-t"))+"|"+$$("[data-vlag]",o).length;
   if(L._k!==k){L._k=k;L.innerHTML=lgRendu(o)}L.hidden=false;lgMaj(L,o)}
+/* 25/12 écran 28 : toucher un travail = la feuille « Travail » de la maquette (au lieu de l'ancienne grande page du pré-devis).
+   Tout est lu dans les vrais travaux de vrai.js (details.vtrv-g) ; Compté / Pas compté = la vraie case [data-vgck] ;
+   TVA de ce travail = PCV.tvaG (même réglage que la TVA par travail du résumé) ; Fourniture / Pose ouvrent l'onglet. */
+var TVW=null;
+function tvG(pn){return pn?$$("details.vtrv-g",pn).map(function(dt){var sm=$(":scope>summary",dt),b=sm&&$(":scope>b",sm),m2=b&&$(".vg-m2",b),ck=sm&&$("[data-vgck]",sm),pr=sm&&$(":scope>span:not(.vgck)",sm),it=sm&&$(":scope>i",sm),bar=sm&&$(".vbar",sm);
+  var P=it?it.innerHTML.split(/<br\s*\/?>/i).map(function(h){var x=d.createElement("i");x.innerHTML=h;return txt(x)}):[],p0=P[0]||"",p1=P[1]||"",nm=b?txt(b).replace(m2?txt(m2):"","").trim():"";
+  var fo=(/Fourniture\s+([\d\s ,.]+€(?:\s?HT)?)/.exec(p0)||[])[1]||"",po=(/Pose\s+([\d\s ,.]+€(?:\s?HT)?)/.exec(p0)||[])[1]||"",mg=(/marge\s+([^·]+)/.exec(p1)||[])[1]||"",jr=(/environ\s+([^·]+)/.exec(p1)||[])[1]||"",pm=(/([\d ,.]+€\s?HT\/m[²l])/.exec(p1)||[])[1]||"";
+  var w=bar?(/--w:\s*([\d.,]+)%/.exec(bar.getAttribute("style")||"")||[])[1]:null;
+  return {g:ck?ck.getAttribute("data-vgck"):nm,nom:nm,m2:m2?txt(m2).replace(/^\s*·\s*/,""):"",v:pr?txt(pr):"",fo:fo.trim(),po:po.trim(),mg:mg.trim(),jr:jr.trim(),pm:pm.trim(),w:w,
+    et:ck?(ck.classList.contains("oui")?"oui":ck.classList.contains("non")?"non":"mi"):"oui",nM:$$('[data-vlck^="materiaux|"]',dt).length,nP:$$('[data-vlck^="main_oeuvre|"]',dt).length,ck:ck}}):[]}
+var TVTX={20:"20 % : taux normal, construction neuve.",10:"10 % : rénovation d’un logement de plus de 2 ans.",5.5:"5,5 % : travaux d’économie d’énergie.",0:"Sans TVA : TVA non applicable (art. 293 B du CGI)."};
+function tvRendu(t){var tv=null;try{tv=PCV.tva(t.g)}catch(_){}var pl=function(n,a,b2){return n+" "+(n>1?b2:a)};
+  var cl="";var o=dvfOv(),cx=o&&$$(".vcli-l",o).filter(function(x){return txt($("span",x))===t.nom})[0];if(cx)cl=t.nom+" · "+(t.m2?t.m2+" · ":"")+txt($("b",cx))+" HT";
+  return '<i class="vl-veil" data-v2tw="x"></i><div class="vl-sh"><i class="vl-grab"></i><button type="button" class="vl-x" data-v2tw="x" aria-label="Fermer">'+ic("croix",1.8)+'</button>'+
+   '<span class="vl-cap">'+esc([TVW.dv,TVW.cli,"Travail"].filter(Boolean).join(" · "))+'</span><b class="vl-t">'+esc(t.nom)+'</b><span class="vl-s">'+esc([t.m2,t.v+" HT"].filter(Boolean).join(" · "))+'</span>'+
+   '<div class="vl-seg tv-ck"><button type="button" data-v2tw="oui" class="'+(t.et==="oui"?"on":"")+'">Compté</button><button type="button" data-v2tw="non" class="'+(t.et==="non"?"on":"")+'">Pas compté</button></div>'+
+   (t.et==="mi"?'<span class="tv-mi">Une partie des lignes seulement est comptée.</span>':"")+
+   '<div class="vl-card tv-card">'+
+    '<button type="button" class="vl-r tv-r" data-v2tw="mat"><span class="vl-k">Fourniture<small>'+esc([t.nM?pl(t.nM,"matériau","matériaux"):"",].filter(Boolean).join(" · ")||"Aucun matériau")+'</small></span><b>'+esc(t.fo||"—")+'</b><i>›</i></button>'+
+    '<button type="button" class="vl-r tv-r" data-v2tw="pose"><span class="vl-k">Pose<small>'+esc([t.jr,t.pm].filter(Boolean).join(" · ")||"Pas de pose")+'</small></span><b>'+esc(t.po||"—")+'</b><i>›</i></button>'+
+    (t.w!=null?'<div class="vl-r tv-r"><span class="vl-k">Part du total<small>'+esc(t.mg?"marge "+t.mg:"")+'</small></span><b>'+esc(String(Math.round(parseFloat(String(t.w).replace(",","."))))+" %")+'</b></div>':"")+
+    (cl?'<div class="vl-r tv-r"><span class="vl-k">Ce que lit le client<small class="tv-cl">'+esc(cl)+'</small></span></div>':"")+
+   '</div>'+
+   '<span class="vl-h">TVA de ce travail</span><div class="vl-seg">'+[20,10,5.5,0].map(function(n){return '<button type="button" data-v2tv="'+n+'" class="'+(tv===n?"on":"")+'">'+(n?String(n).replace(".",",")+" %":"0 %")+"</button>"}).join("")+'</div>'+
+   '<span class="tv-tx">'+esc(TVTX[tv]||"")+'</span><div class="vl-fill"></div>'+
+   '<div class="vl-ft"><button type="button" class="vl-b" data-v2tw="plein">Tout le détail</button><button type="button" class="vl-b go" data-v2tw="x">Enregistrer</button></div></div>'}
+function tvVeille(){var L=$(".v2-tvw",V);
+  var o=dvfOv(),ok=TVW&&o&&R.classList.contains("v2-dvf"),pn=ok&&$('[data-vpan="devis"]',o),t=pn&&tvG(pn)[TVW.i];
+  if(!t){TVW=null;if(L&&!L.hidden){L.hidden=true;L._h=""}R.classList.remove("v2-tvo");return}
+  if(!L){L=d.createElement("div");L.className="v2-lgw v2-tvw";V.appendChild(L);
+    L.addEventListener("click",function(e){var b=e.target.closest("[data-v2tw],[data-v2tv]"),o2=dvfOv();if(!b||!TVW||!o2)return;vibre();
+      var pn2=$('[data-vpan="devis"]',o2),t2=pn2&&tvG(pn2)[TVW.i];if(!t2)return;
+      if(b.hasAttribute("data-v2tv")){try{PCV.tvaG(t2.g,+b.getAttribute("data-v2tv"))}catch(_){}}
+      else{var k=b.getAttribute("data-v2tw");
+        if(k==="x"){TVW=null}
+        else if(k==="oui"||k==="non"){if(t2.ck&&t2.et!==k){t2.ck.click();if(k==="oui"){var t3=tvG(pn2)[TVW.i];if(t3&&t3.et!=="oui"&&t3.ck)t3.ck.click()}}}
+        else if(k==="mat"||k==="pose"){TVW=null;DVT=k;ssS("pc-v2-dvt",DVT)}
+        else if(k==="plein"){TVW=null;var pb=$('[data-pdw="plein"]',pn2);if(pb)pb.click()}}
+      [30,150,400].forEach(function(ms){setTimeout(veille,ms)});tvVeille()})}
+  var h=tvRendu(t);if(L._h!==h){L._h=h;L.innerHTML=h}L.hidden=false;R.classList.add("v2-tvo")}
 function dvfVeille(){var vl=!!d.querySelector(".vov:not([hidden]) .vla");if(R.classList.contains("v2-vla")!==vl)R.classList.toggle("v2-vla",vl);lgVeille();var ok=dvfOk();if(R.classList.contains("v2-dvf")!==ok)R.classList.toggle("v2-dvf",ok);
   if(!ok){if(DVF&&DVF.w){DVF.w.remove();DVF=null}return}
   var r;try{r=dvfRendu()}catch(e){try{console.error(e)}catch(_){}R.classList.remove("v2-dvf");return}
   if(!DVF){var w=d.createElement("div");w.className="v2-dvw";V.appendChild(w);DVF={w:w};w.addEventListener("click",dvfClic)}
-  DVF.X=r.X;if(DVF.h!==r.h){DVF.h=r.h;var sc=DVF.w.querySelector(".v2-dfl"),y=sc?sc.scrollTop:0;DVF.w.innerHTML=r.h;sc=DVF.w.querySelector(".v2-dfl");if(sc&&y)sc.scrollTop=y}}
+  DVF.X=r.X;tvVeille();if(DVF.h!==r.h){DVF.h=r.h;var sc=DVF.w.querySelector(".v2-dfl"),y=sc?sc.scrollTop:0;DVF.w.innerHTML=r.h;sc=DVF.w.querySelector(".v2-dfl");if(sc&&y)sc.scrollTop=y}}
 function dvfClic(e){var t=e.target,b,X1=DVF&&DVF.X;if(!X1)return;
   if((b=t.closest("[data-v2dt]"))){vibre();DVT=b.dataset.v2dt;ssS("pc-v2-dvt",DVT);dvfVeille();return}
   if((b=t.closest("[data-v2da]"))){var a=X1.acts[+b.dataset.v2da];vibre();if(a)a.click();return}
@@ -865,6 +906,7 @@ function dvfClic(e){var t=e.target,b,X1=DVF&&DVF.X;if(!X1)return;
   if(!(b=t.closest("[data-v2df]")))return;vibre();var k=b.dataset.v2df,o=X1.o,c=function(sel,r){var x=$(sel,r||o);if(x)x.click();setTimeout(veille,60);[250,600].forEach(function(ms){setTimeout(veille,ms)})};
   if(k==="x")c("#vov-f [data-vfermer],#vov-x");else if(k==="go"){if(X1.go)X1.go.click();setTimeout(veille,80)}
   else if(k==="reste")c('[data-vpan="devis"] .pdw-reste');else if(k==="et")c("[data-vetapes]",d)||0;
+  else if(k==="trav"){TVW={i:+b.getAttribute("data-v2ti"),dv:X1.num?"Devis "+X1.num:"Pré-devis",cli:X1.k.nom||X1.op.client||""};tvVeille()}
   else if(k==="plein")c('[data-vpan="devis"] [data-pdw="plein"]');else if(k==="env"){if(X1.env)X1.env.click();setTimeout(veille,80)}
   else if(k==="plan"){if(X1.plan)X1.plan.click();setTimeout(veille,80)}else if(k==="form"){if(X1.form)X1.form.click();setTimeout(veille,80)}
   else if(k==="docs")c('[data-vtabd="docs"]')}
