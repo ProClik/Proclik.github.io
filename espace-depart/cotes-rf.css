@@ -11,13 +11,13 @@ html.rfd-on,html.rfd-on body{background:var(--rf-bg)!important}
 html.rfd-on body:not(#z) .phone{background:var(--rf-bg)!important;color:var(--rf-ink)}
 /* le bloc noir : en-tête + parties + dessin, collés */
 html.rfd-on body:not(#z) .ph-h{background:var(--rf-blk);color:#fff;margin:8px 8px 0;padding:14px 14px 6px;border-radius:28px 28px 0 0;gap:10px;border:0;box-shadow:none}
-html.rfd-on body:not(#z) .ph-h:last-child,html.rfd-on body:not(#z) .ph-h:not(:has(+ nav.secs)){border-radius:28px;padding-bottom:14px}
+html.rfd-on body:not(#z) .ph-h:last-child,html.rfd-on body:not(#z) .ph-h:not(.pch-35:not(pcm-z)){border-radius:28px;padding-bottom:14px}
 html.rfd-on body:not(#z) .ph-h .t b{color:#fff;font-size:19px;font-weight:600;letter-spacing:-.02em}
 html.rfd-on body:not(#z) .ph-h .t small{color:#8E8E93;font-size:12.5px;font-weight:500}
 html.rfd-on body:not(#z) .ph-h .ib{background:var(--rf-blk2)!important;color:#fff!important;border:0!important;box-shadow:none!important;border-radius:999px;min-width:40px;height:40px;font-weight:600}
 html.rfd-on body:not(#z) .ph-h .ib[data-a=rcv]{background:#fff!important;color:#111!important;padding:0 14px}
 html.rfd-on body:not(#z) nav.secs{background:var(--rf-blk);margin:0 8px;padding:6px 10px 12px;gap:4px;border:0;box-shadow:none}
-html.rfd-on body:not(#z) nav.secs:not(:has(+ .rfd)){border-radius:0 0 28px 28px}
+html.rfd-on body:not(#z) nav.secs:not(.pch-36){border-radius:0 0 28px 28px}
 html.rfd-on body:not(#z) nav.secs button{background:transparent!important;color:#AEAEB2!important;border:0!important;box-shadow:none!important;border-radius:999px;font-weight:500;font-size:13.5px;padding:8px 12px}
 html.rfd-on body:not(#z) nav.secs button.ok{color:#fff!important}
 html.rfd-on body:not(#z) nav.secs button.cur{background:#fff!important;color:#111!important}

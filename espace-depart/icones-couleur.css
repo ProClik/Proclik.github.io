@@ -48,9 +48,9 @@ html body:not(#z) #v-clients:not(#z) .clw-gr.g-pro{color:var(--ic-p)!important}
 html body:not(#z) #v-clients:not(#z) .clw-gr.g-ent{color:var(--ic-v)!important}
 html body:not(#z) #v-clients:not(#z) .clw-gr.g-sui{color:var(--ic-l)!important}
 html body:not(#z) #v-clients:not(#z) .clw-gr.g-per{color:var(--ic-b)!important}
-html body:not(#z) #v-devis:not(#z):has([data-dvseg=pre][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-l)!important}
-html body:not(#z) #v-devis:not(#z):has([data-dvseg=four][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-o)!important}
-html body:not(#z) #v-devis:not(#z):has([data-dvseg=val][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-v)!important}
+html body:not(#z) #v-devis:not(#z).pch-38:not(.pcm-z) .dvw-l .cf-av{color:var(--ic-l)!important}
+html body:not(#z) #v-devis:not(#z).pch-39:not(.pcm-z) .dvw-l .cf-av{color:var(--ic-o)!important}
+html body:not(#z) #v-devis:not(#z).pch-40:not(.pcm-z) .dvw-l .cf-av{color:var(--ic-v)!important}
 /* l'icône (svg) prend la couleur de son rond */
 html body:not(#z) :is(#v-clients,#v-devis):not(#z) :is(.clw-gr,.dvw-l .cf-av) svg{color:inherit!important}
 /* Factures */
@@ -61,9 +61,9 @@ html body:not(#z) #v-factures:not(#z) [data-cseg=rc] .dvw-i{color:var(--ic-p)!im
 html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-cseg=fa] .dvw-i{color:var(--ic-b2)!important}
 html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-cseg=ac] .dvw-i{color:var(--ic-l2)!important}
 html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-cseg=rc] .dvw-i{color:var(--ic-p2)!important}
-html body:not(#z) #v-factures:not(#z):has([data-cseg=fa][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-b)!important}
-html body:not(#z) #v-factures:not(#z):has([data-cseg=ac][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-l)!important}
-html body:not(#z) #v-factures:not(#z):has([data-cseg=rc][aria-selected=true]) .dvw-l .cf-av{color:var(--ic-p)!important}
+html body:not(#z) #v-factures:not(#z).pch-41:not(.pcm-z) .dvw-l .cf-av{color:var(--ic-b)!important}
+html body:not(#z) #v-factures:not(#z).pch-42:not(.pcm-z) .dvw-l .cf-av{color:var(--ic-l)!important}
+html body:not(#z) #v-factures:not(#z).pch-43:not(.pcm-z) .dvw-l .cf-av{color:var(--ic-p)!important}
 html body:not(#z) #v-factures:not(#z) .dvw-l .cf-av svg{color:inherit!important;width:23px!important;height:23px!important}
 @media (min-width:700px){html body:not(#z) #v-factures:not(#z) .dvw-t .dvw-i svg{width:30px!important;height:30px!important}}
 html body:not(#z) #v-factures:not(#z) [data-vfseg=env] .dvw-i{color:var(--ic-l)!important;opacity:1!important}
@@ -74,14 +74,14 @@ html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-vfseg=env] .dvw-
 html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-vfseg=att] .dvw-i{color:var(--ic-b2)!important}
 html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-vfseg=pay] .dvw-i{color:var(--ic-v2)!important}
 html body:not(#z) #v-factures:not(#z) [aria-selected=true][data-vfseg=aut] .dvw-i{color:var(--ic-o2)!important}
-html body:not(#z) #v-factures:not(#z):has([data-vfseg=env][aria-selected=true]) #vfa .fvr-i{color:var(--ic-l)}
-html body:not(#z) #v-factures:not(#z):has([data-vfseg=att][aria-selected=true]) #vfa .fvr-i{color:var(--ic-b)}
-html body:not(#z) #v-factures:not(#z):has([data-vfseg=pay][aria-selected=true]) #vfa .fvr-i{color:var(--ic-v)}
-html body:not(#z) #v-factures:not(#z):has([data-vfseg=aut][aria-selected=true]) #vfa .fvr-i{color:var(--ic-o)}
-html body:not(#z) #v-devis:not(#z):has([data-vdseg=env][aria-selected=true]) #vd .fvr-i{color:var(--ic-l)}
-html body:not(#z) #v-devis:not(#z):has([data-vdseg=sent][aria-selected=true]) #vd .fvr-i{color:var(--ic-b)}
-html body:not(#z) #v-devis:not(#z):has([data-vdseg=acc][aria-selected=true]) #vd .fvr-i{color:var(--ic-v)}
-html body:not(#z) #v-devis:not(#z):has([data-vdseg=ref][aria-selected=true]) #vd .fvr-i{color:var(--ic-o)}
+html body:not(#z) #v-factures:not(#z).pch-44:not(.pcm-z) #vfa .fvr-i{color:var(--ic-l)}
+html body:not(#z) #v-factures:not(#z).pch-45:not(.pcm-z) #vfa .fvr-i{color:var(--ic-b)}
+html body:not(#z) #v-factures:not(#z).pch-46:not(.pcm-z) #vfa .fvr-i{color:var(--ic-v)}
+html body:not(#z) #v-factures:not(#z).pch-47:not(.pcm-z) #vfa .fvr-i{color:var(--ic-o)}
+html body:not(#z) #v-devis:not(#z).pch-48:not(.pcm-z) #vd .fvr-i{color:var(--ic-l)}
+html body:not(#z) #v-devis:not(#z).pch-49:not(.pcm-z) #vd .fvr-i{color:var(--ic-b)}
+html body:not(#z) #v-devis:not(#z).pch-50:not(.pcm-z) #vd .fvr-i{color:var(--ic-v)}
+html body:not(#z) #v-devis:not(#z).pch-51:not(.pcm-z) #vd .fvr-i{color:var(--ic-o)}
 /* 2/12 Dépenses en widgets : icônes en couleur (Chantiers bleu, Frais généraux vert, À ranger orange) + lignes par catégorie */
 html body:not(#z) #v-depenses:not(#z) .dvw-i svg{width:26px!important;height:26px!important;stroke-width:1.8!important}
 html body:not(#z) #v-depenses:not(#z) [data-depseg=ch] .dvw-i{color:var(--ic-b)!important;opacity:1!important}

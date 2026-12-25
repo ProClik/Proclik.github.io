@@ -101,7 +101,7 @@ html body:not(#z) #v-depenses:not(#z) .fvw-gt b{font-weight:800}html body:not(#z
 html body:not(#z) #v-depenses:not(#z) .fvw-gt i.rouge,html body:not(#z) #v-depenses:not(#z) .dvw-t b i.rouge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#D9534F;color:#fff;font:800 10.5px/1 var(--f,inherit);font-style:normal;vertical-align:1px}
 html body:not(#z) #v-depenses:not(#z) .fvw-v{margin:2px 4px 6px;font-size:13px;color:var(--muted)}
 html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .fvw-gt+.cf-li{border-top:0!important}
-html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .cf-li:has(+.fvw-gt){border-bottom:0!important}
+html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .cf-li.pch-37{border-bottom:0!important}
 html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .fvw-gt{padding:14px 4px 6px!important;font-size:19px!important;align-items:center}
 html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .fvw-gt b{font-size:19px!important;font-weight:700!important;letter-spacing:-.02em}
 html body:not(#z) #v-depenses:not(#z) .card.lst.dvw-l .fvw-gt span{font-size:13px!important}
@@ -188,6 +188,6 @@ html body #xsheet .dp-mt2 .dp-mm2 input{font-size:clamp(22px,26cqh,40px)!importa
 #xsheet .dp-ph2,#xsheet .dp-tg{cursor:pointer;position:relative}
 #xsheet .rs-b .rs-i img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 #xsheet .dp-tg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-#xsheet .dp-tg:has(input:checked){background:var(--rf-blk,#262628);color:#fff}
-#xsheet .dp-tg:has(input:checked) .rs-i{background:rgba(255,255,255,.14)}
-#xsheet .dp-tg:has(input:checked) small{color:rgba(255,255,255,.6)}
+#xsheet .dp-tg.pcm-chk:not(pcm-z){background:var(--rf-blk,#262628);color:#fff}
+#xsheet .dp-tg.pcm-chk:not(pcm-z) .rs-i{background:rgba(255,255,255,.14)}
+#xsheet .dp-tg.pcm-chk:not(pcm-z) small{color:rgba(255,255,255,.6)}

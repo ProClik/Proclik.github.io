@@ -414,7 +414,7 @@ html body #sheet.wzon::before{display:none}
 
 </style>
 <link rel="stylesheet" href="../n1.css?v=2"><link rel="stylesheet" href="../devis/plan-relief.css?v=22">
-<link rel="stylesheet" href="../devis/plan-e2.css?v=25"><link rel="stylesheet" href="plan-forme.css?v=15">
+<link rel="stylesheet" href="../devis/plan-e2.css?v=25"><link rel="stylesheet" href="plan-forme.css?v=16">
 <style>
 /* ---------- Plan dans l'Espace (demande de Cyril, 02/11) : la même interface que le plan du formulaire ----------
    Le plan seul, à la taille de l'écran (plus de défilement qui le bouge), « Tracer » en haut à gauche, les outils en icônes en bas.
@@ -1999,4 +1999,4 @@ html.pro #pl-box .fl.tr{margin-left:auto}
   document.addEventListener("pointerdown",e=>{if(!x.hidden&&!e.target.closest("#pl-box,#pl-bul,#sheet"))set(false)},true);
   new MutationObserver(lab).observe($("cltools")||x,{attributes:true,subtree:true,attributeFilter:["aria-pressed"]});lab()};
  if(document.readyState==="loading")addEventListener("DOMContentLoaded",go);else go()})();
-</script>
+</script><script src="has-marques.js?v=2"></script>

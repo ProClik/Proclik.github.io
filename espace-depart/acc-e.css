@@ -126,8 +126,8 @@ html body:not(#z) .f2ep .ep-e.k3 .ee-go{background:var(--ee-ac);color:var(--ee-c
 html body:not(#z) .f2ep .ep-e.k4 .ee-go{align-self:stretch;justify-content:space-between}
 html body:not(#z) .f2ep .ep-e.k4 .ee-go i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ee-ac);color:var(--ee-card);font-size:15px;line-height:1;padding-bottom:2px;box-sizing:border-box}
 /* calendrier en raccord (pc-ep-racc, 1 par défaut) : même carte, même contour B */
-html body:not(#z) .f2ep:has(.ep-e.rc1) .ep-cal.ep-cb{background:var(--ee-card,#fff)!important;border-radius:22px!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f2-act-j,#262628) 35%,transparent),0 6px 18px rgba(20,26,46,.04)!important}
-html[data-theme=dark] body:not(#z) .f2ep:has(.ep-e.rc1) .ep-cal.ep-cb{background:var(--ee-card)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f2-act-n,#F2EEE4) 35%,transparent)!important}
+html body:not(#z) .f2ep.pch-0:not(.pcm-z) .ep-cal.ep-cb{background:var(--ee-card,#fff)!important;border-radius:22px!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f2-act-j,#262628) 35%,transparent),0 6px 18px rgba(20,26,46,.04)!important}
+html[data-theme=dark] body:not(#z) .f2ep.pch-0:not(.pcm-z) .ep-cal.ep-cb{background:var(--ee-card)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f2-act-n,#F2EEE4) 35%,transparent)!important}
 /* 2/12 20h20 proportions : une seule taille de chiffre par rangée, titres et pastilles plus petits, sans chevron, boutons plus fins */
 html body:not(#z) .f2ep .ep-e .ee-cv{display:none}
 html body:not(#z) .f2ep .ep-e .ee-hh{font-size:12.5px;gap:6px}
@@ -165,8 +165,8 @@ html body:not(#z) .f2ep .ep-e.da1 .ee-go i{width:19px;height:19px;border-radius:
 html body:not(#z) .f2ep .ep-e.da1 .ee-prim .ee-go{background:var(--ee-ac);color:var(--ee-card);padding:6px 8px 6px 12px;border-radius:999px}
 html body:not(#z) .f2ep .ep-e.da1 .ee-prim .ee-go i{background:color-mix(in srgb,var(--ee-card) 22%,transparent);color:var(--ee-card)}
 /* frise : plus de hachures, rendez-vous en couleur nette */
-html body:not(#z) .f2ep:has(.ep-e.da1) .ep-cb .ep-cb-b .pas{background:rgba(38,38,40,.035)!important}
-html[data-theme=dark] body:not(#z) .f2ep:has(.ep-e.da1) .ep-cb .ep-cb-b .pas{background:rgba(242,238,228,.03)!important}
+html body:not(#z) .f2ep.pch-1:not(.pcm-z) .ep-cb .ep-cb-b .pas{background:rgba(38,38,40,.035)!important}
+html[data-theme=dark] body:not(#z) .f2ep.pch-1:not(.pcm-z) .ep-cb .ep-cb-b .pas{background:rgba(242,238,228,.03)!important}
 html body:not(#z) .f2ep .ep-e.da1 .ee-cmp{white-space:nowrap}
 /* 2/12 21h bouton « Y aller » (pc-ep-ya) : 0 ancien, 1 pilule au trait, 2 texte + rond, 3 rond seul, 4 pilule pleine avec la ville */
 html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya1,html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya2,html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya3,html body:not(#z) .f2ep .ep-cb .ep-cb-go.ya4{display:inline-flex!important;align-items:center!important;gap:6px!important;border-radius:999px!important;font-size:12px!important;line-height:1!important}
@@ -332,7 +332,7 @@ html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-col .ee-n.m{font-size:20px}
 html body:not(#z) .f2ep .ep-e.ee-serre2 .ee-col .ee-t{column-gap:6px}
 
 /* 3/12 8h50 : marge du bas = la barre seulement ; lignes cachées quand elles ne rentrent pas */
-html.f2bar body:not(#z) .app:has(.ep-e){padding-bottom:var(--ep-pb,96px)!important}
+html.f2bar body:not(#z) .app.pch-2{padding-bottom:var(--ep-pb,96px)!important}
 html body:not(#z) .f2ep .ep-e .ee-cache{display:none!important}
 html body:not(#z) .f2ep .ep-e .ee-t{overflow:hidden;min-width:0}
 html body:not(#z) .f2ep .ep-e .ee-hh{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
