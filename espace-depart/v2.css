@@ -728,3 +728,24 @@ html.v2-cro #v2-plus svg{transform:rotate(45deg)}
 #v2 .v2-ndb button{flex:1;display:flex;align-items:center;justify-content:center;height:52px;border-radius:26px;box-shadow:inset 0 0 0 1.2px var(--v-g2,rgba(0,0,0,.15));font-size:16px;color:var(--v-tx)}
 #v2 .v2-ndb button.go{box-shadow:inset 0 0 0 1.4px var(--v-tx);font-weight:600}
 html:has(.v2-ndw) #v2-plus{opacity:0;pointer-events:none}
+/* Fiche devis du vrai compte (maquette) */
+html.v2-dvf #v2{visibility:visible!important;pointer-events:auto}
+html.v2-dvf #v2>:not(.v2-dvw){visibility:hidden!important}
+html.v2-dvf #v2-plus{visibility:hidden!important}
+.v2-dvw{position:absolute;inset:0;z-index:60;background:var(--v-pg,var(--v-bg));display:flex;flex-direction:column;gap:12px;padding:calc(var(--v-top) + 13px) 12px max(20px,var(--v-bot));visibility:visible}
+.v2-dvw .v2-cd{flex:none}
+#v2 .v2-dvw .v2-hero>button{display:block;text-align:left;min-width:0;color:var(--v-tx)}
+#v2 .v2-dvw .v2-hero>button.d{text-align:right}
+.v2-dvw .v2-hero b.or{color:var(--v-or)}
+#v2 .v2-dfgo{height:32px;padding:0 14px;border-radius:16px;background:var(--v-cd);box-shadow:inset 0 0 0 1.2px var(--v-tx);font-size:13.5px;font-weight:600;color:var(--v-tx);margin-right:-4px}
+.v2-dfo .v2-o{font-size:12.5px;padding:0 2px}
+.v2-dvw .v2-dfl{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.v2-dvw .v2-dfl .v2-l{flex:none}
+.v2-dfa{display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}
+#v2 .v2-dfa button{height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--v-tx)}
+#v2 .v2-dfa button:nth-child(odd){background:var(--v-g1,#ECEDEF)}
+#v2 .v2-dfa svg{width:21px;height:21px}
+.v2-dvw .v2-dfl{flex:0 1 auto}
+.v2-dvw .v2-hero>button:first-child{flex:1 1 auto}
+.v2-dvw .v2-hero>button.d{flex:0 0 auto;max-width:46%}
+.v2-dvw .v2-hero>button.d b{display:block;font-size:15px;font-weight:500;margin-bottom:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
