@@ -333,7 +333,7 @@ function sousRendu(){var V=vueOld("chantiers"),H=$("#rfpgh",V);if(!H)return;var 
 /* 24/12 nuit : les fenêtres de l'ancien Espace (réglages, saisie, Boîte à clé…) s'ouvrent SOUS le haut et la roue du nouvel Espace,
    leur titre dans la bande grise des cartes du nouvel Espace, comme une fiche. Le contenu et les boutons restent les vrais. */
 function xsOk(){var x=$("#xsheet.on");if(!x||$(".sheet.on:not(#xsheet)")||$(".pcov:not([hidden])"))return false;var r=x.getBoundingClientRect();return r.height>innerHeight*.6}
-var FEN=false,CHK=null;function veille(){try{dvfVeille()}catch(_){}var ck=courant()==="chantiers"?chVue():null;if(ck!==CHK){CHK=ck;remplir("chantiers")}if(typeof xOn==="function"&&xOn()){var tt=xTitre(),cv=courant();if(tt!==PAGEF[cv]&&Object.keys(PAGEF).some(function(k){return PAGEF[k]===tt})){try{X.xclose()}catch(e){}if(PAGEF[cv])setTimeout(function(){remplir(cv)},200)}}var hq=typeof hpOk==="function"&&hpOk();if(R.classList.contains("v2-hp")!==hq&&!(R.classList.contains("v2-hp")&&!xOn()&&PAGEF[courant()]))R.classList.toggle("v2-hp",hq);if(FXV&&(!xOn()||FXV!==fxCle())){FXV=null;fxVue(false)}var fx=fxOk();R.classList.toggle("v2-xo",fx);fxMaj(fx);var f=(fenOuverte()||autreFen())&&!hq&&!fx&&!R.classList.contains("v2-mcl");var xq=f&&!fx&&xsOk();if(xq){var ro2=$("#v2 .v2-roue"),xt=ro2?Math.round(ro2.getBoundingClientRect().bottom+10):130;if(R._xst!==xt){R._xst=xt;R.style.setProperty("--v-xst",xt+"px")}}if(R.classList.contains("v2-xs")!==xq)R.classList.toggle("v2-xs",xq);var sq=f&&sousOk();if(sq)sousRendu();if(R.classList.contains("v2-sous")!==sq)R.classList.toggle("v2-sous",sq);var pz=f||!!$("#xsheet.on");if(pz!==!!PEAUmo)peauVeille(pz);if(f!==FEN){FEN=f;R.classList.toggle("v2-fen",f);if(!f){remplir(courant());majHaut()}}}
+var FEN=false,CHK=null;function veille(){try{dvfVeille()}catch(_){}try{fmVeille()}catch(e){try{console.error(e)}catch(_){}}var ck=courant()==="chantiers"?chVue():null;if(ck!==CHK){CHK=ck;remplir("chantiers")}if(typeof xOn==="function"&&xOn()){var tt=xTitre(),cv=courant();if(tt!==PAGEF[cv]&&Object.keys(PAGEF).some(function(k){return PAGEF[k]===tt})){try{X.xclose()}catch(e){}if(PAGEF[cv])setTimeout(function(){remplir(cv)},200)}}var hq=typeof hpOk==="function"&&hpOk();if(R.classList.contains("v2-hp")!==hq&&!(R.classList.contains("v2-hp")&&!xOn()&&PAGEF[courant()]))R.classList.toggle("v2-hp",hq);if(FXV&&(!xOn()||FXV!==fxCle())){FXV=null;fxVue(false)}var fx=fxOk();R.classList.toggle("v2-xo",fx);fxMaj(fx);var f=(fenOuverte()||autreFen())&&!hq&&!fx&&!R.classList.contains("v2-mcl");var xq=f&&!fx&&xsOk();if(xq){var ro2=$("#v2 .v2-roue"),xt=ro2?Math.round(ro2.getBoundingClientRect().bottom+10):130;if(R._xst!==xt){R._xst=xt;R.style.setProperty("--v-xst",xt+"px")}}if(R.classList.contains("v2-xs")!==xq)R.classList.toggle("v2-xs",xq);var sq=f&&sousOk();if(sq)sousRendu();if(R.classList.contains("v2-sous")!==sq)R.classList.toggle("v2-sous",sq);var pz=f||!!$("#xsheet.on");if(pz!==!!PEAUmo)peauVeille(pz);if(f!==FEN){FEN=f;R.classList.toggle("v2-fen",f);if(!f){remplir(courant());majHaut()}}}
 /* veille au repos : seulement quand quelque chose a bougé dans l'ancien Espace (ou toutes les secondes, filet), au lieu de tout relire 4 fois par seconde */
 var VDT=1,VNN=0;try{new MutationObserver(function(){VDT=1}).observe(d.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden","style","open","aria-hidden"]})}catch(_){}
 ["click","pointerup","keyup","transitionend","animationend"].forEach(function(k){d.addEventListener(k,function(){VDT=1},true)});
@@ -894,6 +894,77 @@ function tvVeille(){var L=$(".v2-tvw",V);
         else if(k==="plein"){TVW=null;var pb=$('[data-pdw="plein"]',pn2);if(pb)pb.click()}}
       [30,150,400].forEach(function(ms){setTimeout(veille,ms)});tvVeille()})}
   var h=tvRendu(t);if(L._h!==h){L._h=h;L.innerHTML=h}L.hidden=false;R.classList.add("v2-tvo")}
+/* 25/12 écran 29 : les fenêtres de saisie (Nouveau client, et toutes les fenêtres de l'ancien Espace faites de champs)
+   prennent la feuille de la maquette : petite ligne en capitales, titre, phrase, champs en lignes dans une carte blanche,
+   choix en barre, puis les 2 boutons. La feuille ne garde rien : chaque lettre va dans le vrai champ (même id, mêmes contrôles),
+   chaque choix et chaque bouton appuie sur le vrai. Une fenêtre qui contient autre chose (liste, dessin…) reste comme avant. */
+var FMB=null;
+function fmCh(x){return x.getClientRects().length||(x.closest(".cf-pgx")&&!x.closest("[hidden]"))}
+function fmBlocs(){var xi=d.getElementById("x-in");if(!xi)return null;var B=[],ok=true,nIn=0,nR=0;
+  var vis=function(e){return !e.hidden&&(e.getClientRects().length||e.closest(".cf-pgx"))};
+  var direct=function(e,sel){return $$(":scope>"+sel,e)[0]};
+  var cellDe=function(e){var t=e.tagName;
+    if(t==="LABEL"){var f=$("input,select,textarea",e);if(!f)return null;
+      if(f.type==="file"){return {k:"file",x:f,lb:e,n:e.querySelector("[id$=-n]")||direct(e,"b")}}
+      if(f.type==="checkbox"||f.type==="radio"){ok=false;return null}
+      var pre=$$(":scope>small,:scope>span",e).filter(function(z){return (z.compareDocumentPosition(f)&4)&&!z.contains(f)})[0],post=$$("i,span,small",e).filter(function(z){return (f.compareDocumentPosition(z)&4)&&!z.contains(f)&&txt(z).length<8})[0];nIn++;return {k:"in",x:f,lab:pre?txt(pre):(f.getAttribute("aria-label")||f.placeholder||""),u:post?txt(post):""}}
+    if(t==="BUTTON"&&!e.hasAttribute("role")&&!e.hasAttribute("aria-pressed")){var bb=direct(e,"b"),sm2=direct(e,"small")||direct(e,"span:not(.rs-i):not(.pr-ii)");var lab=bb&&sm2?txt(sm2):"",val=bb?txt(bb):txt(e);if(!val&&!lab)return "skip";
+      if(lab.length>18)return {k:"btn",el:e,lab:val,sub:lab,val:"",al:e.classList.contains("al")};return {k:"btn",el:e,lab:lab||val,val:lab?val:"",al:e.classList.contains("al")}}
+    return null};
+  var segDe=function(e){var R=$$(":scope>button",e).filter(function(b){return b.hasAttribute("aria-pressed")||b.getAttribute("role")==="tab"||b.getAttribute("role")==="radio"||b.hasAttribute("aria-checked")});
+    if(R.length<2||R.length!==$$(":scope>button",e).length)return null;return {k:"seg",R:R,wrap:R.length>4}};
+  var walk=function(e,dp){if(!ok||!vis(e)&&!e.matches(".cl-err,[id$=-err]"))return;if(e.classList.contains("iv-pg"))return;
+    if(e.matches(".cl-err,#cf-err,[id$=-err]")){B.push({k:"err",el:e});return}
+    var c=cellDe(e);if(c==="skip")return;if(c){B.push({k:"row",row:[c]});nR++;return}
+    var sg=segDe(e);if(sg){B.push(sg);return}
+    if(/^(P|SMALL)$/.test(e.tagName)&&!e.children.length){var tx=txt(e);if(tx)B.push({k:"p",t:tx});return}
+    var K=$$(":scope>*",e).filter(function(k){return vis(k)||k.matches(".cl-err,[id$=-err]")});
+    if(!K.length){var t2=txt(e);if(t2&&!$("button,input",e))B.push({k:"p",t:t2});return}
+    if(!$("input,select,textarea,button",e)){var own=[].filter.call(e.childNodes,function(n){return n.nodeType===3}).map(function(n){return n.textContent.trim()}).join(" ").trim();if(own)B.push({k:"p",t:own.length>140?own.slice(0,137)+"…":own});return}
+    var C=K.map(cellDe);if(K.length>1&&C.every(function(x){return x})){var row=C.filter(function(x){return x!=="skip"});if(row.length&&row.every(function(x){return x.k==="in"})){B.push({k:"row",row:row});nR++}else row.forEach(function(x){B.push({k:"row",row:[x]});nR++});return}
+    if(dp>4){ok=false;return}
+    K.forEach(function(k){walk(k,dp+1)})};
+  $$(":scope>*",xi).forEach(function(k){walk(k,0)});
+  return ok&&nIn&&nR<=9?B:null}
+function fmOk(){if(!xOn()||hpOk()||ficheVue()||R.classList.contains("v2-mcl"))return false;if($(".sheet.on:not(#xsheet),.pcov:not([hidden])"))return false;if(typeof fxOk==="function"&&fxOk())return false;return fmBlocs()}
+function fmRendu(B){var xs=d.getElementById("x-s"),cv=courant(),cap=((PG.filter(function(p){return p[0]===cv})[0]||[])[1])||"";
+  var h='<i class="vl-veil" data-v2fm="x"></i><div class="vl-sh"><i class="vl-grab"></i><button type="button" class="vl-x" data-v2fm="x" aria-label="Fermer">'+ic("croix",1.8)+'</button>'+
+   '<span class="vl-cap">'+esc(cap||xTitre())+'</span><b class="vl-t">'+esc(xTitre())+'</b>'+(xs&&txt(xs)?'<span class="vl-s">'+esc(txt(xs))+"</span>":'<span class="vl-s"></span>')+'<div class="fm-z">',card=[],n=0,fl=function(){if(card.length){h+='<div class="vl-card fm-card">'+card.join("")+"</div>";card=[]}};
+  B.forEach(function(b,bi){
+    if(b.k==="seg"){fl();h+='<div class="vl-seg fm-seg'+(b.wrap?' fm-wr':'')+'">'+b.R.map(function(r,ri){return '<button type="button" data-v2fs="'+bi+'|'+ri+'">'+esc(txt($("b",r))||txt(r))+"</button>"}).join("")+"</div>"}
+    else if(b.k==="row"){card.push('<div class="fm-r">'+b.row.map(function(c,ci){if(c.k==="btn")return '<button type="button" class="fm-f fm-bt" data-v2fk="'+bi+'|'+ci+'"><span class="fm-bl">'+esc(c.lab)+(c.sub?'<small>'+esc(c.sub)+'</small>':'')+'</span>'+(c.val?'<b class="'+(c.al?"rg":"")+'" data-v2fv="'+bi+'|'+ci+'">'+esc(c.val)+'</b>':"")+'<i>›</i></button>';if(c.k==="file")return '<button type="button" class="fm-f" data-v2ff="'+bi+'|'+ci+'">'+ic("plus",1.6)+'<span data-v2fn="'+bi+'|'+ci+'"></span></button>';var x=c.x,ta=x.tagName==="TEXTAREA",se=x.tagName==="SELECT";
+      var at=' data-v2fi="'+bi+'|'+ci+'" aria-label="'+esc(c.lab)+'" placeholder="'+esc(c.lab||x.placeholder||"")+'"';
+      if(se)return '<label class="fm-c"><small>'+esc(c.lab)+'</small><select'+at+'>'+$$("option",x).map(function(o,oi){return '<option value="'+esc(o.value)+'">'+esc(txt(o))+"</option>"}).join("")+"</select></label>";
+      return '<label class="fm-c">'+(ta?'<textarea rows="2"'+at+'></textarea>':'<input type="'+esc(x.type==="password"?"password":x.type==="email"?"email":x.type==="tel"?"tel":x.type==="date"?"date":"text")+'"'+(x.getAttribute("inputmode")?' inputmode="'+esc(x.getAttribute("inputmode"))+'"':"")+(x.getAttribute("autocapitalize")?' autocapitalize="'+esc(x.getAttribute("autocapitalize"))+'"':"")+' autocomplete="off"'+at+">")+(c.u?'<em class="fm-u">'+esc(c.u)+'</em>':"")+"</label>"}).join("")+"</div>")}
+    else if(b.k==="p"){fl();h+='<span class="tv-tx fm-p">'+esc(b.t)+"</span>"}
+    else if(b.k==="err"){fl();h+='<span class="fm-err" data-v2fe hidden></span>'}});
+  fl();h+='</div><div class="vl-fill"></div>';
+  var F=$$("#x-foot button").filter(function(b){return b.getClientRects().length});
+  h+='<div class="vl-ft">'+F.slice(-2).map(function(b,i,a){return '<button type="button" class="vl-b'+(b.classList.contains("go")||i===a.length-1?" go":"")+'" data-v2fb="'+(F.length-a.length+i)+'">'+esc(txt(b))+"</button>"}).join("")+"</div></div>";
+  return h}
+function fmMaj(L,B){var f=d.activeElement;
+  $$("[data-v2fi]",L).forEach(function(i){var k=i.getAttribute("data-v2fi").split("|"),c=B[+k[0]]&&B[+k[0]].row&&B[+k[0]].row[+k[1]];if(c&&i!==f&&i.value!==c.x.value)i.value=c.x.value});
+  $$("[data-v2fs]",L).forEach(function(b){var k=b.getAttribute("data-v2fs").split("|"),r=B[+k[0]]&&B[+k[0]].R&&B[+k[0]].R[+k[1]];if(r){var on=r.getAttribute("aria-checked")==="true"||r.getAttribute("aria-pressed")==="true"||r.getAttribute("aria-selected")==="true"||r.classList.contains("on");b.classList.toggle("on",on)}});
+  $$("[data-v2fv]",L).forEach(function(v){var k=v.getAttribute("data-v2fv").split("|"),c=B[+k[0]]&&B[+k[0]].row&&B[+k[0]].row[+k[1]];if(c&&c.k==="btn"){var bb=$(":scope>b",c.el),t=bb?txt(bb):"";if(v.textContent!==t)v.textContent=t;v.classList.toggle("rg",c.el.classList.contains("al"))}});
+  $$("[data-v2fn]",L).forEach(function(sp){var k=sp.getAttribute("data-v2fn").split("|"),c=B[+k[0]].row[+k[1]],t=c.n?txt(c.n):"Ajouter un fichier";if(sp.textContent!==t)sp.textContent=t});
+  var e=$("[data-v2fe]",L),re=B.filter(function(b){return b.k==="err"})[0];if(e&&re){var t=re.el.hidden?"":txt(re.el);if(e.textContent!==t)e.textContent=t;e.hidden=!t}
+  $$("[data-v2fb]",L).forEach(function(b){var r=$$("#x-foot button").filter(function(x){return x.getClientRects().length})[+b.getAttribute("data-v2fb")];if(r){b.disabled=!!r.disabled;var t=txt(r);if(b.textContent!==t)b.textContent=t}})}
+function fmVeille(){var B=fmOk(),L=$(".v2-fmw",V);
+  if(!B){FMB=null;if(L&&!L.hidden){L.hidden=true;L._k=""}if(R.classList.contains("v2-fmo"))R.classList.remove("v2-fmo");return}
+  if(!L){L=d.createElement("div");L.className="v2-lgw v2-fmw";V.appendChild(L);
+    L.addEventListener("click",function(e){var b=e.target.closest("[data-v2fm],[data-v2fs],[data-v2ff],[data-v2fk],[data-v2fb]");if(!b||!FMB)return;vibre();var k;
+      if(b.hasAttribute("data-v2fm")){var bk=d.getElementById("x-back"),xc=d.getElementById("x-close");if(bk&&!bk.hidden)bk.click();else if(xc)xc.click()}
+      else if((k=b.getAttribute("data-v2fs"))){k=k.split("|");var r=FMB[+k[0]].R[+k[1]];if(r)r.click()}
+      else if((k=b.getAttribute("data-v2fk"))){k=k.split("|");var cb=FMB[+k[0]].row[+k[1]];if(cb)cb.el.click()}
+      else if((k=b.getAttribute("data-v2ff"))){k=k.split("|");var c=FMB[+k[0]].row[+k[1]];if(c)c.x.click()}
+      else if((k=b.getAttribute("data-v2fb"))!=null){var rb=$$("#x-foot button").filter(function(x){return x.getClientRects().length})[+k];if(rb)rb.click()}
+      [40,160,450].forEach(function(ms){setTimeout(veille,ms)})});
+    var pousse=function(e){var i=e.target.closest("[data-v2fi]");if(!i||!FMB)return;var k=i.getAttribute("data-v2fi").split("|"),c=FMB[+k[0]]&&FMB[+k[0]].row[+k[1]];if(!c)return;
+      if(c.x.tagName==="SELECT"){c.x.value=i.value}else{var pr=c.x.tagName==="TEXTAREA"?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(pr,"value").set.call(c.x,i.value)}
+      try{c.x.dispatchEvent(new Event("input",{bubbles:true}));if(e.type==="change")c.x.dispatchEvent(new Event("change",{bubbles:true}))}catch(_){}};
+    L.addEventListener("input",pousse);L.addEventListener("change",pousse)}
+  FMB=B;var key=xTitre()+"|"+B.map(function(b){return b.k+(b.row?b.row.map(function(c){return c.x?(c.x.id||c.x.name||c.lab):c.lab}).join(","):b.R?b.R.length:"")}).join(";")+"|"+$$("#x-foot button").length;
+  if(L._k!==key){L._k=key;L.innerHTML=fmRendu(B)}L.hidden=false;if(!R.classList.contains("v2-fmo"))R.classList.add("v2-fmo");fmMaj(L,B)}
 function dvfVeille(){var vl=!!d.querySelector(".vov:not([hidden]) .vla");if(R.classList.contains("v2-vla")!==vl)R.classList.toggle("v2-vla",vl);lgVeille();var ok=dvfOk();if(R.classList.contains("v2-dvf")!==ok)R.classList.toggle("v2-dvf",ok);
   if(!ok){if(DVF&&DVF.w){DVF.w.remove();DVF=null}return}
   var r;try{r=dvfRendu()}catch(e){try{console.error(e)}catch(_){}R.classList.remove("v2-dvf");return}
