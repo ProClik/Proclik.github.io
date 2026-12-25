@@ -906,17 +906,21 @@ function corpsReseaux(V){var sem=$(".rs-sem",V);if(!sem)return null;
   var dm=$(".rs-demo",V);if(dm&&!dm.classList.contains("rf-cache"))dm.classList.add("rf-cache");
   if(dm)h+='<p class="rf-dm">'+esc(txt(dm))+'</p>';
   return h}
-function pgSync(v){var V=vue(v);if(!V||!tel()||!PG[v])return;/* 8/12 : l'Accueil n'a pas de fiche PG (erreur « tete » à chaque changement de taille) */ var c=PG[v],t=$("#rfpgh",V);
+/* 25/12 sous le nouvel Espace (html.v2), la tête de page d'avant (#rfpgh) n'est pas vue : pas dessinée (~0,1 s de moins à chaque changement de page
+   sur un téléphone lent) ; elle est rattrapée dès qu'une fenêtre d'avant s'affiche (v2-fen). Chantiers garde sa tête (lue par les sous-pages). */
+var PGDU={};function v2Cache(v){var c=root.classList;return v!=="chantiers"&&c.contains("v2")&&!c.contains("v2-fen")}
+new MutationObserver(function(){if(root.classList.contains("v2-fen")){var v=courant();if(PGDU[v]){delete PGDU[v];pgSync(v)}}}).observe(root,{attributes:true,attributeFilter:["class"]});
+function pgSync(v){var V=vue(v);if(!V||!tel()||!PG[v])return;var V2C=v2Cache(v);if(V2C)PGDU[v]=1;else delete PGDU[v];/* 8/12 : l'Accueil n'a pas de fiche PG (erreur « tete » à chaque changement de taille) */ var c=PG[v],t=$("#rfpgh",V);
   if(!t){t=d.createElement("div");t.id="rfpgh";t.className="rfx rfpgh";V.insertBefore(t,V.firstChild)}
   else if(V.firstChild!==t)V.insertBefore(t,V.firstChild);
-  var h=pgTete(v);if(t._h!==h){var fi=t.contains(d.activeElement)&&d.activeElement.dataset.rfgq;t._h=h;t.innerHTML=h;if(fi){var ni=$("[data-rfgq]",t);if(ni)ni.focus()}}
+  var h=V2C?t._h:pgTete(v);if(t._h!==h){var fi=t.contains(d.activeElement)&&d.activeElement.dataset.rfgq;t._h=h;t.innerHTML=h;if(fi){var ni=$("[data-rfgq]",t);if(ni)ni.focus()}}
   if(c.corps){var cb=c.corps(V),k=$("#rfpgc",V);if(cb==null){if(k)k.parentNode.removeChild(k)}else{if(!k){k=d.createElement("div");k.id="rfpgc";k.className="rfx rfpgc rfpgc-"+v}if(t.nextSibling!==k)V.insertBefore(k,t.nextSibling);if(k._h!==cb){k._h=cb;k.innerHTML=cb}}}
   if(c.q){var qo2=$(c.q+" input",V),pi=$("[data-rfgq]",t);if(qo2&&pi&&d.activeElement!==pi&&pi.value!==qo2.value)pi.value=qo2.value}
   /* 9/12 fluidité : fait tout de suite (avant : à l'image suivante, les tuiles s'agrandissaient sous les yeux) */
   if(v==="chantiers"&&$(".chw-tete.rf-cache",V))(function(){var g=$(".chw-g",V),nb=$("#rfnav .rf-pil");if(!g||!g.offsetParent)return;
     /* la fiche chantier : les tuiles prennent toute la place jusqu'à la barre (pas de vide en bas) */
     var bas=(nb?nb.getBoundingClientRect().top:innerHeight-80)-12,h=Math.floor(bas-g.getBoundingClientRect().top);if(h>200&&Math.abs(h-g.offsetHeight)>2){g.style.height=h+"px";g.style.alignContent="stretch"}})();
-  if(!V.classList.contains("rfpg"))V.classList.add("rfpg");majBas(V)}
+  if(!V.classList.contains("rfpg"))V.classList.add("rfpg");if(!V2C)majBas(V)}
 /* 8/12 0h34 RÈGLE Cyril : s'adapter à toutes les tailles. Le bas de page suit la barre du bas, ou la barre d'outils d'une fenêtre
    (barre du bas cachée), et se recalcule quand la taille change (rotation, barre Safari, fenêtre PC) : rien ne passe dessous. */
 function majBas(V){var nb=$("#rfnav .rf-pil"),r=nb&&nb.getBoundingClientRect();if(!r||!r.height){var o=$("#rfout");r=o&&o.getBoundingClientRect()}

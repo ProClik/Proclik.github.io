@@ -145,7 +145,14 @@ function ici(e){if(!K.size||!e||e.nodeType!==1){K=new Set();return}var S=AN.get(
 /* éléments ajoutés : eux et tout ce qu'ils contiennent, plus leurs frères d'avant pour les règles « + » et « ~ » */
 function neuf(a,S){if(!a||a.nodeType!==1||!S.size)return;var X=AD.get(a);if(!X)AD.set(a,new Set(S));else S.forEach(function(t){X.add(t)})}
 function teste(e,t){var m;try{m=e.matches(t[1])}catch(_){return}cl(e,t[0],m)}
-function passe(){prevu=false;var M=AN;AN=new Map();var vu=new Map();
+/* 25/12 sous le nouvel Espace (html.v2 sans fenêtre d'avant), les pages d'avant (.app .view) sont cachées : leurs marques attendent
+   (moins de travail à chaque changement de page sur un téléphone lent) et sont posées dès qu'une fenêtre d'avant s'affiche (v2-fen) */
+var DN=new Map(),DA=new Map();function cache(){var c=H.classList;return c.contains("v2")&&!c.contains("v2-fen")}
+function garde(Q,a,S){var X=Q.get(a);if(!X)Q.set(a,new Set(S));else S.forEach(function(t){X.add(t)})}
+function rattrape(){if(!DN.size&&!DA.size)return;DN.forEach(function(S,a){garde(AN,a,S)});DA.forEach(function(S,a){garde(AD,a,S)});DN=new Map();DA=new Map();if(!prevu){prevu=true;Promise.resolve().then(passe)}}
+function dansVue(a){return a.closest&&!!a.closest("body>.app .view")}
+function passe(){prevu=false;var M=AN;AN=new Map();var vu=new Map(),CA=cache();
+  if(CA){var HA=new Map();M.forEach(function(S,a){if(dansVue(a)){garde(DN,a,S);M.delete(a);var up=a.closest(".view").parentElement;if(up)garde(HA,up,S)}});HA.forEach(function(S,a){garde(M,a,S)});/* les parents hors de la page (body, html) sont faits tout de suite */AD.forEach(function(S,a){if(dansVue(a)){garde(DA,a,S);AD.delete(a)}})}
   M.forEach(function(S,a){if(!a.isConnected)return;var L=[];S.forEach(function(t){L.push(t)});for(var x=0;x<SANS.length;x++)L.push(SANS[x]);
     for(var e=a,n=0;e&&e.nodeType===1;e=e.parentElement,n++){var V=vu.get(e);if(!V)vu.set(e,V=new Set());
       for(var i=0;i<L.length;i++){var t=L[i];if(V.has(t))continue;V.add(t);teste(e,t);
@@ -153,9 +160,9 @@ function passe(){prevu=false;var M=AN;AN=new Map();var vu=new Map();
   AD.forEach(function(S,a){if(!a.isConnected)return;S.forEach(function(t){var Q;try{Q=a.querySelectorAll(t[1])}catch(_){return}var A=a.getElementsByClassName(t[0]),Z=new Set(Q);
     for(var j=A.length-1;j>=0;j--)if(!Z.has(A[j]))A[j].classList.remove(t[0]);for(var k=0;k<Q.length;k++)cl(Q[k],t[0],true);teste(a,t);
     if(t[3])for(var p=a.previousElementSibling,k2=0;p&&k2<40;p=p.previousElementSibling,k2++)teste(p,t)})});AD=new Map()}
-window.PCHASM=tout;window.PCHAST=T;
+window.PCHASM=tout;window.PCHASR=rattrape;window.PCHAST=T;
 var MO=window.PCMutationObserverOrig||window.MutationObserver;
-var mo=new MO(function(R){for(var i=0;i<R.length;i++){var r=R[i],t=r.target;
+var mo=new MO(function(R){if((DN.size||DA.size)&&!cache())rattrape();for(var i=0;i<R.length;i++){var r=R[i],t=r.target;
   if(r.type==="attributes"){var an=r.attributeName;if(an==="style")continue;
     if(an==="class"){var o=String(r.oldValue||"").split(/\s+/),c=t.classList,ch=false;o.forEach(function(x){if(x&&!/^pc[mh]-/.test(x)&&!c.contains(x)){veut("."+x);ch=true}});for(var q=0;q<c.length;q++)if(!/^pc[mh]-/.test(c[q])&&o.indexOf(c[q])<0){veut("."+c[q]);ch=true}if(!ch)continue;de(t);neuf(t,K)}
     else{veut("@"+an);de(t)}neuf(t,K);ici(t)}
