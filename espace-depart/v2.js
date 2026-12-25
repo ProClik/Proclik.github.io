@@ -132,7 +132,13 @@ function arrive(){if(EVF)evFerme(true);if(FP)fpFerme(true);var vn=L[((Math.round
 /* la page de l'Espace actuel est ouverte dessous (ses données, ses boutons) */
 /* 25/12 « tout seul » : l'Accueil du nouvel Espace lit ses données lui-même (PCF2) : l'Accueil d'avant n'est plus ouvert dessous */
 var SEUL={accueil:1,planning:1};
-function ancien(v){if(SEUL[v]&&!/[?&]v2seul=0\b/.test(location.search))return;var b=$("#nb-"+v);if(b&&b.dataset.v&&b.getAttribute("aria-selected")!=="true"){try{b.click()}catch(e){}}}
+/* 25/12 « tout seul » (suite) : ces pages d'avant se redessinent d'elles-mêmes quand on touche leur onglet (devis.js, depenses.js…) :
+   un onglet caché suffit pour remettre leurs lignes à jour, sans faire changer de page tout l'Espace d'avant (~0,1-0,3 s de moins) ;
+   la toute première fois, la vraie page est ouverte comme avant */
+var DOUX={depenses:1,devis:1,produits:1,reseaux:1,clients:1,factures:1},DVU={};
+function ancien(v){var q=/[?&]v2seul=0\b/.test(location.search);if(SEUL[v]&&!q)return;
+  if(DOUX[v]&&!q&&DVU[v]){var tb=d.createElement("button");tb.type="button";tb.hidden=true;tb.setAttribute("role","tab");tb.dataset.v=v;tb.className="v2-doux";d.body.appendChild(tb);try{tb.click()}catch(e){}tb.remove();return}
+  DVU[v]=1;var b=$("#nb-"+v);if(b&&b.dataset.v&&b.getAttribute("aria-selected")!=="true"){try{b.click()}catch(e){}}}
 function aller(v){var i=idx(v),o=wrap(i-POS);if(Math.abs(o)<.01){arrive();return}vibre();va(POS+o,340)}
 
 /* les pages voisines sont préparées au repos : jamais de page vide pendant un geste */
