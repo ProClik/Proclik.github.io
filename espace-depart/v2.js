@@ -1160,10 +1160,12 @@ d.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(EVF)evFer
    (la vraie tuile de Mon équipe, ouverte invisible dessous) ; une demande d'absence : Refuser / Accepter (mêmes fonctions). */
 var EQT=ssG("pc-v2-eqt","auj");
 function hm2(t){return String(t||"").replace(/(\d+)h(\d\d)/g,function(_,h,m){return h+":"+m})}
+function eqDates(du,au){var J=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."],x=new Date(du+"T12:00:00"),y=new Date(au+"T12:00:00"),f=function(z){return J[z.getDay()]+" "+z.getDate()},m=function(z){return " "+MO3[z.getMonth()]};
+  if(du===au)return "le "+f(x)+m(x);return "du "+f(x)+(x.getMonth()!==y.getMonth()?m(x):"")+" au "+f(y)+m(y)}
 function eqLignes(){var Q=window.PCEQ,k0=iso(auj()),C=X.CH||{},A=(Q.absences?Q.absences():[]),L=[];
-  if(EQT==="conges"){A.slice().sort(function(a,b){return (a.st==="att"?0:1)-(b.st==="att"?0:1)}).forEach(function(a,i){L.push({t:a.qui+" · "+((Q.ABS||{})[a.ty]||"Absence"),s:a.du===a.au?"le "+jourMoisL(a.du):"du "+jourMoisL(a.du)+" au "+jourMoisL(a.au),v:"",e:a.st==="att"?"À répondre":a.st==="ok"?"Accepté":"Refusé",r:a.st==="att",abs:a})});return L}
+  if(EQT==="conges"){A.slice().sort(function(a,b){return (a.st==="att"?0:1)-(b.st==="att"?0:1)}).forEach(function(a,i){var ty=(Q.ABS||{})[a.ty]||"Absence",nj=Math.round((new Date(a.au+"T12:00:00")-new Date(a.du+"T12:00:00"))/864e5)+1;L.push({t:a.qui,s:(/^cong/i.test(ty)?"":ty+" · ")+eqDates(a.du,a.au),v:nj>0?nj+" jour"+(nj>1?"s":""):"",e:a.st==="att"?"À accepter":a.st==="ok"?"Accepté":"Refusé",o:a.st==="att",abs:a})});return L}
   Q.EQ.forEach(function(p){var w=Q.get(k0,p.n),ab=A.filter(function(a){return a.qui===p.n&&a.st==="ok"&&a.du<=k0&&a.au>=k0})[0];
-    if(EQT==="tous"){L.push({t:p.n,s:(p.r||"")+(w&&C[w]?" · "+C[w].n:""),v:"",e:"",p:p.n});return}
+    if(EQT==="tous"){L.push({t:p.n,s:(p.r||"")+(w&&C[w]?" · "+C[w].n:""),v:"",e:"Salarié",p:p.n});return}
     if(ab)L.push({t:p.n,s:(Q.ABS||{})[ab.ty]||"Absent",v:"",e:"Absent",p:p.n});
     else if(w&&C[w])L.push({t:p.n,s:C[w].n+(C[w].v?" · "+C[w].v:""),v:hm2(Q.heures?Q.heures(w,k0):"").replace(/\b0(\d):/g,"$1:").replace(" – ","\u2009–\u2009"),e:"Sur chantier",p:p.n});
     else if(w)L.push({t:p.n,s:Q.nomCase?Q.nomCase(w):w,v:"",e:"",p:p.n});
