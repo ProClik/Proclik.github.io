@@ -612,7 +612,18 @@ function choix(O){var w=d.createElement("div");w.className="v2-oc";w.innerHTML='
 
 Object.keys(GEN).forEach(function(v){RENDU[v]=genRendu;if(PLUS[v])return;PLUS[v]=function(){var c=window.RFV2&&RFV2.PG[v],V=vueOld(v),a=c&&c.add&&V&&$$(c.add,V).filter(function(b){return !b.hidden})[0];if(a){a.click();return}return false}});
 RENDU.chantiers=function(v,el){var f=chFiche(el);el.classList.toggle("v2-fch",f!=null);return f!=null?f:genRendu(v,el)};
-var PLCH=PLUS.chantiers;PLUS.chantiers=function(){if(chVue()!=null){if(chClic("[data-chscan]"))return;}return PLCH()};
+var PLCH=PLUS.chantiers;PLUS.chantiers=function(){if(chVue()!=null){if(chClic("[data-chscan]"))return;}if(window.PCCH&&PCCH.nouveau){nchFen();return}return PLCH()};
+/* + de Chantiers (maquette) : fenêtre « Nouveau chantier » : depuis un devis accepté (sans chantier) ou sans devis
+   (petit dépannage, régie) ; les deux ouvrent le formulaire de création de l'Espace (même enregistrement). */
+function devisAcceptes(){var C=X.CH||{},avec={};Object.keys(C).forEach(function(id){if(C[id].dv)avec[C[id].dv]=1});
+  return (X.D||[]).filter(function(d){return /^(signed|ok|accepted|acc)$/.test(d.statut)&&!avec[d.id]}).map(function(d){var t=null;try{t=X.tot&&d.L?X.tot(d):null}catch(_){}var o=(X.DOS||{})[d.dos]||{};return {d:d,n:d.client||o.n||"Client",s:"D"+String(d.id)+" · "+(d.titre||""),m:t?eur(t.ttc):"",dos:d.dos,v:o.v||d.ville||"",t:d.titre||""}})}
+function nchFen(){var L=devisAcceptes(),ini=function(n){return String(n).replace(/^(M\.|Mme|Mlle|MM\.)\s+/,"").split(/\s+/).map(function(w){return w.charAt(0)}).join("").slice(0,2).toUpperCase()};
+  var h='<div class="v2-evv" data-v2nc="x"></div><div class="v2-evb v2-nch" role="dialog" aria-label="Nouveau chantier"><i class="v2-evp"></i><button type="button" class="v2-evx v2-ncx" data-v2nc="x" aria-label="Fermer">'+ic("croix",1.8)+'</button><div class="v2-evt">Nouveau chantier</div>'+
+    (L.length?'<div class="v2-ncs">Depuis un devis accepté</div>'+L.slice(0,3).map(function(o,i){return '<button type="button" class="v2-ncl" data-v2nc="'+i+'"><span class="v2-nci">'+esc(ini(o.n))+'</span><span class="x"><b>'+esc(o.n)+"</b><small>"+esc(o.s)+"</small></span>"+(o.m?"<em>"+esc(o.m)+"</em>":"")+ic("chev",1.6)+"</button>"}).join(""):"")+
+    '<div class="v2-ncs">Sans devis</div><button type="button" class="v2-ncl" data-v2nc="s"><span class="v2-nci">'+ic("plus",1.6)+'</span><span class="x"><b>Créer un chantier sans devis</b><small>Petit dépannage, travaux en régie…</small></span>'+ic("chev",1.6)+"</button></div>";
+  evFerme(true);var w=d.createElement("div");w.className="v2-ev";w.innerHTML=h;d.getElementById("v2").appendChild(w);EVF=w;requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("on")})});
+  w.addEventListener("click",function(e){var b=e.target.closest("[data-v2nc]");if(!b)return;vibre();var k=b.dataset.v2nc;evFerme();if(k==="x")return;
+    setTimeout(function(){if(k==="s")PCCH.nouveau(null);else{var o=L[+k];if(o)PCCH.nouveau({cli:o.dos,t:o.t,v:o.v,dv:String(o.d.id)})}[60,250].forEach(function(ms){setTimeout(veille,ms)})},120)})}
 P.ret="M15 6l-6 6 6 6";
 /* ============================== FICHE DU CHANTIER (maquette « Alpes Kiné · Chantier ») ==============================
    Carte : il vous reste · % (marge du chantier), dépenses / prévu, barre d'avancement. Onglets Préparer / Sur place / Suivre.

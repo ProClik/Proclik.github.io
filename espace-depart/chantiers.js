@@ -3587,7 +3587,7 @@ function nouveau(){var CC=clientsChoix(),K=CC.map(function(x){return x.k}),CI={}
   $('#nc-ok').addEventListener('click',function(){garder();if(!NC.t.trim()){$('#nc-t').focus();return}creer(NC);NC=null;});});}
 function dt(s){var d=new Date(s+'T12:00:00');return isNaN(d)?'':d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'numeric'})}
 function creer(n){var o=dos({dos:n.cli}),id='c'+Date.now().toString(36);
- CH[id]={id:id,dos:n.cli,n:o?o.n:'Client',v:n.v||(o&&o.v)||'',t:n.t.trim(),st:'start',dv:'',d1:n.d1||'',d2:n.d2||n.d1||'',dates:(n.d1?dt(n.d1)+(n.d2&&n.d2!==n.d1?' → '+dt(n.d2):''):'dates à fixer'),
+ CH[id]={id:id,dos:n.cli,n:o?o.n:'Client',v:n.v||(o&&o.v)||'',t:n.t.trim(),st:'start',dv:n.dv||'',d1:n.d1||'',d2:n.d2||n.d1||'',dates:(n.d1?dt(n.d1)+(n.d2&&n.d2!==n.d1?' → '+dt(n.d2):''):'dates à fixer'),
   ouv:[['Travaux',100,0]],fin:{ht:0,tva:10,ac:0},four:[],fst:{},prev:0,reel:[],notes:[],ph:[],docs:[],avis:{on:true,quand:'lendemain'}};
  if(o){o.k='chantier';o.ch=id}saveCH();
  if(window.PCPLAN&&PCPLAN.chantier&&n.d1)PCPLAN.chantier(CH[id],n.d1,n.d2||n.d1);
@@ -3726,6 +3726,8 @@ window.PCCH.v2=function(id){var c=CH[id==null?cur:id];if(!c)return null;var m=wi
   conv:{nl:nonLus(c),n:((c.part||{}).msgs||[]).length},docs:{n:(c.docs||[]).length+(c.scans||[]).length},
   cli:{t:d0?(d0.prenom?d0.prenom+' '+(d0.nom||''):d0.contact||d0.n||c.n):c.n},
   der:ph0?{t:String(ph0[0]||''),s:String(ph0[1]||'').split(/\s*[:.]\s*/)[0]}:null}};
+/* 25/12 nouvel Espace (maquette) : « Nouveau chantier » depuis un devis accepté = le même formulaire, déjà rempli */
+window.PCCH.nouveau=function(p){NC=p?Object.assign({},p):null;nouveau()};
 if(X.setCurCh)liste();
 setTimeout(scanReprendre,1200);
 })();
