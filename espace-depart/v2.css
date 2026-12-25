@@ -778,3 +778,78 @@ html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z
 html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) #vov-f .vla-ft .vbtn{background:transparent!important;color:var(--v-tx)!important;border:1px solid var(--v-ln)!important;box-shadow:none!important;font-weight:500!important}
 html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) #vov-f .vla-ft .vbtn.go{border:1.5px solid var(--v-tx)!important;font-weight:600!important}
 html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) #vov-x{width:36px!important;min-width:36px!important;padding:0!important;font-size:0!important;display:grid!important;place-items:center!important;border-radius:50%!important}html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) #vov-x svg{width:16px!important;height:16px!important;margin:0!important}html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) #vov-x::before,html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) #vov-x::after{margin:0!important}
+/* 25/12 Modifier la ligne : Quantité, Prix et Travail en lignes comme la maquette (nom à gauche, valeur et − / + à droite) */
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-c.vla-w:not(.vla-trl){display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:12px 14px!important}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-c.vla-w:not(.vla-trl)>.vla-l2{grid-column:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-c.vla-w:not(.vla-trl)>.vla-st{grid-column:2;grid-row:1;margin:0!important;gap:8px!important}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-c.vla-w:not(.vla-trl)>.vla-m2,html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-c.vla-w:not(.vla-trl)>.vla-ch{grid-column:1 / -1}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-st .vla-big{font-size:17px!important;font-weight:600!important;min-width:2ch}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-st .vla-sb{width:36px!important;height:36px!important;min-width:36px!important}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-st .vla-u{font-size:15px!important;font-weight:600!important}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-2{grid-template-columns:1fr!important;gap:10px!important}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-2>.vla-c.vla-w:not(.vla-trl)>.vla-wh{grid-column:1}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-2>.vla-c.vla-w:not(.vla-trl)>.vla-pr{grid-column:2;grid-row:1;margin:0!important;flex-direction:column;align-items:flex-end;gap:0}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-pr .vla-big{font-size:17px!important;font-weight:600!important}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-pr .vla-u{font-size:15px!important;font-weight:600!important}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-trl{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:14px!important}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-trl>.vla-wh{grid-column:1}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-trl>#vl-gb{grid-column:2;grid-row:1;font-size:15px!important;font-weight:600!important;text-align:right}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-trl .vla-go{display:none}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-wh{font-size:15px!important;font-weight:500!important}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-st .vla-big,html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-pr .vla-big{width:5ch!important;max-width:7ch!important;padding:0 2px!important;background:transparent!important;text-align:right!important;border:0!important;box-shadow:none!important}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-st .vla-big{text-align:center!important;width:4ch!important}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-c.vla-w:not(.vla-trl) .vla-st,html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-c.vla-w:not(.vla-trl) .vla-l2,html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-c.vla-w:not(.vla-trl) .vla-num{border:0!important;box-shadow:none!important;padding-bottom:0!important}
+html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-c.vla-w:not(.vla-trl)::after,html.v2.v2-vla body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10) .vla-c.vla-w:not(.vla-trl)::before{display:none!important}
+
+/* 25/12 feuille « Modifier la ligne » comme la maquette (v2.js lgRendu) */
+html.v2-vla #v2{visibility:visible!important;pointer-events:auto!important}
+html.v2-vla #v2>:not(.v2-lgw){visibility:hidden!important}
+html.v2-vla #v2 .v2-lgw:not([hidden]){visibility:visible!important}
+#v2 .v2-lgw{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;justify-content:flex-end}
+#v2 .v2-lgw[hidden]{display:none}
+#v2 .v2-lgw .vl-veil{position:absolute;inset:0;background:rgba(20,22,26,.28)}
+#v2 .v2-lgw .vl-sh{position:relative;display:flex;flex-direction:column;gap:0;max-height:calc(100% - max(env(safe-area-inset-top),20px) - 34px);height:calc(100% - max(env(safe-area-inset-top),20px) - 34px);background:var(--v-bg);border-radius:22px 22px 0 0;padding:8px 16px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box;color:var(--v-tx);box-shadow:0 -6px 30px rgba(0,0,0,.12)}
+#v2 .v2-lgw .vl-grab{display:block;width:36px;height:4px;border-radius:3px;background:var(--v-ln,rgba(0,0,0,.14));margin:0 auto 10px;flex:none}
+#v2 .v2-lgw .vl-x{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--v-ln,rgba(0,0,0,.12));background:var(--v-cd);color:var(--v-tx);display:grid;place-items:center;padding:0}
+#v2 .v2-lgw .vl-x svg{width:14px;height:14px}
+#v2 .v2-lgw .vl-cap{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--v-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:44px;flex:none}
+#v2 .v2-lgw .vl-t{font-size:22px;font-weight:500;letter-spacing:-.02em;line-height:1.2;margin:6px 44px 2px 0;flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#v2 .v2-lgw .vl-s{font-size:13px;color:var(--v-mu);margin-bottom:12px;flex:none}
+#v2 .v2-lgw .vl-card{background:var(--v-cd);border-radius:14px;overflow:hidden;flex:none}
+#v2 .v2-lgw .vl-r{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;min-height:54px;box-sizing:border-box}
+#v2 .v2-lgw .vl-r+.vl-r{border-top:1px solid var(--v-bg)}
+#v2 .v2-lgw .vl-k{flex:1;min-width:0;font-size:15px;display:flex;flex-direction:column}
+#v2 .v2-lgw .vl-k small{font-size:11.5px;color:var(--v-mu);margin-top:2px}
+#v2 .v2-lgw .vl-st{display:flex;align-items:center;gap:6px;flex:none}
+#v2 .v2-lgw .vl-st button{width:34px;height:34px;border-radius:50%;border:0;background:var(--v-bg);color:var(--v-tx);font-size:18px;line-height:1;padding:0}
+#v2 .v2-lgw .vl-st label{display:flex;align-items:baseline;justify-content:center;gap:3px;min-width:84px}
+#v2 .v2-lgw .vl-st input{width:5ch;border:0;background:transparent;color:var(--v-tx);font:inherit;font-size:16px;font-weight:600;text-align:right;padding:0;outline:none;font-variant-numeric:tabular-nums}
+#v2 .v2-lgw .vl-st em{font-style:normal;font-size:15px;font-weight:600}
+#v2 .v2-lgw .vl-h{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--v-mu);margin:14px 2px 6px;flex:none}
+#v2 .v2-lgw .vl-seg{display:flex;background:var(--v-g2,rgba(0,0,0,.06));border-radius:12px;padding:3px;flex:none}
+#v2 .v2-lgw .vl-seg button{flex:1;min-width:0;height:34px;border:0;background:transparent;color:var(--v-tx);font:inherit;font-size:13px;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+#v2 .v2-lgw .vl-seg button.on{background:var(--v-cd);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#v2 .v2-lgw .vl-ua{margin-top:6px;height:38px;border-radius:10px;border:0;background:var(--v-cd);color:var(--v-tx);font:inherit;padding:0 12px;flex:none}
+#v2 .v2-lgw .vl-prod{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#v2 .v2-lgw .vl-q{display:flex;align-items:center;gap:8px;padding:0 14px;height:48px;border-bottom:1px solid var(--v-bg);color:var(--v-mu)}
+#v2 .v2-lgw .vl-q svg{width:16px;height:16px;flex:none}
+#v2 .v2-lgw .vl-q input{flex:1;min-width:0;border:0;background:transparent;color:var(--v-tx);font:inherit;font-size:15px;outline:none;-webkit-appearance:none}
+#v2 .v2-lgw .vl-pr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:var(--v-tx);font:inherit;padding:10px 14px;min-height:52px;box-sizing:border-box}
+#v2 .v2-lgw .vl-pr+.vl-pr,#v2 .v2-lgw [data-v2lsugs]>.vl-pr:first-child{border-top:1px solid var(--v-bg)}
+#v2 .v2-lgw .vl-pr span{flex:1;min-width:0;display:flex;flex-direction:column}
+#v2 .v2-lgw .vl-pr b{font-weight:400;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#v2 .v2-lgw .vl-pr small{font-size:11.5px;color:var(--v-mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2 .v2-lgw .vl-pr i{font-style:normal;color:var(--v-mu);flex:none}
+#v2 .v2-lgw .vl-fill{flex:1}
+#v2 .v2-lgw .vl-ft{display:flex;gap:10px;margin-top:12px;flex:none}
+#v2 .v2-lgw .vl-b{flex:1;height:48px;border-radius:99px;border:1px solid var(--v-ln,rgba(0,0,0,.14));background:var(--v-cd);color:var(--v-tx);font:inherit;font-size:15px;font-weight:500}
+#v2 .v2-lgw .vl-b.go{border:1.5px solid var(--v-tx);font-weight:600}
+#v2 .v2-lgw .vl-b.arme{background:#D7372F;border-color:#D7372F;color:#fff}
+html.v2-xs #v2 .v2-lgw .vl-r{min-height:46px;padding-top:6px;padding-bottom:6px}
+html.v2-xs #v2 .v2-lgw .vl-h{margin-top:10px}
+html.v2-xs #v2 .v2-lgw .vl-t{font-size:19px}
+#v2 .v2-lgw .vl-seg button,#v2 .v2-lgw .vl-b,#v2 .v2-lgw .vl-st button{text-align:center}
+#v2 .v2-lgw .vl-st label{min-width:78px;justify-content:center}
+#v2 .v2-lgw .vl-st input{text-align:center;width:4.2ch}
+#v2 .v2-lgw .vl-seg{background:var(--v-g2,rgba(0,0,0,.06))}
+#v2 .v2-lgw .vl-seg button+button:not(.on){box-shadow:inset 1px 0 0 rgba(0,0,0,.04)}

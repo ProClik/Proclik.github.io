@@ -804,7 +804,56 @@ function dvfRendu(){var X1=dvfData(),k=X1.k,op=X1.op,et=(op.etape||"").toLowerCa
   var dispo=Math.max(200,innerHeight-(Math.round(innerHeight*0.04)+128+56+30)-(acts?96:0)),n=L.length,lh=Math.max(52,Math.min(62,Math.floor(dispo/Math.max(1,n))));
   h+=acts+'<div class="v2-cd v2-li v2-dfl" style="--lh:'+lh+'px">'+L.map(dvfLigne).join("")+"</div>";
   return {h:h,X:X1}}
-function dvfVeille(){var vl=!!d.querySelector(".vov:not([hidden]) .vla");if(R.classList.contains("v2-vla")!==vl)R.classList.toggle("v2-vla",vl);var ok=dvfOk();if(R.classList.contains("v2-dvf")!==ok)R.classList.toggle("v2-dvf",ok);
+/* 25/12 Cyril « la maquette et l'après n'ont rien à voir » : « Modifier la ligne » du vrai compte redessinée comme la feuille de la maquette
+   (Fournitures · nom, Quantité et Prix d'achat en lignes avec − / +, Unité, Travail, Changer de produit, Enlever la ligne / Enregistrer).
+   La feuille ne garde rien : chaque appui pousse la valeur dans le vrai champ de vrai.js (#vl-q, #vl-p, #vl-u, #vl-g, #vl-s…)
+   ou appuie sur le vrai bouton, donc l'enregistrement reste celui d'avant. */
+function lgRe(){var o=d.querySelector(".vov:not([hidden])");return o&&$(".vla",o)?o:null}
+function lgSet(id,v){var e=d.getElementById(id);if(!e)return;e.value=v;try{e.dispatchEvent(new Event("input",{bubbles:true}))}catch(_){}}
+function lgNb(x){var n=parseFloat(String(x||"").replace(/\s/g,"").replace(",","."));return isFinite(n)?n:0}
+function lgFr(n){return String(Math.round(n*100)/100).replace(".",",")}
+function lgSug(){var z=d.getElementById("vl-sug");if(!z)return "";return $$(".vsug-i",z).slice(0,6).map(function(b){var sp=$("span",b),sm=sp&&$("small",sp),nm=sp?txt(sp).replace(sm?txt(sm):"","").trim():txt(b);
+  return '<button type="button" class="vl-pr" data-v2lsug="'+esc(b.getAttribute("data-vsug"))+'"><span><b>'+esc(nm)+'</b><small>'+esc(sm?txt(sm):"")+" · "+esc(txt($("b",b)))+'</small></span><i>›</i></button>'}).join("")}
+function lgRendu(o){var cap=txt(d.getElementById("vl-cap")),nm=(d.getElementById("vl-l")||{}).value||"",mat=/^Mat/i.test(cap),gr=cap.split(" · ").slice(1).join(" · "),
+  cli=txt($("#vov-t small",o)),T=txt(d.getElementById("vov-t")).replace(cli,"").trim(),fo=/fournisseur/i.test(T),
+  U=$$("[data-vlau]",o),G=$$("[data-vlag]",o),sup=$("[data-vlsup]",o),ok=$("[data-vlok]",o),hasS=!!d.getElementById("vl-s");
+  var h='<i class="vl-veil" data-v2lg="x"></i><div class="vl-sh"><i class="vl-grab"></i><button type="button" class="vl-x" data-v2lg="x" aria-label="Fermer">'+ic("croix",1.8)+'</button>'+
+   '<span class="vl-cap">'+esc(["Pré-devis",cli,gr].filter(Boolean).join(" · "))+'</span><b class="vl-t">'+esc((/^Ajouter/i.test(T)?T:(mat?"Fournitures":"Pose")+" · "+(nm||T)))+'</b><span class="vl-s" data-v2lt></span>'+
+   '<div class="vl-card"><div class="vl-r"><span class="vl-k">Quantité</span><div class="vl-st"><button type="button" data-v2lg="q-" aria-label="Moins">−</button><label><input type="text" inputmode="decimal" data-v2li="vl-q" aria-label="Quantité"><em data-v2lqu></em></label><button type="button" data-v2lg="q+" aria-label="Plus">+</button></div></div>'+
+   '<div class="vl-r"><span class="vl-k">'+(mat?"Prix d’achat":"Prix")+'<small data-v2lpu></small></span><div class="vl-st"><button type="button" data-v2lg="p-" aria-label="Moins">−</button><label><input type="text" inputmode="decimal" data-v2li="vl-p" aria-label="Prix unitaire HT"><em>€</em></label><button type="button" data-v2lg="p+" aria-label="Plus">+</button></div></div></div>'+
+   (U.length?'<span class="vl-h">Unité</span><div class="vl-seg" data-v2lsegu>'+U.map(function(b){return '<button type="button" data-v2lu="'+esc(b.getAttribute("data-vlau"))+'">'+esc(txt(b))+"</button>"}).join("")+(d.getElementById("vl-ua")?'<button type="button" data-v2lu="*">autre</button>':"")+'</div><input class="vl-ua" type="text" data-v2li="vl-ua" placeholder="Votre unité" hidden>':"")+
+   (G.length?'<span class="vl-h">Travail</span><div class="vl-seg" data-v2lsegg>'+G.map(function(b){var g=b.getAttribute("data-vlag");return '<button type="button" data-v2lgr="'+esc(g)+'">'+esc(g.split(/\s+/)[0])+"</button>"}).join("")+"</div>":"")+
+   (hasS&&!fo?'<span class="vl-h">Changer de produit</span><div class="vl-card vl-prod"><label class="vl-q">'+ic("loupe",1.6)+'<input type="search" data-v2li="vl-s" placeholder="Chercher un produit" enterkeyhint="search"></label><div data-v2lsugs></div>'+($("[data-vsugnew]",o)?'<button type="button" class="vl-pr" data-v2lg="new"><span><b>Créer un nouveau produit</b><small>Il rejoint Mes produits</small></span><i>›</i></button>':"")+"</div>":'<div class="vl-fill"></div>')+
+   '<div class="vl-ft">'+(sup?'<button type="button" class="vl-b" data-v2lg="sup" data-v2lsup>Enlever la ligne</button>':'<button type="button" class="vl-b" data-v2lg="x">Retour</button>')+(ok?'<button type="button" class="vl-b go" data-v2lg="ok">'+esc(txt(ok)||"Enregistrer")+"</button>":"")+"</div></div>";
+  return h}
+function lgMaj(L,o){var q=d.getElementById("vl-q"),pp=d.getElementById("vl-p"),u=d.getElementById("vl-u"),g=d.getElementById("vl-g"),f=d.activeElement;
+  $$("[data-v2li]",L).forEach(function(i){var r=d.getElementById(i.getAttribute("data-v2li"));if(r&&i!==f&&i.value!==r.value)i.value=r.value});
+  var t=$("[data-v2lt]",L),eq=txt(d.getElementById("vl-eq")),tot=txt(d.getElementById("vl-t"));if(t){var s2=eq+(tot?" = "+tot:"");if(t.textContent!==s2)t.textContent=s2}
+  var qu=$("[data-v2lqu]",L),qx=txt(d.getElementById("vl-qu"));if(qu&&qu.textContent!==qx)qu.textContent=qx;
+  var pu=$("[data-v2lpu]",L),px="HT"+(txt(d.getElementById("vl-pu"))?" "+txt(d.getElementById("vl-pu")):"");if(pu&&pu.textContent!==px)pu.textContent=px;
+  var uv=u?u.value:"",std=false;$$("[data-v2lu]",L).forEach(function(b){var on=b.getAttribute("data-v2lu")===uv;if(on)std=true;b.classList.toggle("on",on)});var au=$('[data-v2lu="*"]',L);if(au)au.classList.toggle("on",!std&&!!uv);
+  var gv=g?g.value:"";$$("[data-v2lgr]",L).forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v2lgr")===gv)});
+  var sg=$("[data-v2lsugs]",L);if(sg){var hs=lgSug();if(sg._h!==hs){sg._h=hs;sg.innerHTML=hs}}
+  var sb=$("[data-v2lsup]",L),rs=$("[data-vlsup]",o);if(sb&&rs){var a=rs.classList.contains("arme");sb.classList.toggle("arme",a);var lt=a?"Oui, l’enlever":"Enlever la ligne";if(sb.textContent!==lt)sb.textContent=lt}}
+function lgVeille(){var o=lgRe(),L=$(".v2-lgw",V);
+  if(!o){if(L&&!L.hidden){L.hidden=true;L._k=""}return}
+  if(!L){L=d.createElement("div");L.className="v2-lgw";V.appendChild(L);
+    L.addEventListener("click",function(e){var b=e.target.closest("[data-v2lg],[data-v2lu],[data-v2lgr],[data-v2lsug]"),o2=lgRe();if(!b||!o2)return;vibre();
+      if(b.hasAttribute("data-v2lsug")){var sx=$('[data-vsug="'+b.getAttribute("data-v2lsug")+'"]',o2);if(sx)sx.click()}
+      else if(b.hasAttribute("data-v2lu")){var uu=b.getAttribute("data-v2lu"),ua=$(".vl-ua",L);if(uu==="*"){if(ua){ua.hidden=false;try{ua.focus()}catch(_){}}}else{if(ua)ua.hidden=true;var rb=$('[data-vlau="'+uu+'"]',o2);if(rb)rb.click()}}
+      else if(b.hasAttribute("data-v2lgr")){var rg=$$("[data-vlag]",o2).filter(function(x){return x.getAttribute("data-vlag")===b.getAttribute("data-v2lgr")})[0];if(rg)rg.click()}
+      else{var k=b.getAttribute("data-v2lg");
+        if(k==="x"){var rt=$("#vov-f [data-vretour]",o2)||$("[data-vretour]",o2);if(rt)rt.click()}
+        else if(k==="ok"){var ok=$("[data-vlok]",o2);if(ok)ok.click()}
+        else if(k==="sup"){var sp=$("[data-vlsup]",o2);if(sp)sp.click()}
+        else if(k==="new"){var nw=$("[data-vsugnew]",o2);if(nw)nw.click()}
+        else if(k==="q-"||k==="q+"){var qb=$('[data-vlaq="'+(k==="q-"?"-1":"1")+'"]',o2);if(qb)qb.click()}
+        else if(k==="p-"||k==="p+"){var pr=d.getElementById("vl-p");if(pr){var v=lgNb(pr.value),st=v<10?.1:v<100?1:5;lgSet("vl-p",lgFr(Math.max(0,v+(k==="p-"?-st:st))))}}}
+      [30,120,300].forEach(function(ms){setTimeout(veille,ms)})});
+    L.addEventListener("input",function(e){var i=e.target.closest("[data-v2li]");if(!i)return;lgSet(i.getAttribute("data-v2li"),i.value);setTimeout(veille,30)})}
+  var k=(($("[data-vlok]",o)||$("[data-vretour]",o)||{}).outerHTML||"")+"|"+txt(d.getElementById("vov-t"))+"|"+$$("[data-vlag]",o).length;
+  if(L._k!==k){L._k=k;L.innerHTML=lgRendu(o)}L.hidden=false;lgMaj(L,o)}
+function dvfVeille(){var vl=!!d.querySelector(".vov:not([hidden]) .vla");if(R.classList.contains("v2-vla")!==vl)R.classList.toggle("v2-vla",vl);lgVeille();var ok=dvfOk();if(R.classList.contains("v2-dvf")!==ok)R.classList.toggle("v2-dvf",ok);
   if(!ok){if(DVF&&DVF.w){DVF.w.remove();DVF=null}return}
   var r;try{r=dvfRendu()}catch(e){try{console.error(e)}catch(_){}R.classList.remove("v2-dvf");return}
   if(!DVF){var w=d.createElement("div");w.className="v2-dvw";V.appendChild(w);DVF={w:w};w.addEventListener("click",dvfClic)}
