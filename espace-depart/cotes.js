@@ -90,5 +90,10 @@ v.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)re
  if(b.hasAttribute('data-ct-open'))return ouvrir(b.getAttribute('data-ct-open'))});
 addEventListener('storage',function(e){if(e.key===KEY&&ov.hidden)rendre()});
 rendre();
-window.PCCOTES={ouvrir:ouvrir,nouveau:choisir,liste:tous};
+/* 26/12 nouvel Espace « tout seul » : la page lue ici (À faire = mêmes chantiers que « Pour quel chantier ? », Faites = les relevés), sans ouvrir l'ancienne page */
+function v2(){var k=lsG('pc-ct-tab','fa')==='fi'?'fi':'fa',A=tous(),ids=Object.keys(A).sort(function(a,b){return (A[b].t||0)-(A[a].t||0)}),N=noms();
+ var L=k==='fa'?N.map(function(n){var p=n.split(' · ');return {t:p[0],s:p.slice(1).join(' · '),e:'Mesurer',o:true,fn:function(){demarre(n)}}})
+  :ids.map(function(id){var r=A[id],m=resume(r);return {t:r.chantier||'Sans chantier',s:(m.n?m.n+' menuiserie'+(m.n>1?'s':'')+' · ':'Rien de mesuré · ')+quand(r.t||r.t0),fn:function(){ouvrir(id)}}});
+ return {seg:k,nF:N.length,nD:ids.length,L:L,tabs:[['fa','À faire',N.length],['fi','Faites',ids.length]],seg2:function(x){lsS('pc-ct-tab',x)}}}
+window.PCCOTES={ouvrir:ouvrir,nouveau:choisir,liste:tous,v2:v2};
 })();
