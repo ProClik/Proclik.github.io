@@ -33,7 +33,7 @@ var ST={proposee:['À répondre','wa'],autre:['Autre date proposée','wa'],accep
 
 var D={negoce:false,poseurs:[],negoces:[],poses:[]},charge=false;
 function charger(){if(!reel())return Promise.resolve(D);
- return api('/espace/negoce').then(function(x){if(x&&x.ok){D=x;charge=true;entree();planning();accueil()}return D},function(){return D})}
+ return api('/espace/negoce').then(function(x){if(x&&x.ok){D=x;['poseurs','negoces','poses'].forEach(function(k){if(!Array.isArray(D[k]))D[k]=[]});charge=true;entree();planning();accueil()}return D},function(){return D})}
 function actifsN(){return D.negoces.filter(function(n){return n.etat==='actif'})}
 function aVoir(role,avec){return D.poses.filter(function(p){return p.role===role&&p.nouveau&&(!avec||p.avec===avec)}).length}
 
