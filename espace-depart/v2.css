@@ -1007,3 +1007,13 @@ html.v2-pdo body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) .pdw-ov,h
 #v2 .v2-pdw .tv-r>.vl-k{flex:1;min-width:0}
 #v2 .v2-pdw button.tv-r{position:relative;padding-right:30px}
 #v2 .v2-pdw button.tv-r>i{position:absolute;right:14px;top:50%;transform:translateY(-50%)}
+#v2 .v2-li .v2-lsec{display:flex;align-items:center;height:24px;padding:0 14px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--v-mu);background:var(--v-bg2,rgba(0,0,0,.035))}
+/* 25/12 confirmations Supprimer en feuille (cfVeille) */
+html.v2-cfo #v2 .v2-cfw:not([hidden]){visibility:visible!important;pointer-events:auto}
+html.v2-cfo body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) .v2-cfs,html.v2-cfo body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) .v2-cfs *{visibility:hidden!important}
+html.v2-cfo #xscrim{opacity:0!important}
+#v2 .v2-cfw[hidden]{display:none}
+#v2 .v2-cfw .cf-r .vl-k small{white-space:normal;line-height:1.35;margin-top:2px}
+#v2 .v2-cfw .vl-card{margin-top:8px}
+
+#v2 .v2-cfw .tv-tx{display:block;margin-top:10px}
