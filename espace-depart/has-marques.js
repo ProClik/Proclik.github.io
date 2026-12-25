@@ -129,7 +129,8 @@ var T=[
  ["pch-103", ".col:has(>.chrow)", ".col", 0, [".chrow", ".col"]],
  ["pch-104", "html:has(.v2-ndw)", "HTML", 0, [".v2-ndw", "HTML"]]];
 var IDX={};T.forEach(function(t){(IDX[t[2]]=IDX[t[2]]||[]).push(t)});
-function cl(e,c,on){if(e.classList.contains(c)!==on)e.classList.toggle(c,on)}
+/* 25/12 bulle du nouvel Espace : ses éléments ne reçoivent jamais les marques de l'ancien (aucune de ses règles n'est pour eux) */
+var BUL="#v2,.v2-mc";function cl(e,c,on){if(on&&e!==H&&e.closest&&e.closest(BUL))on=false;if(e.classList.contains(c)!==on)e.classList.toggle(c,on)}
 function regle(e,t){var on=false;try{on=e.matches(t[1])}catch(_){}cl(e,t[0],on)}
 function pour(e,f){if(e.id&&IDX["#"+e.id])f(IDX["#"+e.id]);var c=e.classList;for(var i=0;i<c.length;i++)if(IDX["."+c[i]])f(IDX["."+c[i]]);if(IDX[e.tagName])f(IDX[e.tagName])}
 /* tout l'Espace (au départ) */

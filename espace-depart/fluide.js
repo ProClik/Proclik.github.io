@@ -29,9 +29,9 @@ var calme=function(){return !!(W.matchMedia&&W.matchMedia("(prefers-reduced-moti
 var st=d.createElement("style");st.id="fluide-css";
 st.textContent=
  /* 5. appui : la tuile s'enfonce un peu, revient en douceur */
- "html.rf-fluide :is(.rftl,.rfpile,.chw,.phx-t,.f2t,.f2 .tile,[data-rfb],.rf-go,.rfnu,.rf-plus,.pk){transition:transform .32s "+EASE+",background-color .25s,color .25s,width .3s}"+
+ /* 25/12 : sauf les menus de la roue et les jours du nouvel Espace, que le doigt déplace (sinon le menu touché restait sur place pendant le glissé) */"html.rf-fluide :is(.rftl,.rfpile,.chw,.phx-t,.f2t,.f2 .tile,[data-rfb],.rf-go,.rfnu,.rf-plus,.pk):not(.v2-m):not(.v2-j){transition:transform .32s "+EASE+",background-color .25s,color .25s,width .3s}"+
  "html.rf-fluide :is(.rftl,.rfpile,.chw,.phx-t,.f2t,.f2 .tile):active{transform:scale(.965)!important;transition-duration:.12s}"+
- "html.rf-fluide :is([data-rfb],.rf-go,.rfnu,.rf-plus,button.pk):active{transform:scale(.92)!important;transition-duration:.12s}"+
+ "html.rf-fluide :is([data-rfb],.rf-go,.rfnu,.rf-plus,button.pk):not(.v2-m):not(.v2-j):active{transform:scale(.92)!important;transition-duration:.12s}"+
  /* 4. les photos : gris léger tant qu'elles chargent, puis fondu */
  "html.rf-fluide img{background-color:rgba(120,120,128,.12)}"+
  "html.rf-fluide img.fl-charge{opacity:0}html.rf-fluide img.fl-pret{transition:opacity .3s ease-out}"+
