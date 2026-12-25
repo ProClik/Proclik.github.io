@@ -957,3 +957,53 @@ html.v2-sl #v-chantiers .vexemple{visibility:hidden!important}
 #v2 .v2-slc{font-size:12px;line-height:1.3;color:var(--v-mu);padding:0 4px;text-transform:uppercase;letter-spacing:.06em}
 #v2 .v2-sl .v2-l .ic.im{background-size:cover;background-position:center}
 #v2 .v2-sl .v2-l.mu b{color:var(--v-mu)}
+
+/* 25/12 Tout le détail du pré-devis en feuille (pdVeille) */
+html.v2-pdo #v2 .v2-pdw:not([hidden]){visibility:visible!important;pointer-events:auto}
+html.v2-pdo body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) .pdw-ov,html.v2-pdo body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) .pdw-ov *{visibility:hidden!important}
+#v2 .v2-pdw[hidden]{display:none}
+#v2 .v2-pdw .vl-sh{max-height:calc(100% - env(safe-area-inset-top,0px) - 16px)}
+#v2 .v2-pdw .pd-bk{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;border:0;background:none;padding:0 0 6px;color:var(--v-mu);font:inherit;font-size:13px}
+#v2 .v2-pdw .pd-bk svg{width:15px;height:15px}
+#v2 .v2-pdw .pd-mu .vl-k,#v2 .v2-pdw .pd-mu b{color:var(--v-mu)}
+#v2 .v2-pdw .pd-k{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--v-mu);padding:8px 14px 2px}
+#v2 .v2-pdw .pd-l{padding:0;gap:0}
+#v2 .v2-pdw .pd-ck{flex:0 0 40px;height:40px;border:0;background:none;display:grid;place-items:center;padding:0}
+#v2 .v2-pdw .pd-ck::before{content:"";position:absolute;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--v-mu)}
+#v2 .v2-pdw .pd-ck{position:relative}
+#v2 .v2-pdw .pd-ck.on::before{background:var(--v-ac,#47566b);border-color:var(--v-ac,#47566b)}
+#v2 .v2-pdw .pd-ck svg{position:relative;width:13px;height:13px;stroke:#fff}
+#v2 .v2-pdw .pd-lb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;padding:8px 14px 8px 0;font:inherit;color:inherit;text-align:left}
+#v2 .v2-pdw .pd-lb .vl-k{flex:1;min-width:0}
+#v2 .v2-pdw .pd-tt .vl-k,#v2 .v2-pdw .pd-tt b{font-weight:600}
+#v2 .v2-pdw .pd-st{display:flex;align-items:center;justify-content:space-between;padding:8px 10px}
+#v2 .v2-pdw .pd-v{display:flex;flex-direction:column;align-items:center}
+#v2 .v2-pdw .pd-v b{font-size:22px;font-weight:500}
+#v2 .v2-pdw .pd-v small{font-size:12px;color:var(--v-mu)}
+#v2 .v2-pdw .pd-p small{white-space:normal}
+#v2 .v2-pdw .vl-pm{width:40px;height:40px;border-radius:50%;border:0;background:var(--v-bg);color:var(--v-tx);font-size:20px;line-height:1;padding:0;text-align:center}
+#v2 .v2-pdw .tv-r>i{margin-left:auto}
+#v2 .v2-pdw .pd-on4 button{font-size:12px;padding:0 4px}
+#v2 .v2-pdw .pd-rl .vl-k small{white-space:normal}
+#v2 .v2-pdw .pd-in{padding-left:28px}
+#v2 .v2-pdw .pd-ac{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#v2 .v2-pdw .pd-fj{border:0;border-radius:999px;background:var(--v-bg);color:var(--v-tx);font:inherit;font-size:12px;padding:5px 10px}
+#v2 .v2-pdw .pd-fv{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--v-mu)}
+#v2 .v2-pdw .pd-fv input{width:56px;border:0;border-radius:8px;background:var(--v-bg);color:var(--v-tx);font:inherit;font-size:14px;padding:4px 6px;text-align:right}
+#v2 .v2-pdw .pd-rl b{display:flex;flex-direction:column;align-items:flex-end}
+#v2 .v2-pdw .pd-rl b small{font-size:11px;font-weight:400;color:var(--v-mu)}
+@media (max-height:700px){
+#v2 .v2-pdw .vl-r{min-height:36px!important;padding-top:3px!important;padding-bottom:3px!important}
+#v2 .v2-pdw .vl-k{font-size:14px}
+#v2 .v2-pdw .vl-k small{font-size:11px}
+#v2 .v2-pdw .vl-h{margin-top:6px}
+#v2 .v2-pdw .vl-t{font-size:20px}
+#v2 .v2-pdw .pd-ck{height:32px}
+#v2 .v2-pdw .pd-lb{padding-top:3px;padding-bottom:3px}
+#v2 .v2-pdw .pd-k{padding-top:4px}
+#v2 .v2-pdw .vl-card{margin-top:6px}
+#v2 .v2-pdw .vl-ft .vl-b{height:40px}
+}
+#v2 .v2-pdw .tv-r>.vl-k{flex:1;min-width:0}
+#v2 .v2-pdw button.tv-r{position:relative;padding-right:30px}
+#v2 .v2-pdw button.tv-r>i{position:absolute;right:14px;top:50%;transform:translateY(-50%)}
