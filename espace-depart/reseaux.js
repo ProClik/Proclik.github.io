@@ -172,6 +172,7 @@ function majBadge(){var n=prise()?messages().filter(function(m){return m.neuf&&!
   if(!i){i=document.createElement('span');i.className='badge rs-nb';b.appendChild(i)}i.textContent=n})}
 
 /* ---------- clics ---------- */
+window.PCRS={posts:posts,messages:messages,comptes:comptes,RS:RS,quand:quandTxt,nom:function(k){return rs(k).nom}};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rs]');if(!b)return;
  var a=b.getAttribute('data-rs'),k=b.getAttribute('data-k'),id=b.getAttribute('data-id');
  if(a==='home'||a==='write'||a==='messages'||a==='comptes')aller(a);
@@ -189,6 +190,6 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  else if(a==='demander')demander();
 });
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[role=tab][data-v="reseaux"]');if(t){if(ecran!=='write')ecran='home';vue()}});
-window.PCRS={vue:vue};
+window.PCRS.vue=vue;
 vue();
 })();
