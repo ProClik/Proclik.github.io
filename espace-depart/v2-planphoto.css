@@ -1,11 +1,11 @@
 /* 26/12 PROPOSITION (à valider par Cyril) : fenêtre « Photo d'un plan » en feuille du bas. Chargé par v2.js dans plan.html seulement sous ?v2=1 */
 html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card{place-items:end stretch!important;padding:0!important;background:rgba(20,21,24,.28)!important}
-html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card .in{width:100%!important;border-radius:22px 22px 0 0!important;background:#F2F3F4!important;color:#141518!important;padding:10px 16px 18px!important;box-shadow:0 -10px 30px rgba(0,0,0,.12)!important;font-family:V2G,Geist,-apple-system,system-ui,sans-serif!important}
-html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card .in::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:#C9CACD;margin:0 auto 14px}
+html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card .in{width:100%!important;border-radius:22px 22px 0 0!important;background:var(--v-bg,#F2F3F4)!important;color:var(--v-tx,#141518)!important;padding:10px 16px 18px!important;box-shadow:0 -10px 30px rgba(0,0,0,.12)!important;font-family:V2G,Geist,-apple-system,system-ui,sans-serif!important}
+html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card .in::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--v-pa,#C9CACD);margin:0 auto 14px}
 html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card .hd{flex-direction:column!important;align-items:flex-start!important;gap:10px!important;margin:0 0 14px!important}
-html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card .hd::before{content:"MES PLANS";font-size:11px;letter-spacing:.08em;color:#8B8C8F;font-weight:600;order:-2}
+html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card .hd::before{content:"MES PLANS";font-size:11px;letter-spacing:.08em;color:var(--v-mu,#8B8C8F);font-weight:600;order:-2}
 html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card .hd .cki{display:none!important}
 html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card h3{font:500 22px/1.2 V2G,Geist,-apple-system,sans-serif!important;letter-spacing:-.01em;margin:0 0 6px!important}
-html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card .sub{font-size:13.5px!important;color:#8B8C8F!important;line-height:1.4!important;background:#fff;border-radius:12px;padding:12px 14px!important;color:#141518!important}
+html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card .sub{font-size:13.5px!important;color:var(--v-mu,#8B8C8F)!important;line-height:1.4!important;background:var(--v-cd,#fff);border-radius:12px;padding:12px 14px!important;color:var(--v-tx,#141518)!important}
 html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card .row.fin{position:static!important;box-shadow:none!important;background:transparent!important;margin:0!important;padding:0!important}
-html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card .go{height:48px!important;min-height:0!important;border-radius:24px!important;background:#fff!important;color:#141518!important;border:1px solid #141518!important;font-weight:600!important;font-size:15px!important;box-shadow:none!important}
+html:not(#a1):not(#a2):not(#a3):not(#a4) #pf-card .go{height:48px!important;min-height:0!important;border-radius:24px!important;background:var(--v-cd,#fff)!important;color:var(--v-tx,#141518)!important;border:1px solid var(--v-tx,#141518)!important;font-weight:600!important;font-size:15px!important;box-shadow:none!important}
