@@ -1234,3 +1234,29 @@ html.v2-toP #v2 .v2-tob{bottom:auto;top:0;border-radius:0 0 28px 28px;padding-to
 .v2-mcsw{flex:none;width:44px;height:26px;border-radius:13px;background:var(--v-g2,#d4d5d8);position:relative;transition:background .2s}
 .v2-mcsw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
 .v2-mcsw.on{background:var(--v-pl,#4a6076)}.v2-mcsw.on::after{transform:translateX(18px)}
+/* 26/12 Mon compte : réglages d'avant ouverts en feuille (texte long sur 2 lignes au lieu d'être coupé ; lignes d'échanges ; feuille Mon compte) */
+#v2 .v2-fmw .fm-bt>.fm-b2{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+#v2 .v2-fmw .fm-it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;min-height:44px}
+#v2 .v2-fmw .fm-it .fm-bl{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14.5px;color:var(--v-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2 .v2-fmw .fm-it .fm-bl small{font-size:11.5px;color:var(--v-mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2 .v2-fmw .fm-it>b{flex:none;font-weight:500;font-size:12.5px;color:var(--v-mu)}
+#v2 .v2-fmw .fm-z>.vl-h,#v2 .v2-cpw .vl-h{display:block;font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--v-mu);margin:14px 2px 6px}
+html.v2-cpo .vov{visibility:hidden!important;pointer-events:none!important}
+#v2 .v2-cpw .fm-c{display:flex;padding:10px 14px}
+#v2 .v2-cpw .fm-c input{width:100%;border:0;background:transparent;font:inherit;font-size:16px;color:var(--v-tx);padding:2px 0;outline:none}
+#v2 .v2-cpw .v2-cpr{display:block;font-size:12px;color:var(--v-mu);margin:8px 4px 0;line-height:1.35;text-align:left}
+#v2 .v2-cpw .fm-err{display:block;color:#D7372F;font-size:13px;margin:8px 4px 0}
+#v2 .v2-cpw .fm-err[hidden]{display:none}
+#v2 .v2-cpw .v2-cprg .fm-bl{color:#D7372F}
+#v2 .v2-cpw .fm-err:not([hidden])~.v2-cpr,#v2 .v2-cpw .v2-cpr.v2-cpx{display:none}
+@media (max-height:600px){#v2 .v2-cpw .fm-r{min-height:36px}#v2 .v2-cpw .fm-card{gap:4px}#v2 .v2-cpw .fm-c{padding:6px 14px}#v2 .v2-cpw .vl-h{margin:7px 2px 3px}#v2 .v2-cpw .fm-c input{font-size:16px;padding:0}#v2 .v2-cpw .v2-cpr{font-size:11px;margin-top:5px}#v2 .v2-cpw .fm-bt .fm-bl small{display:none}}
+/* 26/12 Mes options (nouvel Espace) : tuiles 2 par rangée, icône ronde, nom et petite phrase */
+#v2 .v2-mow .v2-mog{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#v2 .v2-mow .v2-mot{display:flex;align-items:center;gap:8px;min-height:52px;padding:7px 9px;border-radius:14px;background:var(--v-cd);text-align:left;color:var(--v-tx);min-width:0}
+#v2 .v2-mow .v2-moi{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--v-bg);color:var(--v-mu)}
+#v2 .v2-mow .v2-mot.on .v2-moi{background:var(--v-tx);color:var(--v-cd)}
+#v2 .v2-mow .v2-moi svg{width:17px;height:17px}
+#v2 .v2-mow .v2-mon{display:flex;flex-direction:column;min-width:0}
+#v2 .v2-mow .v2-mon b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2 .v2-mow .v2-mon small{font-size:10.5px;color:var(--v-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:600px){#v2 .v2-mow .v2-mot{min-height:44px;padding:5px 8px}#v2 .v2-mow .v2-mog{gap:5px}#v2 .v2-mow .vl-h{margin:8px 2px 4px}#v2 .v2-mow .v2-moi{width:28px;height:28px}}

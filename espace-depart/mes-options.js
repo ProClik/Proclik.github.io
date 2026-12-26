@@ -76,6 +76,8 @@ majBt();bt.addEventListener('click',function(){ouvrir()});
 /* ---------- le panneau : toutes les options en galets, branchées en avant, les autres avec un petit + ---------- */
 var pan=null,tic=0;
 function ouvrir(){
+ /* 26/12 nouvel Espace : sa propre feuille « Mes options » (le panneau d'avant se posait sous le nouvel Espace, invisible) */
+ if(!pan&&window.PCV2&&PCV2.mesOptions&&PCV2.mesOptions())return;
  if(pan){fermer();return}
  var L=liste().slice().sort(function(a,b){return (etat(b)===true)-(etat(a)===true)});
  pan=d.createElement('div');pan.className='mo-pan';pan.setAttribute('role','dialog');pan.setAttribute('aria-label','Mes options');
@@ -97,7 +99,8 @@ function ouvrir(){
 }
 function fermer(){clearInterval(tic);if(!pan)return;var p=pan;pan=null;bt.setAttribute('aria-pressed','false');p.classList.remove('on');setTimeout(function(){p.remove()},220);/* 29/11 : ouvert depuis Réglages → on y revient */if(p._par&&X.xrouvre&&!fermer.sansRetour)X.xrouvre(p._par)}
 d.addEventListener('keydown',function(e){if(e.key==='Escape'&&pan)fermer()});
-window.PCMesOptions={ouvrir:ouvrir,fermer:fermer};
+window.PCMesOptions={ouvrir:ouvrir,fermer:fermer,detail:function(k){detail(k)},
+ v2liste:function(){return liste().map(function(k){var o=info(k)||{};return {k:k,n:o.n||k,i:o.i||'',on:etat(k)===true,c:COURT[k]||(TXT[k]&&TXT[k].court)||''}})}};
 
 /* ---------- dans les Réglages : une ligne qui ouvre le même panneau ---------- */
 var menu=$('#menu');
