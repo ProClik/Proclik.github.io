@@ -479,6 +479,7 @@ function dessinerO(){var o=OUV[F.t],d=F.d;
  var h='<div class="ds-grab"></div><div class="ds-row ds-fhd"><span class="ds-ic">'+ICT[F.t]+'</span><span class="ds-tx"><b>'+esc(o.nom)+'</b><small>Cliky compte les fournitures et la pose, avec vos prix</small></span></div>';
  var oq=function(q){if(q[4]&&!q[4](d))return;h+='<div class="ds-oq"><span>'+esc(q[1])+'</span><div class="ds-seg">'+q[2].map(function(c,k){return '<button type="button" class="'+(d[q[0]]===c[1]?'on':'')+'" data-ds="oq" data-k="'+q[0]+'" data-id="'+k+'">'+esc(c[0])+'</button>'}).join('')+'</div></div>'};
  o.q.forEach(function(q){if(q[5]==='avant')oq(q)});
+ h+=chipsPlan();
  if(o.mes.length)h+='<div class="ds-mes">'+o.mes.map(function(m){m=mesDe(F.t,d,m);return '<label class="ds-champ">'+esc(m[1])+'<span class="ds-u"><input data-dso="'+m[0]+'" inputmode="decimal" value="'+(nb(d[m[0]])?qf(d[m[0]]):'')+'" placeholder="0"><i>'+esc(m[2])+'</i></span></label>'}).join('')+'</div>';
  if(o.compte)h+='<div class="ds-card ds-cpt">'+o.compte.map(function(x){var n=d.c[x[0]]||0;return '<div class="ds-row"><span class="ds-tx"><b>'+esc(x[1])+'</b></span><button type="button" class="ds-mb p" data-ds="cpt" data-k="'+esc(x[0])+'" data-id="-1" aria-label="Un de moins"'+(n?'':' disabled')+'>−</button><b class="ds-cn">'+n+'</b><button type="button" class="ds-mb p" data-ds="cpt" data-k="'+esc(x[0])+'" data-id="1" aria-label="Un de plus">＋</button></div>'}).join('')+'</div>';
  o.q.forEach(function(q){if(q[5]!=='avant')oq(q)});
@@ -567,6 +568,7 @@ function clic(e){var b=e.target.closest('[data-ds]');if(!b||!S)return;var a=b.ge
  /* travaux complets */
  else if(a==='ouv')feuilleOuv(id,null);
  else if(a==='ouvl'){if(S.ouvrages[+id])feuilleOuv(null,+id)}
+ else if(a==='plp'){var pp=piecesPlan().filter(function(p){var t={};return remplitPiece(F.t,t,p)})[+id];if(pp&&remplitPiece(F.t,F.d,pp)){F.pc=pp.nom+pp.et;dessinerO();prixO()}}
  else if(a==='oq'){var k=b.getAttribute('data-k'),qq=OUV[F.t].q.filter(function(z){return z[0]===k})[0];if(qq){F.d[k]=qq[2][+id][1];dessinerO();prixO()}}
  else if(a==='cpt'){var kk=b.getAttribute('data-k');F.d.c[kk]=Math.max(0,(F.d.c[kk]||0)+(+id));dessinerO();prixO()}
  else if(a==='vdet'){F.vd=!F.vd;majPrix()}
@@ -726,5 +728,20 @@ function modifierDevis(id,numero,k){return PCV.api('/espace/devis/detail?id='+en
   S=etat0();S.maj={id:+id,numero:numero||''};S.contact=D.contact||k||'';S.nom=D.nom||nomDos(S.contact);S.titre=D.titre||'';
   S.lignes=JSON.parse(JSON.stringify(D.lignes||[]));S.ouvrages=JSON.parse(JSON.stringify(D.ouvrages||[]));S.cl=D.cl||{};S.etape=3;
   charger();monter();recalculer();rendre();return true},function(err){toast('Devis détaillé non ouvert',err.message);return false})}
-window.PCDS={ouvrir:ouvrirDevis,prix:ouvrirPrix,modifier:modifierDevis};
+/* 26/12 (choix Cyril) : le devis peut partir d'un plan de Mes plans : chaque travail propose les pièces du plan, toucher une pièce
+   remplit ses mesures (sol / plafond = surface de la pièce, murs = tour de la pièce × hauteur de l'étage). */
+function piecesPlan(){var P=S&&S.plan&&S.plan.plan,R=[];if(!P)return R;
+ (P.floors||[]).forEach(function(f){var H=+f.hauteur_m||2.5;(f.pieces||[]).forEach(function(pc){var M=pc.murs||[],per=0,ext=0,xs=[],ys=[];
+   M.forEach(function(m){per+=+m.longueur_m||0;ext+=+m.exterieur_m||0});(pc.points||[]).forEach(function(q){xs.push(q[0]);ys.push(q[1])});
+   var su=+pc.surface_m2||0,bw=xs.length?Math.max.apply(0,xs)-Math.min.apply(0,xs):0;
+   R.push({nom:pc.nom||'Pièce',et:(P.floors.length>1?f.nom:''),s:r2(su),per:r2(per),ext:r2(ext),H:H,bw:r2(bw)})})});return R}
+function remplitPiece(t,d,p){var mt=function(v){return Math.round(v*100)/100};
+ if(t==='sol'||t==='combles'){d.surface=p.s;return true}
+ if(t==='plafond'&&p.s>0){var L=p.bw>0?p.bw:Math.sqrt(p.s);d.L=mt(L);d.l=mt(p.s/L);d.H=p.H;return true}
+ if(t==='doublage'&&(p.ext||p.per)){d.L=mt(p.ext||p.per);d.H=p.H;return true}
+ if(t==='peinture'){var su=d.support;if(su==='Plafond'){d.n=p.s;return true}if(su==='Plinthes'){d.n=p.per;return true}if(su==='Murs'||!su){d.n=mt(p.per*p.H);return true}}
+ return false}
+function chipsPlan(){if(!F||!F.o||!S.plan)return '';var L=piecesPlan().filter(function(p){var t={};return remplitPiece(F.t,t,p)});if(!L.length)return '';
+ return '<div class="ds-oq ds-plp"><span>Depuis le plan</span><div class="ds-seg">'+L.slice(0,8).map(function(p,i){return '<button type="button" class="'+(F.pc===p.nom+p.et?'on':'')+'" data-ds="plp" data-id="'+i+'">'+esc(p.nom)+(p.et?' · '+esc(p.et):'')+'</button>'}).join('')+'</div></div>'}
+window.PCDS={ouvrir:ouvrirDevis,prix:ouvrirPrix,modifier:modifierDevis,plan:function(p){if(!S)return;S.plan=p&&p.plan?p:null;rendre()}};
 })();

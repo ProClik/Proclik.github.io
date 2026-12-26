@@ -1449,12 +1449,18 @@ P.ret="M15 6l-6 6 6 6";
    Créer ouvre la vraie création de l'Espace : compte réel = devis en 3 étapes (PCDS) au bon client, démo = éditeur de devis.js. */
 function ndClients(){var L=[];try{L=(window.PCV&&PCV.clients&&PCV.clients())||[]}catch(_){}if(L.length)return {vrai:1,L:L.map(function(c){return {id:c.id,n:c.n,s:c.t||""}})};
   var D=X.DOS||{};return {vrai:0,L:Object.keys(D).map(function(k){return {id:k,n:D[k].n||k,s:D[k].v||""}})}}
-function ndFen(){var C=ndClients(),S={c:null,p:"vide"};
+/* 26/12 CHOIX Cyril (carte) : « Plan » du Nouveau devis comme la maquette : un plan de Mes plans (ceux du client d'abord) ;
+   ses pièces donnent les m² des sols, murs et plafonds dans chaque travail du devis (devis-simple.js, PCDS.plan). */
+function ndPlans(cli){var L=[];try{L=JSON.parse(localStorage.getItem("pc-plans")||"[]")}catch(_){}if(!Array.isArray(L))L=[];
+  L=L.filter(function(p){return p&&p.plan&&(p.plan.floors||[]).some(function(f){return (f.pieces||[]).length})});
+  return L.sort(function(a,b){return (b.cli===cli?1:0)-(a.cli===cli?1:0)})}
+function ndPlNom(p,C){var c=p&&p.cli?C.L.filter(function(x){return x.id===p.cli})[0]:null,n=0;(p.plan.floors||[]).forEach(function(f){n+=(f.pieces||[]).length});return {n:c?c.n:(p.nom||"Plan sans client"),s:n+" pièce"+(n>1?"s":"")}}
+function ndFen(){var C=ndClients(),S={c:null,p:"vide",pl:null};
   var w=d.createElement("div");w.className="v2-ev v2-ndw";
   function corps(){var c=S.c?C.L.filter(function(x){return x.id===S.c})[0]:null;
     return '<div class="v2-evv" data-v2nd="x"></div><div class="v2-evb v2-nd" role="dialog" aria-label="Nouveau devis"><i class="v2-evp"></i><button type="button" class="v2-evx v2-ncx" data-v2nd="x" aria-label="Fermer">'+ic("croix",1.8)+'</button>'+
-      '<div class="v2-ncs v2-ndk">NOUVEAU DEVIS</div><div class="v2-evt">Nouveau devis</div><div class="v2-nds">'+(S.p==="anc"?"Vous repartez d’un devis déjà fait, aux prix d’aujourd’hui.":"Une page vide : vous piochez dans la bibliothèque.")+"</div>"+
-      '<div class="v2-ndl"><button type="button" data-v2nd="cli"><span>Client</span><b>'+esc(c?c.n:"Choisir")+"</b>"+ic("chev",1.6)+"</button></div>"+
+      '<div class="v2-ncs v2-ndk">NOUVEAU DEVIS</div><div class="v2-evt">Nouveau devis</div><div class="v2-nds">'+(S.p==="anc"?"Vous repartez d’un devis déjà fait, aux prix d’aujourd’hui.":S.pl?"Les m² des murs, plafonds et sols viennent du plan.":"Une page vide : vous piochez dans la bibliothèque.")+"</div>"+
+      '<div class="v2-ndl"><button type="button" data-v2nd="cli"><span>Client</span><b>'+esc(c?c.n:"Choisir")+"</b>"+ic("chev",1.6)+"</button>"+(C.vrai&&window.PCDS&&PCDS.plan?'<button type="button" data-v2nd="pl"><span>Plan</span><b>'+esc(S.pl?(S.pl.cli&&S.pl.cli===S.c?ndPlNom(S.pl,C).s:ndPlNom(S.pl,C).n+" · "+ndPlNom(S.pl,C).s):"Choisir ou créer")+"</b>"+ic("chev",1.6)+"</button>":"")+"</div>"+
       (C.vrai?'<div class="v2-ncs">PARTIR DE</div><div class="v2-ndp"><button type="button" data-v2nd="p:vide" class="'+(S.p==="vide"?"on":"")+'">Une page vide</button><button type="button" data-v2nd="p:anc" class="'+(S.p==="anc"?"on":"")+'">Un ancien devis</button></div>':"")+
       '<div class="v2-ndb"><button type="button" data-v2nd="x">Annuler</button><button type="button" class="go" data-v2nd="ok">Créer</button></div></div>'}
   w.innerHTML=corps();evFerme(true);d.getElementById("v2").appendChild(w);EVF=w;requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("on")})});
@@ -1462,10 +1468,11 @@ function ndFen(){var C=ndClients(),S={c:null,p:"vide"};
   w.addEventListener("click",function(e){var b=e.target.closest("[data-v2nd]");if(!b)return;vibre();var k=b.dataset.v2nd;
     if(k==="x"){evFerme();return}
     if(k==="cli"){if(!C.L.length){evFerme();aller("clients");return}choix(C.L.slice(0,8).map(function(c){return {l:c.n,s:c.s,go:function(){S.c=c.id;maj()}}}).concat(C.L.length>8?[{l:"Autre client…",s:"Tous vos clients",go:function(){S.c=null;evFerme();ndCree(C,S)}}]:[]));return}
+    if(k==="pl"){var PL=ndPlans(S.c);choix(PL.slice(0,6).map(function(p){var o=ndPlNom(p,C);return {l:o.n,s:o.s,go:function(){S.pl=p;if(!S.c&&p.cli&&C.L.some(function(x){return x.id===p.cli}))S.c=p.cli;maj()}}}).concat(S.pl?[{l:"Sans plan",s:"Les mesures se tapent à la main",go:function(){S.pl=null;maj()}}]:[]).concat(window.PCPLANS&&PCPLANS.nouveau?[{l:"Dessiner un plan",s:"Il se range dans Mes plans",go:function(){evFerme();PCPLANS.nouveau()}}]:[]));return}
     if(k.indexOf("p:")===0){S.p=k.slice(2);maj();return}
     if(k==="ok"){if(!S.c){var r=w.querySelector('[data-v2nd="cli"]');if(r){r.classList.toggle("v2-ndr",false);void r.offsetWidth;r.classList.add("v2-ndr")}return}evFerme();setTimeout(function(){ndCree(C,S)},120)}})}
 function ndCree(C,S){
-  if(C.vrai&&window.PCDS&&PCDS.ouvrir){PCDS.ouvrir(S.c||undefined);if(S.p==="anc"){var n=0;(function go(){var b=d.querySelector('#dsv [data-ds="anciens"]');if(b){b.click();return}if(n++<20)setTimeout(go,100)})()}return}
+  if(C.vrai&&window.PCDS&&PCDS.ouvrir){PCDS.ouvrir(S.c||undefined);if(S.pl&&PCDS.plan)PCDS.plan(S.pl);if(S.p==="anc"){var n=0;(function go(){var b=d.querySelector('#dsv [data-ds="anciens"]');if(b){b.click();return}if(n++<20)setTimeout(go,100)})()}return}
   var V=vueOld("devis"),a=V&&$$("#vd [data-vnd],.cf-go[data-dvnew]",V).filter(function(b){return !b.hidden})[0];if(!a){var F=window.PCF2;if(F&&F.cree)F.cree("devis");return}a.click();
   if(S.c){var n=0;(function go(){var sl=d.getElementById("dv-c");if(sl){if(sl.value!==S.c){sl.value=S.c;sl.dispatchEvent(new Event("change",{bubbles:true}))}return}if(n++<20)setTimeout(go,80)})()}}
 
