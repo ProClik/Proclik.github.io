@@ -137,9 +137,10 @@ var SEUL={accueil:1,planning:1};
 /* 25/12 « tout seul » (suite) : ces pages d'avant se redessinent d'elles-mêmes quand on touche leur onglet (devis.js, depenses.js…) :
    un onglet caché suffit pour remettre leurs lignes à jour, sans faire changer de page tout l'Espace d'avant (~0,1-0,3 s de moins) ;
    la toute première fois, la vraie page est ouverte comme avant */
-var DOUX={depenses:1,devis:1,produits:1,reseaux:1,clients:1,factures:1,predevis:1,cotes:1,prix:1,chantiers:1},DVU={};
+var DOUX1={devis:1,predevis:1,factures:1},DOUX={depenses:1,devis:1,produits:1,reseaux:1,clients:1,factures:1,predevis:1,cotes:1,prix:1,chantiers:1},DVU={};
 function ancien(v){var q=/[?&]v2seul=0\b/.test(location.search);if(v==="predevis"&&demo())v="devis";if(SEUL[v]&&!q)return;if(!q&&GEN[v]&&GEN[v].data&&seulD(v))return;if(!q&&v==="reseaux"&&rsSeul())return;
-  if(DOUX[v]&&!q&&DVU[v]){var tb=d.createElement("button");tb.type="button";tb.hidden=true;tb.setAttribute("role","tab");tb.dataset.v=v;tb.className="v2-doux";d.body.appendChild(tb);try{tb.click()}catch(e){}tb.remove();return}
+  /* 26/12 vrai compte : Devis, Pré-devis, Factures se redessinent dès la 1re visite sans ouvrir l'ancienne page (vrai.js écrit ses listes même cachées) */
+  if(DOUX[v]&&!q&&(DVU[v]||(!demo()&&DOUX1[v]))){var tb=d.createElement("button");tb.type="button";tb.hidden=true;tb.setAttribute("role","tab");tb.dataset.v=v;tb.className="v2-doux";d.body.appendChild(tb);try{tb.click()}catch(e){}tb.remove();return}
   DVU[v]=1;var b=$("#nb-"+v);if(b&&b.dataset.v&&b.getAttribute("aria-selected")!=="true"){try{b.click()}catch(e){}}}
 /* ouvre la vraie page d'avant dessous (cachée), au moment où une fiche en a besoin */
 function ancienF(v){DVU[v]=1;var b=$("#nb-"+v);if(b&&b.dataset.v&&b.getAttribute("aria-selected")!=="true"){try{b.click()}catch(e){}}}
@@ -406,7 +407,8 @@ plus.addEventListener("click",function(){vibre();if(EVF&&EVF.classList.contains(
 /* sous-page ouverte dans l'ancienne page (fiche chantier, Messages reçus…) : on la montre telle quelle jusqu'au retour */
 function ficheVue(){return $$("#chx>.chw-p,#chx>.chw-sous,.view .rs-ret").some(function(b){if(b.classList.contains("chw-p")&&courant()==="chantiers")return false;var w=b.closest(".view");return w&&!w.closest("#v2,[data-rxk]")&&getComputedStyle(w).display!=="none"})}
 function fenOuverte(){return !!$("#xsheet.on,.sheet.on,.pcov:not([hidden])")||ficheVue()}
-function autreFen(){return [].some.call(d.body.children,function(e){if(e===V||e===plus||e.id==="rfnav"||(QON&&(e.id==="f2m"||e.classList.contains("f2")))||/^sx/.test(e.id)||/scrim/.test(e.className+" "+e.id))return false;var c=getComputedStyle(e);if(c.position!=="fixed"||c.display==="none"||c.visibility==="hidden"||+c.opacity<.5)return false;var r=e.getBoundingClientRect();return r.top<innerHeight*.3&&r.bottom>innerHeight*.7&&r.left<innerWidth*.3&&r.right>innerWidth*.7})}
+/* 26/12 : le panneau commun « Ajouter des photos » (ajout.js, déjà au-dessus de tout) n'est plus une fenêtre d'avant : le nouvel Espace reste visible dessous */
+function autreFen(){return [].some.call(d.body.children,function(e){if(e===V||e===plus||e.id==="rfnav"||(QON&&(e.id==="f2m"||e.classList.contains("f2")))||/^sx/.test(e.id)||e.id==="aj-dim"||e.id==="aj-m"||/scrim/.test(e.className+" "+e.id))return false;var c=getComputedStyle(e);if(c.position!=="fixed"||c.display==="none"||c.visibility==="hidden"||+c.opacity<.5)return false;var r=e.getBoundingClientRect();return r.top<innerHeight*.3&&r.bottom>innerHeight*.7&&r.left<innerWidth*.3&&r.right>innerWidth*.7})}
 
 /* 24/12 nuit : peau des écrans de l'ancien Espace encore ouverts dessous (voir v2-peau.css). En Jour, tout ce qui est encore
    noir (boutons ronds, tuiles « Ajouter », barres d'outils, haut des fenêtres) prend la couleur du thème ; les grands blocs
@@ -905,8 +907,8 @@ Object.keys(PAGEF).forEach(function(v){PLUS[v]=function(){if(xOn()&&xTitre()===P
 /* Réseaux comme la maquette : onglets À publier / Publiés, carte « À publier N publication · Publiés N publications »,
    lignes = les vrais posts de reseaux.js (PCRS). Messages reçus et Vos comptes restent en lignes sous les posts (fonctions gardées). */
 var RST=ssG("pc-v2-rst")||"ap";
-function rsSeul(){var V=vueOld("reseaux");return !!(window.PCRS&&V&&$("[data-rs=messages]",V))}
-function rsRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var S=window.PCRS;if(!S)return genRendu(v,el);var V=vueOld("reseaux");if(!V||!$("[data-rs=messages]",V))return genRendu(v,el);
+function rsSeul(){if(!window.PCRS)return false;if(PCRS.prise)return !!PCRS.prise();var V=vueOld("reseaux");return !!(V&&$("[data-rs=messages]",V))}
+function rsRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var S=window.PCRS;if(!S||!rsSeul())return genRendu(v,el);if(rsNeuf()){S.apres=rsApres;if(RSE){var hs=rsSous(el);if(hs)return hs}}
   var P=S.posts().slice().sort(function(a,b){return (a.q||9e15)-(b.q||9e15)}),ap=P.filter(function(p){return p.e!=="parti"}),pu=P.filter(function(p){return p.e==="parti"}).reverse(),M=S.messages(),C=S.comptes();
   var nN=M.filter(function(m){return m.neuf}).length,nC=S.RS.filter(function(r){return C[r.k]}).length,GR=R.classList.contains("v2-grand"),pl=function(n){return n+" publication"+(n>1?"s":"")};
   var h='<div class="v2-cd v2-tt"><div class="v2-hd">'+(GR?'<button type="button" class="v2-rtg" data-v2g="0" aria-label="Réduire">'+ic("ret",1.8)+"</button>":"")+"<b>Réseaux</b><span>· "+ap.length+' à publier</span><span class="sp"></span>'+(GR?"":'<button type="button" class="v2-ag" data-v2g="1" aria-label="Ouvrir en grand">'+agVert()+"</button>")+"</div>"+
@@ -924,7 +926,9 @@ function rsRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);
   return h};
 V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[data-v="reseaux"]');if(!pg||!pg._RS)return;
   if((b=t.closest("[data-v2rt]"))){RST=b.dataset.v2rt;ssS("pc-v2-rst",RST);vibre();remplir("reseaux");return}
-  if((b=t.closest("[data-v2rl]"))){var o=pg._RS[+b.dataset.v2rl];if(!o||!o.go)return;vibre();ancienF("reseaux");setTimeout(function(){var Vo=vueOld("reseaux"),a=Vo&&$("[data-rs="+(o.go||"write")+"]",Vo);if(a)a.click();[60,250].forEach(function(ms){setTimeout(veille,ms)})},40)}});
+  if((b=t.closest("[data-v2rse]"))){RSE=b.dataset.v2rse;ssS("pc-v2-rse",RSE);vibre();remplir("reseaux");return}
+  if((b=t.closest("[data-v2rsl]"))){var o2=pg._RSS&&pg._RSS[+b.dataset.v2rsl];if(!o2)return;vibre();if(o2.k==="m")rsMsg(o2.id);else if(o2.on)rsDel(o2.id);else{RSW={k:"c",fin:1};rsClic("relier",{"data-k":o2.id})}return}
+  if((b=t.closest("[data-v2rl]"))){var o=pg._RS[+b.dataset.v2rl];if(!o||!o.go)return;vibre();if(rsNeuf()){RSE=o.go;ssS("pc-v2-rse",RSE);R.classList.remove("v2-grand");remplir("reseaux");pg.scrollTop=0;return}ancienF("reseaux");setTimeout(function(){var Vo=vueOld("reseaux"),a=Vo&&$("[data-rs="+(o.go||"write")+"]",Vo);if(a)a.click();[60,250].forEach(function(ms){setTimeout(veille,ms)})},40)}});
 /* Véhicules comme la maquette : onglets Véhicules / Échéances, carte « Véhicules N · Prochaine échéance », lignes = vrais véhicules
    (journee.js, PCJR.vehs) ; toucher = la vraie tuile du véhicule (sa fiche). Sans véhicule : la page d'origine (Ajouter un véhicule). */
 var VHT=ssG("pc-v2-vht")||"v";
@@ -1281,7 +1285,7 @@ function dvfClic(e){var t=e.target,b,X1=DVF&&DVF.X;if(!X1)return;
   else if(k==="plein")c('[data-vpan="devis"] [data-pdw="plein"]');else if(k==="env"){if(X1.env)X1.env.click();setTimeout(veille,80)}
   else if(k==="plan"){if(X1.plan)X1.plan.click();setTimeout(veille,80)}else if(k==="form"){if(X1.form)X1.form.click();setTimeout(veille,80)}
   else if(k==="docs")c('[data-vtabd="docs"]')}
-PLUS.reseaux=function(){var V=vueOld("reseaux"),a=V&&$(".cf-go[data-rs=write]",V);if(!a)return false;ancienF("reseaux");setTimeout(function(){var V2=vueOld("reseaux"),a2=V2&&$(".cf-go[data-rs=write]",V2);if(a2)a2.click();[60,250].forEach(function(ms){setTimeout(veille,ms)})},40)};
+PLUS.reseaux=function(){if(rsNeuf()&&rsSeul()){rsEcrire();return}var V=vueOld("reseaux"),a=V&&$(".cf-go[data-rs=write]",V);if(!a)return false;ancienF("reseaux");setTimeout(function(){var V2=vueOld("reseaux"),a2=V2&&$(".cf-go[data-rs=write]",V2);if(a2)a2.click();[60,250].forEach(function(ms){setTimeout(veille,ms)})},40)};
 /* petit choix au-dessus du + (2 façons d'ajouter) */
 function choix(O){var w=d.createElement("div");w.className="v2-oc";w.innerHTML='<div class="v2-ocv" data-v2oc="x"></div><div class="v2-ocb">'+O.map(function(o,i){return '<button type="button" data-v2oc="'+i+'"><b>'+esc(o.l)+"</b>"+(o.s?"<small>"+esc(o.s)+"</small>":"")+"</button>"}).join("")+"</div>";
   R.appendChild(w);requestAnimationFrame(function(){w.classList.add("on")});
@@ -1296,6 +1300,77 @@ Object.keys(GEN).forEach(function(v){RENDU[v]=genRendu;if(PLUS[v])return;PLUS[v]
    le menu Pré-devis les montre (mêmes lignes, mêmes onglets, mêmes boutons) */
 (function(){var r0=RENDU.predevis,p0=PLUS.predevis;RENDU.predevis=function(v,el){if(!demo())return r0(v,el);var h=genRendu("devis",el);return h.replace("<b>"+esc(nom("devis"))+"</b>","<b>"+esc(nom("predevis"))+"</b>")};
   PLUS.predevis=function(){if(demo()&&PLUS.devis)return PLUS.devis();return p0?p0():false}})();
+/* 26/12 Réseaux tout seul jusqu'au bout (fil « Finir le nouvel Espace », Cyril « tu peux tout faire à la suite ») :
+   Messages reçus et Vos comptes = fiches dans la page (onglets, lignes, ‹ revient aux posts) ; Écrire un post, un message
+   et Retirer un compte = feuilles du nouvel Espace. Données et actions = celles de reseaux.js (PCRS, mêmes boutons [data-rs]
+   passés à son écouteur) : rien de perdu (texte, Dicter, Cliky, 4 photos, réseaux, Relier, Quand, Publier, Répondre, fiche
+   du client). ?v2seul=0 remet l'ancien écran. */
+var RSE=ssG("pc-v2-rse")||"",RSW=null;
+function rsQ(){return /[?&]v2seul=0\b/.test(location.search)}
+function rsNeuf(){return !!(window.PCRS&&PCRS.etat&&PCRS.photos&&!rsQ())}
+function rsSous(el){var S=PCRS,M=S.messages(),C=S.comptes(),GR=R.classList.contains("v2-grand"),nN=M.filter(function(m){return m.neuf}).length,nC=S.RS.filter(function(r){return C[r.k]}).length,Ls,tt,H;
+  if(RSE==="messages"){tt="Messages reçus";H=["Nouveaux",nN?nN+" à lire":"aucun","Reçus",M.length+" message"+(M.length>1?"s":"")];
+    Ls=M.map(function(m){return {k:"m",id:m.id,t:m.qui,s:S.nom(m.rs)+" · "+m.ou,e:m.neuf?"à lire ›":m.rep?"répondu":"",r:!!m.neuf,ic:"bulle"}})}
+  else if(RSE==="comptes"){tt="Vos comptes";H=["Reliés",nC+" sur "+S.RS.length,"Mot de passe","jamais demandé"];
+    Ls=S.RS.map(function(r){var on=!!C[r.k];return {k:"c",id:r.k,on:on,t:r.nom+(r.k==="go"?" (votre fiche)":""),s:on?"Relié":"Pas encore relié",e:on?"Retirer":"Relier ›",o:!on,lg:r.k}})}
+  else return null;
+  el._RSS=Ls;
+  var h='<div class="v2-cd v2-tt"><div class="v2-hd"><b>'+tt+'</b><span>· Réseaux</span><span class="sp"></span><button type="button" class="v2-rt" data-v2rse="" aria-label="Revenir aux posts">'+ic("ret",1.7)+"</button></div>"+
+    '<div class="v2-hero"><div><span class="v2-cap">'+H[0]+'</span><span class="g">'+esc(H[1])+'</span></div><div class="d"><span class="v2-cap">'+H[2]+"</span><b>"+esc(H[3])+"</b></div></div></div>";
+  var T=[["messages","Messages reçus",nN],["comptes","Vos comptes",0]];
+  h+='<div class="v2-ong" role="tablist">'+T.map(function(t){var on=RSE===t[0];return '<button type="button" class="v2-o'+(on?" on":"")+'" role="tab" aria-selected="'+on+'" data-v2rse="'+t[0]+'">'+t[1]+(t[2]&&!on?"<i>"+t[2]+"</i>":"")+"</button>"}).join("")+"</div>";
+  var dispo=plusHaut()-10-(118+48+12),n=Ls.length,info=RSE==="comptes",Mx=GR?Ls:n*54>dispo?Ls.slice(0,Math.max(1,Math.floor((dispo-38)/54))):Ls,lh=GR?58:n>Mx.length?54:Math.max(54,Math.min(66,Math.floor((dispo-(info?64:0))/Math.max(1,Mx.length))));
+  h+='<div class="v2-cd v2-li" style="--lh:'+lh+'px">'+(Mx.length?Mx.map(function(o,i){return '<button type="button" class="v2-l" data-v2rsl="'+i+'"><span class="ic'+(o.lg?" v2-rslg":"")+'">'+(o.lg?S.logo(o.lg):ic(o.ic,1.4))+'</span><div class="x"><b>'+esc(o.t)+'</b><span class="v2-cap">'+esc(o.s)+'</span></div><div class="r"><span class="v2-cap'+(o.r?" rg":o.o?" or":"")+'">'+esc(o.e)+"</span></div></button>"}).join(""):'<div class="v2-l v2-lnb"><span class="ic">'+ic("bulle",1.4)+'</span><div class="x"><b>Aucun message</b><span class="v2-cap">Les commentaires et messages arriveront ici</span></div></div>')+"</div>";
+  if(n>Mx.length)h+='<button type="button" class="v2-plus-n" data-v2g="1">+'+(n-Mx.length)+" autre"+(n-Mx.length>1?"s":"")+" ›</button>";
+  else if(info&&(GR||dispo-Mx.length*lh>=60))h+='<p class="v2-rsi">« Relier » ouvre la fenêtre officielle du réseau, une seule fois. Ni ProClik ni Cliky ne voient votre mot de passe.</p>';
+  return h}
+/* clic d'un bouton [data-rs] de reseaux.js : bouton caché posé dans #v2, cliqué (son écouteur est sur document), retiré */
+function rsClic(a,at){var b=d.createElement("button");b.type="button";b.hidden=true;b.setAttribute("data-rs",a);Object.keys(at||{}).forEach(function(k){b.setAttribute(k,at[k])});V.appendChild(b);try{b.click()}finally{b.remove()}}
+function rsW(){var w=$(".v2-rsw",V);if(!w){w=d.createElement("div");w.className="v2-rsw";w.hidden=true;V.appendChild(w);w.addEventListener("click",rsWClic);w.addEventListener("input",rsWIn);w.addEventListener("change",rsWIn)}return w}
+function rsCache(){var w=$(".v2-rsw",V);if(w){w.hidden=true;w.innerHTML="";w._h=""}if(R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
+function rsFerme(){var k=RSW&&RSW.k;RSW=null;rsCache();if(k==="write"&&PCRS.ecran()==="write")PCRS.aller("home");else if(courant()==="reseaux")remplir("reseaux")}
+function rsTete(cap,t,s){return '<i class="vl-veil" data-v2rsw="x"></i><div class="vl-sh"><i class="vl-grab"></i><button type="button" class="vl-x" data-v2rsw="x" aria-label="Fermer">'+ic("croix",1.8)+'</button><span class="vl-cap">'+esc(cap)+'</span><b class="vl-t">'+esc(t)+'</b><span class="vl-s">'+esc(s||"")+'</span><div class="fm-z">'}
+function rsPied(a,b){return '</div><div class="vl-fill"></div><div class="vl-ft">'+a+b+"</div></div>"}
+function rsDemo(){return PCRS.vrai&&PCRS.vrai()?"":'<span class="fm-p">Démo : rien n’est publié pour de vrai.</span>'}
+function rsEcrireH(){var S=PCRS,F=S.etat(),C=S.comptes();if(!F)return "";var cl=window.PCOPT?PCOPT.cliky:true,np=F.ph.length;
+  var h=rsTete("Réseaux","Écrire un post","Une fois, il part partout")+'<div class="fm-card"><div class="fm-r"><label class="fm-c"><textarea rows="3" data-v2rst aria-label="Votre texte" placeholder="Ex. : Salle de bain terminée à Crolles, avant / après.">'+esc(F.t)+"</textarea></label></div>"+
+    '<div class="fm-r v2-rs3"><button type="button" class="fm-f" data-v2rsa="dicter">'+ic("mic",1.6)+"<span>Dicter</span></button>"+(cl?'<button type="button" class="fm-f" data-v2rsa="cliky" aria-label="Cliky l’écrit pour moi">'+S.IC.cliky+"<span>Cliky l’écrit</span></button>":"")+
+      '<button type="button" class="fm-f"'+(np>=4?" disabled":" data-v2rsph")+' aria-label="Ajouter des photos, 4 au plus">'+ic("photo",1.6)+"<span>"+(np?"Photos "+np+"/4":"Photos")+"</span></button></div>"+
+    (np?'<div class="fm-r v2-rsph">'+F.ph.map(function(u,i){return '<span class="v2-rsth"><img alt="Photo '+(i+1)+'" src="'+esc(u)+'"><button type="button" data-v2rsa="phx" data-i="'+i+'" aria-label="Retirer la photo">×</button></span>'}).join("")+"</div>":"")+"</div>"+
+    (F.cl?'<span class="fm-p">Cliky a écrit ce texte d’après votre dernier chantier. Relisez-le, changez ce que vous voulez.</span>':"")+
+    '<span class="vl-h">Où publier</span><div class="vl-seg v2-rsrs">'+S.RS.map(function(r){var li=!!C[r.k],on=li&&F.r.indexOf(r.k)>=0;return '<button type="button" class="'+(on?"on":li?"":"v2-rsno")+'" aria-pressed="'+on+'" data-v2rsa="'+(li?"rs":"relier")+'" data-k="'+r.k+'">'+(li?"":"+ ")+esc(r.nom)+"</button>"}).join("")+"</div>"+
+    '<span class="vl-h">Quand</span><div class="vl-seg">'+S.quandL().map(function(x){var on=F.quand===x[0];return '<button type="button" class="'+(on?"on":"")+'" aria-pressed="'+on+'" data-v2rsa="quand" data-k="'+x[0]+'">'+esc(x[1])+"</button>"}).join("")+"</div>"+
+    (F.quand==="autre"?'<div class="fm-r"><label class="fm-c"><small>Le jour et l’heure</small><input type="datetime-local" data-v2rsdt value="'+esc(F.dt)+'"></label></div>':"")+rsDemo();
+  return h+rsPied('<button type="button" class="vl-b" data-v2rsw="x">Annuler</button>','<button type="button" class="vl-b go" data-v2rsa="publier">'+(F.quand==="now"?"Publier maintenant":"Prévoir le post")+"</button>")}
+function rsMsgH(id){var S=PCRS,m=S.messages().filter(function(x){return x.id===id})[0];if(!m)return "";
+  return rsTete(S.nom(m.rs)+" · "+m.ou,m.qui,m.client?"Déjà client : rangé dans sa fiche.":"Nouvelle personne : ajoutée à vos Clients.")+
+    '<div class="vl-card"><div class="vl-r"><span class="vl-k">« '+esc(m.t)+" »</span></div>"+(m.rep?'<div class="vl-r"><span class="vl-k"><small>Votre réponse</small>'+esc(m.rep)+"</span></div>":"")+"</div>"+
+    '<div class="fm-card"><div class="fm-r"><label class="fm-c"><textarea id="rs-r" rows="3" aria-label="Votre réponse" placeholder="'+(m.rep?"Répondre encore…":"Bonjour, oui bien sûr…")+'"></textarea></label></div></div>'+rsDemo()+
+    rsPied('<button type="button" class="vl-b" data-v2rsa="'+(m.client?"fiche":"demande")+'" data-id="'+esc(id)+'">'+(m.client?"Ouvrir sa fiche":"Créer une demande")+"</button>",'<button type="button" class="vl-b go" data-v2rsa="envoyer" data-id="'+esc(id)+'">Envoyer</button>')}
+function rsDelH(k){var n=PCRS.nom(k);return rsTete("Vos comptes","Retirer "+n+" ?","Vos posts déjà publiés restent en ligne. Vous pourrez le relier à nouveau.")+
+    rsPied('<button type="button" class="vl-b" data-v2rsw="x">Annuler</button>','<button type="button" class="vl-b go arme" data-v2rsa="delier" data-k="'+esc(k)+'">Retirer</button>')}
+function rsMontre(){if(!RSW)return;var w=rsW(),h=RSW.k==="write"?rsEcrireH():RSW.k==="msg"?rsMsgH(RSW.id):RSW.k==="del"?rsDelH(RSW.id):"";
+  if(!h){RSW=null;rsCache();return}
+  var f=d.activeElement,ta=f&&f.matches&&f.matches("[data-v2rst]")&&w.contains(f);if(w._h!==h||w.hidden){w._h=h;w.innerHTML=h}w.hidden=false;if(!R.classList.contains("v2-rso"))R.classList.add("v2-rso");
+  if(ta){var t=$("[data-v2rst]",w);if(t)try{t.focus()}catch(_){}}
+  var ph=$("[data-v2rsph]",w);if(ph)PCRS.photos(ph)}
+function rsEcrire(){PCRS.apres=rsApres;RSW={k:"write"};if(PCRS.ecran()!=="write")PCRS.aller("write");rsMontre();var t=$(".v2-rsw [data-v2rst]",V);if(t&&!t.value)try{t.focus()}catch(_){}}
+function rsMsg(id){PCRS.apres=rsApres;RSW={k:"msg",id:id};rsMontre()}
+function rsDel(k){PCRS.apres=rsApres;RSW={k:"del",id:k};rsMontre()}
+function rsApres(){if(rsQ())return;if(RSW){var k=RSW.k;if((k==="write"&&PCRS.ecran()!=="write")||RSW.fin){RSW=null;rsCache()}else if(k==="write")rsMontre()}
+  if(courant()==="reseaux")remplir("reseaux")}
+function rsWIn(e){var F=PCRS.etat();if(!F)return;var t=e.target;if(t.matches("[data-v2rst]"))F.t=t.value;else if(t.matches("[data-v2rsdt]"))F.dt=t.value}
+function rsWClic(e){var b=e.target.closest("[data-v2rsw],[data-v2rsa]");if(!b||!RSW)return;vibre();
+  if(b.hasAttribute("data-v2rsw")){rsFerme();return}
+  var a=b.dataset.v2rsa,k=b.getAttribute("data-k"),id=b.getAttribute("data-id");
+  if(a==="fiche"||a==="demande"){RSW=null;rsCache();if(L.some(function(p){return p[0]==="clients"}))aller("clients");if(X.toast)X.toast(a==="fiche"?"Sa fiche":"Nouvelle demande",a==="fiche"?"Le message est rangé dans son historique.":"La personne est dans vos Clients, avec son message.");return}
+  if(a==="envoyer"){var r=$("#rs-r",V);if(!r||!r.value.trim()){if(r)try{r.focus()}catch(_){}return}RSW.fin=1}
+  if(a==="delier"||(a==="relier"&&RSW.k!=="write"))RSW.fin=1;
+  if(a==="publier"){var F=PCRS.etat(),tt=$("[data-v2rst]",V);if(F&&tt)F.t=tt.value}
+  var at={};if(k)at["data-k"]=k;if(id)at["data-id"]=id;if(b.hasAttribute("data-i"))at["data-i"]=b.getAttribute("data-i");
+  rsClic(a,at);
+  if(a==="rs"&&RSW)rsMontre();
+  if(a==="publier"&&RSW&&RSW.k==="write"){var t2=$("[data-v2rst]",V);if(t2&&!t2.value.trim())try{t2.focus()}catch(_){}}}
 RENDU.reseaux=rsRendu;RENDU.vehicules=vhRendu;RENDU.plans=plRendu;
 RENDU.chantiers=function(v,el){var f=chFiche(el);el.classList.toggle("v2-fch",f!=null);return f!=null?f:genRendu(v,el)};
 var PLCH=PLUS.chantiers;PLUS.chantiers=function(){if(R.classList.contains("v2-sl")){var O=$$("#rfout button").filter(function(b){return txt(b)}).map(function(b){var t=txt(b);return {l:t,go:function(){if(/^ajouter$/i.test(t)&&SL){var ia=$('[data-v2si="ch-fa"]',SL);if(ia){try{ia.focus()}catch(_){}return}}b.click();[100,400].forEach(function(ms){setTimeout(veille,ms)})}}});if(O.length===1){O[0].go();return}if(O.length){choix(O);return}}if(chVue()!=null){if(chClic("[data-chscan]"))return;}if(window.PCCH&&PCCH.nouveau){nchFen();return}return PLCH()};

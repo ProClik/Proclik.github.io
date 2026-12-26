@@ -70,7 +70,9 @@ var acc=inp.getAttribute('accept')||'',T=trucs(acc),multi=!!inp.multiple,titre=i
   (T.img?'<button type="button" class="aj-r" data-ajpho><span class="aj-i">'+IC.pho+'</span><span class="aj-tx"><b>Photos</b><small>'+(multi?'Celles de l’appareil, plusieurs d’un coup':'Celles de l’appareil')+'</small></span>'+IC.go+'</button>':'')+
   (T.aut?'<button type="button" class="aj-r" data-ajfic><span class="aj-i">'+IC.fic+'</span><span class="aj-tx"><b>Fichiers</b><small>'+(pc?'PDF, documents… ou glissez-les ici':'PDF, documents reçus par mail')+'</small></span>'+IC.go+'</button>':'')+'</div>'+
   '<button type="button" class="aj-ok" hidden></button>';
- d.body.appendChild(dim);d.body.appendChild(el);
+ /* 26/12 nouvel Espace (?v2=1) : il est hors de body, au-dessus : le panneau s'y pose aussi, sinon il reste caché dessous */
+ var R0=d.documentElement,box=R0.classList.contains('v2')&&!R0.classList.contains('v2-fen')?R0:d.body;if(box!==d.body){try{el.style.fontFamily=getComputedStyle(d.body).fontFamily}catch(_){}}
+ box.appendChild(dim);box.appendChild(el);
  function maj(){var b=el.querySelector('.aj-ok'),k=sel.length;b.hidden=!k;b.textContent='Ajouter '+k+' photo'+(k>1?'s':'')}
  function kb(e){if(e.key==='Escape')fermer()}d.addEventListener('keydown',kb);OUV={el:el,dim:dim,kb:kb};
  dim.addEventListener('click',fermer);

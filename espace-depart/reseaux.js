@@ -131,8 +131,11 @@ function vue(){var v=$('#v-reseaux');if(!v)return;
  var t=$('#rs-t');if(t)t.addEventListener('input',function(){F.t=t.value});
  var dt=$('#rs-dt');if(dt)dt.addEventListener('change',function(){F.dt=dt.value});
  /* 3/12 (Cyril) : plusieurs photos d'un coup (jusqu'à 4 en tout) */
- var f=$('#rs-f');if(f&&window.PCFICHIER)PCFICHIER(f,'rs','image/*',false,true,function(L){L.slice(0,Math.max(0,4-F.ph.length)).forEach(function(x){var r=new FileReader();r.onload=function(){reduire(r.result,function(u){if(F.ph.length<4)F.ph.push(u);vue()})};r.readAsDataURL(x)});if(L.length>4-F.ph.length)X.toast('4 photos au plus','Les premières sont gardées.')});
- majBadge()}
+ var f=$('#rs-f');if(f&&window.PCFICHIER)PCFICHIER(f,'rs','image/*',false,true,phAjout);
+ majBadge();
+ /* 26/12 nouvel Espace : il redessine ses écrans Réseaux (feuille Écrire un post, Messages reçus, Vos comptes) après chaque changement */
+ if(window.PCRS&&typeof PCRS.apres==='function')try{PCRS.apres()}catch(e){}}
+function phAjout(L){if(!F)return;L.slice(0,Math.max(0,4-F.ph.length)).forEach(function(x){var r=new FileReader();r.onload=function(){reduire(r.result,function(u){if(F&&F.ph.length<4)F.ph.push(u);vue()})};r.readAsDataURL(x)});if(L.length>4-F.ph.length)X.toast('4 photos au plus','Les premières sont gardées.')}
 function aller(e){ecran=e;if(e!=='write')F=null;vue();window.scrollTo(0,0)}
 /* photo réduite à 900 px pour rester légère sur l'appareil */
 function reduire(src,cb){var im=new Image();im.onload=function(){var k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{cb(c.toDataURL('image/jpeg',.8))}catch(e){cb(src)}};im.onerror=function(){cb(src)};im.src=src}
@@ -191,5 +194,10 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 });
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[role=tab][data-v="reseaux"]');if(t){if(ecran!=='write')ecran='home';vue()}});
 window.PCRS.vue=vue;
+/* 26/12 nouvel Espace (v2.js) : il lit l'état de l'écran et réutilise les mêmes actions (les boutons [data-rs] passent par le même écouteur) */
+window.PCRS.etat=function(){return F};window.PCRS.ecran=function(){return ecran};window.PCRS.aller=aller;window.PCRS.prise=prise;window.PCRS.vrai=vrai;
+window.PCRS.photos=function(el){if(el&&window.PCFICHIER)PCFICHIER(el,'rs','image/*',false,true,phAjout)};
+window.PCRS.logo=function(k){var r=rs(k);return r?r.logo:''};window.PCRS.IC=IC;
+window.PCRS.quandL=function(){var q=jeudi18();return [['now','Maintenant'],['jeudi',JOURS[q.getDay()].replace(/^./,function(c){return c.toUpperCase()})+' 18 h'],['autre','Choisir']]};
 vue();
 })();
