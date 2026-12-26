@@ -604,7 +604,7 @@ function render(){save();
    <div class="foot"><button class="lnk" data-a="prev">‹ Retour</button><button class="mic ${DIC.on?"on":""}" data-a="mic" aria-label="${DIC.on?"Arrêter la dictée":"Dicter la réponse"}" aria-pressed="${DIC.on}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>${q.kind?`<button class="go" data-a="next" ${q.kind==="m3"&&!q.opt&&minOf(it[q.id])===0&&it[q.id]!==DK?"disabled":""}>${q.opt&&!minOf(it[q.id])?"Passer":"Continuer"}</button>`:`<button class="lnk" data-a="next">Passer ›</button>`}</div></div>`;
  }else if(mode==="rc"){
   const it=S.items[cur],L=steps(it);
-  h=head(`${it.type} n°${it.no}`,it.piece+" · récapitulatif","list")+`<div class="ph-b">
+  h=head(it.type?`${it.type} n°${it.no}`:`Menuiserie n°${it.no}`,(it.piece?it.piece+" · ":"")+"récapitulatif","list")+`<div class="ph-b">
    <div class="rs">${SECT.map(([n,ids])=>{const qs=L.filter(q=>ids.includes(q.id));if(!qs.length)return"";const miss=qs.filter(q=>{const t=valTxt(q,it);return(!t||t===DK)&&q.id!=="D"});const first=miss[0]||qs[0];
     const vals=qs.map(q=>{const t=valTxt(q,it);if(q.id==="D"&&t==="Non relevées")return"";if(q.id==="photo")return"";return !t||t===DK?`<i>${esc(shortT(q,it))} ?</i>`:esc(q.kind==="m3"?shortT(q,it)+" "+t:t)}).filter(Boolean).join(" · ");
     const phs=Object.entries(it.ph||{}).filter(([k])=>ids.includes(k)||(n==="Photos"&&(k==="int"||k==="ext")));
