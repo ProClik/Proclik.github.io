@@ -623,8 +623,8 @@ function entreeMenu(){var nav=$("nav.nav");if(!nav)return;var b=$("#nb-cliky"),c
   var h=!clikyOn();if(b.hidden!==h){b.hidden=h;ch=true}
   if(ch&&window.PCBarre&&PCBarre.applique)PCBarre.applique()}
 entreeMenu();setInterval(entreeMenu,3000);
-rendre();
-addEventListener("load",function(){CACHE.h=null;rendre()});
+/* 26/12 sous le nouvel Espace : dessiné après le logo d'ouverture (pcPlusTard, index.html) */
+if(window.PC_V2&&window.pcPlusTard)pcPlusTard(function(){CACHE.h=null;rendre()});else{rendre();addEventListener("load",function(){CACHE.h=null;rendre()})}
 /* l'ancien Accueil se redessine (badges, vraies demandes) : on suit */
 /* 10/12 : les pastilles sont souvent réécrites avec le MÊME nombre ; on ne redessine que si elles changent vraiment
    (sinon l'Accueil était refait à chaque appui et le bouton touché disparaissait avant son clic) */
