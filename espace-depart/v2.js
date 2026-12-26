@@ -114,7 +114,9 @@ function dessiner(){
 /* ---------- les pages ---------- */
 var RENDU={};/* v → fonction(el) qui dessine la page avec les vraies données */
 function page(v){var el=PAGE[v];if(el)return el;el=d.createElement("div");el.className="v2-pg";el.dataset.v=v;el.hidden=true;PGS.appendChild(el);PAGE[v]=el;remplir(v);return el}
-function remplir(v){var el=PAGE[v];if(!el)return;if(v==="accueil"&&tabOn())requestAnimationFrame(courbe);var h="";try{h=(RENDU[v]||pasFaite)(v,el)}catch(e){h=pasFaite(v);try{console.error(e)}catch(_){}}if(h!=null&&el._h!==h){el._h=h;if(MAPE&&el.contains(MAPE))carteRend();el.innerHTML=h;var mz=el.querySelector(".v2-mapz");if(mz)carteDans(mz)}}
+function remplir(v){var el=PAGE[v];if(!el)return;if(v==="accueil"&&tabOn())requestAnimationFrame(courbe);var h="";try{h=(RENDU[v]||pasFaite)(v,el)}catch(e){h=pasFaite(v);try{console.error(e)}catch(_){}}if(h!=null&&el._h!==h){el._h=h;if(MAPE&&el.contains(MAPE))carteRend();el.innerHTML=h;var mz=el.querySelector(".v2-mapz");if(mz)carteDans(mz);
+  /* en grand, rien ne défile : une fiche de moins par page tant que ça dépasse (voir GRP) */
+  if(el._gk&&R.classList.contains("v2-grand")&&el.scrollHeight>el.clientHeight+2){var nl=el.querySelectorAll(".v2-li>*").length;if(nl>1){GRP[el._gk]=nl-1;remplir(v)}}}}
 function pasFaite(v){return '<div class="v2-bt"><b>'+esc(nom(v))+"</b>Cette page est en train d’être refaite d’après la maquette.</div>"}
 function nom(v){for(var i=0;i<N;i++)if(L[i][0]===v)return L[i][1];return v}
 function courant(){return L[((CUR%N)+N)%N][0]}
@@ -823,7 +825,7 @@ function lireLigne(r){var tx=$(".tx",r)||r,b=$("b",tx),S=$$("small",tx),m=$(".cf
 function cleL(r){return [].filter.call(r.attributes,function(a){return /^data-/.test(a.name)&&a.name!=="data-pk"}).map(function(a){return "["+a.name+'="'+(window.CSS&&CSS.escape?CSS.escape(a.value):a.value)+'"]'}).join("")}
 function ligneVive(o){if(o.el&&o.el.isConnected)return o.el;if(o.hx){var xi=d.getElementById("x-in");if(!xi)return null;var Lx=$$("button.rs-t,button.pl-t",xi);if(o.cle){var kx=Lx.filter(function(r){try{return r.matches(o.cle)}catch(e){return false}});if(kx.length)return kx[0]}return Lx.filter(function(r){return txt($("b",r))===o.t})[0]||null}var c=GEN[o.vv],V=vueOld(o.vv);if(!c||!V)return null;var L=$$(c.rows,V).filter(function(r){return !r.closest("#v2,[data-rxk]")});if(o.cle){var k=L.filter(function(r){try{return r.matches(o.cle)}catch(e){return false}});if(k.length)return k[0]}var t=L.filter(function(r){var b=$(".tx b",r)||$("b",r);return b&&o.t&&b.textContent.trim()===o.t});return t[0]||null}
 function lireLignes(v,V){var c=GEN[v];if(!V||!c)return [];var vu=[];return $$(c.rows,V).filter(function(r){if(r.closest("#v2,[data-rxk]"))return false;if(vu.some(function(x){return x.contains(r)}))return false;if(!visDans(r,V))return false;vu.push(r);return true}).map(function(r,i){var o=lireLigne(r);o.cle=cleL(r);o.ix=i;o.vv=v;return o})}
-var PGN={};/* page de lignes affichée, par page et onglet */
+var PGN={},GRP={};/* page de lignes affichée, par page et onglet */
 /* Devis du vrai compte (maquette) : en haut « En attente de signature » (envoyés) et « Acceptés » ; lignes = vrais devis de l'onglet,
    icône selon l'état, montant HT, état en dessous ; toucher = le PDF, comme avant (vrai.js [data-vdoc=pdf]). */
 function dvVrai(){try{return window.PCV&&PCV.devis?PCV.devis():null}catch(_){return null}}
@@ -895,12 +897,14 @@ function genRendu(v,el){var c=GEN[v],Z0=null,V=c.data&&seulD(v)?null:vueOld(v),T
   var haut=118+(T.length>1?48:0)+12,pt=plusHaut(),dispo=pt-10-haut,n=Ls.length,k=(on?on.l:"")+"|"+v,pg=PGN[k]||0;
   if(!n)return h+'<div class="v2-cd v2-vd"><b>Rien ici pour l’instant</b>'+esc(on?"Aucune ligne dans « "+on.l+" »":"")+"</div>";
   /* maquette : ce qui ne tient pas = « +N autres › » qui ouvre la page en grand (toutes les lignes, on peut faire défiler) */
-  var par=Math.max(1,Math.floor(dispo/54)),pages=GR?n:n>par?Math.max(1,Math.floor((dispo-38)/54)):n,np=1;pg=0;PGN[k]=0;
-  var M=Ls.slice(0,pages),lh=GR?58:n>pages?54:Math.max(54,Math.min(70,Math.floor(dispo/M.length)));
+  var par=Math.max(1,Math.floor(dispo/54)),pages=GR?n:n>par?Math.max(1,Math.floor((dispo-38)/54)):n,np=1,pgS=pg;pg=0;PGN[k]=0;
+  /* 26/12 en grand : si les fiches dépliées ne tiennent pas (iPhone SE), pages ‹ 1 / 2 › au lieu de faire défiler (GRP mesuré dans remplir) */
+  var gk=k+"|"+innerWidth+"x"+innerHeight;el._gk=gk;if(GR&&GRP[gk]&&GRP[gk]<n){pages=GRP[gk];np=Math.ceil(n/pages);pg=Math.min(Math.max(0,pgS),np-1);PGN[k]=pg}
+  var M=Ls.slice(pg*pages,pg*pages+pages),lh=GR?58:n>pages?54:Math.max(54,Math.min(70,Math.floor(dispo/M.length)));
   h+='<div class="v2-cd v2-li" style="--lh:'+lh+'px;--lg:'+(lh>=66?1:0)+'">'+M.map(function(o,i){var ii=pg*pages+i;
     if(GR&&c.grandL){var gl=c.grandL(o,ii);if(gl)return gl}
     return '<button type="button" class="v2-l" data-v2l="'+ii+'"><span class="ic">'+ic(o.ic||c.ic,1.4)+'</span><div class="x"><b>'+esc(o.t)+'</b><span class="v2-cap">'+esc(o.s)+'</span></div><div class="r">'+(o.v?"<b>"+esc(o.v)+"</b>":"")+'<span class="v2-cap'+(o.r?" rg":o.o?" or":"")+'">'+esc(o.e)+"</span></div></button>"}).join("")+"</div>";
-  if(n>M.length)h+='<button type="button" class="v2-plus-n" data-v2g="1">+'+(n-M.length)+" autre"+(n-M.length>1?"s":"")+" ›</button>";
+  if(n>M.length&&!GR)h+='<button type="button" class="v2-plus-n" data-v2g="1">+'+(n-M.length)+" autre"+(n-M.length>1?"s":"")+" ›</button>";
   if(np>1)h+='<div class="v2-pgr"><button type="button" data-v2pg="-1" aria-label="Page d’avant"'+(pg?"":" disabled")+'>'+ic("ret",1.7)+"</button><span>"+(pg+1)+" / "+np+'</span><button type="button" data-v2pg="1" aria-label="Page d’après"'+(pg<np-1?"":" disabled")+">"+ic("chev",1.7)+"</button></div>";
   el._k=k;return h}
 

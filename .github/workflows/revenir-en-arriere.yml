@@ -1,0 +1,52 @@
+# REVENIR EN ARRIÈRE (Cyril 26/12 : « plus fiable, comme les grandes applis »).
+# Quand une mise en ligne casse quelque chose (alerte « Mise en ligne NNN : bugs nouveaux » dans l'Admin),
+# ce bouton remet l'Espace comme avant la dernière mise en ligne, en 2 minutes, sans attendre personne.
+# Où : GitHub (appli ou site) › ProClik.github.io › Actions › « Revenir en arrière » › Run workflow.
+#   - « combien » : combien de mises en ligne de l'Espace annuler (1 = la dernière).
+#   - « confirmer » : écrire oui. Sans « oui », le bouton montre seulement ce qu'il annulerait, sans rien toucher.
+# Rien n'est effacé : chaque mise en ligne annulée reste dans l'historique et peut être remise ensuite.
+name: Revenir en arrière
+on:
+  workflow_dispatch:
+    inputs:
+      combien:
+        description: "Combien de mises en ligne de l'Espace annuler (1 = la dernière)"
+        default: "1"
+        required: true
+      confirmer:
+        description: "Écrire oui pour annuler pour de vrai (sinon : seulement montrer)"
+        default: "non"
+        required: true
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: revenir-en-arriere
+jobs:
+  revenir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 50 }
+      - name: Trouver et annuler
+        env:
+          COMBIEN: ${{ inputs.combien }}
+          CONFIRMER: ${{ inputs.confirmer }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          case "$COMBIEN" in ''|*[!0-9]*) echo "« combien » doit être un nombre" ; exit 1 ;; esac
+          git config user.name "Revenir en arrière"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # les dernières mises en ligne qui ont touché l'Espace (sans compter les retours en arrière eux-mêmes)
+          LISTE=$(git log --no-merges --format='%H' -n 40 main -- espace-depart | while read h; do
+                    git log -1 --format=%s "$h" | grep -q '^Revert ' || echo "$h"; done | head -n "$COMBIEN")
+          echo "## Revenir en arrière" >> "$GITHUB_STEP_SUMMARY"
+          for h in $LISTE; do echo "- $(git log -1 --format='%h · %ad · %s' --date=format:'%d/%m %H:%M' "$h")" | tee -a "$GITHUB_STEP_SUMMARY"; done
+          if [ "$CONFIRMER" != "oui" ]; then echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**Rien n'a été touché** : relancer avec « oui » pour annuler ces mises en ligne." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          for h in $LISTE; do git revert --no-edit "$h"; done
+          git push origin HEAD:main
+          # relance la publication du site (une poussée faite par ce bouton ne la déclenche pas toujours toute seule)
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null 2>&1 || true
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Fait** : l'Espace revient à la version d'avant. Les téléphones prennent la nouvelle copie à leur prochaine ouverture." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,67 @@
+# Contrôle automatique du nouvel Espace (Cyril 26/12 : « plus rapide et plus fiable, comme les grandes applis »).
+# À chaque PR qui touche l'Espace : on ouvre la version de la PR et celle en ligne, sur 6 tailles d'écran,
+# on liste les écrans qui changent (photos avant / après) et on vérifie les règles de Cyril
+# (rien ne défile, rien ne sort de l'écran ni de son bloc, rien ne se chevauche, aucune erreur).
+# Ne met RIEN en ligne et ne touche pas au site : il ne fait que regarder.
+name: Contrôle de l'Espace
+on:
+  pull_request:
+    paths: ['espace-depart/**', '.github/controle-espace/**', '.github/workflows/controle-espace.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: controle-espace-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  ecrans:
+    name: ${{ matrix.taille }} ${{ matrix.ambiance }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { taille: '320 568', ambiance: jour }   # tout petit téléphone
+          - { taille: '375 667', ambiance: jour }   # iPhone SE
+          - { taille: '390 844', ambiance: g }      # iPhone, nuit
+          - { taille: '430 932', ambiance: jour }   # grand iPhone
+          - { taille: '820 1180', ambiance: g }     # iPad, nuit
+          - { taille: '1366 1024', ambiance: jour } # iPad couché / PC
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: tete }
+      - uses: actions/checkout@v4
+        with: { path: base, ref: "${{ github.event.pull_request.base.sha || 'main' }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Préparer le navigateur
+        working-directory: tete/.github/controle-espace
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Ouvrir les deux versions
+        run: |
+          python3 tete/.github/controle-espace/serveur.py 8101 base &
+          python3 tete/.github/controle-espace/serveur.py 8102 tete &
+          sleep 2
+      - name: Contrôler
+        working-directory: tete/.github/controle-espace
+        run: node controle.js ${{ matrix.taille }} ${{ matrix.ambiance }} "$GITHUB_WORKSPACE/sortie"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: controle-${{ matrix.ambiance }}-${{ strategy.job-index }}
+          path: sortie
+          if-no-files-found: ignore
+  compte-rendu:
+    needs: ecrans
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/controle-espace }
+      - uses: actions/download-artifact@v4
+        with: { path: tout, pattern: controle-* }
+      - name: Compte rendu
+        run: node .github/controle-espace/resume.js tout >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: controle-espace, path: tout }
