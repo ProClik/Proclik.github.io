@@ -16,7 +16,7 @@ self.addEventListener('push', function (e) {
   var prevenir = self.clients.matchAll({ type: 'window' }).then(function (L) { L.forEach(function (c) { try { c.postMessage({ pcNouvelle: 1 }); } catch (x) {} }); }).catch(function () {});
   e.waitUntil(Promise.all([pastille, prevenir, self.registration.showNotification(m.titre || 'Admin ProClik', {
     body: m.texte || '', tag: m.tag || undefined, renotify: !!m.tag,
-    icon: 'icone-192.png?v=6', badge: 'icone-192.png?v=6', data: { url: url }
+    icon: 'icone-192.png?v=7', badge: 'icone-192.png?v=7', data: { url: url }
   })]));
 });
 
