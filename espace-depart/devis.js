@@ -67,7 +67,7 @@ function validesTous(){var L=D.filter(VAL).map(function(d){return {id:d.id,cli:d
 var STV={valide:['À envoyer','todo'],sent:['Envoyé','warn'],queued:['Hors réseau','grey'],signed:['Signé','ok']};
 
 /* ---------- l'onglet ---------- */
-var seg=null;
+var seg=null,CAPT=null;
 function vue(){var v=$('#v-devis');if(!v)return;var c=v.querySelector(':scope>.dv');if(!c){c=document.createElement('div');c.className='cf dv';v.appendChild(c)}
  if(document.documentElement.classList.contains('pcvrai')){c.innerHTML='';return}
  var P=D.filter(PRE),F=D.filter(FOUR),V=validesTous();if(!seg)seg=P.length?'pre':F.length?'four':'val';
@@ -84,6 +84,7 @@ function vue(){var v=$('#v-devis');if(!v)return;var c=v.querySelector(':scope>.d
  else if(seg==='four')h+=F.length?'<div class="sec-h"><h2>En attente du fournisseur</h2><span>les prix arrivent</span></div><div class="dvw-lw"><div class="card lst cf-l dvw-l">'+F.map(ligneFour).join('')+'</div><i class="dvw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="dvw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div><p class="hint">Dès que le fournisseur répond, '+(CLIKY?'Cliky reporte ses prix dans le pré-devis et':'vous reportez ses prix, puis')+' le pré-devis revient dans « Pré-devis ».</p>':'<p class="hint">Aucun devis n\'attend un fournisseur.</p>';
  else h+='<div class="sec-h"><h2>Devis validés</h2><span>du plus récent au plus ancien</span></div><div class="dvw-lw"><div class="card lst cf-l dvw-l">'+V.map(ligneVal).join('')+'</div><i class="dvw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="dvw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div><p class="hint">Un devis signé crée tout seul sa facture d\'acompte, dans Factures.</p>';
  h+='<span class="exemple">Exemples de démonstration · rien n\'est envoyé</span></div></div>';
+ if(CAPT){CAPT.h=h;return}
  c.innerHTML=h;listeFixe();setTimeout(listeFixe,30);
  var b=$('#badge');if(b){b.textContent=P.length;b.hidden=!P.length}}
 /* la liste s'arrête juste au-dessus de la barre du bas ; petite flèche + léger flou quand on peut défiler */
@@ -98,6 +99,8 @@ function listeFixe(){var l=[].filter.call(document.querySelectorAll('#v-devis .d
  w.classList.toggle('dvfx',h>120);
  if(h>120){l.style.maxHeight=l.style.minHeight=h+'px';var tr=document.documentElement.scrollHeight-innerHeight;if(tr>0&&h-tr>120)l.style.maxHeight=l.style.minHeight=(h-tr)+'px'}fl()}
 window.PCDVL=listeFixe;
+/* 26/12 nouvel Espace « tout seul » (démo seulement : le vrai compte passe par vrai.js) : le HTML de la page, sans le poser dans l'ancienne page */
+window.PCDV2=function(){if(document.documentElement.classList.contains('pcvrai'))return null;CAPT={};try{vue()}catch(e){}var h=CAPT.h;CAPT=null;return h||null};
 var lfD;addEventListener('resize',function(){clearTimeout(lfD);lfD=setTimeout(listeFixe,80)});
 /* l'écran Devis peut être dessiné caché : on recalcule quand il apparaît (largeur qui passe de 0 à quelque chose) */
 var lfW=0;if(window.ResizeObserver){var vD=document.getElementById('v-devis');if(vD)new ResizeObserver(function(){var w=vD.offsetWidth;if(w&&w!==lfW){lfW=w;clearTimeout(lfD);lfD=setTimeout(listeFixe,40)}else if(!w)lfW=0}).observe(vD)}
