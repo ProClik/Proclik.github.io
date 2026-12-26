@@ -40,6 +40,19 @@ function vue(){var z=$('#a-cmd');if(!z)return;var K=chantiersA();z.dataset.mode=
   '</div></div></div>';
  z.innerHTML=h;}
 
+/* 26/12 nouvel Espace « tout seul » : la page Achats du nouvel Espace lit ses données ici (plus l'ancienne page ouverte dessous).
+   Mêmes listes que vue() ; chaque ligne garde l'attribut que les clics de ce fichier comprennent (data-cmdnew, data-cmdp, data-cmd). */
+window.PCCMD={v2:function(){var K=chantiersA(),nC=CMD.filter(function(c){return c.st!=='livree'}).length,nL=CMD.length-nC,L=[],H=null;
+ if(MODE==='att'){var D=(X.DP||[]).filter(function(x){return x.st!=='done'}),DS={wait:['Sans réponse','todo'],recu:['Réponse lue','warn'],done:['Commandé','ok'],sent:['Envoyée','todo']},DOS=X.DOS||{};
+  K.forEach(function(k){var n=aPrevoir(k).length;L.push({t:CH[k].n,s:n+' article'+(n>1?'s':'')+' à prévoir',v:'',e:'',a:['data-cmdnew',k]})});
+  D.forEach(function(x){var su=SUP[x.sup]||{n:''},o=DOS[x.dos]||{n:'',t:''},t=DS[x.st]||['',''];L.push({t:su.n,s:[o.n,o.t].filter(Boolean).join(' · '),v:'',e:t[0],o:t[1]==='warn'?1:0,a:['data-cmdp',x.id]})});
+  Object.keys(SUP).forEach(function(k){var su=SUP[k];L.push({t:su.n,s:(su.t||'Fournisseur')+' · lui écrire',v:'',e:'',href:'mailto:'+(su.m||'')})});
+  var k0=K[0];if(k0){var c=CH[k0],n0=aPrevoir(k0).length;H={k:[c.st==='run'||c.st==='cours'?'Chantier en cours':'Chantier',c.v||c.ville||''].filter(Boolean).join(' · '),n:String(n0),u:(n0>1?'articles':'article')+' à prévoir'}}}
+ else{var M=CMD.filter(function(c){return MODE==='liv'?c.st==='livree':c.st!=='livree'});
+  M.forEach(function(c){var st=ST[c.st];L.push({t:(SUP[c.sup]||{n:''}).n,s:(CH[c.ch]?CH[c.ch].n:'')+(c.quand?' · livraison '+c.quand:''),v:'',e:st[0],o:st[1]==='warn'?1:0,a:['data-cmd',c.id]})});
+  H={k:MODE==='liv'?'Livrées':'En route',n:String(M.length),u:M.length>1?'commandes':'commande'}}
+ return {mode:MODE,H:H,L:L,tabs:[['four','À commander',K.length],['cmd','Commandés',nC],['liv','Livrés',nL]],
+  seg:function(k){if(window.achPane)window.achPane(k);else{MODE=k==='cmd'||k==='liv'?k:'att';vue()}}}}};
 /* Préparer une commande : cocher, choisir le fournisseur, la livraison, puis deux appuis */
 var F=null;
 function form(k){var K=Object.keys(CH).filter(function(x){return CH[x].st!=='done'});k=k||chantiersA()[0]||K[0];

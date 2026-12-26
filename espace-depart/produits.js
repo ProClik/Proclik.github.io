@@ -533,5 +533,18 @@ window.PCPROD={majAuto:majAuto,aVerifier:mjAVerif,trier:function(lu){return enDi
   /* 3/12 : la fenêtre de Cliky fermée (validée ou annulée) → document suivant */
   if(o&&o.fini){var ouverte=function(){var z=document.querySelector('.bc-lu'),sh=z&&z.closest('#xsheet');return !!z&&(!sh||sh.classList.contains('on'))};var mo=new MutationObserver(function(){if(ouverte())return;mo.disconnect();var fn=o.fini;o.fini=null;if(fn)setTimeout(fn,450)});setTimeout(function(){mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})},300)}},cliky:function(){chargerBC();return BC.articles||[]},parCond:parCond,icone:icone,icones:function(){return ORDRE.map(function(k){return {i:k,nom:ICO[k][0],famille:ICO[k][2]}})},liste:liste,chercher:chercher,ajouter:ajouter,famille:famille,iconeDe:function(p){return icone(icoDe(p))},editPrix:editPrix,
  creer:function(nom,rappel){if(!X)return;RAPPEL=typeof rappel==='function'?rappel:null;form(null,nom||'')}};
+/* 26/12 nouvel Espace « tout seul » : la page Produits lue ici, sans ouvrir l'ancienne page dessous.
+   Base Cliky en démo : pas de lignes (comme avant) ; vrai compte : les articles de Cliky, null tant qu'ils chargent. */
+window.PCPROD.v2=function(){if(seg==='cliky'&&enDirect()&&!BC.articles){chargerBC();return null}
+ var nU=$$('#upd .upd:not(.done)').length,nP=liste().filter(function(p){return genre(p)==='produit'}).length,nS=liste().length-nP,L=[];
+ if(seg==='produit'){var J=mjGet().filter(function(e){return Date.now()-Date.parse(e.le)<30*864e5}),nV=mjAVerif();
+  if(J.length||nV){var nM=0,nN=0;J.forEach(function(e){(e.L||[]).forEach(function(l){if(l.k==='m'&&l.e!=='refuse')nM++;if(l.k==='n')nN++})});
+   L.push({t:'Prix changés par Cliky',s:[nV?nV+' à vérifier':'',nM?nM+' prix changé'+(nM>1?'s':''):'',nN?nN+' produit'+(nN>1?'s':'')+' ajouté'+(nN>1?'s':''):''].filter(Boolean).join(' · '),r:!!nV,a:['data-prmaj','']})}
+  var P=chercher('').filter(function(p){var g=genre(p);return g==='produit'||g==='prestation'}),G={};P.forEach(function(p){var f=famille(p);(G[f]=G[f]||[]).push(p)});
+  FAMS.concat(Object.keys(G).filter(function(f){return FAMS.indexOf(f)<0})).forEach(function(f){(G[f]||[]).forEach(function(p){
+   L.push({t:p.d,s:[p.x,f].filter(Boolean).join(' · ')+(p.ex?' · exemple':''),v:prix(p.p),a:['data-prod',p.c]})})})}
+ if(seg==='cliky'&&BC.articles)BC.articles.forEach(function(x){L.push({t:x.d,s:[x.cond,nomFourA(x),x.modifie?'votre prix':x.ajoute?'ajouté par vous':x.provisoire?'prix provisoire':''].filter(Boolean).join(' · '),v:prix(x.pc),a:['data-bc',x.c]})});
+ return {seg:seg,n:nP+nS,nU:nU,L:L,tabs:[['produit','Mes produits',nP+nS],['prix','Mes prix',nU],['cliky','Base Cliky',enDirect()&&BC.articles?BC.articles.length:0]],
+  seg2:function(k){seg=k;lsS('pc-prod-seg',seg);vue()}}};
 vue();
 })();

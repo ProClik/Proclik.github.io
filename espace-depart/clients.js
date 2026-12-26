@@ -124,7 +124,7 @@ function vueClients(){var vrai=document.documentElement.classList.contains('pcvr
   (K.length?'<div class="clw-lw"><div class="card lst cf-l clw-l">'+grTous(K,function(k){return estPro(DOS[k])},ligneCli)+'</div><i class="clw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="clw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div>':'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':cseg==='suivre'?'Rien à suivre : tout le monde est servi.':'Aucun client ici pour l\'instant.')+'</p>')+
   '<p class="hint">'+AIDE[cseg]+'</p><span class="exemple">Clients fictifs de démonstration</span></div>';
  poser('#v-clients',h);ecoute();listeFixeV();}
-function ecoute(){var q=$('#cf-q');if(q)q.addEventListener('input',function(){filtre=q.value.trim().toLowerCase();var p=q.selectionStart;vueClients();var n=$('#cf-q');n.focus();try{n.setSelectionRange(p,p)}catch(e){}});}
+function ecoute(){if(CAPT)return;var q=$('#cf-q');if(q)q.addEventListener('input',function(){filtre=q.value.trim().toLowerCase();var p=q.selectionStart;vueClients();var n=$('#cf-q');n.focus();try{n.setSelectionRange(p,p)}catch(e){}});}
 
 /* Vraies demandes : un client par contact (demandes GHL + clients VosFactures + clients ajoutés ici) ; toucher un client ouvre SA FICHE, plus la page du pré-devis */
 var KVC='pc-vrai-clients';
@@ -151,7 +151,8 @@ function clientsVrais(){chargerVC();var R=vraisClients(),C=R.liste;
   (K.length?'<div class="clw-lw"><div class="card lst cf-l clw-l">'+grTous(K,function(c){return c.type==='pro'},ligneVC)+'</div><i class="clw-fl h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="clw-fl b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div>':(R.charge?'<p class="hint">'+(filtre?'Personne ne s\'appelle comme ça… pour l\'instant.':'Aucun client ici pour l\'instant.')+'</p>':''))+
   '<p class="hint">'+AIDE[cseg]+' Les clients ajoutés ici sont créés aussi dans VosFactures.</p></div>';
  poser('#v-clients',h);ecoute();listeFixeV();}
-function poser(sel,h){var v=$(sel);if(!v)return;var c=v.querySelector(':scope>.cf');if(!c){c=document.createElement('div');c.className='cf';v.appendChild(c)}c.innerHTML=h}
+var CAPT=null;
+function poser(sel,h){if(CAPT){CAPT.h=h;return}var v=$(sel);if(!v)return;var c=v.querySelector(':scope>.cf');if(!c){c=document.createElement('div');c.className='cf';v.appendChild(c)}c.innerHTML=h}
 /* 1/12 Cyril : sur téléphone, la page Clients tient sur un écran ; seule la liste des clients défile */
 function listeFixe(){var l=$('#v-clients .clw-l');if(!l)return;l.style.maxHeight=l.style.minHeight='';if(!l.offsetParent)return;
  var nav=[document.getElementById('f2b'),document.querySelector('nav.nav')].filter(function(x){return x&&x.getBoundingClientRect().height>0})[0],nr=nav&&nav.getBoundingClientRect(),bas=nr&&nr.height>0&&nr.top>100?nr.top:innerHeight,t=l.getBoundingClientRect().top+(window.scrollY||0);
@@ -160,7 +161,7 @@ function listeFixe(){var l=$('#v-clients .clw-l');if(!l)return;l.style.maxHeight
 function listeFl(){var l=$('#v-clients .clw-l'),w=l&&l.parentNode;if(!l||!w.classList.contains('clw-lw'))return;
  w.classList.toggle('peut-h',l.scrollTop>4);w.classList.toggle('peut-b',l.scrollTop+l.clientHeight<l.scrollHeight-4);
  if(!l._fl){l._fl=1;l.addEventListener('scroll',listeFl,{passive:true})}}
-var lfT;function listeFixeV(){clearTimeout(lfT);lfT=setTimeout(function(){listeFixe();listeFl()},60)}
+var lfT;function listeFixeV(){if(CAPT)return;clearTimeout(lfT);lfT=setTimeout(function(){listeFixe();listeFl()},60)}
 window.addEventListener('resize',listeFixeV);
 
 /* ---------- la fiche d'un client ---------- */
@@ -538,5 +539,7 @@ document.addEventListener('change',function(e){if(e.target&&e.target.id==='cf-kb
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[role=tab][data-v]');if(!t)return;if(t.dataset.v==='clients')vueClients();if(t.dataset.v==='factures')vueFactures();});
 document.addEventListener('pc-ent',function(){if($('#v-clients .cl'))vueClients()});
 new MutationObserver(function(){vueClients()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+/* 26/12 nouvel Espace « tout seul » : le HTML de la page Clients (le même qu'avant), sans le poser dans l'ancienne page */
+window.PCCL={v2:function(){CAPT={};try{vueClients()}catch(e){}var h=CAPT.h;CAPT=null;return h||null}};
 vueClients();vueFactures();
 })();
