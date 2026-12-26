@@ -272,7 +272,7 @@ var RG=null,MCs=null,MCret=null,mc=null;
 function mcl(on){R.classList.toggle("v2-mcl",!!on);["xsheet","xscrim"].forEach(function(id){var e=d.getElementById(id);if(!e)return;if(on){e.style.setProperty("opacity","0","important");e.style.setProperty("pointer-events","none","important");e.style.setProperty("transition","none","important")}else{e.style.removeProperty("opacity");e.style.removeProperty("pointer-events");e.style.removeProperty("transition")}})}
 function lireRg(cb){var m=$("#menu");if(!m){cb(RG||{});return}mcl(1);m.click();
   var n=0;(function att(){var ok=$("#x-in #rg-moi")&&$("#x-in #rl-qv");if(!ok&&n++<25){setTimeout(att,60);return}if(n<99){n=99;setTimeout(att,260);return}
-    var o={};GR.forEach(function(g){var c=$("#x-in #"+g[0]);o[g[0]]=c?$$(":scope>button",c).filter(function(b){return !b.hidden&&b.id}).map(function(b){var t=$("b",b),sm=$("small",b);return {id:b.id,n:txt(t||b),s:sm?txt(sm):""}}):[]});
+    var o={};GR.forEach(function(g){var c=$("#x-in #"+g[0]);o[g[0]]=c?$$(":scope>button",c).filter(function(b){return !b.hidden&&b.id}).map(function(b){var t=$("b",b),sm=$("small",b);var sw=b.querySelector(".sw");return {id:b.id,n:txt(t||b),s:sm?txt(sm):"",sw:sw?sw.classList.contains("on"):null}}):[]});
     RG=o;try{X.xclose()}catch(e){}setTimeout(function(){mcl(0)},80);cb(o)})()}
 (function pre(n){setTimeout(function(){if(RG)return;if(d.hidden||fenOuverte()||autreFen()||(mc&&mc.classList.contains("on"))||R.classList.contains("v2-hp")){if(n<6)pre(n+1);return}
   var go=function(){if(!RG&&!fenOuverte()&&!autreFen()&&!R.classList.contains("v2-hp"))lireRg(function(){})};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:2000});else go()},n?5000:7000)})(0);
@@ -329,7 +329,13 @@ function ambUI(){var A=ambLit(),a=A.a,h='<div class="v2-mca">';h+='<div class="v
   else if(a==="lis")h+=dotsMC("lc",A.lc);
   return h+"</div>"}
 function nomCompte(){var s=String(F.salut&&F.salut()||"").replace(/^Bon(jour|soir)\s*/,"").replace(/[!.,]/g,"").trim();return s||"Mon compte"}
-function ligneMC(ico,n,sm,attr,gros){return '<button type="button" class="v2-mcln'+(gros?" g":"")+'" '+attr+'><span class="i">'+ic(ico,1.5)+'</span><span class="t"><b>'+esc(n)+"</b>"+(sm?"<small>"+esc(sm)+"</small>":"")+'</span><span class="c">'+ic("chev",1.6)+"</span></button>"}
+function ligneMC(ico,n,sm,attr,gros,sw){return '<button type="button" class="v2-mcln'+(gros?" g":"")+'" '+attr+(sw!=null?' role="switch" aria-checked="'+!!sw+'"':"")+'><span class="i">'+ic(ico,1.5)+'</span><span class="t"><b>'+esc(n)+"</b>"+(sm?"<small>"+esc(sm)+"</small>":"")+'</span>'+(sw!=null?'<span class="v2-mcsw'+(sw?" on":"")+'"></span>':'<span class="c">'+ic("chev",1.6)+"</span>")+"</button>"}
+/* 26/12 : les réglages qui sont des interrupteurs (Contrats d'entretien, Affichage simple, Aides à l'écran…) montrent leur état
+   et basculent sur place : le vrai bouton des Réglages est touché en coulisse, puis l'état est relu. */
+function mcSw(id){var m=$("#menu");if(!m)return;mcl(1);m.click();var n=0;
+  (function att(){var b=$("#x-in #"+id);if(!b&&n++<25){setTimeout(att,60);return}
+    if(b)b.click();setTimeout(function(){var sw=b&&b.querySelector(".sw"),v=sw?sw.classList.contains("on"):null;
+      if(RG)GR.forEach(function(g){(RG[g[0]]||[]).forEach(function(x){if(x.id===id)x.sw=v})});try{X.xclose()}catch(_){}setTimeout(function(){mcl(0)},80);dessineMC()},120)})()}
 function dessineMC(){if(!mc)return;var h="";
   h+='<button type="button" class="v2-mcx" data-mc="x" aria-label="Fermer">'+ic("croix",1.6)+"</button>";
   if(!MCs){h+='<div class="v2-mch"><span class="ju">'+esc(initiales())+'</span><div><b>'+esc(nomCompte())+"</b><small>Mon compte</small></div></div>";
@@ -337,7 +343,7 @@ function dessineMC(){if(!mc)return;var h="";
     h+='<div class="v2-mctt">Réglages</div><div class="v2-mccd">'+(RG?GR.filter(function(g){return (RG[g[0]]||[]).length}).map(function(g){var L=RG[g[0]];return ligneMC(g[2],g[1],"",'data-mcs="'+g[0]+'"')}).join(""):'<div class="v2-mcatt">Un instant…</div>')+"</div>"}
   else{var g=GR.filter(function(x){return x[0]===MCs})[0]||GR[0],L=(RG&&RG[g[0]])||[];
     h+='<div class="v2-mch"><span class="ju">'+ic(g[2],1.5)+'</span><div><b>'+esc(g[1])+"</b><small>Mon compte · "+L.length+" réglage"+(L.length>1?"s":"")+"</small></div></div>";
-    h+='<div class="v2-mctt">Réglages</div><div class="v2-mccd">'+L.map(function(x){return ligneMC(g[2],x.n,x.s,'data-mcr="'+esc(x.id)+'"',1)}).join("")+"</div>";
+    h+='<div class="v2-mctt">Réglages</div><div class="v2-mccd">'+L.map(function(x){return ligneMC(g[2],x.n,x.s,'data-mcr="'+esc(x.id)+'"'+(x.sw!=null?' data-mcsw="1"':""),1,x.sw)}).join("")+"</div>";
     h+='<button type="button" class="v2-mcb" data-mc="ret">'+ic("ret",1.7)+"<span>Mon compte</span></button>"}
   var pn=$(".v2-mcp",mc);if(pn._h!==h){pn._h=h;pn.innerHTML=h}}
 function ouvrirMC(sec){if(!mc){mc=d.createElement("div");mc.className="v2-mc";mc.innerHTML='<div class="v2-mcv" data-mc="x"></div><div class="v2-mcp" role="dialog" aria-label="Mon compte"></div>';R.appendChild(mc);
@@ -345,7 +351,7 @@ function ouvrirMC(sec){if(!mc){mc=d.createElement("div");mc.className="v2-mc";mc
       if((b=t.closest("[data-mca]"))){ambPose("a",b.dataset.mca);return}
       if((b=t.closest("[data-mco]"))){var kv=b.dataset.mco.split(":");ambPose(kv[0],kv[1]);return}
       if((b=t.closest("[data-mcs]"))){MCs=b.dataset.mcs;vibre();dessineMC();return}
-      if((b=t.closest("[data-mcr]"))){vibre();ouvrirRg(b.dataset.mcr);return}
+      if((b=t.closest("[data-mcr]"))){vibre();var id=b.dataset.mcr;if(b.hasAttribute("data-mcsw")){mcSw(id);return}if(id==="m-achats"){fermerMC();aller("prix");return}ouvrirRg(id);return}
       if((b=t.closest("[data-mc]"))){vibre();if(b.dataset.mc==="ret"&&MCs){MCs=null;dessineMC();return}fermerMC();return}})}
   MCs=sec||null;dessineMC();void mc.offsetWidth;mc.classList.add("on");R.classList.add("v2-mco");
   if(!RG)setTimeout(function(){if(mc.classList.contains("on")&&!RG)lireRg(function(){dessineMC()})},380)}
