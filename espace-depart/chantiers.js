@@ -3729,6 +3729,11 @@ window.PCCH.v2=function(id){var c=CH[id==null?cur:id];if(!c)return null;var m=wi
   der:ph0?{t:String(ph0[0]||''),s:String(ph0[1]||'').split(/\s*[:.]\s*/)[0]}:null}};
 /* 25/12 nouvel Espace (maquette) : « Nouveau chantier » depuis un devis accepté = le même formulaire, déjà rempli */
 window.PCCH.nouveau=function(p){NC=p?Object.assign({},p):null;nouveau()};
+/* 26/12 (Cyril : « Parlez à ProClik » = la dictée) : le nouvel Espace range un texte dicté en note d'un chantier, comme « Nouvelle note » (même enregistrement) */
+window.PCCH.liste=function(){return Object.keys(CH).filter(function(k){return !CH[k].closed&&CH[k].st!=='done'}).map(function(k){return {id:k,n:CH[k].n,v:(DOS[CH[k].cli]||{}).v||CH[k].v||''}})};
+window.PCCH.note=function(id,v,cb){var c=CH[id];v=String(v||'').trim();if(!c||!v){if(cb)cb(false);return}var NP='Tout le chantier',m=window.PCROLE&&PCROLE.membre?PCROLE.membre():null,fin=function(ok){if(ok&&cur===id)try{recharger()}catch(_){}if(cb)cb(ok)};
+ if(m){PCROLE.api('/espace/note',{ch:c.id,t:v,pc:NP,d:maint()}).then(function(x){if(!x||!x.ok){X.toast('Note pas ajoutée',(x&&x.erreur)||'');fin(false);return}c.notes=c.notes||[];c.notes.push(x.note);X.toast('Note ajoutée',c.n+' · signée '+m.n);fin(true)},function(){X.toast('Pas de réseau','Réessayez quand vous aurez du réseau.');fin(false)});return}
+ c.notes=c.notes||[];c.notes.push([maint(),v,NP]);saveCH();attente('note');X.toast('Note ajoutée',c.n+(en()?'':' · gardée sur le téléphone'));fin(true)};
 /* 26/12 nouvel Espace « tout seul » : la liste des chantiers (le même HTML qu'avant) sans la poser dans l'ancienne page ;
    null quand une fiche ou une sous-page est ouverte (le nouvel Espace la montre comme avant). */
 window.PCCH.liste2=function(){var x=$('#chx');if(x&&x.querySelector(':scope>.chw-p,:scope>.chw-sous'))return null;CAPT={};try{liste()}catch(e){}var h=CAPT.h;CAPT=null;return h||null};

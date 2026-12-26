@@ -730,7 +730,7 @@ html.v2-cro #v2-plus svg{transform:rotate(45deg)}
 html.pch-104 #v2-plus{opacity:0;pointer-events:none}
 /* Fiche devis du vrai compte (maquette) */
 html.v2-dvf #v2{visibility:visible!important;pointer-events:auto}
-html.v2-dvf #v2>:not(.v2-dvw){visibility:hidden!important}
+html.v2-dvf #v2>:not(.v2-dvw):not(.v2-dvrw){visibility:hidden!important}
 html.v2-dvf #v2-plus{visibility:hidden!important}
 .v2-dvw{position:absolute;inset:0;z-index:60;background:var(--v-pg,var(--v-bg));display:flex;flex-direction:column;gap:12px;padding:calc(var(--v-top) + 13px) 12px max(20px,var(--v-bot));visibility:visible}
 .v2-dvw .v2-cd{flex:none}
@@ -1177,3 +1177,56 @@ html.v2-xs #v2 .v2-rsw .vl-r{min-height:46px;padding-top:6px;padding-bottom:6px}
 html.v2-rso #v2-plus{opacity:0;pointer-events:none}
 #v2 .v2-rsw .v2-rs3 .fm-f{justify-content:center;gap:6px;padding:0 8px}
 #v2 .v2-rsw .v2-rsph{gap:8px;min-height:0}
+#v2 .v2-rsw .v2-dcr{width:100%;border:0;background:transparent;color:var(--v-tx);font:inherit;text-align:left}
+#v2 .v2-rsw .v2-dcr i{font-style:normal;color:var(--v-mu);flex:none}
+#v2 .v2-rsw .v2-dcr:disabled{opacity:.45}
+#v2 .v2-rsw .v2-dcm.on{background:var(--v-tx);color:var(--v-bg)}
+/* 26/12 fiche facture du vrai compte (feuille comme la maquette) */
+#v2 .v2-faw .v2-fav{font-weight:600}
+#v2 .v2-faw .v2-fav.or{color:var(--v-or)}
+#v2 .v2-faw .v2-fav.rg{color:var(--v-r)}
+#v2 .v2-faw .v2-faa .vl-k{color:var(--v-or);font-weight:600}
+/* 26/12 Nouveau devis : Partir de › Un ancien devis / Un modèle, les lignes à choisir (maquette) */
+#v2 .v2-ndm{margin-top:10px}
+.v2-ndi{display:flex;align-items:center}
+.v2-ndi+.v2-ndi{border-top:1px solid var(--v-g2,rgba(0,0,0,.08))}
+#v2 .v2-ndm .v2-ndi button{min-height:50px}
+#v2 .v2-ndm .v2-ndi button span{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:15px}
+#v2 .v2-ndm .v2-ndi small{font-size:12px;color:var(--v-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2 .v2-ndm .v2-ndi.on button:first-child span{font-weight:600}
+.v2-ndck{font-style:normal;color:var(--v-ac,#4A6078);font-weight:700}
+#v2 .v2-ndm .v2-ndx{width:auto;flex:none;padding:0 14px;color:var(--v-mu);font-size:13px}
+#v2 .v2-ndm .v2-ndx.arme{color:var(--v-r);font-weight:600}
+.v2-ndv{font-size:13px;color:var(--v-mu);margin:10px 4px 0;line-height:1.35}
+.v2-ndm.v2-ndr,.v2-ndv.v2-ndr{animation:v2ndr .4s}
+@media (max-width:360px){#v2 .v2-ndp button{font-size:12.5px}}
+/* 26/12 Conditions / Mentions du devis (feuille comme la maquette) */
+#v2 .v2-dvrw .v2-drn{font-size:12.5px;color:var(--v-mu);margin:10px 4px 0;line-height:1.35}
+#v2 .v2-dvrw .fm-c{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:8px 14px}
+#v2 .v2-dvrw .fm-p{text-align:left;font-size:11.5px;color:var(--v-mu);margin:0}
+#v2 .v2-dvrw .fm-c textarea{padding:2px 0}
+#v2 .v2-dvrw .fm-c input{width:100%;border:0;background:transparent;font:inherit;font-size:16px;color:var(--v-tx);padding:2px 0;outline:none}
+/* 26/12 présentation de bienvenue au nouveau style (sur le vrai Espace) */
+#v2 .v2-tow{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.14)}
+#v2 .v2-tow[hidden]{display:none}
+#v2 .v2-toa{position:fixed;box-shadow:0 0 0 3px var(--v-pl,#4a6076),0 0 0 9px rgba(255,255,255,.55);pointer-events:none;animation:v2toa 1.6s ease-in-out infinite;transition:all .3s cubic-bezier(.32,.72,0,1)}
+@keyframes v2toa{50%{box-shadow:0 0 0 3px var(--v-pl,#4a6076),0 0 0 14px rgba(255,255,255,.25)}}
+#v2 .v2-tob{position:absolute;left:0;right:0;bottom:0;background:var(--v-bg,#f2f2f4);border-radius:28px 28px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.12)}
+#v2 .v2-toh{display:flex;align-items:center;justify-content:space-between}
+#v2 .v2-tox{font-size:14px;color:var(--v-mu);padding:8px 4px}
+#v2 .v2-tot{display:block;font-size:22px;font-weight:600;letter-spacing:-.01em;color:var(--v-tx);margin:2px 0 6px;line-height:1.2}
+#v2 .v2-tos{font-size:14.5px;color:var(--v-mu);line-height:1.4;margin:0 0 14px}
+#v2 .v2-toc{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:0 0 16px}
+#v2 .v2-toc button{aspect-ratio:1;border-radius:50%;max-width:48px;justify-self:center;width:100%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+#v2 .v2-toc button.on{box-shadow:0 0 0 3px var(--v-bg,#f2f2f4),0 0 0 5px var(--v-tx)}
+#v2 .v2-tof{display:flex;align-items:center;gap:10px}
+#v2 .v2-tod{flex:1;display:flex;gap:5px}
+#v2 .v2-tod i{width:6px;height:6px;border-radius:3px;background:var(--v-g2,#d4d5d8);transition:width .25s}
+#v2 .v2-tod i.on{width:16px;background:var(--v-tx)}
+#v2 .v2-tof .vl-b{flex:none;min-width:104px;height:48px;border-radius:24px;padding:0 18px;font-size:15.5px;color:var(--v-tx);box-shadow:inset 0 0 0 1.2px var(--v-g2,rgba(0,0,0,.15))}
+#v2 .v2-tof .vl-b.go{background:var(--v-tx);color:var(--v-bg,#fff);box-shadow:none;font-weight:600}
+html.v2-too #v2-plus{opacity:0!important;pointer-events:none!important}
+html.v2-too.v2-toP #v2-plus{opacity:1!important}
+html.v2-toP #v2 .v2-tob{bottom:auto;top:0;border-radius:0 0 28px 28px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+#v2 .v2-tod{min-width:0;overflow:hidden}
+@media (max-width:360px){#v2 .v2-tof .vl-b{min-width:0;padding:0 14px;font-size:14.5px}#v2 .v2-tod i{width:5px;height:5px}#v2 .v2-tod i.on{width:12px}#v2 .v2-tof{gap:8px}}

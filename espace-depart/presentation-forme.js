@@ -5,7 +5,11 @@
 if(/[?&]forme=0\b/.test(location.search))return;
 var d=document,I=window.PCIntro;if(!I||!I.ouvre)return;
 var ancien=I.ouvre,SRC=new URL("presentation.html?v=4",d.currentScript?d.currentScript.src:location.href).href;
-I.ouvre=function(el,m,cb){if(!d.documentElement.classList.contains("f2on")||!el)return ancien.apply(this,arguments);
+I.ouvre=function(el,m,cb){var A=arguments,me=this;
+  /* 26/12 (choix Cyril) : sous le nouvel Espace, la présentation se fait sur le vrai Espace (v2.js PCV2.tour) */
+  if(d.documentElement.classList.contains("v2")&&!/[?&]v2seul=0\b/.test(location.search)){if(el)el.hidden=true;var n=0;(function go(){if(window.PCV2&&PCV2.tour)return PCV2.tour(m,cb);if(n++<40)return setTimeout(go,100);if(el)el.hidden=false;I.ouvre2.apply(me,A)})();return}
+  return I.ouvre2.apply(this,arguments)};
+I.ouvre2=function(el,m,cb){if(!d.documentElement.classList.contains("f2on")||!el)return ancien.apply(this,arguments);
   el.classList.add("f2pres");el.innerHTML='<iframe class="f2pres-f" title="Présentation de votre Espace" src="'+SRC+'&m='+(m==="simple"?"simple":"std")+'"></iframe>';el.hidden=false;
   function fin(e){if(!e.data||e.data.pcPres!=="fin")return;var f=el.querySelector("iframe");if(!f||e.source!==f.contentWindow)return;
     window.removeEventListener("message",fin);el.hidden=true;el.classList.remove("f2pres");el.innerHTML="";if(cb)cb(e.data.mode==="simple"?"simple":"std")}
