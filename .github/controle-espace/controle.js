@@ -5,6 +5,8 @@
    A. ce qui CHANGE à l'écran : on ouvre la version de la PR (TETE), et sur chaque écran du parcours on compare les styles
       calculés de chaque élément avec les feuilles de style de la PR puis avec celles en ligne (BASE), sur la même page.
       Les écrans qui changent sont photographiés avant / après (dossier de sortie).
+   C. ce que le CODE change : sur chaque écran, les textes visibles du nouvel Espace et leur place (à 4 px près), PR contre en ligne.
+      Les écrans dont le contenu change sont photographiés avant / après (« contenu »). Pas bloquant : à regarder.
    B. les RÈGLES de Cyril : sur chaque écran, version en ligne ET version de la PR :
       - « defile »         une page ou une feuille qui défile (aucune page ne défile)
       - « deborde-ecran »  quelque chose qui sort de l'écran sur le côté
@@ -62,6 +64,16 @@ function regles(){
       /* les boîtes de texte comptent un peu d'air au-dessus et au-dessous des lettres : il faut qu'elles se mangent pour de vrai */
       const hm=Math.min(a.b.bottom-a.b.top,c.b.bottom-c.b.top);if(w>2&&h>Math.max(2,hm*.5))add('chevauche',a.e,'« '+txt(a.e)+' » sur « '+txt(c.e)+' »')}}));
   return F;
+}
+
+/* ---------- C. le contenu du nouvel Espace (textes et places), pour voir ce que le CODE change, pas seulement les styles ---------- */
+function contenu(){
+  const vw=innerWidth,vh=innerHeight,L=[];
+  const vu=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1||r.bottom<0||r.top>vh||r.right<0||r.left>vw)return null;const s=getComputedStyle(e);if(s.visibility==='hidden'||+s.opacity===0)return null;return r};
+  document.querySelectorAll('#v2 *, .v2-mc *, .vl-sh *').forEach(e=>{const t=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').replace(/\s+/g,' ').trim();
+    if(!t&&e.tagName!=='svg'&&e.tagName!=='BUTTON')return;const r=vu(e);if(!r)return;
+    L.push((t||e.tagName.toLowerCase())+' @'+Math.round(r.left/4)*4+','+Math.round(r.top/4)*4+' '+Math.round(r.width/4)*4+'x'+Math.round(r.height/4)*4)});
+  return L;
 }
 
 /* ---------- le parcours : les mêmes écrans, dans le même ordre, pour la version en ligne et celle de la PR ---------- */
@@ -122,24 +134,29 @@ async function photoAvant(p,fichier){
 }
 
 (async()=>{
-  const b=await chromium.launch();const R={config:NOM,ecrans:{},fautes:{tete:[],base:[]},erreurs:{tete:[],base:[]}};
+  const b=await chromium.launch();const SIG={tete:{},base:{}},PHOTO={};const R={config:NOM,contenu:{},ecrans:{},fautes:{tete:[],base:[]},erreurs:{tete:[],base:[]}};
   /* A + B pour la version de la PR */
   const pt=await ouvre(b,TETE,R.erreurs.tete);
   await parcours(pt,async nom=>{
     await pt.waitForTimeout(650);
     let ch=await changements(pt);
     if(ch.length){await pt.waitForTimeout(800);const ch2=new Set(await changements(pt));ch=ch.filter(x=>ch2.has(x))}  /* seulement ce qui change pour de vrai, deux fois de suite */
-    const f=await pt.evaluate(regles);
+    const f=await pt.evaluate(regles);SIG.tete[nom]=await pt.evaluate(contenu);
     f.forEach(x=>R.fautes.tete.push({ecran:nom,...x}));
     R.ecrans[nom]={changements:ch.length,exemples:ch.slice(0,8)};
+    PHOTO[nom]=await pt.screenshot();
     if(ch.length){await pt.screenshot({path:path.join(OUT,`${NOM}-${nom}-apres.png`)});await photoAvant(pt,path.join(OUT,`${NOM}-${nom}-avant.png`))}
     else if(f.length)await pt.screenshot({path:path.join(OUT,`${NOM}-${nom}-faute.png`)});
   });
   await pt.close();
   /* B pour la version en ligne (pour ne signaler que les fautes nouvelles) */
   const pb=await ouvre(b,BASE,R.erreurs.base);
-  await parcours(pb,async nom=>{await pb.waitForTimeout(650);(await pb.evaluate(regles)).forEach(x=>R.fautes.base.push({ecran:nom,...x}))});
+  await parcours(pb,async nom=>{await pb.waitForTimeout(650);(await pb.evaluate(regles)).forEach(x=>R.fautes.base.push({ecran:nom,...x}));
+    const sb=await pb.evaluate(contenu);SIG.base[nom]=sb;const st=SIG.tete[nom];
+    if(st){const A=new Set(sb),B=new Set(st),moins=sb.filter(x=>!B.has(x)),plus=st.filter(x=>!A.has(x));
+      if(moins.length||plus.length){R.contenu[nom]={avant:moins.slice(0,6),apres:plus.slice(0,6),n:moins.length+plus.length};await pb.screenshot({path:path.join(OUT,`${NOM}-${nom}-contenu-avant.png`)})}}});
   await pb.close();
+  for(const nom of Object.keys(R.contenu))if(PHOTO[nom])fs.writeFileSync(path.join(OUT,`${NOM}-${nom}-contenu-apres.png`),PHOTO[nom]);
   /* catalogue des briques : photo de la PR (et d'avant s'il existe en ligne) */
   for(const [u,s] of [[TETE,'apres'],[BASE,'avant']]){const p=await b.newPage({viewport:{width:+W,height:+H}});
     const r=await p.goto(`${u}/espace-depart/catalogue-v2.html?cadre=1&amb=${AMB==='jour'?'jour':AMB}`).catch(()=>null);
@@ -151,7 +168,7 @@ async function photoAvant(p,fichier){
   const ve=new Set(R.erreurs.base);R.erreursNouvelles=[...new Set(R.erreurs.tete)].filter(e=>!ve.has(e));
   fs.writeFileSync(path.join(OUT,`${NOM}.json`),JSON.stringify(R,null,1));
   const nch=Object.values(R.ecrans).filter(e=>e.changements).length;
-  console.log(`${NOM} : ${Object.keys(R.ecrans).length} écrans, ${nch} qui changent, ${R.nouvelles.length} faute(s) nouvelle(s), ${R.anciennes.length} ancienne(s), ${R.erreursNouvelles.length} erreur(s) JS nouvelle(s)`);
+  console.log(`${NOM} : ${Object.keys(R.ecrans).length} écrans, ${nch} qui changent de style, ${Object.keys(R.contenu).length} de contenu, ${R.nouvelles.length} faute(s) nouvelle(s), ${R.anciennes.length} ancienne(s), ${R.erreursNouvelles.length} erreur(s) JS nouvelle(s)`);
   R.nouvelles.slice(0,20).forEach(f=>console.log('  NOUVELLE',f.ecran,f.r,f.el,f.t,f.d));
   process.exitCode=(R.nouvelles.length||R.erreursNouvelles.length)?1:0;
 })().catch(e=>{console.error(e);process.exitCode=2});
