@@ -430,7 +430,7 @@ function lgMod(ref,champ,v){var R=lgRef(ref);if(!R||!(v>0))return false;var av=J
 function lgSim(ref,champ,v){var R=lgRef(ref);if(!R||!(v>0))return null;var sv=JSON.stringify(R.l);lgApp(R.l,champ,v);var d=null;try{d=devisDonnees()}catch(e){}ED[R.c][R.i]=JSON.parse(sv);return d}
 function creerDepuisVue(){var k=COUR&&COUR.contact,pd=COUR&&COUR.pre_devis[0];if(!k||!pd)return Promise.reject(new Error('Pas de pré-devis ouvert.'));
  if(manque(pd).length)return Promise.reject(new Error('Il manque le prix du fournisseur.'));var c=k.id,lg=ED&&ED.touche?{materiaux:ED.materiaux,main_oeuvre:ED.main_oeuvre}:undefined;
- return api('/espace/devis',{method:'POST',body:{contact:c,lignes:lg,forcer:!!(pd.attente&&pd.attente.length),ajustement:ajC()||undefined,marge:mgO()==null?undefined:mgO(),fg:fgO()==null?undefined:fgO(),achatTtc:kM()>1||undefined}}).then(function(x){
+ return api('/espace/devis',{method:'POST',body:{contact:c,lignes:lg,forcer:!!(pd.attente&&pd.attente.length),ajustement:ajC()||undefined,marge:mgO()==null?undefined:mgO(),fg:fgO()==null?undefined:fgO(),achatTtc:kM()>1||undefined,mentions:mtx()}}).then(function(x){
   if(!x.deja)lsS(cleLg(),null);if(x.devis&&!x.deja)COUR.devis_pd={id:x.devis.id,le:pd.le};avancer('creer');try{chargerDocs(c);chargerFa()}catch(e){}return x})}
 /* Recalcul tout seul (Cyril 26/11) : en sortant du plan qu'il vient de modifier, l'artisan arrive directement sur le nouveau calcul
    (nouveau total, d'où vient l'écart, lignes à garder), sans chercher « ↻ Recalculer ». Rien n'est enregistré sans « Garder ce calcul ». */
@@ -1124,7 +1124,7 @@ function ndOk(b){if(!ND)return;if(!ND.contact){toastV('Pour qui ?','Choisissez l
  if(!ND.main_oeuvre.length){toastV('Il manque les lignes','Ajoutez au moins une ligne.');return}
  if(!ND.arme){ND.arme=1;rendreND();return}
  b.disabled=true;b.textContent='En cours…';var c2=ND.contact,nom=(clientsListe().filter(function(x){return x.id===c2})[0]||{}).n||'';
- api('/espace/devis',{method:'POST',body:{contact:c2,main:true,titre:ND.titre,lignes:{materiaux:[],main_oeuvre:ND.main_oeuvre.map(function(l){return {libelle:l.libelle,quantite:l.quantite,unite:l.unite,total:l.total}})}}}).then(function(x){
+ api('/espace/devis',{method:'POST',body:{contact:c2,main:true,titre:ND.titre,lignes:{materiaux:[],main_oeuvre:ND.main_oeuvre.map(function(l){return {libelle:l.libelle,quantite:l.quantite,unite:l.unite,total:l.total}})},mentions:mtx()}}).then(function(x){
   ND=null;MODE='pre';fermer();toastV('Devis'+(x.devis&&x.devis.numero?' n° '+x.devis.numero:'')+' créé',nom+' · il vous attend dans ses documents, envoyez-le quand vous voulez.');DSEG='env';charger();chargerFa()},
   function(err){ND.arme=0;rendreND();toastV('Pas fait',err.message)})}
 /* L'étape suit les validations : on range la demande dans l'étape qui porte le bon nom, si elle existe */
@@ -1144,6 +1144,14 @@ function toastV(t,s){var tt=$('#tt'),ts=$('#ts'),to=$('#toast');if(!to)return;tt
 /* ---------- devis et factures (VosFactures en coulisses, routes /espace/documents… du service) ---------- */
 // Un seul gros bouton : l'étape suivante. Rien ne part chez le client sans une confirmation de l'artisan.
 function pctDef(){var v=lsG('pc-acompte');return v!=null&&v>=0&&v<100?v:30}
+/* 26/12 (choix Cyril) conditions et mentions des devis, réglées une fois (tiroir pc-dv-reg, gardé sur le serveur) ;
+   texte() = ce qui part dans les notes du devis VosFactures (imprimées sur le PDF). L'acompte suit le % proposé à l'acceptation. */
+window.PCDVREG={lire:function(){var r=lsG('pc-dv-reg')||{};return {val:[15,30,60].indexOf(+r.val)>=0?+r.val:30,ac:r.ac!=null&&+r.ac>=0&&+r.ac<100?+r.ac:pctDef(),ass:String(r.ass||''),ctr:String(r.ctr||''),aut:String(r.aut||'')}},
+ ecrire:function(r){var o={val:+r.val||30,ac:+r.ac||0,ass:String(r.ass||'').trim().slice(0,120),ctr:String(r.ctr||'').trim().slice(0,60),aut:String(r.aut||'').trim().slice(0,800)};lsS('pc-dv-reg',o);lsS('pc-acompte',o.ac)},
+ duree:function(v){return +v===60?'2 mois':(+v||30)+' jours'},
+ texte:function(){var r=this.lire(),L=['Devis valable '+this.duree(r.val)+' à compter de sa date.',r.ac?'Acompte de '+r.ac+' % à la signature, le solde à la fin des travaux.':'Paiement à la fin des travaux.'];
+  if(r.ass||r.ctr)L.push('Assurance décennale'+(r.ass?' : '+r.ass:'')+(r.ctr?', contrat n° '+r.ctr:'')+'.');if(r.aut)L.push(r.aut);return L.join('\n')}};
+function mtx(){try{return PCDVREG.texte()}catch(e){return undefined}}
 var TYP={devis:'Devis',facture:'Facture',acompte:'Facture d\'acompte',solde:'Facture finale',avoir:'Avoir'},DOCS=null,DOCC=null,ARME='',ERRDOC='';
 function pillDoc(d){var c=d.statut==='paid'||d.statut==='accepted'?'t':d.statut==='rejected'||d.statut==='issued'?'w':'';return '<span class="vp '+c+'">'+esc(d.statut_libelle||STFR[d.statut]||d.statut)+'</span>'}
 var STFR={issued:'À envoyer',created:'À envoyer',sent:'Envoyé',accepted:'Accepté',rejected:'Refusé',paid:'Payée',partial:'En partie payée'};
@@ -1256,8 +1264,8 @@ function actionDoc(a,id){var c=DOCC,k=COUR&&COUR.contact;
  var pd=COUR&&COUR.pre_devis[0];
  if(a==='creer'&&manque(pd).length){toastV('Pas encore','Il manque le prix du fournisseur.');return rendreDocs()}
  if((a==='majdv'||a==='nouvdv')&&manque(pd).length){toastV('Pas encore','Il manque le prix du fournisseur.');return rendreDocs()}
- if(a==='creer')p=api('/espace/devis',{method:'POST',body:{contact:c,lignes:lg,forcer:!!(pd&&pd.attente&&pd.attente.length),ajustement:ajC()||undefined,marge:mgO()==null?undefined:mgO(),fg:fgO()==null?undefined:fgO(),achatTtc:kM()>1||undefined}});
- else if(a==='majdv'||a==='nouvdv')p=api('/espace/devis',{method:'POST',body:{contact:c,lignes:lg,forcer:!!(pd&&pd.attente&&pd.attente.length),ajustement:ajC()||undefined,marge:mgO()==null?undefined:mgO(),fg:fgO()==null?undefined:fgO(),achatTtc:kM()>1||undefined,remplacer:+id}});
+ if(a==='creer')p=api('/espace/devis',{method:'POST',body:{contact:c,lignes:lg,forcer:!!(pd&&pd.attente&&pd.attente.length),ajustement:ajC()||undefined,marge:mgO()==null?undefined:mgO(),fg:fgO()==null?undefined:fgO(),achatTtc:kM()>1||undefined,mentions:mtx()}});
+ else if(a==='majdv'||a==='nouvdv')p=api('/espace/devis',{method:'POST',body:{contact:c,lignes:lg,forcer:!!(pd&&pd.attente&&pd.attente.length),ajustement:ajC()||undefined,marge:mgO()==null?undefined:mgO(),fg:fgO()==null?undefined:fgO(),achatTtc:kM()>1||undefined,remplacer:+id,mentions:mtx()}});
  else if(a==='envoyer')p=api('/espace/envoyer',{method:'POST',body:{id:+id}});
  else if(a==='finale'){var SPF=window.PCCH&&PCCH.supPour?PCCH.supPour(c):[];p=api('/espace/facture',{method:'POST',body:{devis:+id,type:'finale',supplements:SPF.length?SPF.map(function(x){return {libelle:'Travaux en plus : '+x.d,quantite:+x.q||1,unite:x.u||'',prix:+x.p||0}}):undefined}});
   /* facture faite avec les travaux en plus : ils sont marqués facturés (ils ne repartent pas sur une autre facture) */

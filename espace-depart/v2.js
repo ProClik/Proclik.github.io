@@ -1016,7 +1016,9 @@ function dvfRendu(){var X1=dvfData(),k=X1.k,op=X1.op,et=(op.etape||"").toLowerCa
   else{var E=(X1.D.etapes||[]),ie=E.map(function(x){return x.id}).indexOf(op.etape_id);
     L.push({t:op.etape||"Étape",s:"Où en est la demande · touchez pour la ranger",e:"changer ›",or:1,ic:"horl",at:'data-v2df="et"'});
     if(ie>=0&&E[ie+1])L.push({t:E[ie+1].nom,s:"Étape suivante",ic:"chev"});
-    L.push({t:"Devis et factures",s:"Prix pour ce client, documents, envoi",e:"voir ›",ic:"Factures",at:'data-v2df="docs"'})}
+    L.push({t:"Devis et factures",s:"Prix pour ce client, documents, envoi",e:"voir ›",ic:"Factures",at:'data-v2df="docs"'});
+    if(window.PCDVREG){var RG=PCDVREG.lire();L.push({t:"Conditions du devis",s:"Valable "+PCDVREG.duree(RG.val)+" · "+(+RG.ac?"acompte "+RG.ac+" % à la signature":"sans acompte"),e:"changer ›",ic:"horl",at:'data-v2df="cond"'});
+      L.push({t:"Mentions du devis",s:RG.ass||RG.ctr?["Assurance décennale",RG.ass,RG.ctr?"n° "+RG.ctr:""].filter(Boolean).join(" · "):"Assurance décennale à compléter",e:RG.ass||RG.ctr?"changer ›":"compléter ›",or:!(RG.ass||RG.ctr),ic:"Devis",at:'data-v2df="men"'})}}
   var acts="";if(DVT==="cli"&&X1.acts.length)acts='<div class="v2-cd v2-dfa">'+X1.acts.slice(0,4).map(function(a,i){var n=dvfT(a);return '<button type="button" data-v2da="'+i+'">'+ic(/appel/i.test(n)?"tel":/sms/i.test(n)?"bulle":/mail/i.test(n)?"env":"nav",1.5)+"<span>"+esc(/itin/i.test(n)?"Y aller":n)+"</span></button>"}).join("")+"</div>";
   var dispo=Math.max(200,innerHeight-(Math.round(innerHeight*0.04)+128+56+30)-(acts?96:0)),n=L.length,lh=Math.max(52,Math.min(62,Math.floor(dispo/Math.max(1,n))));
   h+=acts+'<div class="v2-cd v2-li v2-dfl" style="--lh:'+lh+'px">'+L.map(dvfLigne).join("")+"</div>";
@@ -1282,6 +1284,7 @@ function dvfClic(e){var t=e.target,b,X1=DVF&&DVF.X;if(!X1)return;
   if(k==="x")c("#vov-f [data-vfermer],#vov-x");else if(k==="go"){if(X1.go)X1.go.click();setTimeout(veille,80)}
   else if(k==="reste")c('[data-vpan="devis"] .pdw-reste');else if(k==="et")c("[data-vetapes]",d)||0;
   else if(k==="trav"){TVW={i:+b.getAttribute("data-v2ti"),dv:X1.num?"Devis "+X1.num:"Pré-devis",cli:X1.k.nom||X1.op.client||""};tvVeille()}
+  else if(k==="cond"||k==="men")dvrFen(k==="cond"?"cond":"men",X1);
   else if(k==="plein")c('[data-vpan="devis"] [data-pdw="plein"]');else if(k==="env"){if(X1.env)X1.env.click();setTimeout(veille,80)}
   else if(k==="plan"){if(X1.plan)X1.plan.click();setTimeout(veille,80)}else if(k==="form"){if(X1.form)X1.form.click();setTimeout(veille,80)}
   else if(k==="docs")c('[data-vtabd="docs"]')}
@@ -1326,8 +1329,8 @@ function rsSous(el){var S=PCRS,M=S.messages(),C=S.comptes(),GR=R.classList.conta
   return h}
 /* clic d'un bouton [data-rs] de reseaux.js : bouton caché posé dans #v2, cliqué (son écouteur est sur document), retiré */
 function rsClic(a,at){var b=d.createElement("button");b.type="button";b.hidden=true;b.setAttribute("data-rs",a);Object.keys(at||{}).forEach(function(k){b.setAttribute(k,at[k])});V.appendChild(b);try{b.click()}finally{b.remove()}}
-function rsW(){var w=$(".v2-rsw:not(.v2-dcw):not(.v2-faw)",V);if(!w){w=d.createElement("div");w.className="v2-rsw";w.hidden=true;V.appendChild(w);w.addEventListener("click",rsWClic);w.addEventListener("input",rsWIn);w.addEventListener("change",rsWIn)}return w}
-function rsCache(){var w=$(".v2-rsw:not(.v2-dcw):not(.v2-faw)",V);if(w){w.hidden=true;w.innerHTML="";w._h=""}if(R.classList.contains("v2-rso")&&!DC&&!FAF)R.classList.remove("v2-rso")}
+function rsW(){var w=$(".v2-rsw:not(.v2-dcw):not(.v2-faw):not(.v2-dvrw)",V);if(!w){w=d.createElement("div");w.className="v2-rsw";w.hidden=true;V.appendChild(w);w.addEventListener("click",rsWClic);w.addEventListener("input",rsWIn);w.addEventListener("change",rsWIn)}return w}
+function rsCache(){var w=$(".v2-rsw:not(.v2-dcw):not(.v2-faw):not(.v2-dvrw)",V);if(w){w.hidden=true;w.innerHTML="";w._h=""}if(R.classList.contains("v2-rso")&&!DC&&!FAF&&!DVR)R.classList.remove("v2-rso")}
 function rsFerme(){var k=RSW&&RSW.k;RSW=null;rsCache();if(k==="write"&&PCRS.ecran()==="write")PCRS.aller("home");else if(courant()==="reseaux")remplir("reseaux")}
 function rsTete(cap,t,s){return '<i class="vl-veil" data-v2rsw="x"></i><div class="vl-sh"><i class="vl-grab"></i><button type="button" class="vl-x" data-v2rsw="x" aria-label="Fermer">'+ic("croix",1.8)+'</button><span class="vl-cap">'+esc(cap)+'</span><b class="vl-t">'+esc(t)+'</b><span class="vl-s">'+esc(s||"")+'</span><div class="fm-z">'}
 function rsPied(a,b){return '</div><div class="vl-fill"></div><div class="vl-ft">'+a+b+"</div></div>"}
@@ -1389,7 +1392,7 @@ function dcEcoute(){if(!DC||!DC.SR)return;if(DC.ec){try{DC.ec.stop()}catch(_){}r
   r.onresult=function(e){var t="";for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;DC.t=dep+t;var ta=$(".v2-dcw [data-v2dct]",V);if(ta)ta.value=DC.t;dcBoutons()};
   r.onend=r.onerror=function(){if(!DC||DC.ec!==r)return;DC.ec=null;DC.on=false;dcRendu()};
   try{r.start()}catch(_){DC.ec=null;DC.on=false}dcRendu()}
-function dcFerme(){if(DC&&DC.ec)try{DC.ec.stop()}catch(_){}DC=null;var w=$(".v2-dcw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!FAF&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
+function dcFerme(){if(DC&&DC.ec)try{DC.ec.stop()}catch(_){}DC=null;var w=$(".v2-dcw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!FAF&&!DVR&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
 function dcCopie(tx){var fait=function(){if(X.toast)X.toast("Texte copié","Collez-le où vous voulez.")},vieux=function(){var t=d.createElement("textarea");t.value=tx;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px;top:0";R.appendChild(t);t.select();try{d.execCommand("copy")}catch(_){}R.removeChild(t);fait()};
   try{navigator.clipboard.writeText(tx).then(fait,vieux)}catch(_){vieux()}}
 function dcClic(e){var b=e.target.closest("[data-v2dc],[data-v2rsw]");if(!b||!DC||b.disabled)return;vibre();var k=b.dataset.v2dc||"x",tx=DC.t.trim();
@@ -1421,7 +1424,7 @@ function faRendu(){var w=$(".v2-faw",V);if(!w||!FAF)return;var x=FAF.x,E=faEtat(
     (x.statut!=="paid"&&x.type!=="avoir"?act("payee","Marquer payée","Quand le client a payé autrement","Oui, elle est payée"):"")+"</div>"+
     rsPied('<button type="button" class="vl-b" data-v2fa="x">Fermer</button>',"");
   w.innerHTML=h}
-function faFerme(){FAF=null;var w=$(".v2-faw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!DC&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
+function faFerme(){FAF=null;var w=$(".v2-faw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!DC&&!DVR&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
 function faClic(e){var b=e.target.closest("[data-v2fa],[data-v2rsw]");if(!b||!FAF||b.disabled)return;vibre();var k=b.dataset.v2fa||"x",x=FAF.x;
   if(k==="x"){faFerme();return}
   if(k==="pdf"){if(window.PCV&&PCV.pdf)PCV.pdf(x.id);return}
@@ -1430,6 +1433,33 @@ function faClic(e){var b=e.target.closest("[data-v2fa],[data-v2rsw]");if(!b||!FA
   PCV.faAct(k==="payee"?"paid":"envoyer",x.id).then(function(r){if(!FAF)return;var n=r&&r.document;if(X.toast)X.toast(k==="payee"?"Facture payée":k==="relancer"?"Facture renvoyée":"Facture envoyée",x.client||"");
       if(n)FAF.x=Object.assign({},x,{statut:n.statut});FAF.enc="";faRendu();setTimeout(function(){if(courant()==="factures")remplir("factures")},900)},
     function(err){if(!FAF)return;FAF.enc="";faRendu();if(X.toast)X.toast("Pas fait",err&&err.message||"")})}
+/* 26/12 CHOIX Cyril (carte) : fiche devis « Conditions / Mentions » comme la maquette. Réglées une fois (tiroir pc-dv-reg,
+   gardé sur le serveur) : validité, acompte à la signature, assurance décennale + n° de contrat, autres mentions.
+   Le texte part dans les notes de chaque devis créé ou mis à jour (vrai.js / devis-simple.js, PCDVREG.texte), imprimées sur le PDF ;
+   « Enregistrer » le pose aussi sur le devis de cette fiche s'il n'est pas encore accepté. */
+var DVR=null;
+function dvrFen(k,X1){var G=window.PCDVREG;if(!G)return;var dv=X1&&X1.D&&X1.D.devis;DVR={k:k,r:G.lire(),dv:dv&&dv.id&&!/^(accepted|paid)$/.test(dv.statut||"")?dv:null,arme:""};
+  var w=$(".v2-dvrw",V);if(!w){w=d.createElement("div");w.className="v2-rsw v2-dvrw";V.appendChild(w);w.addEventListener("click",dvrClic);w.addEventListener("input",function(e){var f=e.target.getAttribute("data-v2drf");if(f&&DVR)DVR.r[f]=e.target.value})}
+  dvrRendu();w.hidden=false;if(!R.classList.contains("v2-rso"))R.classList.add("v2-rso")}
+function dvrRendu(){var w=$(".v2-dvrw",V);if(!w||!DVR)return;var r=DVR.r,c=DVR.k==="cond";
+  var seg=function(f,L){return '<div class="vl-seg">'+L.map(function(x){return '<button type="button" class="'+(String(r[f])===String(x[0])?"on":"")+'" data-v2drs="'+f+'" data-v="'+x[0]+'">'+esc(x[1])+"</button>"}).join("")+"</div>"};
+  var champ=function(f,lb,ph,ta){return '<div class="fm-r"><label class="fm-c"><span class="fm-p">'+esc(lb)+"</span>"+(ta?'<textarea rows="3" data-v2drf="'+f+'" placeholder="'+esc(ph)+'">'+esc(r[f]||"")+"</textarea>":'<input type="text" data-v2drf="'+f+'" value="'+esc(r[f]||"")+'" placeholder="'+esc(ph)+'" autocomplete="off">')+"</label></div>"};
+  var ac=[0,20,30,40];if(ac.indexOf(+r.ac)<0)ac.push(+r.ac);
+  var h=rsTete("Vos devis",c?"Conditions du devis":"Mentions du devis",c?"Sur chaque devis que vous créez":"Imprimées en bas de chaque devis")+
+    (c?'<span class="vl-h">Valable</span>'+seg("val",[["15","15 jours"],["30","30 jours"],["60","2 mois"]])+
+       '<span class="vl-h">Acompte à la signature</span>'+seg("ac",ac.sort(function(a,b){return a-b}).map(function(n){return [n,n?n+" %":"Sans"]}))+
+       '<p class="v2-drn">Le solde est demandé à la fin des travaux. L’acompte se règle aussi quand le client accepte le devis.</p>'
+      :'<div class="fm-card">'+champ("ass","Assurance décennale","Ex. : MAAF Pro")+champ("ctr","N° de contrat","Ex. : 123 456 789")+champ("aut","Autres mentions","Ex. : TVA non applicable, art. 293 B du CGI",1)+"</div>")+
+    rsPied('<button type="button" class="vl-b" data-v2dr="x">Annuler</button>','<button type="button" class="vl-b go" data-v2dr="ok">'+(DVR.enc?"En cours…":"Enregistrer")+"</button>");
+  var f=d.activeElement,ff=f&&f.getAttribute&&f.getAttribute("data-v2drf");w.innerHTML=h;if(ff){var n=$('[data-v2drf="'+ff+'"]',w);if(n)try{n.focus()}catch(_){}}}
+function dvrFerme(){DVR=null;var w=$(".v2-dvrw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!DC&&!FAF&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso");dvfVeille()}
+function dvrClic(e){var b=e.target.closest("[data-v2dr],[data-v2drs],[data-v2rsw]");if(!b||!DVR||DVR.enc)return;vibre();
+  if(b.hasAttribute("data-v2drs")){DVR.r[b.getAttribute("data-v2drs")]=+b.getAttribute("data-v");dvrRendu();return}
+  var k=b.getAttribute("data-v2dr")||"x";if(k==="x"){dvrFerme();return}
+  var G=window.PCDVREG;G.ecrire(DVR.r);var dv=DVR.dv;
+  if(!dv||!(window.PCV&&PCV.api)){if(X.toast)X.toast("C’est noté","Pour les prochains devis.");dvrFerme();return}
+  DVR.enc=1;dvrRendu();PCV.api("/espace/devis/mentions",{method:"POST",body:{id:+dv.id,mentions:G.texte()}}).then(function(){if(X.toast)X.toast("C’est noté","Aussi sur le devis n° "+(dv.numero||""));dvrFerme()},
+    function(err){if(X.toast)X.toast("Noté pour les prochains devis","Pas encore sur celui-ci : "+(err&&err.message||""));dvrFerme()})}
 RENDU.reseaux=rsRendu;RENDU.vehicules=vhRendu;RENDU.plans=plRendu;
 RENDU.chantiers=function(v,el){var f=chFiche(el);el.classList.toggle("v2-fch",f!=null);return f!=null?f:genRendu(v,el)};
 var PLCH=PLUS.chantiers;PLUS.chantiers=function(){if(R.classList.contains("v2-sl")){var O=$$("#rfout button").filter(function(b){return txt(b)}).map(function(b){var t=txt(b);return {l:t,go:function(){if(/^ajouter$/i.test(t)&&SL){var ia=$('[data-v2si="ch-fa"]',SL);if(ia){try{ia.focus()}catch(_){}return}}b.click();[100,400].forEach(function(ms){setTimeout(veille,ms)})}}});if(O.length===1){O[0].go();return}if(O.length){choix(O);return}}if(chVue()!=null){if(chClic("[data-chscan]"))return;}if(window.PCCH&&PCCH.nouveau){nchFen();return}return PLCH()};

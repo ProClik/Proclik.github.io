@@ -635,11 +635,11 @@ function creer(b){if(!S.contact){S.etape=1;rendre();toast('Pour qui ?','Choisiss
  /* Le client reçoit une ligne par travail (titre + phrase + prix) ; le détail part seulement dans le coffre de l'Espace. */
  var L=lignesClient().map(function(x){return {libelle:x.titre,description:x.phrase||undefined,quantite:x.quantite,unite:x.unite,total:x.total}});
  var det={v:1,achat:ach,contact:S.contact,nom:S.nom,titre:S.titre,lignes:S.lignes,ouvrages:S.ouvrages,cl:S.cl||{},le:Date.now()};
- if(S.maj){var mj=S.maj;PCV.api('/espace/devis/maj',{method:'POST',body:{id:mj.id,contact:S.contact,titre:S.titre,lignes:{materiaux:[],main_oeuvre:L},detail:det}}).then(function(){
+ if(S.maj){var mj=S.maj;PCV.api('/espace/devis/maj',{method:'POST',body:{id:mj.id,contact:S.contact,titre:S.titre,lignes:{materiaux:[],main_oeuvre:L},detail:det,mentions:window.PCDVREG?PCDVREG.texte():undefined}}).then(function(){
    copie.numero=mj.numero||'';lsS('pc-ds-devis',[copie].concat(anciens().filter(function(z){return !(z.numero&&z.numero===copie.numero)})).slice(0,15));
    fermer();toast('Devis n° '+(mj.numero||'')+' mis à jour',nom+' · le devis du client a pris les nouveaux prix et les nouvelles phrases.');if(PCV.apresDevis)PCV.apresDevis()},
    function(err){if(!S)return;S.arme=0;rendre();toast('Pas fait',err.message)});return}
- PCV.api('/espace/devis',{method:'POST',body:{contact:S.contact,main:true,titre:S.titre,lignes:{materiaux:[],main_oeuvre:L},detail:det}}).then(function(x){
+ PCV.api('/espace/devis',{method:'POST',body:{contact:S.contact,main:true,titre:S.titre,lignes:{materiaux:[],main_oeuvre:L},detail:det,mentions:window.PCDVREG?PCDVREG.texte():undefined}}).then(function(x){
   copie.numero=x.devis&&x.devis.numero||'';lsS('pc-ds-devis',[copie].concat(anciens()).slice(0,15));lsS('pc-ds-brouillon',null);
   fermer();toast('Devis'+(x.devis&&x.devis.numero?' n° '+x.devis.numero:'')+' créé',nom+' · il vous attend dans ses documents, envoyez-le quand vous voulez.');if(PCV.apresDevis)PCV.apresDevis()},
   function(err){if(!S)return;S.arme=0;rendre();toast('Pas fait',err.message)})}

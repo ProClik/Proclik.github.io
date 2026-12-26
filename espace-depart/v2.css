@@ -730,7 +730,7 @@ html.v2-cro #v2-plus svg{transform:rotate(45deg)}
 html.pch-104 #v2-plus{opacity:0;pointer-events:none}
 /* Fiche devis du vrai compte (maquette) */
 html.v2-dvf #v2{visibility:visible!important;pointer-events:auto}
-html.v2-dvf #v2>:not(.v2-dvw){visibility:hidden!important}
+html.v2-dvf #v2>:not(.v2-dvw):not(.v2-dvrw){visibility:hidden!important}
 html.v2-dvf #v2-plus{visibility:hidden!important}
 .v2-dvw{position:absolute;inset:0;z-index:60;background:var(--v-pg,var(--v-bg));display:flex;flex-direction:column;gap:12px;padding:calc(var(--v-top) + 13px) 12px max(20px,var(--v-bot));visibility:visible}
 .v2-dvw .v2-cd{flex:none}
@@ -1200,3 +1200,9 @@ html.v2-rso #v2-plus{opacity:0;pointer-events:none}
 .v2-ndv{font-size:13px;color:var(--v-mu);margin:10px 4px 0;line-height:1.35}
 .v2-ndm.v2-ndr,.v2-ndv.v2-ndr{animation:v2ndr .4s}
 @media (max-width:360px){#v2 .v2-ndp button{font-size:12.5px}}
+/* 26/12 Conditions / Mentions du devis (feuille comme la maquette) */
+#v2 .v2-dvrw .v2-drn{font-size:12.5px;color:var(--v-mu);margin:10px 4px 0;line-height:1.35}
+#v2 .v2-dvrw .fm-c{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:8px 14px}
+#v2 .v2-dvrw .fm-p{text-align:left;font-size:11.5px;color:var(--v-mu);margin:0}
+#v2 .v2-dvrw .fm-c textarea{padding:2px 0}
+#v2 .v2-dvrw .fm-c input{width:100%;border:0;background:transparent;font:inherit;font-size:16px;color:var(--v-tx);padding:2px 0;outline:none}
