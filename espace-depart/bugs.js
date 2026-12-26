@@ -12,10 +12,15 @@ function apercu(){try{return sessionStorage.getItem('pc-apercu')==='1'}catch(e){
 function actif(){return !!lsG('pc-vrai-jeton',null)&&!apercu()&&!lsG('pc-membre',null)&&window.PCV&&PCV.api}
 var VUE={accueil:'Accueil',clients:'Clients',devis:'Devis',factures:'Factures',planning:'Planning',chantiers:'Chantiers',depenses:'Dépenses',prix:'Achats',produits:'Produits',cotes:'Prise de cotes',reseaux:'Réseaux sociaux'};
 /* le nom de l'écran seulement (jamais le titre d'une fiche, qui peut porter le nom d'un client) */
-function ecran(){var v=[].slice.call(d.querySelectorAll('.view')).filter(function(s){return !s.hidden})[0];return v?(VUE[v.id.replace('v-','')]||'Autre écran'):'Accueil'}
+function ecran(){if(d.documentElement.classList.contains('v2')&&window.PCV2&&PCV2.courant){try{var c=PCV2.courant();return 'Nouvel Espace · '+(VUE[c]||c)}catch(e){}}
+ var v=[].slice.call(d.querySelectorAll('.view')).filter(function(s){return !s.hidden})[0];return v?(VUE[v.id.replace('v-','')]||'Autre écran'):'Accueil'}
 function appareil(){var U=navigator.userAgent,ip=/iPad/.test(U)||(/Macintosh/.test(U)&&navigator.maxTouchPoints>1),ap=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
  return (ip?'iPad':/iPhone/.test(U)?'iPhone':/Android/i.test(U)?'Android':'Ordinateur')+' · '+innerWidth+' × '+innerHeight+(ap?' · appli':' · navigateur')}
-function version(){var s=d.querySelector('script[src*="vrai.js"]');var m=s&&/v=(\d+)/.exec(s.getAttribute('src'));return 'vrai.js v'+(m?m[1]:'?')}
+/* 26/12 (Cyril : « plus fiable, comme les grandes applis ») : la version mise en ligne (copie pc-espace-NNN du téléphone) part avec le bug,
+   pour que l'Admin voie tout de suite si une mise en ligne a cassé quelque chose, et sur combien de comptes. */
+var COPIE='';try{if(window.caches)caches.keys().then(function(K){K.forEach(function(k){var m=/^pc-espace-(\d+)$/.exec(k);if(m&&+m[1]>+(COPIE||0))COPIE=m[1]})}).catch(function(){})}catch(e){}
+function version(){var s=d.querySelector('script[src*="vrai.js"]');var m=s&&/v=(\d+)/.exec(s.getAttribute('src'));
+ return (COPIE?'copie '+COPIE+' · ':'')+(d.documentElement.classList.contains('v2')?'nouvel Espace · ':'')+'vrai.js v'+(m?m[1]:'?')}
 function envoyer(msg,ou){msg=String(msg||'').slice(0,300);if(!msg||/^Script error\.?$/i.test(msg)||/ResizeObserver loop/i.test(msg))return;
  var k=new Date().toISOString().slice(0,10)+'|'+msg.slice(0,120),vu=lsG('pc-bug-vu',[]);if(!Array.isArray(vu))vu=[];if(vu.indexOf(k)>=0)return;
  vu=vu.filter(function(x){return x.slice(0,10)===k.slice(0,10)});vu.push(k);lsS('pc-bug-vu',vu.slice(-30));
