@@ -1177,3 +1177,7 @@ html.v2-xs #v2 .v2-rsw .vl-r{min-height:46px;padding-top:6px;padding-bottom:6px}
 html.v2-rso #v2-plus{opacity:0;pointer-events:none}
 #v2 .v2-rsw .v2-rs3 .fm-f{justify-content:center;gap:6px;padding:0 8px}
 #v2 .v2-rsw .v2-rsph{gap:8px;min-height:0}
+#v2 .v2-rsw .v2-dcr{width:100%;border:0;background:transparent;color:var(--v-tx);font:inherit;text-align:left}
+#v2 .v2-rsw .v2-dcr i{font-style:normal;color:var(--v-mu);flex:none}
+#v2 .v2-rsw .v2-dcr:disabled{opacity:.45}
+#v2 .v2-rsw .v2-dcm.on{background:var(--v-tx);color:var(--v-bg)}

@@ -394,7 +394,7 @@ function plusMaj(){}
     $("path",sv).setAttribute("d",path)}
   function choisir(x){dx=x-x0;var n=dx<-34?"mic":dx>34&&$(".v2-gtr",G)?"scan":null;if(n!==ch){ch=n;if(n)vibre()}dessine()}
   function ferme(lancer){cancelAnimationFrame(raf);var g=G,c=ch;G=null;R.classList.toggle("v2-gto",false);if(g){g.classList.add("v2-gtf");setTimeout(function(){g.remove()},220)}
-    if(!lancer||!c)return;if(c==="mic"){var s=d.getElementById("speak");if(s)s.click()}else{try{F.deposer()}catch(e){}}}
+    if(!lancer||!c)return;if(c==="mic"){dcFen()}else{try{F.deposer()}catch(e){}}}
   plus.addEventListener("pointerdown",function(e){if(e.button>0)return;plus._long=false;x0=e.clientX;clearTimeout(tm);try{plus.setPointerCapture(e.pointerId)}catch(x){}tm=setTimeout(ouvre,380)});
   plus.addEventListener("pointermove",function(e){if(G)choisir(e.clientX)});
   plus.addEventListener("pointerup",function(){clearTimeout(tm);if(G)ferme(true)});
@@ -1326,8 +1326,8 @@ function rsSous(el){var S=PCRS,M=S.messages(),C=S.comptes(),GR=R.classList.conta
   return h}
 /* clic d'un bouton [data-rs] de reseaux.js : bouton caché posé dans #v2, cliqué (son écouteur est sur document), retiré */
 function rsClic(a,at){var b=d.createElement("button");b.type="button";b.hidden=true;b.setAttribute("data-rs",a);Object.keys(at||{}).forEach(function(k){b.setAttribute(k,at[k])});V.appendChild(b);try{b.click()}finally{b.remove()}}
-function rsW(){var w=$(".v2-rsw",V);if(!w){w=d.createElement("div");w.className="v2-rsw";w.hidden=true;V.appendChild(w);w.addEventListener("click",rsWClic);w.addEventListener("input",rsWIn);w.addEventListener("change",rsWIn)}return w}
-function rsCache(){var w=$(".v2-rsw",V);if(w){w.hidden=true;w.innerHTML="";w._h=""}if(R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
+function rsW(){var w=$(".v2-rsw:not(.v2-dcw)",V);if(!w){w=d.createElement("div");w.className="v2-rsw";w.hidden=true;V.appendChild(w);w.addEventListener("click",rsWClic);w.addEventListener("input",rsWIn);w.addEventListener("change",rsWIn)}return w}
+function rsCache(){var w=$(".v2-rsw:not(.v2-dcw)",V);if(w){w.hidden=true;w.innerHTML="";w._h=""}if(R.classList.contains("v2-rso")&&!DC)R.classList.remove("v2-rso")}
 function rsFerme(){var k=RSW&&RSW.k;RSW=null;rsCache();if(k==="write"&&PCRS.ecran()==="write")PCRS.aller("home");else if(courant()==="reseaux")remplir("reseaux")}
 function rsTete(cap,t,s){return '<i class="vl-veil" data-v2rsw="x"></i><div class="vl-sh"><i class="vl-grab"></i><button type="button" class="vl-x" data-v2rsw="x" aria-label="Fermer">'+ic("croix",1.8)+'</button><span class="vl-cap">'+esc(cap)+'</span><b class="vl-t">'+esc(t)+'</b><span class="vl-s">'+esc(s||"")+'</span><div class="fm-z">'}
 function rsPied(a,b){return '</div><div class="vl-fill"></div><div class="vl-ft">'+a+b+"</div></div>"}
@@ -1371,6 +1371,34 @@ function rsWClic(e){var b=e.target.closest("[data-v2rsw],[data-v2rsa]");if(!b||!
   rsClic(a,at);
   if(a==="rs"&&RSW)rsMontre();
   if(a==="publier"&&RSW&&RSW.k==="write"){var t2=$("[data-v2rst]",V);if(t2&&!t2.value.trim())try{t2.focus()}catch(_){}}}
+/* 26/12 CHOIX Cyril (carte) « Parlez à ProClik » = seulement la dictée pour l'instant (plus d'exemples de démonstration) :
+   feuille du nouvel Espace, le micro écrit ce qu'on dit dans la case (modifiable), puis on met le texte dans une note de chantier
+   (même enregistrement que « Nouvelle note »), dans la recherche, ou on le copie. Sans dictée sur l'appareil : la case + le micro du clavier. */
+var DC=null;
+function dcFen(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(DC&&DC.ec)try{DC.ec.stop()}catch(_){}DC={t:"",ec:null,on:false,SR:SR};
+  var w=$(".v2-dcw",V);if(!w){w=d.createElement("div");w.className="v2-rsw v2-dcw";V.appendChild(w);w.addEventListener("click",dcClic);w.addEventListener("input",function(e){if(DC&&e.target.matches("[data-v2dct]")){DC.t=e.target.value;dcBoutons()}})}
+  dcRendu();w.hidden=false;if(!R.classList.contains("v2-rso"))R.classList.add("v2-rso");if(SR)dcEcoute();else{var t=$("[data-v2dct]",w);if(t)try{t.focus()}catch(_){}}}
+function dcRendu(){var w=$(".v2-dcw",V);if(!w||!DC)return;var on=DC.on,tx=DC.t.trim();
+  w.innerHTML=rsTete("Parlez à ProClik",on?"Je vous écoute…":tx?"Voici ce que vous avez dit":"Dicter",on?"Parlez, le texte s’écrit tout seul.":DC.SR?(tx?"Vous pouvez le corriger, ou reprendre le micro.":"Touchez le micro, puis parlez."):"Touchez la case, puis le micro du clavier.")+
+    '<div class="fm-card"><div class="fm-r"><label class="fm-c"><textarea rows="4" data-v2dct aria-label="Texte dicté" placeholder="Votre texte…">'+esc(DC.t)+"</textarea></label></div>"+
+    (DC.SR?'<div class="fm-r v2-rs3"><button type="button" class="fm-f v2-dcm'+(on?" on":"")+'" data-v2dc="mic">'+ic("mic",1.6)+"<span>"+(on?"Arrêter":tx?"Reprendre le micro":"Parler")+"</span></button></div>":"")+"</div>"+
+    '<span class="vl-h">Mettre ce texte</span><div class="vl-card">'+[["note","Dans une note de chantier","Rangée dans le chantier choisi"],["cherche","Dans la recherche","Un client, un devis, un chantier…"],["copie","Copier le texte","Pour le coller où vous voulez"]].map(function(x){return '<button type="button" class="vl-r v2-dcr" data-v2dc="'+x[0]+'"'+(tx?"":" disabled")+'><span class="vl-k">'+x[1]+"<small>"+x[2]+"</small></span><i>›</i></button>"}).join("")+"</div>"+
+    rsPied('<button type="button" class="vl-b" data-v2dc="x">Fermer</button>',"")}
+function dcBoutons(){var tx=DC&&DC.t.trim();$$(".v2-dcw .v2-dcr",V).forEach(function(b){b.disabled=!tx})}
+function dcEcoute(){if(!DC||!DC.SR)return;if(DC.ec){try{DC.ec.stop()}catch(_){}return}var r=new DC.SR(),dep=DC.t.trim()?DC.t.replace(/\s*$/," "):"";r.lang="fr-FR";r.interimResults=true;try{r.continuous=true}catch(_){}DC.ec=r;DC.on=true;
+  r.onresult=function(e){var t="";for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;DC.t=dep+t;var ta=$(".v2-dcw [data-v2dct]",V);if(ta)ta.value=DC.t;dcBoutons()};
+  r.onend=r.onerror=function(){if(!DC||DC.ec!==r)return;DC.ec=null;DC.on=false;dcRendu()};
+  try{r.start()}catch(_){DC.ec=null;DC.on=false}dcRendu()}
+function dcFerme(){if(DC&&DC.ec)try{DC.ec.stop()}catch(_){}DC=null;var w=$(".v2-dcw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
+function dcCopie(tx){var fait=function(){if(X.toast)X.toast("Texte copié","Collez-le où vous voulez.")},vieux=function(){var t=d.createElement("textarea");t.value=tx;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px;top:0";R.appendChild(t);t.select();try{d.execCommand("copy")}catch(_){}R.removeChild(t);fait()};
+  try{navigator.clipboard.writeText(tx).then(fait,vieux)}catch(_){vieux()}}
+function dcClic(e){var b=e.target.closest("[data-v2dc]");if(!b||!DC||b.disabled)return;vibre();var k=b.dataset.v2dc,tx=DC.t.trim();
+  if(k==="x"){dcFerme();return}if(k==="mic"){dcEcoute();return}
+  if(DC.ec)try{DC.ec.stop()}catch(_){}
+  if(k==="copie"){dcCopie(tx);return}
+  if(k==="cherche"){dcFerme();chercher();QI.value=tx;try{QI.dispatchEvent(new Event("input",{bubbles:true}))}catch(_){}return}
+  if(k==="note"){var L=window.PCCH&&PCCH.liste?PCCH.liste():[];if(!L.length){if(X.toast)X.toast("Aucun chantier en cours","La note se range dans un chantier.");return}
+    choix(L.slice(0,8).map(function(c){return {l:c.n,s:c.v,go:function(){PCCH.note(c.id,tx,function(ok){if(ok)dcFerme()})}}}))}}
 RENDU.reseaux=rsRendu;RENDU.vehicules=vhRendu;RENDU.plans=plRendu;
 RENDU.chantiers=function(v,el){var f=chFiche(el);el.classList.toggle("v2-fch",f!=null);return f!=null?f:genRendu(v,el)};
 var PLCH=PLUS.chantiers;PLUS.chantiers=function(){if(R.classList.contains("v2-sl")){var O=$$("#rfout button").filter(function(b){return txt(b)}).map(function(b){var t=txt(b);return {l:t,go:function(){if(/^ajouter$/i.test(t)&&SL){var ia=$('[data-v2si="ch-fa"]',SL);if(ia){try{ia.focus()}catch(_){}return}}b.click();[100,400].forEach(function(ms){setTimeout(veille,ms)})}}});if(O.length===1){O[0].go();return}if(O.length){choix(O);return}}if(chVue()!=null){if(chClic("[data-chscan]"))return;}if(window.PCCH&&PCCH.nouveau){nchFen();return}return PLCH()};
@@ -1422,7 +1450,7 @@ function crFen(){var F=window.PCF2||{},ck=true;try{ck=!F.clikyOn||F.clikyOn()}ca
   evFerme(true);var w=d.createElement("div");w.className="v2-ev v2-crw";w.innerHTML=h;d.getElementById("v2").appendChild(w);EVF=w;R.classList.add("v2-cro");
   requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("on")})});
   w.addEventListener("click",function(e){var b=e.target.closest("[data-v2cr]");if(!b)return;vibre();var k=b.dataset.v2cr;evFerme();if(k==="x")return;
-    setTimeout(function(){try{if(k==="mic"){var s=d.getElementById("speak");if(s)s.click()}else if(k==="scan")F.deposer();else{var pg={devis:"devis",facture:"factures",depense:"depenses",client:"clients"}[k];if(pg&&PLUS[pg]){if(courant()!==pg)aller(pg);var n=0;(function go(){if(courant()===pg&&n>4){if(PLUS[pg]()===false)F.cree(k);return}if(n++<30)setTimeout(go,80);else F.cree(k)})()}else F.cree(k)}}catch(_){}[60,250].forEach(function(ms){setTimeout(veille,ms)})},120)})}
+    setTimeout(function(){try{if(k==="mic"){dcFen()}else if(k==="scan")F.deposer();else{var pg={devis:"devis",facture:"factures",depense:"depenses",client:"clients"}[k];if(pg&&PLUS[pg]){if(courant()!==pg)aller(pg);var n=0;(function go(){if(courant()===pg&&n>4){if(PLUS[pg]()===false)F.cree(k);return}if(n++<30)setTimeout(go,80);else F.cree(k)})()}else F.cree(k)}}catch(_){}[60,250].forEach(function(ms){setTimeout(veille,ms)})},120)})}
 
 /* ============================== FICHE DU CHANTIER (maquette « Alpes Kiné · Chantier ») ==============================
    Carte : il vous reste · % (marge du chantier), dépenses / prévu, barre d'avancement. Onglets Préparer / Sur place / Suivre.
