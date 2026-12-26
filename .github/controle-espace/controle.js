@@ -7,6 +7,7 @@
       Les écrans qui changent sont photographiés avant / après (dossier de sortie).
    C. ce que le CODE change : sur chaque écran, les textes visibles du nouvel Espace et leur place (à 4 px près), PR contre en ligne.
       Les écrans dont le contenu change sont photographiés avant / après (« contenu »). Pas bloquant : à regarder.
+   D. l'ouverture : images pendant les 3,5 premières secondes (téléphone moyen simulé), en ligne contre PR. Pour information.
    B. les RÈGLES de Cyril : sur chaque écran, version en ligne ET version de la PR :
       - « defile »         une page ou une feuille qui défile (aucune page ne défile)
       - « deborde-ecran »  quelque chose qui sort de l'écran sur le côté
@@ -95,6 +96,17 @@ async function parcours(p,etat){
   if(await clic('#v2 .v2-ju'))await etat('mon-compte');await ferme();
 }
 
+/* D. l'ouverture : combien d'images pendant les 3,5 premières secondes sur un téléphone moyen (processeur ralenti 4 fois),
+   version en ligne contre PR. Pour information (la machine de GitHub n'est pas un iPhone) : on compare les deux, pas le chiffre seul. */
+async function ouverture(b,url){const R=[];
+  for(let n=0;n<3;n++){const c=await b.newContext({viewport:{width:+W,height:+H}});const p=await c.newPage();
+    const s=await c.newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4});
+    await p.addInitScript(()=>{window.__F=[];const f=t=>{__F.push(t);if(t<4000)requestAnimationFrame(f)};requestAnimationFrame(f)});
+    await p.goto(url+'/espace-depart/?v2=1');await p.waitForTimeout(5000);
+    const F=await p.evaluate(()=>__F);let gel=0;for(let i=1;i<F.length;i++)if(F[i]<3500)gel=Math.max(gel,F[i]-F[i-1]);
+    R.push({images:F.filter(t=>t<3500).length,gel:Math.round(gel)});await c.close()}
+  const med=k=>R.map(x=>x[k]).sort((a,b)=>a-b)[1];return {images:med('images'),gel:med('gel')}}
+
 async function ouvre(b,url,err){
   const p=await b.newPage({viewport:{width:+W,height:+H},deviceScaleFactor:1});
   p.on('pageerror',e=>{if(!/ResizeObserver/.test(e.message))err.push(e.message.slice(0,200))});
@@ -157,6 +169,7 @@ async function photoAvant(p,fichier){
       if(moins.length||plus.length){R.contenu[nom]={avant:moins.slice(0,6),apres:plus.slice(0,6),n:moins.length+plus.length};await pb.screenshot({path:path.join(OUT,`${NOM}-${nom}-contenu-avant.png`)})}}});
   await pb.close();
   for(const nom of Object.keys(R.contenu))if(PHOTO[nom])fs.writeFileSync(path.join(OUT,`${NOM}-${nom}-contenu-apres.png`),PHOTO[nom]);
+  R.ouverture={base:await ouverture(b,BASE),tete:await ouverture(b,TETE)};
   /* catalogue des briques : photo de la PR (et d'avant s'il existe en ligne) */
   for(const [u,s] of [[TETE,'apres'],[BASE,'avant']]){const p=await b.newPage({viewport:{width:+W,height:+H}});
     const r=await p.goto(`${u}/espace-depart/catalogue-v2.html?cadre=1&amb=${AMB==='jour'?'jour':AMB}`).catch(()=>null);
@@ -168,7 +181,7 @@ async function photoAvant(p,fichier){
   const ve=new Set(R.erreurs.base);R.erreursNouvelles=[...new Set(R.erreurs.tete)].filter(e=>!ve.has(e));
   fs.writeFileSync(path.join(OUT,`${NOM}.json`),JSON.stringify(R,null,1));
   const nch=Object.values(R.ecrans).filter(e=>e.changements).length;
-  console.log(`${NOM} : ${Object.keys(R.ecrans).length} écrans, ${nch} qui changent de style, ${Object.keys(R.contenu).length} de contenu, ${R.nouvelles.length} faute(s) nouvelle(s), ${R.anciennes.length} ancienne(s), ${R.erreursNouvelles.length} erreur(s) JS nouvelle(s)`);
+  console.log(`${NOM} : ouverture ${R.ouverture.base.images} → ${R.ouverture.tete.images} images (gel ${R.ouverture.base.gel} → ${R.ouverture.tete.gel} ms), ${Object.keys(R.ecrans).length} écrans, ${nch} qui changent de style, ${Object.keys(R.contenu).length} de contenu, ${R.nouvelles.length} faute(s) nouvelle(s), ${R.anciennes.length} ancienne(s), ${R.erreursNouvelles.length} erreur(s) JS nouvelle(s)`);
   R.nouvelles.slice(0,20).forEach(f=>console.log('  NOUVELLE',f.ecran,f.r,f.el,f.t,f.d));
   process.exitCode=(R.nouvelles.length||R.erreursNouvelles.length)?1:0;
 })().catch(e=>{console.error(e);process.exitCode=2});
