@@ -1309,3 +1309,22 @@ html.v2-plo body:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):
 html.v2-plo body:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9):not(#y10):not(#y11):not(#y12):not(#y13):not(#y14):not(#y15):not(#y16):not(#y17):not(#y18):not(#y19):not(#y20):not(#y21):not(#y22):not(#y23):not(#y24):not(#y25) .v2-plw #x-back:not([hidden]){width:auto!important;min-width:0!important;max-width:none!important;white-space:nowrap!important}
 html.v2-plo.v2-a-nuit body:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9):not(#y10):not(#y11):not(#y12):not(#y13):not(#y14):not(#y15):not(#y16):not(#y17):not(#y18):not(#y19):not(#y20):not(#y21):not(#y22):not(#y23):not(#y24):not(#y25) .v2-plw :is(#x-close,#x-back,#vov-x,#vov-r){background:#26282C!important;color:#F1F2F3!important;border-color:rgba(255,255,255,.1)!important}
 html.v2-plo body:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9):not(#y10):not(#y11):not(#y12):not(#y13):not(#y14):not(#y15):not(#y16):not(#y17):not(#y18):not(#y19):not(#y20):not(#y21):not(#y22):not(#y23):not(#y24):not(#y25) .v2-plw #x-close{margin:0!important}
+@media (max-width:340px){.v2-m .l.lg{font-size:calc(9.4px + .3px * var(--z,0));letter-spacing:-.04em}}
+#v2 .v2-xft button{min-width:0;padding:0 12px;line-height:1.15;text-align:center}
+@media (max-width:360px){#v2 .v2-xft button{font-size:13.5px;padding:0 8px}}
+/* 26/12 soir : derniers écrans (facture reçue, commandes, comptable, Planning › Équipe) dans la feuille commune */
+#v2 .v2-fmw .fm-ck{min-height:46px;padding:8px 14px;gap:10px}
+#v2 .v2-fmw .fm-ck .fm-bl{flex:1;min-width:0;display:flex;flex-direction:column;font-size:15px;color:var(--v-tx)}
+#v2 .v2-fmw .fm-ck .fm-bl small{font-size:11.5px;color:var(--v-mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2 .v2-fmw .fm-ck .fm-ok{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.4px var(--v-pa,rgba(0,0,0,.18))}
+#v2 .v2-fmw .fm-ck .fm-ok svg{width:14px;height:14px;opacity:0;color:var(--v-cd)}
+#v2 .v2-fmw .fm-ck.on .fm-ok{background:var(--v-tx);box-shadow:none}
+#v2 .v2-fmw .fm-ck.on .fm-ok svg{opacity:1}
+#v2 .v2-fmw .fm-av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--v-pl,rgba(0,0,0,.06));font-size:13px;font-weight:600;color:var(--v-tx)}
+#v2 .v2-fmw .fm-pl{justify-content:flex-start;gap:8px}
+#v2 .v2-fmw .fm-pl svg{color:var(--v-tx)}
+#v2 .v2-fmw .fm-it>b.rg{color:#D7372F}
+#v2 .v2-fmw .fm-pf{font-size:15px!important;color:var(--v-tx)!important;line-height:1.35;background:var(--v-cd);border-radius:12px;padding:12px 14px;margin:0!important}
+#v2 :is(.v2-lgw,.v2-rsw) .vl-ft .vl-b{min-width:0;padding-left:10px;padding-right:10px;line-height:1.15;text-align:center}
+@media (max-width:400px){#v2 :is(.v2-lgw,.v2-rsw) .vl-ft .vl-b{font-size:14.5px}}
+@media (max-width:360px){#v2 :is(.v2-lgw,.v2-rsw) .vl-ft .vl-b{font-size:13.5px;padding-left:8px;padding-right:8px}}
