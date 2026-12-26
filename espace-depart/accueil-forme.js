@@ -142,7 +142,8 @@ if(MQ){var mqf=function(){if($("#f2perso"))persoRemplir()};if(MQ.addEventListene
 function fa(){try{return (X.cf&&X.cf.FA&&X.cf.FA())||[]}catch(e){return []}}
 function nomCli(k){var o=X.DOS&&X.DOS[k];return o&&o.n?o.n:String(k||"")}
 function eur0(n){return Math.round(n).toLocaleString("fr-FR")}
-function rendre(){var D=A.donnees(),J=jour(),C0=conf(),B=C0.on,h="",H={};
+var PRET=!window.PC_V2;/* 26/12 sous le nouvel Espace : rien n'est dessiné avant la fin du logo d'ouverture */
+function rendre(){if(!PRET)return;var D=A.donnees(),J=jour(),C0=conf(),B=C0.on,h="",H={};
   /* 30/11 : Accueil épuré en widgets (accueil-epure.js) */
   if(window.PCEP&&PCEP.on){var he=PCEP.html();box.classList.add("f2ep");if(CACHE.h===he){PCEP.apres();return}CACHE.h=he;poser(app,he);PCEP.apres();return}
   /* bonjour */
@@ -624,7 +625,7 @@ function entreeMenu(){var nav=$("nav.nav");if(!nav)return;var b=$("#nb-cliky"),c
   if(ch&&window.PCBarre&&PCBarre.applique)PCBarre.applique()}
 entreeMenu();setInterval(entreeMenu,3000);
 /* 26/12 sous le nouvel Espace : dessiné après le logo d'ouverture (pcPlusTard, index.html) */
-if(window.PC_V2&&window.pcPlusTard)pcPlusTard(function(){CACHE.h=null;rendre()});else{rendre();addEventListener("load",function(){CACHE.h=null;rendre()})}
+if(window.PC_V2&&window.pcPlusTard)pcPlusTard(function(){PRET=true;CACHE.h=null;rendre()});else{rendre();addEventListener("load",function(){CACHE.h=null;rendre()})}
 /* l'ancien Accueil se redessine (badges, vraies demandes) : on suit */
 /* 10/12 : les pastilles sont souvent réécrites avec le MÊME nombre ; on ne redessine que si elles changent vraiment
    (sinon l'Accueil était refait à chaque appui et le bouton touché disparaissait avant son clic) */
