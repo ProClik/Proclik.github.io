@@ -8,11 +8,13 @@ function rendre(Z,id,L){
  Z.innerHTML='<h2>Nouveautés</h2><p class="mu" style="margin:0 0 8px">Une nouveauté arrive éteinte. Allumez-la d\'abord sur votre compte, puis chez quelques clients, puis pour tous. En cas de souci, éteignez-la ici : pas besoin de remettre l\'Espace en ligne. Vaut à la prochaine ouverture de son Espace.</p>'+
   L.map(function(x){var tous=x.tous!=null?x.tous:x.defaut;
    return '<div class="res"><b>'+esc(x.titre)+'</b> <span class="pill '+(x.on?'ok':'')+'">● '+(x.on?'Allumé':'Éteint')+' chez lui</span><div class="mu" style="margin:4px 0 8px">'+esc(x.texte)+'</div>'+
-    '<div class="opts"><label class="sw">Pour ce client<select data-nv="'+esc(x.nom)+'" style="margin-left:8px">'+
-     '<option value=""'+(x.compte==null?' selected':'')+'>Comme tous ('+(tous?'allumé':'éteint')+')</option><option value="1"'+(x.compte===true?' selected':'')+'>Allumé</option><option value="0"'+(x.compte===false?' selected':'')+'>Éteint</option></select></label>'+
+    '<div class="mu" style="margin:0 0 6px;font-weight:600">Pour ce client</div><div class="row" style="gap:6px;margin-bottom:8px">'+
+     [['','Comme tous'],['1','Allumé'],['0','Éteint']].map(function(o){var sel=(o[0]===''&&x.compte==null)||(o[0]==='1'&&x.compte===true)||(o[0]==='0'&&x.compte===false);
+      return '<button type="button" class="btn sm'+(sel?' go':'')+'" data-nv="'+esc(x.nom)+'" data-v="'+o[0]+'" style="flex:1 1 0;white-space:nowrap;padding-left:6px;padding-right:6px">'+o[1]+'</button>'}).join('')+'</div>'+
+    '<div class="opts">'+
     '<label class="sw">Pour tous les clients<input type="checkbox" data-nt="'+esc(x.nom)+'"'+(tous?' checked':'')+'></label></div></div>'}).join('');
  function poser(corps,msg){api('/admin/interrupteurs',{method:'POST',body:corps}).then(function(j){A.toast(msg);rendre(Z,id,j.nouveautes||[])},function(e){A.toast(e.message);fiche(id)})}
- [].forEach.call(Z.querySelectorAll('[data-nv]'),function(s){s.onchange=function(){var v=s.value;poser({id:id,nom:s.dataset.nv,etat:v===''?null:v==='1'},v===''?'Comme tous les clients':v==='1'?'Allumé pour ce client':'Éteint pour ce client')}});
+ [].forEach.call(Z.querySelectorAll('[data-nv]'),function(s){s.onclick=function(){var v=s.dataset.v;poser({id:id,nom:s.dataset.nv,etat:v===''?null:v==='1'},v===''?'Comme tous les clients':v==='1'?'Allumé pour ce client':'Éteint pour ce client')}});
  [].forEach.call(Z.querySelectorAll('[data-nt]'),function(c){c.onchange=function(){poser({nom:c.dataset.nt,etat:c.checked},c.checked?'Allumé pour tous les clients':'Éteint pour tous les clients')}});
 }
 function fiche(id){var Z=document.getElementById('fnouv');if(!Z)return;
