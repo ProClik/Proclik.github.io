@@ -788,7 +788,7 @@ function faVrai(){try{return window.PCV&&PCV.fal?PCV.fal():null}catch(_){return 
 function faVraiL(on){var G=faVrai();if(!G)return null;if(on&&on.rec)return faRecL();var l=on?on.l:"",g=G.filter(function(x){return x[1]===l})[0]||G[0];if(!g)return [];
   return g[2].map(function(x,i){var e,o=0,r=0;if(x.statut==="issued"){e="Prête à envoyer";o=1}else if(x.statut==="paid")e="Payée";else if(x.statut==="partial"){e="En partie payée";o=1}else if(x.statut==="sent")e="En attente";else e=x.statut||"";
     var ty={acompte:"Acompte",solde:"Finale",facture:"Facture",avoir:"Avoir"}[x.type]||"Facture";
-    return {t:x.client||ty,s:(x.titre?x.titre+" · ":"")+ty+(x.numero?" "+x.numero:""),v:eur(+x.ht||0),e:e,o:o,r:r,ix:i,vv:"factures",go:function(){var b=d.querySelector('#vfa [data-vdoc="pdf"][data-id="'+x.id+'"]');if(b){b.click();[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}}}})}
+    return {t:x.client||ty,s:(x.titre?x.titre+" · ":"")+ty+(x.numero?" "+x.numero:""),v:eur(+x.ht||0),e:e,o:o,r:r,ix:i,vv:"factures",go:function(){if(!/[?&]v2seul=0\b/.test(location.search)&&window.PCV&&PCV.faAct)return faFen(x);var b=d.querySelector('#vfa [data-vdoc="pdf"][data-id="'+x.id+'"]');if(b){b.click();[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}}}})}
 function faVraiH(){var G=faVrai();if(!G)return null;var A=[];G.forEach(function(g){A=A.concat(g[2])});var som=function(f){return A.filter(f).reduce(function(t,x){return t+(+x.ht||0)},0)},
   ne=A.filter(function(x){return x.statut==="issued"}).length;
   return {det:ne+" à envoyer",g:'<div><span class="v2-cap">À encaisser</span><span class="g">'+esc(eur(som(function(x){return x.statut==="sent"||x.statut==="partial"})))+"<em>HT</em></span></div>",d:'<div class="d"><span class="v2-cap">Payées</span><b>'+esc(eur(som(function(x){return x.statut==="paid"})))+" HT</b></div>"}}
@@ -1326,8 +1326,8 @@ function rsSous(el){var S=PCRS,M=S.messages(),C=S.comptes(),GR=R.classList.conta
   return h}
 /* clic d'un bouton [data-rs] de reseaux.js : bouton caché posé dans #v2, cliqué (son écouteur est sur document), retiré */
 function rsClic(a,at){var b=d.createElement("button");b.type="button";b.hidden=true;b.setAttribute("data-rs",a);Object.keys(at||{}).forEach(function(k){b.setAttribute(k,at[k])});V.appendChild(b);try{b.click()}finally{b.remove()}}
-function rsW(){var w=$(".v2-rsw:not(.v2-dcw)",V);if(!w){w=d.createElement("div");w.className="v2-rsw";w.hidden=true;V.appendChild(w);w.addEventListener("click",rsWClic);w.addEventListener("input",rsWIn);w.addEventListener("change",rsWIn)}return w}
-function rsCache(){var w=$(".v2-rsw:not(.v2-dcw)",V);if(w){w.hidden=true;w.innerHTML="";w._h=""}if(R.classList.contains("v2-rso")&&!DC)R.classList.remove("v2-rso")}
+function rsW(){var w=$(".v2-rsw:not(.v2-dcw):not(.v2-faw)",V);if(!w){w=d.createElement("div");w.className="v2-rsw";w.hidden=true;V.appendChild(w);w.addEventListener("click",rsWClic);w.addEventListener("input",rsWIn);w.addEventListener("change",rsWIn)}return w}
+function rsCache(){var w=$(".v2-rsw:not(.v2-dcw):not(.v2-faw)",V);if(w){w.hidden=true;w.innerHTML="";w._h=""}if(R.classList.contains("v2-rso")&&!DC&&!FAF)R.classList.remove("v2-rso")}
 function rsFerme(){var k=RSW&&RSW.k;RSW=null;rsCache();if(k==="write"&&PCRS.ecran()==="write")PCRS.aller("home");else if(courant()==="reseaux")remplir("reseaux")}
 function rsTete(cap,t,s){return '<i class="vl-veil" data-v2rsw="x"></i><div class="vl-sh"><i class="vl-grab"></i><button type="button" class="vl-x" data-v2rsw="x" aria-label="Fermer">'+ic("croix",1.8)+'</button><span class="vl-cap">'+esc(cap)+'</span><b class="vl-t">'+esc(t)+'</b><span class="vl-s">'+esc(s||"")+'</span><div class="fm-z">'}
 function rsPied(a,b){return '</div><div class="vl-fill"></div><div class="vl-ft">'+a+b+"</div></div>"}
@@ -1389,16 +1389,47 @@ function dcEcoute(){if(!DC||!DC.SR)return;if(DC.ec){try{DC.ec.stop()}catch(_){}r
   r.onresult=function(e){var t="";for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;DC.t=dep+t;var ta=$(".v2-dcw [data-v2dct]",V);if(ta)ta.value=DC.t;dcBoutons()};
   r.onend=r.onerror=function(){if(!DC||DC.ec!==r)return;DC.ec=null;DC.on=false;dcRendu()};
   try{r.start()}catch(_){DC.ec=null;DC.on=false}dcRendu()}
-function dcFerme(){if(DC&&DC.ec)try{DC.ec.stop()}catch(_){}DC=null;var w=$(".v2-dcw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
+function dcFerme(){if(DC&&DC.ec)try{DC.ec.stop()}catch(_){}DC=null;var w=$(".v2-dcw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!FAF&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
 function dcCopie(tx){var fait=function(){if(X.toast)X.toast("Texte copié","Collez-le où vous voulez.")},vieux=function(){var t=d.createElement("textarea");t.value=tx;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px;top:0";R.appendChild(t);t.select();try{d.execCommand("copy")}catch(_){}R.removeChild(t);fait()};
   try{navigator.clipboard.writeText(tx).then(fait,vieux)}catch(_){vieux()}}
-function dcClic(e){var b=e.target.closest("[data-v2dc]");if(!b||!DC||b.disabled)return;vibre();var k=b.dataset.v2dc,tx=DC.t.trim();
+function dcClic(e){var b=e.target.closest("[data-v2dc],[data-v2rsw]");if(!b||!DC||b.disabled)return;vibre();var k=b.dataset.v2dc||"x",tx=DC.t.trim();
   if(k==="x"){dcFerme();return}if(k==="mic"){dcEcoute();return}
   if(DC.ec)try{DC.ec.stop()}catch(_){}
   if(k==="copie"){dcCopie(tx);return}
   if(k==="cherche"){dcFerme();chercher();QI.value=tx;try{QI.dispatchEvent(new Event("input",{bubbles:true}))}catch(_){}return}
   if(k==="note"){var L=window.PCCH&&PCCH.liste?PCCH.liste():[];if(!L.length){if(X.toast)X.toast("Aucun chantier en cours","La note se range dans un chantier.");return}
     choix(L.slice(0,8).map(function(c){return {l:c.n,s:c.v,go:function(){PCCH.note(c.id,tx,function(ok){if(ok)dcFerme()})}}}))}}
+/* 26/12 CHOIX Cyril (carte) : toucher une facture du vrai compte ouvre une FICHE comme la maquette (avant : le PDF directement).
+   Montant, état, client, dates ; Voir la facture (le PDF, comme avant), Envoyer au client / Relancer (renvoi par e-mail de
+   VosFactures), Marquer payée. Envoyer, Relancer et Marquer payée demandent un 2e appui (rien ne part par erreur). */
+var FAF=null;
+function faFen(x){FAF={x:x,arme:"",enc:""};var w=$(".v2-faw",V);if(!w){w=d.createElement("div");w.className="v2-rsw v2-faw";V.appendChild(w);w.addEventListener("click",faClic)}
+  faRendu();w.hidden=false;if(!R.classList.contains("v2-rso"))R.classList.add("v2-rso")}
+function faEtat(x){var auj=iso(auj0()),r=x.statut==="sent"&&x.echeance&&x.echeance<auj;
+  return x.statut==="issued"?["Prête à envoyer","",1]:x.statut==="paid"?["Payée",x.paye_le?"Le "+jourCourt(x.paye_le):"",0]:x.statut==="partial"?["En partie payée",x.paye!=null?eur(+x.paye)+" reçus":"",1]:r?["En retard","À payer depuis le "+jourCourt(x.echeance),2]:x.statut==="sent"?["En attente du paiement",x.echeance?"À payer avant le "+jourCourt(x.echeance):"",0]:[x.statut_libelle||x.statut||"",""]}
+function auj0(){var t=new Date();t.setHours(12,0,0,0);return t}
+function jourCourt(s){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||""));if(!m)return String(s||"");var j=new Date(+m[1],+m[2]-1,+m[3],12);return j.getDate()+" "+MO[j.getMonth()]}
+function faRendu(){var w=$(".v2-faw",V);if(!w||!FAF)return;var x=FAF.x,E=faEtat(x),ty={acompte:"Facture d’acompte",solde:"Facture de fin",facture:"Facture",avoir:"Avoir"}[x.type]||"Facture",A=FAF.arme,enc=FAF.enc;
+  var kv=function(k,v,c){return '<div class="vl-r"><span class="vl-k">'+k+'</span><b class="v2-fav'+(c?" "+c:"")+'">'+esc(v)+"</b></div>"};
+  var act=function(k,t,s,arm){var on=A===k;return '<button type="button" class="vl-r v2-dcr'+(on?" v2-faa":"")+'" data-v2fa="'+k+'"'+(enc?" disabled":"")+'><span class="vl-k">'+(enc===k?"En cours…":on?arm:t)+"<small>"+(on?"Touchez encore pour confirmer":s)+"</small></span><i>›</i></button>"};
+  var h=rsTete(ty+(x.numero?" · "+x.numero:""),x.client||ty,E[0]+(E[1]?" · "+E[1]:""))+
+    '<div class="vl-card">'+(x.ttc!=null?kv("Montant TTC",eur(+x.ttc)):"")+kv("Montant HT",x.ht!=null?eur(+x.ht):"—")+(x.date?kv("Faite le",jourCourt(x.date)):"")+(x.echeance&&x.statut!=="paid"?kv("À payer avant le",jourCourt(x.echeance)):"")+"</div>"+
+    '<span class="vl-h">Que faire</span><div class="vl-card">'+
+    '<button type="button" class="vl-r v2-dcr" data-v2fa="pdf"><span class="vl-k">Voir la facture<small>Le PDF, comme le client la reçoit</small></span><i>›</i></button>'+
+    (x.statut==="issued"?act("envoyer","Envoyer au client","Par e-mail, avec le PDF","Oui, envoyer au client"):"")+
+    (x.statut==="sent"||x.statut==="partial"?act("relancer","Relancer le client","Elle lui est renvoyée par e-mail","Oui, la renvoyer"):"")+
+    (x.statut!=="paid"&&x.type!=="avoir"?act("payee","Marquer payée","Quand le client a payé autrement","Oui, elle est payée"):"")+"</div>"+
+    rsPied('<button type="button" class="vl-b" data-v2fa="x">Fermer</button>',"");
+  w.innerHTML=h}
+function faFerme(){FAF=null;var w=$(".v2-faw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!DC&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
+function faClic(e){var b=e.target.closest("[data-v2fa],[data-v2rsw]");if(!b||!FAF||b.disabled)return;vibre();var k=b.dataset.v2fa||"x",x=FAF.x;
+  if(k==="x"){faFerme();return}
+  if(k==="pdf"){if(window.PCV&&PCV.pdf)PCV.pdf(x.id);return}
+  if(FAF.arme!==k){FAF.arme=k;faRendu();return}
+  if(!(window.PCV&&PCV.faAct))return;FAF.enc=k;FAF.arme="";faRendu();
+  PCV.faAct(k==="payee"?"paid":"envoyer",x.id).then(function(r){if(!FAF)return;var n=r&&r.document;if(X.toast)X.toast(k==="payee"?"Facture payée":k==="relancer"?"Facture renvoyée":"Facture envoyée",x.client||"");
+      if(n)FAF.x=Object.assign({},x,{statut:n.statut});FAF.enc="";faRendu();setTimeout(function(){if(courant()==="factures")remplir("factures")},900)},
+    function(err){if(!FAF)return;FAF.enc="";faRendu();if(X.toast)X.toast("Pas fait",err&&err.message||"")})}
 RENDU.reseaux=rsRendu;RENDU.vehicules=vhRendu;RENDU.plans=plRendu;
 RENDU.chantiers=function(v,el){var f=chFiche(el);el.classList.toggle("v2-fch",f!=null);return f!=null?f:genRendu(v,el)};
 var PLCH=PLUS.chantiers;PLUS.chantiers=function(){if(R.classList.contains("v2-sl")){var O=$$("#rfout button").filter(function(b){return txt(b)}).map(function(b){var t=txt(b);return {l:t,go:function(){if(/^ajouter$/i.test(t)&&SL){var ia=$('[data-v2si="ch-fa"]',SL);if(ia){try{ia.focus()}catch(_){}return}}b.click();[100,400].forEach(function(ms){setTimeout(veille,ms)})}}});if(O.length===1){O[0].go();return}if(O.length){choix(O);return}}if(chVue()!=null){if(chClic("[data-chscan]"))return;}if(window.PCCH&&PCCH.nouveau){nchFen();return}return PLCH()};

@@ -1181,3 +1181,8 @@ html.v2-rso #v2-plus{opacity:0;pointer-events:none}
 #v2 .v2-rsw .v2-dcr i{font-style:normal;color:var(--v-mu);flex:none}
 #v2 .v2-rsw .v2-dcr:disabled{opacity:.45}
 #v2 .v2-rsw .v2-dcm.on{background:var(--v-tx);color:var(--v-bg)}
+/* 26/12 fiche facture du vrai compte (feuille comme la maquette) */
+#v2 .v2-faw .v2-fav{font-weight:600}
+#v2 .v2-faw .v2-fav.or{color:var(--v-or)}
+#v2 .v2-faw .v2-fav.rg{color:var(--v-r)}
+#v2 .v2-faw .v2-faa .vl-k{color:var(--v-or);font-weight:600}
