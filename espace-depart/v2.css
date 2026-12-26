@@ -1206,3 +1206,27 @@ html.v2-rso #v2-plus{opacity:0;pointer-events:none}
 #v2 .v2-dvrw .fm-p{text-align:left;font-size:11.5px;color:var(--v-mu);margin:0}
 #v2 .v2-dvrw .fm-c textarea{padding:2px 0}
 #v2 .v2-dvrw .fm-c input{width:100%;border:0;background:transparent;font:inherit;font-size:16px;color:var(--v-tx);padding:2px 0;outline:none}
+/* 26/12 présentation de bienvenue au nouveau style (sur le vrai Espace) */
+#v2 .v2-tow{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.14)}
+#v2 .v2-tow[hidden]{display:none}
+#v2 .v2-toa{position:fixed;box-shadow:0 0 0 3px var(--v-pl,#4a6076),0 0 0 9px rgba(255,255,255,.55);pointer-events:none;animation:v2toa 1.6s ease-in-out infinite;transition:all .3s cubic-bezier(.32,.72,0,1)}
+@keyframes v2toa{50%{box-shadow:0 0 0 3px var(--v-pl,#4a6076),0 0 0 14px rgba(255,255,255,.25)}}
+#v2 .v2-tob{position:absolute;left:0;right:0;bottom:0;background:var(--v-bg,#f2f2f4);border-radius:28px 28px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.12)}
+#v2 .v2-toh{display:flex;align-items:center;justify-content:space-between}
+#v2 .v2-tox{font-size:14px;color:var(--v-mu);padding:8px 4px}
+#v2 .v2-tot{display:block;font-size:22px;font-weight:600;letter-spacing:-.01em;color:var(--v-tx);margin:2px 0 6px;line-height:1.2}
+#v2 .v2-tos{font-size:14.5px;color:var(--v-mu);line-height:1.4;margin:0 0 14px}
+#v2 .v2-toc{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:0 0 16px}
+#v2 .v2-toc button{aspect-ratio:1;border-radius:50%;max-width:48px;justify-self:center;width:100%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+#v2 .v2-toc button.on{box-shadow:0 0 0 3px var(--v-bg,#f2f2f4),0 0 0 5px var(--v-tx)}
+#v2 .v2-tof{display:flex;align-items:center;gap:10px}
+#v2 .v2-tod{flex:1;display:flex;gap:5px}
+#v2 .v2-tod i{width:6px;height:6px;border-radius:3px;background:var(--v-g2,#d4d5d8);transition:width .25s}
+#v2 .v2-tod i.on{width:16px;background:var(--v-tx)}
+#v2 .v2-tof .vl-b{flex:none;min-width:104px;height:48px;border-radius:24px;padding:0 18px;font-size:15.5px;color:var(--v-tx);box-shadow:inset 0 0 0 1.2px var(--v-g2,rgba(0,0,0,.15))}
+#v2 .v2-tof .vl-b.go{background:var(--v-tx);color:var(--v-bg,#fff);box-shadow:none;font-weight:600}
+html.v2-too #v2-plus{opacity:0!important;pointer-events:none!important}
+html.v2-too.v2-toP #v2-plus{opacity:1!important}
+html.v2-toP #v2 .v2-tob{bottom:auto;top:0;border-radius:0 0 28px 28px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+#v2 .v2-tod{min-width:0;overflow:hidden}
+@media (max-width:360px){#v2 .v2-tof .vl-b{min-width:0;padding:0 14px;font-size:14.5px}#v2 .v2-tod i{width:5px;height:5px}#v2 .v2-tod i.on{width:12px}#v2 .v2-tof{gap:8px}}
