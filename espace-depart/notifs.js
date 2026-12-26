@@ -73,7 +73,7 @@ var I=function(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg
 var ICT={predevis:IC,demande:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),signe:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   message:I('<path d="M4 5h16v11H9l-5 4z"/>'),reserve:I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.3v.2"/>'),note:I('<path d="M5 19l1-4 10-10 3 3-10 10z"/><path d="M14 7l3 3"/>'),
   cloche:I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>')};
-var LOGO='<svg viewBox="29.5 18 53 53" aria-hidden="true" style="fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z"/><circle cx="56" cy="42.82" r="4.71" fill="#D2AE72"/></svg>';
+var LOGO='<svg viewBox="29.5 18 53 53" aria-hidden="true" style="fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM37.15 44.50A18.85 18.85 0 1 0 74.85 44.50A18.85 18.85 0 1 0 37.15 44.50Z"/><circle cx="56" cy="44.50" r="7.39"/></svg>';
 var SUR={demande:'Nouvelle demande',signe:'Devis signé',message:'Nouveau message',reserve:'Réserve',note:'Note de chantier',chantier:'Chantier'};
 var Q=[],ban=null,tmB=null,enCours=null,montres={};
 function occupe(){var w=d.getElementById('welcome');return !!(d.getElementById('pc-ouv')||d.getElementById('pc-ouk')||(w&&!w.hidden)||d.getElementById('pc-ini'))}

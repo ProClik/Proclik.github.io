@@ -20,7 +20,7 @@ var IC={
  ok:P+'<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.5 2.5 5-5.2"/></svg>',
  cle:P+'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg>',
  cadenas:P+'<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>'};
-var LOGO='<div class="adrf-logo" aria-hidden="true"><svg viewBox="29.5 18 53 53"><path fill-rule="evenodd" d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM63.73 62.22A19.34 19.34 0 1 0 48.27 62.22A3.92 3.92 0 0 0 53.76 58.63L53.76 55.71A2.24 2.24 0 0 1 58.24 55.71L58.24 58.63A3.92 3.92 0 0 0 63.73 62.22Z" fill="#F4F4F5"/><circle cx="56" cy="42.82" r="4.71" fill="#D2AE72"/></svg></div>';
+var LOGO='<div class="adrf-logo" aria-hidden="true"><svg viewBox="29.5 18 53 53"><path fill-rule="evenodd" d="M30.50 44.50A25.50 25.50 0 1 1 81.50 44.50A25.50 25.50 0 1 1 30.50 44.50ZM37.15 44.50A18.85 18.85 0 1 0 74.85 44.50A18.85 18.85 0 1 0 37.15 44.50Z" fill="#F4F4F5"/><circle cx="56" cy="44.50" r="7.39" fill="#F4F4F5"/></svg></div>';
 
 function data(){try{return (A.donnees&&A.donnees())||{clients:[]}}catch(e){return {clients:[]}}}
 function courant(){var id=A.courant&&A.courant();return (data().clients||[]).filter(function(c){return c.id===id})[0]||null}
