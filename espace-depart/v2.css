@@ -1186,3 +1186,17 @@ html.v2-rso #v2-plus{opacity:0;pointer-events:none}
 #v2 .v2-faw .v2-fav.or{color:var(--v-or)}
 #v2 .v2-faw .v2-fav.rg{color:var(--v-r)}
 #v2 .v2-faw .v2-faa .vl-k{color:var(--v-or);font-weight:600}
+/* 26/12 Nouveau devis : Partir de › Un ancien devis / Un modèle, les lignes à choisir (maquette) */
+#v2 .v2-ndm{margin-top:10px}
+.v2-ndi{display:flex;align-items:center}
+.v2-ndi+.v2-ndi{border-top:1px solid var(--v-g2,rgba(0,0,0,.08))}
+#v2 .v2-ndm .v2-ndi button{min-height:50px}
+#v2 .v2-ndm .v2-ndi button span{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:15px}
+#v2 .v2-ndm .v2-ndi small{font-size:12px;color:var(--v-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2 .v2-ndm .v2-ndi.on button:first-child span{font-weight:600}
+.v2-ndck{font-style:normal;color:var(--v-ac,#4A6078);font-weight:700}
+#v2 .v2-ndm .v2-ndx{width:auto;flex:none;padding:0 14px;color:var(--v-mu);font-size:13px}
+#v2 .v2-ndm .v2-ndx.arme{color:var(--v-r);font-weight:600}
+.v2-ndv{font-size:13px;color:var(--v-mu);margin:10px 4px 0;line-height:1.35}
+.v2-ndm.v2-ndr,.v2-ndv.v2-ndr{animation:v2ndr .4s}
+@media (max-width:360px){#v2 .v2-ndp button{font-size:12.5px}}

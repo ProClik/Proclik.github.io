@@ -257,6 +257,21 @@ function usage(){return lsG('pc-ds-usage')||{}}
 function compter(c){var u=usage();u[c]=(u[c]||0)+1;lsS('pc-ds-usage',u)}
 function habituels(){var u=usage();return Object.keys(u).sort(function(a,b){return u[b]-u[a]}).map(trouveArt).filter(Boolean).slice(0,6)}
 function anciens(){var L=lsG('pc-ds-devis');return Array.isArray(L)?L:[]}
+/* 26/12 CHOIX Cyril (carte) : « Un modèle » comme la maquette : un devis gardé comme modèle (travaux et lignes, sans le client),
+   pour repartir de lui (Nouveau devis › Partir de › Un modèle). Rangé dans le tiroir pc-dv-mod, gardé sur le serveur. */
+var MAXMOD=50;
+function modeles(){var L=lsG('pc-dv-mod');return Array.isArray(L)?L:[]}
+function nomModele(){var t=String(S.titre||'').trim();if(t)return t;var o=S.ouvrages[0];if(o&&OUV[o.travail])return OUV[o.travail].nom;var l=S.lignes[0];return l?String(l.libelle||'').slice(0,60):'Mon modèle'}
+function feuilleModele(){var L=modeles();
+ if(L.length>=MAXMOD){S.feuille='<div class="ds-grab"></div><div class="ds-fq">Garder comme modèle</div><p class="ds-note c">Vous avez déjà '+MAXMOD+' modèles. Retirez-en un dans Nouveau devis › Un modèle, puis recommencez.</p><button type="button" class="ds-lien" data-ds="ferf">Fermer</button>';rendre();return}
+ S.feuille='<div class="ds-grab"></div><div class="ds-fq">Garder comme modèle</div><p class="ds-note c">Les travaux et les lignes sont gardés, sans le client. Vous repartirez de lui dans Nouveau devis › Un modèle, avec les prix du jour.</p>'+
+  '<label class="ds-titre">Le nom du modèle<input data-dsmn value="'+esc(nomModele())+'" placeholder="Ex. : Salle de bain complète" autocomplete="off" maxlength="80"></label>'+
+  '<button type="button" class="ds-btn" data-ds="modok">Garder le modèle</button><button type="button" class="ds-lien" data-ds="ferf">Annuler</button>';rendre()}
+function garderModele(){var i=ov&&ov.querySelector('[data-dsmn]'),n=String(i&&i.value||'').trim().slice(0,80)||nomModele(),L=modeles();
+ /* jamais rien d'écrasé : un nom déjà pris reçoit (2), (3)… */
+ var base=n,k=2;while(L.some(function(m){return m.nom===n}))n=base+' ('+(k++)+')';
+ L.unshift({id:'m'+Date.now().toString(36),nom:n,titre:S.titre||'',lignes:JSON.parse(JSON.stringify(S.lignes)),ouvrages:JSON.parse(JSON.stringify(S.ouvrages)),total:total(),le:Date.now()});
+ lsS('pc-dv-mod',L);S.feuille=null;F=null;S.ok='Modèle « '+n+' » gardé';rendre()}
 function garder(){if(!S||S.mode==='prix'||S.maj)return;if(S.lignes.length||S.ouvrages.length){S.aGarde=1;S.reprise=null}else if(S.aGarde){lsS('pc-ds-brouillon',null);return}else return;lsS('pc-ds-brouillon',{contact:S.contact,nom:S.nom,titre:S.titre,lignes:S.lignes,ouvrages:S.ouvrages,cl:S.cl||{},le:Date.now()})}
 function dateC(t){try{return new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}catch(e){return ''}}
 /* Repartir d'un devis : les produits de la base reprennent le prix d'aujourd'hui (sauf un prix changé à la main) */
@@ -416,7 +431,7 @@ function ecranLignes(cote){var t=total(),n=S.lignes.length+S.ouvrages.length,vc=
  h+='</div>'+basLignes(t,n);return h}
 function basLignes(t,n){var att=S.calcEtat==='charge',h='';
  if(S.maj){h+='<div class="ds-bas"><div class="ds-tot"><span>Total HT</span><b>'+(att?'…':eur(t))+'</b></div><button type="button" class="ds-btn'+(S.arme?' arme':'')+'" data-ds="creer"'+(n&&!att?'':' disabled')+'>'+(S.arme?'Oui, mettre à jour':'Mettre à jour le devis n° '+esc(S.maj.numero||''))+'</button>'+(S.arme?'<p class="ds-note c">Le devis du client prend ces lignes et ce total. Il n’est pas renvoyé tout seul.</p><button type="button" class="ds-lien" data-ds="desarme">Pas encore</button>':'<p class="ds-note c">Changez ce que vous voulez : prix et phrases du client suivent tout seuls.</p>')+'</div>';return h}
- h+='<div class="ds-bas"><div class="ds-tot"><span>Total HT</span><b>'+(att?'…':eur(t))+'</b></div><button type="button" class="ds-btn'+(S.arme?' arme':'')+'" data-ds="creer"'+(n&&!att?'':' disabled')+'>'+(S.arme?'Oui, créer le devis':'Créer le devis')+'</button>'+(S.arme?(sansPrixRestants()?'<p class="ds-note c ds-avert">'+sansPrixRestants()+' article'+(sansPrixRestants()>1?'s':'')+' sans prix ne ser'+(sansPrixRestants()>1?'ont':'a')+' pas sur ce devis.</p>':'')+'<button type="button" class="ds-lien" data-ds="desarme">Pas encore</button>':'<p class="ds-note c">Il ne part pas chez le client tant que vous ne l’envoyez pas.</p>')+'</div>';
+ h+='<div class="ds-bas"><div class="ds-tot"><span>Total HT</span><b>'+(att?'…':eur(t))+'</b></div><button type="button" class="ds-btn'+(S.arme?' arme':'')+'" data-ds="creer"'+(n&&!att?'':' disabled')+'>'+(S.arme?'Oui, créer le devis':'Créer le devis')+'</button>'+(S.arme?(sansPrixRestants()?'<p class="ds-note c ds-avert">'+sansPrixRestants()+' article'+(sansPrixRestants()>1?'s':'')+' sans prix ne ser'+(sansPrixRestants()>1?'ont':'a')+' pas sur ce devis.</p>':'')+'<button type="button" class="ds-lien" data-ds="desarme">Pas encore</button>':'<p class="ds-note c">Il ne part pas chez le client tant que vous ne l’envoyez pas.</p>'+(n&&!att?'<button type="button" class="ds-lien" data-ds="modele">Garder comme modèle</button>':''))+'</div>';
  return h}
 
 /* ---------- l'écran « Mes prix à confirmer » : un prix à la fois ---------- */
@@ -578,6 +593,8 @@ function clic(e){var b=e.target.closest('[data-ds]');if(!b||!S)return;var a=b.ge
  /* dictée, anciens devis */
  else if(a==='mic')dicter();
  else if(a==='anciens')feuilleAnciens();
+ else if(a==='modele')feuilleModele();
+ else if(a==='modok')garderModele();
  else if(a==='ancien'){var D=anciens()[+id];if(D){var n=reprendre(D);S.feuille=null;S.ok='Repris du devis'+(D.numero?' n° '+D.numero:'')+(n?' · '+n+' prix mis à jour':'');S.det=0;if(!large())S.etape=3;rendre()}}
  /* mes prix */
  else if(a==='prix')ouvrirPrix();
@@ -743,5 +760,10 @@ function remplitPiece(t,d,p){var mt=function(v){return Math.round(v*100)/100};
  return false}
 function chipsPlan(){if(!F||!F.o||!S.plan)return '';var L=piecesPlan().filter(function(p){var t={};return remplitPiece(F.t,t,p)});if(!L.length)return '';
  return '<div class="ds-oq ds-plp"><span>Depuis le plan</span><div class="ds-seg">'+L.slice(0,8).map(function(p,i){return '<button type="button" class="'+(F.pc===p.nom+p.et?'on':'')+'" data-ds="plp" data-id="'+i+'">'+esc(p.nom)+(p.et?' · '+esc(p.et):'')+'</button>'}).join('')+'</div></div>'}
-window.PCDS={ouvrir:ouvrirDevis,prix:ouvrirPrix,modifier:modifierDevis,plan:function(p){if(!S)return;S.plan=p&&p.plan?p:null;rendre()}};
+window.PCDS={ouvrir:ouvrirDevis,prix:ouvrirPrix,modifier:modifierDevis,plan:function(p){if(!S)return;S.plan=p&&p.plan?p:null;rendre()},
+ anciens:anciens,modeles:modeles,
+ /* Nouveau devis du nouvel Espace : repartir d'un ancien devis ou d'un modèle choisi dans sa feuille */
+ depuis:function(D,quoi){if(!S||!D)return;var n=reprendre(D);S.feuille=null;S.ok=quoi+(n?' · '+n+' prix mis à jour':'');S.det=0;if(!large())S.etape=3;rendre()},
+ /* retirer un modèle (après confirmation dans le nouvel Espace) */
+ retirerModele:function(id){lsS('pc-dv-mod',modeles().filter(function(m){return m.id!==id}))}};
 })();
