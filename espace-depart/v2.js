@@ -138,9 +138,11 @@ var SEUL={accueil:1,planning:1};
    un onglet caché suffit pour remettre leurs lignes à jour, sans faire changer de page tout l'Espace d'avant (~0,1-0,3 s de moins) ;
    la toute première fois, la vraie page est ouverte comme avant */
 var DOUX={depenses:1,devis:1,produits:1,reseaux:1,clients:1,factures:1,predevis:1,cotes:1,prix:1,chantiers:1},DVU={};
-function ancien(v){var q=/[?&]v2seul=0\b/.test(location.search);if(v==="predevis"&&demo())v="devis";if(SEUL[v]&&!q)return;if(!q&&GEN[v]&&GEN[v].data&&seulD(v))return;
+function ancien(v){var q=/[?&]v2seul=0\b/.test(location.search);if(v==="predevis"&&demo())v="devis";if(SEUL[v]&&!q)return;if(!q&&GEN[v]&&GEN[v].data&&seulD(v))return;if(!q&&v==="reseaux"&&rsSeul())return;
   if(DOUX[v]&&!q&&DVU[v]){var tb=d.createElement("button");tb.type="button";tb.hidden=true;tb.setAttribute("role","tab");tb.dataset.v=v;tb.className="v2-doux";d.body.appendChild(tb);try{tb.click()}catch(e){}tb.remove();return}
   DVU[v]=1;var b=$("#nb-"+v);if(b&&b.dataset.v&&b.getAttribute("aria-selected")!=="true"){try{b.click()}catch(e){}}}
+/* ouvre la vraie page d'avant dessous (cachée), au moment où une fiche en a besoin */
+function ancienF(v){DVU[v]=1;var b=$("#nb-"+v);if(b&&b.dataset.v&&b.getAttribute("aria-selected")!=="true"){try{b.click()}catch(e){}}}
 function aller(v){var i=idx(v),o=wrap(i-POS);if(Math.abs(o)<.01){arrive();return}vibre();va(POS+o,340)}
 
 /* les pages voisines sont préparées au repos : jamais de page vide pendant un geste */
@@ -886,6 +888,8 @@ function xTitre(){var t=d.getElementById("x-t");return t?txt(t):""}
 function xOn(){var s=d.getElementById("xsheet");return !!(s&&s.classList.contains("on"))}
 function hpOk(){var v=courant();return !!PAGEF[v]&&xOn()&&xTitre()===PAGEF[v]&&!$(".sheet.on:not(#xsheet),.pcov:not([hidden])")}
 function hpOuvre(v){if(xOn()&&xTitre()===PAGEF[v])return;hpFerme(v);R.classList.add("v2-hp");var b=$("#nb-"+v);if(b){try{b.click()}catch(e){}}}
+/* 26/12 « tout seul » : la page lit ses données dans le module ; l'ancienne fenêtre (cachée) ne s'ouvre qu'au toucher d'une ligne ou du +, puis la fiche s'ouvre comme avant */
+function hpPret(v,fn){if(xOn()&&xTitre()===PAGEF[v]&&d.getElementById("x-in")){fn();return}hpOuvre(v);var n=0;(function t(){if(xOn()&&xTitre()===PAGEF[v]&&d.getElementById("x-in")){setTimeout(fn,30);return}if(++n<25)setTimeout(t,60)})()}
 function hpFerme(sauf){for(var i=0;i<4;i++){var t=xTitre();if(!xOn()||t===PAGEF[sauf]||!Object.keys(PAGEF).some(function(k){return PAGEF[k]===t}))return;try{X.xclose()}catch(e){return}}}
 Object.keys(PAGEF).forEach(function(v){GEN[v]={ic:nom(v),src:"x"}});
 GEN.reseaux={ic:"Réseaux",rows:".rftl,.cf-li"};
@@ -897,11 +901,12 @@ function lireX(v){var xi=d.getElementById("x-in");if(!xi||!xOn()||xTitre()!==PAG
   return {H:{k:ds.k||"",n:ds.n||"",u:ds.u||"",s:ds.s||""},T:T,L:Ls}}
 function plusHP(v){var L=[],vu={};$$("#x-in button,#x-foot button").forEach(function(b){var k=AJ.filter(function(a){return b.hasAttribute("data-"+a)})[0];if(k&&!vu[k]){vu[k]=1;L.push(b)}});
   if(L.length===1){R.classList.remove("v2-hp");L[0].click();return}if(L.length>1){choix(L.map(function(b){return {l:txt($("b",b))||txt(b),s:txt($("small",b)),go:function(){R.classList.remove("v2-hp");b.click()}}}));return}return false}
-Object.keys(PAGEF).forEach(function(v){PLUS[v]=function(){return plusHP(v)}});
+Object.keys(PAGEF).forEach(function(v){PLUS[v]=function(){if(xOn()&&xTitre()===PAGEF[v])return plusHP(v);hpPret(v,function(){plusHP(v)})}});
 /* Réseaux comme la maquette : onglets À publier / Publiés, carte « À publier N publication · Publiés N publications »,
    lignes = les vrais posts de reseaux.js (PCRS). Messages reçus et Vos comptes restent en lignes sous les posts (fonctions gardées). */
 var RST=ssG("pc-v2-rst")||"ap";
-function rsRendu(v,el){var g0=genRendu(v,el),S=window.PCRS;if(!S)return g0;var V=vueOld("reseaux");if(!V||!$("[data-rs=messages]",V))return g0;
+function rsSeul(){var V=vueOld("reseaux");return !!(window.PCRS&&V&&$("[data-rs=messages]",V))}
+function rsRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var S=window.PCRS;if(!S)return genRendu(v,el);var V=vueOld("reseaux");if(!V||!$("[data-rs=messages]",V))return genRendu(v,el);
   var P=S.posts().slice().sort(function(a,b){return (a.q||9e15)-(b.q||9e15)}),ap=P.filter(function(p){return p.e!=="parti"}),pu=P.filter(function(p){return p.e==="parti"}).reverse(),M=S.messages(),C=S.comptes();
   var nN=M.filter(function(m){return m.neuf}).length,nC=S.RS.filter(function(r){return C[r.k]}).length,GR=R.classList.contains("v2-grand"),pl=function(n){return n+" publication"+(n>1?"s":"")};
   var h='<div class="v2-cd v2-tt"><div class="v2-hd">'+(GR?'<button type="button" class="v2-rtg" data-v2g="0" aria-label="Réduire">'+ic("ret",1.8)+"</button>":"")+"<b>Réseaux</b><span>· "+ap.length+' à publier</span><span class="sp"></span>'+(GR?"":'<button type="button" class="v2-ag" data-v2g="1" aria-label="Ouvrir en grand">'+agVert()+"</button>")+"</div>"+
@@ -919,11 +924,11 @@ function rsRendu(v,el){var g0=genRendu(v,el),S=window.PCRS;if(!S)return g0;var V
   return h};
 V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[data-v="reseaux"]');if(!pg||!pg._RS)return;
   if((b=t.closest("[data-v2rt]"))){RST=b.dataset.v2rt;ssS("pc-v2-rst",RST);vibre();remplir("reseaux");return}
-  if((b=t.closest("[data-v2rl]"))){var o=pg._RS[+b.dataset.v2rl];if(!o||!o.go)return;vibre();var Vo=vueOld("reseaux"),a=Vo&&$("[data-rs="+(o.go||"write")+"]",Vo);if(a)a.click();[60,250].forEach(function(ms){setTimeout(veille,ms)})}});
+  if((b=t.closest("[data-v2rl]"))){var o=pg._RS[+b.dataset.v2rl];if(!o||!o.go)return;vibre();ancienF("reseaux");setTimeout(function(){var Vo=vueOld("reseaux"),a=Vo&&$("[data-rs="+(o.go||"write")+"]",Vo);if(a)a.click();[60,250].forEach(function(ms){setTimeout(veille,ms)})},40)}});
 /* Véhicules comme la maquette : onglets Véhicules / Échéances, carte « Véhicules N · Prochaine échéance », lignes = vrais véhicules
    (journee.js, PCJR.vehs) ; toucher = la vraie tuile du véhicule (sa fiche). Sans véhicule : la page d'origine (Ajouter un véhicule). */
 var VHT=ssG("pc-v2-vht")||"v";
-function vhRendu(v,el){var g0=genRendu(v,el),J=window.PCJR;if(!J||!J.vehs)return g0;var Vs=J.vehs()||[];if(!Vs.length)return g0;
+function vhRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var J=window.PCJR;if(!J||!J.vehs)return genRendu(v,el);var Vs=J.vehs()||[];if(!Vs.length)return genRendu(v,el);
   var E=[];Vs.forEach(function(x){(J.echeances(x)||[]).forEach(function(e){E.push({v:x,e:e})})});E.sort(function(a,b){return a.e.n-b.e.n});
   var pro=E.filter(function(o){return o.e.n>=0})[0]||E[0],dj=function(e){var x=new Date(e.d+"T12:00:00");return x.getDate()+" "+MO3[x.getMonth()]},GR=R.classList.contains("v2-grand"),nv=Vs.length+" véhicule"+(Vs.length>1?"s":"");
   var h='<div class="v2-cd v2-tt"><div class="v2-hd">'+(GR?'<button type="button" class="v2-rtg" data-v2g="0" aria-label="Réduire">'+ic("ret",1.8)+"</button>":"")+"<b>Véhicules</b><span>· "+nv+'</span><span class="sp"></span>'+(GR?"":'<button type="button" class="v2-ag" data-v2g="1" aria-label="Ouvrir en grand">'+agVert()+"</button>")+"</div>"+
@@ -942,12 +947,12 @@ function vhRendu(v,el){var g0=genRendu(v,el),J=window.PCJR;if(!J||!J.vehs)return
   return h}
 V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[data-v="vehicules"]');if(!pg||!pg._VH)return;
   if((b=t.closest("[data-v2vt]"))){VHT=b.dataset.v2vt;ssS("pc-v2-vht",VHT);vibre();remplir("vehicules");return}
-  if((b=t.closest("[data-v2vl]"))){var o=pg._VH[+b.dataset.v2vl];if(!o)return;vibre();var xi=d.getElementById("x-in"),a=xi&&xi.querySelector('[data-vhs="'+o.id+'"]');if(a)a.click();[60,250].forEach(function(ms){setTimeout(veille,ms)})}});
+  if((b=t.closest("[data-v2vl]"))){var o=pg._VH[+b.dataset.v2vl];if(!o)return;vibre();hpPret("vehicules",function(){var xi=d.getElementById("x-in"),a=xi&&xi.querySelector('[data-vhs="'+o.id+'"]');if(a)a.click();[60,250].forEach(function(ms){setTimeout(veille,ms)})})}});
 /* Mes plans comme la maquette : onglets Récents (7 derniers jours) / Tous, carte « Plans N · Dernier modifié », lignes = vrais plans
    (plans.js, PCPLANS.lire) + ceux dessinés par les clients ; toucher = le vrai plan. Sans plan : la page d'origine. */
 var PLT=ssG("pc-v2-plt")||"r";
 function relJ(t){var x=new Date(t);if(isNaN(x))return "";var a=iso(auj()),k=iso(x),hier=iso(plusJ(auj(),-1));return k===a?"aujourd’hui":k===hier?"hier":x.getDate()+" "+MO3[x.getMonth()]}
-function plRendu(v,el){var g0=genRendu(v,el),Pp=window.PCPLANS;if(!Pp||!Pp.lire)return g0;var L0=Pp.lire()||[],DC=[];try{DC=Pp.deClients()||[]}catch(_){}if(!L0.length&&!DC.length)return g0;
+function plRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var Pp=window.PCPLANS;if(!Pp||!Pp.lire)return genRendu(v,el);var L0=Pp.lire()||[],DC=[];try{DC=Pp.deClients()||[]}catch(_){}if(!L0.length&&!DC.length)return genRendu(v,el);
   var A=L0.map(function(p){var c=null;try{c=Pp.client(p.cli)}catch(_){}var M=[];try{M=Pp.manque(p)}catch(_){}var np=0;try{(p.plan&&p.plan.floors||[]).forEach(function(f){np+=(f.pieces||[]).length})}catch(_){}
       var t=p.maj||p.cree||0;return {id:p.id,t:c?c.n:(p.nom||"Plan sans client"),s:[c&&c.v,np?np+" pièce"+(np>1?"s":""):""].filter(Boolean).join(" · ")||(c?"":"sans client · à ranger"),v:"",e:M.length?"manque "+M[0]:t?"modifié "+relJ(t):"",o:M.length>0,q:+new Date(t)||0}})
     .concat(DC.map(function(x){return {cl:x.contact,t:x.client||"Client",s:[x.ville,x.resume||x.titre].filter(Boolean).join(" · "),v:"",e:"dessiné par le client",q:0}}));
@@ -965,9 +970,9 @@ function plRendu(v,el){var g0=genRendu(v,el),Pp=window.PCPLANS;if(!Pp||!Pp.lire)
   return h}
 V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[data-v="plans"]');if(!pg||!pg._PL)return;
   if((b=t.closest("[data-v2pt]"))){PLT=b.dataset.v2pt;ssS("pc-v2-plt",PLT);vibre();remplir("plans");return}
-  if((b=t.closest("[data-v2pll]"))){var o=pg._PL[+b.dataset.v2pll];if(!o)return;vibre();var xi=d.getElementById("x-in"),sel=o.cl?'[data-plcl="'+o.cl+'"]':'[data-plo="'+o.id+'"]',a=xi&&xi.querySelector(sel);
+  if((b=t.closest("[data-v2pll]"))){var o=pg._PL[+b.dataset.v2pll];if(!o)return;vibre();hpPret("plans",function(){var xi=d.getElementById("x-in"),sel=o.cl?'[data-plcl="'+o.cl+'"]':'[data-plo="'+o.id+'"]',a=xi&&xi.querySelector(sel);
     if(a)a.click();else if(o.id&&window.PCPLANS&&PCPLANS.montrerPd)PCPLANS.montrerPd(o.id);else{var g=xi&&xi.querySelector('[data-plgen="Dessinés par vos clients"]');if(g){g.click();setTimeout(function(){var a2=xi.querySelector(sel);if(a2)a2.click()},120)}}
-    [60,250].forEach(function(ms){setTimeout(veille,ms)})}});
+    [60,250].forEach(function(ms){setTimeout(veille,ms)})})}});
 /* ============================== FICHE DEVIS DU VRAI COMPTE (maquette « Sophie Durand · Devis ») ==============================
    Quand la demande s'ouvre dans l'Espace (vrai.js, fenêtre .vov sur son Résumé), le nouvel Espace dessine la fiche de la maquette
    par-dessus : ‹ nom · Pré-devis / Devis N, bouton du pied (Valider, Envoyer…), carte « Il vous reste · % » + État, onglets
@@ -1276,7 +1281,7 @@ function dvfClic(e){var t=e.target,b,X1=DVF&&DVF.X;if(!X1)return;
   else if(k==="plein")c('[data-vpan="devis"] [data-pdw="plein"]');else if(k==="env"){if(X1.env)X1.env.click();setTimeout(veille,80)}
   else if(k==="plan"){if(X1.plan)X1.plan.click();setTimeout(veille,80)}else if(k==="form"){if(X1.form)X1.form.click();setTimeout(veille,80)}
   else if(k==="docs")c('[data-vtabd="docs"]')}
-PLUS.reseaux=function(){var V=vueOld("reseaux"),a=V&&$(".cf-go[data-rs=write]",V);if(a){a.click();return}return false};
+PLUS.reseaux=function(){var V=vueOld("reseaux"),a=V&&$(".cf-go[data-rs=write]",V);if(!a)return false;ancienF("reseaux");setTimeout(function(){var V2=vueOld("reseaux"),a2=V2&&$(".cf-go[data-rs=write]",V2);if(a2)a2.click();[60,250].forEach(function(ms){setTimeout(veille,ms)})},40)};
 /* petit choix au-dessus du + (2 façons d'ajouter) */
 function choix(O){var w=d.createElement("div");w.className="v2-oc";w.innerHTML='<div class="v2-ocv" data-v2oc="x"></div><div class="v2-ocb">'+O.map(function(o,i){return '<button type="button" data-v2oc="'+i+'"><b>'+esc(o.l)+"</b>"+(o.s?"<small>"+esc(o.s)+"</small>":"")+"</button>"}).join("")+"</div>";
   R.appendChild(w);requestAnimationFrame(function(){w.classList.add("on")});
@@ -1663,7 +1668,7 @@ function eqLignes(){var Q=window.PCEQ,k0=iso(auj()),C=X.CH||{},A=(Q.absences?Q.a
     else if(w&&C[w])L.push({t:p.n,s:C[w].n+(C[w].v?" · "+C[w].v:""),v:hm2(Q.heures?Q.heures(w,k0):"").replace(/\b0(\d):/g,"$1:").replace(" – ","\u2009–\u2009"),e:"Sur chantier",p:p.n});
     else if(w)L.push({t:p.n,s:Q.nomCase?Q.nomCase(w):w,v:"",e:"",p:p.n});
     else L.push({t:p.n,s:"Rien de prévu",v:"",e:"Libre",o:1,p:p.n})});return L}
-RENDU.monequipe=function(v,el){var Q=window.PCEQ;var g0=genRendu(v,el);if(!Q||!Q.EQ||!Q.EQ.length)return g0;
+RENDU.monequipe=function(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var Q=window.PCEQ;if(!Q||!Q.EQ||!Q.EQ.length)return genRendu(v,el);
   var k0=iso(auj()),C=X.CH||{},sur=Q.EQ.filter(function(p){return C[Q.get(k0,p.n)]}).length,A=(Q.absences?Q.absences():[]),att=A.filter(function(a){return a.st==="att"}).length;
   var T=[["auj","Aujourd’hui",""],["tous","Tous",String(Q.EQ.length)],["conges","Congés",att?String(att):""]],GR=R.classList.contains("v2-grand");
   var h='<div class="v2-cd v2-tt"><div class="v2-hd">'+(GR?'<button type="button" class="v2-rtg" data-v2g="0" aria-label="Réduire">'+ic("ret",1.8)+"</button>":"")+"<b>Équipe</b><span>· "+sur+' sur chantier</span><span class="sp"></span>'+(GR?"":'<button type="button" class="v2-ag" data-v2g="1" aria-label="Ouvrir en grand">'+agVert()+"</button>")+"</div>"+
@@ -1680,7 +1685,7 @@ V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[dat
   if((b=t.closest("[data-v2qt]"))){EQT=b.dataset.v2qt;ssS("pc-v2-eqt",EQT);vibre();remplir("monequipe");return}
   if((b=t.closest("[data-v2ql]"))){var o=pg._Q&&pg._Q[+b.dataset.v2ql];vibre();if(!o)return;
     if(o.abs){if(o.abs.st!=="att")return;choix([{l:"Accepter",s:o.t+" · "+o.s,go:function(){var r0=PCEQ.repondreAbs(o.abs.id,true);if(r0&&X.toast)X.toast("Absence acceptée",r0.qui+" le voit sur son téléphone.");remplir("monequipe")}},{l:"Refuser",s:"La personne est prévenue",go:function(){var r0=PCEQ.repondreAbs(o.abs.id,false);if(r0&&X.toast)X.toast("Absence refusée",r0.qui+" est prévenu.");remplir("monequipe")}}]);return}
-    var tl=eqTuile(o.p);if(tl){tl.click();[60,200,450].forEach(function(ms){setTimeout(veille,ms)})}return}});
+    hpPret("monequipe",function(){var tl=eqTuile(o.p);if(tl){tl.click();[60,200,450].forEach(function(ms){setTimeout(veille,ms)})}});return}});
 /* ---------- départ ---------- */
 function difRepos(){setTimeout(function(){var ri=window.requestIdleCallback||function(f){setTimeout(f,200)};(function un(){if(!window.PCDIF||!PCDIF.length)return;if(ANIM){setTimeout(un,400);return}ri(function(){difUn();setTimeout(un,700)},{timeout:3000})})()},6000)}
 function depart(){difRepos();try{ambAppliquer();setInterval(function(){if(ambLit().a==="auto")ambAppliquer()},60000)}catch(e){}poser();menus();mesure();dessiner();arrive();majHaut();
