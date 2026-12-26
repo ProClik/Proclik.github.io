@@ -306,7 +306,8 @@
       '<div class="w-in">'+R[x[0]](x[1],D)+"</div>"+
       '<button type="button" class="w-x" data-wx aria-label="Retirer le bloc '+esc(w.n)+'">'+IC.moins+"</button>"+
       (w.t.length>1?'<button type="button" class="w-s" data-ws aria-label="Changer la taille du bloc '+esc(w.n)+'">'+IC.taille+"</button>":"")+"</section>"}
-  function rendre(){if(acc._glisse)return;var D=donnees();bonjour(D);
+  /* 26/12 sous le nouvel Espace : rien n'est dessiné ici avant la fin du logo d'ouverture (acc._pret posé par pcPlusTard) */
+  function rendre(){if(acc._glisse)return;if(window.PC_V2&&!acc._pret)return;var D=donnees();bonjour(D);
     var h='<p class="tdb-ex">'+(D.demo?"Chiffres d'exemple":"Chiffres, agenda et chantiers d'exemple")+"</p>"+'<div class="tdb-bar" '+(edition?"":"hidden")+'><div><b>Personnaliser l\'accueil</b><small>Gardez le doigt sur un bloc pour le déplacer</small></div><button type="button" class="btn" data-tdbajout>'+IC.plus+' Ajouter un bloc</button><button type="button" class="btn go" data-tdbfin>Terminé</button></div>'+
       '<div class="tdb-g">'+liste().map(function(x){return bloc(x,D)}).join("")+"</div>"+
       '<div class="tdb-pied">'+(D.total?'<button class="acc-tout" type="button" data-acctout>Toutes les demandes <span>'+(D.demo?"":D.total+" ")+"›</span></button>":"")+
@@ -433,7 +434,7 @@
   /* Nouvelle forme de l'Accueil (accueil-forme.js, Cyril 22/11) : elle lit les mêmes données */
   window.PCACC={donnees:donnees,evs:evs,iso:iso,AUJ:AUJ,hTxt:hTxt,hm:hm,lieu:lieu,moment:moment,nowMin:nowMin,prochain:prochain,vrai:vrai,
     refaire:function(){acc._h=null;rendre()},apres:null};
-  if(window.PC_V2&&window.pcPlusTard)pcPlusTard(function(){acc._h=null;rendre()});else rendre();
+  if(window.PC_V2&&window.pcPlusTard)pcPlusTard(function(){acc._pret=1;acc._h=null;rendre()});else rendre();
   // vrai.js réécrit sa liste à chaque chargement, et les pastilles des onglets bougent : on suit le mouvement.
   document.addEventListener("pc-ent",function(){acc._h=null;plusTard()});
   new MutationObserver(plusTard).observe(ancien,{childList:true,subtree:true});

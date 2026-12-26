@@ -74,12 +74,14 @@
         s.setAttribute("data-kc",mm[1]);s.setAttribute("role","button");s.setAttribute("tabindex","0");s.setAttribute("aria-label","Changer la couleur : "+NOMS[mm[1]])})}
     x.setAttribute("data-kcmode",m)}
   function marque(){[].forEach.call(d.querySelectorAll(".cal-key"),function(x){if(!x.querySelector(".kc-mode")||x.getAttribute("data-kcmode")!==mode())legende(x)})}
-  marque();new MutationObserver(marque).observe(d.body,{childList:true,subtree:true});
+  /* 26/12 : une seule fois par image (avant : à chaque petit changement de la page, des centaines de fois à l'ouverture) */
+  var mqF=0;marque();new MutationObserver(function(){if(mqF)return;mqF=requestAnimationFrame(function(){mqF=0;marque()})}).observe(d.body,{childList:true,subtree:true});
 
   /* redessine le planning ouvert (même vue) pour que les nouvelles couleurs s'affichent */
   function redessine(){var X=window.PCX;try{if(X&&X.renderCalWeek)X.renderCalWeek();if(X&&X.renderCalMonth)X.renderCalMonth()}catch(_){}
     [].forEach.call(d.querySelectorAll(".cal-key"),legende)}
-  redessine();
+  /* 26/12 sous le nouvel Espace : le planning d'avant (caché) est recoloré après le logo d'ouverture */
+  if(window.PC_V2&&window.pcPlusTard)pcPlusTard(redessine);else redessine();
 
   function pop(titre,sous,liste,act,fin,defaut){
     var OK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
