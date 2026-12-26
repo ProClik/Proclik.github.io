@@ -351,6 +351,7 @@ function vueFactures(){
  /* 27/11 compte sans démo : seulement les vraies factures (cadre du haut) et « Nouvelle facture », pas de liste d'exemple */
  if(window.PCSANSDEMO){var cut=h.indexOf('<div class="dvw-f"');if(cut>0)h=h.slice(0,cut)+'</div></div>'}else
  h+='<span class="exemple">Exemples de démonstration · rien n\'est envoyé</span></div></div>';
+ if(CAPT){CAPT.h=h;return}
  poser('#v-factures',h);faFixe();setTimeout(faFixe,30);
  if(!document.documentElement.classList.contains('pcvrai')){var b=$('#badge-f'),n=nEnv('fa')+nEnv('ac');if(b){b.textContent=n;b.hidden=!n}}}
 
@@ -540,6 +541,8 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
 document.addEventListener('pc-ent',function(){if($('#v-clients .cl'))vueClients()});
 new MutationObserver(function(){vueClients()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 /* 26/12 nouvel Espace « tout seul » : le HTML de la page Clients (le même qu'avant), sans le poser dans l'ancienne page */
-window.PCCL={v2:function(){CAPT={};try{vueClients()}catch(e){}var h=CAPT.h;CAPT=null;return h||null}};
+window.PCCL={v2:function(){CAPT={};try{vueClients()}catch(e){}var h=CAPT.h;CAPT=null;return h||null},
+ /* Factures de la démo (le vrai compte passe par vrai.js) */
+ fa:function(){if(document.documentElement.classList.contains('pcvrai'))return null;CAPT={};try{vueFactures()}catch(e){}var h=CAPT.h;CAPT=null;return h||null}};
 vueClients();vueFactures();
 })();
