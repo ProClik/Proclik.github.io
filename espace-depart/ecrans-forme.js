@@ -7,7 +7,9 @@ function jours(){var w=$("#wkc");if(!w)return;var H=$$(".wkc-h>div",w).slice(1),
   H.forEach(function(h,i){var c=C[i];if(!c)return;var n=$$(".ev:not(.free)",c).length,t=n?n+" rdv":"";var s=$("small.f2n",h);
     if(!s){s=d.createElement("small");s.className="f2n";h.appendChild(s)}if(s.textContent!==t)s.textContent=t});
   $$(".ev:not(.free)",w).forEach(function(e){e.classList.toggle("f2c",e.offsetHeight>0&&e.offsetHeight<50)})}
-var w0=null;function suit(){var w=$("#wkc");if(w&&w!==w0){w0=w;new MutationObserver(function(){clearTimeout(suit.t);suit.t=setTimeout(jours,30)}).observe(w,{childList:true,subtree:true})}jours()}
+/* 26/12 sous le nouvel Espace, la semaine d'avant est cachée : rien à mesurer tant qu'aucune fenêtre d'avant n'est montrée (v2-fen) */
+function cache(){return window.PC_V2&&!d.documentElement.classList.contains("v2-fen")}
+var w0=null;function suit(){if(cache())return;var w=$("#wkc");if(w&&w!==w0){w0=w;new MutationObserver(function(){if(cache())return;clearTimeout(suit.t);suit.t=setTimeout(jours,30)}).observe(w,{childList:true,subtree:true})}jours()}
 suit();setInterval(suit,2000);
 
 /* Lot 3 : Réglages, Cadences, Véhicules, Équipe, Mes plans… s'ouvrent en VRAIE PAGE (maquettes du 21/11), plus en feuille du bas.

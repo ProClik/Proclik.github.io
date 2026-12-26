@@ -433,7 +433,7 @@
   /* Nouvelle forme de l'Accueil (accueil-forme.js, Cyril 22/11) : elle lit les mêmes données */
   window.PCACC={donnees:donnees,evs:evs,iso:iso,AUJ:AUJ,hTxt:hTxt,hm:hm,lieu:lieu,moment:moment,nowMin:nowMin,prochain:prochain,vrai:vrai,
     refaire:function(){acc._h=null;rendre()},apres:null};
-  rendre();
+  if(window.PC_V2&&window.pcPlusTard)pcPlusTard(function(){acc._h=null;rendre()});else rendre();
   // vrai.js réécrit sa liste à chaque chargement, et les pastilles des onglets bougent : on suit le mouvement.
   document.addEventListener("pc-ent",function(){acc._h=null;plusTard()});
   new MutationObserver(plusTard).observe(ancien,{childList:true,subtree:true});

@@ -698,5 +698,5 @@ function agir(v){
 /* 1/12 8h50 (Cyril, vidéo : « les widgets du bas sautent ») : quand l'Accueil est redessiné pendant une image, les widgets
    qui ne tiennent pas réapparaissaient une image avant d'être recachés ; la mise en place se fait maintenant tout de suite */
 window.PCEP={on:true,html:html,apres:function(){titres();ajuste();requestAnimationFrame(function(){ajuste();decore()})},agir:agir,W:W,fiche:fiche};
-if(window.PCF2Rendre)PCF2Rendre();
+if(window.PCF2Rendre&&!window.PC_V2)PCF2Rendre();
 })();
