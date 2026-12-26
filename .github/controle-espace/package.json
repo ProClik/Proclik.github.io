@@ -1,0 +1,6 @@
+{
+  "name": "controle-espace",
+  "private": true,
+  "description": "Contrôle automatique du nouvel Espace à chaque PR (voir controle.js)",
+  "dependencies": { "playwright": "1.63.0" }
+}
