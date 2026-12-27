@@ -90,7 +90,14 @@ function compo(){if(!o.animate)return false;
   /* passer l'ouverture : on part de là où en est le logo */
   return function(){var op=getComputedStyle(o).opacity;A.forEach(function(a){a.pause()});o.animate([{opacity:op},{opacity:0}],{duration:250,fill:'forwards'})}}
 var passer=null;
-if(reduit){R(court?.75:1.95);setTimeout(fin,500)}else if(window.PC_V2&&!/[?&]logoc=0\b/.test(location.search)&&(passer=compo())){}else requestAnimationFrame(pas);
+/* 27/12 choix Cyril : sous le nouvel Espace, plus d'animation : le même écran fixe que l'image de lancement de l'iPhone
+   (logo + PROCLIK sur le bleu acier de l'icône), puis fondu vers l'Espace dès qu'il est prêt. ?logoc=0 ou ?logov= : l'animation d'avant. */
+var FIXE=window.PC_V2&&!/[?&](logoc=0|logov=)/.test(location.search);
+if(FIXE){o.className='pco2 pcst';o.innerHTML='';var s2=d.createElement('style');s2.textContent='.pco2.pcst{background:url(ouv/marque.png?v=1) center/151px 160px no-repeat,linear-gradient(#5f7b98,#3e5570)!important}@media (min-width:700px){.pco2.pcst{background-size:227px 240px,auto!important}}';(d.head||root).appendChild(s2);
+  fin=(function(){return function(){if(fini)return;fini=true;var a0=Date.now();(function w(){var v=d.getElementById('v2'),pret=v&&/(^| )v2-a-/.test(root.className)&&getComputedStyle(v).visibility!=='hidden';if((root.classList.contains('pj-attend')||!pret)&&Date.now()-a0<3000){setTimeout(w,40);return}
+    o.style.transition='opacity .35s ease';o.style.opacity=0;setTimeout(function(){o.remove()},400)})()}})();
+  setTimeout(fin,court?250:600)}
+else if(reduit){R(court?.75:1.95);setTimeout(fin,500)}else if(window.PC_V2&&!/[?&]logoc=0\b/.test(location.search)&&(passer=compo())){}else requestAnimationFrame(pas);
 /* un appui passe l'ouverture */
 o.addEventListener('pointerdown',function(){saut=true;fin()});
 })();
