@@ -1286,3 +1286,7 @@ html.v2:not(#a1):not(#a2):not(#a3):not(#a4),html.v2:not(#a1):not(#a2):not(#a3):n
 /* 27/12 suite : c'est ce bandeau fixe de l'Espace d'avant (rf.css, body::before sous la barre d'état) qui peignait le noir. Ambiances sombres :
    il prend la couleur de l'ambiance. Ambiances claires : il reste foncé, car l'heure de l'iPhone y est toujours écrite en blanc */
 html.rf.rfpg-on.v2 body::before{background:var(--v-bg)!important}
+/* 27/12 Cyril (choix A) : quand une fenêtre s'ouvre, voile léger comme avant mais pas sous l'heure : la bande de l'heure garde la couleur de la page */
+.v2-evv,.v2-ocv,.vl-veil{top:env(safe-area-inset-top,0px)!important}
+/* Liseuse : la fenêtre qui s'ouvre a le même liseré que les blocs, pour se démarquer */
+html.v2-a-lis .v2-evb,html.v2-a-lis .vl-sh,html.v2-a-lis #v2 .v2-tob,html.v2-a-lis .v2-ocb{box-shadow:inset 0 0 0 1.4px var(--v-k)!important}
