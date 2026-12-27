@@ -1292,3 +1292,5 @@ html.rf.rfpg-on.v2 body::before{background:var(--v-bg)!important}
 html.v2-a-lis .v2-evb,html.v2-a-lis .vl-sh,html.v2-a-lis #v2 .v2-tob,html.v2-a-lis .v2-ocb{box-shadow:inset 0 0 0 1.4px var(--v-k)!important}
 /* 27/12 Cyril : l'iPhone prenait pour la bande de l'heure la couleur de la fenêtre qui apparaît ; on pose en haut de chaque fenêtre une bande à la couleur de la page (c'est elle que l'iPhone lit) */
 .v2-ev::before,.v2-oc::before,#v2 .v2-lgw::before,#v2 .v2-rsw::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--v-bg);z-index:2147483000;pointer-events:none}
+/* 27/12 (capture Cyril) : la page derrière est assombrie par le voile ; la bande prend donc la même couleur assombrie, pas la couleur pleine */
+.v2-ev::before{background:color-mix(in srgb,var(--v-bg) 78%,#141518)}.v2-oc::before{background:color-mix(in srgb,var(--v-bg) 82%,#141518)}#v2 .v2-lgw::before,#v2 .v2-rsw::before{background:color-mix(in srgb,var(--v-bg) 72%,#14161a)}
