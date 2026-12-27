@@ -90,7 +90,27 @@ function compo(){if(!o.animate)return false;
   /* passer l'ouverture : on part de là où en est le logo */
   return function(){var op=getComputedStyle(o).opacity;A.forEach(function(a){a.pause()});o.animate([{opacity:op},{opacity:0}],{duration:250,fill:'forwards'})}}
 var passer=null;
-if(reduit){R(court?.75:1.95);setTimeout(fin,500)}else if(window.PC_V2&&!/[?&]logoc=0\b/.test(location.search)&&(passer=compo())){}else requestAnimationFrame(pas);
+/* 27/12 choix Cyril : sous le nouvel Espace, plus d'animation : le même écran fixe que l'image de lancement de l'iPhone
+   (logo + PROCLIK sur le bleu acier de l'icône), puis fondu vers l'Espace dès qu'il est prêt. ?logoc=0 ou ?logov= : l'animation d'avant. */
+var FIXE=window.PC_V2&&!/[?&](logoc=0|logov=)/.test(location.search);
+if(FIXE){o.className='pco2 pcst';var K=innerWidth>=700?1.5:1,Z=130*K;
+  /* le fond = le nom (ouv/nom.png, même place que dans l'image de lancement) ; l'anneau et le point = le vrai logo en SVG, pour qu'il puisse devenir le chargement */
+  var CH=(location.search.match(/[?&]charg=([abc])/)||[0,'b'])[1];/* 27/12 choix Cyril : B */
+  o.innerHTML='<svg class="pclg" viewBox="0 0 100 100" style="position:fixed;margin:0;left:'+(innerWidth/2-Z/2)+'px;top:'+(innerHeight/2-Z/2-15*K)+'px;width:'+Z+'px;height:'+Z+'px;overflow:visible"><circle class="an" cx="50" cy="50" r="29.6" fill="none" stroke="#fff" stroke-width="8.9" transform="rotate(-90 50 50)" pathLength="100" stroke-dasharray="100 0"/><circle class="pt" cx="50" cy="50" r="9.9" fill="#fff"/></svg>';
+  var s2=d.createElement('style');s2.textContent='.pco2.pcst{background:url(ouv/nom.png?v=1) center/152px 160px no-repeat,linear-gradient(#5f7b98,#3e5570)!important}@media (min-width:700px){.pco2.pcst{background-size:228px 240px,auto!important}}'+
+   '.pco2.pcst .pt{transform-box:fill-box;transform-origin:center}.pco2.pcst svg.pclg{transform-origin:50% 50%}'+
+   /* A : l'anneau se retrace en boucle (comme son tracé d'origine) ; B : l'anneau s'ouvre et tourne ; C : le point bat */
+   '@keyframes pcA{0%{stroke-dasharray:100 0;stroke-dashoffset:0}50%{stroke-dasharray:0 100;stroke-dashoffset:-100}50.01%{stroke-dasharray:0 100;stroke-dashoffset:0}100%{stroke-dasharray:100 0;stroke-dashoffset:0}}'+
+   '@keyframes pcB1{to{stroke-dasharray:72 28}}@keyframes pcB2{to{transform:rotate(360deg)}}@keyframes pcC{50%{transform:scale(.62)}}'+
+   '.pco2.pcst.chA .an{animation:pcA 1.8s cubic-bezier(.65,0,.35,1) infinite}'+
+   '.pco2.pcst.chB .an{animation:pcB1 .4s ease forwards}.pco2.pcst.chB svg.pclg{animation:pcB2 1.1s linear infinite}'+
+   '.pco2.pcst.chC .pt{animation:pcC 1.1s ease-in-out infinite}';(d.head||root).appendChild(s2);
+  fin=(function(){return function(){if(fini)return;fini=true;var a0=Date.now();(function w(){var v=d.getElementById('v2'),pret=v&&/(^| )v2-a-/.test(root.className)&&getComputedStyle(v).visibility!=='hidden';if((root.classList.contains('pj-attend')||!pret)&&Date.now()-a0<3000){setTimeout(w,40);return}
+    o.style.transition='opacity .35s ease';o.style.opacity=0;setTimeout(function(){o.remove()},400)})()}})();
+  /* 27/12 idée Cyril : si l'Espace tarde (plus de 0,8 s), le logo lui-même devient le chargement */
+  setTimeout(function(){if(o.isConnected&&o.style.opacity!=='0')o.classList.add('ch'+CH.toUpperCase())},800);
+  setTimeout(fin,court?250:600)}
+else if(reduit){R(court?.75:1.95);setTimeout(fin,500)}else if(window.PC_V2&&!/[?&]logoc=0\b/.test(location.search)&&(passer=compo())){}else requestAnimationFrame(pas);
 /* un appui passe l'ouverture */
 o.addEventListener('pointerdown',function(){saut=true;fin()});
 })();
