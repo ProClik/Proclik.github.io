@@ -1283,4 +1283,4 @@ html.v2-plo body:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):
 html.v2:not(#a1):not(#a2):not(#a3):not(#a4),html.v2:not(#a1):not(#a2):not(#a3):not(#a4) body{background-color:var(--v-bg)!important}
 /* 27/12 suite : c'est ce bandeau fixe de l'Espace d'avant (rf.css, body::before sous la barre d'état) qui peignait le noir. Ambiances sombres :
    il prend la couleur de l'ambiance. Ambiances claires : il reste foncé, car l'heure de l'iPhone y est toujours écrite en blanc */
-html.rf.rfpg-on.v2[data-theme=dark] body::before{background:var(--v-bg)!important}
+html.rf.rfpg-on.v2 body::before{background:var(--v-bg)!important}
