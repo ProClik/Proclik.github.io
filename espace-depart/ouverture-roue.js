@@ -106,7 +106,12 @@ if(FIXE){o.className='pco2 pcst';var K=innerWidth>=700?1.5:1,Z=130*K;
    '.pco2.pcst.chB .an{animation:pcB1 .4s ease forwards}.pco2.pcst.chB svg.pclg{animation:pcB2 1.1s linear infinite}'+
    '.pco2.pcst.chC .pt{animation:pcC 1.1s ease-in-out infinite}';(d.head||root).appendChild(s2);
   fin=(function(){return function(){if(fini)return;fini=true;var a0=Date.now();(function w(){var v=d.getElementById('v2'),pret=v&&/(^| )v2-a-/.test(root.className)&&getComputedStyle(v).visibility!=='hidden';if((root.classList.contains('pj-attend')||!pret)&&Date.now()-a0<3000){setTimeout(w,40);return}
-    o.style.transition='opacity .35s ease';o.style.opacity=0;setTimeout(function(){o.remove()},400)})()}})();
+    o.style.transition='opacity .35s ease';o.style.opacity=0;setTimeout(function(){o.remove();relis();setTimeout(relis,700)},400)})()}})();
+  /* 27/12 (capture Cyril 15h18) : l'iPhone gardait le bleu de l'ouverture sous l'heure ; il ne relit la couleur du haut que quand un calque
+     apparaît / disparaît en haut (même astuce que le changement d'ambiance dans v2.js) : fine bande de la couleur de l'ambiance, posée puis retirée */
+  var relis=function(){var m=d.querySelector('meta[name="theme-color"]'),c=(m&&m.content)||getComputedStyle(root).getPropertyValue('--v-bg').trim();if(!c||!d.body)return;
+    var sb=d.createElement('div');sb.style.cssText='position:fixed;left:0;right:0;top:0;height:max(env(safe-area-inset-top,0px),12px);background:'+c+';z-index:2147483101;pointer-events:none';
+    d.body.appendChild(sb);requestAnimationFrame(function(){setTimeout(function(){sb.remove()},150)})};
   /* 27/12 idée Cyril : si l'Espace tarde (plus de 0,8 s), le logo lui-même devient le chargement */
   setTimeout(function(){if(o.isConnected&&o.style.opacity!=='0')o.classList.add('ch'+CH.toUpperCase())},800);
   setTimeout(fin,court?250:600)}
