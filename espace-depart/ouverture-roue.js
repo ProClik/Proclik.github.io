@@ -41,12 +41,56 @@ function R(t){if(!B)mesure();
   b.style.opacity=p*(1-IO(C(t,3.0,3.3)))}
 function fin(){if(fini)return;fini=true;
   var attend=function(cb){if(!root.classList.contains('pj-attend'))return cb();o.classList.add('pcpret');var a=Date.now();(function w(){if(!root.classList.contains('pj-attend')||Date.now()-a>2500)cb();else setTimeout(w,40)})()};
-  attend(function(){o.classList.add('pcfin');o.style.transition='opacity .25s';o.style.opacity=0;setTimeout(function(){o.remove()},300)})}
+  attend(function(){o.classList.add('pcfin');if(passer)passer();else{o.style.transition='opacity .25s';o.style.opacity=0}setTimeout(function(){o.remove()},300)})}
 function pas(ts){if(fini)return;if(!deb)deb=ts;var t=(ts-deb)/1000*VIT;
   /* la page du matin n'est pas encore posée : on garde le logo au moment où il est posé, sans s'effacer */
   if(root.classList.contains('pj-attend')&&t>(court?.75:2.15)&&!saut){if(!tient)tient=ts;if(ts-tient<2500){t=court?.75:2.15;deb=ts-t*1000/VIT}}
   R(Math.min(t,FIN));if(t>=FIN){fin();return}requestAnimationFrame(pas)}
-if(reduit){R(court?.75:1.95);setTimeout(fin,500)}else requestAnimationFrame(pas);
+/* 27/12 (Cyril : « il saccade ») : sous le nouvel Espace, le logo n'est plus dessiné image par image par le code (qui attend
+   pendant que la page se construit), il est confié au navigateur (animations de transform et d'opacité, jouées à part, même quand
+   la page travaille). Même logo, même mouvement : chaque valeur est la fonction R(t) ci-dessus, échantillonnée. L'anneau est
+   tracé par deux demi-anneaux qui tournent (+ les bouts arrondis), PROCLIK lettre par lettre pour l'espacement. */
+function compo(){if(!o.animate)return false;
+  var s=.54,cx=27,Rr=30*s,w=9*s,ob=2*Rr+w,ol=cx-ob/2;
+  /* l'anneau entier, dessiné comme avant (même cercle SVG) : ce sont ses moitiés qui tournent */
+  var ring=function(x){return '<svg viewBox="0 0 100 100" style="position:absolute;left:'+x+'px;top:0;width:54px;height:54px;overflow:visible"><circle cx="50" cy="50" r="30" fill="none" stroke="var(--i)" stroke-width="9"/></svg>'};
+  var cap=function(){return '<svg viewBox="0 0 100 100" style="position:absolute;left:0;top:0;width:54px;height:54px;overflow:visible"><circle cx="50" cy="20" r="4.5" fill="var(--i)"/></svg>'};
+  var rg=d.createElement('div');rg.className='rg';rg.style.cssText='position:relative;flex:none;height:54px;width:54px;margin-right:-2px;will-change:opacity';
+  rg.innerHTML='<div style="position:absolute;left:27px;top:0;width:27px;height:54px;overflow:hidden"><div class="hr" style="position:absolute;left:-27px;top:0;width:27px;height:54px;overflow:hidden;transform-origin:100% 50%;will-change:transform">'+ring(0)+'</div></div>'+
+    '<div style="position:absolute;left:0;top:0;width:27px;height:54px;overflow:hidden"><div class="hl" style="position:absolute;left:27px;top:0;width:27px;height:54px;overflow:hidden;transform-origin:0 50%;will-change:transform">'+ring(-27)+'</div></div>'+
+    /* raccords : en bas (là où les deux moitiés se touchent) puis l'anneau entier une fois tracé, sinon un fin trait clair reste visible */'<div class="rc" style="position:absolute;inset:0;opacity:0;will-change:opacity"><svg viewBox="0 0 100 100" style="position:absolute;left:0;top:0;width:54px;height:54px;overflow:visible"><path d="M47.4 79.9A30 30 0 0 0 52.6 79.9" fill="none" stroke="var(--i)" stroke-width="9"/></svg></div><div class="fr" style="position:absolute;inset:0;opacity:0;will-change:opacity">'+ring(0)+'</div><div class="c0" style="position:absolute;inset:0;opacity:0;will-change:opacity">'+cap()+'</div><div class="ar" style="position:absolute;inset:0;opacity:0;will-change:transform,opacity">'+cap()+'</div>'+
+    '<div class="pt" style="position:absolute;inset:0;transform:scale(0);will-change:transform"><svg viewBox="0 0 100 100" style="position:absolute;left:0;top:0;width:54px;height:54px"><circle cx="50" cy="50" r="10" fill="var(--i)"/></svg></div>';
+  sv.parentNode.replaceChild(rg,sv);
+  /* lettre par lettre seulement pour la longue (espacement) ; largeur gardée, pour que le logo reste centré au même endroit */
+  if(!court){var bw=b.getBoundingClientRect().width;b.innerHTML='PROCLIK'.split('').map(function(x){return '<span style="display:inline-block;will-change:transform">'+x+'</span>'}).join('');b.style.width=bw+'px';b.style.whiteSpace='nowrap'}
+  var L=[].slice.call(b.children),hr=rg.querySelector('.hr'),hl=rg.querySelector('.hl'),c0=rg.querySelector('.c0'),rc=rg.querySelector('.rc'),fr=rg.querySelector('.fr'),ar=rg.querySelector('.ar'),pt=rg.querySelector('.pt');
+  mesure();var fs=parseFloat(getComputedStyle(b).fontSize)||26;
+  if(!court)lk.style.transformOrigin=B.ox+'px '+B.oy+'px';
+  var N=court?90:200,K={rc:[],fr:[],hr:[],hl:[],c0:[],ar:[],pt:[],lk:[],o:[],rg:[],b:[]},KL=L.map(function(){return []});
+  for(var k=0;k<=N;k++){var t=FIN*k/N,f={offset:k/N},e,ds,q,tr,lo=1,rgo=1,oo,bo=0,bf='blur(0px)',ls=.16;
+    if(court){e=IO(C(t,.05,.6));ds=OU(C(t,.45,.75));q=IO(C(t,.75,1.15));tr='translateX('+B.hw+'px) scale('+(1-.12*q)+')';lo=1-q;oo=1-IO(C(t,.75,1.25))}
+    else{e=IO(C(t,.1,1.1));ds=OU(C(t,.85,1.35));var p=OU(C(t,1.15,1.95));ls=.24-.08*p;bf='blur('+(p<1?((1-p)*4).toFixed(2):0)+'px)';
+      var sh=B.hw*(1-IO(C(t,1.1,1.9))),g=IO(C(t,2.2,2.95)),dl=(ls-.16)*fs;
+      tr='translateX('+(-3.5*dl)+'px) translate('+(sh+B.dx*g)+'px,'+(B.dy*g)+'px) scale('+(1-.5*g)+')';
+      rgo=1-IO(C(t,2.2,2.6));oo=1-IO(C(t,2.5,3.15));bo=p*(1-IO(C(t,3.0,3.3)))}
+    var a1=Math.min(e,.5)*360,a2=Math.max(0,e-.5)*360,vu=e>0.0005?1:0;
+    K.hr.push({offset:f.offset,transform:'rotate('+a1+'deg)'});K.hl.push({offset:f.offset,transform:'rotate('+a2+'deg)'});
+    K.c0.push({offset:f.offset,opacity:vu});K.rc.push({offset:f.offset,opacity:e>=.5?1:0});K.fr.push({offset:f.offset,opacity:e>=.999?1:0});K.ar.push({offset:f.offset,opacity:vu,transform:'rotate('+e*360+'deg)'});
+    K.pt.push({offset:f.offset,transform:'scale('+ds+')'});K.lk.push({offset:f.offset,transform:tr,opacity:lo});
+    K.o.push({offset:f.offset,opacity:oo});K.rg.push({offset:f.offset,opacity:rgo});K.b.push({offset:f.offset,opacity:bo,filter:bf});
+    L.forEach(function(x,i){KL[i].push({offset:f.offset,transform:'translateX('+(i*(ls-.16)*fs)+'px)'})})}
+  var D=FIN/VIT*1000,opt={duration:D,easing:'linear',fill:'forwards'},A=[];
+  [[hr,K.hr],[rc,K.rc],[fr,K.fr],[hl,K.hl],[c0,K.c0],[ar,K.ar],[pt,K.pt],[lk,K.lk],[o,K.o],[rg,K.rg],[b,K.b]].forEach(function(x){A.push(x[0].animate(x[1],opt))});
+  if(!court)L.forEach(function(x,i){A.push(x.animate(KL[i],opt))});
+  /* la page du matin n'est pas encore posée : on garde le logo au moment où il est posé, sans s'effacer (comme avant) */
+  var H=(court?.75:2.15)/VIT*1000,tenu=0,tenuDe=0,iv=setInterval(function(){if(fini){clearInterval(iv);return}var ct=A[0].currentTime||0,att=root.classList.contains('pj-attend')&&!saut;
+    if(!tenu&&att&&ct>=H&&!tenuDe){tenu=1;tenuDe=Date.now();A.forEach(function(a){a.pause();a.currentTime=H})}
+    else if(tenu&&(!att||Date.now()-tenuDe>2500)){tenu=0;A.forEach(function(a){a.play()})}},40);
+  A[0].finished.then(function(){fin()},function(){});
+  /* passer l'ouverture : on part de là où en est le logo */
+  return function(){var op=getComputedStyle(o).opacity;A.forEach(function(a){a.pause()});o.animate([{opacity:op},{opacity:0}],{duration:250,fill:'forwards'})}}
+var passer=null;
+if(reduit){R(court?.75:1.95);setTimeout(fin,500)}else if(window.PC_V2&&!/[?&]logoc=0\b/.test(location.search)&&(passer=compo())){}else requestAnimationFrame(pas);
 /* un appui passe l'ouverture */
 o.addEventListener('pointerdown',function(){saut=true;fin()});
 })();
