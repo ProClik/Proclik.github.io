@@ -329,7 +329,7 @@ function dessineMC(){if(!mc)return;var h="";
     h+='<div class="v2-mctt">Réglages</div><div class="v2-mccd">'+L.map(function(x){return ligneMC(g[2],x.n,x.s,'data-mcr="'+esc(x.id)+'"'+(x.sw!=null?' data-mcsw="1"':""),1,x.sw)}).join("")+"</div>";
     h+='<button type="button" class="v2-mcb" data-mc="ret">'+ic("ret",1.7)+"<span>Mon compte</span></button>"}
   var pn=$(".v2-mcp",mc);if(pn._h!==h){pn._h=h;pn.innerHTML=h}}
-function ouvrirMC(sec){if(MOW)moFerme();if(CPW)cpFerme();if(!mc){mc=d.createElement("div");mc.className="v2-mc";mc.innerHTML='<div class="v2-mcv" data-mc="x"></div><div class="v2-mcp" role="dialog" aria-label="Mon compte"></div>';R.appendChild(mc);
+function ouvrirMC(sec){if(MOW)moFerme();if(MMW)mmFerme();if(CPW)cpFerme();if(!mc){mc=d.createElement("div");mc.className="v2-mc";mc.innerHTML='<div class="v2-mcv" data-mc="x"></div><div class="v2-mcp" role="dialog" aria-label="Mon compte"></div>';R.appendChild(mc);
     mc.addEventListener("click",function(e){var t=e.target,b;
       if((b=t.closest("[data-mca]"))){ambPose("a",b.dataset.mca);return}
       if((b=t.closest("[data-mco]"))){var kv=b.dataset.mco.split(":");ambPose(kv[0],kv[1]);return}
@@ -355,9 +355,88 @@ function moFen(){var M=window.PCMesOptions;if(!M||!M.v2liste||/[?&]v2seul=0\b/.t
     (off.length?'<span class="vl-h">À découvrir</span><div class="v2-mog">'+off.map(tu).join("")+"</div>":"")+
     rsPied("",'<button type="button" class="vl-b go" data-v2rsw="x">Fermer</button>');
   w.hidden=false;if(!R.classList.contains("v2-rso"))R.classList.add("v2-rso");return true}
-function moFerme(){MOW=null;var w=$(".v2-mow",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!DC&&!FAF&&!DVR&&!CPW&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
+function moFerme(){MOW=null;var w=$(".v2-mow",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!DC&&!FAF&&!DVR&&!CPW&&R.classList.contains("v2-rso"))MMW||R.classList.remove("v2-rso")}
 function moClic(e){var b=e.target.closest("[data-v2mo],[data-v2rsw]");if(!b||!MOW)return;vibre();
   if(b.hasAttribute("data-v2rsw")){moFerme();return}var k=b.getAttribute("data-v2mo");moFerme();try{PCMesOptions.detail(k)}catch(_){}}
+/* 27/12 Mon matériel au nouveau style (Cyril « Oui ») : feuille du bas comme Mes options, avec ce qui a été validé le 10/12 —
+   machines des marques (nom de la marque en petit, trait de sa couleur, rond d'état vert / jaune / rouge, date d'entrée),
+   marques → familles → modèles pour en ajouter une, outils avec combien et où. Mêmes données et même enregistrement
+   que la grille d'avant (PCMonMat.v2). Seule la liste défile au doigt ; le haut, la recherche et les boutons restent. */
+var MMW=null;
+function mmFen(){var M=window.PCMonMat&&PCMonMat.v2;if(!M||/[?&]v2seul=0\b/.test(location.search)||!R.classList.contains("v2"))return false;
+  MMW={M:M,S:M.etat(),v:"l",sel:null,q:"",mk:null,fam:null,id:null,neuf:0,e:"ok",dt:"",arm:0,y:{}};
+  var w=$(".v2-mmw",V);if(!w){w=d.createElement("div");w.className="v2-rsw v2-mmw";V.appendChild(w);w.addEventListener("click",mmClic);
+    w.addEventListener("input",function(e){if(!MMW)return;var t=e.target;if(t.hasAttribute("data-v2mmq")){MMW.q=t.value||"";mmListe()}else if(t.hasAttribute("data-v2mmd"))MMW.dt=t.value})}
+  /* la liste des Réglages (ouverte en coulisse pour toucher « Mon matériel ») se referme : à la fin, Mon compte revient à sa place */
+  if(surListe()){try{X.xclose()}catch(_){}}
+  mmRendu();w.hidden=false;if(!R.classList.contains("v2-rso"))R.classList.add("v2-rso");return true}
+function mmFerme(){MMW=null;var w=$(".v2-mmw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!DC&&!FAF&&!DVR&&!CPW&&!MOW&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
+function mmMots(t){return MMW.M.sans(t).split(/[^a-z0-9]+/).filter(Boolean)}
+function mmQt(k){var o=MMW.S[k];return o&&o.q>0?o.q:0}
+function mmEt(e){var x=MMW.M.E.filter(function(y){return y[0]===e})[0];return x?x[1]:""}
+/* tuiles : la forme de Mes options (rond + nom + petite phrase) ; les machines gardent la marque en petit, le trait et le rond d'état */
+function mmTo(o){var q=mmQt(o.k),ou=q&&MMW.S[o.k].ou;return '<button type="button" class="v2-mot v2-mmt'+(q?" on":"")+(MMW.sel===o.k?" sel":"")+'" data-v2mm="t:'+esc(o.k)+'" aria-pressed="'+(q>0)+'"><span class="v2-moi">'+o.i+'</span><span class="v2-mon"><b>'+esc(o.n)+"</b><small>"+(q?"× "+q+(ou?" · "+esc(ou):""):"Pas encore")+"</small></span></button>"}
+function mmTm(x,att,sm,et){return '<button type="button" class="v2-mot v2-mmm" style="--mk:'+PCMACH.couleur(x.m)+'" '+att+'><span class="v2-moi">'+MMW.M.ic(x.k)+(et?'<i class="v2-mme v2-mme-'+et+'"></i>':"")+'</span><span class="v2-mon"><em>'+esc(PCMACH.court(x.m))+"</em><b>"+esc(x.r)+'</b><i class="v2-mmtr"></i><small>'+esc(sm)+"</small></span></button>"}
+function mmTma(m){var x=MMW.M.mach(m);return x?mmTm(x,'data-v2mm="m:'+esc(m.id)+'"',mmEt(m.e)+(m.d?" · "+MMW.M.jour(m.d):""),m.e):""}
+function mmVide(t,s){return '<div class="v2-mmv"><b>'+esc(t)+"</b><small>"+esc(s)+"</small></div>"}
+/* le contenu qui défile (redessiné seul pendant la recherche : la case garde le clavier) */
+function mmCorps(){var W=mmMots(MMW.q),h="";
+  if(MMW.v==="l"){var Ma=MMW.S._mach.filter(function(m){if(!W.length)return true;var x=MMW.M.mach(m),n=MMW.M.sans(x?x.m+" "+x.r+" "+MMW.M.nom(m.k):"");return W.every(function(w){return n.indexOf(w)>=0})}),
+      O=MMW.M.outils().filter(function(o){if(!W.length)return true;var n=MMW.M.sans(o.n);return W.every(function(w){return n.indexOf(w)>=0})});
+    if(!W.length&&window.PCMACH)h+='<span class="vl-h">Machines'+(Ma.length?" · "+Ma.length:"")+'</span><div class="v2-mog"><button type="button" class="v2-mot v2-mma" data-v2mm="add"><span class="v2-moi">'+ic("plus",1.8)+'</span><span class="v2-mon"><b>Ajouter une machine</b><small>Makita, Hilti…</small></span></button>'+Ma.map(mmTma).join("")+"</div>";
+    else if(Ma.length)h+='<span class="vl-h">Machines · '+Ma.length+'</span><div class="v2-mog">'+Ma.map(mmTma).join("")+"</div>";
+    if(O.length)h+='<span class="vl-h">Outils'+(W.length?" · "+O.length:"")+'</span><div class="v2-mog">'+O.map(mmTo).join("")+"</div>";
+    if(!O.length&&!Ma.length)h+=mmVide("Aucun outil « "+MMW.q.trim()+" »","Essayez un autre mot");return h}
+  /* choisir une machine : marques → familles → modèles, ou la recherche (référence, marque) */
+  var LQ=PCMACH.liste,mk=MMW.mk,fam=MMW.fam,tm=function(x){return mmTm(x,'data-v2mm="c:'+esc(x.id)+'"',x.c||x.p||"")};
+  if(MMW.q.trim()){var R2=PCMACH.cherche(MMW.q,function(k){return MMW.M.nom(k)}).filter(function(x){return !mk||x.m===mk});return R2.length?'<div class="v2-mog">'+R2.slice(0,40).map(tm).join("")+"</div>":mmVide("Aucune machine « "+MMW.q.trim()+" »","Essayez la référence")}
+  if(!mk)return '<div class="v2-mog">'+PCMACH.marques.map(function(x){return '<button type="button" class="v2-mot v2-mmk" style="--mk:'+x.c+'" data-v2mm="k:'+esc(x.m)+'"><span class="v2-mon"><b>'+esc(x.t||x.m)+'</b><i class="v2-mmtr"></i><small>'+x.n+" machines</small></span></button>"}).join("")+"</div>";
+  if(!fam)return '<div class="v2-mog">'+MMW.M.fams.map(function(y){var n=LQ.filter(function(x){return x.m===mk&&MMW.M.fam(x.k)===y[0]}).length;return n?'<button type="button" class="v2-mot v2-mmm v2-mmf" style="--mk:'+PCMACH.couleur(mk)+'" data-v2mm="f:'+y[0]+'"><span class="v2-moi">'+MMW.M.ic(y[2])+'</span><span class="v2-mon"><b>'+esc(y[1])+"</b><small>"+n+" modèle"+(n>1?"s":"")+"</small></span></button>":""}).join("")+"</div>";
+  return '<div class="v2-mog">'+LQ.filter(function(x){return x.m===mk&&MMW.M.fam(x.k)===fam}).map(tm).join("")+"</div>"}
+function mmListe(){var c=$(".v2-mmw .v2-mmsc",V);if(c){c.innerHTML=mmCorps();c.scrollTop=0}}
+function mmNb(){var S=MMW.S,n=Object.keys(S).filter(function(k){return k!=="_mach"&&S[k]&&S[k].q>0}).length,m=S._mach.length;return {o:n,m:m,t:n+m}}
+function mmRendu(){var w=$(".v2-mmw",V);if(!w||!MMW)return;var M=MMW.M,h="",sc=$(".v2-mmsc",w);if(sc)MMW.y[MMW.v+(MMW.mk||"")+(MMW.fam||"")]=sc.scrollTop;
+  var cherche=function(ph){return '<div class="vl-card"><label class="vl-q">'+ic("loupe",1.6)+'<input type="search" data-v2mmq value="'+esc(MMW.q)+'" placeholder="'+esc(ph)+'" aria-label="'+esc(ph)+'" enterkeyhint="search" autocomplete="off"></label></div>'};
+  if(MMW.v==="l"){var N=mmNb(),o=MMW.sel&&MMW.S[MMW.sel];
+    h=rsTete("Mon compte","Mon matériel",N.t?(N.o?N.o+" outil"+(N.o>1?"s":""):"")+(N.o&&N.m?" · ":"")+(N.m?N.m+" machine"+(N.m>1?"s":""):"")+" · à prendre sur vos chantiers":"Ce que vous avez au dépôt ou dans le camion")+
+      cherche("Chercher un outil")+'<div class="v2-mmsc">'+mmCorps()+"</div>"+
+      (o?'<div class="vl-card v2-mmed"><div class="vl-r"><span class="v2-moi">'+M.ic(MMW.sel)+'</span><span class="vl-k">'+esc(M.nom(MMW.sel))+'</span><div class="vl-st"><button type="button" data-v2mm="q-" aria-label="Un de moins">−</button><label><b>'+o.q+'</b></label><button type="button" data-v2mm="q+" aria-label="Un de plus">+</button></div></div>'+
+        '<div class="vl-r"><div class="vl-seg">'+M.OU.map(function(u){return '<button type="button" data-v2mm="ou:'+esc(u)+'" class="'+(o.ou===u?"on":"")+'" aria-pressed="'+(o.ou===u)+'">'+esc(u)+"</button>"}).join("")+"</div></div></div>"
+       :'<span class="fm-p v2-mmh">Touchez les outils que vous avez, puis dites combien et où.</span>')+
+      rsPied('<button type="button" class="vl-b" data-v2rsw="x">Annuler</button>','<button type="button" class="vl-b go" data-v2mm="ok">Enregistrer'+(N.t?" ("+N.t+")":"")+"</button>")}
+  else if(MMW.v==="c"){var mo=PCMACH.marques.filter(function(x){return x.m===MMW.mk})[0],fy=MMW.fam&&M.fams.filter(function(y){return y[0]===MMW.fam})[0],
+      nf=fy?PCMACH.liste.filter(function(x){return x.m===MMW.mk&&M.fam(x.k)===MMW.fam}).length:0;
+    h=rsTete("Mon matériel","Ajouter une machine",mo?(fy?mo.m+" · "+fy[1]+" · "+nf+" modèle"+(nf>1?"s":""):mo.m+" · "+mo.n+" machines"):"Choisissez la marque")+
+      cherche(MMW.mk?"Chercher chez "+MMW.mk:"Marque ou référence")+'<div class="v2-mmsc">'+mmCorps()+"</div>"+
+      rsPied('<button type="button" class="vl-b" data-v2mm="ret">'+(MMW.mk?"‹ "+(MMW.fam?MMW.mk:"Marques"):"‹ Mon matériel")+"</button>","")}
+  else{var m=MMW.S._mach.filter(function(y){return y.id===MMW.id})[0],x=m&&M.mach(m)||{m:"",r:"Machine",p:"",k:"autre"};
+    h=rsTete("Mon matériel",(x.m+" "+x.r).trim(),(x.p||"")+(m&&m.d?(x.p?" · ":"")+"depuis le "+M.jour(m.d):""))+
+      '<span class="vl-h">État</span><div class="vl-seg v2-mmes">'+M.E.map(function(y){return '<button type="button" data-v2mm="e:'+y[0]+'" class="'+(MMW.e===y[0]?"on":"")+'" aria-pressed="'+(MMW.e===y[0])+'"><i class="v2-mme v2-mme-'+y[0]+'"></i>'+esc(y[1])+"</button>"}).join("")+"</div>"+
+      '<div class="vl-card"><div class="vl-r"><span class="vl-k">Entrée dans le stock</span><input type="date" class="v2-mmdt" data-v2mmd value="'+esc(MMW.dt)+'" max="'+M.auj()+'" aria-label="Entrée dans le stock"></div>'+
+      '<div class="vl-r"><button type="button" class="v2-mmdel'+(MMW.arm?" on":"")+'" data-v2mm="del">'+(MMW.arm?"Touchez encore pour retirer":"Retirer cette machine")+"</button></div></div>"+
+      '<span class="fm-p">Une machine en réparation ou en panne passe « à louer » sur vos chantiers.</span>'+
+      rsPied('<button type="button" class="vl-b" data-v2mm="fan">Annuler</button>','<button type="button" class="vl-b go" data-v2mm="fok">Enregistrer</button>')}
+  w.classList.toggle("v2-mmf",MMW.v==="f");w.innerHTML=h;var s2=$(".v2-mmsc",w),y=MMW.y[MMW.v+(MMW.mk||"")+(MMW.fam||"")];if(s2&&y)s2.scrollTop=y}
+function mmFiche(id,neuf){var m=MMW.S._mach.filter(function(y){return y.id===id})[0];if(!m)return;MMW.v="f";MMW.id=id;MMW.neuf=neuf?1:0;MMW.e=m.e||"ok";MMW.dt=m.d||MMW.M.auj();MMW.arm=0;mmRendu()}
+function mmClic(e){var b=e.target.closest("[data-v2mm],[data-v2rsw]");if(!b||!MMW)return;vibre();
+  if(b.hasAttribute("data-v2rsw")){if(MMW.v==="l"){mmFerme();return}if(MMW.v==="f"&&MMW.neuf)MMW.S._mach=MMW.S._mach.filter(function(y){return y.id!==MMW.id});MMW.v="l";MMW.q="";mmRendu();return}
+  var a=b.getAttribute("data-v2mm"),k=a.indexOf(":")>0?a.slice(a.indexOf(":")+1):"",S=MMW.S,M=MMW.M;a=a.split(":")[0];
+  if(a==="t"){if(!(S[k]&&S[k].q>0)){S[k]={q:1,ou:(S[k]&&S[k].ou)||""};MMW.sel=k}else MMW.sel=MMW.sel===k?null:k;mmRendu();return}
+  if(a==="q-"||a==="q+"){var o=MMW.sel&&S[MMW.sel];if(!o)return;o.q=Math.max(0,Math.min(99,o.q+(a==="q+"?1:-1)));if(!o.q){delete S[MMW.sel];MMW.sel=null}mmRendu();return}
+  if(a==="ou"){var o2=MMW.sel&&S[MMW.sel];if(o2)o2.ou=o2.ou===k?"":k;mmRendu();return}
+  if(a==="ok"){M.enregistrer(S);mmFerme();return}
+  if(a==="add"){MMW.v="c";MMW.mk=null;MMW.fam=null;MMW.q="";mmRendu();return}
+  if(a==="m"){mmFiche(k);return}
+  if(a==="k"){MMW.mk=k;MMW.fam=null;MMW.q="";mmRendu();return}
+  if(a==="f"){MMW.fam=k;MMW.q="";mmRendu();return}
+  if(a==="ret"){MMW.q="";if(MMW.fam)MMW.fam=null;else if(MMW.mk)MMW.mk=null;else MMW.v="l";mmRendu();return}
+  if(a==="c"){var x=PCMACH.liste.filter(function(y){return y.id===k})[0];if(!x)return;var m={id:"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),mid:x.id,k:x.k,d:M.auj(),e:"ok"};
+    S._mach.unshift(m);MMW.q="";MMW.mk=null;MMW.fam=null;mmFiche(m.id,1);return}
+  if(a==="e"){MMW.e=k;mmRendu();return}
+  if(a==="del"){if(!MMW.arm){MMW.arm=1;mmRendu();setTimeout(function(){if(MMW&&MMW.arm&&MMW.v==="f"){MMW.arm=0;mmRendu()}},3500);return}
+    S._mach=S._mach.filter(function(y){return y.id!==MMW.id});MMW.v="l";mmRendu();return}
+  if(a==="fan"){if(MMW.neuf)S._mach=S._mach.filter(function(y){return y.id!==MMW.id});MMW.v="l";mmRendu();return}
+  if(a==="fok"){var m2=S._mach.filter(function(y){return y.id===MMW.id})[0];if(m2){if(MMW.e!==m2.e)m2.dc=M.auj();m2.e=MMW.e;m2.d=MMW.dt||m2.d}MMW.v="l";mmRendu();return}}
 function cpFen(){var vo=$(".vov:not([hidden])");if(!vo||!$("#vgo",vo)){return}CPW={arme:"",err:""};R.classList.add("v2-cpo");
   var w=$(".v2-cpw",V);if(!w){w=d.createElement("div");w.className="v2-rsw v2-cpw";V.appendChild(w);w.addEventListener("click",cpClic);
     w.addEventListener("input",function(e){var f=e.target.getAttribute("data-v2cp"),r=f&&d.getElementById(f);if(r)r.value=e.target.value})}
@@ -375,14 +454,14 @@ function cpRendu(ent){var w=$(".v2-cpw",V);if(!w||!CPW)return;var ch=function(id
     rsPied('<button type="button" class="vl-b" data-v2rsw="x">Fermer</button>','<button type="button" class="vl-b go" data-v2cb="go">Changer</button>')}
 function cpFerme(deja){CPW=null;var w=$(".v2-cpw",V);if(w){w.hidden=true;w.innerHTML=""}R.classList.remove("v2-cpo");
   if(!deja){var x=d.getElementById("vov-x");if(x&&$(".vov:not([hidden])"))x.click()}
-  if(!RSW&&!DC&&!FAF&&!DVR&&!MOW&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
+  if(!RSW&&!DC&&!FAF&&!DVR&&!MOW&&R.classList.contains("v2-rso"))MMW||R.classList.remove("v2-rso")}
 function cpClic(e){var b=e.target.closest("[data-v2cb],[data-v2rsw]");if(!b||!CPW)return;vibre();
   if(b.hasAttribute("data-v2rsw")){cpFerme();return}var k=b.getAttribute("data-v2cb");
   if(k==="go"){var g=d.getElementById("vgo");if(g&&!g.disabled)g.click();return}
   if(CPW.arme!==k){CPW.arme=k;var ent=$(".v2-cpw .vl-s",V);cpRendu(ent?txt(ent):"");return}
   var r=d.getElementById(k==="part"?"vpart":"vsort");CPW.arme="";if(r)r.click();if(k==="sort")cpFerme(1)}
 function surListe(){var x=$("#xsheet"),g=$("#x-in #rg-moi"),t=$("#x-t");return !!(x&&x.classList.contains("on")&&g&&t&&txt(t)==="Réglages")}
-function mcVeille(){if(!MCret)return;var x=$("#xsheet"),ouvert=(x&&x.classList.contains("on"))||!!$(".sheet.on")||!!$(".vov:not([hidden])")||!!MOW;
+function mcVeille(){if(!MCret)return;var x=$("#xsheet"),ouvert=(x&&x.classList.contains("on"))||!!$(".sheet.on")||!!$(".vov:not([hidden])")||!!MOW||!!MMW;
   if(surListe()){try{X.xclose()}catch(e){}var s2=MCret.s;MCret=null;setTimeout(function(){ouvrirMC(s2)},120);return}
   if(!ouvert){var s3=MCret.s;MCret=null;ouvrirMC(s3);return}setTimeout(mcVeille,300)}
 
@@ -1423,8 +1502,8 @@ function rsSous(el){var S=PCRS,M=S.messages(),C=S.comptes(),GR=R.classList.conta
   return h}
 /* clic d'un bouton [data-rs] de reseaux.js : bouton caché posé dans #v2, cliqué (son écouteur est sur document), retiré */
 function rsClic(a,at){var b=d.createElement("button");b.type="button";b.hidden=true;b.setAttribute("data-rs",a);Object.keys(at||{}).forEach(function(k){b.setAttribute(k,at[k])});V.appendChild(b);try{b.click()}finally{b.remove()}}
-function rsW(){var w=$(".v2-rsw:not(.v2-dcw):not(.v2-faw):not(.v2-dvrw):not(.v2-cpw):not(.v2-mow)",V);if(!w){w=d.createElement("div");w.className="v2-rsw";w.hidden=true;V.appendChild(w);w.addEventListener("click",rsWClic);w.addEventListener("input",rsWIn);w.addEventListener("change",rsWIn)}return w}
-function rsCache(){var w=$(".v2-rsw:not(.v2-dcw):not(.v2-faw):not(.v2-dvrw):not(.v2-cpw):not(.v2-mow)",V);if(w){w.hidden=true;w.innerHTML="";w._h=""}if(R.classList.contains("v2-rso")&&!DC&&!FAF&&!DVR&&!CPW&&!MOW)R.classList.remove("v2-rso")}
+function rsW(){var w=$(".v2-rsw:not(.v2-dcw):not(.v2-faw):not(.v2-dvrw):not(.v2-cpw):not(.v2-mow):not(.v2-mmw)",V);if(!w){w=d.createElement("div");w.className="v2-rsw";w.hidden=true;V.appendChild(w);w.addEventListener("click",rsWClic);w.addEventListener("input",rsWIn);w.addEventListener("change",rsWIn)}return w}
+function rsCache(){var w=$(".v2-rsw:not(.v2-dcw):not(.v2-faw):not(.v2-dvrw):not(.v2-cpw):not(.v2-mow):not(.v2-mmw)",V);if(w){w.hidden=true;w.innerHTML="";w._h=""}if(R.classList.contains("v2-rso")&&!DC&&!FAF&&!DVR&&!CPW&&!MOW)MMW||R.classList.remove("v2-rso")}
 function rsFerme(){var k=RSW&&RSW.k;RSW=null;rsCache();if(k==="write"&&PCRS.ecran()==="write")PCRS.aller("home");else if(courant()==="reseaux")remplir("reseaux")}
 function rsTete(cap,t,s){return '<i class="vl-veil" data-v2rsw="x"></i><div class="vl-sh"><i class="vl-grab"></i><button type="button" class="vl-x" data-v2rsw="x" aria-label="Fermer">'+ic("croix",1.8)+'</button><span class="vl-cap">'+esc(cap)+'</span><b class="vl-t">'+esc(t)+'</b><span class="vl-s">'+esc(s||"")+'</span><div class="fm-z">'}
 function rsPied(a,b){return '</div><div class="vl-fill"></div><div class="vl-ft">'+a+b+"</div></div>"}
@@ -1486,7 +1565,7 @@ function dcEcoute(){if(!DC||!DC.SR)return;if(DC.ec){try{DC.ec.stop()}catch(_){}r
   r.onresult=function(e){var t="";for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;DC.t=dep+t;var ta=$(".v2-dcw [data-v2dct]",V);if(ta)ta.value=DC.t;dcBoutons()};
   r.onend=r.onerror=function(){if(!DC||DC.ec!==r)return;DC.ec=null;DC.on=false;dcRendu()};
   try{r.start()}catch(_){DC.ec=null;DC.on=false}dcRendu()}
-function dcFerme(){if(DC&&DC.ec)try{DC.ec.stop()}catch(_){}DC=null;var w=$(".v2-dcw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!FAF&&!DVR&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
+function dcFerme(){if(DC&&DC.ec)try{DC.ec.stop()}catch(_){}DC=null;var w=$(".v2-dcw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!FAF&&!DVR&&R.classList.contains("v2-rso"))MMW||R.classList.remove("v2-rso")}
 function dcCopie(tx){var fait=function(){if(X.toast)X.toast("Texte copié","Collez-le où vous voulez.")},vieux=function(){var t=d.createElement("textarea");t.value=tx;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px;top:0";R.appendChild(t);t.select();try{d.execCommand("copy")}catch(_){}R.removeChild(t);fait()};
   try{navigator.clipboard.writeText(tx).then(fait,vieux)}catch(_){vieux()}}
 function dcClic(e){var b=e.target.closest("[data-v2dc],[data-v2rsw]");if(!b||!DC||b.disabled)return;vibre();var k=b.dataset.v2dc||"x",tx=DC.t.trim();
@@ -1518,7 +1597,7 @@ function faRendu(){var w=$(".v2-faw",V);if(!w||!FAF)return;var x=FAF.x,E=faEtat(
     (x.statut!=="paid"&&x.type!=="avoir"?act("payee","Marquer payée","Quand le client a payé autrement","Oui, elle est payée"):"")+"</div>"+
     rsPied('<button type="button" class="vl-b" data-v2fa="x">Fermer</button>',"");
   w.innerHTML=h}
-function faFerme(){FAF=null;var w=$(".v2-faw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!DC&&!DVR&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso")}
+function faFerme(){FAF=null;var w=$(".v2-faw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!DC&&!DVR&&R.classList.contains("v2-rso"))MMW||R.classList.remove("v2-rso")}
 function faClic(e){var b=e.target.closest("[data-v2fa],[data-v2rsw]");if(!b||!FAF||b.disabled)return;vibre();var k=b.dataset.v2fa||"x",x=FAF.x;
   if(k==="x"){faFerme();return}
   if(k==="pdf"){if(window.PCV&&PCV.pdf)PCV.pdf(x.id);return}
@@ -1546,7 +1625,7 @@ function dvrRendu(){var w=$(".v2-dvrw",V);if(!w||!DVR)return;var r=DVR.r,c=DVR.k
       :'<div class="fm-card">'+champ("ass","Assurance décennale","Ex. : MAAF Pro")+champ("ctr","N° de contrat","Ex. : 123 456 789")+champ("aut","Autres mentions","Ex. : TVA non applicable, art. 293 B du CGI",1)+"</div>")+
     rsPied('<button type="button" class="vl-b" data-v2dr="x">Annuler</button>','<button type="button" class="vl-b go" data-v2dr="ok">'+(DVR.enc?"En cours…":"Enregistrer")+"</button>");
   var f=d.activeElement,ff=f&&f.getAttribute&&f.getAttribute("data-v2drf");w.innerHTML=h;if(ff){var n=$('[data-v2drf="'+ff+'"]',w);if(n)try{n.focus()}catch(_){}}}
-function dvrFerme(){DVR=null;var w=$(".v2-dvrw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!DC&&!FAF&&!CPW&&!MOW&&R.classList.contains("v2-rso"))R.classList.remove("v2-rso");dvfVeille()}
+function dvrFerme(){DVR=null;var w=$(".v2-dvrw",V);if(w){w.hidden=true;w.innerHTML=""}if(!RSW&&!DC&&!FAF&&!CPW&&!MOW&&R.classList.contains("v2-rso"))MMW||R.classList.remove("v2-rso");dvfVeille()}
 function dvrClic(e){var b=e.target.closest("[data-v2dr],[data-v2drs],[data-v2rsw]");if(!b||!DVR||DVR.enc)return;vibre();
   if(b.hasAttribute("data-v2drs")){DVR.r[b.getAttribute("data-v2drs")]=+b.getAttribute("data-v");dvrRendu();return}
   var k=b.getAttribute("data-v2dr")||"x";if(k==="x"){dvrFerme();return}
@@ -2010,6 +2089,6 @@ function depart(){difRepos();try{ambAppliquer();setInterval(function(){if(ambLit
   setInterval(function(){if(!d.hidden&&!ANIM&&!FEN){remplir(courant());majHaut()}},30000);
   /* un menu qui apparaît ou disparaît (options, Admin) : la roue se refait, la page ouverte reste la même */
   setInterval(function(){if(ANIM||d.hidden)return;var sg=sigMenus();if(sg===L.map(function(p){return p[0]}).join())return;var v=courant();L=ordre(PG.filter(function(p){return dispo(p[0])}));N=L.length;menus();POS=CUR=idx(v);dessiner()},2000)}
-window.PCV2={mesOptions:moFen,tour:tour,aller:aller,courant:courant,remplir:remplir,RENDU:RENDU,PLUS:PLUS,ic:ic,esc:esc,choses:choses};
+window.PCV2={mesOptions:moFen,monMat:mmFen,tour:tour,aller:aller,courant:courant,remplir:remplir,RENDU:RENDU,PLUS:PLUS,ic:ic,esc:esc,choses:choses};
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",depart);else depart();
 })();
