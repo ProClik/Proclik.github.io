@@ -95,7 +95,7 @@ var passer=null;
 var FIXE=window.PC_V2&&!/[?&](logoc=0|logov=)/.test(location.search);
 if(FIXE){o.className='pco2 pcst';var K=innerWidth>=700?1.5:1,Z=130*K;
   /* le fond = le nom (ouv/nom.png, même place que dans l'image de lancement) ; l'anneau et le point = le vrai logo en SVG, pour qu'il puisse devenir le chargement */
-  var CH=(location.search.match(/[?&]charg=([abc])/)||[0,'a'])[1];
+  var CH=(location.search.match(/[?&]charg=([abc])/)||[0,'b'])[1];/* 27/12 choix Cyril : B */
   o.innerHTML='<svg class="pclg" viewBox="0 0 100 100" style="position:fixed;margin:0;left:'+(innerWidth/2-Z/2)+'px;top:'+(innerHeight/2-Z/2-15*K)+'px;width:'+Z+'px;height:'+Z+'px;overflow:visible"><circle class="an" cx="50" cy="50" r="29.6" fill="none" stroke="#fff" stroke-width="8.9" transform="rotate(-90 50 50)" pathLength="100" stroke-dasharray="100 0"/><circle class="pt" cx="50" cy="50" r="9.9" fill="#fff"/></svg>';
   var s2=d.createElement('style');s2.textContent='.pco2.pcst{background:url(ouv/nom.png?v=1) center/152px 160px no-repeat,linear-gradient(#5f7b98,#3e5570)!important}@media (min-width:700px){.pco2.pcst{background-size:228px 240px,auto!important}}'+
    '.pco2.pcst .pt{transform-box:fill-box;transform-origin:center}.pco2.pcst svg.pclg{transform-origin:50% 50%}'+
