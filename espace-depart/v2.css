@@ -1289,7 +1289,7 @@ html.rf.rfpg-on.v2 body::before{background:var(--v-bg)!important}
 /* 27/12 Cyril (choix A) : quand une fenêtre s'ouvre, voile léger comme avant mais pas sous l'heure : la bande de l'heure garde la couleur de la page */
 .v2-evv,.v2-ocv,.vl-veil{top:env(safe-area-inset-top,0px)!important}
 /* Liseuse : la fenêtre qui s'ouvre a le même liseré que les blocs, pour se démarquer */
-html.v2-a-lis .v2-evb,html.v2-a-lis .vl-sh,html.v2-a-lis #v2 .v2-tob,html.v2-a-lis .v2-ocb{box-shadow:inset 0 0 0 1.4px var(--v-k)!important}
+html.v2-a-lis .v2-evb,html.v2-a-lis .vl-sh,html.v2-a-lis #v2 .v2-tob{box-shadow:inset 0 1.4px 0 var(--v-k)!important}html.v2-a-lis .v2-ocb{box-shadow:inset 0 0 0 1.4px var(--v-k)!important}/* 27/12 Cyril : liseré du haut seulement (en bas il faisait mal) */
 /* 27/12 Cyril : l'iPhone prenait pour la bande de l'heure la couleur de la fenêtre qui apparaît ; on pose en haut de chaque fenêtre une bande à la couleur de la page (c'est elle que l'iPhone lit) */
 .v2-ev::before,.v2-oc::before,#v2 .v2-lgw::before,#v2 .v2-rsw::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--v-bg);z-index:2147483000;pointer-events:none}
 /* 27/12 (capture Cyril) : la page derrière est assombrie par le voile ; la bande prend donc la même couleur assombrie, pas la couleur pleine */
