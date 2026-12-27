@@ -19,7 +19,7 @@ return {w:w,sh:sh,deep:deep,push:function(a){var L=[].slice.call(arguments,1);de
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script>/* nouveau style partout (6/12 : l'ancienne version n'existe plus) : posé dès la première ligne, avant le reste ; le noir monte jusqu'en haut sous la barre d'état */try{document.documentElement.classList.add("rf","rfpg-on");if(matchMedia("(min-width:701px)").matches)document.documentElement.classList.add("rfgr");localStorage.removeItem("pc-rf-pg-off")}catch(e){}</script>
 <style>/* 8/12 (Cyril : « l'écran est blanc puis saute sur la vraie couleur ») : tant que l'écran d'ouverture n'est pas posé, rien d'autre ne s'affiche, sur la couleur de l'ouverture */
 html.pc-avant{background:var(--pc-av,#F2F2F2)!important}
-html.pc-v2o.pc-avant:not(#z){background:url(ouv/marque.png?v=1) center/152px 160px no-repeat,linear-gradient(#5f7b98,#3e5570)!important}@media (min-width:700px){html.pc-v2o.pc-avant:not(#z){background-size:228px 240px,auto!important}}html.pc-avant body{visibility:hidden!important}
+html.pc-v2o.pc-avant:not(#z){background:linear-gradient(var(--pc-av,#F2F2F2),var(--pc-av,#F2F2F2)) top/100% env(safe-area-inset-top,0px) no-repeat,url(ouv/marque.png?v=1) center/152px 160px no-repeat,linear-gradient(#5f7b98,#3e5570)!important}@media (min-width:700px){html.pc-v2o.pc-avant:not(#z){background-size:100% env(safe-area-inset-top,0px),228px 240px,auto!important}}html.pc-avant body{visibility:hidden!important}
 html.pc-avant[data-theme="dark"]{background:var(--pc-av,#1C1C1E)!important}@media (prefers-color-scheme:dark){html.pc-avant:not([data-theme="light"]){background:var(--pc-av,#1C1C1E)!important}}
 #pc-casse{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:32px;background:#F2F2F2;color:#0F0F10;font:500 17px/1.4 Manrope,system-ui,-apple-system,sans-serif;text-align:center;visibility:visible}
 #pc-casse b{display:block;font-size:22px;font-weight:700;margin-bottom:8px}#pc-casse p{margin:0 0 22px;color:#6E6E73}
@@ -619,7 +619,7 @@ button.pill{cursor:pointer}
 :root{--pc-anneau:#48627d}:root[data-theme="dark"]{--pc-anneau:#d9dadd}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pc-anneau:#d9dadd}}path.pcf{fill:var(--pc-anneau)!important}.nv .r{stroke:var(--pc-anneau)!important}.nv .f{fill:var(--pc-anneau)!important}
 </style>
 
-<script>window.PC_PROFIL_DEMO="PRO";</script><script>/* 23/12 : avec la roue, nouvelle ouverture (logo anneau) ; ?roue=0 = Espace d'avant avec son ouverture */(function(){var off=/[?&]roue=0\b/.test(location.search);try{if(!off&&!/[?&]roue=1\b/.test(location.search))off=sessionStorage.getItem("pc-roue-off")==="1"}catch(e){}window.PC_ROUE=!off;document.write('<script src="'+(off?"ouverture.js?v=39":"ouverture-roue.js?v=94")+'"><\/script>')})()</script>
+<script>window.PC_PROFIL_DEMO="PRO";</script><script>/* 23/12 : avec la roue, nouvelle ouverture (logo anneau) ; ?roue=0 = Espace d'avant avec son ouverture */(function(){var off=/[?&]roue=0\b/.test(location.search);try{if(!off&&!/[?&]roue=1\b/.test(location.search))off=sessionStorage.getItem("pc-roue-off")==="1"}catch(e){}window.PC_ROUE=!off;document.write('<script src="'+(off?"ouverture.js?v=39":"ouverture-roue.js?v=95")+'"><\/script>')})()</script>
 
 <div class="app">
 <header class="head">
