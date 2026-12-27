@@ -300,7 +300,9 @@ var AMBV=[];
 function ambAppliquer(){var o=ambVars(),st=R.style;AMBV.forEach(function(k){if(!(k in o.V))st.removeProperty(k)});AMBV=Object.keys(o.V);AMBV.forEach(function(k){st.setProperty(k,o.V[k])});
   ["jour","nuit","mat","lis","lisc"].forEach(function(c){R.classList.toggle("v2-a-"+c,(" "+o.cls+" ").indexOf(" "+c+" ")>=0)});
   var dk=R.getAttribute("data-theme")==="dark";if(o.dk!==dk&&window.pcTheme){try{pcTheme()}catch(e){}}
-  var m=d.querySelector('meta[name="theme-color"]');if(m){var tc=o.V["--v-bg"]||"#F2F3F4";if(m.content!==tc)m.content=tc}}
+  var m=d.querySelector('meta[name="theme-color"]');if(!m){m=d.createElement("meta");m.name="theme-color";d.head.appendChild(m)}var tc=o.V["--v-bg"]||getComputedStyle(R).getPropertyValue("--v-bg").trim()||"#F2F3F4";if(m.content!==tc)m.content=tc;
+  /* 27/12 l'iPhone lit la couleur de la bande de l'heure à l'ouverture : on la garde pour la poser dès la prochaine (index.html) */
+  if(!/(^|; )pc-v2-tc=/.test(d.cookie)||d.cookie.indexOf("pc-v2-tc="+tc)<0){try{d.cookie="pc-v2-tc="+tc+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}}}
 function ambPose(k,v){var A=ambLit();A[k]=v;try{localStorage.setItem(AMBK,JSON.stringify(A))}catch(e){}ambAppliquer();vibre();dessineMC()}
 var AMSW={"auto": "linear-gradient(135deg,#f4f5f7 0 50%,#2c2e33 50% 100%)", "jour": "radial-gradient(120% 90% at 50% 0%,#fdfdfe,#dfe2e6)", "g": "radial-gradient(120% 90% at 50% 0%,#3a3c42,#0a0b0d)", "b": "radial-gradient(120% 90% at 50% 0%,#34496e,#080e1a)", "p": "radial-gradient(120% 90% at 50% 0%,#225159,#051316)", "sauge": "#4f5850", "ardoise": "#57707A", "lavande": "#979DAB", "mauve": "#C5BAC4", "lis": "radial-gradient(circle,#1f4a47 0 52%,#ece7da 54% 60%,#1f4a47 62%)"};
 function segMC(lab,k,opts,cur){return '<div class="v2-mcs"><span>'+lab+'</span><div class="sg">'+opts.map(function(o){return '<button type="button" data-mco="'+k+':'+o[0]+'" class="'+(cur===o[0]?"on":"")+'" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>'}).join("")+"</div></div>"}
