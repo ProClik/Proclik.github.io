@@ -300,7 +300,9 @@ var AMBV=[];
 function ambAppliquer(){var o=ambVars(),st=R.style;AMBV.forEach(function(k){if(!(k in o.V))st.removeProperty(k)});AMBV=Object.keys(o.V);AMBV.forEach(function(k){st.setProperty(k,o.V[k])});
   ["jour","nuit","mat","lis","lisc"].forEach(function(c){R.classList.toggle("v2-a-"+c,(" "+o.cls+" ").indexOf(" "+c+" ")>=0)});
   var dk=R.getAttribute("data-theme")==="dark";if(o.dk!==dk&&window.pcTheme){try{pcTheme()}catch(e){}}
-  var m=d.querySelector('meta[name="theme-color"]');if(!m){m=d.createElement("meta");m.name="theme-color";d.head.appendChild(m)}var tc=o.V["--v-bg"]||getComputedStyle(R).getPropertyValue("--v-bg").trim()||"#F2F3F4";if(m.content!==tc)m.content=tc;
+  var m=d.querySelector('meta[name="theme-color"]'),tc=o.V["--v-bg"]||getComputedStyle(R).getPropertyValue("--v-bg").trim()||"#F2F3F4";
+  /* 27/12 l'iPhone (appli de l'écran d'accueil) ne relit pas une couleur changée sur place : on remplace la balise par une neuve */
+  if(!m||m.content!==tc){var m2=d.createElement("meta");m2.name="theme-color";m2.content=tc;if(m)m.parentNode.replaceChild(m2,m);else d.head.appendChild(m2)}
   /* 27/12 l'iPhone lit la couleur de la bande de l'heure à l'ouverture : on la garde pour la poser dès la prochaine (index.html) */
   if(!/(^|; )pc-v2-tc=/.test(d.cookie)||d.cookie.indexOf("pc-v2-tc="+tc)<0){try{d.cookie="pc-v2-tc="+tc+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}}}
 function ambPose(k,v){var A=ambLit();A[k]=v;try{localStorage.setItem(AMBK,JSON.stringify(A))}catch(e){}ambAppliquer();vibre();dessineMC()}
