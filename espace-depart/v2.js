@@ -704,7 +704,25 @@ RENDU.accueil=function(v,el){if(tabOn()){el.classList.add("v2-pgT");var hT=accTa
   h+='<div class="v2-cd v2-af"><div class="v2-hd"><b>À faire</b><span>· '+C.length+'</span><span class="sp"></span>'+(C.length>nb?'<button type="button" class="v2-tv" data-v2="toutvoir">Tout voir ›</button>':"")+"</div>";
   if(!C.length)h+='<div class="v2-l v2-vide"><span class="ic">'+ic("ok",1.4)+'</span><div class="x"><b>Tout est à jour</b><span class="v2-cap">Rien à faire de plus aujourd’hui</span></div></div>';
   C.slice(0,nb).forEach(function(c,i){h+='<button type="button" class="v2-l" data-v2af="'+i+'"><span class="ic'+(i===0&&c.r?" dk":"")+'">'+(i===0&&c.r?"<span>"+ic(c.ic,1.5)+"</span>":ic(c.ic,1.4))+'</span><div class="x"><b><strong>'+esc(c.v1)+"</strong> "+esc(c.v2)+'</b><span class="v2-cap">'+esc(c.s)+'</span></div><div class="r"><b>'+esc(c.m)+'</b><span class="v2-cap'+(c.r?" rg":"")+'">'+esc(c.e)+"</span></div></button>"});
-  return h+"</div>"};
+  h+="</div>";
+  /* 28/12 Cyril : « même quand il n'y a rien, l'Accueil prend toute la page » → la place libre sous À faire reçoit les blocs
+     déjà validés sur l'iPad (Demain, puis Chiffre d'affaires) ; un bloc qui ne tient pas entier est retiré (accPlein). */
+  h+=accDemain(t)+accCA();requestAnimationFrame(function(){accPlein(el)});return h};
+/* lignes au même dessin que celles d'À faire ; accPlein retire les dernières lignes (puis le bloc) qui passeraient sous le + */
+function accL(icn,t1,t2,r1,r2,go){return '<button type="button" class="v2-l" data-v2go="'+go+'"><span class="ic">'+ic(icn,1.4)+'</span><div class="x"><b><strong>'+esc(t1)+'</strong></b><span class="v2-cap">'+esc(t2)+'</span></div><div class="r"><b>'+esc(r1)+'</b><span class="v2-cap">'+esc(r2||"")+"</span></div></button>"}
+function accDemain(t){var j=plusJ(t,1),Ls=evs(iso(j));
+  var h='<div class="v2-cd v2-af v2-accx"><div class="v2-hd"><b>Demain</b><span>· '+esc(cap(JL[j.getDay()]))+" "+j.getDate()+'</span><span class="sp"></span><button type="button" class="v2-tv" data-v2go="planning">Planning ›</button></div>';
+  if(!Ls.length)return h+accL("ok","Rien de prévu demain","Votre journée est libre","","","planning")+"</div>";
+  return h+Ls.map(function(x){var li=lieuDe(x);return accL(icEv(x),x.t,[objetE(x,li),li].filter(Boolean).join(" · "),hh(x.s),x.e?hh(x.e):"","planning")}).join("")+"</div>"}
+function accCA(){var S=caData();if(S.charge)return "";var e=eurE(S.M[S.c]),a=eurE(S.an),n=eurE(S.enc);
+  return '<div class="v2-cd v2-af v2-accx"><div class="v2-hd"><b>Chiffre d’affaires</b><span>· '+S.y+'</span><span class="sp"></span><button type="button" class="v2-tv" data-v2go="factures">Factures ›</button></div>'+
+    accL("eur",cap(MO[S.c]),S.em!=null?(S.em<0?"↘ ":"↗ +")+Math.abs(S.em)+" % vs "+MO[(S.c+11)%12]:"Factures payées ce mois",e[0]+e[1],"","factures")+
+    (S.enc>0?accL("horl","À encaisser","Factures envoyées, pas encore payées",n[0]+n[1],"","factures"):"")+
+    accL("eur","Depuis janvier",S.ev!=null?(S.ev<0?"↘ ":"↗ +")+Math.abs(S.ev)+" % vs "+(S.y-1):S.np+" facture"+(S.np>1?"s":"")+" payée"+(S.np>1?"s":""),a[0]+a[1],"","factures")+"</div>"}
+function accPlein(el){if(!el||tabOn())return;var pt=plus.getBoundingClientRect().top-10;
+  [].slice.call(el.querySelectorAll(".v2-accx")).forEach(function(x){var L=x.querySelectorAll(".v2-l");
+    for(var i=L.length-1;i>=0&&x.getBoundingClientRect().bottom>pt;i--)L[i].remove();
+    if(!x.querySelector(".v2-l")||x.getBoundingClientRect().bottom>pt)x.remove()})}
 /* ============================== ACCUEIL iPAD ET PC (validé par Cyril le 23-24/12) ==============================
    Mêmes blocs couché et debout : Aujourd'hui (date, jours, bande des heures), le rendez-vous (prochain / en cours / fini),
    À faire, Chiffre d'affaires (courbe de l'année, doigt = le mois), Demain. Couché : grille « jr af / rv af / ca dm » ;
