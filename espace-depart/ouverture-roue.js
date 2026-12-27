@@ -115,8 +115,8 @@ if(FIXE){o.className='pco2 pcst';var K=innerWidth>=700?1.5:1,Z=130*K;
     var sb=d.createElement('div');sb.style.cssText='position:fixed;left:0;right:0;top:0;height:max(env(safe-area-inset-top,0px),12px);background:'+c+';z-index:2147483101;pointer-events:none';
     (dans||d.body).appendChild(sb);if(!garde)requestAnimationFrame(function(){setTimeout(function(){sb.remove()},150)})};
   /* 27/12 idée Cyril : si l'Espace tarde (plus de 0,8 s), le logo lui-même devient le chargement */
-  setTimeout(function(){if(o.isConnected&&o.style.opacity!=='0')o.classList.add('ch'+CH.toUpperCase())},800);
-  setTimeout(fin,court?250:600)}
+  setTimeout(function(){if(o.isConnected&&o.style.opacity!=='0')o.classList.add('ch'+CH.toUpperCase())},+((location.search.match(/[?&]logot=([0-9]+)/)||[0,800])[1])+300);
+  /* 27/12 Cyril : logo trop rapide → visible au moins 0,8 s (comme Spotify), ?logot=ms pour essayer */setTimeout(fin,+((location.search.match(/[?&]logot=([0-9]+)/)||[0,800])[1]))}
 else if(reduit){R(court?.75:1.95);setTimeout(fin,500)}else if(window.PC_V2&&!/[?&]logoc=0\b/.test(location.search)&&(passer=compo())){}else requestAnimationFrame(pas);
 /* un appui passe l'ouverture */
 o.addEventListener('pointerdown',function(){saut=true;fin()});
