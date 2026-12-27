@@ -28,7 +28,7 @@ var B=null;function mesure(){var vb=b.style.letterSpacing,vt=lk.style.transform;
   var br=b.getBoundingClientRect(),lr=lk.getBoundingClientRect(),c=d.querySelector('#rx .rx-pc'),cr=c&&c.getBoundingClientRect(),cx=innerWidth/2,cy=cr&&cr.height?cr.top+cr.height/2:(parseFloat(getComputedStyle(root).getPropertyValue('--rx-top'))||0)+36;
   if(cr&&cr.width)cx=cr.left+cr.width/2;
   B={ox:br.left+br.width/2-lr.left,oy:br.top+br.height/2-lr.top,dx:cx-(br.left+br.width/2),dy:cy-(br.top+br.height/2),hw:br.width/2};lk.style.transform=vt;b.style.letterSpacing=vb}
-/* essai 27/12 : ?logov=2 = même mouvement, 2 fois plus vite (à choisir par Cyril) */var VIT=+((location.search.match(/[?&]logov=([0-9.]+)/)||[0,1])[1])||1;var FIN=court?1.35:3.3,deb=0,fini=false,saut=false,tient=0;
+/* 27/12 choix Cyril : sous le nouvel Espace, même logo et même mouvement, 2 fois plus vite (l'Espace est prêt bien avant la fin du logo) ; ?logov=1 = vitesse d'avant */var VIT=+((location.search.match(/[?&]logov=([0-9.]+)/)||[0,window.PC_V2?2:1])[1])||1;var FIN=court?1.35:3.3,deb=0,fini=false,saut=false,tient=0;
 function R(t){if(!B)mesure();
   if(court){b.style.opacity=0;r.setAttribute('stroke-dashoffset',188.5*(1-IO(C(t,.05,.6))));dt.style.transform='scale('+OU(C(t,.45,.75))+')';
     var q=IO(C(t,.75,1.15));lk.style.transform='translateX('+B.hw+'px) scale('+(1-.12*q)+')';lk.style.opacity=1-q;o.style.opacity=1-IO(C(t,.75,1.25));return}
