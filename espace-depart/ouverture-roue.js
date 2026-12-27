@@ -28,7 +28,7 @@ var B=null;function mesure(){var vb=b.style.letterSpacing,vt=lk.style.transform;
   var br=b.getBoundingClientRect(),lr=lk.getBoundingClientRect(),c=d.querySelector('#rx .rx-pc'),cr=c&&c.getBoundingClientRect(),cx=innerWidth/2,cy=cr&&cr.height?cr.top+cr.height/2:(parseFloat(getComputedStyle(root).getPropertyValue('--rx-top'))||0)+36;
   if(cr&&cr.width)cx=cr.left+cr.width/2;
   B={ox:br.left+br.width/2-lr.left,oy:br.top+br.height/2-lr.top,dx:cx-(br.left+br.width/2),dy:cy-(br.top+br.height/2),hw:br.width/2};lk.style.transform=vt;b.style.letterSpacing=vb}
-var FIN=court?1.35:3.3,deb=0,fini=false,saut=false,tient=0;
+/* essai 27/12 : ?logov=2 = même mouvement, 2 fois plus vite (à choisir par Cyril) */var VIT=+((location.search.match(/[?&]logov=([0-9.]+)/)||[0,1])[1])||1;var FIN=court?1.35:3.3,deb=0,fini=false,saut=false,tient=0;
 function R(t){if(!B)mesure();
   if(court){b.style.opacity=0;r.setAttribute('stroke-dashoffset',188.5*(1-IO(C(t,.05,.6))));dt.style.transform='scale('+OU(C(t,.45,.75))+')';
     var q=IO(C(t,.75,1.15));lk.style.transform='translateX('+B.hw+'px) scale('+(1-.12*q)+')';lk.style.opacity=1-q;o.style.opacity=1-IO(C(t,.75,1.25));return}
@@ -42,9 +42,9 @@ function R(t){if(!B)mesure();
 function fin(){if(fini)return;fini=true;
   var attend=function(cb){if(!root.classList.contains('pj-attend'))return cb();o.classList.add('pcpret');var a=Date.now();(function w(){if(!root.classList.contains('pj-attend')||Date.now()-a>2500)cb();else setTimeout(w,40)})()};
   attend(function(){o.classList.add('pcfin');o.style.transition='opacity .25s';o.style.opacity=0;setTimeout(function(){o.remove()},300)})}
-function pas(ts){if(fini)return;if(!deb)deb=ts;var t=(ts-deb)/1000;
+function pas(ts){if(fini)return;if(!deb)deb=ts;var t=(ts-deb)/1000*VIT;
   /* la page du matin n'est pas encore posée : on garde le logo au moment où il est posé, sans s'effacer */
-  if(root.classList.contains('pj-attend')&&t>(court?.75:2.15)&&!saut){if(!tient)tient=ts;if(ts-tient<2500){t=court?.75:2.15;deb=ts-t*1000}}
+  if(root.classList.contains('pj-attend')&&t>(court?.75:2.15)&&!saut){if(!tient)tient=ts;if(ts-tient<2500){t=court?.75:2.15;deb=ts-t*1000/VIT}}
   R(Math.min(t,FIN));if(t>=FIN){fin();return}requestAnimationFrame(pas)}
 if(reduit){R(court?.75:1.95);setTimeout(fin,500)}else requestAnimationFrame(pas);
 /* un appui passe l'ouverture */
