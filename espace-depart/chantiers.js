@@ -391,7 +391,9 @@ function matAjout(c){var S=matSug(c),deja={},pris={},NV=[],PM={},PMo=[],MK=null,
    if(Pn.length)setTimeout(function(){X.toast('Attention',Pn.join(' · '))},2600)})})}
 function sansAc(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ­]/g,'').replace(/\s+/g,' ').trim()}
 /* Réglages › Mon travail › Mon matériel */
-function monMatOuvrir(){var S=JSON.parse(JSON.stringify(monMat())),sel=null,C=MATC.filter(function(x){return x[0]!=='autre'&&!x[4]});if(!Array.isArray(S._mach))S._mach=[];
+function monMatOuvrir(){/* 27/12 nouvel Espace : Mon matériel s'ouvre dans sa feuille (v2.js mmFen), mêmes données, mêmes marques, familles et états */
+ if(window.PCV2&&PCV2.monMat&&PCV2.monMat())return;
+ var S=JSON.parse(JSON.stringify(monMat())),sel=null,C=MATC.filter(function(x){return x[0]!=='autre'&&!x[4]});if(!Array.isArray(S._mach))S._mach=[];
  var tot=function(){return Object.keys(S).filter(function(k){return S[k]&&S[k].q>0}).concat(S._mach.map(function(m){return m.id}))},
   tu=function(x){var o=S[x[0]],q=o&&o.q>0?o.q:0;return '<button class="mt-t mt-c'+(q?' on':'')+(sel===x[0]?' mm-sel':'')+'" type="button" data-mmk="'+x[0]+'" aria-pressed="'+(q>0)+'"><span class="mt-i">'+SVG(x[2])+'</span><b>'+esc(x[1])+'</b>'+(q?'<small>× '+q+(o.ou?' · '+esc(o.ou):'')+'</small>':'')+'</button>'},
   ed=function(){var o=sel&&S[sel];if(!o)return '<p class="mm-h">Touchez les outils que vous avez. Touchez-en un coché pour dire combien et où.</p>';var x=matCat(sel);
@@ -440,10 +442,11 @@ function mmFiche(S,id,neuf){var m=S._mach.filter(function(y){return y.id===id})[
   $('#xsheet #mm-fok').addEventListener('click',function(){var d=($('#xsheet #mm-d')||{}).value||m.d;if(e!==m.e)m.dc=mmAuj();m.e=e;m.d=d;X.xretour()});
   var dl=$('#xsheet #mm-del');dl.addEventListener('click',function(){if(!arm){arm=1;dl.querySelector('b').textContent='Encore pour retirer';dl.classList.add('on');setTimeout(function(){if(dl.isConnected){arm=0;dl.querySelector('b').textContent='Retirer';dl.classList.toggle('on',false)}},3500);return}
    S._mach=S._mach.filter(function(y){return y.id!==id});X.xretour()})},true)}
+var MM_FAMS=[['perc','Perçage','perfo',['perce','percu','pangl','perfo','piq','carot']],['viss','Vissage','visse',['visse','choc','boul','plaq','cliq']],['scie','Sciage','scie',['scie','plong','scsau','sabre','onglet','table','ruban','isol','tronc','decoup','carre','cisa','rainu']],['meul','Meulage','meul',['meul','mdroit','polis']],['ponc','Ponçage et rabot','exc',['exc','vibp','delta','bande','ponc','rabot']],['bois','Défonceuse et multi','defon',['defon','lamel','multi']],['fix','Fixation et sertissage','cloue',['cloue','rivet','mastic','sert','coupc']],['mes','Mesure et laser','laser',['laser','tele','detec']],['chan','Chantier','aspi',[]]];
+function mmFam(k){for(var i=0;i<MM_FAMS.length-1;i++)if(MM_FAMS[i][3].indexOf(k)>=0)return MM_FAMS[i][0];return 'chan'}
 /* choisir une machine : marques → familles → modèles (comme « Ajouter du matériel »), ou la recherche */
 function mmChoisir(cb){if(!window.PCMACH)return;var MKS=PCMACH.marques,MK=null,FAM=null,q='';
- var FAMS=[['perc','Perçage','perfo',['perce','percu','pangl','perfo','piq','carot']],['viss','Vissage','visse',['visse','choc','boul','plaq','cliq']],['scie','Sciage','scie',['scie','plong','scsau','sabre','onglet','table','ruban','isol','tronc','decoup','carre','cisa','rainu']],['meul','Meulage','meul',['meul','mdroit','polis']],['ponc','Ponçage et rabot','exc',['exc','vibp','delta','bande','ponc','rabot']],['bois','Défonceuse et multi','defon',['defon','lamel','multi']],['fix','Fixation et sertissage','cloue',['cloue','rivet','mastic','sert','coupc']],['mes','Mesure et laser','laser',['laser','tele','detec']],['chan','Chantier','aspi',[]]],
-  famDe=function(k){for(var i=0;i<FAMS.length-1;i++)if(FAMS[i][3].indexOf(k)>=0)return FAMS[i][0];return 'chan'},LQ=PCMACH.liste;
+ var FAMS=MM_FAMS,famDe=mmFam,LQ=PCMACH.liste;
  var tk=function(x){return '<button type="button" class="mt-t mt-c mt-mkt mt-mkn" style="--mk:'+x.c+'" data-mcmk="'+esc(x.m)+'"><b>'+(x.t?'<span class="mt-mkl">'+esc(x.m)+'</span><span class="mt-mkc">'+esc(x.t)+'</span>':esc(x.m))+'</b><small>'+x.n+' machines</small></button>'},
   tf=function(y,n){return '<button type="button" class="mt-t mt-c mt-mq mt-fam" style="--mk:'+PCMACH.couleur(MK)+'" data-mcfam="'+y[0]+'"><span class="mt-i">'+matIc(y[2])+'<i class="mt-mkd"></i></span><b>'+esc(y[1])+'</b><small>'+n+' modèle'+(n>1?'s':'')+'</small></button>'},
   tm=function(x){return '<button class="mt-t mt-c mt-mq" style="--mk:'+PCMACH.couleur(x.m)+'" type="button" data-mcm="'+esc(x.id)+'"><span class="mt-i">'+matIc(x.k)+'<i class="mt-mkd"></i></span><em class="mt-mkm">'+esc(PCMACH.court(x.m))+'</em><b>'+esc(x.r)+'</b><small>'+esc(x.c||x.p)+'</small></button>'},
@@ -463,7 +466,13 @@ function mmChoisir(cb){if(!window.PCMACH)return;var MKS=PCMACH.marques,MK=null,F
   $('#mc-bk').addEventListener('click',function(){page(FAM?MK:null)});
   $('#mc-g').addEventListener('click',function(ev){var b=ev.target.closest('[data-mcmk],[data-mcfam],[data-mcm]');if(!b)return;
    if(b.dataset.mcmk)page(b.dataset.mcmk);else if(b.dataset.mcfam)page(MK,b.dataset.mcfam);else prend(b.dataset.mcm)})},true)}
-window.PCMonMat={ouvrir:monMatOuvrir,poser:function(){mmPoser()},q:mmQ};
+window.PCMonMat={ouvrir:monMatOuvrir,poser:function(){mmPoser()},q:mmQ,
+ /* 27/12 pour la feuille du nouvel Espace (v2.js) : les mêmes données et le même enregistrement que la grille d'avant */
+ v2:{etat:function(){var S=JSON.parse(JSON.stringify(monMat()));if(!Array.isArray(S._mach))S._mach=[];return S},
+  outils:function(){return MATC.filter(function(x){return x[0]!=='autre'&&!x[4]}).map(function(x){return {k:x[0],n:x[1],i:SVG(x[2])}})},
+  ic:matIc,nom:function(k){return matCat(k)[1]},E:MM_E,OU:MM_OU,jour:mmJour,auj:mmAuj,mach:mmX,fams:MM_FAMS,fam:mmFam,sans:sansAc,
+  enregistrer:function(S){var n=Object.keys(S).filter(function(k){return k!=='_mach'&&S[k]&&S[k].q>0}).length+S._mach.length;X.lsSet(MM_K,S);mmPoser(true);
+   X.toast('Mon matériel enregistré',n?n+(n>1?' outils':' outil')+' : ils passent « à prendre » sur vos chantiers':'Aucun outil')}}};
 function lierMat(c){$$('#chx [data-mati]').forEach(function(b){b.addEventListener('click',function(){matFenetre(c,+b.dataset.mati)})});
  var a=$('#chx [data-matall]');if(a)a.addEventListener('click',function(){matTout(c)});
  [$('#ch-madd'),$('#chx [data-matadd]')].forEach(function(b){if(b)b.addEventListener('click',function(){matAjout(c)})})}

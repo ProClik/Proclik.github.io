@@ -775,7 +775,7 @@ var PG={
 /* go de Cyril 4/12 14h17 : tout l'Espace au nouveau style pour tout le monde (6/12 : l'ancien n'existe plus) */
 /* la barre d'état de l'iPhone prend la couleur du bloc noir (le noir monte jusqu'en haut) */
 (function(){var m=d.querySelector('meta[name="theme-color"]');if(!m){m=d.createElement("meta");m.name="theme-color";d.head.appendChild(m)}
- var f=function(){if(!tel())return;var c=root.getAttribute("data-theme")==="dark"?(root.classList.contains("rf-inv")?"#0A0A0B":"#1C1C1E"):"#262628";if(m.content!==c)m.content=c};f();new MutationObserver(f).observe(root,{attributes:true,attributeFilter:["data-theme","class"]})})();
+ var f=function(){if(!tel())return;/* 27/12 nouvel Espace : la bande de l'heure prend la couleur de l'ambiance (v2.js pose --v-bg), plus le noir de l'Espace d'avant */var v2c=root.classList.contains("v2")&&getComputedStyle(root).getPropertyValue("--v-bg").trim();if(v2c){if(m.content!==v2c)m.content=v2c;return}var c=root.getAttribute("data-theme")==="dark"?(root.classList.contains("rf-inv")?"#0A0A0B":"#1C1C1E"):"#262628";if(m.content!==c)m.content=c};f();new MutationObserver(f).observe(root,{attributes:true,attributeFilter:["data-theme","class"]})})();
 /* une fenêtre qui prend tout l'écran (fiche, Réglages, Mes plans…) a son haut en bloc noir, comme une page */
 /* les fenêtres pleine page (fiche client, pré-devis, facture, Réglages, Mes plans) : l'essentiel aussi dans le bloc noir du haut (Cyril 4/12 10h35) */
 function xsHero(x){var xi=$("#x-in",x),hd=$(".xhead",x);if(!xi||!hd)return;var o=null,act="",bk=$("#x-back",x),sous=bk&&!bk.hidden;
