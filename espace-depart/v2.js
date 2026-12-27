@@ -2110,6 +2110,7 @@ function ouverte(){var L=d.querySelectorAll(SEL);for(var i=L.length-1;i>=0;i--){
 function verifie(){if(!R.classList.contains("v2"))return;var f=ouverte(),c;
   if(f){var t=.22;for(var k in VO)if(f.classList.contains(k)){t=VO[k];break}var a=hx(base());if(!a)return;c="rgb("+a.map(function(v,i){return Math.round(v*(1-t)+[20,21,24][i]*t)}).join(",")+")"}
   else c=base();
-  if(der===null)der=f?base():c;if(c!==der){bande(c);der=c}}
+  if(der===null)der=f?base():c;if(c!==der){bande(c);der=c;setTimeout(function(){if(der===c)bande(c)},900)}}/* 27/12 21h35 capture Cyril : bande restée assombrie après fermeture → on repose la bonne couleur 0,9 s après, une fois la fenêtre partie */
+d.addEventListener("visibilitychange",function(){if(!d.hidden&&der)setTimeout(function(){bande(der)},120)});
 var tm=0;new MutationObserver(function(){if(!tm)tm=setTimeout(function(){tm=0;verifie()},16)}).observe(d.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});/* 27/12 20h Cyril « pas immédiatement » : la fenêtre perd .on / prend hidden AVANT d'être retirée → on suit la classe, plus le retrait 0,26 s après */
 })();
