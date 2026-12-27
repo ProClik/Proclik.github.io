@@ -1083,6 +1083,8 @@ html.rf-fluide :is(#v2,.v2-mc) button:not(.v2-m,.v2-j,.v2-tfl,.v2-gtl,.v2-gtr,#v
 #v2 .v2-rsi{margin:10px 6px 0;font-size:var(--v-t12);line-height:1.4;color:var(--v-mu)}
 html.v2-xs #v2 .v2-rsw .vl-r{min-height:46px;padding-top:6px;padding-bottom:6px}
 html.v2-rso #v2-plus{opacity:0;pointer-events:none}
+/* 27/12 (vidéo Cyril) : Mon compte ouvert, le + se voyait flou sous la feuille (tache claire en bas) */
+html.v2-mco #v2-plus{opacity:0;visibility:hidden;pointer-events:none}
 #v2 .v2-rsw .v2-rs3 .fm-f{justify-content:center;gap:6px;padding:0 8px}
 #v2 .v2-rsw .v2-rsph{gap:8px;min-height:0}
 #v2 .v2-rsw .v2-dcr{width:100%;border:0;background:transparent;color:var(--v-tx);font:inherit;text-align:left}
