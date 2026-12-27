@@ -296,13 +296,16 @@ function ambLit(){if(AMB)return AMB;var o={};try{o=JSON.parse(localStorage.getIt
   if(!o.a)o.a=R.getAttribute("data-theme")==="dark"?"g":"jour";AMB={a:o.a,jc:o.jc||"acier",js:o.js||"n",ns:o.ns||"t",bl:o.bl||"",fd:o.fd||"mat",lc:o.lc||"petrole"};return AMB}
 function ambNuitAuto(){var h=new Date().getHours();return h>=20||h<7}
 function ambVars(){return PCAMB.vars(ambLit(),ambNuitAuto())}
-var AMBV=[];
+var AMBV=[],AMBTC="";
 function ambAppliquer(){var o=ambVars(),st=R.style;AMBV.forEach(function(k){if(!(k in o.V))st.removeProperty(k)});AMBV=Object.keys(o.V);AMBV.forEach(function(k){st.setProperty(k,o.V[k])});
   ["jour","nuit","mat","lis","lisc"].forEach(function(c){R.classList.toggle("v2-a-"+c,(" "+o.cls+" ").indexOf(" "+c+" ")>=0)});
   var dk=R.getAttribute("data-theme")==="dark";if(o.dk!==dk&&window.pcTheme){try{pcTheme()}catch(e){}}
   var m=d.querySelector('meta[name="theme-color"]'),tc=o.V["--v-bg"]||getComputedStyle(R).getPropertyValue("--v-bg").trim()||"#F2F3F4";
   /* 27/12 l'iPhone (appli de l'écran d'accueil) ne relit pas une couleur changée sur place : on remplace la balise par une neuve */
   if(!m||m.content!==tc){var m2=d.createElement("meta");m2.name="theme-color";m2.content=tc;if(m)m.parentNode.replaceChild(m2,m);else d.head.appendChild(m2)}
+  /* 27/12 l'iPhone (iOS 26) relit la couleur de la bande de l'heure seulement quand un calque apparaît ou disparaît tout en haut :
+     au changement d'ambiance, on pose une fine bande de la nouvelle couleur puis on l'enlève, il relit alors la bonne couleur */
+  if(AMBTC&&AMBTC!==tc){var sb=d.createElement("div");sb.setAttribute("aria-hidden","true");sb.style.cssText="position:fixed;left:0;right:0;top:0;height:max(env(safe-area-inset-top,0px),12px);background:"+tc+";z-index:2147483101;pointer-events:none";d.body.appendChild(sb);setTimeout(function(){sb.remove()},600)}AMBTC=tc;
   /* 27/12 l'iPhone lit la couleur de la bande de l'heure à l'ouverture : on la garde pour la poser dès la prochaine (index.html) */
   if(!/(^|; )pc-v2-tc=/.test(d.cookie)||d.cookie.indexOf("pc-v2-tc="+tc)<0){try{d.cookie="pc-v2-tc="+tc+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}}}
 function ambPose(k,v){var A=ambLit();A[k]=v;try{localStorage.setItem(AMBK,JSON.stringify(A))}catch(e){}ambAppliquer();vibre();dessineMC()}
