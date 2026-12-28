@@ -1418,3 +1418,4 @@ html:not(.v2-tab) .v2-roue{clip-path:inset(-40px max(12px,calc(50% - var(--v-pas
 #v2 .v2-tlB .crb path.fu{stroke:var(--v-crb);stroke-width:1.2px;stroke-dasharray:2 3;opacity:.35}
 #v2 .v2-tlB.ca .crb{height:32%}
 @media (max-height:700px){#v2 .v2-tlB.ca .sub.rs{display:block;font-size:var(--v-t10-5);margin-top:1px}#v2 .v2-tlB.ca .crb{height:30%}}
+#v2 .v2-tlB.ca .sub.rs b{font-weight:600;color:var(--v-tx)}#v2 .v2-tlB.ca .sub.rs b.bas{color:var(--v-pastille)}

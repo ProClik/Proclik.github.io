@@ -749,17 +749,16 @@ function tuilesB(t){TBT=t;var j=plusJ(t,1),E=evs(iso(j)),S=caData();
   h+='<button type="button" class="v2-tlB ca" data-v2ca="1" aria-label="'+(an?"Voir le mois":"Voir l’année")+'"><span class="hd"><b>'+(an?t.getFullYear():esc(cap(MO[m])))+"</b>";
   if(S.charge)return h+'</span><span class="big sm">…</span><span class="sub">Vos factures arrivent</span></button></div>';
   var v=an?S.M.slice(0,S.c+1).reduce(function(a,b){return a+b},0):S.M[S.c],dp=an?S.DM.slice(0,S.c+1).reduce(function(a,b){return a+b},0):S.DM[S.c],e=eurE(v),r=v-dp;
-  var ke=function(x){x=Math.abs(x);return x>=1000?(Math.round(x/100)/10).toLocaleString("fr-FR")+" k€":Math.round(x).toLocaleString("fr-FR")+" €"};
   h+='<i class="pl">'+(an?"Mois":t.getFullYear())+" ›</i></span>"+
-    '<span class="big">'+esc(e[0])+"<small>"+esc(e[1])+'</small></span><span class="sub rs">'+(v>0||dp>0?(r<0?"Perte "+ke(r):"Il vous reste "+ke(r))+(v>0?" · "+Math.round(r/v*100)+" %":""):"Rien d’encaissé")+"</span>";
+    '<span class="big">'+esc(e[0])+"<small>"+esc(e[1])+'</small></span><span class="sub rs">'+(v>0?'<b class="'+(r<0?"bas":"")+'">'+(r<0?"−":"")+Math.abs(Math.round(r/v*100))+" %</b>":"")+"</span>";
   var W=200,Hh=60,P,lab;
   if(an){var V=S.M.slice(0,S.c+1),mx=Math.max.apply(null,V.concat([1]))*1.08;P=V.map(function(y,k){return [k*W/11,Hh-2-y/mx*(Hh-8)]});lab=["Janv.",cap(MO[S.c]).slice(0,3)+"."]}
   else{var fin=new Date(t.getFullYear(),m+1,0).getDate(),n=t.getDate(),cu=0,Q=[];for(var dd0=1;dd0<=n;dd0++){cu+=S.J[dd0]||0;Q.push([(dd0-1)/(fin-1)*W,cu])}var mx2=Math.max(cu,1)*1.1;
-    P=[];Q.forEach(function(q,k){var y=Hh-2-q[1]/mx2*(Hh-8);if(k)P.push([q[0],P[P.length-1][1]]);P.push([q[0],y])});lab=["1er",String(fin)]}
+    /* courbe douce, sans marches (Cyril 28/12) : un point par semaine + aujourd'hui */
+    P=Q.filter(function(q,k){return k===0||k===Q.length-1||k%7===0&&Q.length-1-k>=3}).map(function(q){return [q[0],Hh-2-q[1]/mx2*(Hh-8)]});lab=["1er",String(fin)]}
   if(P.length<2)P=[[0,P[0][1]],[W/11,P[0][1]]];
   var dd="M"+P[0][0].toFixed(1)+" "+P[0][1].toFixed(1);
-  if(an)for(var i=1;i<P.length;i++){var a=P[i-1],b=P[i],cx=(a[0]+b[0])/2;dd+=" C"+cx.toFixed(1)+" "+a[1].toFixed(1)+" "+cx.toFixed(1)+" "+b[1].toFixed(1)+" "+b[0].toFixed(1)+" "+b[1].toFixed(1)}
-  else for(var i2=1;i2<P.length;i2++)dd+=" L"+P[i2][0].toFixed(1)+" "+P[i2][1].toFixed(1);
+  for(var i=1;i<P.length;i++){var a=P[i-1],b=P[i],cx=(a[0]+b[0])/2;dd+=" C"+cx.toFixed(1)+" "+a[1].toFixed(1)+" "+cx.toFixed(1)+" "+b[1].toFixed(1)+" "+b[0].toFixed(1)+" "+b[1].toFixed(1)}
   var L=P[P.length-1];
   h+='<span class="crb"><svg viewBox="0 0 '+W+" "+Hh+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="v2cgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--v-crb)" stop-opacity=".24"/><stop offset="1" stop-color="var(--v-crb)" stop-opacity="0"/></linearGradient></defs>'+
     '<path class="ar" d="'+dd+" L"+L[0].toFixed(1)+" "+Hh+" L0 "+Hh+' Z" fill="url(#v2cgB)"/><path class="gl" d="'+dd+'" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path class="ln" d="'+dd+'" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+
