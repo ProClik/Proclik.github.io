@@ -719,7 +719,7 @@ RENDU.accueil=function(v,el){if(tabOn()){el.classList.add("v2-pgT");var hT=accTa
 function inits(n){var w=String(n||"").replace(/^(m\.|mme|mr|m|mlle|sci|sarl|sas|eurl)\s+/i,"").split(/[\s\-']+/).filter(Boolean);return ((w[0]||"").charAt(0)+(w[1]||"").charAt(0)).toUpperCase()||"?"}
 function joursDe(s){var x=null;try{x=dateFa({date:s})}catch(_){}if(!x)return null;return Math.max(0,Math.round((auj()-x)/864e5))}
 var AFG=[["devis","Devis","Devis"],["factures","Factures","Factures"]],AFX={chantiers:["Chantiers","Chantiers"],achats:["Achats","Achats"],depenses:["Dépenses","Dépenses"],clients:["Clients","Clients"]};
-function afB(C){var h='<div class="v2-cd v2-af v2-afB"><div class="v2-hd"><b>À faire</b><span>· '+C.length+'</span><span class="sp"></span>'+(C.length>1?'<button type="button" class="v2-tv" data-v2="toutvoir">Tout voir ›</button>':"")+"</div>";
+function afB(C){var h='<div class="v2-cd v2-af v2-afB'+(C.length?"":" vide")+'"><div class="v2-hd"><b>À faire</b><span>· '+C.length+'</span><span class="sp"></span>'+(C.length>1?'<button type="button" class="v2-tv" data-v2="toutvoir">Tout voir ›</button>':"")+"</div>";
   if(!C.length)h+='<div class="v2-afh calme"><span class="ri">'+ic("ok",1.6)+'</span><div class="x"><b>Tout est à jour</b><span>Rien à faire de plus aujourd’hui</span></div></div>';
   else{var c=C[0],jr=c.env?joursDe(c.env):null,cli=c.cli||"";
     var t1=c.r&&cli?cli+" · "+c.m:c.v1+" "+c.v2,t2=c.r?"Facture en retard"+(jr?" · envoyée il y a "+jr+" jour"+(jr>1?"s":""):c.env?" · envoyée "+c.env:""):(c.s||c.e||"");
