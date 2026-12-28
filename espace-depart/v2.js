@@ -2249,31 +2249,38 @@ var PX={x:innerWidth/2,y:innerHeight-60};D.addEventListener("pointerdown",functi
 var RC=false;function recul(on){if(true||FX!=="a"||RC===on)return;RC=on;D.querySelectorAll("#v2>.v2-haut,#v2>.v2-roue,#v2>.v2-pages").forEach(function(e){var r=e.getBoundingClientRect();
     e.style.transformOrigin=(innerWidth/2-r.left)+"px "+(innerHeight*.55-r.top)+"px";e.getAnimations().forEach(function(a){if(a.id==="recul")a.cancel()});
     var a=e.animate(on?[{scale:"1"},{scale:".93"}]:[{scale:".93"},{scale:"1"}],{duration:on?500:380,easing:on?"cubic-bezier(.2,.9,.2,1)":CB,fill:on?"forwards":"none"});a.id="recul"})}
-function entre(s,v){
-  if(FX==="b"){s.animate([{transform:"translateY(48px) scale(.97)",opacity:0},{transform:"none",opacity:1}],{duration:380,easing:"cubic-bezier(.16,1,.3,1)"});if(v)v.animate([{opacity:0},{opacity:1}],{duration:260,easing:"ease-out"})}
+/* 28/12 18h06 vidéo de Cyril : sur l'iPhone la montée était déjà presque finie à la 1re image (le téléphone dessine la fenêtre ~0,3 s,
+   l'animation tournait pendant ce temps) → l'animation attend que la fenêtre soit dessinée (2 images) puis part de zéro */
+function lance(A,n){A=A.filter(Boolean);A.forEach(function(a){a.pause();a.currentTime=0});var k=0;requestAnimationFrame(function f(){if(++k<(n||2)){requestAnimationFrame(f);return}A.forEach(function(a){a.play()})})}
+function entre(s,v,w){var A=[];
+  if(FX==="b"){A.push(s.animate([{transform:"translateY(48px) scale(.97)",opacity:0},{transform:"none",opacity:1}],{duration:380,easing:"cubic-bezier(.16,1,.3,1)"}));if(v)A.push(v.animate([{opacity:0},{opacity:1}],{duration:260,easing:"ease-out"}))}
   else if(FX==="c"){var r=s.getBoundingClientRect(),ox=PX.x-r.left,oy=Math.min(PX.y-r.top,r.height);s._o=ox+"px "+oy+"px";s.style.transformOrigin=s._o;
-    s.animate([{transform:"scale(.3)",opacity:0},{opacity:1,offset:.35},{transform:"none",opacity:1}],{duration:440,easing:"cubic-bezier(.16,1,.3,1)"});if(v)v.animate([{opacity:0},{opacity:1}],{duration:300,easing:"ease-out"})}
-  else{/* 17h47 plus fluide : translate3d (calque à part), voile au même rythme que la feuille */s.animate([{transform:"translate3d(0,100%,0)"},{transform:"translate3d(0,0,0)"}],{duration:460,easing:CB});if(v)v.animate([{opacity:0},{opacity:1}],{duration:460,easing:CB})}
-  recul(true)}
+    A.push(s.animate([{transform:"scale(.3)",opacity:0},{opacity:1,offset:.35},{transform:"none",opacity:1}],{duration:440,easing:"cubic-bezier(.16,1,.3,1)"}));if(v)A.push(v.animate([{opacity:0},{opacity:1}],{duration:300,easing:"ease-out"}))}
+  else{/* 17h47 plus fluide : translate3d (calque à part), voile au même rythme que la feuille */A.push(s.animate(MONTE,{duration:460,easing:CB}));if(v)A.push(v.animate([{opacity:0},{opacity:1}],{duration:460,easing:CB}))}
+  lance(A,2);if(w){w._s=s;w._A=A}recul(true)}
+var MONTE=[{transform:"translate3d(0,100%,0)"},{transform:"translate3d(0,0,0)"}];
 function sort(s,v,dy){var h=s.getBoundingClientRect().height,a,du;
   if(FX==="b"&&!dy){du=220;a=s.animate([{transform:"none",opacity:1},{transform:"translateY(36px) scale(.98)",opacity:0}],{duration:du,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"})}
   else if(FX==="c"&&!dy){du=260;if(s._o)s.style.transformOrigin=s._o;a=s.animate([{transform:"none",opacity:1},{opacity:1,offset:.5},{transform:"scale(.3)",opacity:0}],{duration:du,easing:"cubic-bezier(.4,0,.6,1)",fill:"forwards"})}
   else{du=dy?240:320;a=s.animate([{transform:"translate3d(0,"+(dy||0)+"px,0)"},{transform:"translate3d(0,"+(h+30)+"px,0)"}],{duration:du,easing:dy?"cubic-bezier(.2,.6,.4,1)":"cubic-bezier(.4,0,.2,1)",fill:"forwards"})}
-  if(v)v.animate([{opacity:v.style.opacity||1},{opacity:0}],{duration:du,fill:"forwards"});return a}
+  var b=v?v.animate([{opacity:v.style.opacity||1},{opacity:0}],{duration:du,fill:"forwards"}):null;lance([a,b],dy?1:2);return a}
 function suit(){var n=0;V2.querySelectorAll(":scope>.v2-lgw,:scope>.v2-rsw,:scope>.v2-ev").forEach(function(w){var ev=!bas(w),o=vu(w)&&!!sh(w);if(o)n++;
-  if(o&&!w._vu&&(!ev||FX))entre(sh(w),vo(w));
+  if(o&&!w._vu&&(!ev||FX))entre(sh(w),vo(w),w);
+  /* la fenêtre s'est redessinée pendant sa montée (ex. « Pour quel client ? » qui range sa liste) : la nouvelle reprend la montée où elle en était */
+  else if(o&&w._vu&&w._A&&w._s&&sh(w)!==w._s&&!FX.match(/[bc]/)){var a0=w._A[0],ns=sh(w);w._s=ns;if(a0&&a0.playState!=="finished"){var a1=ns.animate(MONTE,{duration:460,easing:CB});a1.currentTime=a0.playState==="paused"?0:a0.currentTime;if(a0.playState==="paused")lance([a1],2);w._A=[a1].concat(w._A.slice(1))}}
   else if(ev&&FX&&!o&&w._vu&&!w._parti&&w.isConnected){var s=sh(w);if(s)sort(s,vo(w),0)}
   w._vu=o});if(!n)recul(false)}
 var tm=0;(function attend(){V2=D.getElementById("v2");if(!V2){setTimeout(attend,200);return}
-  new (window.PCMutationObserverOrig||MutationObserver)(function(){if(!tm)tm=requestAnimationFrame(function(){tm=0;suit()})}).observe(V2,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});suit()})();
+  /* 18h06 : tout de suite (avant que l'image soit dessinée), sinon la fenêtre se montrait 1 image en place avant de monter */new (window.PCMutationObserverOrig||MutationObserver)(function(){suit()}).observe(V2,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});suit()})();
 /* départ : on garde une copie de la feuille qui redescend, si la vraie a été cachée ou vidée par la fermeture */
 function fant(w,dy){var s=sh(w);if(!s)return;var g=w.cloneNode(true);g.classList.add("v2-fant");g.hidden=false;g.setAttribute("aria-hidden","true");g.style.pointerEvents="none";
   var g0=g.querySelector(":scope>.vl-sh"),gv=g.querySelector(":scope>.vl-veil");if(g0&&s._o)g0._o=s._o;
-  return function(){if(w.isConnected&&!w.hidden&&sh(w)===s&&s.isConnected)return;w.parentNode&&w.parentNode.appendChild(g);if(!g0){g.remove();return}
+  return function(){if(w.isConnected&&vu(w)&&sh(w))return;w.parentNode&&w.parentNode.appendChild(g);if(!g0){g.remove();return}
     g0.style.transform="";var a=sort(g0,gv,dy||0);a.onfinish=function(){g.remove()};setTimeout(function(){g.remove()},700)}}
 var NOCL=0;
 D.addEventListener("click",function(e){if(Date.now()<NOCL){e.stopPropagation();e.preventDefault();NOCL=0;return}
-  var t=e.target.closest&&e.target.closest(".vl-x,.vl-veil");if(!t)return;var w=t.parentNode&&t.parentNode.closest(".v2-lgw,.v2-rsw");if(!w||w.classList.contains("v2-fant")||w._glisse)return;
+  /* 18h06 : toute touche dans une feuille (Plus tard, un choix…) peut la fermer → la copie redescend aussi dans ces cas-là */
+  var w=e.target.closest&&e.target.closest("#v2>.v2-lgw,#v2>.v2-rsw");if(!w||!vu(w)||w.classList.contains("v2-fant")||w._glisse)return;
   var f=fant(w,0);if(f)Promise.resolve().then(f)},true);
 /* glisser vers le bas pour fermer */
 var G=null;
