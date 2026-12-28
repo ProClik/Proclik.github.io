@@ -733,25 +733,38 @@ function afB(C){var h='<div class="v2-cd v2-af v2-afB"><div class="v2-hd"><b>À 
   h+='<div class="v2-afp">'+AFG.concat([[x,AFX[x][0],AFX[x][1]]]).map(function(g){var n=N[g[0]]||0;
     return '<button type="button" class="'+(n?"":"ok")+'" data-v2go="'+g[0]+'"><span class="o">'+ic(g[2],1.6)+(n?"<sup>"+n+"</sup>":"")+'</span><span class="l">'+esc(g[1])+"</span></button>"}).join("")+"</div>";
   return h+"</div>"}
-function tuilesB(t){var j=plusJ(t,1),E=evs(iso(j)),S=caData();
+var CAV=(function(){try{return localStorage.getItem("pc-v2-cav")||"m"}catch(_){return "m"}})(),TBT=null;
+function tuilesB(t){TBT=t;var j=plusJ(t,1),E=evs(iso(j)),S=caData();
   var h='<div class="v2-tlsB"><button type="button" class="v2-tlB" data-v2go="planning"><span class="hd"><b>Demain</b><i class="pl'+(E.length?"":" gr")+'">'+(E.length?E.length+" rdv":"Libre")+"</i></span>"+
     '<span class="big">'+(E.length?esc(hh(E[0].s)):"Libre")+'</span><span class="sub">'+esc(E.length?E[0].t:"Rien de prévu "+JL[j.getDay()])+"</span>";
-  var x0=7.5,x1=18.5,X=function(m){return Math.max(0,Math.min(100,(m/60-x0)/(x1-x0)*100))};
-  h+='<span class="frise'+(E.length?"":" vide")+'">'+(E.length?E.map(function(e,i){var a=X(A.hm(e.s)),b=X(A.hm(e.e||e.s)+(e.e?0:60));return '<i class="'+(i?"":"o")+'" style="left:'+a.toFixed(1)+"%;width:calc("+Math.max(3,b-a).toFixed(1)+'% - 2px)"></i>'}).join(""):"<em>Toute la journée</em>")+"</span>"+
-    '<span class="hh"><span style="left:'+X(480).toFixed(1)+'%">8h</span><span style="left:'+X(720).toFixed(1)+'%">12h</span><span style="left:'+X(960).toFixed(1)+'%">16h</span></span></button>';
-  h+='<button type="button" class="v2-tlB ca" data-v2go="factures"><span class="hd"><b>'+esc(cap(MO[t.getMonth()]))+"</b>";
+  /* 2e ligne : le rdv suivant, sinon où et jusqu'à quand (choix Cyril 28/12) */
+  if(E.length){var lu=String(E[0].w||"").split("·")[0].trim(),s2=E.length>1?"puis "+hh(E[1].s)+" · "+(E[1].t||""):[lu,E[0].e?"jusqu’à "+hh(E[0].e):""].filter(Boolean).join(" · ");if(s2)h+='<span class="sub s2">'+esc(s2)+"</span>"}
+  /* frise = une case par heure de 8h à 18h, 1er rdv doré (choix Cyril 28/12) */
+  var Xc=function(k){return ((k-8+.5)/11*100).toFixed(1)},ce="";
+  if(E.length)for(var k=8;k<19;k++){var cl="";E.forEach(function(e,i){var a=A.hm(e.s)/60,b=e.e?A.hm(e.e)/60:a+1;if(!cl&&a<k+1&&b>k)cl=i?"r":"o"});ce+='<i class="c'+(cl?" "+cl:"")+'"></i>'}
+  h+='<span class="frise'+(E.length?" cel":" vide")+'">'+(E.length?ce:"<em>Toute la journée</em>")+"</span>"+
+    '<span class="hh"><span style="left:'+Xc(8)+'%">8h</span><span style="left:'+Xc(12)+'%">12h</span><span style="left:'+Xc(16)+'%">16h</span></span></button>';
+  /* tuile du chiffre : le mois jour par jour, un appui = l'année (choix Cyril 28/12), avec ce qu'il vous reste sur les deux */
+  var an=CAV==="a",m=t.getMonth();
+  h+='<button type="button" class="v2-tlB ca" data-v2ca="1" aria-label="'+(an?"Voir le mois":"Voir l’année")+'"><span class="hd"><b>'+(an?t.getFullYear():esc(cap(MO[m])))+"</b>";
   if(S.charge)return h+'</span><span class="big sm">…</span><span class="sub">Vos factures arrivent</span></button></div>';
-  var v=S.M[S.c],e=eurE(v),pv=S.c?S.M[S.c-1]:0;
-  h+=(S.em==null?"":'<i class="pl">'+(S.em<0?"↘ ":"↗ +")+Math.abs(S.em)+" %</i>")+"</span>"+
-    '<span class="big">'+esc(e[0])+"<small>"+esc(e[1])+'</small></span><span class="sub">'+(S.c?esc(pv>0?cap(MO[S.c-1]):["Janv.","Févr.","Mars","Avr.","Mai","Juin","Juil.","Août","Sept.","Oct.","Nov.","Déc."][S.c-1])+" : "+(pv>0?(Math.round(pv/100)/10).toLocaleString("fr-FR")+" k€":"aucune facture"):"Depuis le 1er")+"</span>";
-  var V=S.M.slice(0,S.c+1),mx=Math.max.apply(null,V.concat([1]))*1.08,W=200,Hh=60,P=V.map(function(y,k){return [k*W/11,Hh-2-y/mx*(Hh-8)]});
+  var v=an?S.M.slice(0,S.c+1).reduce(function(a,b){return a+b},0):S.M[S.c],dp=an?S.DM.slice(0,S.c+1).reduce(function(a,b){return a+b},0):S.DM[S.c],e=eurE(v),r=v-dp;
+  var ke=function(x){x=Math.abs(x);return x>=1000?(Math.round(x/100)/10).toLocaleString("fr-FR")+" k€":Math.round(x).toLocaleString("fr-FR")+" €"};
+  h+='<i class="pl">'+(an?"Mois":t.getFullYear())+" ›</i></span>"+
+    '<span class="big">'+esc(e[0])+"<small>"+esc(e[1])+'</small></span><span class="sub rs">'+(v>0||dp>0?(r<0?"Perte "+ke(r):"Il vous reste "+ke(r))+(v>0?" · "+Math.round(r/v*100)+" %":""):"Rien d’encaissé")+"</span>";
+  var W=200,Hh=60,P,lab;
+  if(an){var V=S.M.slice(0,S.c+1),mx=Math.max.apply(null,V.concat([1]))*1.08;P=V.map(function(y,k){return [k*W/11,Hh-2-y/mx*(Hh-8)]});lab=["Janv.",cap(MO[S.c]).slice(0,3)+"."]}
+  else{var fin=new Date(t.getFullYear(),m+1,0).getDate(),n=t.getDate(),cu=0,Q=[];for(var dd0=1;dd0<=n;dd0++){cu+=S.J[dd0]||0;Q.push([(dd0-1)/(fin-1)*W,cu])}var mx2=Math.max(cu,1)*1.1;
+    P=[];Q.forEach(function(q,k){var y=Hh-2-q[1]/mx2*(Hh-8);if(k)P.push([q[0],P[P.length-1][1]]);P.push([q[0],y])});lab=["1er",String(fin)]}
   if(P.length<2)P=[[0,P[0][1]],[W/11,P[0][1]]];
-  var dd="M"+P[0][0].toFixed(1)+" "+P[0][1].toFixed(1);for(var i=1;i<P.length;i++){var a=P[i-1],b=P[i],cx=(a[0]+b[0])/2;dd+=" C"+cx.toFixed(1)+" "+a[1].toFixed(1)+" "+cx.toFixed(1)+" "+b[1].toFixed(1)+" "+b[0].toFixed(1)+" "+b[1].toFixed(1)}
+  var dd="M"+P[0][0].toFixed(1)+" "+P[0][1].toFixed(1);
+  if(an)for(var i=1;i<P.length;i++){var a=P[i-1],b=P[i],cx=(a[0]+b[0])/2;dd+=" C"+cx.toFixed(1)+" "+a[1].toFixed(1)+" "+cx.toFixed(1)+" "+b[1].toFixed(1)+" "+b[0].toFixed(1)+" "+b[1].toFixed(1)}
+  else for(var i2=1;i2<P.length;i2++)dd+=" L"+P[i2][0].toFixed(1)+" "+P[i2][1].toFixed(1);
   var L=P[P.length-1];
   h+='<span class="crb"><svg viewBox="0 0 '+W+" "+Hh+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="v2cgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--v-crb)" stop-opacity=".24"/><stop offset="1" stop-color="var(--v-crb)" stop-opacity="0"/></linearGradient></defs>'+
-    '<path class="ar" d="'+dd+" L"+L[0].toFixed(1)+" "+Hh+" L0 "+Hh+' Z" fill="url(#v2cgB)"/><path class="gl" d="'+dd+'" fill="none" vector-effect="non-scaling-stroke"/><path class="ln" d="'+dd+'" fill="none" vector-effect="non-scaling-stroke"/>'+
-    '<path class="vl" d="M'+L[0].toFixed(1)+" "+L[1].toFixed(1)+" L"+L[0].toFixed(1)+" "+Hh+'" fill="none" vector-effect="non-scaling-stroke"/></svg>'+
-    '<i class="pt" style="left:'+(L[0]/W*100).toFixed(2)+"%;top:"+(L[1]/Hh*100).toFixed(2)+'%"></i></span><span class="crl"><span>Janv.</span><b>'+esc(cap(MO[S.c]).slice(0,3))+".</b></span></button></div>";
+    '<path class="ar" d="'+dd+" L"+L[0].toFixed(1)+" "+Hh+" L0 "+Hh+' Z" fill="url(#v2cgB)"/><path class="gl" d="'+dd+'" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path class="ln" d="'+dd+'" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+
+    '<path class="vl" d="M'+L[0].toFixed(1)+" "+L[1].toFixed(1)+" L"+L[0].toFixed(1)+" "+Hh+'" fill="none" vector-effect="non-scaling-stroke"/>'+(an?"":'<path class="fu" d="M'+L[0].toFixed(1)+" "+L[1].toFixed(1)+" L"+W+" "+L[1].toFixed(1)+'" fill="none" vector-effect="non-scaling-stroke"/>')+"</svg>"+
+    '<i class="pt" style="left:'+(L[0]/W*100).toFixed(2)+"%;top:"+(L[1]/Hh*100).toFixed(2)+'%"></i></span><span class="crl"><span>'+esc(lab[0])+"</span><b>"+esc(lab[1])+"</b></span></button></div>";
   return h}
 /* À faire prend la place libre jusqu'au + (tuiles comprises), identique pleine ou vide ; pastilles cachées si ça ne tient pas */
 function accTaille(el){if(!el||tabOn()||!el.classList.contains("v2-acB"))return;var a=$(".v2-afB",el),tl=$(".v2-tlsB",el);if(!a||!tl)return;
@@ -785,13 +798,15 @@ function eurE(n){var s=(Math.round((n||0)*100)/100).toLocaleString("fr-FR",{mini
 function dateFa(f,paye){var s=String((paye?(f.paye||f.paid_at||f.date||f.env):(f.date||f.env||f.cree))||"");var m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3],12);
   m=s.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);if(!m)return null;var t=auj(),y=m[3]?(+m[3]<100?2000+(+m[3]):+m[3]):t.getFullYear(),x=new Date(y,+m[2]-1,+m[1],12);if(!m[3]&&x>t)x.setFullYear(y-1);return x}
 /* chiffre d'affaires = factures PAYÉES de l'année, HT, avoirs déduits (vrai compte : PCV.factures ; démo : ses factures) */
-function caData(){var t=auj(),y=t.getFullYear(),M=[0,0,0,0,0,0,0,0,0,0,0,0],P=[0,0,0,0,0,0,0,0,0,0,0,0],enc=0,np=0,ht=function(f){try{return X.cf.ftot(f).ht}catch(e){return +f.ht||0}};
+function caData(){var t=auj(),y=t.getFullYear(),J=Array(32).fill(0),DM=[0,0,0,0,0,0,0,0,0,0,0,0],M=[0,0,0,0,0,0,0,0,0,0,0,0],P=[0,0,0,0,0,0,0,0,0,0,0,0],enc=0,np=0,ht=function(f){try{return X.cf.ftot(f).ht}catch(e){return +f.ht||0}};
   var VV=window.PCV&&PCV.factures,Lf=VV||(window.PCSANSDEMO?null:(F.fa?F.fa():[]));if(!Lf)return {charge:true,y:y};
   Lf.forEach(function(f){var h=VV?(+f.ht||0)*(f.type==="avoir"?-1:1):ht(f),paye=VV?f.statut==="paid":f.st==="payee";
     if(VV?(f.statut==="sent"||f.statut==="partial"):f.st==="attente")enc+=h;if(!paye)return;var dx=dateFa(f,true);if(!dx)return;
-    if(dx.getFullYear()===y){M[dx.getMonth()]+=h;np++}else if(dx.getFullYear()===y-1)P[dx.getMonth()]+=h});
+    if(dx.getFullYear()===y){M[dx.getMonth()]+=h;np++;if(dx.getMonth()===t.getMonth())J[dx.getDate()]+=h}else if(dx.getFullYear()===y-1)P[dx.getMonth()]+=h});
+  /* dépenses HT par mois (pour « Il vous reste ») */
+  try{((window.PCDEP&&PCDEP.liste&&PCDEP.liste())||[]).forEach(function(x){var j=String(x.j||"");if(+j.slice(0,4)!==y)return;var v=(+x.ttc||0)/(1+(+x.tva||0)/100);if(v)DM[+j.slice(5,7)-1]+=v})}catch(_){}
   var c=t.getMonth(),an=M.slice(0,c+1).reduce(function(a,b){return a+b},0),pr=P.slice(0,c+1).reduce(function(a,b){return a+b},0),f0=M.slice(0,c+1).findIndex(function(v){return v!==0});
-  return {M:M,c:c,y:y,np:np,an:an,ev:pr>0?Math.round((an-pr)/pr*100):null,em:c&&M[c-1]>0?Math.round((M[c]-M[c-1])/M[c-1]*100):null,moy:an/(c+1-Math.max(0,f0)),enc:enc}}
+  return {M:M,c:c,y:y,np:np,an:an,ev:pr>0?Math.round((an-pr)/pr*100):null,em:c&&M[c-1]>0?Math.round((M[c]-M[c-1])/M[c-1]*100):null,moy:an/(c+1-Math.max(0,f0)),enc:enc,J:J,DM:DM}}
 var CAM=null,CAS=null;
 function fl(v){return v==null?"":'<b class="v2-up'+(v<0?" bas":"")+'">'+(v<0?"↘ ":"↗ +")+Math.abs(v)+" %</b>"}
 function courbe(){var el=PAGE.accueil,z=el&&$(".v2-Tcz",el),S=CAS;if(!z||!S||S.charge)return;var r=z.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(w<20||h<20)return;
@@ -877,6 +892,7 @@ function faire(c){var g=c&&c.go;if(!g)return;
   if(g.accv){if(g.accv==="entretiens"){aller("clients");return}if(L.some(function(p){return p[0]===g.accv}))aller(g.accv);else{var b=$("#nb-"+g.accv);if(b)b.click()}}}
 V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest(".v2-pg");if(!pg)return;
   if(t.closest('a[href^="tel:"]')){vibre();return}
+  if((b=t.closest("[data-v2ca]"))){vibre();CAV=CAV==="a"?"m":"a";try{localStorage.setItem("pc-v2-cav",CAV)}catch(_){}var tl=b.closest(".v2-tlsB");if(tl&&TBT){var w=d.createElement("div");w.innerHTML=tuilesB(TBT);tl.parentNode.replaceChild(w.firstChild,tl)}return}
   if((b=t.closest("[data-v2nr]"))){vibre();var s0=b.dataset.v2nr,h1=p2(Math.min(23,+s0.slice(0,2)+1))+s0.slice(2);try{if(window.PCPLAN&&PCPLAN.fiche)PCPLAN.fiche({d:iso(plusJ(auj(),SELJ)),s:s0,e:h1});else aller("planning")}catch(_){aller("planning")}return}
   if((b=t.closest("[data-v2d]"))){SELJ=+b.dataset.v2d;SELE=null;vibre();remplir("accueil");return}
   if((b=t.closest("[data-v2e]"))){SELE=+b.dataset.v2e;vibre();remplir("accueil");return}
