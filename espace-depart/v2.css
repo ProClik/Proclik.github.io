@@ -1434,4 +1434,4 @@ html.v2-a-nuit #v2 .v2-tlB.ca .sub.rs b.bas,html.v2-a-lis #v2 .v2-tlB.ca .sub.rs
 /* icônes améliorées 28/12 */
 html.v2{--v-ica:#4f6a87}html.v2.v2-a-nuit,html.v2.v2-a-lis{--v-ica:#a9bccf}
 #v2 svg.v2-in .v2-inf,html.v2 svg.v2-in .v2-inf{fill:color-mix(in srgb,currentColor 9%,transparent)}
-#v2 svg.v2-in .v2-ina,html.v2 svg.v2-in .v2-ina{stroke:color-mix(in srgb,var(--v-ica) 60%,currentColor)}
+#v2 svg.v2-in .v2-ina,html.v2 svg.v2-in .v2-ina{stroke:currentColor}
