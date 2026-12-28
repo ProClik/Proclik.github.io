@@ -1344,7 +1344,8 @@ html.v2-a-lis #v2 .v2-afh.calme{background:transparent;box-shadow:inset 0 0 0 1p
 #v2 .v2-afp sup{position:absolute;right:-9px;top:-5px;font-size:10px;font-weight:600;color:var(--v-or);line-height:1}
 #v2 .v2-afp .l{font-size:10.5px;color:var(--v-rl,var(--v-sb));line-height:1}
 #v2 .v2-afp button.ok{opacity:.55}
-/* Liseuse : plus de cadre autour des pastilles (Cyril 28/12) */
+/* Liseuse : cadre autour des pastilles quand il y a à faire, sans cadre quand tout est à jour (Cyril 28/12) */
+html.v2-a-lis #v2 .v2-afB:not(.vide) .v2-afp{border-radius:var(--v-a12);box-shadow:inset 0 0 0 1px var(--v-k)}
 /* tuiles Demain + mois (C2) */
 #v2 .v2-tlsB{display:flex;gap:10px;margin:10px var(--v-marge) 0;--v-crb:var(--v-ac)}
 html.v2-a-nuit #v2 .v2-tlsB,html.v2-a-lis #v2 .v2-tlsB{--v-crb:color-mix(in srgb,var(--v-tx) 88%,transparent)}
@@ -1431,6 +1432,10 @@ html.v2-a-nuit #v2 .v2-tlB.ca .sub.rs b.bas,html.v2-a-lis #v2 .v2-tlB.ca .sub.rs
 /* SE : heures sous les cases de Demain (Cyril 28/12) */
 @media (max-height:700px){#v2 .v2-tlB:not(.ca) .frise{bottom:20px}#v2 .v2-tlB:not(.ca) .hh{display:block;bottom:5px;left:12px;right:12px;font-size:7.5px}}
 #v2 .v2-tlB.ca .sub.rs .mk{color:var(--v-mu);font-weight:500}
+/* mode nuit : carte d'À faire au gris de l'onglet choisi sous la roue (choix Cyril 28/12) */
+html.v2-a-nuit:not(.v2-a-lis) #v2 .v2-afh:not(.calme){background:var(--v-tu,#47484a);color:#fff;box-shadow:var(--v-acs)}
+html.v2-a-nuit:not(.v2-a-lis) #v2 .v2-afh:not(.calme) .bt.pl{background:#fff}
+html.v2-a-nuit:not(.v2-a-lis) #v2 .v2-afh:not(.calme) .bt.pl svg{color:#1d1e21}
 
 /* icônes améliorées 28/12 */
 html.v2{--v-ica:#4f6a87}html.v2.v2-a-nuit,html.v2.v2-a-lis{--v-ica:#a9bccf}
