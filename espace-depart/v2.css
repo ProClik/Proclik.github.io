@@ -33,13 +33,13 @@ html.v2 body{overflow:hidden}
 .v2-m{position:absolute;top:0;left:calc(50% - 36.5px);width:73px;height:97px;display:flex;flex-direction:column;align-items:center;will-change:transform}
 .v2-m[hidden]{display:none}
 .v2-m .o{position:relative;width:74px;height:74px;border-radius:var(--v-rond);display:grid;place-items:center;flex:0 0 auto}
-.v2-m svg{width:calc(20px + 4px * var(--z,0));height:calc(20px + 4px * var(--z,0));stroke-width:1.68;color:var(--v-ro)}
-.v2-m .l{white-space:nowrap;letter-spacing:-.01em;color:var(--v-rl);margin-top:-16px;font-size:calc((10.56px + 1.1px * var(--z,0)) * var(--v-zt,1));line-height:14px}
+.v2-m svg{width:calc(clamp(22px,calc(14px + 2.4vw),26px) + 4px * var(--z,0));height:calc(clamp(22px,calc(14px + 2.4vw),26px) + 4px * var(--z,0));stroke-width:1.68;color:var(--v-ro)}
+.v2-m .l{white-space:nowrap;letter-spacing:-.01em;color:var(--v-rl);margin-top:-16px;font-size:calc((clamp(10.8px,calc(8px + .9vw),12px) + 1.1px * var(--z,0)) * var(--v-zt,1));line-height:14px}
 .v2-m.c .l{font-weight:600;color:var(--v-tx)}
 .v2-m.c svg{color:var(--v-tx)}
 .v2-mw .v2-m .l,.v2-mw .v2-m svg{color:var(--v-act)!important}
 .v2-mw .v2-m .l{font-weight:600}
-.v2-m b{position:absolute;left:45px;top:26px;font-size:var(--v-t11-5);font-weight:600;line-height:14px;color:var(--v-or)}
+.v2-m b{position:absolute;left:calc(45px + clamp(2px,calc(2.4vw - 8px),6px));top:26px;font-size:var(--v-t11-5);font-weight:600;line-height:14px;color:var(--v-or)}
 .v2-mw .v2-m b{color:var(--v-act)}
 
 /* ---------- les pages : une bande, une page par cran de roue, qui suit le doigt ---------- */
@@ -459,8 +459,8 @@ html.v2-dbt .v2-Tri{width:48px;height:48px}
 .v2-Tdp{font-size:var(--v-t13);color:var(--v-mu);padding-left:64px}
 html.v2-tab #v2-plus{width:76px;height:76px;margin-left:-38px;bottom:calc(var(--v-bot) + 16px)}
 html.v2-tab #v2-plus svg{width:30px;height:30px}
-html.v2-tab .v2-roue .v2-m svg{width:calc(22px + 2px * var(--z,0));height:calc(22px + 2px * var(--z,0))}
-html.v2-tab .v2-m .l{font-size:calc((12px + 1.5px * var(--z,0)) * var(--v-zt,1))}
+html.v2-tab .v2-roue .v2-m svg{width:calc(26px + 4px * var(--z,0));height:calc(26px + 4px * var(--z,0))}
+html.v2-tab .v2-m .l{font-size:calc((12px + 1.1px * var(--z,0)) * var(--v-zt,1))}
 html.v2-tab #v2 .v2-ju{width:56px;height:56px;font-size:var(--v-t17)}
 #v2 .v2-T .v2-hd.v2-Tbg{padding:0 24px;background:var(--v-hd);border-radius:0}
 html.v2-dbt .v2-pages{left:0;right:0}
@@ -619,12 +619,12 @@ html.v2-grand .v2-pg[data-v="planning"]{overflow-y:auto;overscroll-behavior:cont
 .v2-evk span{flex:none;font-size:var(--v-t15);color:var(--v-mu)}.v2-evk b{min-width:0;font-size:var(--v-t15);font-weight:400;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v2-evg{margin-top:14px;border-radius:var(--v-a12);overflow:hidden}
 #v2 .v2-evg1{width:100%;display:flex;align-items:center;gap:14px;min-height:64px;padding:0 16px 0 18px;background:var(--v-g1)}
-#v2 .v2-evg1>svg:first-child{width:24px;height:24px;flex:none}
+#v2 .v2-evg1>svg:first-child{width:28px;height:28px;flex:none}
 .v2-evg1 span{flex:1;min-width:0}.v2-evg1 b{display:block;font-size:var(--v-t15);font-weight:500}.v2-evg1 small{display:block;font-size:var(--v-t12-5);color:var(--v-mu);margin-top:1px}
 #v2 .v2-evg1>svg:last-child{width:14px;height:14px;color:var(--v-mu)}
 .v2-evr{display:flex}
 #v2 .v2-evr button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;font-size:var(--v-t12-5)}
-#v2 .v2-evr button svg{width:24px;height:24px}
+#v2 .v2-evr button svg{width:28px;height:28px}
 #v2 .v2-evr button:nth-child(1){background:var(--v-g2)}#v2 .v2-evr button:nth-child(2){background:var(--v-g3)}#v2 .v2-evr button:nth-child(3){background:var(--v-g4)}#v2 .v2-evr button:nth-child(4){background:#F5F5F6}
 html.v2.v2-a-nuit #v2 .v2-evr button:nth-child(4){background:var(--v-g4)}
 @media (max-height:700px){.v2-evk>div{min-height:42px}.v2-evt{font-size:var(--v-t21)}#v2 .v2-evr button{min-height:62px}}
@@ -666,7 +666,7 @@ html.v2-grand #v2 .v2-ong:not(.v2-ongg) .v2-o.on{background:var(--v-cd);color:va
 .v2-ncs{font-size:var(--v-t13);color:var(--v-mu);margin:18px 2px 8px}
 #v2 .v2-ncl{width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:0 14px 0 12px;border-radius:var(--v-a20);background:var(--v-cd);box-shadow:inset 0 0 0 1px var(--v-g2);margin-bottom:8px;text-align:left}
 .v2-nci{flex:none;width:42px;height:42px;border-radius:var(--v-rond);display:grid;place-items:center;font-size:var(--v-t13);font-weight:600;background:var(--v-bg);box-shadow:0 1px 4px rgba(0,0,0,.1)}
-#v2 .v2-nci svg{width:17px;height:17px}
+#v2 .v2-nci svg{width:21px;height:21px}
 .v2-ncl .x{flex:1;min-width:0}.v2-ncl .x b{display:block;font-size:var(--v-t16);font-weight:500}.v2-ncl .x small{display:block;font-size:var(--v-t12-5);color:var(--v-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v2-ncl em{font-style:normal;font-size:var(--v-t15);font-weight:500;white-space:nowrap}
 #v2 .v2-ncl>svg:last-child{width:14px;height:14px;color:var(--v-mu);flex:none}
@@ -676,10 +676,10 @@ html.v2-xs #v2::before{content:"";position:absolute;left:0;right:0;top:0;height:
 .v2-crt{text-align:center;font-size:var(--v-t16);font-weight:600;margin:6px 0 16px}
 .v2-crp{display:flex;gap:10px;margin-bottom:22px}
 #v2 .v2-crp button{flex:1;height:50px;border-radius:var(--v-a25);box-shadow:inset 0 0 0 1.3px var(--v-tx);display:flex;align-items:center;justify-content:center;gap:9px;font-size:var(--v-t16);color:var(--v-tx)}
-#v2 .v2-crp svg{width:20px;height:20px}
+#v2 .v2-crp svg{width:24px;height:24px}
 .v2-crg{display:grid;grid-template-columns:repeat(3,1fr);row-gap:14px}
 #v2 .v2-crg button{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0;font-size:var(--v-t13);color:var(--v-tx)}
-#v2 .v2-crg svg{width:24px;height:24px}
+#v2 .v2-crg svg{width:31px;height:31px}
 #v2-plus svg{transition:transform .35s cubic-bezier(.32,.72,0,1)}
 html.v2-cro #v2-plus svg{transform:rotate(45deg)}
 @media (max-height:700px){.v2-crp{margin-bottom:12px}.v2-crg{row-gap:4px}}
@@ -738,7 +738,7 @@ html.v2-dvf #v2-plus{visibility:hidden!important}
 .v2-dfa{display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}
 #v2 .v2-dfa button{height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:var(--v-t13);color:var(--v-tx)}
 #v2 .v2-dfa button:nth-child(odd){background:var(--v-g1,#ECEDEF)}
-#v2 .v2-dfa svg{width:21px;height:21px}
+#v2 .v2-dfa svg{width:25px;height:25px}
 .v2-dvw .v2-dfl{flex:0 1 auto}
 .v2-dvw .v2-hero>button:first-child{flex:1 1 auto}
 .v2-dvw .v2-hero>button.d{flex:0 0 auto;max-width:46%}
@@ -1442,3 +1442,8 @@ html.v2-a-nuit:not(.v2-a-lis) #v2 .v2-afh:not(.calme) .bt.pl svg{color:#1d1e21}
 #v2 .v2-tlB .frise em{font-size:10px}
 #v2 .v2-tlB .frise{bottom:29px}
 @media (max-height:700px){#v2 .v2-tlB:not(.ca) .hh{font-size:9px;bottom:4px}#v2 .v2-tlB:not(.ca) .frise{bottom:19px}}
+
+/* icônes améliorées 28/12 */
+html.v2{--v-ica:#4f6a87}html.v2.v2-a-nuit,html.v2.v2-a-lis{--v-ica:#a9bccf}
+#v2 svg.v2-in .v2-inf,html.v2 svg.v2-in .v2-inf{fill:color-mix(in srgb,currentColor 9%,transparent)}
+#v2 svg.v2-in .v2-ina,html.v2 svg.v2-in .v2-ina{stroke:currentColor}
