@@ -1436,3 +1436,9 @@ html.v2-a-nuit #v2 .v2-tlB.ca .sub.rs b.bas,html.v2-a-lis #v2 .v2-tlB.ca .sub.rs
 html.v2-a-nuit:not(.v2-a-lis) #v2 .v2-afh:not(.calme){background:var(--v-tu,#47484a);color:#fff;box-shadow:var(--v-acs)}
 html.v2-a-nuit:not(.v2-a-lis) #v2 .v2-afh:not(.calme) .bt.pl{background:#fff}
 html.v2-a-nuit:not(.v2-a-lis) #v2 .v2-afh:not(.calme) .bt.pl svg{color:#1d1e21}
+/* petits textes des tuiles plus lisibles (Cyril 28/12) */
+#v2 .v2-tlB .hh{font-size:10px;bottom:10px}
+#v2 .v2-tlB .crl{font-size:9.5px;bottom:5px}
+#v2 .v2-tlB .frise em{font-size:10px}
+#v2 .v2-tlB .frise{bottom:29px}
+@media (max-height:700px){#v2 .v2-tlB:not(.ca) .hh{font-size:9px;bottom:4px}#v2 .v2-tlB:not(.ca) .frise{bottom:19px}}
