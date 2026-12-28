@@ -2242,7 +2242,7 @@ function vu(w){return w.isConnected&&!w.hidden&&!w.classList.contains("v2-fant")
    a « carte » : la feuille monte un peu plus lentement et la page derrière recule (comme les feuilles d'iPhone) ;
    b « douce » : la feuille monte de peu en apparaissant, et repart en s'effaçant ;
    c « depuis le doigt » : la fenêtre grandit depuis l'endroit touché et y retourne. Sans fx : comme aujourd'hui. */
-var FX=(location.search.match(/[?&]fx=([abc0])/)||[])[1];try{if(FX)localStorage.setItem("pc-v2-fx",FX);else FX=localStorage.getItem("pc-v2-fx")||""}catch(_){FX=FX||""}if(FX==="0")FX="";
+var FX=(location.search.match(/[?&]fx=([abc0])/)||[])[1];try{if(FX)localStorage.setItem("pc-v2-fx",FX);else FX=localStorage.getItem("pc-v2-fx")||"a"}catch(_){FX=FX||"a"}if(FX==="0")FX="";/* 28/12 17h25 CHOIX Cyril : A « carte » pour tous */
 if(FX)D.documentElement.classList.add("v2-fx");
 var PX={x:innerWidth/2,y:innerHeight-60};D.addEventListener("pointerdown",function(e){PX={x:e.clientX,y:e.clientY}},true);
 var RC=false;function recul(on){if(FX!=="a"||RC===on)return;RC=on;D.querySelectorAll("#v2>.v2-haut,#v2>.v2-roue,#v2>.v2-pages").forEach(function(e){var r=e.getBoundingClientRect();
