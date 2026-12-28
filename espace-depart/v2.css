@@ -33,13 +33,13 @@ html.v2 body{overflow:hidden}
 .v2-m{position:absolute;top:0;left:calc(50% - 36.5px);width:73px;height:97px;display:flex;flex-direction:column;align-items:center;will-change:transform}
 .v2-m[hidden]{display:none}
 .v2-m .o{position:relative;width:74px;height:74px;border-radius:var(--v-rond);display:grid;place-items:center;flex:0 0 auto}
-.v2-m svg{width:calc(20px + 4px * var(--z,0));height:calc(20px + 4px * var(--z,0));stroke-width:1.68;color:var(--v-ro)}
-.v2-m .l{white-space:nowrap;letter-spacing:-.01em;color:var(--v-rl);margin-top:-16px;font-size:calc((10.56px + 1.1px * var(--z,0)) * var(--v-zt,1));line-height:14px}
+.v2-m svg{width:calc(clamp(22px,calc(14px + 2.4vw),26px) + 4px * var(--z,0));height:calc(clamp(22px,calc(14px + 2.4vw),26px) + 4px * var(--z,0));stroke-width:1.68;color:var(--v-ro)}
+.v2-m .l{white-space:nowrap;letter-spacing:-.01em;color:var(--v-rl);margin-top:-16px;font-size:calc((clamp(10.8px,calc(8px + .9vw),12px) + 1.1px * var(--z,0)) * var(--v-zt,1));line-height:14px}
 .v2-m.c .l{font-weight:600;color:var(--v-tx)}
 .v2-m.c svg{color:var(--v-tx)}
 .v2-mw .v2-m .l,.v2-mw .v2-m svg{color:var(--v-act)!important}
 .v2-mw .v2-m .l{font-weight:600}
-.v2-m b{position:absolute;left:45px;top:26px;font-size:var(--v-t11-5);font-weight:600;line-height:14px;color:var(--v-or)}
+.v2-m b{position:absolute;left:calc(45px + clamp(2px,calc(2.4vw - 8px),6px));top:26px;font-size:var(--v-t11-5);font-weight:600;line-height:14px;color:var(--v-or)}
 .v2-mw .v2-m b{color:var(--v-act)}
 
 /* ---------- les pages : une bande, une page par cran de roue, qui suit le doigt ---------- */
@@ -459,8 +459,8 @@ html.v2-dbt .v2-Tri{width:48px;height:48px}
 .v2-Tdp{font-size:var(--v-t13);color:var(--v-mu);padding-left:64px}
 html.v2-tab #v2-plus{width:76px;height:76px;margin-left:-38px;bottom:calc(var(--v-bot) + 16px)}
 html.v2-tab #v2-plus svg{width:30px;height:30px}
-html.v2-tab .v2-roue .v2-m svg{width:calc(22px + 2px * var(--z,0));height:calc(22px + 2px * var(--z,0))}
-html.v2-tab .v2-m .l{font-size:calc((12px + 1.5px * var(--z,0)) * var(--v-zt,1))}
+html.v2-tab .v2-roue .v2-m svg{width:calc(26px + 4px * var(--z,0));height:calc(26px + 4px * var(--z,0))}
+html.v2-tab .v2-m .l{font-size:calc((12px + 1.1px * var(--z,0)) * var(--v-zt,1))}
 html.v2-tab #v2 .v2-ju{width:56px;height:56px;font-size:var(--v-t17)}
 #v2 .v2-T .v2-hd.v2-Tbg{padding:0 24px;background:var(--v-hd);border-radius:0}
 html.v2-dbt .v2-pages{left:0;right:0}
