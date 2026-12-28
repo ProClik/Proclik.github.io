@@ -2245,19 +2245,20 @@ function vu(w){return w.isConnected&&!w.hidden&&!w.classList.contains("v2-fant")
 var FX=(location.search.match(/[?&]fx=([abc0])/)||[])[1];try{if(FX)localStorage.setItem("pc-v2-fx",FX);else FX=localStorage.getItem("pc-v2-fx")||"a"}catch(_){FX=FX||"a"}if(FX==="0")FX="";/* 28/12 17h25 CHOIX Cyril : A « carte » pour tous */
 if(FX)D.documentElement.classList.add("v2-fx");
 var PX={x:innerWidth/2,y:innerHeight-60};D.addEventListener("pointerdown",function(e){PX={x:e.clientX,y:e.clientY}},true);
-var RC=false;function recul(on){if(FX!=="a"||RC===on)return;RC=on;D.querySelectorAll("#v2>.v2-haut,#v2>.v2-roue,#v2>.v2-pages").forEach(function(e){var r=e.getBoundingClientRect();
+/* 28/12 17h47 Cyril : le recul de la page derrière « ne va pas » → retiré (recul() ne fait plus rien) */
+var RC=false;function recul(on){if(true||FX!=="a"||RC===on)return;RC=on;D.querySelectorAll("#v2>.v2-haut,#v2>.v2-roue,#v2>.v2-pages").forEach(function(e){var r=e.getBoundingClientRect();
     e.style.transformOrigin=(innerWidth/2-r.left)+"px "+(innerHeight*.55-r.top)+"px";e.getAnimations().forEach(function(a){if(a.id==="recul")a.cancel()});
     var a=e.animate(on?[{scale:"1"},{scale:".93"}]:[{scale:".93"},{scale:"1"}],{duration:on?500:380,easing:on?"cubic-bezier(.2,.9,.2,1)":CB,fill:on?"forwards":"none"});a.id="recul"})}
 function entre(s,v){
   if(FX==="b"){s.animate([{transform:"translateY(48px) scale(.97)",opacity:0},{transform:"none",opacity:1}],{duration:380,easing:"cubic-bezier(.16,1,.3,1)"});if(v)v.animate([{opacity:0},{opacity:1}],{duration:260,easing:"ease-out"})}
   else if(FX==="c"){var r=s.getBoundingClientRect(),ox=PX.x-r.left,oy=Math.min(PX.y-r.top,r.height);s._o=ox+"px "+oy+"px";s.style.transformOrigin=s._o;
     s.animate([{transform:"scale(.3)",opacity:0},{opacity:1,offset:.35},{transform:"none",opacity:1}],{duration:440,easing:"cubic-bezier(.16,1,.3,1)"});if(v)v.animate([{opacity:0},{opacity:1}],{duration:300,easing:"ease-out"})}
-  else{s.animate([{transform:"translateY(100%)"},{transform:"none"}],FX==="a"?{duration:520,easing:"cubic-bezier(.2,.9,.2,1)"}:{duration:420,easing:CB});if(v)v.animate([{opacity:0},{opacity:1}],{duration:300,easing:"ease-out"})}
+  else{/* 17h47 plus fluide : translate3d (calque à part), voile au même rythme que la feuille */s.animate([{transform:"translate3d(0,100%,0)"},{transform:"translate3d(0,0,0)"}],{duration:460,easing:CB});if(v)v.animate([{opacity:0},{opacity:1}],{duration:460,easing:CB})}
   recul(true)}
 function sort(s,v,dy){var h=s.getBoundingClientRect().height,a,du;
   if(FX==="b"&&!dy){du=220;a=s.animate([{transform:"none",opacity:1},{transform:"translateY(36px) scale(.98)",opacity:0}],{duration:du,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"})}
   else if(FX==="c"&&!dy){du=260;if(s._o)s.style.transformOrigin=s._o;a=s.animate([{transform:"none",opacity:1},{opacity:1,offset:.5},{transform:"scale(.3)",opacity:0}],{duration:du,easing:"cubic-bezier(.4,0,.6,1)",fill:"forwards"})}
-  else{du=dy?240:(FX==="a"?380:320);a=s.animate([{transform:"translateY("+(dy||0)+"px)"},{transform:"translateY("+(h+30)+"px)"}],{duration:du,easing:dy?"cubic-bezier(.2,.6,.4,1)":CB,fill:"forwards"})}
+  else{du=dy?240:320;a=s.animate([{transform:"translate3d(0,"+(dy||0)+"px,0)"},{transform:"translate3d(0,"+(h+30)+"px,0)"}],{duration:du,easing:dy?"cubic-bezier(.2,.6,.4,1)":"cubic-bezier(.4,0,.2,1)",fill:"forwards"})}
   if(v)v.animate([{opacity:v.style.opacity||1},{opacity:0}],{duration:du,fill:"forwards"});return a}
 function suit(){var n=0;V2.querySelectorAll(":scope>.v2-lgw,:scope>.v2-rsw,:scope>.v2-ev").forEach(function(w){var ev=!bas(w),o=vu(w)&&!!sh(w);if(o)n++;
   if(o&&!w._vu&&(!ev||FX))entre(sh(w),vo(w));
