@@ -26,6 +26,7 @@ var A=F.A,X=F.X;
 var $=function(s,r){return (r||d).querySelector(s)},$$=function(s,r){return [].slice.call((r||d).querySelectorAll(s))};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var ssG=function(k,v){try{var x=sessionStorage.getItem(k);return x==null?v:x}catch(e){return v}},ssS=function(k,v){try{sessionStorage.setItem(k,v)}catch(e){}};
+var XD=false,XG=false;/* doigt posé / un menu est déjà passé au centre pendant ce geste (vibré) */
 var VIB=null;function vibre(){try{if(navigator.vibrate){navigator.vibrate(6);return}if(!VIB){VIB=d.createElement("label");VIB.setAttribute("aria-hidden","true");VIB.style.cssText="position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";VIB.innerHTML='<input type="checkbox" switch tabindex="-1">';d.body.appendChild(VIB)}VIB.click()}catch(e){}}
 
 /* ---------- icônes trait fin de la maquette ---------- */
@@ -111,7 +112,7 @@ function dessiner(){
     if(!vis){if(!b.hidden){b.hidden=true;c.hidden=true}continue}
     if(b.hidden){b.hidden=false;c.hidden=false}
     b.style.transform=t;c.style.transform=t;b.style.opacity=op;b.style.setProperty("--z",zz.toFixed(3));c.style.setProperty("--z",zz.toFixed(3));
-    var cc=a<.5;if(b.classList.contains("c")!==cc)b.classList.toggle("c",cc);b.setAttribute("aria-selected",cc?"true":"false")}
+    var cc=a<.5;if(b.classList.contains("c")!==cc){b.classList.toggle("c",cc);if(cc&&XD){XG=true;vibre()}}b.setAttribute("aria-selected",cc?"true":"false")}
   /* les pages : celle du centre et ses voisines suivent la roue (1 cran de roue = 1 écran) */
   var i0=Math.floor(POS),f=POS-i0,need={};need[((i0%N)+N)%N]=1;if(f>0.001)need[(((i0+1)%N)+N)%N]=1;
   L.forEach(function(p,i){var el=PAGE[p[0]];if(!need[i]){if(el&&!el.hidden)el.hidden=true;return}
@@ -169,7 +170,7 @@ var tV=0;function voisins(){clearTimeout(tV);tV=setTimeout(function(){(window.re
   function fin(e){if(!on)return;on=false;if(!glisse){if(p0!==Math.round(p0))va(Math.round(POS));return}
     var a=H[0],b=H[H.length-1],dt=Math.max(1,b[0]-a[0]),vx=(b[1]-a[1])/dt;if(e&&e.timeStamp-b[0]>80)vx=0;/* px/ms */
     var cible=Math.round(POS-vx*150/PAS);var reste=Math.abs(cible-POS)*PAS,dur=Math.abs(vx)>.05?Math.max(200,Math.min(340,2.25*reste/Math.abs(vx))):340;
-    if(Math.round(cible)!==CUR)vibre();va(cible,dur);roue._stop=Date.now()}
+    if(Math.round(cible)!==CUR&&!XG)vibre();va(cible,dur);roue._stop=Date.now()}
   roue.addEventListener("pointerup",fin);roue.addEventListener("pointercancel",fin)})();
 /* 28/12 Cyril « glisser gauche / droite sur les pages » : glisser la page = passer au menu d'à côté, dans l'ordre de la roue.
    La page suit le doigt et la roue tourne avec (1 écran = 1 cran). Lâchée après un tiers d'écran, ou d'un geste vif, la page d'à côté arrive ; sinon elle revient.
@@ -185,7 +186,7 @@ var tV=0;function voisins(){clearTimeout(tV);tV=setTimeout(function(){(window.re
     e.preventDefault();var o=-dx/W;o=Math.max(-1,Math.min(1,o));POS=G.p0+o;dessiner();G.H.push([e.timeStamp,q.clientX]);if(G.H.length>6)G.H.shift()},{passive:false});
   function fin(e){var g=G;G=null;if(!g||!g.on)return;PGS._nocl=Date.now()+400;var a=g.H[0],b=g.H[g.H.length-1],vx=b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;if(e&&e.timeStamp-b[0]>90)vx=0;
     var o=POS-g.p0,c=g.p0;if(o>.33||(vx<-.45&&o>.04))c=g.p0+1;else if(o<-.33||(vx>.45&&o<-.04))c=g.p0-1;
-    var reste=Math.abs(c-POS)*W,dur=Math.abs(vx)>.1?Math.max(220,Math.min(380,2*reste/Math.abs(vx))):340;if(c!==g.p0)vibre();va(c,dur)}
+    var reste=Math.abs(c-POS)*W,dur=Math.abs(vx)>.1?Math.max(220,Math.min(380,2*reste/Math.abs(vx))):340;if(c!==g.p0&&!XG)vibre();va(c,dur)}
   PGS.addEventListener("touchend",fin);PGS.addEventListener("touchcancel",fin);
   PGS.addEventListener("click",function(e){if(PGS._nocl&&Date.now()<PGS._nocl){PGS._nocl=0;e.stopPropagation();e.preventDefault()}},true)})();
 
@@ -2207,6 +2208,68 @@ function depart(){difRepos();try{ambAppliquer();setInterval(function(){if(ambLit
   setInterval(function(){if(!d.hidden&&!ANIM&&!FEN){remplir(courant());majHaut()}},30000);
   /* un menu qui apparaît ou disparaît (options, Admin) : la roue se refait, la page ouverte reste la même */
   setInterval(function(){if(ANIM||d.hidden)return;var sg=sigMenus();if(sg===L.map(function(p){return p[0]}).join())return;var v=courant();L=ordre(PG.filter(function(p){return dispo(p[0])}));N=L.length;menus();POS=CUR=idx(v);dessiner()},2000)}
+/* 28/12 Cyril : micro-interactions « niveau grandes applis », SANS toucher à la roue ni au glisser des pages.
+   - roue : une petite vibration quand un nouveau menu passe au centre pendant que le doigt bouge (XD/XG dans dessiner) ;
+   - jour touché : la bande glisse avec un ressort rapide (raideur 420, amorti 32) pour amener son rond au centre ;
+     heure touchée : la pilule choisie glisse jusqu'à la nouvelle avec le même ressort ;
+     la carte du rendez-vous change en fondu (180 ms, 6 px) ;
+   - Y aller : petite impulsion de l'icône ;
+   - tuiles Demain / Décembre : la frise et la courbe se dessinent à l'affichage, le point du jour respire doucement ;
+   - appui : tout ce qui se touche s'enfonce un peu (CSS, section « micro-interactions » de v2.css), fenêtres comprises.
+   Rien de tout ça ne change ce que font les boutons. Avec « Réduire les animations » de l'iPhone : rien ne bouge. */
+(function(){var RM=false;try{RM=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(_){}
+  /* le doigt : posé / levé (pour la vibration de la roue) ; un vrai glissé ne laisse pas un bouton enfoncé */
+  var x0=0,y0=0;
+  d.addEventListener("touchstart",function(e){var p=e.touches[0];XD=true;XG=false;x0=p.clientX;y0=p.clientY;R.classList.remove("v2-mgl")},{passive:true,capture:true});
+  d.addEventListener("touchmove",function(e){var p=e.touches[0];if(p&&Math.abs(p.clientX-x0)+Math.abs(p.clientY-y0)>10)R.classList.add("v2-mgl")},{passive:true,capture:true});
+  function leve(e){if(e.touches&&e.touches.length)return;XD=false;R.classList.remove("v2-mgl")}
+  d.addEventListener("touchend",leve,{passive:true,capture:true});d.addEventListener("touchcancel",leve,{passive:true,capture:true});
+  d.addEventListener("pointerdown",function(e){if(e.pointerType==="touch")return;XD=true;XG=false},true);
+  d.addEventListener("pointerup",function(e){if(e.pointerType!=="touch")XD=false},true);
+  d.addEventListener("pointercancel",function(e){if(e.pointerType!=="touch")XD=false},true);
+
+  /* ressort (raideur k, amorti c, masse 1) : la courbe 0 → 1 calculée une fois, jouée en images-clés linéaires */
+  var RS=(function(k,c){var x=0,v=0,dt=1/240,o=[0];for(var i=0;i<240;i++){var a=-k*(x-1)-c*v;v+=a*dt;x+=v*dt;if(i%4===3)o.push(x);if(i>40&&Math.abs(x-1)<.0015&&Math.abs(v)<.02)break}o[o.length-1]=1;return o})(420,32);
+  var RSD=Math.round((RS.length-1)*4/240*1000);
+
+  /* un « fantôme » du rond ou de la pilule glisse de l'ancien choix au nouveau, sous le texte ; le vrai fond revient à l'arrivée */
+  function glisse(box,r0,r1,st,el){if(!box||!r0||!r1||!el)return;var c=box.getBoundingClientRect(),bs=getComputedStyle(box);
+    var ox=c.left+box.clientLeft-box.scrollLeft,oy=c.top+box.clientTop-box.scrollTop;
+    var g=d.createElement("i");g.className="v2-mfx";g.setAttribute("aria-hidden","true");
+    g.style.cssText="position:absolute;left:0;top:0;pointer-events:none;z-index:-1;border-radius:"+st.rad+";background:"+st.bg+";box-shadow:"+(st.sh||"none")+";width:"+r1.width+"px;height:"+r1.height+"px";
+    if(bs.position==="static")box.style.position="relative";box.style.isolation="isolate";box.appendChild(g);el.classList.add("v2-mfh");
+    var K=RS.map(function(s){var x=r0.left+(r1.left-r0.left)*s-ox,y=r0.top+(r1.top-r0.top)*s-oy,w=r0.width+(r1.width-r0.width)*s,h=r0.height+(r1.height-r0.height)*s;
+      return {transform:"translate("+x.toFixed(2)+"px,"+y.toFixed(2)+"px)",width:w.toFixed(2)+"px",height:h.toFixed(2)+"px"}});
+    var fin=function(){if(g.parentNode)g.parentNode.removeChild(g);el.classList.remove("v2-mfh")};
+    try{var an=g.animate(K,{duration:RSD,easing:"linear"});an.onfinish=fin;an.oncancel=fin}catch(_){fin()}
+    setTimeout(fin,RSD+200)}
+  function pil(e){if(!e)return null;var s=getComputedStyle(e),r=e.getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height,bg:s.backgroundColor,rad:s.borderRadius,sh:s.boxShadow}}
+  function idx(e,a){return e?e.getAttribute(a):null}
+
+  /* jour / heure touchés : on note l'ancien choix avant que la page se redessine, on anime juste après (avant l'image suivante) */
+  V.addEventListener("click",function(e){if(RM)return;var t=e.target,b=t.closest&&(t.closest("[data-v2d]")||t.closest("[data-v2e]"));if(!b)return;var pg=b.closest(".v2-pg");if(!pg)return;
+    var jour=b.hasAttribute("data-v2d"),h0=pg.querySelector(".v2-hr.on"),m0=pg.querySelector(".v2-mom");
+    var aH=idx(h0,"data-v2e"),P0=pil(h0),mH=m0?m0.innerHTML:"",bx=jour?b.getBoundingClientRect().left:null;
+    requestAnimationFrame(function(){var j1=pg.querySelector(".v2-j.on"),h1=pg.querySelector(".v2-hr.on"),m1=pg.querySelector(".v2-mom");
+      /* la bande se recentre sur le jour touché : le rond part de là où on a touché et la bande glisse avec lui */
+      if(jour&&j1&&bx!=null){var dx=bx-j1.getBoundingClientRect().left;if(Math.abs(dx)>2){var row=j1.parentNode;try{row.animate(RS.map(function(s){return {transform:"translateX("+(dx*(1-s)).toFixed(2)+"px)"}}),{duration:RSD,easing:"linear"})}catch(_){}}}
+      if(!jour&&h1&&aH!==idx(h1,"data-v2e")){var P1=pil(h1);if(P0&&P1&&h1.parentNode===(h0&&h0.isConnected?h0.parentNode:h1.parentNode))glisse(h1.parentNode,P0,P1,P1,h1)}
+      if(m1&&m1.innerHTML!==mH){try{m1.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:180,easing:"cubic-bezier(.2,.7,.3,1)"})}catch(_){}}})},true);
+
+  /* Y aller : l'icône donne une petite impulsion (l'itinéraire s'ouvre comme avant) */
+  V.addEventListener("click",function(e){if(RM)return;var b=e.target.closest&&e.target.closest(".v2-ya,[data-v2ya]");if(!b)return;var s=b.querySelector("svg");if(!s)return;
+    try{s.animate([{transform:"none"},{transform:"translate(1.5px,-1.5px) scale(1.18)"},{transform:"none"}],{duration:320,easing:"cubic-bezier(.3,.7,.3,1)"})}catch(_){}},true);
+
+  /* tuiles du bas : frise et courbe qui se dessinent quand elles apparaissent ou changent (pas quand on touche un jour) */
+  var SIGT="";
+  function kpi(el){if(RM||!el||!el.classList.contains("v2-acB"))return;var tl=el.querySelector(".v2-tlsB");if(!tl)return;var sg=tl.innerHTML;if(sg===SIGT)return;SIGT=sg;
+    var cs=tl.querySelectorAll(".frise .c");cs.forEach(function(c,i){try{c.animate([{opacity:0,transform:"scaleY(.4)"},{opacity:1,transform:"none"}],{duration:260,delay:120+i*28,easing:"cubic-bezier(.2,.7,.3,1)",fill:"backwards"})}catch(_){}});
+    var ln=tl.querySelector(".crb path.ln");if(ln&&ln.getTotalLength){var L0=0;try{L0=ln.getTotalLength()}catch(_){}
+      if(L0>0){try{ln.animate([{strokeDasharray:L0+" "+L0,strokeDashoffset:L0},{strokeDasharray:L0+" "+L0,strokeDashoffset:0}],{duration:700,delay:120,easing:"cubic-bezier(.3,.6,.2,1)",fill:"backwards"})}catch(_){}}}
+    tl.querySelectorAll(".crb path:not(.ln)").forEach(function(a){try{a.animate([{opacity:0},{opacity:1}],{duration:500,delay:420,easing:"ease-out",fill:"backwards"})}catch(_){}});
+    var pt=tl.querySelector(".crb .pt");if(pt){try{pt.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"none"}],{duration:300,delay:760,easing:"cubic-bezier(.3,1.4,.5,1)",fill:"backwards"})}catch(_){}}}
+  var R0=remplir;remplir=function(v){R0(v);if(v==="accueil"){var el=PAGE.accueil;if(el)requestAnimationFrame(function(){kpi(el.querySelector(".v2-acB")||(el.classList.contains("v2-acB")?el:null))})}};
+})();
 window.PCV2={mesOptions:moFen,monMat:mmFen,tour:tour,aller:aller,courant:courant,remplir:remplir,RENDU:RENDU,PLUS:PLUS,ic:ic,esc:esc,choses:choses};
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",depart);else depart();
 })();
