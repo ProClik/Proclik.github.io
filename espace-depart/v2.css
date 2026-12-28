@@ -1450,3 +1450,6 @@ html.v2{--v-ica:#4f6a87}html.v2.v2-a-nuit,html.v2.v2-a-lis{--v-ica:#a9bccf}
 /* le + plus gros et plus bas sur téléphone (choix Cyril 28/12 : A, 64 px) */
 html:not(.v2-tab) #v2-plus{width:64px;height:64px;margin-left:-32px;bottom:max(22px,calc(var(--v-bot) - 8px))}
 html:not(.v2-tab) #v2-plus svg{width:27px;height:27px}
+/* 28/12 les feuilles du bas repartent en douceur (0,32 s) au lieu d'être coupées à mi-chemin */
+.v2-ev:not(.on) .v2-evb{transition-duration:.32s}.v2-ev:not(.on) .v2-evv{transition-duration:.28s}
+.v2-fant{pointer-events:none!important}
