@@ -675,13 +675,13 @@ function eur(n){return (Math.round((n||0)*100)/100).toLocaleString("fr-FR",{mini
 /* À faire = les mêmes choses que l'Accueil de l'Espace actuel, avec les mêmes actions */
 function choses(){var D=A.donnees(),C=[];
   try{(F.fa()||[]).forEach(function(f){if((f.st==="attente"||f.st==="apayer")&&f.rel){var v=0;try{v=X.cf.ftot(f).ttc}catch(e){}
-    C.push({ic:"rel",v1:"Relancer",v2:"la facture",s:F.nomCli(f.cli)+(f.env?" · envoyée "+f.env:""),m:eur(v),e:"en retard ›",r:1,go:{accv:"factures"}})}})}catch(e){}
+    C.push({ic:"rel",v1:"Relancer",v2:"la facture",s:F.nomCli(f.cli)+(f.env?" · envoyée "+f.env:""),m:eur(v),e:"en retard ›",r:1,go:{accv:"factures"},cli:F.nomCli(f.cli),tel:telDe(f.cli),env:f.env||"",pg:"factures",n:1})}})}catch(e){}
   try{(window.PCCH&&PCCH.pasPrevenus?PCCH.pasPrevenus():[]).forEach(function(x){var n=x.qui.length;
-    C.push({ic:"env",v1:"Prévenir",v2:x.n,s:(n>2?x.qui.slice(0,2).join(", ")+" +"+(n-2):x.qui.join(" et "))+" · pas prévenu"+(n>1?"s":""),m:n>1?String(n):"",e:"à prévenir",go:{prev:x.id}})})}catch(e){}
+    C.push({ic:"env",v1:"Prévenir",v2:x.n,s:(n>2?x.qui.slice(0,2).join(", ")+" +"+(n-2):x.qui.join(" et "))+" · pas prévenu"+(n>1?"s":""),m:n>1?String(n):"",e:"à prévenir",go:{prev:x.id},pg:"chantiers",n:1})})}catch(e){}
   var TI={predevis:["eclair","Valider","le pré-devis","les pré-devis","à valider"],facture:["eur","Envoyer","la facture","les factures","à envoyer"],fournisseur:["Achats","Regarder","le prix fournisseur","les prix fournisseurs","a changé"],
     depense:["Dépenses","Ranger","la dépense","les dépenses","à ranger"],entretien:["cle","Prévoir","l’entretien","les entretiens","à prévoir"],attente:["bulle","Suivre","la demande","les demandes","à suivre"]};
   try{(F.aFaire(D)||[]).filter(function(x){return x[4]!=="suivre"}).forEach(function(x){var T=TI[x[1]],n=x[0]||1;
-    C.push({ic:T?T[0]:"chev",v1:T?T[1]:String(x[2]||""),v2:T?(n>1?T[3].replace(/^les /,"les "+n+" "):T[2]):String(x[3]||""),s:x[6]||"",m:n>1?String(n):"",e:T?T[4]:"",go:{accv:x[5]||"devis"}})})}catch(e){}
+    C.push({ic:T?T[0]:"chev",v1:T?T[1]:String(x[2]||""),v2:T?(n>1?T[3].replace(/^les /,"les "+n+" "):T[2]):String(x[3]||""),s:x[6]||"",m:n>1?String(n):"",e:T?T[4]:"",go:{accv:x[5]||"devis"},pg:({predevis:"devis",attente:"devis",facture:"factures",fournisseur:"achats",depense:"depenses",entretien:"clients"})[x[1]]||x[5]||"devis",n:n})})}catch(e){}
   return C}
 var SELJ=0,SELE=null,ACC_C=[];
 function lieuDe(e){try{return A.lieu(e)||""}catch(_){return ""}}
@@ -689,7 +689,7 @@ RENDU.accueil=function(v,el){if(tabOn()){el.classList.add("v2-pgT");var hT=accTa
   var h='<div class="v2-cd v2-jr"><div class="v2-hd"><b>'+esc(cap(JL[j.getDay()]))+" "+j.getDate()+"</b><span>· "+esc(cap(MO[j.getMonth()]))+" "+j.getFullYear()+'</span></div><div class="v2-5j" data-v2j>';
   for(var i=-2;i<=2;i++){var x=plusJ(j,i),k=iso(x),n=evs(k).length;
     h+='<button type="button" class="v2-j'+(i===0?" on":"")+(k<k0?" pas":"")+'" data-v2d="'+(SELJ+i)+'" aria-label="'+esc(JL[x.getDay()]+" "+x.getDate())+'"><small>'+JC[x.getDay()]+"</small><b>"+x.getDate()+"</b>"+(n?"<i></i>":"")+"</button>"}
-  h+="</div></div>";
+  h+="</div>";
   /* les heures du jour : la passée en gris, celle du moment en couleur, puis de plus en plus clair */
   var nm=nowMin(),cur=-1;E.forEach(function(e,i){if(cur<0&&kj===k0&&A.hm(e.e||e.s)>nm)cur=i});if(cur<0&&E.length)cur=kj===k0?E.length-1:0;
   var sel=SELE!=null&&E[SELE]?SELE:cur;
@@ -699,8 +699,15 @@ RENDU.accueil=function(v,el){if(tabOn()){el.classList.add("v2-pgT");var hT=accTa
     var e=E[sel],lieu=lieuDe(e),quand=kj===k0?dans(e):"";
     h+='<div class="v2-cd v2-mom"><span class="ic">'+ic(icEv(e),1.4)+'</span><div class="x"><span class="v2-cap">'+esc(lieu||(hh(e.s)+(e.e?" – "+hh(e.e):"")))+"</span><b>"+esc(e.t)+(quand?" <em>· "+esc(quand)+"</em>":"")+"</b></div>"+
       (lieu?'<button type="button" class="v2-ya" data-v2ya="'+esc(lieu)+'" aria-label="Y aller : '+esc(lieu)+'">'+ic("nav",1.6)+"</button>":"")+"</div>"}
-  else h+='<div class="v2-cd v2-mom"><span class="ic">'+ic("horl",1.4)+'</span><div class="x"><span class="v2-cap">'+esc(kj===k0?"Aujourd’hui":cap(JL[j.getDay()])+" "+j.getDate())+"</span><b>Journée libre</b></div></div>";
-  var C=choses();ACC_C=C;var nb=lignesAF(el);
+  else{/* 28/12 Cyril (fil vide 3d) : 4 heures en pointillés, chacune crée un rendez-vous à cette heure */
+    h+='<div class="v2-hrs v2-hrv">'+["08:00","10:00","14:00","16:00"].map(function(x){return '<button type="button" class="v2-hr" data-v2nr="'+x+'" aria-label="Nouveau rendez-vous à '+hh(x)+'">'+ic("plus",1.6)+"<span>"+hh(x)+"</span></button>"}).join("")+"</div>";
+    h+='<div class="v2-cd v2-mom"><span class="ic">'+ic("horl",1.4)+'</span><div class="x"><span class="v2-cap">'+esc(kj===k0?"Aujourd’hui":cap(JL[j.getDay()])+" "+j.getDate())+"</span><b>Journée libre</b></div></div>"}
+  h+="</div>";
+  var C=choses();ACC_C=C;
+  /* 28/12 Cyril : À faire va jusqu'au + (accTaille) = la chose la plus urgente en grand (client, montant, Appeler / Relancer)
+     + pastilles façon onglets de la roue (Devis, Factures, …) ; Demain et le mois en 2 tuiles (C2). Mêmes tailles, pleine ou vide. */
+  if(!tabOn()){el.classList.add("v2-acB");h+=afB(C)+tuilesB(t);requestAnimationFrame(function(){accTaille(el)});return h}
+  var nb=lignesAF(el);
   h+='<div class="v2-cd v2-af"><div class="v2-hd"><b>À faire</b><span>· '+C.length+'</span><span class="sp"></span>'+(C.length>nb?'<button type="button" class="v2-tv" data-v2="toutvoir">Tout voir ›</button>':"")+"</div>";
   if(!C.length)h+='<div class="v2-l v2-vide"><span class="ic">'+ic("ok",1.4)+'</span><div class="x"><b>Tout est à jour</b><span class="v2-cap">Rien à faire de plus aujourd’hui</span></div></div>';
   C.slice(0,nb).forEach(function(c,i){h+='<button type="button" class="v2-l" data-v2af="'+i+'"><span class="ic'+(i===0&&c.r?" dk":"")+'">'+(i===0&&c.r?"<span>"+ic(c.ic,1.5)+"</span>":ic(c.ic,1.4))+'</span><div class="x"><b><strong>'+esc(c.v1)+"</strong> "+esc(c.v2)+'</b><span class="v2-cap">'+esc(c.s)+'</span></div><div class="r"><b>'+esc(c.m)+'</b><span class="v2-cap'+(c.r?" rg":"")+'">'+esc(c.e)+"</span></div></button>"});
@@ -708,6 +715,49 @@ RENDU.accueil=function(v,el){if(tabOn()){el.classList.add("v2-pgT");var hT=accTa
   /* 28/12 Cyril : « même quand il n'y a rien, l'Accueil prend toute la page » → la place libre sous À faire reçoit les blocs
      déjà validés sur l'iPad (Demain, puis Chiffre d'affaires) ; un bloc qui ne tient pas entier est retiré (accPlein). */
   h+=accDemain(t)+accCA();requestAnimationFrame(function(){accPlein(el)});return h};
+/* ---- Accueil téléphone (28/12, choix de Cyril) : À faire + 2 tuiles ---- */
+function inits(n){var w=String(n||"").replace(/^(m\.|mme|mr|m|mlle|sci|sarl|sas|eurl)\s+/i,"").split(/[\s\-']+/).filter(Boolean);return ((w[0]||"").charAt(0)+(w[1]||"").charAt(0)).toUpperCase()||"?"}
+function joursDe(s){var x=null;try{x=dateFa({date:s})}catch(_){}if(!x)return null;return Math.max(0,Math.round((auj()-x)/864e5))}
+var AFG=[["devis","Devis","Devis"],["factures","Factures","Factures"]],AFX={chantiers:["Chantiers","Chantiers"],achats:["Achats","Achats"],depenses:["Dépenses","Dépenses"],clients:["Clients","Clients"]};
+function afB(C){var h='<div class="v2-cd v2-af v2-afB"><div class="v2-hd"><b>À faire</b><span>· '+C.length+'</span><span class="sp"></span>'+(C.length>1?'<button type="button" class="v2-tv" data-v2="toutvoir">Tout voir ›</button>':"")+"</div>";
+  if(!C.length)h+='<div class="v2-afh calme"><span class="ri">'+ic("ok",1.6)+'</span><div class="x"><b>Tout est à jour</b><span>Rien à faire de plus aujourd’hui</span></div></div>';
+  else{var c=C[0],jr=c.env?joursDe(c.env):null,cli=c.cli||"";
+    var t1=c.r&&cli?cli+" · "+c.m:c.v1+" "+c.v2,t2=c.r?"Facture en retard"+(jr?" · envoyée il y a "+jr+" jour"+(jr>1?"s":""):c.env?" · envoyée "+c.env:""):(c.s||c.e||"");
+    h+='<div class="v2-afh" data-v2af="0" role="button" tabindex="0">'+(cli?'<span class="av">'+esc(inits(cli))+"</span>":'<span class="ri">'+ic(c.ic,1.6)+"</span>")+
+      '<div class="x"><b>'+esc(t1)+"</b><span>"+esc(t2)+"</span></div>"+(!c.r&&c.m?'<span class="mt">'+esc(c.m)+"</span>":"")+
+      (c.tel?'<a class="bt" href="tel:'+esc(c.tel)+'" aria-label="Appeler '+esc(cli)+'">'+ic("tel",1.6)+"</a>":"")+
+      '<span class="bt pl" aria-label="'+esc(c.v1)+'">'+ic(c.r?"env":"chev",1.7)+"</span></div>"}
+  /* pastilles = onglets de la roue : Devis, Factures + l'autre page qui a le plus à faire (Chantiers par défaut) */
+  var N={};C.forEach(function(c){var p=c.pg||"devis";N[p]=(N[p]||0)+(c.n||1)});
+  var x=Object.keys(AFX).sort(function(a,b){return (N[b]||0)-(N[a]||0)})[0];if(!N[x])x="chantiers";
+  h+='<div class="v2-afp">'+AFG.concat([[x,AFX[x][0],AFX[x][1]]]).map(function(g){var n=N[g[0]]||0;
+    return '<button type="button" class="'+(n?"":"ok")+'" data-v2go="'+g[0]+'"><span class="o">'+ic(g[2],1.6)+(n?"<sup>"+n+"</sup>":"")+'</span><span class="l">'+esc(g[1])+"</span></button>"}).join("")+"</div>";
+  return h+"</div>"}
+function tuilesB(t){var j=plusJ(t,1),E=evs(iso(j)),S=caData();
+  var h='<div class="v2-tlsB"><button type="button" class="v2-tlB" data-v2go="planning"><span class="hd"><b>Demain</b><i class="pl'+(E.length?"":" gr")+'">'+(E.length?E.length+" rdv":"Libre")+"</i></span>"+
+    '<span class="big">'+(E.length?esc(hh(E[0].s)):"Libre")+'</span><span class="sub">'+esc(E.length?E[0].t:"Rien de prévu "+JL[j.getDay()])+"</span>";
+  var x0=7.5,x1=18.5,X=function(m){return Math.max(0,Math.min(100,(m/60-x0)/(x1-x0)*100))};
+  h+='<span class="frise'+(E.length?"":" vide")+'">'+(E.length?E.map(function(e,i){var a=X(A.hm(e.s)),b=X(A.hm(e.e||e.s)+(e.e?0:60));return '<i class="'+(i?"":"o")+'" style="left:'+a.toFixed(1)+"%;width:calc("+Math.max(3,b-a).toFixed(1)+'% - 2px)"></i>'}).join(""):"<em>Toute la journée</em>")+"</span>"+
+    '<span class="hh"><span style="left:'+X(480).toFixed(1)+'%">8h</span><span style="left:'+X(720).toFixed(1)+'%">12h</span><span style="left:'+X(960).toFixed(1)+'%">16h</span></span></button>';
+  h+='<button type="button" class="v2-tlB ca" data-v2go="factures"><span class="hd"><b>'+esc(cap(MO[t.getMonth()]))+"</b>";
+  if(S.charge)return h+'</span><span class="big sm">…</span><span class="sub">Vos factures arrivent</span></button></div>';
+  var v=S.M[S.c],e=eurE(v),pv=S.c?S.M[S.c-1]:0;
+  h+='<i class="pl'+(S.em==null?" gr":"")+'">'+(S.em==null?(v?"Ce mois":"0 %"):(S.em<0?"↘ ":"↗ +")+Math.abs(S.em)+" %")+"</i></span>"+
+    '<span class="big">'+esc(e[0])+"<small>"+esc(e[1])+'</small></span><span class="sub">'+(S.c?esc(cap(MO[S.c-1]))+" : "+(Math.round(pv/100)/10).toLocaleString("fr-FR")+" k€":"Depuis le 1er")+"</span>";
+  var V=S.M.slice(0,S.c+1),mx=Math.max.apply(null,V.concat([1]))*1.08,W=200,Hh=60,P=V.map(function(y,k){return [k*W/11,Hh-2-y/mx*(Hh-8)]});
+  if(P.length<2)P=[[0,P[0][1]],[W/11,P[0][1]]];
+  var dd="M"+P[0][0].toFixed(1)+" "+P[0][1].toFixed(1);for(var i=1;i<P.length;i++){var a=P[i-1],b=P[i],cx=(a[0]+b[0])/2;dd+=" C"+cx.toFixed(1)+" "+a[1].toFixed(1)+" "+cx.toFixed(1)+" "+b[1].toFixed(1)+" "+b[0].toFixed(1)+" "+b[1].toFixed(1)}
+  var L=P[P.length-1];
+  h+='<span class="crb"><svg viewBox="0 0 '+W+" "+Hh+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="v2cgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--v-crb)" stop-opacity=".24"/><stop offset="1" stop-color="var(--v-crb)" stop-opacity="0"/></linearGradient></defs>'+
+    '<path class="ar" d="'+dd+" L"+L[0].toFixed(1)+" "+Hh+" L0 "+Hh+' Z" fill="url(#v2cgB)"/><path class="gl" d="'+dd+'" fill="none" vector-effect="non-scaling-stroke"/><path class="ln" d="'+dd+'" fill="none" vector-effect="non-scaling-stroke"/>'+
+    '<path class="vl" d="M'+L[0].toFixed(1)+" "+L[1].toFixed(1)+" L"+L[0].toFixed(1)+" "+Hh+'" fill="none" vector-effect="non-scaling-stroke"/></svg>'+
+    '<i class="pt" style="left:'+(L[0]/W*100).toFixed(2)+"%;top:"+(L[1]/Hh*100).toFixed(2)+'%"></i></span><span class="crl"><span>Janv.</span><b>'+esc(cap(MO[S.c]).slice(0,3))+".</b></span></button></div>";
+  return h}
+/* À faire prend la place libre jusqu'au + (tuiles comprises), identique pleine ou vide ; pastilles cachées si ça ne tient pas */
+function accTaille(el){if(!el||tabOn()||!el.classList.contains("v2-acB"))return;var a=$(".v2-afB",el),tl=$(".v2-tlsB",el);if(!a||!tl)return;
+  a.style.height="";var pt=plus.getBoundingClientRect().top-12,ra=a.getBoundingClientRect(),gap=tl.getBoundingClientRect().top-ra.bottom,th=tl.getBoundingClientRect().height;
+  var H=Math.floor(pt-th-gap-ra.top);if(H>40)a.style.height=H+"px";a.classList.toggle("sansp",H<150)}
+addEventListener("resize",function(){requestAnimationFrame(function(){accTaille(PAGE.accueil)})});
 /* lignes au même dessin que celles d'À faire ; accPlein retire les dernières lignes (puis le bloc) qui passeraient sous le + */
 function accL(icn,t1,t2,r1,r2,go){return '<button type="button" class="v2-l" data-v2go="'+go+'"><span class="ic">'+ic(icn,1.4)+'</span><div class="x"><b><strong>'+esc(t1)+'</strong></b><span class="v2-cap">'+esc(t2)+'</span></div><div class="r"><b>'+esc(r1)+'</b><span class="v2-cap">'+esc(r2||"")+"</span></div></button>"}
 function accDemain(t){var j=plusJ(t,1),Ls=evs(iso(j));
@@ -826,6 +876,8 @@ function faire(c){var g=c&&c.go;if(!g)return;
   if(g.prev){var n=$("#nb-chantiers");if(n)n.click();setTimeout(function(){if(window.PCCH)PCCH.ouvrir(g.prev,"agenda")},80);return}
   if(g.accv){if(g.accv==="entretiens"){aller("clients");return}if(L.some(function(p){return p[0]===g.accv}))aller(g.accv);else{var b=$("#nb-"+g.accv);if(b)b.click()}}}
 V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest(".v2-pg");if(!pg)return;
+  if(t.closest('a[href^="tel:"]')){vibre();return}
+  if((b=t.closest("[data-v2nr]"))){vibre();var s0=b.dataset.v2nr,h1=p2(Math.min(23,+s0.slice(0,2)+1))+s0.slice(2);try{if(window.PCPLAN&&PCPLAN.fiche)PCPLAN.fiche({d:iso(plusJ(auj(),SELJ)),s:s0,e:h1});else aller("planning")}catch(_){aller("planning")}return}
   if((b=t.closest("[data-v2d]"))){SELJ=+b.dataset.v2d;SELE=null;vibre();remplir("accueil");return}
   if((b=t.closest("[data-v2e]"))){SELE=+b.dataset.v2e;vibre();remplir("accueil");return}
   if((b=t.closest("[data-v2ya]"))){vibre();if(window.PCGPS)PCGPS.ouvrir(b.dataset.v2ya);return}
