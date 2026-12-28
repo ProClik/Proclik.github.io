@@ -1426,3 +1426,7 @@ html.v2-a-nuit #v2 .v2-tlB.ca .sub.rs b,html.v2-a-lis #v2 .v2-tlB.ca .sub.rs b{-
 html.v2-a-nuit #v2 .v2-tlB.ca .sub.rs b.bas,html.v2-a-lis #v2 .v2-tlB.ca .sub.rs b.bas{--rs:#FF7A70}
 /* SE : Demain montre le nom du rdv (Cyril 28/12 « trop vide ») */
 @media (max-height:700px){#v2 .v2-tlB:not(.ca) .sub:not(.s2){display:block;font-size:var(--v-t11);margin-top:1px}}
+/* rentabilité sans surlignement (Cyril 28/12) */
+#v2 .v2-tlB.ca .sub.rs b{background:none;padding:0}
+/* SE : heures sous les cases de Demain (Cyril 28/12) */
+@media (max-height:700px){#v2 .v2-tlB:not(.ca) .frise{bottom:20px}#v2 .v2-tlB:not(.ca) .hh{display:block;bottom:5px;left:12px;right:12px;font-size:7.5px}}
