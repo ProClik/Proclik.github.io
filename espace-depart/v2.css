@@ -1457,3 +1457,22 @@ html:not(.v2-tab) #v2-plus svg{width:27px;height:27px}
 html.v2-fx .v2-ev .v2-evb,html.v2-fx .v2-ev .v2-evv{transition:none!important}
 /* 28/12 17h47 feuilles du bas plus fluides : calque prêt d'avance pour la montée / descente */
 .v2-ev .v2-evb,#v2 .v2-lgw .vl-sh,#v2 .v2-rsw .vl-sh{backface-visibility:hidden}
+
+/* ===== 28/12 micro-interactions (Cyril) : appui qui s'enfonce, partout dans l'Espace et dans les fenêtres ===== */
+#v2 :is(button,a[href],[role="button"],label.v2-sw),.v2-ev :is(button,a[href],[role="button"]),.v2-oc :is(button,a[href],[role="button"]),.v2-lgw :is(button,a[href],[role="button"]),.v2-rsw :is(button,a[href],[role="button"]){transition:scale .22s cubic-bezier(.32,.72,0,1)}
+html:not(.v2-mgl) #v2 :is(button,a[href],[role="button"]):not(:disabled):not(#v2-plus):active,
+html:not(.v2-mgl) :is(.v2-ev,.v2-oc,.v2-lgw,.v2-rsw) :is(button,a[href],[role="button"]):not(:disabled):active{scale:.96;transition-duration:.08s}
+/* grands blocs : à peine (tuiles, carte d'À faire, lignes) */
+html:not(.v2-mgl) #v2 :is(.v2-tlB,.v2-afh,.v2-l,.v2-cd[role="button"]):active,
+html:not(.v2-mgl) :is(.v2-ev,.v2-oc,.v2-lgw,.v2-rsw) .v2-l:active{scale:.98}
+/* menus de la roue : appui direct sur une icône */
+html:not(.v2-mgl) #v2 .v2-roue button:active{scale:.95}
+/* la pilule qui glisse vers la nouvelle heure (fantôme posé par v2.js) */
+#v2 .v2-mfh{background-color:transparent!important;box-shadow:none!important}
+#v2 .v2-mfx{will-change:transform}
+/* le point du jour sur la courbe respire doucement */
+#v2 .v2-tlB .crb .pt::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:var(--v-crb);opacity:0;animation:v2-ptr 2.8s ease-in-out 1.2s infinite;pointer-events:none}
+@keyframes v2-ptr{0%{transform:scale(.5);opacity:.28}70%,100%{transform:scale(1.6);opacity:0}}
+/* fenêtres : le fond derrière se floute en douceur, au rythme du voile */
+.v2-ev .v2-evv{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media (prefers-reduced-motion:reduce){#v2 .v2-tlB .crb .pt::after{animation:none}#v2 *,.v2-ev *{transition-duration:0s!important}}
