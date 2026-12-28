@@ -1401,3 +1401,9 @@ html.v2-a-lis #v2 .v2-acB .v2-jr .v2-mom{box-shadow:none!important;background:tr
 #v2 .v2-afp .o svg{width:clamp(19px,30cqh,30px);height:clamp(19px,30cqh,30px)}
 #v2 .v2-afp sup{font-size:clamp(10px,15cqh,14px);right:clamp(-14px,-14cqh,-9px);top:clamp(-8px,-8cqh,-5px)}
 #v2 .v2-afp .l{font-size:clamp(10.5px,16cqh,13.5px)}
+/* 28/12 grand iPhone : la roue ne montre que 5 onglets entiers (plus de bouts de noms sur les bords) */
+html:not(.v2-tab) .v2-roue{clip-path:inset(-40px max(12px,calc(50% - var(--v-pas,73px) * 2.5)))}
+/* 28/12 un peu plus d'air entre le haut (jour, À faire) et les tuiles */
+#v2 .v2-tlsB{margin-top:18px}
+@media (max-height:700px){#v2 .v2-tlsB{margin-top:12px}}
+#v2 .v2-tlB .crb{height:40%}

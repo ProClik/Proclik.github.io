@@ -95,7 +95,7 @@ function menus(){MX.innerHTML="";MW.innerHTML="";MB=[];MC=[];
 var PAS=73,W=innerWidth,POS=idx(ssG("pc-v2-v","accueil")),CUR=Math.round(POS);
 function modeTab(){var t=innerWidth>=740&&innerHeight>=600,c=t&&innerWidth>innerHeight;R.classList.toggle("v2-tab",t);R.classList.toggle("v2-co",c);R.classList.toggle("v2-dbt",t&&!c);R.classList.toggle("v2-pcz",c&&innerWidth>=1300)}
 /* iPad et PC couchés (validé 23-24/12) : la roue passe en colonne à gauche, un cran = 88 px, les pages glissent de haut en bas */
-var VERT=false;function mesure(){modeTab();VERT=R.classList.contains("v2-co");W=VERT?(PGS.clientHeight||innerHeight):(PGS.clientWidth||innerWidth);PAS=VERT?88:R.classList.contains("v2-tab")?96:Math.min(73,Math.max(62,(W-24)/5))}
+var VERT=false;function mesure(){modeTab();VERT=R.classList.contains("v2-co");W=VERT?(PGS.clientHeight||innerHeight):(PGS.clientWidth||innerWidth);PAS=VERT?88:R.classList.contains("v2-tab")?96:Math.min(73,Math.max(62,(W-24)/5));R.style.setProperty("--v-pas",PAS+"px")}
 function wrap(o){o=((o%N)+N)%N;return o>N/2?o-N:o}
 var PAGE={};/* v → élément de page */
 function dessiner(){
@@ -726,7 +726,7 @@ function afB(C){var h='<div class="v2-cd v2-af v2-afB"><div class="v2-hd"><b>À 
     h+='<div class="v2-afh" data-v2af="0" role="button" tabindex="0">'+(cli?'<span class="av">'+esc(inits(cli))+"</span>":'<span class="ri">'+ic(c.ic,1.6)+"</span>")+
       '<div class="x"><b>'+esc(t1)+"</b><span>"+esc(t2)+"</span></div>"+(!c.r&&c.m?'<span class="mt">'+esc(c.m)+"</span>":"")+
       (c.tel?'<a class="bt" href="tel:'+esc(c.tel)+'" aria-label="Appeler '+esc(cli)+'">'+ic("tel",1.6)+"</a>":"")+
-      '<span class="bt pl" aria-label="'+esc(c.v1)+'">'+ic(c.r?"env":"chev",1.7)+"</span></div>"}
+      '<span class="bt pl" aria-label="'+esc(c.v1)+'">'+ic(c.r?"nav":"chev",1.7)+"</span></div>"}
   /* pastilles = onglets de la roue : Devis, Factures + l'autre page qui a le plus à faire (Chantiers par défaut) */
   var N={};C.forEach(function(c){var p=c.pg||"devis";N[p]=(N[p]||0)+(c.n||1)});
   var x=Object.keys(AFX).sort(function(a,b){return (N[b]||0)-(N[a]||0)})[0];if(!N[x])x="chantiers";
@@ -742,8 +742,8 @@ function tuilesB(t){var j=plusJ(t,1),E=evs(iso(j)),S=caData();
   h+='<button type="button" class="v2-tlB ca" data-v2go="factures"><span class="hd"><b>'+esc(cap(MO[t.getMonth()]))+"</b>";
   if(S.charge)return h+'</span><span class="big sm">…</span><span class="sub">Vos factures arrivent</span></button></div>';
   var v=S.M[S.c],e=eurE(v),pv=S.c?S.M[S.c-1]:0;
-  h+='<i class="pl'+(S.em==null?" gr":"")+'">'+(S.em==null?(v?"Ce mois":"0 %"):(S.em<0?"↘ ":"↗ +")+Math.abs(S.em)+" %")+"</i></span>"+
-    '<span class="big">'+esc(e[0])+"<small>"+esc(e[1])+'</small></span><span class="sub">'+(S.c?esc(cap(MO[S.c-1]))+" : "+(Math.round(pv/100)/10).toLocaleString("fr-FR")+" k€":"Depuis le 1er")+"</span>";
+  h+=(S.em==null?"":'<i class="pl">'+(S.em<0?"↘ ":"↗ +")+Math.abs(S.em)+" %</i>")+"</span>"+
+    '<span class="big">'+esc(e[0])+"<small>"+esc(e[1])+'</small></span><span class="sub">'+(S.c?esc(pv>0?cap(MO[S.c-1]):["Janv.","Févr.","Mars","Avr.","Mai","Juin","Juil.","Août","Sept.","Oct.","Nov.","Déc."][S.c-1])+" : "+(pv>0?(Math.round(pv/100)/10).toLocaleString("fr-FR")+" k€":"aucune facture"):"Depuis le 1er")+"</span>";
   var V=S.M.slice(0,S.c+1),mx=Math.max.apply(null,V.concat([1]))*1.08,W=200,Hh=60,P=V.map(function(y,k){return [k*W/11,Hh-2-y/mx*(Hh-8)]});
   if(P.length<2)P=[[0,P[0][1]],[W/11,P[0][1]]];
   var dd="M"+P[0][0].toFixed(1)+" "+P[0][1].toFixed(1);for(var i=1;i<P.length;i++){var a=P[i-1],b=P[i],cx=(a[0]+b[0])/2;dd+=" C"+cx.toFixed(1)+" "+a[1].toFixed(1)+" "+cx.toFixed(1)+" "+b[1].toFixed(1)+" "+b[0].toFixed(1)+" "+b[1].toFixed(1)}
