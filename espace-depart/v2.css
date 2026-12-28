@@ -1453,3 +1453,5 @@ html:not(.v2-tab) #v2-plus svg{width:27px;height:27px}
 /* 28/12 les feuilles du bas repartent en douceur (0,32 s) au lieu d'être coupées à mi-chemin */
 .v2-ev:not(.on) .v2-evb{transition-duration:.32s}.v2-ev:not(.on) .v2-evv{transition-duration:.28s}
 .v2-fant{pointer-events:none!important}
+/* 28/12 essais d'animation des fenêtres (?fx=a|b|c) : les feuilles .v2-ev sont animées par v2.js */
+html.v2-fx .v2-ev .v2-evb,html.v2-fx .v2-ev .v2-evv{transition:none!important}
