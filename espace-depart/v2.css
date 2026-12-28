@@ -33,13 +33,13 @@ html.v2 body{overflow:hidden}
 .v2-m{position:absolute;top:0;left:calc(50% - 36.5px);width:73px;height:97px;display:flex;flex-direction:column;align-items:center;will-change:transform}
 .v2-m[hidden]{display:none}
 .v2-m .o{position:relative;width:74px;height:74px;border-radius:var(--v-rond);display:grid;place-items:center;flex:0 0 auto}
-.v2-m svg{width:calc(20px + 4px * var(--z,0));height:calc(20px + 4px * var(--z,0));stroke-width:1.68;color:var(--v-ro)}
-.v2-m .l{white-space:nowrap;letter-spacing:-.01em;color:var(--v-rl);margin-top:-16px;font-size:calc((10.56px + 1.1px * var(--z,0)) * var(--v-zt,1));line-height:14px}
+.v2-m svg{width:calc(clamp(22px,calc(14px + 2.4vw),26px) + 4px * var(--z,0));height:calc(clamp(22px,calc(14px + 2.4vw),26px) + 4px * var(--z,0));stroke-width:1.68;color:var(--v-ro)}
+.v2-m .l{white-space:nowrap;letter-spacing:-.01em;color:var(--v-rl);margin-top:-16px;font-size:calc((clamp(10.8px,calc(8px + .9vw),12px) + 1.1px * var(--z,0)) * var(--v-zt,1));line-height:14px}
 .v2-m.c .l{font-weight:600;color:var(--v-tx)}
 .v2-m.c svg{color:var(--v-tx)}
 .v2-mw .v2-m .l,.v2-mw .v2-m svg{color:var(--v-act)!important}
 .v2-mw .v2-m .l{font-weight:600}
-.v2-m b{position:absolute;left:45px;top:26px;font-size:var(--v-t11-5);font-weight:600;line-height:14px;color:var(--v-or)}
+.v2-m b{position:absolute;left:calc(45px + clamp(2px,calc(2.4vw - 8px),6px));top:26px;font-size:var(--v-t11-5);font-weight:600;line-height:14px;color:var(--v-or)}
 .v2-mw .v2-m b{color:var(--v-act)}
 
 /* ---------- les pages : une bande, une page par cran de roue, qui suit le doigt ---------- */
@@ -459,8 +459,8 @@ html.v2-dbt .v2-Tri{width:48px;height:48px}
 .v2-Tdp{font-size:var(--v-t13);color:var(--v-mu);padding-left:64px}
 html.v2-tab #v2-plus{width:76px;height:76px;margin-left:-38px;bottom:calc(var(--v-bot) + 16px)}
 html.v2-tab #v2-plus svg{width:30px;height:30px}
-html.v2-tab .v2-roue .v2-m svg{width:calc(22px + 2px * var(--z,0));height:calc(22px + 2px * var(--z,0))}
-html.v2-tab .v2-m .l{font-size:calc((12px + 1.5px * var(--z,0)) * var(--v-zt,1))}
+html.v2-tab .v2-roue .v2-m svg{width:calc(26px + 4px * var(--z,0));height:calc(26px + 4px * var(--z,0))}
+html.v2-tab .v2-m .l{font-size:calc((12px + 1.1px * var(--z,0)) * var(--v-zt,1))}
 html.v2-tab #v2 .v2-ju{width:56px;height:56px;font-size:var(--v-t17)}
 #v2 .v2-T .v2-hd.v2-Tbg{padding:0 24px;background:var(--v-hd);border-radius:0}
 html.v2-dbt .v2-pages{left:0;right:0}
@@ -619,12 +619,12 @@ html.v2-grand .v2-pg[data-v="planning"]{overflow-y:auto;overscroll-behavior:cont
 .v2-evk span{flex:none;font-size:var(--v-t15);color:var(--v-mu)}.v2-evk b{min-width:0;font-size:var(--v-t15);font-weight:400;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v2-evg{margin-top:14px;border-radius:var(--v-a12);overflow:hidden}
 #v2 .v2-evg1{width:100%;display:flex;align-items:center;gap:14px;min-height:64px;padding:0 16px 0 18px;background:var(--v-g1)}
-#v2 .v2-evg1>svg:first-child{width:24px;height:24px;flex:none}
+#v2 .v2-evg1>svg:first-child{width:28px;height:28px;flex:none}
 .v2-evg1 span{flex:1;min-width:0}.v2-evg1 b{display:block;font-size:var(--v-t15);font-weight:500}.v2-evg1 small{display:block;font-size:var(--v-t12-5);color:var(--v-mu);margin-top:1px}
 #v2 .v2-evg1>svg:last-child{width:14px;height:14px;color:var(--v-mu)}
 .v2-evr{display:flex}
 #v2 .v2-evr button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;font-size:var(--v-t12-5)}
-#v2 .v2-evr button svg{width:24px;height:24px}
+#v2 .v2-evr button svg{width:28px;height:28px}
 #v2 .v2-evr button:nth-child(1){background:var(--v-g2)}#v2 .v2-evr button:nth-child(2){background:var(--v-g3)}#v2 .v2-evr button:nth-child(3){background:var(--v-g4)}#v2 .v2-evr button:nth-child(4){background:#F5F5F6}
 html.v2.v2-a-nuit #v2 .v2-evr button:nth-child(4){background:var(--v-g4)}
 @media (max-height:700px){.v2-evk>div{min-height:42px}.v2-evt{font-size:var(--v-t21)}#v2 .v2-evr button{min-height:62px}}
@@ -666,7 +666,7 @@ html.v2-grand #v2 .v2-ong:not(.v2-ongg) .v2-o.on{background:var(--v-cd);color:va
 .v2-ncs{font-size:var(--v-t13);color:var(--v-mu);margin:18px 2px 8px}
 #v2 .v2-ncl{width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:0 14px 0 12px;border-radius:var(--v-a20);background:var(--v-cd);box-shadow:inset 0 0 0 1px var(--v-g2);margin-bottom:8px;text-align:left}
 .v2-nci{flex:none;width:42px;height:42px;border-radius:var(--v-rond);display:grid;place-items:center;font-size:var(--v-t13);font-weight:600;background:var(--v-bg);box-shadow:0 1px 4px rgba(0,0,0,.1)}
-#v2 .v2-nci svg{width:17px;height:17px}
+#v2 .v2-nci svg{width:21px;height:21px}
 .v2-ncl .x{flex:1;min-width:0}.v2-ncl .x b{display:block;font-size:var(--v-t16);font-weight:500}.v2-ncl .x small{display:block;font-size:var(--v-t12-5);color:var(--v-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v2-ncl em{font-style:normal;font-size:var(--v-t15);font-weight:500;white-space:nowrap}
 #v2 .v2-ncl>svg:last-child{width:14px;height:14px;color:var(--v-mu);flex:none}
@@ -676,10 +676,10 @@ html.v2-xs #v2::before{content:"";position:absolute;left:0;right:0;top:0;height:
 .v2-crt{text-align:center;font-size:var(--v-t16);font-weight:600;margin:6px 0 16px}
 .v2-crp{display:flex;gap:10px;margin-bottom:22px}
 #v2 .v2-crp button{flex:1;height:50px;border-radius:var(--v-a25);box-shadow:inset 0 0 0 1.3px var(--v-tx);display:flex;align-items:center;justify-content:center;gap:9px;font-size:var(--v-t16);color:var(--v-tx)}
-#v2 .v2-crp svg{width:20px;height:20px}
+#v2 .v2-crp svg{width:24px;height:24px}
 .v2-crg{display:grid;grid-template-columns:repeat(3,1fr);row-gap:14px}
 #v2 .v2-crg button{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0;font-size:var(--v-t13);color:var(--v-tx)}
-#v2 .v2-crg svg{width:24px;height:24px}
+#v2 .v2-crg svg{width:31px;height:31px}
 #v2-plus svg{transition:transform .35s cubic-bezier(.32,.72,0,1)}
 html.v2-cro #v2-plus svg{transform:rotate(45deg)}
 @media (max-height:700px){.v2-crp{margin-bottom:12px}.v2-crg{row-gap:4px}}
@@ -738,7 +738,7 @@ html.v2-dvf #v2-plus{visibility:hidden!important}
 .v2-dfa{display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}
 #v2 .v2-dfa button{height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:var(--v-t13);color:var(--v-tx)}
 #v2 .v2-dfa button:nth-child(odd){background:var(--v-g1,#ECEDEF)}
-#v2 .v2-dfa svg{width:21px;height:21px}
+#v2 .v2-dfa svg{width:25px;height:25px}
 .v2-dvw .v2-dfl{flex:0 1 auto}
 .v2-dvw .v2-hero>button:first-child{flex:1 1 auto}
 .v2-dvw .v2-hero>button.d{flex:0 0 auto;max-width:46%}
@@ -1294,3 +1294,162 @@ html.v2-a-lis .v2-evb,html.v2-a-lis .vl-sh,html.v2-a-lis #v2 .v2-tob{box-shadow:
 .v2-ev::before,.v2-oc::before,#v2 .v2-lgw::before,#v2 .v2-rsw::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--v-bg);z-index:2147483000;pointer-events:none}
 /* 27/12 (capture Cyril) : la page derrière est assombrie par le voile ; la bande prend donc la même couleur assombrie, pas la couleur pleine */
 .v2-ev::before{background:color-mix(in srgb,var(--v-bg) 78%,#141518)}.v2-oc::before{background:color-mix(in srgb,var(--v-bg) 82%,#141518)}#v2 .v2-lgw::before,#v2 .v2-rsw::before{background:color-mix(in srgb,var(--v-bg) 72%,#14161a)}
+/* ============ Accueil téléphone (28/12, choix de Cyril) : bloc du jour B + fil 3d, À faire jusqu'au +, tuiles C2 ============ */
+#v2 .v2-acB .v2-cd>.v2-hd{background:transparent}
+#v2 .v2-acB .v2-jr{height:auto;padding-bottom:6px}
+#v2 .v2-acB .v2-jr .v2-hd{height:36px}
+#v2 .v2-acB .v2-jr .v2-5j,#v2 .v2-acB .v2-j{height:76px}
+#v2 .v2-acB .v2-j small{top:4px}#v2 .v2-acB .v2-j b{top:29px}#v2 .v2-acB .v2-j i{top:68px}
+#v2 .v2-acB .v2-j.on::before{left:50%;right:auto;width:44px;margin-left:-22px;top:20px;height:44px;border-radius:50%;background:var(--v-tx)}
+#v2 .v2-acB .v2-j.on b{color:var(--v-cd)}html.v2-a-lis #v2 .v2-acB .v2-j.on b{color:var(--v-bg)}
+#v2 .v2-acB .v2-jr .v2-hrs{margin:4px 12px 0;height:34px}
+#v2 .v2-acB .v2-jr .v2-hr{height:34px;background:var(--v-g2)}
+#v2 .v2-acB .v2-jr .v2-hr.on{background:var(--v-g4);color:var(--v-tx);box-shadow:none}
+#v2 .v2-acB .v2-jr .v2-hr.on svg{color:var(--v-or)}
+html.v2-a-lis #v2 .v2-acB .v2-jr .v2-hr{background:transparent;box-shadow:inset 0 0 0 1px var(--v-k)}
+#v2 .v2-acB .v2-jr .v2-hrv .v2-hr{background:transparent;box-shadow:none;border:1px dashed var(--v-ln);margin-left:-1px;color:var(--v-pa)}
+html.v2-a-lis #v2 .v2-acB .v2-jr .v2-hrv .v2-hr{box-shadow:none}
+#v2 .v2-acB .v2-jr .v2-hrv .v2-hr svg{width:11px;height:11px}
+#v2 .v2-acB .v2-jr .v2-mom{margin:6px 0 0;box-shadow:none;background:transparent;border-radius:0;height:56px;position:relative;overflow:visible}
+html.v2-a-lis #v2 .v2-acB .v2-jr .v2-mom{box-shadow:none;border:0;outline:0}
+#v2 .v2-acB .v2-jr .v2-mom::before{content:"";position:absolute;left:66px;right:16px;top:0;height:1px;background:var(--v-ln)}
+#v2 .v2-acB .v2-mom .ic{background:transparent;flex:0 0 62px;height:56px}
+#v2 .v2-acB .v2-mom .ic svg{width:36px;height:36px;padding:9px;border-radius:50%;background:var(--v-g3);box-sizing:border-box}
+html.v2-a-lis #v2 .v2-acB .v2-mom .ic svg{background:transparent;box-shadow:inset 0 0 0 1px var(--v-k)}
+#v2 .v2-acB .v2-mom .x{padding-left:4px}
+/* À faire : la chose la plus urgente en grand + pastilles façon onglets de la roue */
+#v2 .v2-acB .v2-afB{display:flex;flex-direction:column;padding-bottom:10px;overflow:hidden}
+#v2 .v2-acB .v2-afB .v2-hd{border-bottom:0;flex:0 0 auto}
+#v2 .v2-afh{flex:1 1 auto;min-height:56px;margin:0 10px;border-radius:var(--v-a12);background:var(--v-hs,var(--v-ac));color:var(--v-hst,var(--v-act));display:flex;align-items:center;gap:9px;padding:0 12px;cursor:pointer}
+#v2 .v2-afh *{color:inherit}
+#v2 .v2-afh .av,#v2 .v2-afh .ri{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:var(--v-t13);font-weight:700;letter-spacing:.02em;background:color-mix(in srgb,currentColor 16%,transparent)}
+#v2 .v2-afh .ri svg{width:17px;height:17px}
+#v2 .v2-afh .x{flex:1;min-width:0;line-height:1.2}
+#v2 .v2-afh .x b{display:block;font-size:var(--v-t15);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2 .v2-afh .x span{display:block;font-size:var(--v-t11-5);opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+#v2 .v2-afh .mt{font-size:var(--v-t15);font-weight:500;white-space:nowrap}
+#v2 .v2-afh .bt{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,currentColor 15%,transparent);text-decoration:none}
+#v2 .v2-afh .bt svg{width:15px;height:15px}
+#v2 .v2-afh .bt.pl{background:var(--v-hst,var(--v-act));color:var(--v-hs,var(--v-ac))}
+#v2 .v2-afh .bt.pl svg{color:var(--v-hs,var(--v-ac))}
+html.v2-a-lis #v2 .v2-afh .bt.pl{background:var(--v-tx)}html.v2-a-lis #v2 .v2-afh .bt.pl svg{color:#1d2836}
+#v2 .v2-afh.calme{background:var(--v-g1);color:var(--v-tx);cursor:default}
+html.v2-a-lis #v2 .v2-afh.calme{background:transparent;box-shadow:inset 0 0 0 1px var(--v-k)}
+#v2 .v2-afh.calme .ri{background:var(--v-cd)}
+#v2 .v2-afp{flex:0 0 52px;display:flex;margin:8px 10px 0}
+#v2 .v2-afB.sansp .v2-afp{display:none}
+#v2 .v2-afp button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0}
+#v2 .v2-afp .o{position:relative;display:inline-grid;color:var(--v-ro,var(--v-tx))}
+#v2 .v2-afp .o svg{width:19px;height:19px}
+#v2 .v2-afp sup{position:absolute;right:-9px;top:-5px;font-size:10px;font-weight:600;color:var(--v-or);line-height:1}
+#v2 .v2-afp .l{font-size:10.5px;color:var(--v-rl,var(--v-sb));line-height:1}
+#v2 .v2-afp button.ok{opacity:.55}
+/* Liseuse : cadre autour des pastilles quand il y a à faire, sans cadre quand tout est à jour (Cyril 28/12) */
+html.v2-a-lis #v2 .v2-afB:not(.vide) .v2-afp{border-radius:var(--v-a12);box-shadow:inset 0 0 0 1px var(--v-k)}
+/* tuiles Demain + mois (C2) */
+#v2 .v2-tlsB{display:flex;gap:10px;margin:10px var(--v-marge) 0;--v-crb:var(--v-ac)}
+html.v2-a-nuit #v2 .v2-tlsB,html.v2-a-lis #v2 .v2-tlsB{--v-crb:color-mix(in srgb,var(--v-tx) 88%,transparent)}
+#v2 .v2-tlB{flex:1 1 0;min-width:0;aspect-ratio:1.25/1;position:relative;overflow:hidden;background:var(--v-cd);border-radius:var(--v-a12);box-shadow:var(--v-om-carte);padding:12px 14px 0;display:flex;flex-direction:column;align-items:stretch;text-align:left;color:var(--v-tx)}
+html.v2-a-lis #v2 .v2-tlB{background:transparent;box-shadow:inset 0 0 0 1.4px var(--v-k)}
+#v2 .v2-tlB .hd{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#v2 .v2-tlB .hd b{font-size:var(--v-t13);font-weight:600;white-space:nowrap}
+#v2 .v2-tlB .pl{font-style:normal;padding:2px 7px;border-radius:99px;font-size:var(--v-t10-5);font-weight:600;line-height:1.35;background:color-mix(in srgb,var(--v-crb) 13%,transparent);color:var(--v-crb);white-space:nowrap}
+#v2 .v2-tlB .pl.gr{background:var(--v-g2);color:var(--v-sb)}
+html.v2-a-lis #v2 .v2-tlB .pl{background:transparent;box-shadow:inset 0 0 0 1px var(--v-k);color:var(--v-tx)}
+#v2 .v2-tlB .big{margin-top:5px;font-size:var(--v-t22);font-weight:500;letter-spacing:-.03em;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
+#v2 .v2-tlB .big small{font-size:.55em;color:var(--v-mu);font-weight:400;letter-spacing:0}
+#v2 .v2-tlB .sub{font-size:var(--v-t11-5);color:var(--v-sb);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#v2 .v2-tlB .frise{position:absolute;left:14px;right:14px;bottom:30px;height:14px;border-radius:7px;background:color-mix(in srgb,var(--v-tx) 7%,transparent)}
+#v2 .v2-tlB .frise.vide{background:none;border:1.2px dashed var(--v-ln);display:grid;place-items:center}
+#v2 .v2-tlB .frise em{font-style:normal;font-size:8.5px;color:var(--v-mu)}
+#v2 .v2-tlB .frise i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--v-crb);opacity:.55;margin-left:1px}
+#v2 .v2-tlB .frise i.o{background:var(--v-or);opacity:1}
+#v2 .v2-tlB .hh{position:absolute;left:14px;right:14px;bottom:12px;height:10px;font-size:8px;color:var(--v-mu)}
+#v2 .v2-tlB .hh span{position:absolute;transform:translateX(-50%)}
+#v2 .v2-tlB .crb{position:absolute;left:14px;right:14px;bottom:20px;height:44%}
+#v2 .v2-tlB .crb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#v2 .v2-tlB .crb path{stroke:none}
+#v2 .v2-tlB .crb path.ln{stroke:var(--v-crb);stroke-width:2px;stroke-linecap:round}
+#v2 .v2-tlB .crb path.gl{stroke:var(--v-crb);stroke-width:6px;opacity:.12;stroke-linecap:round}
+#v2 .v2-tlB .crb path.vl{stroke:var(--v-crb);stroke-width:1px;stroke-dasharray:2 3;opacity:.5}
+#v2 .v2-tlB .crb .pt{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--v-crb);box-shadow:0 0 0 2px var(--v-cd),0 0 0 7px color-mix(in srgb,var(--v-crb) 16%,transparent)}
+html.v2-a-lis #v2 .v2-tlB .crb .pt{box-shadow:0 0 0 2px #26323f,0 0 0 7px color-mix(in srgb,var(--v-crb) 16%,transparent)}
+#v2 .v2-tlB .crl{position:absolute;left:14px;right:14px;bottom:6px;display:flex;justify-content:space-between;font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--v-mu)}
+#v2 .v2-tlB .crl b{color:var(--v-tx);font-weight:700}
+/* iPhone SE : bloc du jour resserré, tuiles basses */
+@media (max-height:700px){
+ #v2 .v2-acB .v2-jr .v2-hd{height:30px}
+ #v2 .v2-acB .v2-jr .v2-5j,#v2 .v2-acB .v2-j{height:56px}
+ #v2 .v2-acB .v2-j small{top:2px}#v2 .v2-acB .v2-j.on::before{top:15px;width:34px;height:34px;margin-left:-17px}
+ #v2 .v2-acB .v2-j b{top:19px}#v2 .v2-acB .v2-j i{top:51px}
+ #v2 .v2-acB .v2-jr .v2-hrs,#v2 .v2-acB .v2-jr .v2-hr{height:30px}#v2 .v2-acB .v2-jr .v2-hrs{margin-top:2px}
+ #v2 .v2-acB .v2-jr .v2-mom,#v2 .v2-acB .v2-jr .v2-mom .ic{height:46px}
+ #v2 .v2-acB .v2-jr{padding-bottom:2px}
+ #v2 .v2-acB .v2-af{margin-top:10px}
+ #v2 .v2-tlB{aspect-ratio:auto;height:98px;padding:9px 12px 0}
+ #v2 .v2-tlB .big{font-size:var(--v-t18);margin-top:3px}
+ #v2 .v2-tlB .sub,#v2 .v2-tlB .hh,#v2 .v2-tlB .crl,#v2 .v2-tlB .crb .pt{display:none}
+ #v2 .v2-tlB .frise{bottom:12px;height:9px;left:12px;right:12px}#v2 .v2-tlB .frise em{display:none}
+ #v2 .v2-tlB .crb{bottom:4px;height:40%;left:0;right:12px}
+}
+html.v2-a-lis #v2 .v2-acB .v2-hd{box-shadow:none!important}
+html.v2-a-lis #v2 .v2-acB .v2-jr .v2-mom{box-shadow:none!important;background:transparent!important}
+#v2 .v2-afh{max-height:92px}
+#v2 .v2-afp{flex:1 0 52px;max-height:96px}
+/* 28/12 Cyril : les pastilles grandissent avec la place (icône, chiffre, nom) */
+#v2 .v2-afp{flex:1 0 52px;max-height:none;container-type:size}
+#v2 .v2-afp button{gap:clamp(3px,6cqh,8px)}
+#v2 .v2-afp .o svg{width:clamp(19px,30cqh,30px);height:clamp(19px,30cqh,30px)}
+#v2 .v2-afp sup{font-size:clamp(10px,15cqh,14px);right:clamp(-14px,-14cqh,-9px);top:clamp(-8px,-8cqh,-5px)}
+#v2 .v2-afp .l{font-size:clamp(10.5px,16cqh,13.5px)}
+/* 28/12 grand iPhone : la roue ne montre que 5 onglets entiers (plus de bouts de noms sur les bords) */
+html:not(.v2-tab) .v2-roue{clip-path:inset(-40px max(12px,calc(50% - var(--v-pas,73px) * 2.5)))}
+/* 28/12 un peu plus d'air entre le haut (jour, À faire) et les tuiles */
+#v2 .v2-tlsB{margin-top:18px}
+@media (max-height:700px){#v2 .v2-tlsB{margin-top:12px}}
+#v2 .v2-tlB .crb{height:40%}
+/* 28/12 choix Cyril : Demain = 2e ligne + une case par heure */
+#v2 .v2-tlB .sub.s2{color:var(--v-mu);margin-top:1px}
+#v2 .v2-tlB .frise.cel{background:none;display:flex;gap:2.5px;height:12px}
+#v2 .v2-tlB .frise.cel i.c{position:static;flex:1;border-radius:3.5px;margin:0;opacity:1;background:color-mix(in srgb,var(--v-tx) 8%,transparent)}
+#v2 .v2-tlB .frise.cel i.c.r{background:var(--v-crb);opacity:.55}
+#v2 .v2-tlB .frise.cel i.c.o{background:var(--v-or)}
+@media (max-height:700px){#v2 .v2-tlB .sub.s2{display:none}#v2 .v2-tlB .frise.cel{height:9px;gap:2px}}
+/* 28/12 tuile du chiffre : mois jour par jour / année, « Il vous reste » */
+#v2 .v2-tlB .crb path.fu{stroke:var(--v-crb);stroke-width:1.2px;stroke-dasharray:2 3;opacity:.35}
+#v2 .v2-tlB.ca .crb{height:32%}
+@media (max-height:700px){#v2 .v2-tlB.ca .sub.rs{display:block;font-size:var(--v-t10-5);margin-top:1px}#v2 .v2-tlB.ca .crb{height:30%}}
+/* rentabilité : + vert / − rouge, petite pilule teintée (Cyril 28/12) */
+#v2 .v2-tlB.ca .sub.rs{overflow:visible;align-self:flex-start;display:block}
+#v2 .v2-tlB.ca .sub.rs b{--rs:#3F7D58;display:inline-block!important;width:auto!important;font-weight:600;font-size:var(--v-t11-5);line-height:1.35;padding:1px 7px;border-radius:99px;color:var(--rs);background:color-mix(in srgb,var(--rs) 13%,transparent);font-variant-numeric:tabular-nums}
+#v2 .v2-tlB.ca .sub.rs b.bas{--rs:var(--v-pastille)}
+html.v2-a-nuit #v2 .v2-tlB.ca .sub.rs b,html.v2-a-lis #v2 .v2-tlB.ca .sub.rs b{--rs:#7CC79A}
+html.v2-a-nuit #v2 .v2-tlB.ca .sub.rs b.bas,html.v2-a-lis #v2 .v2-tlB.ca .sub.rs b.bas{--rs:#FF7A70}
+/* SE : Demain montre le nom du rdv (Cyril 28/12 « trop vide ») */
+@media (max-height:700px){#v2 .v2-tlB:not(.ca) .sub:not(.s2){display:block;font-size:var(--v-t11);margin-top:1px}}
+/* rentabilité sans surlignement (Cyril 28/12) */
+#v2 .v2-tlB.ca .sub.rs b{background:none;padding:0}
+/* SE : heures sous les cases de Demain (Cyril 28/12) */
+@media (max-height:700px){#v2 .v2-tlB:not(.ca) .frise{bottom:20px}#v2 .v2-tlB:not(.ca) .hh{display:block;bottom:5px;left:12px;right:12px;font-size:7.5px}}
+#v2 .v2-tlB.ca .sub.rs .mk{color:var(--v-mu);font-weight:500}
+/* mode nuit : carte d'À faire au gris de l'onglet choisi sous la roue (choix Cyril 28/12) */
+html.v2-a-nuit:not(.v2-a-lis) #v2 .v2-afh:not(.calme){background:var(--v-tu,#47484a);color:#fff;box-shadow:var(--v-acs)}
+html.v2-a-nuit:not(.v2-a-lis) #v2 .v2-afh:not(.calme) .bt.pl{background:#fff}
+html.v2-a-nuit:not(.v2-a-lis) #v2 .v2-afh:not(.calme) .bt.pl svg{color:#1d1e21}
+/* petits textes des tuiles plus lisibles (Cyril 28/12) */
+#v2 .v2-tlB .hh{font-size:10px;bottom:10px}
+#v2 .v2-tlB .crl{font-size:9.5px;bottom:5px}
+#v2 .v2-tlB .frise em{font-size:10px}
+#v2 .v2-tlB .frise{bottom:29px}
+@media (max-height:700px){#v2 .v2-tlB:not(.ca) .hh{font-size:9px;bottom:4px}#v2 .v2-tlB:not(.ca) .frise{bottom:19px}}
+
+/* icônes améliorées 28/12 */
+html.v2{--v-ica:#4f6a87}html.v2.v2-a-nuit,html.v2.v2-a-lis{--v-ica:#a9bccf}
+#v2 svg.v2-in .v2-inf,html.v2 svg.v2-in .v2-inf{fill:color-mix(in srgb,currentColor 9%,transparent)}
+#v2 svg.v2-in .v2-ina,html.v2 svg.v2-in .v2-ina{stroke:currentColor}
+/* le + plus gros et plus bas sur téléphone (choix Cyril 28/12 : A, 64 px) */
+html:not(.v2-tab) #v2-plus{width:64px;height:64px;margin-left:-32px;bottom:max(22px,calc(var(--v-bot) - 8px))}
+html:not(.v2-tab) #v2-plus svg{width:27px;height:27px}
+/* 28/12 les feuilles du bas repartent en douceur (0,32 s) au lieu d'être coupées à mi-chemin */
+.v2-ev:not(.on) .v2-evb{transition-duration:.32s}.v2-ev:not(.on) .v2-evv{transition-duration:.28s}
+.v2-fant{pointer-events:none!important}
