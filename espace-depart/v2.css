@@ -1344,7 +1344,7 @@ html.v2-a-lis #v2 .v2-afh.calme{background:transparent;box-shadow:inset 0 0 0 1p
 #v2 .v2-afp sup{position:absolute;right:-9px;top:-5px;font-size:10px;font-weight:600;color:var(--v-or);line-height:1}
 #v2 .v2-afp .l{font-size:10.5px;color:var(--v-rl,var(--v-sb));line-height:1}
 #v2 .v2-afp button.ok{opacity:.55}
-html.v2-a-lis #v2 .v2-afp{border-radius:var(--v-a12);box-shadow:inset 0 0 0 1px var(--v-k)}
+/* Liseuse : plus de cadre autour des pastilles (Cyril 28/12) */
 /* tuiles Demain + mois (C2) */
 #v2 .v2-tlsB{display:flex;gap:10px;margin:10px var(--v-marge) 0;--v-crb:var(--v-ac)}
 html.v2-a-nuit #v2 .v2-tlsB,html.v2-a-lis #v2 .v2-tlsB{--v-crb:color-mix(in srgb,var(--v-tx) 88%,transparent)}
