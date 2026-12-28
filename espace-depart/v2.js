@@ -756,7 +756,7 @@ function tuilesB(t){TBT=t;var j=plusJ(t,1),E=evs(iso(j)),S=caData();
   if(S.charge)return h+'</span><span class="big sm">…</span><span class="sub">Vos factures arrivent</span></button></div>';
   var v=an?S.M.slice(0,S.c+1).reduce(function(a,b){return a+b},0):S.M[S.c],dp=an?S.DM.slice(0,S.c+1).reduce(function(a,b){return a+b},0):S.DM[S.c],e=eurE(v),r=v-dp;
   h+='<i class="pl">'+(an?"Mois":t.getFullYear())+" ›</i></span>"+
-    '<span class="big">'+esc(e[0])+"<small>"+esc(e[1])+'</small></span><span class="sub rs">'+(v>0?'<b class="'+(r<0?"bas":"")+'" aria-label="Rentabilité">'+(r<0?"↘ −":"↗ +")+Math.abs(Math.round(r/v*100))+" %</b>":"")+"</span>";
+    '<span class="big">'+esc(e[0])+"<small>"+esc(e[1])+'</small></span><span class="sub rs">'+(v>0?'<span class="mk">Marge</span> <b class="'+(r<0?"bas":"")+'" aria-label="Rentabilité">'+(r<0?"−":"+")+Math.abs(Math.round(r/v*100))+" %</b>":"")+"</span>";
   var W=200,Hh=60,P,lab;
   if(an){var V=S.M.slice(0,S.c+1),mx=Math.max.apply(null,V.concat([1]))*1.08;P=V.map(function(y,k){return [k*W/11,Hh-2-y/mx*(Hh-8)]});lab=["Janv.",cap(MO[S.c]).slice(0,3)+"."]}
   else{var fin=new Date(t.getFullYear(),m+1,0).getDate(),n=t.getDate(),cu=0,Q=[];for(var dd0=1;dd0<=n;dd0++){cu+=S.J[dd0]||0;Q.push([(dd0-1)/(fin-1)*W,cu])}var mx2=Math.max(cu,1)*1.1;
