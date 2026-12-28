@@ -1447,3 +1447,6 @@ html.v2-a-nuit:not(.v2-a-lis) #v2 .v2-afh:not(.calme) .bt.pl svg{color:#1d1e21}
 html.v2{--v-ica:#4f6a87}html.v2.v2-a-nuit,html.v2.v2-a-lis{--v-ica:#a9bccf}
 #v2 svg.v2-in .v2-inf,html.v2 svg.v2-in .v2-inf{fill:color-mix(in srgb,currentColor 9%,transparent)}
 #v2 svg.v2-in .v2-ina,html.v2 svg.v2-in .v2-ina{stroke:currentColor}
+/* le + plus gros et plus bas sur téléphone (choix Cyril 28/12 : A, 64 px) */
+html:not(.v2-tab) #v2-plus{width:64px;height:64px;margin-left:-32px;bottom:max(22px,calc(var(--v-bot) - 8px))}
+html:not(.v2-tab) #v2-plus svg{width:27px;height:27px}
