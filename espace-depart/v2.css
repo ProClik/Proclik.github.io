@@ -1395,3 +1395,9 @@ html.v2-a-lis #v2 .v2-acB .v2-hd{box-shadow:none!important}
 html.v2-a-lis #v2 .v2-acB .v2-jr .v2-mom{box-shadow:none!important;background:transparent!important}
 #v2 .v2-afh{max-height:92px}
 #v2 .v2-afp{flex:1 0 52px;max-height:96px}
+/* 28/12 Cyril : les pastilles grandissent avec la place (icône, chiffre, nom) */
+#v2 .v2-afp{flex:1 0 52px;max-height:none;container-type:size}
+#v2 .v2-afp button{gap:clamp(3px,6cqh,8px)}
+#v2 .v2-afp .o svg{width:clamp(19px,30cqh,30px);height:clamp(19px,30cqh,30px)}
+#v2 .v2-afp sup{font-size:clamp(10px,15cqh,14px);right:clamp(-14px,-14cqh,-9px);top:clamp(-8px,-8cqh,-5px)}
+#v2 .v2-afp .l{font-size:clamp(10.5px,16cqh,13.5px)}
