@@ -750,7 +750,7 @@ function tuilesB(t){TBT=t;var j=plusJ(t,1),E=evs(iso(j)),S=caData();
   if(S.charge)return h+'</span><span class="big sm">…</span><span class="sub">Vos factures arrivent</span></button></div>';
   var v=an?S.M.slice(0,S.c+1).reduce(function(a,b){return a+b},0):S.M[S.c],dp=an?S.DM.slice(0,S.c+1).reduce(function(a,b){return a+b},0):S.DM[S.c],e=eurE(v),r=v-dp;
   h+='<i class="pl">'+(an?"Mois":t.getFullYear())+" ›</i></span>"+
-    '<span class="big">'+esc(e[0])+"<small>"+esc(e[1])+'</small></span><span class="sub rs">'+(v>0?'<b class="'+(r<0?"bas":"")+'">'+(r<0?"−":"")+Math.abs(Math.round(r/v*100))+" %</b>":"")+"</span>";
+    '<span class="big">'+esc(e[0])+"<small>"+esc(e[1])+'</small></span><span class="sub rs">'+(v>0?'<b class="'+(r<0?"bas":"")+'" aria-label="Rentabilité">'+(r<0?"↘ −":"↗ +")+Math.abs(Math.round(r/v*100))+" %</b>":"")+"</span>";
   var W=200,Hh=60,P,lab;
   if(an){var V=S.M.slice(0,S.c+1),mx=Math.max.apply(null,V.concat([1]))*1.08;P=V.map(function(y,k){return [k*W/11,Hh-2-y/mx*(Hh-8)]});lab=["Janv.",cap(MO[S.c]).slice(0,3)+"."]}
   else{var fin=new Date(t.getFullYear(),m+1,0).getDate(),n=t.getDate(),cu=0,Q=[];for(var dd0=1;dd0<=n;dd0++){cu+=S.J[dd0]||0;Q.push([(dd0-1)/(fin-1)*W,cu])}var mx2=Math.max(cu,1)*1.1;
@@ -767,8 +767,11 @@ function tuilesB(t){TBT=t;var j=plusJ(t,1),E=evs(iso(j)),S=caData();
   return h}
 /* À faire prend la place libre jusqu'au + (tuiles comprises), identique pleine ou vide ; pastilles cachées si ça ne tient pas */
 function accTaille(el){if(!el||tabOn()||!el.classList.contains("v2-acB"))return;var a=$(".v2-afB",el),tl=$(".v2-tlsB",el);if(!a||!tl)return;
-  a.style.height="";var pt=plus.getBoundingClientRect().top-12,ra=a.getBoundingClientRect(),gap=tl.getBoundingClientRect().top-ra.bottom,th=tl.getBoundingClientRect().height;
-  var H=Math.floor(pt-th-gap-ra.top);if(H>40)a.style.height=H+"px";a.classList.toggle("sansp",H<150)}
+  a.style.height="";tl.style.display="";var pt=plus.getBoundingClientRect().top-12,ra=a.getBoundingClientRect(),gap=tl.getBoundingClientRect().top-ra.bottom,th=tl.getBoundingClientRect().height;
+  var H=Math.floor(pt-th-gap-ra.top);
+  /* très petit écran (320×568) : si les tuiles passeraient sous le +, on les retire et À faire garde la place */
+  if(H<96){tl.style.display="none";H=Math.floor(pt-ra.top)}
+  if(H>40)a.style.height=H+"px";a.classList.toggle("sansp",H<150)}
 addEventListener("resize",function(){requestAnimationFrame(function(){accTaille(PAGE.accueil)})});
 /* lignes au même dessin que celles d'À faire ; accPlein retire les dernières lignes (puis le bloc) qui passeraient sous le + */
 function accL(icn,t1,t2,r1,r2,go){return '<button type="button" class="v2-l" data-v2go="'+go+'"><span class="ic">'+ic(icn,1.4)+'</span><div class="x"><b><strong>'+esc(t1)+'</strong></b><span class="v2-cap">'+esc(t2)+'</span></div><div class="r"><b>'+esc(r1)+'</b><span class="v2-cap">'+esc(r2||"")+"</span></div></button>"}

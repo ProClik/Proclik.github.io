@@ -1418,4 +1418,11 @@ html:not(.v2-tab) .v2-roue{clip-path:inset(-40px max(12px,calc(50% - var(--v-pas
 #v2 .v2-tlB .crb path.fu{stroke:var(--v-crb);stroke-width:1.2px;stroke-dasharray:2 3;opacity:.35}
 #v2 .v2-tlB.ca .crb{height:32%}
 @media (max-height:700px){#v2 .v2-tlB.ca .sub.rs{display:block;font-size:var(--v-t10-5);margin-top:1px}#v2 .v2-tlB.ca .crb{height:30%}}
-#v2 .v2-tlB.ca .sub.rs b{font-weight:600;color:var(--v-tx)}#v2 .v2-tlB.ca .sub.rs b.bas{color:var(--v-pastille)}
+/* rentabilité : + vert / − rouge, petite pilule teintée (Cyril 28/12) */
+#v2 .v2-tlB.ca .sub.rs{overflow:visible;align-self:flex-start;display:block}
+#v2 .v2-tlB.ca .sub.rs b{--rs:#3F7D58;display:inline-block!important;width:auto!important;font-weight:600;font-size:var(--v-t11-5);line-height:1.35;padding:1px 7px;border-radius:99px;color:var(--rs);background:color-mix(in srgb,var(--rs) 13%,transparent);font-variant-numeric:tabular-nums}
+#v2 .v2-tlB.ca .sub.rs b.bas{--rs:var(--v-pastille)}
+html.v2-a-nuit #v2 .v2-tlB.ca .sub.rs b,html.v2-a-lis #v2 .v2-tlB.ca .sub.rs b{--rs:#7CC79A}
+html.v2-a-nuit #v2 .v2-tlB.ca .sub.rs b.bas,html.v2-a-lis #v2 .v2-tlB.ca .sub.rs b.bas{--rs:#FF7A70}
+/* SE : Demain montre le nom du rdv (Cyril 28/12 « trop vide ») */
+@media (max-height:700px){#v2 .v2-tlB:not(.ca) .sub:not(.s2){display:block;font-size:var(--v-t11);margin-top:1px}}
