@@ -171,6 +171,23 @@ var tV=0;function voisins(){clearTimeout(tV);tV=setTimeout(function(){(window.re
     var cible=Math.round(POS-vx*150/PAS);var reste=Math.abs(cible-POS)*PAS,dur=Math.abs(vx)>.05?Math.max(200,Math.min(340,2.25*reste/Math.abs(vx))):340;
     if(Math.round(cible)!==CUR)vibre();va(cible,dur);roue._stop=Date.now()}
   roue.addEventListener("pointerup",fin);roue.addEventListener("pointercancel",fin)})();
+/* 28/12 Cyril « glisser gauche / droite sur les pages » : glisser la page = passer au menu d'à côté, dans l'ordre de la roue.
+   La page suit le doigt et la roue tourne avec (1 écran = 1 cran). Lâchée après un tiers d'écran, ou d'un geste vif, la page d'à côté arrive ; sinon elle revient.
+   Les zones qui glissent déjà de côté gardent leur geste (bande des jours, Planning, carte, listes qui défilent de côté, champs). */
+(function(){var G=null;
+  function bloque(t){if(!t.closest||t.closest("input,textarea,select,[contenteditable],canvas,.v2-roue,.v2-mapz,[data-v2j],[data-v2pj],.v2-Tcz,[data-v2glisse],.maplibregl-map"))return true;
+    for(var e=t;e&&e!==PGS;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2){var ox=getComputedStyle(e).overflowX;if(ox==="auto"||ox==="scroll")return true}}return false}
+  function libre(){if(!R.classList.contains("v2")||R.classList.contains("v2-fen")||R.classList.contains("v2-grand")||VERT||TS.el||EVF||FP)return false;
+    return !$$("#v2>.v2-lgw:not([hidden]),#v2>.v2-rsw:not([hidden]),#v2>.v2-oc,#v2>.v2-sh:not([hidden])").some(function(w){return getComputedStyle(w).display!=="none"})}
+  PGS.addEventListener("touchstart",function(e){G=null;if(e.touches.length!==1||!libre()||bloque(e.target))return;var q=e.touches[0];G={x0:q.clientX,y0:q.clientY,on:false,H:[[e.timeStamp,q.clientX]]}},{passive:true});
+  PGS.addEventListener("touchmove",function(e){if(!G)return;var q=e.touches[0],dx=q.clientX-G.x0,dy=q.clientY-G.y0;
+    if(!G.on){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dx)>Math.abs(dy)*1.3){G.on=true;G.x0=q.clientX;dx=0;if(ANIM){cancelAnimationFrame(RAF);ANIM=null}G.p0=Math.round(POS)}else{G=null;return}}
+    e.preventDefault();var o=-dx/W;o=Math.max(-1,Math.min(1,o));POS=G.p0+o;dessiner();G.H.push([e.timeStamp,q.clientX]);if(G.H.length>6)G.H.shift()},{passive:false});
+  function fin(e){var g=G;G=null;if(!g||!g.on)return;PGS._nocl=Date.now()+400;var a=g.H[0],b=g.H[g.H.length-1],vx=b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;if(e&&e.timeStamp-b[0]>90)vx=0;
+    var o=POS-g.p0,c=g.p0;if(o>.33||(vx<-.45&&o>.04))c=g.p0+1;else if(o<-.33||(vx>.45&&o<-.04))c=g.p0-1;
+    var reste=Math.abs(c-POS)*W,dur=Math.abs(vx)>.1?Math.max(220,Math.min(380,2*reste/Math.abs(vx))):340;if(c!==g.p0)vibre();va(c,dur)}
+  PGS.addEventListener("touchend",fin);PGS.addEventListener("touchcancel",fin);
+  PGS.addEventListener("click",function(e){if(PGS._nocl&&Date.now()<PGS._nocl){PGS._nocl=0;e.stopPropagation();e.preventDefault()}},true)})();
 
 /* toucher un menu = il glisse au milieu ; double appui sur celui du milieu = retour à l'Accueil (comme la maquette) */
 var DBL=0;
@@ -189,7 +206,7 @@ MX.addEventListener("click",function(e){var b=e.target.closest(".v2-m");if(!b)re
     return R.classList.contains("v2-grand")?PGS:null}
   function defile(t,p){for(var e=t;e&&e!==p;e=e.parentElement){if(e.scrollTop>0)return true}return false}
   d.addEventListener("pointerdown",function(e){if(e.button>0||(e.pointerType==="mouse"&&e.buttons!==1))return;if(!R.classList.contains("v2")||R.classList.contains("v2-fen"))return;
-    var t=e.target;if(!t.closest||t.closest("input,textarea,select,[contenteditable],.v2-roue,canvas,svg[data-psw]"))return;
+    var t=e.target;if(!t.closest||t.closest("input,textarea,select,[contenteditable],.v2-roue,canvas,svg[data-psw]"))return;if(t.closest(".v2-ev>.v2-evb,.v2-lgw>.vl-sh,.v2-rsw>.vl-sh"))return;
     var b,p;if(EVF&&EVF.isConnected&&EVF.classList.contains("v2-crw")){b=plus;p=EVF}else{b=fermeur();if(!b)return;p=panneau(b)}if(!p||!p.contains(t))return;var r=p.getBoundingClientRect();if(e.clientY-r.top>170)return;if(defile(t,p))return;
     var y0=e.clientY,x0=e.clientX,o=p.style.transform||"",dy=0,on=false;
     function set(v,tr,op){p.style.transition=tr;p.style.transform=v==null?o:(o+" translateY("+v+"px)").trim();if(op!=null)p.style.opacity=op}
