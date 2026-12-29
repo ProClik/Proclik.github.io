@@ -759,7 +759,7 @@ function afB(C){var h='<div class="v2-cd v2-af v2-afB'+(C.length?"":" vide")+'">
   return h+"</div>"}
 var CAV=(function(){try{return localStorage.getItem("pc-v2-cav")||"m"}catch(_){return "m"}})(),TBT=null;
 function tuilesB(t){TBT=t;var j=plusJ(t,1),E=evs(iso(j)),S=caData();
-  var h='<div class="v2-tlsB"><button type="button" class="v2-tlB" data-v2go="planning"><span class="hd"><b>Demain</b><i class="pl'+(E.length?"":" gr")+'">'+(E.length?E.length+" rdv":"Libre")+"</i></span>"+
+  var h='<div class="v2-tlsB"><button type="button" class="v2-tlB" data-v2go="planning"><span class="hd"><b>Demain</b>'+(E.length?'<i class="pl">'+E.length+" rdv</i>":"")+"</span>"+/* 28/12 18h53 : sans rdv, pas de pilule « Libre » (déjà écrit en grand) */
     '<span class="big">'+(E.length?esc(hh(E[0].s)):"Libre")+'</span><span class="sub">'+esc(E.length?E[0].t:"Rien de prévu "+JL[j.getDay()])+"</span>";
   /* 2e ligne : le rdv suivant, sinon où et jusqu'à quand (choix Cyril 28/12) */
   if(E.length){var lu=String(E[0].w||"").split("·")[0].trim(),s2=E.length>1?"puis "+hh(E[1].s)+" · "+(E[1].t||""):[lu,E[0].e?"jusqu’à "+hh(E[0].e):""].filter(Boolean).join(" · ");if(s2)h+='<span class="sub s2">'+esc(s2)+"</span>"}
@@ -770,11 +770,11 @@ function tuilesB(t){TBT=t;var j=plusJ(t,1),E=evs(iso(j)),S=caData();
     '<span class="hh"><span style="left:'+Xc(8)+'%">8h</span><span style="left:'+Xc(12)+'%">12h</span><span style="left:'+Xc(16)+'%">16h</span></span></button>';
   /* tuile du chiffre : le mois jour par jour, un appui = l'année (choix Cyril 28/12), avec ce qu'il vous reste sur les deux */
   var an=CAV==="a",m=t.getMonth();
-  h+='<button type="button" class="v2-tlB ca" data-v2ca="1" aria-label="'+(an?"Voir le mois":"Voir l’année")+'"><span class="hd"><b>'+(an?t.getFullYear():esc(cap(MO[m])))+"</b>";
+  h+='<button type="button" class="v2-tlB ca§NUL§" data-v2ca="1" aria-label="'+(an?"Voir le mois":"Voir l’année")+'"><span class="hd"><b>'+(an?t.getFullYear():esc(cap(MO[m])))+"</b>";
   if(S.charge)return h+'</span><span class="big sm">…</span><span class="sub">Vos factures arrivent</span></button></div>';
   var v=an?S.M.slice(0,S.c+1).reduce(function(a,b){return a+b},0):S.M[S.c],dp=an?S.DM.slice(0,S.c+1).reduce(function(a,b){return a+b},0):S.DM[S.c],e=eurE(v),r=v-dp;
   h+='<i class="pl">'+(an?"Mois":t.getFullYear())+" ›</i></span>"+
-    '<span class="big">'+esc(e[0])+"<small>"+esc(e[1])+'</small></span><span class="sub rs">'+(v>0?'<span class="mk">Marge</span> <b class="'+(r<0?"bas":"")+'" aria-label="Rentabilité">'+(r<0?"−":"+")+Math.abs(Math.round(r/v*100))+" %</b>":"")+"</span>";
+    '<span class="big">'+esc(e[0])+"<small>"+esc(e[1])+'</small></span><span class="sub rs">'+(v>0?'<span class="mk">Marge</span> <b class="'+(r<0?"bas":"")+'" aria-label="Rentabilité">'+(r<0?"−":"+")+Math.abs(Math.round(r/v*100))+" %</b>":/* 28/12 18h53 : à 0 € une phrase plutôt qu'un vide */"Aucune facture payée")+"</span>";h=h.replace("§NUL§",v>0?"":" nul");
   var W=200,Hh=60,P,lab;
   if(an){var V=S.M.slice(0,S.c+1),mx=Math.max.apply(null,V.concat([1]))*1.08;P=V.map(function(y,k){return [k*W/11,Hh-2-y/mx*(Hh-8)]});lab=["Janv.",cap(MO[S.c]).slice(0,3)+"."]}
   else{var fin=new Date(t.getFullYear(),m+1,0).getDate(),n=t.getDate(),cu=0,Q=[];for(var dd0=1;dd0<=n;dd0++){cu+=S.J[dd0]||0;Q.push([(dd0-1)/(fin-1)*W,cu])}var mx2=Math.max(cu,1)*1.1;

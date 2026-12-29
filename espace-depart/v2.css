@@ -1457,6 +1457,15 @@ html:not(.v2-tab) #v2-plus svg{width:27px;height:27px}
 html.v2-fx .v2-ev .v2-evb,html.v2-fx .v2-ev .v2-evv{transition:none!important}
 /* 28/12 17h47 feuilles du bas plus fluides : calque prêt d'avance pour la montée / descente */
 .v2-ev .v2-evb,#v2 .v2-lgw .vl-sh,#v2 .v2-rsw .vl-sh{backface-visibility:hidden}
+/* 28/12 18h53 Cyril « améliorer l'aspect » (journée vide) :
+   tuile du chiffre à 0 € = courbe en pointillés, sans point ni dégradé ; « Tout est à jour » plus clair, coche verte douce ; trait sous les heures aligné sur les heures */
+#v2 .v2-tlB.nul .crb .ar,#v2 .v2-tlB.nul .crb .gl,#v2 .v2-tlB.nul .crb .vl,#v2 .v2-tlB.nul .crb .fu,#v2 .v2-tlB.nul .pt{display:none}
+#v2 .v2-tlB.nul .crb .ln{stroke:var(--v-ln);stroke-dasharray:3 4;stroke-width:1.4}
+#v2 .v2-tlB.nul .sub.rs{color:var(--v-mu)}
+#v2 .v2-afh.calme{background:color-mix(in srgb,var(--v-g1) 55%,var(--v-cd))}
+#v2 .v2-afh.calme .ri{color:#3F7D58}
+html.v2-a-nuit #v2 .v2-afh.calme .ri,html.v2-a-lis #v2 .v2-afh.calme .ri{color:#7CC79A}
+#v2 .v2-acB .v2-jr .v2-mom::before{left:12px;right:12px}
 
 /* ===== 28/12 micro-interactions (Cyril) : appui qui s'enfonce, partout dans l'Espace et dans les fenêtres ===== */
 #v2 :is(button,a[href],[role="button"],label.v2-sw),.v2-ev :is(button,a[href],[role="button"]),.v2-oc :is(button,a[href],[role="button"]),.v2-lgw :is(button,a[href],[role="button"]),.v2-rsw :is(button,a[href],[role="button"]){transition:scale .22s cubic-bezier(.32,.72,0,1)}
