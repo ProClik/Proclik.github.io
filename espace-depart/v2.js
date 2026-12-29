@@ -329,6 +329,8 @@ function ambAppliquer(){var o=ambVars(),st=R.style;AMBV.forEach(function(k){if(!
   try{if(typeof PAGE!=="undefined"&&PAGE.accueil&&PAGE.accueil.innerHTML){PAGE.accueil._h=null;remplir("accueil")}}catch(_){}
   var dk=R.getAttribute("data-theme")==="dark";if(o.dk!==dk&&window.pcTheme){try{pcTheme()}catch(e){}}
   var m=d.querySelector('meta[name="theme-color"]'),tc=o.V["--v-bg"]||getComputedStyle(R).getPropertyValue("--v-bg").trim()||"#F2F3F4";
+  /* 29/12 23h31 Cyril : haut de l'Accueil à la couleur des blocs → la bande de l'heure aussi (sauf « Comme avant ») */
+  if(/(^| )v2-a-(alb|sep|lisd|cha)( |$)/.test(R.className)&&!R.classList.contains("v2-tab")&&ambLit().hb!=="p"){var cb=getComputedStyle(R).getPropertyValue("--cp-bloc").trim();if(cb)tc=cb}
   /* 27/12 l'iPhone (appli de l'écran d'accueil) ne relit pas une couleur changée sur place : on remplace la balise par une neuve */
   if(!m||m.content!==tc){var m2=d.createElement("meta");m2.name="theme-color";m2.content=tc;if(m)m.parentNode.replaceChild(m2,m);else d.head.appendChild(m2)}
   /* 27/12 l'iPhone (iOS 26) relit la couleur de la bande de l'heure seulement quand un calque apparaît ou disparaît tout en haut :
