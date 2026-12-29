@@ -323,6 +323,8 @@ function ambVars(){return PCAMB.vars(ambLit(),ambNuitAuto())}
 var AMBV=[],AMBTC="";
 function ambAppliquer(){var o=ambVars(),st=R.style;AMBV.forEach(function(k){if(!(k in o.V))st.removeProperty(k)});AMBV=Object.keys(o.V);AMBV.forEach(function(k){st.setProperty(k,o.V[k])});
   ["jour","nuit","mat","lis","lisc"].forEach(function(c){R.classList.toggle("v2-a-"+c,(" "+o.cls+" ").indexOf(" "+c+" ")>=0)});
+  /* nouvel Accueil (v2-accueil-image.js) : il change avec l'ambiance (teintés = Accueil d'avant, couleur du Jour) → on le redessine */
+  try{if(typeof PAGE!=="undefined"&&PAGE.accueil&&PAGE.accueil.innerHTML){PAGE.accueil._h=null;remplir("accueil")}}catch(_){}
   var dk=R.getAttribute("data-theme")==="dark";if(o.dk!==dk&&window.pcTheme){try{pcTheme()}catch(e){}}
   var m=d.querySelector('meta[name="theme-color"]'),tc=o.V["--v-bg"]||getComputedStyle(R).getPropertyValue("--v-bg").trim()||"#F2F3F4";
   /* 27/12 l'iPhone (appli de l'écran d'accueil) ne relit pas une couleur changée sur place : on remplace la balise par une neuve */
@@ -2268,7 +2270,7 @@ function depart(){difRepos();try{ambAppliquer();setInterval(function(){if(ambLit
       if(L0>0){try{ln.animate([{strokeDasharray:L0+" "+L0,strokeDashoffset:L0},{strokeDasharray:L0+" "+L0,strokeDashoffset:0}],{duration:700,delay:120,easing:"cubic-bezier(.3,.6,.2,1)",fill:"backwards"})}catch(_){}}}
     tl.querySelectorAll(".crb path:not(.ln)").forEach(function(a){try{a.animate([{opacity:0},{opacity:1}],{duration:500,delay:420,easing:"ease-out",fill:"backwards"})}catch(_){}});
     var pt=tl.querySelector(".crb .pt");if(pt){try{pt.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"none"}],{duration:300,delay:760,easing:"cubic-bezier(.3,1.4,.5,1)",fill:"backwards"})}catch(_){}}}
-  var R0=remplir;remplir=function(v){R0(v);if(v==="accueil"){var el=PAGE.accueil;if(el)requestAnimationFrame(function(){kpi(el.querySelector(".v2-acB")||(el.classList.contains("v2-acB")?el:null))})}};
+  var R0=remplir;remplir=function(v){R0(v);if(v==="accueil"){var el=PAGE.accueil;/* nouvel Accueil d'après l'image de Cyril (v2-accueil-image.js) */if(el&&window.PCACCIMG)try{PCACCIMG(el.querySelector(".v2-acB")||(el.classList.contains("v2-acB")?el:null)||el)}catch(_){}if(el)requestAnimationFrame(function(){kpi(el.querySelector(".v2-acB")||(el.classList.contains("v2-acB")?el:null))})}};
 })();
 window.PCV2={mesOptions:moFen,monMat:mmFen,tour:tour,aller:aller,courant:courant,remplir:remplir,RENDU:RENDU,PLUS:PLUS,ic:ic,esc:esc,choses:choses};
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",depart);else depart();
