@@ -322,7 +322,7 @@ function ambNuitAuto(){var h=new Date().getHours();return h>=20||h<7}
 function ambVars(){return PCAMB.vars(ambLit(),ambNuitAuto())}
 var AMBV=[],AMBTC="";
 function ambAppliquer(){var o=ambVars(),st=R.style;AMBV.forEach(function(k){if(!(k in o.V))st.removeProperty(k)});AMBV=Object.keys(o.V);AMBV.forEach(function(k){st.setProperty(k,o.V[k])});
-  ["jour","nuit","mat","lis","lisc","alb","sep","cha","lisd"].forEach(function(c){R.classList.toggle("v2-a-"+c,(" "+o.cls+" ").indexOf(" "+c+" ")>=0)});
+  ["jour","nuit","mat","lis","lisc","alb","sep","cha","lisd","lie"].forEach(function(c){R.classList.toggle("v2-a-"+c,(" "+o.cls+" ").indexOf(" "+c+" ")>=0)});
   /* nouvel Accueil (v2-accueil-image.js) : il change avec l'ambiance (teintés = Accueil d'avant, couleur du Jour) → on le redessine */
   try{if(typeof PAGE!=="undefined"&&PAGE.accueil&&PAGE.accueil.innerHTML){PAGE.accueil._h=null;remplir("accueil")}}catch(_){}
   var dk=R.getAttribute("data-theme")==="dark";if(o.dk!==dk&&window.pcTheme){try{pcTheme()}catch(e){}}

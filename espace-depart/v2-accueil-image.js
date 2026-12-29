@@ -85,7 +85,7 @@ function copie(el){
       h+='<span class="cp-fr'+(vide?" vide":"")+'">'+(p5?'<span class="cap" style="left:'+p5.style.left+";width:"+p5.style.width+'"><i></i><b></b><i></i></span>':"")+"</span>";
       h+='<span class="cp-hh"><span>8h</span><span>12h</span><span>16h</span></span><span class="cp-ft">Voir le planning'+lu("chev",1.7)+"</span>"}
     else{var e10=tx(t.querySelector(".sub.e10"))||tx(t.querySelector(".sub:not(.rs)")),mb=t.querySelector(".sub.rs b"),crb=t.querySelector(".crb"),an=/^\d{4}$/.test(b);
-      h='<span class="cp-hd"><b>€ '+esc(b)+'</b><i class="cp-yr">'+esc(pl)+lu("chev",1.7)+'</i></span><span class="cp-big">'+(big?big.innerHTML:"")+'</span><span class="cp-e">'+esc(e10||"")+"</span>";
+      h='<span class="cp-hd"><b><span class="cp-eu">€ </span>'+esc(b)+'</b><i class="cp-yr">'+esc(pl)+lu("chev",1.7)+'</i></span><span class="cp-big">'+(big?big.innerHTML:"")+'</span><span class="cp-e">'+esc(e10||"")+"</span>";
       if(crb){var c2=crb.cloneNode(true),sv=c2.querySelector("svg");if(sv){var id="cpm"+Math.random().toString(36).slice(2,7),df=sv.querySelector("defs");
           if(df)df.insertAdjacentHTML("beforeend",'<linearGradient id="'+id+'g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="'+id+'" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="60"><rect width="200" height="60" fill="url(#'+id+'g)"/></mask>');
           var ar=sv.querySelector("path.ar");if(ar)ar.setAttribute("mask","url(#"+id+")")}
