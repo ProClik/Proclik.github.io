@@ -784,7 +784,11 @@ function tuilesB(t){TBT=t;var j=plusJ(t,1),E=evs(iso(j)),S=caData();
     P=Q.filter(function(q,k){return k===0||k===Q.length-1||k%7===0&&Q.length-1-k>=3}).map(function(q){return [q[0],Hh-2-q[1]/mx2*(Hh-8)]});lab=["1er",String(fin)]}
   if(P.length<2)P=[[0,P[0][1]],[W/11,P[0][1]]];
   var dd="M"+P[0][0].toFixed(1)+" "+P[0][1].toFixed(1);
-  for(var i=1;i<P.length;i++){var a=P[i-1],b=P[i],cx=(a[0]+b[0])/2;dd+=" C"+cx.toFixed(1)+" "+a[1].toFixed(1)+" "+cx.toFixed(1)+" "+b[1].toFixed(1)+" "+b[0].toFixed(1)+" "+b[1].toFixed(1)}
+  /* 29/12 Cyril « même style de courbe que l'image » : courbe lissée d'un seul trait (pentes monotones), plus de paliers entre les points */
+  var nP=P.length,dl=[],mt=[];for(var i=0;i<nP-1;i++)dl.push((P[i+1][1]-P[i][1])/((P[i+1][0]-P[i][0])||1));
+  for(var i=0;i<nP;i++)mt.push(i===0?dl[0]:i===nP-1?dl[nP-2]:dl[i-1]*dl[i]<=0?0:(dl[i-1]+dl[i])/2);
+  for(var i=0;i<nP-1;i++){if(dl[i]===0){mt[i]=mt[i+1]=0;continue}var al=mt[i]/dl[i],be=mt[i+1]/dl[i],sq=al*al+be*be;if(sq>9){var tt=3/Math.sqrt(sq);mt[i]=tt*al*dl[i];mt[i+1]=tt*be*dl[i]}}
+  for(var i=1;i<nP;i++){var a=P[i-1],b=P[i],hx=(b[0]-a[0])/3;dd+=" C"+(a[0]+hx).toFixed(1)+" "+(a[1]+mt[i-1]*hx).toFixed(1)+" "+(b[0]-hx).toFixed(1)+" "+(b[1]-mt[i]*hx).toFixed(1)+" "+b[0].toFixed(1)+" "+b[1].toFixed(1)}
   var L=P[P.length-1];
   h+='<span class="crb"><svg viewBox="0 0 '+W+" "+Hh+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="v2cgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--v-crb)" stop-opacity=".24"/><stop offset="1" stop-color="var(--v-crb)" stop-opacity="0"/></linearGradient></defs>'+
     '<path class="ar" d="'+dd+" L"+L[0].toFixed(1)+" "+Hh+" L0 "+Hh+' Z" fill="url(#v2cgB)"/><path class="gl" d="'+dd+'" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path class="ln" d="'+dd+'" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+
