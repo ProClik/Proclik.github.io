@@ -137,6 +137,9 @@ function placer(el){if(MAT())return;
   Array.prototype.forEach.call(T,function(e){if(h<185)e.classList.add("z13");e.style.setProperty("height",h+"px","important")});cpTaille(el)}
 /* copie de l'image : petites tuiles (iPhone SE) sans graphique, Relancer en rond sur très petit écran */
 function cpTaille(el){if(!document.documentElement.classList.contains("v2-cp"))return;
+  /* journée dégagée : si les 2 boutons ne tiennent pas (police plus large), boutons resserrés, puis image plus petite */
+  var dg=el.querySelector(".v2-jr .v2-hz.cpdg");if(dg){dg.classList.remove("serre","serre2");var bx=dg.closest(".v2-cd")||dg.parentNode,lb=dg.querySelector(".cpdg-b button:last-child");
+    var dep=function(){return lb&&bx&&lb.getBoundingClientRect().right>bx.getBoundingClientRect().right-12};if(dep()){dg.classList.add("serre");if(dep())dg.classList.add("serre2")}}
   /* courbe Potentiel : du bas (au-dessus de « Marge du mois ») jusqu'au niveau de la pastille « en attente » */
   Array.prototype.forEach.call(el.querySelectorAll(".v2-tlB.cppo"),function(t){var m=t.querySelector(".cp-po"),a=t.querySelector(".cp-at"),f=t.querySelector(".cp-ft");if(!m||!a||!f)return;
     var tb=t.getBoundingClientRect(),ab=a.getBoundingClientRect(),fb=f.getBoundingClientRect();m.style.top=Math.round(ab.top-tb.top+ab.height/2-5)+"px";m.style.bottom=Math.round(tb.bottom-fb.top+3)+"px"});
