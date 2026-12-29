@@ -396,7 +396,7 @@ html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):no
 html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-acB .v2-jr .v2-hrs.cpdg-h{display:none!important}
 html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-acB .v2-jr .v2-hz.cpdg{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;padding:14px 2px 2px!important;margin-top:6px!important;background:transparent!important;box-shadow:none!important;border:0!important;border-top:1px solid var(--cp-bd)!important;border-radius:0!important;height:auto!important;min-height:0!important}
 /* 29/12 Cyril : son image recadrée (tasse, mètre, carnet), rendue plus nette */
-html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-acB .cpdg-i{flex:0 0 84px;width:84px;height:80px;display:block;background:url(journee-degagee.webp) center/contain no-repeat}
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-acB .cpdg-i{flex:0 1 84px;width:84px;min-width:58px;height:80px;display:block;background:url(journee-degagee.webp) center/contain no-repeat}
 html:is(.v2-a-cha,.v2-a-lisd) #v2 .v2-acB .cpdg-i{filter:brightness(.92)}
 html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-acB .cpdg-x{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
 html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-acB .cpdg-x>b{font-size:16px!important;font-weight:650!important;color:var(--cp-tx)!important;line-height:1.2!important}
