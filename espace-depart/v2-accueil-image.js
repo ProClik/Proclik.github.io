@@ -66,12 +66,13 @@ var LU={pin:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0
  nav:'<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
  bell:'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
  chev:'<path d="m9 18 6-6-6-6"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  eur:'<path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/>'};
 function lu(n,w,cl){return '<svg class="cpi'+(cl?" "+cl:"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||1.6)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+LU[n]+"</svg>"}
 function tx(e){return e?e.textContent.trim():""}
 function copie(el){
   /* bloc du jour : icône épingle, Y aller avion */
-  var mom=el.querySelector(".v2-jr .v2-hz");if(mom&&!mom.dataset.cp){mom.dataset.cp=1;var i0=mom.querySelector(".l1>svg");if(i0&&!mom.querySelector(".v2-hrv")){var w=document.createElement("span");w.innerHTML=lu(/Journ/.test(tx(mom))?"pin":"pin",1.6,"cpl");i0.replaceWith(w.firstChild)}
+  var mom=el.querySelector(".v2-jr .v2-hz");if(mom&&!mom.dataset.cp){mom.dataset.cp=1;var i0=mom.querySelector(".l1>svg");if(i0&&!mom.querySelector(".v2-hrv")){var w=document.createElement("span");var lib=!!el.querySelector(".v2-jr .v2-hrv")||/journ[ée]e libre/i.test(tx(mom));if(lib)mom.classList.add("cpv");w.innerHTML=lu(lib?"clock":"pin",1.6,"cpl");i0.replaceWith(w.firstChild)}
     var ya=mom.querySelector(".hbt[data-v2ya]>svg");if(ya){var w2=document.createElement("span");w2.innerHTML=lu("nav",1.9);ya.replaceWith(w2.firstChild)}}
   /* À faire : € au trait, cloche sur Relancer, « Tout voir » avec chevron */
   var af=el.querySelector(".v2-af .v2-hz");if(af&&!af.dataset.cp){af.dataset.cp=1;var i1=af.querySelector(".l1>svg");if(i1&&!af.classList.contains("calme")&&/retard|factur|€/i.test(tx(af))){var w3=document.createElement("span");w3.innerHTML=lu("eur",2,"cpl");i1.replaceWith(w3.firstChild)}
@@ -82,10 +83,10 @@ function copie(el){
   Array.prototype.forEach.call(T,function(t){if(t.dataset.cp)return;t.dataset.cp=1;var ca=t.classList.contains("ca"),hd=t.querySelector(".hd"),b=tx(hd&&hd.querySelector("b")),pl=tx(hd&&hd.querySelector(".pl")).replace(/\s*›\s*$/,""),big=t.querySelector(".big"),h="";
     if(!ca){var sub=tx(t.querySelector(".sub:not(.s2)")),s2=tx(t.querySelector(".sub.s2")),p5=t.querySelector(".frise .pl5"),vide=!!t.querySelector(".frise.vide");
       h='<span class="cp-hd"><b>'+esc(b)+"</b>"+(pl?'<i class="cp-pil">'+esc(pl)+"</i>":"")+'</span><span class="cp-big">'+esc(tx(big))+'</span><span class="cp-t">'+esc(sub)+"</span>"+(s2?'<span class="cp-s">'+esc(s2)+"</span>":"");
-      h+='<span class="cp-fr'+(vide?" vide":"")+'">'+(p5?'<span class="cap" style="left:'+p5.style.left+";width:"+p5.style.width+'"><i></i><b></b><i></i></span>':"")+"</span>";
+      var fv=t.querySelector(".frise.vide");h+='<span class="cp-fr'+(vide?" vide":"")+'">'+(vide?esc(tx(fv)):"")+(p5?'<span class="cap" style="left:'+p5.style.left+";width:"+p5.style.width+'"><i></i><b></b><i></i></span>':"")+"</span>";
       h+='<span class="cp-hh"><span>8h</span><span>12h</span><span>16h</span></span><span class="cp-ft">Voir le planning'+lu("chev",1.7)+"</span>"}
     else{var e10=tx(t.querySelector(".sub.e10"))||tx(t.querySelector(".sub:not(.rs)")),mb=t.querySelector(".sub.rs b"),crb=t.querySelector(".crb"),an=/^\d{4}$/.test(b);
-      h='<span class="cp-hd"><b>€ '+esc(b)+'</b><i class="cp-yr">'+esc(pl)+lu("chev",1.7)+'</i></span><span class="cp-big">'+(big?big.innerHTML:"")+'</span><span class="cp-e">'+esc(e10||"")+"</span>";
+      h='<span class="cp-hd"><b>€ '+esc(b)+'</b><i class="cp-yr">'+esc(pl)+lu("chev",1.7)+'</i></span><span class="cp-big">'+(big?big.innerHTML:"")+'</span><span class="cp-e">'+esc(e10||"")+"</span>"+(!mb&&tx(t.querySelector(".sub.rs"))?'<span class="cp-rs">'+esc(tx(t.querySelector(".sub.rs")))+"</span>":"");
       if(crb){var c2=crb.cloneNode(true),sv=c2.querySelector("svg");if(sv){var id="cpm"+Math.random().toString(36).slice(2,7),df=sv.querySelector("defs");
           if(df)df.insertAdjacentHTML("beforeend",'<linearGradient id="'+id+'g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="'+id+'" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="60"><rect width="200" height="60" fill="url(#'+id+'g)"/></mask>');
           var ar=sv.querySelector("path.ar");if(ar)ar.setAttribute("mask","url(#"+id+")")}
@@ -109,7 +110,11 @@ function placer(el){if(MAT())return;
 /* copie de l'image : petites tuiles (iPhone SE) sans graphique, Relancer en rond sur très petit écran */
 function cpTaille(el){if(!document.documentElement.classList.contains("v2-cp"))return;
   Array.prototype.forEach.call(el.querySelectorAll(".v2-tlsB .v2-tlB.cp"),function(t){t.classList.toggle("cpc",t.getBoundingClientRect().height<112)});
-  var r=el.querySelector(".v2-af .hbt.cprl");if(r)r.classList.toggle("rond",innerWidth<360)}
+  var r=el.querySelector(".v2-af .hbt.cprl");if(r)r.classList.toggle("rond",innerWidth<360);
+  /* journée libre : « Planifier un rendez-vous » en rond + si le jour ne tient plus à côté (SE, 320) */
+  var pv=el.querySelector(".v2-jr .v2-hz.cpv .hbt");if(pv){pv.classList.remove("rond");var pb=el.querySelector(".v2-jr .v2-hz.cpv .l1 b");if(innerWidth<360||(pb&&pb.scrollWidth>pb.clientWidth+1))pv.classList.add("rond")}
+  /* sous-ligne sur sa propre ligne : sans le « · » du début */
+  Array.prototype.forEach.call(el.querySelectorAll(".v2-hz .l1>span"),function(s){if(!s.dataset.t0)s.dataset.t0=s.textContent;s.textContent=s.dataset.t0.replace(/^\s*·\s*/,"")})}
 window.PCACCIMG=function(el){if(!el)return;couleurJour();var tel=el.classList.contains("v2-acB");document.documentElement.classList.toggle("v2-aci",tel&&!MAT());
   if(MAT()||!tel){document.documentElement.classList.remove("v2-cp");var o=document.querySelector("#v2 .v2-stb");if(o)o.remove();return}bande();
   try{remodeler(el)}catch(e){try{console.error(e)}catch(_){}}
