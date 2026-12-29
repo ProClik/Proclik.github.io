@@ -40,7 +40,7 @@ function remodeler(el){var jr=el.querySelector(".v2-jr");if(!jr||jr.querySelecto
       d.setAttribute("data-v2af",h.getAttribute("data-v2af")||"0");d.setAttribute("role","button");d.tabIndex=0;
       d.innerHTML='<div class="l1">'+ic(retard?"eur":"chev",1.6)+"<b>"+esc(n)+"</b><span>· "+esc(retard?s.split(" · ")[0]:s)+"</span></div>"+
         (tel?'<a class="hbt tl" href="'+esc(tel.getAttribute("href"))+'" aria-label="'+esc(tel.getAttribute("aria-label")||"Appeler")+'">'+ic("tel",1.6)+"</a>":"")+
-        '<span class="hbt">'+svg(pl&&pl.querySelector("svg"))+esc(lab)+"</span>"}
+        '<span class="hbt">'+(/^relancer/i.test(lab)?ic("cloche",1.6):svg(pl&&pl.querySelector("svg")))+esc(lab)+"</span>"}
     h.replaceWith(d)}
   /* tuiles : icône devant le titre, « Encaissé ce mois », pieds « Voir le planning » / « Marge du mois » */
   var T=el.querySelectorAll(".v2-tlB"),ik=["horl","eur"];
