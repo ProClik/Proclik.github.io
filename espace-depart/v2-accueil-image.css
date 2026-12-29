@@ -113,10 +113,10 @@ html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-acB .v2-jr .v2-hrv .v2-hr{color
 }html:where(:not(.v2-a-mat):not(.v2-tab)):not(.v2-a-nuit):not(.v2-a-lis){--v-bg:#F8F9FA!important}
 html:where(:not(.v2-a-mat):not(.v2-tab)):not(.v2-a-nuit):not(.v2-a-lis) body,html:where(:not(.v2-a-mat):not(.v2-tab)):not(.v2-a-nuit):not(.v2-a-lis) #v2{background:#F8F9FA!important}
 html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-logo{font-size:21px!important;font-weight:700!important;letter-spacing:.01em!important;color:var(--v-tx)!important}
-html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-haut{top:calc(var(--v-top) + 8px)!important;height:40px!important}
+html:where(:not(.v2-a-mat):not(.v2-tab):not(.v2-grand)) #v2 .v2-haut{top:calc(var(--v-top) + 8px)!important;height:40px!important}
 html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-ju{width:34px!important;height:34px!important;font-size:12px!important;flex:none}
-html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-roue{top:calc(var(--v-top) + 50px)!important;transform:scale(.8);transform-origin:50% 0}
-html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-pages{top:calc(var(--v-top) + 142px)!important}
+html:where(:not(.v2-a-mat):not(.v2-tab):not(.v2-grand)) #v2 .v2-roue{top:calc(var(--v-top) + 50px)!important;transform:scale(.8);transform-origin:50% 0}
+html:where(:not(.v2-a-mat):not(.v2-tab):not(.v2-grand)) #v2 .v2-pages{top:calc(var(--v-top) + 142px)!important}
 html:where(:not(.v2-a-mat):not(.v2-tab)):not(.v2-a-nuit):not(.v2-a-lis) #v2 .v2-tuile{background:#22344A!important}
 html:where(:not(.v2-a-mat):not(.v2-tab)):not(.v2-a-nuit):not(.v2-a-lis) #v2 .v2-acB .v2-j.on::before,html:where(:not(.v2-a-mat):not(.v2-tab)):not(.v2-a-nuit):not(.v2-a-lis) #v2 .v2-acB .v2-jr .v2-hr.on,html:where(:not(.v2-a-mat):not(.v2-tab)):not(.v2-a-nuit):not(.v2-a-lis) #v2-plus{background:#22344A!important}
 html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-acB .v2-jr .v2-hd .rg{margin-left:auto;width:18px;height:18px;color:var(--v-mu);stroke-width:1.5}
@@ -142,8 +142,8 @@ html:where(:not(.v2-a-mat):not(.v2-tab)).v2-a-lis #v2 .v2-acB .v2-jr .v2-hr{back
 html:where(:not(.v2-a-mat):not(.v2-tab)):not(.v2-a-nuit):not(.v2-a-lis) #v2 .v2-acB .v2-jr .v2-hr.on{background:#22344A!important;box-shadow:none!important}
 html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-acB .v2-jr .v2-hr.on{box-shadow:none!important}
 html:where(:not(.v2-a-mat):not(.v2-tab)):not(.v2-a-nuit):not(.v2-a-lis) #v2 .v2-acB>.v2-cd,html:where(:not(.v2-a-mat):not(.v2-tab)):not(.v2-a-nuit):not(.v2-a-lis) #v2 .v2-acB .v2-tlB{border-color:#EDEDEF!important}
-html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-roue{transform:none!important;top:calc(var(--v-top) + 50px)!important}
-html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-pages{top:calc(var(--v-top) + 156px)!important}
+html:where(:not(.v2-a-mat):not(.v2-tab):not(.v2-grand)) #v2 .v2-roue{transform:none!important;top:calc(var(--v-top) + 50px)!important}
+html:where(:not(.v2-a-mat):not(.v2-tab):not(.v2-grand)) #v2 .v2-pages{top:calc(var(--v-top) + 156px)!important}
 html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-acB .v2-af .v2-hz:not(.calme) .l1 span{color:#D64535!important;font-weight:500}
 html:where(:not(.v2-a-mat):not(.v2-tab)).v2-a-nuit #v2 .v2-acB .v2-af .v2-hz:not(.calme) .l1 span,html:where(:not(.v2-a-mat):not(.v2-tab)).v2-a-lis #v2 .v2-acB .v2-af .v2-hz:not(.calme) .l1 span{color:#FF7A70!important}
 @media (min-height:701px){html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-acB .v2-tlB{height:166px!important}
@@ -152,8 +152,8 @@ html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-acB .v2-tlB .crb,html:where(:no
 html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-tlB .ftl{display:none!important}
 html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-acB .v2-tlB .crb,html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-acB .v2-tlB .crl,html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-acB .v2-tlB .frise,html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-acB .v2-tlB .hh{transform:none!important}
 html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-acB .v2-tlB .sub.rs{display:flex!important}
-}html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-haut{top:calc(var(--v-top) + 2px)!important}
-html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-roue{top:calc(var(--v-top) + 40px)!important}
+}html:where(:not(.v2-a-mat):not(.v2-tab):not(.v2-grand)) #v2 .v2-haut{top:calc(var(--v-top) + 2px)!important}
+html:where(:not(.v2-a-mat):not(.v2-tab):not(.v2-grand)) #v2 .v2-roue{top:calc(var(--v-top) + 40px)!important}
 html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-logo{font-size:16px!important;font-weight:600!important;letter-spacing:.14em!important;color:var(--v-tx)!important}
 html:where(:not(.v2-a-mat):not(.v2-tab)).v2-a-nuit{--v-bg:#161719!important}
 html:where(:not(.v2-a-mat):not(.v2-tab)).v2-a-nuit body,html:where(:not(.v2-a-mat):not(.v2-tab)).v2-a-nuit #v2{background:#161719!important}
@@ -294,3 +294,4 @@ html:where(:not(.v2-a-mat):not(.v2-tab)):not(.zz):not(.zy):not(.zx):not(.zw):not
 /* petits téléphones : tuiles basses → une seule ligne sous le gros chiffre, le pied (Voir le planning / Marge du mois) reste */
 @media (max-height:700px){html:where(:not(.v2-a-mat):not(.v2-tab)):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv) #v2 .v2-acB .v2-tlB .sub.s2,html:where(:not(.v2-a-mat):not(.v2-tab)):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv) #v2 .v2-acB .v2-tlB .sub.e10{display:none!important}}
 @media (max-height:700px){html:where(:not(.v2-a-mat):not(.v2-tab)):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv) #v2 .v2-acB .v2-tlB:not(.ca) .ftl{display:none!important}}
+html:where(:not(.v2-a-mat):not(.v2-tab)) #v2 .v2-acB .v2-hd .v2-tv{height:100%;max-height:100%;display:inline-flex;align-items:center;line-height:1}
