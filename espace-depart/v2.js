@@ -321,6 +321,7 @@ function ambLit(){if(AMB)return AMB;var o={};try{o=JSON.parse(localStorage.getIt
 function ambNuitAuto(){var h=new Date().getHours();return h>=20||h<7}
 function ambVars(){return PCAMB.vars(ambLit(),ambNuitAuto())}
 var AMBV=[],AMBTC="";
+function ambBande(c){if(!d.body)return;var sb=d.createElement("div");sb.setAttribute("aria-hidden","true");sb.style.cssText="position:fixed;left:0;right:0;top:0;height:max(env(safe-area-inset-top,0px),12px);background:"+c+";z-index:2147483101;pointer-events:none";d.body.appendChild(sb);requestAnimationFrame(function(){setTimeout(function(){sb.remove()},150)})}
 function ambAppliquer(){var o=ambVars(),st=R.style;AMBV.forEach(function(k){if(!(k in o.V))st.removeProperty(k)});AMBV=Object.keys(o.V);AMBV.forEach(function(k){st.setProperty(k,o.V[k])});
   ["jour","nuit","mat","lis","lisc","alb","sep","cha","lisd","lie"].forEach(function(c){R.classList.toggle("v2-a-"+c,(" "+o.cls+" ").indexOf(" "+c+" ")>=0)});
   /* 29/12 Cyril : haut de la page couleur des blocs (de base) ou couleur de la page (option « hb:p » de Mon compte › Ambiance) */
@@ -335,6 +336,8 @@ function ambAppliquer(){var o=ambVars(),st=R.style;AMBV.forEach(function(k){if(!
   if(!m||m.content!==tc){var m2=d.createElement("meta");m2.name="theme-color";m2.content=tc;if(m)m.parentNode.replaceChild(m2,m);else d.head.appendChild(m2)}
   /* 27/12 l'iPhone (iOS 26) relit la couleur de la bande de l'heure seulement quand un calque apparaît ou disparaît tout en haut :
      au changement d'ambiance, on pose une fine bande de la nouvelle couleur (il la relit dès qu'elle apparaît) puis on l'enlève 0,15 s après (27/12 13h : 0,6 s se voyait) */
+  /* 30/12 Cyril : bande de l'heure pas à la couleur des blocs à l'ouverture (cookie d'avant = couleur de la page) → au 1er passage aussi, si la couleur posée à l'ouverture n'est pas la bonne, on pose la bande (et encore 0,9 s après) */
+  var tc0=(d.cookie.match(/(?:^|; )pc-v2-tc=(#[0-9a-fA-F]{3,8})/)||[])[1]||"";if(!AMBTC&&tc0&&tc0.toUpperCase()!==tc.toUpperCase()){AMBTC=tc0;setTimeout(function(){if(AMBTC===tc)ambBande(tc)},900)}
   if(AMBTC&&AMBTC!==tc){var sb=d.createElement("div");sb.setAttribute("aria-hidden","true");sb.style.cssText="position:fixed;left:0;right:0;top:0;height:max(env(safe-area-inset-top,0px),12px);background:"+tc+";z-index:2147483101;pointer-events:none";d.body.appendChild(sb);requestAnimationFrame(function(){setTimeout(function(){sb.remove()},150)})}AMBTC=tc;
   /* 27/12 l'iPhone lit la couleur de la bande de l'heure à l'ouverture : on la garde pour la poser dès la prochaine (index.html) */
   if(!/(^|; )pc-v2-tc=/.test(d.cookie)||d.cookie.indexOf("pc-v2-tc="+tc)<0){try{d.cookie="pc-v2-tc="+tc+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}}}
