@@ -101,7 +101,7 @@ function placer(el){if(MAT())return;
   /* copie de l'image : À faire garde sa hauteur, les tuiles vont jusqu'au + (retirées s'il reste moins de 88 px) */
   if(document.documentElement.classList.contains("v2-cp")&&T.length){var a=el.querySelector(".v2-afB");if(a)a.style.height="";t.style.display="";
     var top=T[0].getBoundingClientRect().top,rm=Math.round(pl.getBoundingClientRect().top-12-top);
-    if(rm<88)t.style.display="none";else{var hc=Math.min(rm,Math.round(T[0].getBoundingClientRect().width));Array.prototype.forEach.call(T,function(e){e.style.setProperty("height",hc+"px","important")})}
+    if(rm<88)t.style.display="none";else{var hc=Math.min(rm,Math.round(T[0].getBoundingClientRect().width*1.14));Array.prototype.forEach.call(T,function(e){e.style.setProperty("height",hc+"px","important")})}
     cpTaille(el);return}
   if(getComputedStyle(t).display==="none"||!T.length){cpTaille(el);return}
   var r=T[0].getBoundingClientRect(),h=Math.min(Math.round(pl.getBoundingClientRect().top-12-r.top),Math.round(r.width));if(h<=r.height+4){cpTaille(el);return}
