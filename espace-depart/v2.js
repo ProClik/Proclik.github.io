@@ -317,12 +317,14 @@ function xh(a){return PCAMB.xh(a)}
 function mix(c,d2,t){return PCAMB.mix(c,d2,t)}
 function deep(c){return PCAMB.deep(c)}
 function ambLit(){if(AMB)return AMB;var o={};try{o=JSON.parse(localStorage.getItem(AMBK)||"{}")||{}}catch(e){}
-  if(!o.a)o.a=R.getAttribute("data-theme")==="dark"?"g":"jour";AMB={a:o.a,jc:o.jc||"acier",js:o.js||"n",ns:o.ns||"t",bl:o.bl||"",fd:o.fd||"mat",lc:o.lc||"petrole"};return AMB}
+  if(!o.a)o.a=R.getAttribute("data-theme")==="dark"?"g":"jour";AMB={a:o.a,jc:o.jc||"acier",js:o.js||"n",ns:o.ns||"t",bl:o.bl||"",fd:o.fd||"mat",lc:o.lc||"petrole",hb:o.hb||"b"};return AMB}
 function ambNuitAuto(){var h=new Date().getHours();return h>=20||h<7}
 function ambVars(){return PCAMB.vars(ambLit(),ambNuitAuto())}
 var AMBV=[],AMBTC="";
 function ambAppliquer(){var o=ambVars(),st=R.style;AMBV.forEach(function(k){if(!(k in o.V))st.removeProperty(k)});AMBV=Object.keys(o.V);AMBV.forEach(function(k){st.setProperty(k,o.V[k])});
   ["jour","nuit","mat","lis","lisc","alb","sep","cha","lisd","lie"].forEach(function(c){R.classList.toggle("v2-a-"+c,(" "+o.cls+" ").indexOf(" "+c+" ")>=0)});
+  /* 29/12 Cyril : haut de la page couleur des blocs (de base) ou couleur de la page (option « hb:p » de Mon compte › Ambiance) */
+  R.classList.toggle("v2-hbp",ambLit().hb==="p");
   /* nouvel Accueil (v2-accueil-image.js) : il change avec l'ambiance (teintés = Accueil d'avant, couleur du Jour) → on le redessine */
   try{if(typeof PAGE!=="undefined"&&PAGE.accueil&&PAGE.accueil.innerHTML){PAGE.accueil._h=null;remplir("accueil")}}catch(_){}
   var dk=R.getAttribute("data-theme")==="dark";if(o.dk!==dk&&window.pcTheme){try{pcTheme()}catch(e){}}
@@ -343,6 +345,8 @@ function ambUI(){var A=ambLit(),a=A.a,h='<div class="v2-mca">';h+='<div class="v
   else if(NUI[a])h+=segMC("Barre des menus","ns",[["n","Sans fond"],["t","Barre"]],A.ns);
   else if(MAT[a])h+=segMC("Blocs","bl",[["verre","Verre"],["blanc","Blanc"]],A.bl||(a==="sauge"||a==="ardoise"?"verre":"blanc"))+segMC("Fond","fd",[["mat","Mat"],["ombre","Ombre"],["fume","Fumé"]],A.fd);
   else if(a==="lis")h+=dotsMC("lc",A.lc);
+  /* 29/12 Cyril : « on met ça de base et celle d'avant en option » (ambiances du nouvel Accueil : Jour, Sépia, Graphite, Liseuse, Minuit) */
+  if(/(^| )v2-a-(alb|sep|lisd|cha)( |$)/.test(R.className))h+=segMC("Haut","hb",[["b","Couleur des blocs"],["p","Comme avant"]],A.hb);
   return h+"</div>"}
 function nomCompte(){var s=String(F.salut&&F.salut()||"").replace(/^Bon(jour|soir)\s*/,"").replace(/[!.,]/g,"").trim();return s||"Mon compte"}
 function ligneMC(ico,n,sm,attr,gros,sw){return '<button type="button" class="v2-mcln'+(gros?" g":"")+'" '+attr+(sw!=null?' role="switch" aria-checked="'+!!sw+'"':"")+'><span class="i">'+ic(ico,1.5)+'</span><span class="t"><b>'+esc(n)+"</b>"+(sm?"<small>"+esc(sm)+"</small>":"")+'</span>'+(sw!=null?'<span class="v2-mcsw'+(sw?" on":"")+'"></span>':'<span class="c">'+ic("chev",1.6)+"</span>")+"</button>"}
@@ -2276,7 +2280,7 @@ function depart(){difRepos();try{ambAppliquer();setInterval(function(){if(ambLit
     var pt=tl.querySelector(".crb .pt");if(pt){try{pt.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"none"}],{duration:300,delay:760,easing:"cubic-bezier(.3,1.4,.5,1)",fill:"backwards"})}catch(_){}}}
   var R0=remplir;remplir=function(v){R0(v);if(v==="accueil"){var el=PAGE.accueil;/* nouvel Accueil d'après l'image de Cyril (v2-accueil-image.js) */if(el&&window.PCACCIMG)try{PCACCIMG(el.querySelector(".v2-acB")||(el.classList.contains("v2-acB")?el:null)||el)}catch(_){}if(el)requestAnimationFrame(function(){kpi(el.querySelector(".v2-acB")||(el.classList.contains("v2-acB")?el:null))})}};
 })();
-window.PCV2={mesOptions:moFen,monMat:mmFen,tour:tour,aller:aller,courant:courant,remplir:remplir,RENDU:RENDU,PLUS:PLUS,ic:ic,esc:esc,choses:choses};
+window.PCV2={caData:caData,mesOptions:moFen,monMat:mmFen,tour:tour,aller:aller,courant:courant,remplir:remplir,RENDU:RENDU,PLUS:PLUS,ic:ic,esc:esc,choses:choses};
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",depart);else depart();
 })();
 /* 27/12 Cyril : quand une fenêtre s'ouvre, l'iPhone (iOS 26) garde la couleur claire de la page dans la bande de l'heure.
