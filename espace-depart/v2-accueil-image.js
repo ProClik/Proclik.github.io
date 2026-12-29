@@ -105,7 +105,10 @@ function copie(el){
       var NX=vide?prochain(3):[],nx=NX[0];if(nx){t.classList.add("cpnx");h='<span class="cp-hd"><b>'+esc(b)+'</b></span><span class="cp-big"><span class="cpk">Prochain rdv</span><small>'+esc(nx.j+" · "+nx.h)+'</small></span><span class="cp-t">'+esc(nx.t)+'</span><span class="cp-cap" aria-hidden="true"><i></i><i></i></span>'+
         /* 29/12 Cyril « plus l'écran est grand plus on montre de choses » : les rendez-vous suivants, montrés seulement si la tuile a la place (cpbig) */
         (NX.length>1?'<span class="cp-nx"><b>Ensuite</b>'+NX.slice(1).map(function(r){return "<span><em>"+esc(r.c+" · "+r.h)+"</em>"+esc(r.t)+"</span>"}).join("")+"</span>":"")}
-      h+='<span class="cp-hh"><span>8h</span><span>12h</span><span>16h</span></span><span class="cp-ft">Voir le planning'+lu("chev",1.7)+"</span>"}
+      h+='<span class="cp-hh"><span>8h</span><span>12h</span><span>16h</span></span>'+
+        /* 30/12 Cyril : rien de prévu → sur grand écran (cpbig) la place des rdv suivants, en fantôme gris clair */
+        (vide&&!nx?'<span class="cp-gh" aria-hidden="true"><b>Ensuite</b><span><i style="width:46%"></i><i style="width:78%"></i></span><span><i style="width:38%"></i><i style="width:66%"></i></span></span>':"")+
+        '<span class="cp-ft">Voir le planning'+lu("chev",1.7)+"</span>"}
     else{var e10=tx(t.querySelector(".sub.e10"))||tx(t.querySelector(".sub:not(.rs)")),mb=t.querySelector(".sub.rs b"),crb=t.querySelector(".crb"),an=/^\d{4}$/.test(b);
       h='<span class="cp-hd"><b>€ '+esc(b)+'</b><i class="cp-yr">'+esc(pl)+lu("chev",1.7)+'</i></span><span class="cp-big">'+(big?big.innerHTML:"")+'</span><span class="cp-e">'+esc(e10||"")+"</span>"+(!mb&&tx(t.querySelector(".sub.rs"))?(function(){var at=attente();return at>0?'<span class="cp-at">'+esc(eurTxt(at))+" en attente</span>":'<span class="cp-rs">'+esc(tx(t.querySelector(".sub.rs")))+"</span>"})():"");
       if(crb){var c2=crb.cloneNode(true),sv=c2.querySelector("svg");if(sv){var id="cpm"+Math.random().toString(36).slice(2,7),df=sv.querySelector("defs");
@@ -113,6 +116,9 @@ function copie(el){
           var ar=sv.querySelector("path.ar");if(ar)ar.setAttribute("mask","url(#"+id+")")}
         c2.className="crb cp-crb";h+=c2.outerHTML}
       /* 29/12 Cyril (jour calme) : à 0 € avec des factures en attente, courbe « Potentiel » dorée en pointillés qui monte jusqu'à la pastille */
+      /* 30/12 Cyril : à 0 € sans rien en attente, courbe « fantôme » gris clair (la forme d'une courbe, sans chiffres ni point) */
+      if(t.classList.contains("nul")&&h.indexOf("cp-at")<0){t.classList.add("cpgh");var GD="M0 57 C22 57 34 55 52 49 C70 43 84 41 104 41 C126 41 138 38 152 32 C166 26 182 22 200 19";
+        h=h.replace(/(<path class="ln"[^>]*?) d="[^"]*"/,'$1 d="'+GD+'"').replace(/(<path class="ar"[^>]*?) d="[^"]*"/,'$1 d="'+GD+' L200 60 L0 60 Z"')}
       if(t.classList.contains("nul")&&h.indexOf("cp-at")>=0){t.classList.add("cppo");var gc="#E2B676",gi="cpo"+Math.random().toString(36).slice(2,7);
         h+='<span class="cp-po" aria-hidden="true"><svg viewBox="0 0 200 62" preserveAspectRatio="none"><defs><linearGradient id="'+gi+'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+gc+'" stop-opacity=".42"/><stop offset="1" stop-color="'+gc+'" stop-opacity="0"/></linearGradient><linearGradient id="'+gi+'b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="'+gi+'"><rect width="200" height="62" fill="url(#'+gi+'b)"/></mask></defs>'+
           '<path class="f" d="M2 60 C95 60 145 50 196 4 L196 62 L2 62Z" fill="url(#'+gi+'a)" mask="url(#'+gi+')"/><path d="M2 60 C95 60 145 50 196 4" fill="none" stroke="'+gc+'" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/></svg>'+
@@ -140,6 +146,9 @@ function cpTaille(el){if(!document.documentElement.classList.contains("v2-cp"))r
   /* journée dégagée : si les 2 boutons ne tiennent pas (police plus large), boutons resserrés, puis image plus petite */
   var dg=el.querySelector(".v2-jr .v2-hz.cpdg");if(dg){dg.classList.remove("serre","serre2");var bx=dg.closest(".v2-cd")||dg.parentNode,lb=dg.querySelector(".cpdg-b button:last-child");
     var dep=function(){return lb&&bx&&lb.getBoundingClientRect().right>bx.getBoundingClientRect().right-12};if(dep()){dg.classList.add("serre");if(dep())dg.classList.add("serre2")}}
+  /* courbe fantôme : sur grand écran elle prend la place libre sous « Aucune facture payée » */
+  Array.prototype.forEach.call(el.querySelectorAll(".v2-tlB.cpgh"),function(t){var c=t.querySelector(".cp-crb"),r=t.querySelector(".cp-rs");if(!c)return;c.style.removeProperty("height");
+    if(t.classList.contains("cpbig")&&r){var tb=t.getBoundingClientRect(),top=r.getBoundingClientRect().bottom-tb.top+14,hh=Math.round(tb.height-15-top-30);if(hh>62)c.style.setProperty("height",hh+"px","important")}});
   /* courbe Potentiel : du bas (au-dessus de « Marge du mois ») jusqu'au niveau de la pastille « en attente » */
   Array.prototype.forEach.call(el.querySelectorAll(".v2-tlB.cppo"),function(t){var m=t.querySelector(".cp-po"),a=t.querySelector(".cp-at"),f=t.querySelector(".cp-ft");if(!m||!a||!f)return;
     var tb=t.getBoundingClientRect(),ab=a.getBoundingClientRect(),fb=f.getBoundingClientRect();m.style.top=Math.round(ab.top-tb.top+ab.height/2-5)+"px";m.style.bottom=Math.round(tb.bottom-fb.top+3)+"px"});
