@@ -982,3 +982,6 @@ html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):no
 /* 30/12 23h43 : noir plus profond (#111113) pour les titres, les chiffres et le + en Jour ; le fond gris reste */
 html.v2-a-alb.v2-a-alb{--cp-tx:#111113}
 html.v2-a-alb:not(.v2-tab) #v2-plus#v2-plus{background:#111113!important}
+/* 30/12 : le tiroir d'une carte n'apparaît jamais hors de la carte dépliée (fiche ouverte par-dessus, autres vues) */
+#v2 .v2-l:not(.ouv) .v2-ld,html:not(.v2-cp) #v2 .v2-ld,html.v2-tab #v2 .v2-ld{display:none!important}
+html:not(.v2-cp) #v2 .v2-chv,html.v2-tab #v2 .v2-chv{display:none!important}
