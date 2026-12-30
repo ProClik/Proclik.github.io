@@ -1116,7 +1116,7 @@ function dvRacc(){return '<div class="v2-dvrr">Raccourcis rapides</div><div clas
 /* 30/12 14h49 Cyril « tu n'optimises pas assez la place » : la place qui reste sous les raccourcis les agrandit (contenu qui grandit avec, au plus 1,35 fois) */
 function dvRacGrow(el){var T=[].slice.call(el.querySelectorAll(".v2-dvr .v2-cd"));if(!T.length)return;T.forEach(function(t){t.style.removeProperty("height");t.classList.remove("gr")});
   var th=T[0].getBoundingClientRect().height,rs=Math.floor(plus.getBoundingClientRect().top-12-T[0].getBoundingClientRect().bottom);if(rs<6)return;
-  var nh=Math.min(Math.round(th*1.35),th+rs);T.forEach(function(t){t.style.setProperty("height",nh+"px","important");t.classList.toggle("gr",nh>th+16)})}
+  var nh=Math.min(Math.round(th*2.2),th+rs);T.forEach(function(t){t.style.setProperty("height",nh+"px","important");t.classList.toggle("gr",nh>th+16)})}
 function dvAjuste(el){var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
   var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
   li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){c.style.height=c.style.minHeight="";c.classList.remove("l3")});
