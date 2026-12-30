@@ -1245,16 +1245,17 @@ function genRendu(v,el){var c=GEN[v],Z0=null,V=c.data&&seulD(v)?null:vueOld(v),T
   if(!n&&c.vide){var vh=null;try{vh=c.vide(on)}catch(_){}if(vh){if(v==="devis"){setTimeout(function(){dvLkPose(el)},0);setTimeout(function(){dvLkPose(el)},350)}return h+vh}}
   if(!n)return h+'<div class="v2-cd v2-vd"><b>Rien ici pour l’instant</b>'+esc(on?"Aucune ligne dans « "+on.l+" »":"")+"</div>";
   /* maquette : ce qui ne tient pas = « +N autres › » qui ouvre la page en grand (toutes les lignes, on peut faire défiler) */
-  var LH=c.cartes&&!GR?76:54,par=Math.max(1,Math.floor(dispo/LH)),pages=GR||c.cartes?n:n>par?Math.max(1,Math.floor((dispo-38)/LH)):n,np=1,pgS=pg;pg=0;PGN[k]=0;
-  if(c.cartes&&!GR)setTimeout(function(){dvAjuste(el)},0);
+  /* 30/12 : cartes sur téléphone (le style commun est téléphone) ; sur iPad les autres pages gardent leurs lignes */ var CA=c.cartes&&(v==="devis"||!tabOn());
+  var LH=CA&&!GR?76:54,par=Math.max(1,Math.floor(dispo/LH)),pages=GR||CA?n:n>par?Math.max(1,Math.floor((dispo-38)/LH)):n,np=1,pgS=pg;pg=0;PGN[k]=0;
+  if(CA&&!GR)setTimeout(function(){dvAjuste(el)},0);
   /* 26/12 en grand : si les fiches dépliées ne tiennent pas (iPhone SE), pages ‹ 1 / 2 › au lieu de faire défiler (GRP mesuré dans remplir) */
   var gk=k+"|"+innerWidth+"x"+innerHeight;el._gk=gk;if(GR&&GRP[gk]&&GRP[gk]<n){pages=GRP[gk];np=Math.ceil(n/pages);pg=Math.min(Math.max(0,pgS),np-1);PGN[k]=pg}
-  var M=Ls.slice(pg*pages,pg*pages+pages),lh=GR?58:c.cartes?68:n>pages?54:Math.max(54,Math.min(70,Math.floor(dispo/M.length)));
-  h+='<div class="v2-cd v2-li'+(c.cartes&&!GR?" v2-cartes":"")+'" style="--lh:'+lh+'px;--lg:'+(lh>=66?1:0)+'">'+M.map(function(o,i){var ii=pg*pages+i;
+  var M=Ls.slice(pg*pages,pg*pages+pages),lh=GR?58:CA?68:n>pages?54:Math.max(54,Math.min(70,Math.floor(dispo/M.length)));
+  h+='<div class="v2-cd v2-li'+(CA&&!GR?" v2-cartes":"")+'" style="--lh:'+lh+'px;--lg:'+(lh>=66?1:0)+'">'+M.map(function(o,i){var ii=pg*pages+i;
     if(GR&&c.grandL){var gl=c.grandL(o,ii);if(gl)return gl}
     /* 30/12 19h43 Cyril « trouve des couleurs du même style » : sur les autres pages, l'état prend les couleurs des statuts de Devis
        (rouge = en retard, vert = fini/payé, bleu = envoyé/en attente d'un autre, ambre = à faire de votre côté, gris = le reste) */
-    if(!o.st&&c.cartes&&!GR){var se=String(o.e||"");o.st=o.r||/retard|refus|expir/i.test(se)?"ko":!se?"br":/(^|\s)à [a-zéè]|revoir|mesurer|relancer|écrire/i.test(se)?"pr":/pay[ée]|accept|termin|fini|livr|fait|valid[ée](?!r)|class[ée]|reçu|sign/i.test(se)?"ok":/envoy|attente|sans r[ée]ponse|r[ée]ponse lue|command|en cours|fin le|pr[ée]vu/i.test(se)?"env":"br";o._stA=1}
+    if(!o.st&&CA&&!GR){var se=String(o.e||"");o.st=o.r||/retard|refus|expir/i.test(se)?"ko":!se?"br":/(^|\s)à [a-zéè]|revoir|mesurer|relancer|écrire/i.test(se)?"pr":/pay[ée]|accept|termin|fini|livr|fait|valid[ée](?!r)|class[ée]|reçu|sign/i.test(se)?"ok":/envoy|attente|sans r[ée]ponse|r[ée]ponse lue|command|en cours|fin le|pr[ée]vu/i.test(se)?"env":"br";o._stA=1}
     return '<button type="button" class="v2-l'+(o.st?" st-"+o.st:"")+'" data-v2l="'+ii+'"><span class="ic">'+ic(o.ic||c.ic,1.4)+'</span><div class="x"><b>'+esc(o.t)+'</b><span class="v2-cap">'+esc(o.s)+'</span>'+(o.l3?'<span class="v2-cap l3t">'+esc(o.l3)+"</span>":"")+'</div><div class="r">'+(o.v?"<b>"+esc(o.v)+"</b>":"")+'<span class="v2-cap'+(o.r?" rg":o.o?" or":"")+(o.st?" v2-stc":"")+'">'+(o.st==="ok"?ic("coche",2)+" ":"")+esc(o.e)+"</span></div></button>"}).join("")+"</div>";
   if(n>M.length&&!GR)h+='<button type="button" class="v2-plus-n" data-v2g="1">+'+(n-M.length)+" autre"+(n-M.length>1?"s":"")+" ›</button>";
   if(np>1)h+='<div class="v2-pgr"><button type="button" data-v2pg="-1" aria-label="Page d’avant"'+(pg?"":" disabled")+'>'+ic("ret",1.7)+"</button><span>"+(pg+1)+" / "+np+'</span><button type="button" data-v2pg="1" aria-label="Page d’après"'+(pg<np-1?"":" disabled")+">"+ic("chev",1.7)+"</button></div>";
