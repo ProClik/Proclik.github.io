@@ -1116,7 +1116,7 @@ function dvRacc(){return '<div class="v2-dvrr">Raccourcis rapides</div><div clas
 function dvAjuste(el){var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
   var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
   li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){c.style.height=c.style.minHeight="";c.classList.remove("l3")});
-  var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top),g=8;
+  var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top),g=13;
   var h0=Math.round(Math.max(64,Math.min(78,innerHeight*.082))),k=h0/68;li.style.setProperty("--dvk",k.toFixed(3));
   var set=function(h){C.forEach(function(c){c.style.setProperty("height",h+"px","important");c.style.setProperty("min-height",h+"px","important");c.classList.toggle("l3",h>=h0+18&&!!c.querySelector(".l3t"))})};
   if(true){var hf=Math.round(h0*1.32);set(hf);var tt=el.querySelector(".v2-tt");if(tt)tt.style.removeProperty("min-height");top=li.getBoundingClientRect().top;dispo=Math.floor(pb-12-top);
