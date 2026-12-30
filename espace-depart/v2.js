@@ -92,11 +92,29 @@ var roue=$(".v2-roue",V),MX=$(".v2-mx",V),MW=$(".v2-mw",V),PGS=$(".v2-pages",V),
 function poser(){if(!d.body){setTimeout(poser,30);return}if(V.parentNode!==R)R.appendChild(V);if(plus.parentNode!==R)R.appendChild(plus)}
 
 /* les menus : une copie claire (dans la tuile) et une copie normale (hors tuile), qui glissent ensemble */
-function menuHTML(p){var b=badge(p[0]);return '<span class="o">'+ic(p[1],1.68)+(b?"<b>"+b+"</b>":"")+'</span><span class="l'+(p[1].length>11?" lg":"")+'">'+esc(p[1])+"</span>"}
+/* 30/12 Cyril (d'après son image) : chiffre de notification = pastille ROUGE iPhone (#FF3B30, uni, sans effet) qui rogne le coin de l'icône,
+   chiffre blanc de l'iPhone (police système, 500) centré sur son dessin, cercle autour exactement de la couleur du fond juste derrière (--nb-ring, posé par nbFond).
+   Dessinée DANS le svg de l'icône (repère 24) : elle suit la taille de l'icône partout (roue, cloche, Accueil). Maquettes 1-Espaces/chiffre-notification-30-12/ (11-rogne-plus = choisie). */
+var NBF="-apple-system,BlinkMacSystemFont,system-ui,sans-serif",NBM={},NBTC="";
+function nbMes(t){if(NBM[t])return NBM[t];var r=[-.28*t.length,.36];try{var c=nbMes.c||(nbMes.c=d.createElement("canvas").getContext("2d"));c.font="500 100px "+NBF;var m=c.measureText(t);if(m.actualBoundingBoxAscent)r=[(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/200,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/200]}catch(e){}return NBM[t]=r}
+function nbG(n){var t=n>99?"99+":String(n),R=4.56,cx=18.7,cy=3.84,fs=6,g=1.1,w=t.length>1?fs*.29*(t.length-1):0,o=nbMes(t),Z="stroke:none!important;opacity:1!important;transform:none!important";
+  return '<g class="v2-nb" aria-hidden="true"><rect x="'+(cx-R-g-w).toFixed(2)+'" y="'+(cy-R-g).toFixed(2)+'" width="'+(2*(R+g+w)).toFixed(2)+'" height="'+(2*(R+g)).toFixed(2)+'" rx="'+(R+g).toFixed(2)+'" style="fill:var(--nb-ring,#fff)!important;'+Z+'"/>'+
+    '<rect x="'+(cx-R-w).toFixed(2)+'" y="'+(cy-R).toFixed(2)+'" width="'+(2*(R+w)).toFixed(2)+'" height="'+(2*R).toFixed(2)+'" rx="'+R+'" style="fill:#FF3B30!important;'+Z+'"/>'+
+    '<text x="'+(cx+o[0]*fs).toFixed(2)+'" y="'+(cy+o[1]*fs).toFixed(2)+'" style="fill:#fff!important;'+Z+';font:500 '+fs+'px '+NBF+';letter-spacing:0">'+t+"</text></g>"}
+function icN(k,w,n){var s=ic(k,w);return n>0?s.replace(/<svg class="v2-in/,'<svg class="v2-nbi v2-in').replace(/<\/svg>\s*$/,nbG(n)+"</svg>"):s}
+/* couleur du fond derrière chaque pastille : 1er fond plein au-dessus de l'icône (tuile choisie, pilule, carte) ; sinon le haut de la page (= couleur de la bande de l'heure, NBTC) */
+function nbFond(){try{var all=d.querySelectorAll("svg.v2-nbi");for(var i=0;i<all.length;i++){var sv=all[i],r=sv.getBoundingClientRect(),px=Math.min(Math.max(r.left+r.width*.78,1),innerWidth-1),py=r.top+r.height*.16,e=sv.parentNode,c="",op=function(x){var s2=getComputedStyle(x),b=s2.backgroundColor,m=b&&b.match(/rgba?\(([^)]+)\)/),a=m?m[1].split(","):[];return m&&(a.length<4||+a[3]>=.99)&&s2.visibility!=="hidden"&&s2.display!=="none"?b:""};
+  /* en remontant : le fond de l'élément lui-même, sinon un calque voisin peint sous l'icône (tuile choisie, bande de la roue, haut de la page .v2-stb : sans clic, donc pas dans la lignée) */
+  while(e&&e.nodeType===1&&e!==R&&!c){c=op(e);if(c)break;var K=e.parentNode&&e.parentNode.children;if(K)for(var j=K.length-1;j>=0&&!c;j--){var k=K[j];if(k===e||k.contains(sv))continue;var q=k.getBoundingClientRect();if(q.width&&px>=q.left&&px<=q.right&&py>=q.top&&py<=q.bottom)c=op(k)}e=e.parentNode}
+  sv.style.setProperty("--nb-ring",c||NBTC||getComputedStyle(R).getPropertyValue("--v-bg").trim()||"#fff");
+  /* rond = 38 % de l'icône, jamais moins de 12 px (lisible sur les petites icônes) */
+  var k2=r.width>0?Math.max(1,12/(.38*r.width)):1,g=$(".v2-nb",sv);if(g)g.setAttribute("transform",k2>1.001?"translate(18.7 3.84) scale("+k2.toFixed(3)+") translate(-18.7 -3.84)":"")}}catch(e){}}
+var NBRAF=0;function nbPlus(){if(NBRAF)return;NBRAF=requestAnimationFrame(function(){NBRAF=0;nbFond()})}
+function menuHTML(p){var b=badge(p[0]);return '<span class="o">'+icN(p[1],1.68,b)+'</span><span class="l'+(p[1].length>11?" lg":"")+'">'+esc(p[1])+"</span>"}
 var MB=[],MC=[];
 function menus(){MX.innerHTML="";MW.innerHTML="";MB=[];MC=[];
   L.forEach(function(p,i){var a=d.createElement("button");a.type="button";a.className="v2-m";a.setAttribute("role","tab");a.dataset.i=i;a.setAttribute("aria-label",p[1]);a.dataset.m=p[1];a.innerHTML=menuHTML(p);MX.appendChild(a);MB.push(a);
-    var c=d.createElement("span");c.className="v2-m";c.dataset.m=p[1];c.innerHTML=menuHTML(p);MW.appendChild(c);MC.push(c)})}
+    var c=d.createElement("span");c.className="v2-m";c.dataset.m=p[1];c.innerHTML=menuHTML(p);MW.appendChild(c);MC.push(c)});nbPlus()}
 
 /* ---------- position de la roue : POS = menu au centre (nombre à virgule pendant un geste) ---------- */
 var PAS=73,W=innerWidth,POS=idx(ssG("pc-v2-v","accueil")),CUR=Math.round(POS);
@@ -121,7 +139,7 @@ function dessiner(){
 /* ---------- les pages ---------- */
 var RENDU={};/* v → fonction(el) qui dessine la page avec les vraies données */
 function page(v){var el=PAGE[v];if(el)return el;el=d.createElement("div");el.className="v2-pg";el.dataset.v=v;el.hidden=true;PGS.appendChild(el);PAGE[v]=el;remplir(v);return el}
-function remplir(v){var el=PAGE[v];if(!el)return;if(v==="accueil"&&tabOn())requestAnimationFrame(courbe);var h="";try{h=(RENDU[v]||pasFaite)(v,el)}catch(e){h=pasFaite(v);try{console.error(e)}catch(_){}}if(h!=null&&el._h!==h){el._h=h;if(MAPE&&el.contains(MAPE))carteRend();el.innerHTML=h;var mz=el.querySelector(".v2-mapz");if(mz)carteDans(mz);
+function remplir(v){var el=PAGE[v];if(!el)return;nbPlus();if(v==="accueil"&&tabOn())requestAnimationFrame(courbe);var h="";try{h=(RENDU[v]||pasFaite)(v,el)}catch(e){h=pasFaite(v);try{console.error(e)}catch(_){}}if(h!=null&&el._h!==h){el._h=h;if(MAPE&&el.contains(MAPE))carteRend();el.innerHTML=h;var mz=el.querySelector(".v2-mapz");if(mz)carteDans(mz);
   /* en grand, rien ne défile : une fiche de moins par page tant que ça dépasse (voir GRP) */
   if(el._gk&&R.classList.contains("v2-grand")&&el.scrollHeight>el.clientHeight+2){var nl=el.querySelectorAll(".v2-li>*").length;if(nl>1){GRP[el._gk]=nl-1;remplir(v)}}}}
 function pasFaite(v){return '<div class="v2-bt"><b>'+esc(nom(v))+"</b>Cette page est en train d’être refaite d’après la maquette.</div>"}
@@ -136,7 +154,7 @@ var EASE=bez(.32,.72,0,1),RAF=0,ANIM=null;
 function va(cible,dur){cancelAnimationFrame(RAF);var p0=POS,t0=performance.now();dur=dur||340;ANIM={c:cible};
   (function pas(ts){var k=Math.min(1,(ts-t0)/dur);POS=p0+(cible-p0)*EASE(k);dessiner();if(k<1){RAF=requestAnimationFrame(pas);return}
     POS=cible;ANIM=null;arrive()})(t0)}
-function arrive(){if(EVF)evFerme(true);if(FP)fpFerme(true);var vn=L[((Math.round(POS)%N)+N)%N][0];hpFerme(vn);if(R.classList.contains("v2-grand")&&courant()!==L[((Math.round(POS)%N)+N)%N][0])R.classList.remove("v2-grand");var n=((Math.round(POS)%N)+N)%N;POS=n;CUR=n;dessiner();var v=courant();ssS("pc-v2-v",v);plusMaj();
+function arrive(){if(EVF)evFerme(true);if(FP)fpFerme(true);var vn=L[((Math.round(POS)%N)+N)%N][0];hpFerme(vn);if(R.classList.contains("v2-grand")&&courant()!==L[((Math.round(POS)%N)+N)%N][0])R.classList.remove("v2-grand");var n=((Math.round(POS)%N)+N)%N;POS=n;CUR=n;dessiner();nbPlus();var v=courant();ssS("pc-v2-v",v);plusMaj();
   /* 25/12 fluidité : la page est posée tout de suite ; l'ancienne page (données, boutons) s'ouvre dessous juste APRÈS l'image d'arrivée,
      sinon son dessin (0,1-0,4 s sur un téléphone lent) figeait la dernière image du glissé */
   requestAnimationFrame(function(){setTimeout(function(){if(courant()!==v||ANIM)return;ancien(v);remplir(v);[150,600].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});voisins()},0)})}
@@ -335,6 +353,7 @@ function ambAppliquer(){var o=ambVars(),st=R.style;AMBV.forEach(function(k){if(!
   var m=d.querySelector('meta[name="theme-color"]'),tc=o.V["--v-bg"]||getComputedStyle(R).getPropertyValue("--v-bg").trim()||"#F2F3F4";
   /* 29/12 23h31 Cyril : haut de l'Accueil à la couleur des blocs → la bande de l'heure aussi (sauf « Comme avant ») */
   if(/(^| )v2-a-(alb|sep|lisd|cha)( |$)/.test(R.className)&&!R.classList.contains("v2-tab")&&ambLit().hb!=="p"){var cb=getComputedStyle(R).getPropertyValue("--cp-bloc").trim();if(cb)tc=cb}
+  NBTC=tc;nbPlus();
   /* 27/12 l'iPhone (appli de l'écran d'accueil) ne relit pas une couleur changée sur place : on remplace la balise par une neuve */
   if(!m||m.content!==tc){var m2=d.createElement("meta");m2.name="theme-color";m2.content=tc;if(m)m.parentNode.replaceChild(m2,m);else d.head.appendChild(m2)}
   /* 27/12 l'iPhone (iOS 26) relit la couleur de la bande de l'heure seulement quand un calque apparaît ou disparaît tout en haut :
@@ -698,7 +717,9 @@ var FEN=false,CHK=null;function veille(){try{ifVeille()}catch(_){}try{dvfVeille(
 var VDT=1,VNN=0;try{new MutationObserver(function(){VDT=1}).observe(d.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden","style","open","aria-hidden"]})}catch(_){}
 ["click","pointerup","keyup","transitionend","animationend"].forEach(function(k){d.addEventListener(k,function(){VDT=1},true)});
 setInterval(function(){if(d.hidden)return;if(!VDT&&++VNN<4)return;VNN=0;VDT=0;veille()},250);
-function majHaut(){var ini=initiales();if(JU.textContent!==ini)JU.textContent=ini;var cl=$(".v2-cl",V),n=0;try{n=choses().length}catch(e){}cl.classList.toggle("on",n>0)}
+function majHaut(){var ini=initiales();if(JU.textContent!==ini)JU.textContent=ini;var cl=$(".v2-cl",V),n=0;try{n=choses().length}catch(e){}cl.classList.toggle("on",n>0);
+  /* 30/12 : la cloche porte le nombre de choses à faire (même pastille que la roue) au lieu du point rouge */
+  var sv=$("svg",cl),gb=sv&&$(".v2-nb",sv),nn=n>0?(n>99?"99+":String(n)):"";if(sv&&(gb?gb.textContent:"")!==nn){if(gb)gb.parentNode.removeChild(gb);sv.classList.toggle("v2-nbi",n>0);if(n>0)sv.insertAdjacentHTML("beforeend",nbG(n))}nbPlus()}
 
 /* ============================== ACCUEIL ==============================
    Maquette : carte du jour (date + 5 jours), heures du jour (passée en gris, celle du moment en couleur), le moment
@@ -775,7 +796,7 @@ function afB(C){var h='<div class="v2-cd v2-af v2-afB'+(C.length?"":" vide")+'">
   var N={};C.forEach(function(c){var p=c.pg||"devis";N[p]=(N[p]||0)+(c.n||1)});
   var x=Object.keys(AFX).sort(function(a,b){return (N[b]||0)-(N[a]||0)})[0];if(!N[x])x="chantiers";
   h+='<div class="v2-afp">'+AFG.concat([[x,AFX[x][0],AFX[x][1]]]).map(function(g){var n=N[g[0]]||0;
-    return '<button type="button" class="'+(n?"":"ok")+'" data-v2go="'+g[0]+'"><span class="o">'+ic(g[2],1.6)+(n?"<sup>"+n+"</sup>":"")+'</span><span class="l">'+esc(g[1])+"</span></button>"}).join("")+"</div>";
+    return '<button type="button" class="'+(n?"":"ok")+'" data-v2go="'+g[0]+'"><span class="o">'+icN(g[2],1.6,n)+'</span><span class="l">'+esc(g[1])+"</span></button>"}).join("")+"</div>";
   return h+"</div>"}
 var CAV=(function(){try{return localStorage.getItem("pc-v2-cav")||"m"}catch(_){return "m"}})(),TBT=null;
 function tuilesB(t){TBT=t;var j=plusJ(t,1),E=evs(iso(j)),S=caData();
