@@ -1113,6 +1113,10 @@ function dvRacc(){return '<div class="v2-dvrr">Raccourcis rapides</div><div clas
 /* 30/12 14h13 CONSIGNE Cyril : les blocs s'adaptent à l'écran ; la liste des devis DÉFILE quand elle est longue (bloc du haut et onglets fixes) ;
    peu de devis = l'écran est quand même rempli : cartes un peu plus hautes avec une 3e ligne (date), puis les raccourcis s'il reste la place.
    Mesuré après le dessin (place réelle jusqu'à 12 px au-dessus du +). */
+/* 30/12 14h49 Cyril « tu n'optimises pas assez la place » : la place qui reste sous les raccourcis les agrandit (contenu qui grandit avec, au plus 1,35 fois) */
+function dvRacGrow(el){var T=[].slice.call(el.querySelectorAll(".v2-dvr .v2-cd"));if(!T.length)return;T.forEach(function(t){t.style.removeProperty("height");t.classList.remove("gr")});
+  var th=T[0].getBoundingClientRect().height,rs=Math.floor(plus.getBoundingClientRect().top-12-T[0].getBoundingClientRect().bottom);if(rs<6)return;
+  var nh=Math.min(Math.round(th*1.35),th+rs);T.forEach(function(t){t.style.setProperty("height",nh+"px","important");t.classList.toggle("gr",nh>th+16)})}
 function dvAjuste(el){var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
   var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
   li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){c.style.height=c.style.minHeight="";c.classList.remove("l3")});
@@ -1124,6 +1128,8 @@ function dvAjuste(el){var li=el&&el.querySelector(".v2-cartes");if(!li||R.classL
     var rs=dispo-(n*(hf+g)-g),RH2=Math.round(150*Math.min(1.15,k));
     if(rs>=RH2+12){var x2=d.createElement("div");x2.className="v2-dvx";x2.innerHTML=dvRacc();li.after(x2);rs-=x2.getBoundingClientRect().height;if(rs>=190){var y2=d.createElement("div");y2.className="v2-dvx v2-dvxi";y2.innerHTML=dvInv();li.after(y2);var yh2=y2.getBoundingClientRect().height+12;if(yh2>rs)y2.remove();else rs-=yh2}}
     /* 30/12 14h40 Cyril : le bloc du haut reste compact comme son image (il ne s'étire plus) */
+
+    dvRacGrow(el);
     return}
   if(n*(h0+g)-g>dispo){set(h0);li.style.setProperty("max-height",dispo+"px","important");li.classList.add("v2-scr");return}
   var reste=dispo-(n*(h0+g)-g),RH=Math.round(150*Math.min(1.15,k));
@@ -1189,7 +1195,7 @@ function genRendu(v,el){var c=GEN[v],Z0=null,V=c.data&&seulD(v)?null:vueOld(v),T
   if(T.length>1)h+='<div class="v2-ong" role="tablist">'+T.map(function(t,i){return '<button type="button" class="v2-o'+(t.on?" on":"")+'" role="tab" aria-selected="'+t.on+'" data-v2o="'+i+'">'+esc(TABL[t.l]||t.l)+(t.tn&&t.n?" · "+esc(t.n):t.n&&t.n!=="0"&&!t.on?"<i>"+esc(t.n)+"</i>":"")+"</button>"}).join("")+"</div>";
   /* autant de lignes qu'il en tient au-dessus du + ; sinon des pages ‹ 1 / 2 › (rien ne défile) */
   var haut=118+(T.length>1?48:0)+12,pt=plusHaut(),dispo=pt-10-haut,n=Ls.length,k=(on?on.l:"")+"|"+v,pg=PGN[k]||0;
-  if(!n&&c.vide){var vh=null;try{vh=c.vide(on)}catch(_){}if(vh)return h+vh}
+  if(!n&&c.vide){var vh=null;try{vh=c.vide(on)}catch(_){}if(vh){if(v==="devis")setTimeout(function(){dvRacGrow(el)},0);return h+vh}}
   if(!n)return h+'<div class="v2-cd v2-vd"><b>Rien ici pour l’instant</b>'+esc(on?"Aucune ligne dans « "+on.l+" »":"")+"</div>";
   /* maquette : ce qui ne tient pas = « +N autres › » qui ouvre la page en grand (toutes les lignes, on peut faire défiler) */
   var LH=c.cartes&&!GR?76:54,par=Math.max(1,Math.floor(dispo/LH)),pages=GR||c.cartes?n:n>par?Math.max(1,Math.floor((dispo-38)/LH)):n,np=1,pgS=pg;pg=0;PGN[k]=0;
