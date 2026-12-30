@@ -1109,14 +1109,16 @@ function dvVide(on){var M=window.PCDS&&PCDS.modeles?PCDS.modeles().length:0,l=on
 function dvInv(){var M=window.PCDS&&PCDS.modeles?PCDS.modeles().length:0;
   return '<div class="v2-cd v2-dvv"><div class="v2-dvvh"><i class="v2-dvvi" aria-hidden="true"></i><div><b>Un autre chantier à chiffrer ?</b><span>Votre prochain devis en quelques clics.</span></div></div>'+
     '<div class="v2-dvvb"><button type="button" class="go" data-v2dv="nv">'+ic("plus",1.8)+'Nouveau devis</button><button type="button" data-v2dv="mod">Modèles'+(M?" · "+M:"")+"</button></div></div>"}
-function dvRacc(){return '<div class="v2-dvrr">Raccourcis rapides</div><div class="v2-dvr"><button type="button" class="v2-cd" data-v2dv="anc"><span class="ic">'+ic("copie",1.5)+'</span><b>Dupliquer un devis</b><span>Repartir d’une base</span></button><button type="button" class="v2-cd" data-v2dv="cat"><span class="ic">'+ic("livre",1.5)+'</span><b>Catalogue prix</b><span>Vos ouvrages types</span></button></div>'}
+function dvRacc(){return '<div class="v2-dvrr">Raccourcis rapides</div><div class="v2-dvr"><button type="button" class="v2-cd" data-v2dv="anc"><span class="ic">'+ic("copie",1.5)+'</span><b>Dupliquer un devis</b><span>Repartir d’une base</span></button><button type="button" class="v2-cd" data-v2dv="cat"><span class="ic">'+ic("livre",1.5)+'</span><b>Catalogue prix</b><span>Vos ouvrages types</span></button></div><div class="v2-dvr v2-dvr2 off"><button type="button" class="v2-cd" data-v2dv="pre"><span class="ic">'+ic("docs",1.5)+'</span><b>Pré-devis</b><span>Chiffrer vite sur place</span></button><button type="button" class="v2-cd" data-v2dv="cli"><span class="ic">'+ic("pers",1.5)+'</span><b>Clients</b><span>Retrouver un client</span></button></div>'}
 /* 30/12 14h13 CONSIGNE Cyril : les blocs s'adaptent à l'écran ; la liste des devis DÉFILE quand elle est longue (bloc du haut et onglets fixes) ;
    peu de devis = l'écran est quand même rempli : cartes un peu plus hautes avec une 3e ligne (date), puis les raccourcis s'il reste la place.
    Mesuré après le dessin (place réelle jusqu'à 12 px au-dessus du +). */
 /* 30/12 14h49 Cyril « tu n'optimises pas assez la place » : la place qui reste sous les raccourcis les agrandit (contenu qui grandit avec, au plus 1,35 fois) */
 function dvRacGrow(el){var T=[].slice.call(el.querySelectorAll(".v2-dvr .v2-cd"));if(!T.length)return;T.forEach(function(t){t.style.removeProperty("height");t.classList.remove("gr")});
-  var th=T[0].getBoundingClientRect().height,rs=Math.floor(plus.getBoundingClientRect().top-12-T[0].getBoundingClientRect().bottom);if(rs<6)return;
-  var nh=Math.min(Math.round(th*2.2),th+rs);T.forEach(function(t){t.style.setProperty("height",nh+"px","important");t.classList.toggle("gr",nh>th+16)})}
+  var r2=el.querySelector(".v2-dvr2");if(r2)r2.classList.add("off");var A=el.querySelector(".v2-dvr .v2-cd");if(!A||!A.offsetHeight)return;
+  var th=A.getBoundingClientRect().height,pt=plus.getBoundingClientRect().top-12,rs=Math.floor(pt-A.getBoundingClientRect().bottom);if(rs<6)return;
+  var n=1;if(r2&&rs>=th+13){r2.classList.remove("off");n=2;rs=Math.floor(pt-r2.getBoundingClientRect().bottom);if(rs<0){r2.classList.add("off");n=1;rs=Math.floor(pt-A.getBoundingClientRect().bottom)}}if(!(Date.now()-(el.__dvRG||0)<1000)){el.__dvRG=Date.now();[].forEach.call(el.querySelectorAll("img"),function(m){if(!m.complete)m.addEventListener("load",function(){dvRacGrow(el)},{once:true})});setTimeout(function(){dvRacGrow(el)},350)}
+  var nh=Math.min(Math.round(th*1.35),th+Math.floor(rs/n));T.forEach(function(t){if(t.offsetParent){t.style.setProperty("height",nh+"px","important");t.classList.toggle("gr",nh>th+16)}})}
 function dvAjuste(el){var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
   var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
   li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){c.style.height=c.style.minHeight="";c.classList.remove("l3")});
@@ -2093,7 +2095,7 @@ V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest(".v2-pg");i
   if((b=t.closest("[data-v2ct]"))){vibre();FCHT[b.dataset.v2cid]=+b.dataset.v2ct;remplir(v);return}
   if((b=t.closest("[data-v2cl]"))){var oc=pg._CF&&pg._CF[+b.dataset.v2cl];vibre();if(oc)chClic(oc.go);return}
   if((b=t.closest("[data-v2cf]"))){vibre();chClic(b.dataset.v2cf);return}
-  if((b=t.closest("[data-v2dv]"))){var k=b.dataset.v2dv;vibre();if(k==="cat")aller("produits");else ndFen(k==="nv"?"vide":k);return}
+  if((b=t.closest("[data-v2dv]"))){var k=b.dataset.v2dv;vibre();if(k==="cat")aller("produits");else if(k==="pre")aller("predevis");else if(k==="cli")aller("clients");else ndFen(k==="nv"?"vide":k);return}
   if((b=t.closest("[data-v2o]"))){var T=pg._T&&pg._T[+b.dataset.v2o];vibre();if(T&&T.go){T.go();remplir(v);return}if(v==="factures"&&FAREC){FAREC=0;ssS("pc-v2-farec","0")}if(T&&T.el&&!T.el.isConnected){var T2=lireTabs(v,vueOld(v))[+b.dataset.v2o];if(T2)T=T2}if(T&&T.el){T.el.click();[0,120,400].forEach(function(ms){setTimeout(function(){remplir(v)},ms)})}return}
   if((b=t.closest("[data-v2l]"))){var o=pg._L&&pg._L[+b.dataset.v2l];vibre();if(o&&o.go){o.go();return}var el=o&&ligneVive(o);if(el&&el.dataset.rfg&&el.dataset.rfg.indexOf("px:")===0){var k=el.dataset.rfg.slice(3),Vo=el.closest(".view")||d,px=$$("[data-rfpx]",Vo).filter(function(x){return x.dataset.rfpx===k})[0];if(px)el=px}if(el){el.click();[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}return}
   if((b=t.closest("[data-v2g]"))){vibre();R.classList.toggle("v2-grand",b.dataset.v2g==="1");remplir(v);pg.scrollTop=0;return}
