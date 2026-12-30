@@ -163,16 +163,17 @@ var tV=0;function voisins(){clearTimeout(tV);tV=setTimeout(function(){(window.re
 /* ---------- le geste sur la roue ---------- */
 (function(){var x0=0,y0=0,p0=0,on=false,glisse=false,H=[],id=null;
   roue.addEventListener("pointerdown",function(e){if(e.button>0||TS.el)return;on=true;glisse=false;x0=VERT?e.clientY:e.clientX;y0=VERT?e.clientX:e.clientY;H=[[e.timeStamp,x0]];id=e.pointerId;
-    if(ANIM){cancelAnimationFrame(RAF);ANIM=null}p0=POS});
+    if(ANIM){cancelAnimationFrame(RAF);ANIM=null}p0=Math.round(POS)});
   roue.addEventListener("pointermove",function(e){if(!on||e.pointerId!==id)return;var cx=VERT?e.clientY:e.clientX,cy=VERT?e.clientX:e.clientY,dx=cx-x0;
     if(!glisse){if(Math.abs(dx)<6)return;if(Math.abs(cy-y0)>Math.abs(dx)){on=false;return}glisse=true;try{roue.setPointerCapture(id)}catch(_){}}
-    H.push([e.timeStamp,cx]);if(H.length>6)H.shift();POS=p0-dx/PAS;dessiner()});
-  function fin(e){if(!on)return;on=false;if(!glisse){if(p0!==Math.round(p0))va(Math.round(POS));return}
+    H.push([e.timeStamp,cx]);if(H.length>6)H.shift();POS=p0-Math.max(-1,Math.min(1,dx/W));dessiner()});
+  function fin(e){if(!on)return;on=false;if(!glisse){if(POS!==Math.round(POS))va(Math.round(POS));return}
     var a=H[0],b=H[H.length-1],dt=Math.max(1,b[0]-a[0]),vx=(b[1]-a[1])/dt;if(e&&e.timeStamp-b[0]>80)vx=0;/* px/ms */
-    /* 30/12 Cyril : la roue glisse comme les pages — un geste vif = UN menu de plus dans son sens (plus de roue lancée qui saute plusieurs menus) ;
-       glissé lent : le menu le plus proche du doigt ; même courbe et même durée que le glisser des pages */
-    var cible=Math.abs(vx)>.25?(vx<0?Math.floor(POS+.02)+1:Math.ceil(POS-.02)-1):Math.round(POS);var reste=Math.abs(cible-POS)*PAS,dur=Math.abs(vx)>.1?Math.max(220,Math.min(380,2*reste/Math.abs(vx))):340;
-    if(Math.round(cible)!==CUR&&!XG)vibre();va(cible,dur);roue._stop=Date.now()}
+    /* 30/12 Cyril « reprends exactement le glisser des pages, mais sur le menu » : glisser la barre = glisser la page.
+       La page suit le doigt (1 écran = 1 menu), lâchée après un tiers d'écran ou d'un geste vif la page d'à côté arrive, sinon elle revient ;
+       mêmes seuils, même courbe, même durée que le glisser des pages. Toucher un menu l'amène toujours directement. */
+    var o=POS-p0,cible=p0;if(o>.33||(vx<-.45&&o>.04))cible=p0+1;else if(o<-.33||(vx>.45&&o<-.04))cible=p0-1;
+    var reste=Math.abs(cible-POS)*W,dur=Math.abs(vx)>.1?Math.max(220,Math.min(380,2*reste/Math.abs(vx))):340;if(Math.round(cible)!==CUR&&!XG)vibre();va(cible,dur);roue._stop=Date.now()}
   roue.addEventListener("pointerup",fin);roue.addEventListener("pointercancel",fin)})();
 /* 28/12 Cyril « glisser gauche / droite sur les pages » : glisser la page = passer au menu d'à côté, dans l'ordre de la roue.
    La page suit le doigt et la roue tourne avec (1 écran = 1 cran). Lâchée après un tiers d'écran, ou d'un geste vif, la page d'à côté arrive ; sinon elle revient.
