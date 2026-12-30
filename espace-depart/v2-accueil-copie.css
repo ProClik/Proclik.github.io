@@ -678,3 +678,4 @@ html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):no
 html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-hcc.vt{background:color-mix(in srgb,var(--cp-gr) 5%,var(--cp-bloc))!important}
 html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hd{padding-bottom:0!important}
 html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc{padding:0!important;margin:12px 0 0!important}
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hd .v2-ag{margin-right:2px!important;flex:0 0 32px!important}

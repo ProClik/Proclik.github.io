@@ -1122,8 +1122,8 @@ function dvAjuste(el){var li=el&&el.querySelector(".v2-cartes");if(!li||R.classL
   if(true){var hf=Math.round(h0*1.32);set(hf);var tt=el.querySelector(".v2-tt");if(tt)tt.style.removeProperty("min-height");top=li.getBoundingClientRect().top;dispo=Math.floor(pb-12-top);
     if(n*(hf+g)-g>dispo){li.style.setProperty("max-height",dispo+"px","important");li.classList.add("v2-scr");return}
     var rs=dispo-(n*(hf+g)-g),RH2=Math.round(150*Math.min(1.15,k));
-    if(rs>=RH2+12){var x2=d.createElement("div");x2.className="v2-dvx";x2.innerHTML=dvRacc();li.after(x2);rs-=x2.getBoundingClientRect().height}
-    if(tt&&rs>6){var ex=Math.min(rs-6,Math.round(innerHeight*.2));tt.style.setProperty("min-height",(tt.getBoundingClientRect().height+ex)+"px","important");tt.classList.add("dh-gr")}
+    if(rs>=RH2+12){var x2=d.createElement("div");x2.className="v2-dvx";x2.innerHTML=dvRacc();li.after(x2);rs-=x2.getBoundingClientRect().height;if(rs>=190){var y2=d.createElement("div");y2.className="v2-dvx v2-dvxi";y2.innerHTML=dvInv();li.after(y2);var yh2=y2.getBoundingClientRect().height+12;if(yh2>rs)y2.remove();else rs-=yh2}}
+    /* 30/12 14h40 Cyril : le bloc du haut reste compact comme son image (il ne s'étire plus) */
     return}
   if(n*(h0+g)-g>dispo){set(h0);li.style.setProperty("max-height",dispo+"px","important");li.classList.add("v2-scr");return}
   var reste=dispo-(n*(h0+g)-g),RH=Math.round(150*Math.min(1.15,k));
