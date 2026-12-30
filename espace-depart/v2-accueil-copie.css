@@ -869,3 +869,12 @@ html.v2-cp.v2-a-lis:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):no
 html.v2-cp.v2-a-lis:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc:first-child{border-radius:0 11px 11px 14px!important}
 html.v2-cp.v2-a-lis:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc:last-child{border-radius:11px 0 14px 11px!important}
 html.v2-cp.v2-a-lis:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc::after{bottom:-4px!important;height:calc(80% + 4px)!important;background:linear-gradient(to top,var(--cp-pg) 0%,var(--cp-pg) 8px,color-mix(in srgb,var(--cp-pg) 55%,transparent) 45%,transparent 100%)!important}
+/* 30/12 17h20 plus de démarcation sous l'espace entre les cartes : l'ombre passe du grand bloc aux 2 cartes */
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-cd.v2-tt{box-shadow:inset 0 0 0 1px var(--cp-bd)!important}
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc{box-shadow:var(--cp-sh)!important}
+html.v2-cp.v2-a-nuit:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-cd.v2-tt{box-shadow:inset 0 0 0 1px var(--cp-bd)!important}
+html.v2-cp.v2-a-nuit:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc{box-shadow:var(--cp-sh)!important}
+html.v2-cp.v2-a-lisd:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-cd.v2-tt{box-shadow:inset 0 0 0 1px var(--cp-bd)!important}
+html.v2-cp.v2-a-lisd:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc{box-shadow:var(--cp-sh)!important}
+html.v2-cp.v2-a-lis:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-cd.v2-tt{box-shadow:inset 0 0 0 1px var(--cp-bd)!important}
+html.v2-cp.v2-a-lis:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc{box-shadow:var(--cp-sh)!important}
