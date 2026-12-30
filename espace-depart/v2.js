@@ -1101,7 +1101,7 @@ function dvH2(T){var D=dvVrai();if(!D)return null;var mq="";try{mq=localStorage.
   if(/^[abc]$/.test(mq)){var ac0=D.filter(function(x){return x.statut!=="rejected"}).length;return {det:ac0+" actif"+(ac0>1?"s":""),bloc:dvBloc(D,mq)}}var mo=new Date().toISOString().slice(0,7),som=function(f){return D.filter(f).reduce(function(t,x){return t+(+x.ht||0)},0)},
   ac=D.filter(function(x){return x.statut!=="rejected"}).length,ne=D.filter(function(x){return x.statut==="issued"||x.statut==="created"}).length;
   var fS=function(x){return x.statut==="sent"},fA=function(x){return x.statut==="accepted"&&String(x.accepte_le||x.accepted_at||"").slice(0,7)===mo},nS=D.filter(fS).length,nA=D.filter(fA).length,MO=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."][new Date().getMonth()],nd=function(n,z){return n?n+" devis":z};
-  return {det:ac?ac+" actif"+(ac>1?"s":""):ne+" à envoyer",tuiles:1,cases:[{k:"À signer",i:"crayon",v:eur(som(fS)),s:nd(nS,"Aucun en attente"),t:"or"},{k:"Acceptés",i:"coche",v:eur(som(fA)),s:nA?nA+" devis ce mois":"Aucun ce mois",t:"vt"}]}}
+  return {det:ac?ac+" actif"+(ac>1?"s":""):ne+" à envoyer",cases:[{k:"En attente de signature",v:eur(som(fS)),t:"or"},{k:"Acceptés ce mois",v:eur(som(fA)),t:"vt"}]}}
 function dvVide(on){var M=window.PCDS&&PCDS.modeles?PCDS.modeles().length:0,l=on?on.l:"Tous",
   ti={"À envoyer":"Aucun devis à envoyer","Envoyés":"Aucun devis envoyé","Acceptés":"Aucun devis accepté"}[l]||"Aucun devis en attente";
   return '<div class="v2-cd v2-dvv"><div class="v2-dvvh"><i class="v2-dvvi" aria-hidden="true"></i><div><b>'+esc(ti)+'</b><span>Prêt à chiffrer votre prochain chantier en quelques clics.</span></div></div>'+
