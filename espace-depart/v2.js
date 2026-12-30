@@ -166,13 +166,13 @@ var tV=0;function voisins(){clearTimeout(tV);tV=setTimeout(function(){(window.re
     if(ANIM){cancelAnimationFrame(RAF);ANIM=null}p0=Math.round(POS)});
   roue.addEventListener("pointermove",function(e){if(!on||e.pointerId!==id)return;var cx=VERT?e.clientY:e.clientX,cy=VERT?e.clientX:e.clientY,dx=cx-x0;
     if(!glisse){if(Math.abs(dx)<6)return;if(Math.abs(cy-y0)>Math.abs(dx)){on=false;return}glisse=true;try{roue.setPointerCapture(id)}catch(_){}}
-    H.push([e.timeStamp,cx]);if(H.length>6)H.shift();POS=p0-Math.max(-1,Math.min(1,dx/W));dessiner()});
+    H.push([e.timeStamp,cx]);if(H.length>6)H.shift();/* 30/12 Cyril : un peu moins de retenue sur la barre (le doigt fait avancer 1,3 fois plus que sur la page) */POS=p0-Math.max(-1,Math.min(1,dx*1.3/W));dessiner()});
   function fin(e){if(!on)return;on=false;if(!glisse){if(POS!==Math.round(POS))va(Math.round(POS));return}
     var a=H[0],b=H[H.length-1],dt=Math.max(1,b[0]-a[0]),vx=(b[1]-a[1])/dt;if(e&&e.timeStamp-b[0]>80)vx=0;/* px/ms */
     /* 30/12 Cyril « reprends exactement le glisser des pages, mais sur le menu » : glisser la barre = glisser la page.
        La page suit le doigt (1 écran = 1 menu), lâchée après un tiers d'écran ou d'un geste vif la page d'à côté arrive, sinon elle revient ;
        mêmes seuils, même courbe, même durée que le glisser des pages. Toucher un menu l'amène toujours directement. */
-    var o=POS-p0,cible=p0;if(o>.33||(vx<-.45&&o>.04))cible=p0+1;else if(o<-.33||(vx>.45&&o<-.04))cible=p0-1;
+    vx*=1.3;var o=POS-p0,cible=p0;if(o>.33||(vx<-.45&&o>.04))cible=p0+1;else if(o<-.33||(vx>.45&&o<-.04))cible=p0-1;
     var reste=Math.abs(cible-POS)*W,dur=Math.abs(vx)>.1?Math.max(220,Math.min(380,2*reste/Math.abs(vx))):340;if(Math.round(cible)!==CUR&&!XG)vibre();va(cible,dur);roue._stop=Date.now()}
   roue.addEventListener("pointerup",fin);roue.addEventListener("pointercancel",fin)})();
 /* 28/12 Cyril « glisser gauche / droite sur les pages » : glisser la page = passer au menu d'à côté, dans l'ordre de la roue.
