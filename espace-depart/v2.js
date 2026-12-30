@@ -1164,6 +1164,8 @@ function dvRacGrow(el){/* 30/12 15h33 Cyril : tuiles des chiffres TOUJOURS la m�
   var A=T[0];if(!A.offsetParent)return;var pt=plus.getBoundingClientRect().top-12,r=A.getBoundingClientRect(),av=Math.floor(pt-r.top),wd=Math.floor(r.width),MIN=72,h,n=1;
   if(RR.length>1&&(av-13)/2>=MIN){n=2;h=Math.min(wd,Math.floor((av-13)/2))}else if(av>=MIN)h=Math.min(wd,av);else{RR.forEach(function(x){x.classList.add("off")});if(HD)HD.classList.add("off");return}
   RR.forEach(function(x,k){x.classList.toggle("off",k>=n)});var th=r.height;T.forEach(function(t){if(t.offsetParent){t.style.setProperty("height",h+"px","important");t.classList.toggle("gr",h>th+16)}})}
+function hautFit(el){var B=[].slice.call(el.querySelectorAll(".v2-tt .v2-hcc>b"));if(!B.length)return;B.forEach(function(b){b.style.removeProperty("font-size");if(b.querySelector("em"))b.style.setProperty("white-space","normal","important")});B=B.filter(function(b){return !b.querySelector("em")});if(!B.length)return;
+  var f=parseFloat(getComputedStyle(B[0]).fontSize)||22,k=0;while(k++<12&&f>13&&B.some(function(b){return b.scrollWidth>b.clientWidth+1})){f-=1;B.forEach(function(b){b.style.setProperty("font-size",f+"px","important")})}}
 function dvAjuste(el){var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
   var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
   li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){c.style.height=c.style.minHeight="";c.classList.remove("l3")});
@@ -1236,7 +1238,7 @@ function genRendu(v,el){var c=GEN[v],Z0=null,V=c.data&&seulD(v)?null:vueOld(v),T
   else if(au)dr='<div class="d"><span class="v2-cap">'+esc(au.l)+"</span><b>"+esc(au.n)+"</b></div>";
   if(c.hero2){var H2=null;try{H2=c.hero2(Ls,on,T,H)}catch(_){}if(H2){h=h.replace(/<span>· [^<]*<\/span>/,H2.det?"<span>· "+esc(H2.det)+"</span>":"");g=H2.g;dr=H2.d;if(H2.bloc){h+=H2.bloc+"</div>";g=null}else if(H2.cases){h+='<div class="v2-hero v2-hc'+(H2.tuiles?' v2-htu':'')+'">'+H2.cases.map(function(x){return '<div class="v2-hcc '+x.t+'">'+(H2.tuiles?'<span class="v2-tk">'+(x.i?'<span class="tki">'+ic(x.i,1.9)+'</span>':'')+'<b>'+esc(x.k)+'</b>'+(x.k2?'<i>'+esc(x.k2)+'</i>':'')+'</span><b class="v2-tv">'+esc(x.v)+'</b><span class="v2-ts">'+esc(x.s||"")+'</span>':'<span class="v2-cap">'+esc(x.k)+"</span><b>"+esc(x.v)+"</b>")+"</div>"}).join("")+"</div></div>";g=null}}}
   /* 30/12 19h30 CONSIGNE Cyril : style validé COMMUN à toutes les pages → les 2 chiffres en 2 cases comme la page Devis (téléphone, hors grand) */
-  var mg=g&&/<span class="v2-cap">([^]*?)<\/span><span class="g">([^]*?)<\/span><\/div>$/.exec(g),md=dr&&/<span class="v2-cap">([^]*?)<\/span><b>([^]*?)<\/b>/.exec(dr);
+  var mg=g&&/<span class="v2-cap">([^]*?)<\/span><span class="g[^"]*">([^]*?)<\/span><\/div>$/.exec(g),md=dr&&/<span class="v2-cap">([^]*?)<\/span><b>([^]*?)<\/b>/.exec(dr);
   if(g!==null&&!GR&&mg&&md){h+='<div class="v2-hero v2-hc"><div class="v2-hcc or"><span class="v2-cap">'+mg[1]+"</span><b>"+mg[2]+'</b></div><div class="v2-hcc vt"><span class="v2-cap">'+md[1]+"</span><b>"+md[2]+"</b></div></div></div>";g=null}
   if(g!==null)h+='<div class="v2-hero">'+g+dr+"</div></div>";
   if(T.length>1)h+='<div class="v2-ong" role="tablist">'+T.map(function(t,i){return '<button type="button" class="v2-o'+(t.on?" on":"")+'" role="tab" aria-selected="'+t.on+'" data-v2o="'+i+'">'+esc(TABL[t.l]||t.l)+(t.tn&&t.n?" · "+esc(t.n):t.n&&t.n!=="0"&&!t.on?"<i>"+esc(t.n)+"</i>":"")+"</button>"}).join("")+"</div>";
@@ -1248,6 +1250,8 @@ function genRendu(v,el){var c=GEN[v],Z0=null,V=c.data&&seulD(v)?null:vueOld(v),T
   /* 30/12 : cartes sur téléphone (le style commun est téléphone) ; sur iPad les autres pages gardent leurs lignes */ var CA=c.cartes&&(v==="devis"||!tabOn());
   var LH=CA&&!GR?76:54,par=Math.max(1,Math.floor(dispo/LH)),pages=GR||CA?n:n>par?Math.max(1,Math.floor((dispo-38)/LH)):n,np=1,pgS=pg;pg=0;PGN[k]=0;
   if(CA&&!GR)setTimeout(function(){dvAjuste(el)},0);
+  /* 30/12 20h05 Cyril « vérifie les textes » : les 2 chiffres du haut se réduisent ensemble (même taille) jusqu'à tenir dans leur case */
+  setTimeout(function(){hautFit(el)},0);
   /* 26/12 en grand : si les fiches dépliées ne tiennent pas (iPhone SE), pages ‹ 1 / 2 › au lieu de faire défiler (GRP mesuré dans remplir) */
   var gk=k+"|"+innerWidth+"x"+innerHeight;el._gk=gk;if(GR&&GRP[gk]&&GRP[gk]<n){pages=GRP[gk];np=Math.ceil(n/pages);pg=Math.min(Math.max(0,pgS),np-1);PGN[k]=pg}
   var M=Ls.slice(pg*pages,pg*pages+pages),lh=GR?58:CA?68:n>pages?54:Math.max(54,Math.min(70,Math.floor(dispo/M.length)));
@@ -1256,7 +1260,7 @@ function genRendu(v,el){var c=GEN[v],Z0=null,V=c.data&&seulD(v)?null:vueOld(v),T
     /* 30/12 19h43 Cyril « trouve des couleurs du même style » : sur les autres pages, l'état prend les couleurs des statuts de Devis
        (rouge = en retard, vert = fini/payé, bleu = envoyé/en attente d'un autre, ambre = à faire de votre côté, gris = le reste) */
     if(!o.st&&CA&&!GR){var se=String(o.e||"");o.st=o.r||/retard|refus|expir/i.test(se)?"ko":!se?"br":/(^|\s)à [a-zéè]|revoir|mesurer|relancer|écrire/i.test(se)?"pr":/pay[ée]|accept|termin|fini|livr|fait|valid[ée](?!r)|class[ée]|reçu|sign/i.test(se)?"ok":/envoy|attente|sans r[ée]ponse|r[ée]ponse lue|command|en cours|fin le|pr[ée]vu/i.test(se)?"env":"br";o._stA=1}
-    return '<button type="button" class="v2-l'+(o.st?" st-"+o.st:"")+'" data-v2l="'+ii+'"><span class="ic">'+ic(o.ic||c.ic,1.4)+'</span><div class="x"><b>'+esc(o.t)+'</b><span class="v2-cap">'+esc(o.s)+'</span>'+(o.l3?'<span class="v2-cap l3t">'+esc(o.l3)+"</span>":"")+'</div><div class="r">'+(o.v?"<b>"+esc(o.v)+"</b>":"")+'<span class="v2-cap'+(o.r?" rg":o.o?" or":"")+(o.st?" v2-stc":"")+'">'+(o.st==="ok"?ic("coche",2)+" ":"")+esc(o.e)+"</span></div></button>"}).join("")+"</div>";
+    return '<button type="button" class="v2-l'+(o.st?" st-"+o.st:"")+(o.l3?" a3":"")+'" data-v2l="'+ii+'"><span class="ic">'+ic(o.ic||c.ic,1.4)+'</span><div class="x"><b>'+esc(o.t)+'</b><span class="v2-cap">'+esc(o.s)+'</span>'+(o.l3?'<span class="v2-cap l3t">'+esc(o.l3)+"</span>":"")+'</div><div class="r">'+(o.v?"<b>"+esc(o.v)+"</b>":"")+'<span class="v2-cap'+(o.r?" rg":o.o?" or":"")+(o.st?" v2-stc":"")+'">'+(o.st==="ok"?ic("coche",2)+" ":"")+esc(o.e)+"</span></div></button>"}).join("")+"</div>";
   if(n>M.length&&!GR)h+='<button type="button" class="v2-plus-n" data-v2g="1">+'+(n-M.length)+" autre"+(n-M.length>1?"s":"")+" ›</button>";
   if(np>1)h+='<div class="v2-pgr"><button type="button" data-v2pg="-1" aria-label="Page d’avant"'+(pg?"":" disabled")+'>'+ic("ret",1.7)+"</button><span>"+(pg+1)+" / "+np+'</span><button type="button" data-v2pg="1" aria-label="Page d’après"'+(pg<np-1?"":" disabled")+">"+ic("chev",1.7)+"</button></div>";
   el._k=k;return h}
