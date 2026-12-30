@@ -791,3 +791,18 @@ html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):no
 html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc{border-radius:10px 10px 14px 14px!important}
 html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc:first-child{border-bottom-right-radius:10px!important}
 html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc:last-child{border-bottom-left-radius:10px!important}
+/* 30/12 15h50 mesures fines IMG_1877 (échelle 0,857) : ligne du titre 56, libellé 10,5 px, retrait haut 13, écart 5, coins bloc 10 / cartes 8, écart cartes 10 */
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hd{height:56px!important;min-height:56px!important}
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-cd.v2-tt{border-radius:10px!important}
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc{gap:10px!important}
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc{justify-content:flex-start!important;padding:13px 14px 0!important;gap:5px!important;border-radius:8px 8px 10px 10px!important}
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc:first-child{border-bottom-right-radius:8px!important}
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc:last-child{border-bottom-left-radius:8px!important}
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc>.v2-cap{font-size:10.5px!important;line-height:13px!important;letter-spacing:0!important}
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hd{border-bottom:1px solid var(--cp-bd)!important;box-sizing:border-box!important}
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc{margin-top:-1px!important}
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc>b{font-weight:650!important}
+html.v2-cp:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hero.v2-hc>.v2-hcc>.v2-cap{font-weight:550!important}
+html.v2-cp.v2-a-nuit:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hd{border-bottom-color:color-mix(in srgb,var(--cp-bloc),#fff 6%)!important}
+html.v2-cp.v2-a-lisd:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hd{border-bottom-color:color-mix(in srgb,var(--cp-bloc),#fff 6%)!important}
+html.v2-cp.v2-a-lis:not(.v2-tab):not(.zz):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) #v2 .v2-pg[data-v="devis"] .v2-tt>.v2-hd{border-bottom-color:color-mix(in srgb,var(--cp-bloc),#fff 6%)!important}
