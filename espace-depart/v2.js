@@ -1192,10 +1192,10 @@ function hautFit(el){var B=[].slice.call(el.querySelectorAll(".v2-tt .v2-hcc>b")
   var f=parseFloat(getComputedStyle(B[0]).fontSize)||22,k=0;while(k++<12&&f>13&&B.some(function(b){return b.scrollWidth>b.clientWidth+1})){f-=1;B.forEach(function(b){b.style.setProperty("font-size",f+"px","important")})}}
 function dvAjuste(el){var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
   var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
-  li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){c.style.height=c.style.minHeight="";c.classList.remove("l3")});
+  li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){if(!c.classList.contains("ouv"))c.style.height=c.style.minHeight="";c.classList.remove("l3")});
   var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top),g=13;
   var h0=Math.round(Math.max(64,Math.min(78,innerHeight*.082))),k=h0/68;li.style.setProperty("--dvk",k.toFixed(3));
-  var set=function(h){C.forEach(function(c){c.style.setProperty("height",h+"px","important");c.style.setProperty("min-height",h+"px","important");c.classList.toggle("l3",h>=h0+18&&!!c.querySelector(".l3t"))})};
+  var set=function(h){C.forEach(function(c){if(c.classList.contains("ouv")){c._ldh=h+"px";c.style.setProperty("height","auto","important");c.style.setProperty("min-height",h+"px","important");return}c.style.setProperty("height",h+"px","important");c.style.setProperty("min-height",h+"px","important");c.classList.toggle("l3",h>=h0+18&&!!c.querySelector(".l3t"))})};
   if(true){var hf=Math.round(h0*1.32);set(hf);var tt=el.querySelector(".v2-tt");if(tt)tt.style.removeProperty("min-height");top=li.getBoundingClientRect().top;dispo=Math.floor(pb-12-top);
     if(n*(hf+g)-g>dispo){li.style.setProperty("max-height",dispo+"px","important");li.classList.add("v2-scr");return}
     /* 30/12 18h12 : la place libre jusqu'au + va à la carte du lien (voir dvLkPose) */
