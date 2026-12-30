@@ -297,7 +297,7 @@ P.bat="M4 20.5h16M6 20.5V6.2c0-.7.5-1.2 1.2-1.2h5.6c.7 0 1.2.5 1.2 1.2v14.3M14 1
 P.ecran="M4.5 5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5zM9 20h6M12 17v3";
 P.croix="M6.5 6.5l11 11M17.5 6.5l-11 11";P.coche="M5.5 12.5l4 4 9-9.5";
 var GR=[["rg-moi","Mon entreprise","bat"],["rg-trav","Mon travail","cle"],["rg-equ","Mon équipe","pers"],["rg-aff","Mon affichage","ecran"],["rg-aide","Aide","bulle"]];
-var RG=null,MCs=null,MCret=null,mc=null;
+var RG=null,MCs=null,MCret=null,mc=null,MCLE=false;
 function mcl(on){R.classList.toggle("v2-mcl",!!on);["xsheet","xscrim"].forEach(function(id){var e=d.getElementById(id);if(!e)return;if(on){e.style.setProperty("opacity","0","important");e.style.setProperty("pointer-events","none","important");e.style.setProperty("transition","none","important")}else{e.style.removeProperty("opacity");e.style.removeProperty("pointer-events");e.style.removeProperty("transition")}})}
 /* 26/12 CHOIX Cyril (carte) : dans le nouvel Espace, Mon compte cache Affichage simple et Ma barre du bas (le nouvel Espace n'a ni l'un
    ni l'autre) ; la couleur de l'Espace se règle dans Ambiance, « Mes couleurs » ouvre donc directement la couleur du formulaire. L'Espace normal garde tout. */
@@ -370,8 +370,11 @@ function dessineMC(){if(!mc)return;var h="";
     h+='<div class="v2-mctt">Ambiance</div>'+ambUI();
     h+='<div class="v2-mctt">Réglages</div><div class="v2-mccd">'+(RG?GR.filter(function(g){return (RG[g[0]]||[]).length}).map(function(g){var L=RG[g[0]];return ligneMC(g[2],g[1],"",'data-mcs="'+g[0]+'"')}).join(""):'<div class="v2-mcatt">Un instant…</div>')+"</div>"}
   else{var g=GR.filter(function(x){return x[0]===MCs})[0]||GR[0],L=(RG&&RG[g[0]])||[];
-    h+='<div class="v2-mch"><span class="ju">'+ic(g[2],1.5)+'</span><div><b>'+esc(g[1])+"</b><small>Mon compte · "+L.length+" réglage"+(L.length>1?"s":"")+"</small></div></div>";
-    h+='<div class="v2-mctt">Réglages</div><div class="v2-mccd">'+L.map(function(x){return ligneMC(g[2],x.n,x.s,'data-mcr="'+esc(x.id)+'"'+(x.sw!=null?' data-mcsw="1"':""),1,x.sw)}).join("")+"</div>";
+    h+='<div class="v2-mch"><span class="ju">'+ic(g[2],1.5)+'</span><div><b>'+esc(g[1])+"</b><small>Mon compte · "+(L.length+(g[0]==="rg-moi"?1:0))+" réglage"+(L.length+(g[0]==="rg-moi"?1:0)>1?"s":"")+"</small></div></div>";
+    h+='<div class="v2-mctt">Réglages</div><div class="v2-mccd">'+L.map(function(x){return ligneMC(g[2],x.n,x.s,'data-mcr="'+esc(x.id)+'"'+(x.sw!=null?' data-mcsw="1"':""),1,x.sw)}).join("")+
+      /* 30/12 18h14 CHOIX Cyril (carte) : l'adresse du formulaire de demande se règle ici ; elle sert au « Partager » du bas de la page Devis */
+      (g[0]==="rg-moi"?(MCLE?'<div class="v2-mcle"><b>Adresse de mon formulaire</b><input type="url" inputmode="url" autocomplete="url" placeholder="https://votre-site.fr/devis" value="'+esc(dvLien())+'" aria-label="Adresse de mon formulaire"><div class="bt"><button type="button" class="go" data-mclien="ok">Enregistrer</button><button type="button" data-mclien="x">Annuler</button></div></div>'
+        :ligneMC("bulle","Adresse de mon formulaire",dvLien()?dvLien().replace(/^https?:\/\//,""):"Pour partager votre lien de demande de devis",'data-mclien="ed"',1)):"")+"</div>";
     h+='<button type="button" class="v2-mcb" data-mc="ret">'+ic("ret",1.7)+"<span>Mon compte</span></button>"}
   var pn=$(".v2-mcp",mc);if(pn._h!==h){pn._h=h;pn.innerHTML=h}}
 function ouvrirMC(sec){if(MOW)moFerme();if(MMW)mmFerme();if(CPW)cpFerme();if(!mc){mc=d.createElement("div");mc.className="v2-mc";mc.innerHTML='<div class="v2-mcv" data-mc="x"></div><div class="v2-mcp" role="dialog" aria-label="Mon compte"></div>';R.appendChild(mc);
@@ -379,9 +382,12 @@ function ouvrirMC(sec){if(MOW)moFerme();if(MMW)mmFerme();if(CPW)cpFerme();if(!mc
       if((b=t.closest("[data-mca]"))){ambPose("a",b.dataset.mca);return}
       if((b=t.closest("[data-mco]"))){var kv=b.dataset.mco.split(":");ambPose(kv[0],kv[1]);return}
       if((b=t.closest("[data-mcs]"))){MCs=b.dataset.mcs;vibre();dessineMC();return}
+      if((b=t.closest("[data-mclien]"))){vibre();var kl=b.dataset.mclien;if(kl==="ok"){var il=$(".v2-mcle input",mc),vl=(il&&il.value||"").trim();if(vl&&!/^https?:\/\//i.test(vl))vl="https://"+vl;
+        if(vl&&!/^https?:\/\/[^\s\/]+\.[^\s]+$/i.test(vl)){if(il){il.classList.add("err");il.focus()}return}try{if(vl)localStorage.setItem("pc-v2-lien",vl);else localStorage.removeItem("pc-v2-lien")}catch(_){}if(X.toast)X.toast(vl?"Lien enregistré":"Lien retiré",vl?"Il sert au bouton Partager de la page Devis.":"");dvLkRedessine()}
+        MCLE=kl==="ed";dessineMC();if(MCLE){var i2=$(".v2-mcle input",mc);if(i2)setTimeout(function(){i2.focus()},60)}return}
       if((b=t.closest("[data-mcr]"))){vibre();var id=b.dataset.mcr;if(b.hasAttribute("data-mcsw")){mcSw(id);return}if(id==="m-achats"){fermerMC();aller("prix");return}ouvrirRg(id);return}
       if((b=t.closest("[data-mc]"))){vibre();if(b.dataset.mc==="ret"&&MCs){MCs=null;dessineMC();return}fermerMC();return}})}
-  MCs=sec||null;dessineMC();void mc.offsetWidth;mc.classList.add("on");R.classList.add("v2-mco");
+  MCs=sec||null;MCLE=false;dessineMC();void mc.offsetWidth;mc.classList.add("on");R.classList.add("v2-mco");
   if(!RG)setTimeout(function(){if(mc.classList.contains("on")&&!RG)lireRg(function(){dessineMC()})},380)}
 function fermerMC(){if(!mc)return;mc.classList.remove("on");R.classList.remove("v2-mco")}
 function ouvrirRg(id){var sec=MCs;fermerMC();RG=null;var m=$("#menu");if(!m)return;mcl(1);m.click();
@@ -985,7 +991,7 @@ var txt=function(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim(
 function vueOld(v){if(v==="predevis"&&demo())v="devis";var b=$("#nb-"+v);return d.getElementById("v-"+((b&&b.dataset.v)||v))}
 function visDans(r,V){for(var e=r;e&&e!==V;e=e.parentElement){if(e.hidden)return false;if(e.classList.contains("rf-cache")&&e!==r)return false;if(e.style&&e.style.display==="none"&&!e._rfpgH)return false}return !!e}
 var GEN={
- devis:{ic:"Devis",rows:".cf-li",data:function(){return horsV("devis",window.PCDV2&&PCDV2())},grandL:function(o,i){return dvGrandL(o,i)},lignes:function(V,on){return dvVraiL(on)},hero2:function(L,on,T){return dvVraiH(T)}},factures:{ic:"Factures",rows:".cf-li",data:function(){return horsV("factures",window.PCCL&&PCCL.fa&&PCCL.fa())},tabs2:function(T){return faTabs(T)},lignes:function(V,on){return faVraiL(on)},hero2:function(){return faVraiH()}},clients:{ic:"Clients",rows:".cf-li",data:function(){return horsV("clients",window.PCCL&&PCCL.v2&&PCCL.v2())}},
+ devis:{ic:"Devis",rows:".cf-li",cartes:1,data:function(){return dvVrai()?null:horsV("devis",window.PCDV2&&PCDV2())},grandL:function(o,i){return dvGrandL(o,i)},tabs2:function(T){return dvTabs(T)},lignes:function(V,on){return dvL2(on)},hero2:function(L,on,T){return dvH2(T)},vide:function(on){return dvVrai()?dvVide(on):null}},factures:{ic:"Factures",rows:".cf-li",data:function(){return horsV("factures",window.PCCL&&PCCL.fa&&PCCL.fa())},tabs2:function(T){return faTabs(T)},lignes:function(V,on){return faVraiL(on)},hero2:function(){return faVraiH()}},clients:{ic:"Clients",rows:".cf-li",data:function(){return horsV("clients",window.PCCL&&PCCL.v2&&PCCL.v2())}},
  chantiers:{ic:"Chantiers",rows:".chrow,.cf-li",data:function(){return chData()},fix:chFix,hero2:chHero,grandL:chGrandL},depenses:{ic:"Dépenses",rows:".cf-li",data:function(){return depData()},hero2:function(L,on,T,H){var a=tabN(T,/class/i);if(a===-1)a=L.length;if(!H||!H.n)return null;return {det:a!=null?a+" à classer":"",g:'<div><span class="v2-cap">'+esc(H.k||"Ce mois")+'</span><span class="g">'+esc(H.n)+(H.u?"<em>"+esc(H.u)+"</em>":"")+"</span></div>",d:a!=null?'<div class="d"><span class="v2-cap">À classer</span><b>'+a+" dépense"+(a>1?"s":"")+"</b></div>":""}}},prix:{ic:"Achats",rows:".cf-li",data:function(){return achData()}},
  predevis:{ic:"Pré-devis",rows:".cf-li,.pdv-li,.pdv-r",data:function(){return demo()?horsV("devis",window.PCDV2&&PCDV2(),"predevis"):null},lignes:function(V,on){return pdVraiL(on)},hero2:function(L,on,T){return pdVraiH()}},produits:{ic:"Produits",rows:".cf-li,.prw-r,.pr-li",data:function(){return prodData()},lignes:function(V,on){return prPrixL(on)},hero2:function(L,on,T){var m=tabN(T,/mes produits/i),v=tabN(T,/cliky/i);if(m===-1)m=L.length;if(v===-1)v=L.length;if(m==null)return null;return {det:m+" produit"+(m>1?"s":""),g:'<div><span class="v2-cap">Mes produits</span><span class="g">'+m+"<em>produit"+(m>1?"s":"")+"</em></span></div>",d:v?'<div class="d"><span class="v2-cap">À vérifier par Cliky</span><b>'+v+" prix</b></div>":""}}},cotes:{ic:"Prise de cotes",rows:".ct-r",data:function(){return ctData()},hero2:function(L,on,T,H){var f=tabN(T,/faite/i),a=tabN(T,/faire/i);if(f===-1)f=L.length;if(a===-1)a=L.length;if(a==null&&!H)return null;var n=a!=null?a:+(H&&H.n||0);return {det:n+" à faire",g:'<div><span class="v2-cap">À faire</span><span class="g">'+n+"<em>prise"+(n>1?"s":"")+" de cotes</em></span></div>",d:'<div class="d"><span class="v2-cap">Faites</span><b>'+(f||0)+" faite"+((f||0)>1?"s":"")+"</b></div>"}},lignes:function(V,on){if(on&&!/faire/i.test(on.l))return null;var N=window.RFV2&&RFV2.ctAFaire?RFV2.ctAFaire():[];
    return N.map(function(n){var p=n.split(" · ");return {t:p[0],s:p.slice(1).join(" · "),v:"",e:"Mesurer",o:true,go:function(){var g=V&&$(".ct-go",V);if(g)g.click();setTimeout(function(){var cb=$$("[data-ct-c]").filter(function(x){return x.getAttribute("data-ct-c")===n})[0];if(cb)cb.click()},60)}}})}}};
@@ -1056,6 +1062,128 @@ function dvVraiL(on){var D=dvVrai();if(!D)return null;var st=DVST[on?on.l:"À en
 function dvVraiH(T){var D=dvVrai();if(!D)return null;var som=function(a){return D.filter(function(x){return a.indexOf(x.statut)>=0}).reduce(function(t,x){return t+(+x.ht||0)},0)},
   ne=D.filter(function(x){return x.statut==="issued"||x.statut==="created"}).length;
   return {det:ne+" à envoyer",g:'<div><span class="v2-cap">En attente de signature</span><span class="g">'+esc(eur(som(["sent"])))+"</span></div>",d:'<div class="d"><span class="v2-cap">Acceptés</span><b>'+esc(eur(som(["accepted"])))+"</b></div>"}}
+/* 30/12 Cyril (ses images « Devis ») : onglets Tous · N / À envoyer / Envoyés / Acceptés, une carte par devis avec l'icône et la capsule
+   de son état (Prêt à envoyer ambre, Envoyé · il y a Nj bleu, ✓ Accepté vert, Brouillon gris), « N° D/1 · titre » ;
+   en haut 2 cases teintées En attente de signature / Acceptés ce mois ; page vide = image + Nouveau devis / Modèles + raccourcis (vrais) */
+P.dvf="M7 3.5h6.5l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z M13.5 3.5V8h4.5";
+P.dvok=P.dvf+" M9 14l2.2 2.2 4-4.3";P.crayon="M15.5 4.5l4 4L9 19l-4.5 1 1-4.5z M13.5 6.5l4 4";P.copie="M9 9h10v10H9z M6 15H5V5h10v1";P.livre="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z M5 18a2 2 0 0 1 2-2h11 M9 8h5";
+var DVT=ssG("pc-v2-dvt","Tous"),DVG={"Tous":["created","issued","sent","accepted","rejected"],"À envoyer":DVST["À envoyer"],"Envoyés":DVST["Envoyés"],"Acceptés":DVST["Acceptés"]};
+function dvTabs(T){var D=dvVrai();if(!D)return T;var n=function(l){return D.filter(function(x){return DVG[l].indexOf(x.statut)>=0}).length};if(!DVG[DVT])DVT="Tous";
+  return ["Tous","À envoyer","Envoyés","Acceptés"].map(function(l){var k=n(l);return {l:l,n:l==="Tous"&&k?String(k):"",tn:l==="Tous",on:DVT===l,go:function(){DVT=l;ssS("pc-v2-dvt",l)}}})}
+function dvIlya(dt){var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(dt||"");if(!m)return "";var j=Math.round((new Date(new Date().toDateString())-new Date(+m[1],+m[2]-1,+m[3]))/864e5);return j<=0?"aujourd’hui":j===1?"hier":"il y a "+j+"j"}
+function dvL2(on){var D=dvVrai();if(!D)return null;var g=DVG[on?on.l:"Tous"]||DVG["Tous"];
+  return D.filter(function(x){return g.indexOf(x.statut)>=0}).map(function(x,i){var e,st,ic0;
+    if(x.statut==="sent"){var il=dvIlya(x.envoye_le||x.sent_at);e="Envoyé"+(il?" · "+il:"");st="env";ic0="nav"}
+    else if(x.statut==="accepted"){e="Accepté";st="ok";ic0="dvok"}
+    else if(x.statut==="rejected"){e="Refusé";st="ko";ic0="croix"}
+    else if(x.statut==="created"){e="Brouillon";st="br";ic0="crayon"}else{e="Prêt à envoyer";st="pr";ic0="dvf"}
+    var dj=x.statut==="sent"?x.envoye_le||x.sent_at:x.statut==="accepted"?x.accepte_le||x.accepted_at:x.date||x.cree_le||x.created_at||x.issue_date,
+      l3=dvJ(dj)?(x.statut==="sent"?"Envoyé le ":x.statut==="accepted"?"Accepté le ":"Créé le ")+dvJ(dj):"";
+    return {t:x.client||"Devis",s:[x.numero?"N° "+x.numero:"",x.titre||x.objet||""].filter(Boolean).join(" · "),l3:l3,v:eur(+x.ht||0),e:e,st:st,ic:ic0,go:function(){var b=d.querySelector('#vd [data-vdoc="pdf"][data-id="'+x.id+'"]');if(b){b.click();[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}},ix:i,vv:"devis"}})}
+/* 30/12 14h27 MAQUETTE (pas en ligne) : Cyril n'aime pas le bloc des chiffres → 3 façons au style de l'Accueil, choisies par localStorage pc-v2-dvh
+   a = comme « Aujourd'hui » (gros montant en attente + case grise du devis à suivre), b = comme « Décembre » (courbe des devis acceptés),
+   c = comme « Demain » (capsule qui partage À envoyer / Envoyés / Acceptés). Le bloc grandit (dvAjuste) pour que les raccourcis arrivent au +. */
+function dvBig(n){var t=eur(n),m=/^(.*?)(,\d\d\u00a0€)$/.exec(t);return m?esc(m[1])+"<small>"+esc(m[2])+"</small>":esc(t)}
+function dvBloc(D,mode){var sm=function(L){return L.reduce(function(t,x){return t+(+x.ht||0)},0)},S=D.filter(function(x){return x.statut==="sent"}),
+  A=D.filter(function(x){return x.statut==="accepted"}),E=D.filter(function(x){return x.statut==="issued"||x.statut==="created"}),mo=new Date().toISOString().slice(0,7),
+  Am=A.filter(function(x){return String(x.accepte_le||x.accepted_at||"").slice(0,7)===mo}),fin=D.filter(function(x){return x.statut!=="issued"&&x.statut!=="created"}).length,
+  tx=fin?Math.round(100*A.length/fin):0,h="";
+  if(mode==="a"){var o=S.slice().sort(function(a,b){return String(a.envoye_le||"").localeCompare(String(b.envoye_le||""))})[0];
+    h='<div class="v2-dh dhA"><span class="dh-big">'+dvBig(sm(S))+'</span><span class="dh-sub">En attente de signature · '+S.length+" devis</span>"+
+      (o?'<span class="dh-case"><span class="dh-ic">'+ic("nav",1.5)+'</span><span class="dh-tx"><b>'+esc(o.client||"Devis")+" · "+esc(eur(+o.ht||0))+'</b><i>Envoyé '+esc(dvIlya(o.envoye_le||o.sent_at)||"")+'</i></span><span class="dh-pl">'+esc(o.numero?"N° "+o.numero:"Voir")+"</span></span>":"")+
+      '<span class="dh-ft"><span>Acceptés ce mois</span><b>'+esc(eur(sm(Am)))+"</b></span></div>"}
+  else if(mode==="b"){var y=new Date().getFullYear(),M=[];for(var i=0;i<12;i++)M.push(0);A.forEach(function(x){var m=/^(\d{4})-(\d\d)/.exec(x.accepte_le||x.accepted_at||"");if(m&&+m[1]===y)M[+m[2]-1]+=+x.ht||0});
+    var cm=new Date().getMonth(),cu=[],t=0;for(i=0;i<=cm;i++){t+=M[i];cu.push(t)}var mx=Math.max(1,t),pts=cu.map(function(v,i){return [cm?200*i/cm:200,56-50*v/mx]});
+    var dd=pts.map(function(q,i){return (i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)}).join(" "),lp=pts[pts.length-1];
+    h='<div class="v2-dh dhB"><span class="dh-row"><span><span class="dh-big">'+dvBig(sm(A))+'</span><span class="dh-sub">Acceptés en '+y+'</span></span><i class="dh-pil">'+A.length+" devis</i></span>"+
+      '<span class="dh-crb"><svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="'+dd+' L'+lp[0].toFixed(1)+' 60 L0 60 Z"/><path class="ln" d="'+dd+'" vector-effect="non-scaling-stroke"/></svg><i class="pt" style="left:'+(lp[0]/2)+'%;top:'+(lp[1]/60*100)+'%"></i></span>'+
+      '<span class="dh-ft"><span>En attente de signature</span><b>'+esc(eur(sm(S)))+"</b></span></div>"}
+  else{var N=D.filter(function(x){return x.statut!=="rejected"}).length||1,seg=function(L,c){return L.length?'<i class="'+c+'" style="flex:'+L.length+'"></i>':""};
+    h='<div class="v2-dh dhC"><span class="dh-row"><span><span class="dh-big">'+dvBig(sm(S))+'</span><span class="dh-sub">En attente de signature</span></span><i class="dh-pil">'+S.length+" devis</i></span>"+
+      '<span class="dh-fr">'+seg(E,"pr")+seg(S,"env")+seg(A,"ok")+'</span><span class="dh-lg"><span><i class="pr"></i>'+E.length+' à envoyer</span><span><i class="env"></i>'+S.length+' envoyé'+(S.length>1?"s":"")+'</span><span><i class="ok"></i>'+A.length+' accepté'+(A.length>1?"s":"")+'</span></span>'+
+      '<span class="dh-ft"><span>Acceptés ce mois</span><b>'+esc(eur(sm(Am)))+"</b></span></div>"}
+  return h}
+function dvH2(T){var D=dvVrai();if(!D)return null;var mq="";try{mq=localStorage.getItem("pc-v2-dvh")||""}catch(_){}
+  if(/^[abc]$/.test(mq)){var ac0=D.filter(function(x){return x.statut!=="rejected"}).length;return {det:ac0+" actif"+(ac0>1?"s":""),bloc:dvBloc(D,mq)}}var mo=new Date().toISOString().slice(0,7),som=function(f){return D.filter(f).reduce(function(t,x){return t+(+x.ht||0)},0)},
+  ac=D.filter(function(x){return x.statut!=="rejected"}).length,ne=D.filter(function(x){return x.statut==="issued"||x.statut==="created"}).length;
+  var fS=function(x){return x.statut==="sent"},fA=function(x){return x.statut==="accepted"&&String(x.accepte_le||x.accepted_at||"").slice(0,7)===mo},nS=D.filter(fS).length,nA=D.filter(fA).length,MO=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."][new Date().getMonth()],nd=function(n,z){return n?n+" devis":z};
+  return {det:ac?ac+" actif"+(ac>1?"s":""):ne+" à envoyer",cases:[{k:"En attente de signature",v:eur(som(fS)),t:"or"},{k:"Acceptés ce mois",v:eur(som(fA)),t:"vt"}]}}
+function dvVide(on){var M=window.PCDS&&PCDS.modeles?PCDS.modeles().length:0,l=on?on.l:"Tous",
+  ti={"À envoyer":"Aucun devis à envoyer","Envoyés":"Aucun devis envoyé","Acceptés":"Aucun devis accepté"}[l]||"Aucun devis en attente";
+  return '<div class="v2-cd v2-dvv"><div class="v2-dvvh"><i class="v2-dvvi" aria-hidden="true"></i><div><b>'+esc(ti)+'</b><span>Prêt à chiffrer votre prochain chantier en quelques clics.</span></div></div>'+
+    '<div class="v2-dvvb"><button type="button" class="go" data-v2dv="nv">'+ic("plus",1.8)+'Nouveau devis</button><button type="button" data-v2dv="mod">Modèles'+(M?" · "+M:"")+"</button></div></div>"}
+function dvInv(){var M=window.PCDS&&PCDS.modeles?PCDS.modeles().length:0;
+  return '<div class="v2-cd v2-dvv"><div class="v2-dvvh"><i class="v2-dvvi" aria-hidden="true"></i><div><b>Un autre chantier à chiffrer ?</b><span>Votre prochain devis en quelques clics.</span></div></div>'+
+    '<div class="v2-dvvb"><button type="button" class="go" data-v2dv="nv">'+ic("plus",1.8)+'Nouveau devis</button><button type="button" data-v2dv="mod">Modèles'+(M?" · "+M:"")+"</button></div></div>"}
+/* 30/12 18h12 Cyril « Ok » (planche 240) : le bas de la page Devis = carte « Envie de plus de chantiers ? » (le lien de demande de devis),
+   à la place des raccourcis. Elle ne sert qu'à remplir la place libre jusqu'au + ; le dessin ne descend JAMAIS sous 90 px :
+   grande carte jusqu'au + (dessin au centre) → sinon carte d'origine (dessin à gauche) → sinon une ligne → sinon rien.
+   Page vide : la carte « Aucun devis » descend jusqu'au +, la ligne du lien en bas. Lien = pc-v2-lien (demandé une fois à l'artisan). */
+var DVSH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+function dvLien(){try{return localStorage.getItem("pc-v2-lien")||""}catch(_){return ""}}
+function dvLkLigne(){return '<div class="lkr" role="button" tabindex="0" data-v2dv="lk"><span class="li">'+DVSH+'</span><span class="lt"><b>Envie de plus de chantiers ?</b>Vos clients vous écrivent en 1 minute.</span><span class="lg">Partager ›</span></div>'}
+function dvLkCarte(){return '<div class="v2-dvvh"><i class="v2-dvvi" aria-hidden="true"></i><div><b>Envie de plus de chantiers ?</b><span>Partagez votre lien : vos clients vous envoient leur demande en 1 minute.</span></div></div>'+
+  '<div class="v2-dvvb"><button type="button" class="go" data-v2dv="lk">'+DVSH+'Partager</button><button type="button" data-v2dv="lkc">Copier</button></div>'}
+function dvLkPose(el){if(!el||R.classList.contains("v2-grand")||!el.offsetParent)return;var pt=plus.getBoundingClientRect().top-12;
+  [].forEach.call(el.querySelectorAll(".v2-dvlk"),function(o){o.remove()});
+  var setI=function(v,z){var I=v.querySelector(".v2-dvvi");if(!I)return;var w=Math.round(z*1.25);[["height",z],["min-height",z],["max-height",z],["flex-basis",z],["width",w],["min-width",w],["max-width",w]].forEach(function(q){I.style.setProperty(q[0],q[1]+"px","important")});I.style.setProperty("flex-grow","0","important")};
+  var grow=function(v){v.classList.add("gv");v.style.setProperty("height",Math.floor(pt-v.getBoundingClientRect().top)+"px","important");
+    var fixe=function(){setI(v,0);var hh=v.querySelector(".v2-dvvh");hh.style.setProperty("flex","none","important");var tx=hh.querySelector(":scope>div"),nat=(tx?tx.getBoundingClientRect().height:0)+10;
+      [].forEach.call(v.children,function(e){if(e!==hh)nat+=e.getBoundingClientRect().height});var cs=getComputedStyle(v),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);hh.style.removeProperty("flex");
+      var il=Math.min(190,Math.floor(v.clientHeight-nat-pad-24));setI(v,Math.max(il,0));return il};
+    var il=fixe(),lr=v.querySelector(".lkr");if(il<90&&lr){lr.remove();il=fixe()}if(il<90){var I=v.querySelector(".v2-dvvi");if(I)I.style.setProperty("display","none","important")}return il};
+  var reset=function(v){v.classList.remove("gv");v.style.removeProperty("height");var I=v.querySelector(".v2-dvvi");if(I)I.removeAttribute("style")};
+  var li=el.querySelector(".v2-cartes"),vide=!li&&el.querySelector(".v2-dvv");
+  if(vide){reset(vide);if(!vide.querySelector(".lkr"))vide.insertAdjacentHTML("beforeend",dvLkLigne());if(pt-vide.getBoundingClientRect().top>=140)grow(vide);else{var l0=vide.querySelector(".lkr");if(l0&&vide.getBoundingClientRect().bottom>pt)l0.remove()}return}
+  if(!li||li.classList.contains("v2-scr"))return;
+  var x=d.createElement("div");x.className="v2-dvx v2-dvxi v2-dvlk";x.innerHTML='<div class="v2-cd v2-dvv">'+dvLkCarte()+"</div>";li.after(x);var v=x.firstChild,free=pt-v.getBoundingClientRect().top,il=free>=140?grow(v):0;
+  if(il>=90)return;reset(v);if(v.getBoundingClientRect().bottom<=pt)return;
+  if(free>=70){v.innerHTML=dvLkLigne();v.classList.add("solo");return}x.remove()}
+function dvLkCopie(u){var fait=function(){if(X.toast)X.toast("Lien copié","Collez-le dans un message à votre client.")},vieux=function(){var t=d.createElement("textarea");t.value=u;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px;top:0";R.appendChild(t);t.select();try{d.execCommand("copy")}catch(_){}R.removeChild(t);fait()};
+  try{navigator.clipboard.writeText(u).then(fait,vieux)}catch(_){vieux()}}
+function dvLkRedessine(){var el=PAGE.devis;if(el){el._h="";remplir("devis")}}
+function dvLkAct(k,b){var u=dvLien(),cd=b.closest(".v2-dvv");
+  if(k==="lkx"){dvLkRedessine();return}
+  if(k==="lks"){var i=cd&&cd.querySelector("input"),v=(i&&i.value||"").trim();if(v&&!/^https?:\/\//i.test(v))v="https://"+v;
+    if(!/^https?:\/\/[^\s\/]+\.[^\s]+$/i.test(v)){if(i){i.focus();i.classList.add("err")}return}try{localStorage.setItem("pc-v2-lien",v)}catch(_){}if(X.toast)X.toast("Lien enregistré","Vous pouvez maintenant le partager.");dvLkRedessine();return}
+  if(!u){if(!cd)return;cd.classList.remove("gv","solo");cd.style.removeProperty("height");cd.innerHTML='<div class="lkf"><b>Adresse de votre formulaire de demande</b><span>Une seule fois : collez l’adresse de la page où vos clients demandent un devis.</span>'+
+      '<input type="url" inputmode="url" autocomplete="url" placeholder="https://votre-site.fr/devis" aria-label="Adresse de votre formulaire"></div><div class="v2-dvvb"><button type="button" class="go" data-v2dv="lks">Enregistrer</button><button type="button" data-v2dv="lkx">Annuler</button></div>';
+    var I=cd.querySelector("input");if(I)setTimeout(function(){I.focus()},60);return}
+  if(k==="lk"&&navigator.share){navigator.share({title:"Demande de devis",text:"Décrivez votre projet en 1 minute, je vous réponds vite :",url:u}).catch(function(){});return}
+  dvLkCopie(u)}
+function dvRacc(){/* 30/12 17h25 Cyril : trop de raccourcis, le + fait déjà Nouveau devis (et « partir d'un ancien ») → une seule rangée : Catalogue prix + Pré-devis */return '<div class="v2-dvrr">Raccourcis rapides</div><div class="v2-dvr"><button type="button" class="v2-cd" data-v2dv="cat"><span class="ic">'+ic("livre",1.5)+'</span><b>Catalogue prix</b><span>Vos ouvrages types</span></button><button type="button" class="v2-cd" data-v2dv="pre"><span class="ic">'+ic("docs",1.5)+'</span><b>Pré-devis</b><span>Chiffrer vite sur place</span></button></div>'}
+/* 30/12 14h13 CONSIGNE Cyril : les blocs s'adaptent à l'écran ; la liste des devis DÉFILE quand elle est longue (bloc du haut et onglets fixes) ;
+   peu de devis = l'écran est quand même rempli : cartes un peu plus hautes avec une 3e ligne (date), puis les raccourcis s'il reste la place.
+   Mesuré après le dessin (place réelle jusqu'à 12 px au-dessus du +). */
+/* 30/12 14h49 Cyril « tu n'optimises pas assez la place » : la place qui reste sous les raccourcis les agrandit (contenu qui grandit avec, au plus 1,35 fois) */
+function dvRacGrow(el){/* 30/12 15h33 Cyril : tuiles des chiffres TOUJOURS la même taille ; la place libre jusqu'au + va aux raccourcis : 1 ou 2 rangées, hauteur ajustée (84 px mini, jamais plus hauts que larges) */
+  var T=[].slice.call(el.querySelectorAll(".v2-dvr .v2-cd")),RR=[].slice.call(el.querySelectorAll(".v2-dvr")),HD=el.querySelector(".v2-dvrr");if(!T.length)return;
+  T.forEach(function(t){t.style.removeProperty("height");t.classList.remove("gr")});RR.forEach(function(r,k){r.classList.toggle("off",k>0)});if(HD)HD.classList.remove("off");
+  var li=el.querySelector(".v2-cartes");if(li&&li.classList.contains("v2-scr"))return;
+  if(!(Date.now()-(el.__dvRG||0)<1000)){el.__dvRG=Date.now();[].forEach.call(el.querySelectorAll("img"),function(m){if(!m.complete)m.addEventListener("load",function(){dvRacGrow(el)},{once:true})});setTimeout(function(){dvRacGrow(el)},350)}
+  var A=T[0];if(!A.offsetParent)return;var pt=plus.getBoundingClientRect().top-12,r=A.getBoundingClientRect(),av=Math.floor(pt-r.top),wd=Math.floor(r.width),MIN=72,h,n=1;
+  if(RR.length>1&&(av-13)/2>=MIN){n=2;h=Math.min(wd,Math.floor((av-13)/2))}else if(av>=MIN)h=Math.min(wd,av);else{RR.forEach(function(x){x.classList.add("off")});if(HD)HD.classList.add("off");return}
+  RR.forEach(function(x,k){x.classList.toggle("off",k>=n)});var th=r.height;T.forEach(function(t){if(t.offsetParent){t.style.setProperty("height",h+"px","important");t.classList.toggle("gr",h>th+16)}})}
+function dvAjuste(el){var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
+  var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
+  li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){c.style.height=c.style.minHeight="";c.classList.remove("l3")});
+  var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top),g=13;
+  var h0=Math.round(Math.max(64,Math.min(78,innerHeight*.082))),k=h0/68;li.style.setProperty("--dvk",k.toFixed(3));
+  var set=function(h){C.forEach(function(c){c.style.setProperty("height",h+"px","important");c.style.setProperty("min-height",h+"px","important");c.classList.toggle("l3",h>=h0+18&&!!c.querySelector(".l3t"))})};
+  if(true){var hf=Math.round(h0*1.32);set(hf);var tt=el.querySelector(".v2-tt");if(tt)tt.style.removeProperty("min-height");top=li.getBoundingClientRect().top;dispo=Math.floor(pb-12-top);
+    if(n*(hf+g)-g>dispo){li.style.setProperty("max-height",dispo+"px","important");li.classList.add("v2-scr");return}
+    /* 30/12 18h12 : la place libre jusqu'au + va à la carte du lien (voir dvLkPose) */
+    dvLkPose(el);if(!el.__dvLK){el.__dvLK=1;setTimeout(function(){el.__dvLK=0;dvLkPose(el)},350)}
+    return}
+  if(n*(h0+g)-g>dispo){set(h0);li.style.setProperty("max-height",dispo+"px","important");li.classList.add("v2-scr");return}
+  var reste=dispo-(n*(h0+g)-g),RH=Math.round(150*Math.min(1.15,k));
+  if(reste>=RH+40){var x=d.createElement("div");x.className="v2-dvx";x.innerHTML=dvRacc();li.after(x);reste-=x.getBoundingClientRect().height+4;
+    /* encore de la place (1-2 devis) : l'invitation « Nouveau devis » de la page vide, entre les devis et les raccourcis */
+    if(reste>=Math.round(176*Math.min(1.15,k))+30){var y=d.createElement("div");y.className="v2-dvx v2-dvxi";y.innerHTML=dvInv();li.after(y);var yh=y.getBoundingClientRect().height+12;if(yh>reste){y.remove()}else reste-=yh}}
+  var h=Math.min(Math.round(h0*1.32),h0+Math.max(0,Math.floor(reste/n)));set(h);reste-=n*(h-h0);
+  /* ce qui reste encore va aux raccourcis (leur contenu grandit avec eux), sans jamais les allonger plus que 1,4 fois */
+  var T=[].slice.call(el.querySelectorAll(".v2-dvx .v2-dvr .v2-cd"));if(T.length&&reste>8){var th=T[0].getBoundingClientRect().height,nh=Math.min(Math.round(th*1.4),th+reste-8);
+    T.forEach(function(t){t.style.setProperty("height",nh+"px","important");t.classList.toggle("gr",nh>th+20)})}}
 /* Pré-devis du vrai compte (maquette) : en haut « À valider » et « Validés » en € HT ; lignes = vraies demandes de l'onglet
    (À valider / Attente fournisseur / Validés, les vrais onglets de l'Espace), montant HT, état en dessous ; toucher = la vraie fiche. */
 function pdVrai(){try{return window.PCV&&PCV.pdv?PCV.pdv():null}catch(_){return null}}
@@ -1106,20 +1234,22 @@ function genRendu(v,el){var c=GEN[v],Z0=null,V=c.data&&seulD(v)?null:vueOld(v),T
   var sp=H&&H.s&&!(H.mot&&v==="clients")?String(H.s).split(" · ").filter(num):[],m=sp[0]&&/^(.*?\d[\d\s\u00a0\u202f.,]*\s?(?:€|%)?)\s+(.+)$/.exec(sp[0]);
   if(m)dr='<div class="d"><span class="v2-cap">'+esc(m[2])+"</span><b>"+esc(m[1])+"</b></div>";
   else if(au)dr='<div class="d"><span class="v2-cap">'+esc(au.l)+"</span><b>"+esc(au.n)+"</b></div>";
-  if(c.hero2){var H2=null;try{H2=c.hero2(Ls,on,T,H)}catch(_){}if(H2){h=h.replace(/<span>· [^<]*<\/span>/,H2.det?"<span>· "+esc(H2.det)+"</span>":"");g=H2.g;dr=H2.d}}
-  h+='<div class="v2-hero">'+g+dr+"</div></div>";
-  if(T.length>1)h+='<div class="v2-ong" role="tablist">'+T.map(function(t,i){return '<button type="button" class="v2-o'+(t.on?" on":"")+'" role="tab" aria-selected="'+t.on+'" data-v2o="'+i+'">'+esc(TABL[t.l]||t.l)+(t.n&&t.n!=="0"&&!t.on?"<i>"+esc(t.n)+"</i>":"")+"</button>"}).join("")+"</div>";
+  if(c.hero2){var H2=null;try{H2=c.hero2(Ls,on,T,H)}catch(_){}if(H2){h=h.replace(/<span>· [^<]*<\/span>/,H2.det?"<span>· "+esc(H2.det)+"</span>":"");g=H2.g;dr=H2.d;if(H2.bloc){h+=H2.bloc+"</div>";g=null}else if(H2.cases){h+='<div class="v2-hero v2-hc'+(H2.tuiles?' v2-htu':'')+'">'+H2.cases.map(function(x){return '<div class="v2-hcc '+x.t+'">'+(H2.tuiles?'<span class="v2-tk">'+(x.i?'<span class="tki">'+ic(x.i,1.9)+'</span>':'')+'<b>'+esc(x.k)+'</b>'+(x.k2?'<i>'+esc(x.k2)+'</i>':'')+'</span><b class="v2-tv">'+esc(x.v)+'</b><span class="v2-ts">'+esc(x.s||"")+'</span>':'<span class="v2-cap">'+esc(x.k)+"</span><b>"+esc(x.v)+"</b>")+"</div>"}).join("")+"</div></div>";g=null}}}
+  if(g!==null)h+='<div class="v2-hero">'+g+dr+"</div></div>";
+  if(T.length>1)h+='<div class="v2-ong" role="tablist">'+T.map(function(t,i){return '<button type="button" class="v2-o'+(t.on?" on":"")+'" role="tab" aria-selected="'+t.on+'" data-v2o="'+i+'">'+esc(TABL[t.l]||t.l)+(t.tn&&t.n?" · "+esc(t.n):t.n&&t.n!=="0"&&!t.on?"<i>"+esc(t.n)+"</i>":"")+"</button>"}).join("")+"</div>";
   /* autant de lignes qu'il en tient au-dessus du + ; sinon des pages ‹ 1 / 2 › (rien ne défile) */
   var haut=118+(T.length>1?48:0)+12,pt=plusHaut(),dispo=pt-10-haut,n=Ls.length,k=(on?on.l:"")+"|"+v,pg=PGN[k]||0;
+  if(!n&&c.vide){var vh=null;try{vh=c.vide(on)}catch(_){}if(vh){if(v==="devis"){setTimeout(function(){dvLkPose(el)},0);setTimeout(function(){dvLkPose(el)},350)}return h+vh}}
   if(!n)return h+'<div class="v2-cd v2-vd"><b>Rien ici pour l’instant</b>'+esc(on?"Aucune ligne dans « "+on.l+" »":"")+"</div>";
   /* maquette : ce qui ne tient pas = « +N autres › » qui ouvre la page en grand (toutes les lignes, on peut faire défiler) */
-  var par=Math.max(1,Math.floor(dispo/54)),pages=GR?n:n>par?Math.max(1,Math.floor((dispo-38)/54)):n,np=1,pgS=pg;pg=0;PGN[k]=0;
+  var LH=c.cartes&&!GR?76:54,par=Math.max(1,Math.floor(dispo/LH)),pages=GR||c.cartes?n:n>par?Math.max(1,Math.floor((dispo-38)/LH)):n,np=1,pgS=pg;pg=0;PGN[k]=0;
+  if(c.cartes&&!GR)setTimeout(function(){dvAjuste(el)},0);
   /* 26/12 en grand : si les fiches dépliées ne tiennent pas (iPhone SE), pages ‹ 1 / 2 › au lieu de faire défiler (GRP mesuré dans remplir) */
   var gk=k+"|"+innerWidth+"x"+innerHeight;el._gk=gk;if(GR&&GRP[gk]&&GRP[gk]<n){pages=GRP[gk];np=Math.ceil(n/pages);pg=Math.min(Math.max(0,pgS),np-1);PGN[k]=pg}
-  var M=Ls.slice(pg*pages,pg*pages+pages),lh=GR?58:n>pages?54:Math.max(54,Math.min(70,Math.floor(dispo/M.length)));
-  h+='<div class="v2-cd v2-li" style="--lh:'+lh+'px;--lg:'+(lh>=66?1:0)+'">'+M.map(function(o,i){var ii=pg*pages+i;
+  var M=Ls.slice(pg*pages,pg*pages+pages),lh=GR?58:c.cartes?68:n>pages?54:Math.max(54,Math.min(70,Math.floor(dispo/M.length)));
+  h+='<div class="v2-cd v2-li'+(c.cartes&&!GR?" v2-cartes":"")+'" style="--lh:'+lh+'px;--lg:'+(lh>=66?1:0)+'">'+M.map(function(o,i){var ii=pg*pages+i;
     if(GR&&c.grandL){var gl=c.grandL(o,ii);if(gl)return gl}
-    return '<button type="button" class="v2-l" data-v2l="'+ii+'"><span class="ic">'+ic(o.ic||c.ic,1.4)+'</span><div class="x"><b>'+esc(o.t)+'</b><span class="v2-cap">'+esc(o.s)+'</span></div><div class="r">'+(o.v?"<b>"+esc(o.v)+"</b>":"")+'<span class="v2-cap'+(o.r?" rg":o.o?" or":"")+'">'+esc(o.e)+"</span></div></button>"}).join("")+"</div>";
+    return '<button type="button" class="v2-l'+(o.st?" st-"+o.st:"")+'" data-v2l="'+ii+'"><span class="ic">'+ic(o.ic||c.ic,1.4)+'</span><div class="x"><b>'+esc(o.t)+'</b><span class="v2-cap">'+esc(o.s)+'</span>'+(o.l3?'<span class="v2-cap l3t">'+esc(o.l3)+"</span>":"")+'</div><div class="r">'+(o.v?"<b>"+esc(o.v)+"</b>":"")+'<span class="v2-cap'+(o.r?" rg":o.o?" or":"")+(o.st?" v2-stc":"")+'">'+(o.st==="ok"?ic("coche",2)+" ":"")+esc(o.e)+"</span></div></button>"}).join("")+"</div>";
   if(n>M.length&&!GR)h+='<button type="button" class="v2-plus-n" data-v2g="1">+'+(n-M.length)+" autre"+(n-M.length>1?"s":"")+" ›</button>";
   if(np>1)h+='<div class="v2-pgr"><button type="button" data-v2pg="-1" aria-label="Page d’avant"'+(pg?"":" disabled")+'>'+ic("ret",1.7)+"</button><span>"+(pg+1)+" / "+np+'</span><button type="button" data-v2pg="1" aria-label="Page d’après"'+(pg<np-1?"":" disabled")+">"+ic("chev",1.7)+"</button></div>";
   el._k=k;return h}
@@ -1830,7 +1960,7 @@ function ndPlNom(p,C){var c=p&&p.cli?C.L.filter(function(x){return x.id===p.cli}
 /* 26/12 « Partir de » comme la maquette : Une page vide / Un ancien devis / Un modèle, les devis ou modèles en lignes à choisir. */
 function ndSrc(S){var P=window.PCDS;if(!P)return [];if(S.p==="anc")return (P.anciens?P.anciens():[]).slice(0,R.classList.contains("v2-se")||innerHeight<700?3:4).map(function(D,i){var n=(D.lignes||[]).length+(D.ouvrages||[]).length;return {i:i,D:D,t:D.titre||("Devis"+(D.nom?" de "+D.nom:"")),s:[D.nom,D.numero?"n° "+D.numero:"",D.total!=null?eur(+D.total)+" HT":""].filter(Boolean).join(" · ")}});
   if(S.p==="mod")return (P.modeles?P.modeles():[]).map(function(D,i){var n=(D.ouvrages||[]).length+(D.lignes||[]).length;return {i:i,D:D,t:D.nom,s:n+" ligne"+(n>1?"s":"")+(D.total!=null?" · "+eur(+D.total)+" HT":"")}});return []}
-function ndFen(){var C=ndClients(),S={c:null,p:"vide",pl:null,src:null,arm:null};
+function ndFen(p0){var C=ndClients(),S={c:null,p:p0||"vide",pl:null,src:null,arm:null};
   var w=d.createElement("div");w.className="v2-ev v2-ndw";
   function corps(){var c=S.c?C.L.filter(function(x){return x.id===S.c})[0]:null;
     return '<div class="v2-evv" data-v2nd="x"></div><div class="v2-evb v2-nd" role="dialog" aria-label="Nouveau devis"><i class="v2-evp"></i><button type="button" class="v2-evx v2-ncx" data-v2nd="x" aria-label="Fermer">'+ic("croix",1.8)+'</button>'+
@@ -2007,6 +2137,7 @@ V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest(".v2-pg");i
   if((b=t.closest("[data-v2ct]"))){vibre();FCHT[b.dataset.v2cid]=+b.dataset.v2ct;remplir(v);return}
   if((b=t.closest("[data-v2cl]"))){var oc=pg._CF&&pg._CF[+b.dataset.v2cl];vibre();if(oc)chClic(oc.go);return}
   if((b=t.closest("[data-v2cf]"))){vibre();chClic(b.dataset.v2cf);return}
+  if((b=t.closest("[data-v2dv]"))){var k=b.dataset.v2dv;vibre();if(/^lk/.test(k)){dvLkAct(k,b);return}if(k==="cat")aller("produits");else if(k==="pre")aller("predevis");else if(k==="cli")aller("clients");else ndFen(k==="nv"?"vide":k);return}
   if((b=t.closest("[data-v2o]"))){var T=pg._T&&pg._T[+b.dataset.v2o];vibre();if(T&&T.go){T.go();remplir(v);return}if(v==="factures"&&FAREC){FAREC=0;ssS("pc-v2-farec","0")}if(T&&T.el&&!T.el.isConnected){var T2=lireTabs(v,vueOld(v))[+b.dataset.v2o];if(T2)T=T2}if(T&&T.el){T.el.click();[0,120,400].forEach(function(ms){setTimeout(function(){remplir(v)},ms)})}return}
   if((b=t.closest("[data-v2l]"))){var o=pg._L&&pg._L[+b.dataset.v2l];vibre();if(o&&o.go){o.go();return}var el=o&&ligneVive(o);if(el&&el.dataset.rfg&&el.dataset.rfg.indexOf("px:")===0){var k=el.dataset.rfg.slice(3),Vo=el.closest(".view")||d,px=$$("[data-rfpx]",Vo).filter(function(x){return x.dataset.rfpx===k})[0];if(px)el=px}if(el){el.click();[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}return}
   if((b=t.closest("[data-v2g]"))){vibre();R.classList.toggle("v2-grand",b.dataset.v2g==="1");remplir(v);pg.scrollTop=0;return}

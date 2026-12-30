@@ -1487,3 +1487,11 @@ html:not(.v2-mgl) #v2 .v2-roue button:active{scale:.95}
 @media (prefers-reduced-motion:reduce){#v2 .v2-tlB .crb .pt::after{animation:none}#v2 *,.v2-ev *{transition-duration:0s!important}}
 /* 29/12 23h31 Cyril : drapeau « Signaler » retiré pour le moment dans le nouvel Espace (les erreurs automatiques continuent) */
 html.v2 #sg-b{display:none!important}
+/* 30/12 18h14 Mon compte › Mon entreprise : adresse du formulaire de demande (bouton Partager de la page Devis) */
+.v2-mcle{padding:12px;display:flex;flex-direction:column;gap:10px}
+.v2-mcle b{font-size:15px;font-weight:600;color:var(--v-tx)}
+.v2-mcle input{height:44px;border-radius:11px;border:0;box-shadow:inset 0 0 0 1px rgba(20,22,26,.12);background:var(--v-g2);color:var(--v-tx);font:inherit;font-size:16px;padding:0 12px;outline:none;width:100%;box-sizing:border-box}
+.v2-mcle input.err{box-shadow:inset 0 0 0 1.5px #c0392b}
+.v2-mcle .bt{display:flex;gap:10px}
+.v2-mcle .bt button{flex:1;height:42px;border-radius:999px;border:0;font:inherit;font-size:15px;font-weight:600;background:var(--v-g2);color:var(--v-tx)}
+.v2-mcle .bt button.go{background:var(--v-tx);color:var(--v-cd,#fff)}
