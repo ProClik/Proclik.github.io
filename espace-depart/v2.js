@@ -1124,7 +1124,7 @@ function dvLien(){try{return localStorage.getItem("pc-v2-lien")||""}catch(_){ret
 function dvLkLigne(){return '<div class="lkr" role="button" tabindex="0" data-v2dv="lk"><span class="li">'+DVSH+'</span><span class="lt"><b>Envie de plus de chantiers ?</b>Vos clients vous écrivent en 1 minute.</span><span class="lg">Partager ›</span></div>'}
 function dvLkCarte(){return '<div class="v2-dvvh"><i class="v2-dvvi" aria-hidden="true"></i><div><b>Envie de plus de chantiers ?</b><span>Partagez votre lien : vos clients vous envoient leur demande en 1 minute.</span></div></div>'+
   '<div class="v2-dvvb"><button type="button" class="go" data-v2dv="lk">'+DVSH+'Partager</button><button type="button" data-v2dv="lkc">Copier</button></div>'}
-function dvLkPose(el){if(!el||R.classList.contains("v2-grand")||!el.offsetParent)return;var pt=plus.getBoundingClientRect().top-12;
+function dvLkPose(el){if(!el||el.dataset.v!=="devis"||R.classList.contains("v2-grand")||!el.offsetParent)return;var pt=plus.getBoundingClientRect().top-12;
   [].forEach.call(el.querySelectorAll(".v2-dvlk"),function(o){o.remove()});
   var setI=function(v,z){var I=v.querySelector(".v2-dvvi");if(!I)return;var w=Math.round(z*1.25);[["height",z],["min-height",z],["max-height",z],["flex-basis",z],["width",w],["min-width",w],["max-width",w]].forEach(function(q){I.style.setProperty(q[0],q[1]+"px","important")});I.style.setProperty("flex-grow","0","important")};
   var grow=function(v){v.classList.add("gv");v.style.setProperty("height",Math.floor(pt-v.getBoundingClientRect().top)+"px","important");
@@ -1235,6 +1235,9 @@ function genRendu(v,el){var c=GEN[v],Z0=null,V=c.data&&seulD(v)?null:vueOld(v),T
   if(m)dr='<div class="d"><span class="v2-cap">'+esc(m[2])+"</span><b>"+esc(m[1])+"</b></div>";
   else if(au)dr='<div class="d"><span class="v2-cap">'+esc(au.l)+"</span><b>"+esc(au.n)+"</b></div>";
   if(c.hero2){var H2=null;try{H2=c.hero2(Ls,on,T,H)}catch(_){}if(H2){h=h.replace(/<span>· [^<]*<\/span>/,H2.det?"<span>· "+esc(H2.det)+"</span>":"");g=H2.g;dr=H2.d;if(H2.bloc){h+=H2.bloc+"</div>";g=null}else if(H2.cases){h+='<div class="v2-hero v2-hc'+(H2.tuiles?' v2-htu':'')+'">'+H2.cases.map(function(x){return '<div class="v2-hcc '+x.t+'">'+(H2.tuiles?'<span class="v2-tk">'+(x.i?'<span class="tki">'+ic(x.i,1.9)+'</span>':'')+'<b>'+esc(x.k)+'</b>'+(x.k2?'<i>'+esc(x.k2)+'</i>':'')+'</span><b class="v2-tv">'+esc(x.v)+'</b><span class="v2-ts">'+esc(x.s||"")+'</span>':'<span class="v2-cap">'+esc(x.k)+"</span><b>"+esc(x.v)+"</b>")+"</div>"}).join("")+"</div></div>";g=null}}}
+  /* 30/12 19h30 CONSIGNE Cyril : style validé COMMUN à toutes les pages → les 2 chiffres en 2 cases comme la page Devis (téléphone, hors grand) */
+  var mg=g&&/<span class="v2-cap">([^]*?)<\/span><span class="g">([^]*?)<\/span><\/div>$/.exec(g),md=dr&&/<span class="v2-cap">([^]*?)<\/span><b>([^]*?)<\/b>/.exec(dr);
+  if(g!==null&&!GR&&mg&&md){h+='<div class="v2-hero v2-hc"><div class="v2-hcc or"><span class="v2-cap">'+mg[1]+"</span><b>"+mg[2]+'</b></div><div class="v2-hcc vt"><span class="v2-cap">'+md[1]+"</span><b>"+md[2]+"</b></div></div></div>";g=null}
   if(g!==null)h+='<div class="v2-hero">'+g+dr+"</div></div>";
   if(T.length>1)h+='<div class="v2-ong" role="tablist">'+T.map(function(t,i){return '<button type="button" class="v2-o'+(t.on?" on":"")+'" role="tab" aria-selected="'+t.on+'" data-v2o="'+i+'">'+esc(TABL[t.l]||t.l)+(t.tn&&t.n?" · "+esc(t.n):t.n&&t.n!=="0"&&!t.on?"<i>"+esc(t.n)+"</i>":"")+"</button>"}).join("")+"</div>";
   /* autant de lignes qu'il en tient au-dessus du + ; sinon des pages ‹ 1 / 2 › (rien ne défile) */
