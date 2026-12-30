@@ -169,7 +169,9 @@ var tV=0;function voisins(){clearTimeout(tV);tV=setTimeout(function(){(window.re
     H.push([e.timeStamp,cx]);if(H.length>6)H.shift();POS=p0-dx/PAS;dessiner()});
   function fin(e){if(!on)return;on=false;if(!glisse){if(p0!==Math.round(p0))va(Math.round(POS));return}
     var a=H[0],b=H[H.length-1],dt=Math.max(1,b[0]-a[0]),vx=(b[1]-a[1])/dt;if(e&&e.timeStamp-b[0]>80)vx=0;/* px/ms */
-    var cible=Math.round(POS-vx*150/PAS);var reste=Math.abs(cible-POS)*PAS,dur=Math.abs(vx)>.05?Math.max(200,Math.min(340,2.25*reste/Math.abs(vx))):340;
+    /* 30/12 Cyril : la roue glisse comme les pages — un geste vif = UN menu de plus dans son sens (plus de roue lancée qui saute plusieurs menus) ;
+       glissé lent : le menu le plus proche du doigt ; même courbe et même durée que le glisser des pages */
+    var cible=Math.abs(vx)>.25?(vx<0?Math.floor(POS+.02)+1:Math.ceil(POS-.02)-1):Math.round(POS);var reste=Math.abs(cible-POS)*PAS,dur=Math.abs(vx)>.1?Math.max(220,Math.min(380,2*reste/Math.abs(vx))):340;
     if(Math.round(cible)!==CUR&&!XG)vibre();va(cible,dur);roue._stop=Date.now()}
   roue.addEventListener("pointerup",fin);roue.addEventListener("pointercancel",fin)})();
 /* 28/12 Cyril « glisser gauche / droite sur les pages » : glisser la page = passer au menu d'à côté, dans l'ordre de la roue.
