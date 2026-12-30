@@ -95,8 +95,8 @@ function poser(){if(!d.body){setTimeout(poser,30);return}if(V.parentNode!==R)R.a
 function menuHTML(p){var b=badge(p[0]);return '<span class="o">'+ic(p[1],1.68)+(b?"<b>"+b+"</b>":"")+'</span><span class="l'+(p[1].length>11?" lg":"")+'">'+esc(p[1])+"</span>"}
 var MB=[],MC=[];
 function menus(){MX.innerHTML="";MW.innerHTML="";MB=[];MC=[];
-  L.forEach(function(p,i){var a=d.createElement("button");a.type="button";a.className="v2-m";a.setAttribute("role","tab");a.dataset.i=i;a.setAttribute("aria-label",p[1]);a.innerHTML=menuHTML(p);MX.appendChild(a);MB.push(a);
-    var c=d.createElement("span");c.className="v2-m";c.innerHTML=menuHTML(p);MW.appendChild(c);MC.push(c)})}
+  L.forEach(function(p,i){var a=d.createElement("button");a.type="button";a.className="v2-m";a.setAttribute("role","tab");a.dataset.i=i;a.setAttribute("aria-label",p[1]);a.dataset.m=p[1];a.innerHTML=menuHTML(p);MX.appendChild(a);MB.push(a);
+    var c=d.createElement("span");c.className="v2-m";c.dataset.m=p[1];c.innerHTML=menuHTML(p);MW.appendChild(c);MC.push(c)})}
 
 /* ---------- position de la roue : POS = menu au centre (nombre à virgule pendant un geste) ---------- */
 var PAS=73,W=innerWidth,POS=idx(ssG("pc-v2-v","accueil")),CUR=Math.round(POS);
