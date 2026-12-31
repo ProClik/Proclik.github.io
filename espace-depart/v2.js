@@ -1362,13 +1362,19 @@ function ldAnim(el,de,a,fin){var H=horl(),du=340,ez=function(p){return 1-Math.po
   el._ldA=-1;(function pas(ts){var p=Math.min(1,H(ts)/du),h=de+(a-de)*ez(p);el.style.setProperty("height",h+"px","important");el.style.setProperty("min-height",h+"px","important");
     if(p<1)el._ldA=requestAnimationFrame(pas);else{el._ldA=0;el.style.removeProperty("overflow");fin&&fin()}})(performance.now())}
 function ldFerme(x){var h0=x.offsetHeight;x.classList.add("ldf");var cible=x._ldh&&/px$/.test(x._ldh)?parseFloat(x._ldh):(function(){x.classList.remove("ouv");x.style.setProperty("height","auto","important");x.style.setProperty("min-height","0","important");var hh=x.offsetHeight;x.classList.add("ouv");return hh})();
-  ldAnim(x,h0,cible,function(){x.classList.remove("ouv","ldf");if(x._ldh!=null&&x._ldh!==""){x.style.setProperty("height",x._ldh,"important");x.style.setProperty("min-height",x._ldh,"important")}else{x.style.removeProperty("height");x.style.removeProperty("min-height")}x.style.removeProperty("max-height");var lx=x.parentNode,pgx=x.closest(".v2-pg");if(lx&&pgx&&!lx.querySelector(".v2-l.ouv"))dvAjuste(pgx)})}
+  ldAnim(x,h0,cible,function(){x.classList.remove("ouv","ldf");x.style.removeProperty("padding-top");[].forEach.call(x.querySelectorAll(":scope>.ic,:scope>.r"),function(e){if(e._ldm){e._ldm=0;e.style.removeProperty("translate")}});if(x._ldh!=null&&x._ldh!==""){x.style.setProperty("height",x._ldh,"important");x.style.setProperty("min-height",x._ldh,"important")}else{x.style.removeProperty("height");x.style.removeProperty("min-height")}x.style.removeProperty("max-height");var lx=x.parentNode,pgx=x.closest(".v2-pg");if(lx&&pgx&&!lx.querySelector(".v2-l.ouv"))dvAjuste(pgx)})}
 function ldBascule(card){var li=card.parentNode,pg=card.closest(".v2-pg"),on=!card.classList.contains("ouv");
   [].forEach.call(li.querySelectorAll(".v2-l.ouv"),function(x){ldFerme(x)});
   [].forEach.call(pg.querySelectorAll(".v2-dvx,.v2-dvlk"),function(x){x.classList.toggle("v2-ldc",on)});
   if(li._ldS==null)li._ldS=li.classList.contains("v2-scr")?li.style.maxHeight:"";
   if(!on){if(!li._ldS)setTimeout(function(){if(!li.querySelector(".v2-l.ouv")){li.style.removeProperty("max-height");li.classList.remove("v2-scr")}},340);return}
-  var h0=card.offsetHeight;card._ldh=card.style.height;card.classList.add("ouv");card.style.setProperty("height","auto","important");card.style.setProperty("min-height","0","important");card.style.setProperty("max-height","none","important");var h1=card.offsetHeight;
+  var h0=card.offsetHeight,X=card.querySelector(":scope>.x"),y0=X?X.getBoundingClientRect().top:0,AU=[].slice.call(card.querySelectorAll(":scope>.ic,:scope>.r")),ya=AU.map(function(e){return e.getBoundingClientRect().top-y0});card._ldh=card.style.height;card.classList.add("ouv");card.style.setProperty("height","auto","important");card.style.setProperty("min-height","0","important");card.style.setProperty("max-height","none","important");
+  /* 31/12 12h46 Cyril « les textes font un saut » : fermée, l'en-tête est centré dans la carte ; ouverte, il remontait de ~7 px d'un coup.
+     Il garde exactement sa place (le haut de la carte s'ajuste), à l'ouverture comme à la fermeture */
+  if(X){var y1=X.getBoundingClientRect().top;if(Math.abs(y1-y0)>.5){var ptp=parseFloat(getComputedStyle(card).paddingTop)||0;card.style.setProperty("padding-top",Math.max(0,ptp+y0-y1)+"px","important")}
+    /* l'icône et le montant aussi (iPhone SE : le montant descendait de 7 px) */
+    var y2=X.getBoundingClientRect().top;AU.forEach(function(e,i){var dd=ya[i]-(e.getBoundingClientRect().top-y2);if(Math.abs(dd)>.5){e.style.setProperty("translate","0 "+dd.toFixed(1)+"px","important");e._ldm=1}})}
+  var h1=card.offsetHeight;
   var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top);
   if(li.scrollHeight>dispo+1){li.style.setProperty("max-height",dispo+"px","important");li.classList.add("v2-scr")}
   ldAnim(card,h0,h1,function(){card.style.setProperty("height","auto","important");card.style.setProperty("min-height","0","important");
