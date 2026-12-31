@@ -540,10 +540,10 @@ window.PCPROD.v2=function(){if(seg==='cliky'&&enDirect()&&!BC.articles){chargerB
  if(seg==='produit'){var J=mjGet().filter(function(e){return Date.now()-Date.parse(e.le)<30*864e5}),nV=mjAVerif();
   if(J.length||nV){var nM=0,nN=0;J.forEach(function(e){(e.L||[]).forEach(function(l){if(l.k==='m'&&l.e!=='refuse')nM++;if(l.k==='n')nN++})});
    L.push({t:'Prix changés par Cliky',s:[nV?nV+' à vérifier':'',nM?nM+' prix changé'+(nM>1?'s':''):'',nN?nN+' produit'+(nN>1?'s':'')+' ajouté'+(nN>1?'s':''):''].filter(Boolean).join(' · '),r:!!nV,a:['data-prmaj','']})}
-  var P=chercher('').filter(function(p){var g=genre(p);return g==='produit'||g==='prestation'}),G={};P.forEach(function(p){var f=famille(p);(G[f]=G[f]||[]).push(p)});
+  var U1=usages(),P=chercher('').filter(function(p){var g=genre(p);return g==='produit'||g==='prestation'}),G={};P.forEach(function(p){var f=famille(p);(G[f]=G[f]||[]).push(p)});
   FAMS.concat(Object.keys(G).filter(function(f){return FAMS.indexOf(f)<0})).forEach(function(f){(G[f]||[]).forEach(function(p){
    L.push({t:p.d,s:[p.x,f].filter(Boolean).join(' · ')+(p.ex?' · exemple':''),v:prix(p.p),a:['data-prod',p.c],
-    /* 31/12 nouvelle page Produits (v2-produits.js) : famille, icône, unité, emballage, pose ou fourniture */ pd:{f:f,i:icone(icoDe(p)),u:p.u||'',cond:p.cond||'',p:+p.p||0,g:genre(p),x:p.x||''}})})})}
+    /* 31/12 nouvelle page Produits (v2-produits.js) : famille, icône, unité, emballage, pose ou fourniture */ pd:{f:f,i:icone(icoDe(p)),u:p.u||'',cond:p.cond||'',p:+p.p||0,g:genre(p),x:p.x||'',n:+(U1[String(p.d||'').toLowerCase()]||U1[p.c]||0)}})})})}
  if(seg==='cliky'&&BC.articles)BC.articles.forEach(function(x){L.push({t:x.d,s:[x.cond,nomFourA(x),x.modifie?'votre prix':x.ajoute?'ajouté par vous':x.provisoire?'prix provisoire':''].filter(Boolean).join(' · '),v:prix(x.pc),a:['data-bc',x.c]})});
  return {seg:seg,n:nP+nS,nU:nU,L:L,tabs:[['produit','Mes produits',nP+nS],['prix','Mes prix',nU],['cliky','Base Cliky',enDirect()&&BC.articles?BC.articles.length:0]],
   seg2:function(k){seg=k;lsS('pc-prod-seg',seg);vue()}}};

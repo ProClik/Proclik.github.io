@@ -45,24 +45,30 @@
     if (!actif(el) || !A || A.seg !== 'produit' || h == null || h.indexOf('v2-cartes') < 0) { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
     var Ls = el._L || [], P = A.L || [], t = d.createElement('template'); t.innerHTML = h;
     var li = t.content.querySelector('.v2-cartes'); if (!li || P.length !== Ls.length) { el.classList.remove('v2-pdx'); return h; }
-    var hd = t.content.querySelector('.v2-tt .v2-hd'), ag = hd && hd.querySelector('.v2-ag');
-    if (hd) {
-      var lp = d.createElement('span'); lp.className = 'pdl-lp'; lp.innerHTML =
-        '<button type="button" class="pdl-k" data-pdlk="1" aria-label="Modifier la recherche"><span>' + esc(Q) + '</span><i data-pdlq="0" aria-label="Enlever la recherche">' + V.ic('croix', 2) + '</i></button>' +
-        '<button type="button" class="pdl-lpb" data-pdlq="1" aria-label="Chercher un produit">' + V.ic('loupe', 1.8) + '</button>' +
+    /* 1/1 Cyril (planches 284 à 287) : plus de titre ni de cases de chiffres ; en haut une barre « Chercher un produit », les onglets dessous.
+       La barre est la seule entrée de la recherche : on écrit dans la case du clavier de l'Espace, la barre montre ensuite « mot · N trouvés × ». */
+    var tt = t.content.querySelector('.v2-tt');
+    if (tt) {
+      tt.classList.add('pdl-tt');
+      tt.innerHTML = '<button type="button" class="pdl-sb" data-pdlq="1" aria-label="Chercher un produit">' + V.ic('loupe', 1.8) +
+        '<span class="pdl-sbt">Chercher un produit</span><i class="pdl-sbx" data-pdlq="0" role="button" aria-label="Enlever la recherche">' + V.ic('croix', 2) + '</i></button>' +
         '<input type="search" class="pdl-in" data-pdli="1" aria-label="Chercher un produit" placeholder="Chercher un produit" enterkeyhint="search" autocomplete="off" value="' + esc(Q) + '">';
-      /* 31/12 20h51 Cyril : une seule case pour écrire = celle du clavier de l'Espace (en bas) ; le titre dit combien de produits correspondent */
-      var dt = hd.querySelector(':scope>span:not(.sp)'); if (dt) { dt.classList.add('pdl-dt'); dt.setAttribute('data-pdl0', dt.textContent); }
-      hd.insertBefore(lp, ag || null);
     }
     var tete = '', G = [], GI = {};
     P.forEach(function (o, i) {
       var p = o.pd, row;
       if (!p) { tete += '<button type="button" class="pdl-r pdl-a" data-v2l="' + i + '"><span class="ic">' + V.ic('eclair', 1.5) + '</span><span class="x"><b>' + esc(o.t) + '</b><em>' + esc(o.s || '') + '</em></span>' + (o.r ? '<i class="pdl-pt"></i>' : '') + '</button>'; return; }
       var po = p.g === 'prestation', em = emballage(o.t, p) || (p.x ? esc(p.x) : '');
-      row = '<button type="button" class="pdl-r" data-v2l="' + i + '" data-pdlt="' + esc(sansAcc(o.t + ' ' + p.f + ' ' + p.x)) + '"><span class="ic">' + (p.i || V.ic('Produits', 1.5)) + '</span>' +
-        '<span class="x"><b>' + esc(o.t) + '</b>' + (em ? '<em>' + em + '</em>' : '') + '</span>' +
-        '<span class="p">' + prixH(o.v, p.u) + '<i class="pdl-tag' + (po ? ' po' : '') + '">' + (po ? 'Pose' : 'Fourniture') + '</i></span></button>';
+      /* 1/1 Cyril : on peut de nouveau ouvrir le bloc pour en voir plus (planches 288-291) ; Modifier y ouvre la fiche (data-v2l, v2.js) */
+      var emx = !!p.x && em === esc(p.x); /* la ligne sous le nom est le détail (pose) : entier quand le bloc est ouvert */
+      var det = [o.t.length > 34 ? '<p class="pdl-det">' + esc(o.t) + '</p>' : '', p.x ? '<p class="pdl-det">' + esc(p.x) + '</p>' : ''].join('');
+      var li2 = [p.n > 0 ? ['Devis', 'Ajouté <b>' + p.n + ' fois</b> dans vos devis'] : ['Devis', 'Pas encore dans un devis']];
+      row = '<div class="pdl-c' + (el._pdlO === i ? ' on' : '') + '" data-pdlt="' + esc(sansAcc(o.t + ' ' + p.f + ' ' + p.x)) + '">' +
+        '<button type="button" class="pdl-r" data-pdlo="' + i + '" aria-expanded="' + (el._pdlO === i) + '"><span class="ic">' + (p.i || V.ic('Produits', 1.5)) + '</span>' +
+        '<span class="x"><b>' + esc(o.t) + '</b>' + (em ? '<em' + (emx ? ' class="pdl-emx"' : '') + '>' + em + '</em>' : '') + '</span>' +
+        '<span class="p">' + prixH(o.v, p.u) + (po ? '<i class="pdl-tag po">Pose</i>' : '') + '</span></button>' +
+        '<div class="pdl-p"><div class="pdl-pi"><i class="pdl-chv" data-pdlo="' + i + '" role="button" aria-label="Refermer">' + V.ic('chev', 2) + '</i>' + det + li2.map(function (l) { return '<div class="pdl-l"><i>' + V.ic(l[0], 1.6) + '</i><span>' + l[1] + '</span></div>'; }).join('') +
+        '<div class="pdl-b"><button type="button" data-v2l="' + i + '">' + V.ic('crayon', 1.7) + 'Modifier</button></div></div></div></div>';
       if (!GI[p.f]) { GI[p.f] = { f: p.f, r: [] }; G.push(GI[p.f]); } GI[p.f].r.push(row);
     });
     var L = '<div class="pdl-list" data-pdll="1">' + (tete ? '<section class="pdl-s0">' + tete + '</section>' : '') +
@@ -99,13 +105,12 @@
   function filtre(el) {
     var q = sansAcc(Q).trim(), n = 0;
     el.querySelectorAll('.pdl-s').forEach(function (s) {
-      var k = 0; s.querySelectorAll('.pdl-r').forEach(function (r) { var ok = !q || r.getAttribute('data-pdlt').indexOf(q) >= 0; r.hidden = !ok; if (ok) k++; });
+      var k = 0; s.querySelectorAll('.pdl-c').forEach(function (r) { var ok = !q || r.getAttribute('data-pdlt').indexOf(q) >= 0; r.hidden = !ok; if (ok) k++; });
       s.hidden = !k; n += k; var e = s.querySelector('.pdl-ft em'); if (e) e.textContent = k;
     });
     var s0 = el.querySelector('.pdl-s0'); if (s0) s0.hidden = !!q;
     var z = el.querySelector('.pdl-rien'); if (z) z.hidden = n > 0;
-    var dt = el.querySelector('.pdl-dt'); if (dt) dt.textContent = q ? '· ' + (n ? n + ' trouvé' + (n > 1 ? 's' : '') : 'aucun') : dt.getAttribute('data-pdl0');
-    var k = el.querySelector('.pdl-k span'); if (k) k.textContent = Q.trim();
+    var sb = el.querySelector('.pdl-sbt'); if (sb) sb.innerHTML = q ? '<b>' + esc(Q.trim()) + '</b> · ' + (n ? n + ' trouvé' + (n > 1 ? 's' : '') : 'aucun') : 'Chercher un produit';
     el.classList.toggle('pdl-f', !!q);
   }
   function pose(el) {
@@ -125,6 +130,15 @@
     }, { passive: true });
   }
 
+  /* bloc qui s'ouvre (un seul à la fois), retenu au retour sur la page */
+  function ouvre(el, c) {
+    if (!el || !c) return; var L = el.querySelector('.pdl-list'), on = !c.classList.contains('on');
+    el.querySelectorAll('.pdl-c.on').forEach(function (x) { if (x !== c) { x.classList.remove('on'); x.firstChild.setAttribute('aria-expanded', 'false'); } });
+    c.classList.toggle('on', on); c.firstChild.setAttribute('aria-expanded', String(on));
+    el._pdlO = on ? +c.firstChild.getAttribute('data-pdlo') : null;
+    if (on && L) setTimeout(function () { var r = c.getBoundingClientRect(), lr = L.getBoundingClientRect(); if (r.bottom > lr.bottom - 14) L.scrollBy({ top: Math.min(r.bottom - lr.bottom + 14, r.top - lr.top - 34), behavior: 'smooth' }); }, 320);
+  }
+
   /* trait : toucher ou tirer vers le bas = le haut revient (et pousse la liste) */
   var g0 = null;
   d.addEventListener('touchstart', function (e) { var g = e.target.closest && e.target.closest('.pdl-grip'); g0 = g ? { y: e.touches[0].clientY, el: g.closest('.v2-pg') } : null; }, { passive: true });
@@ -132,7 +146,8 @@
   d.addEventListener('click', function (e) {
     var t = e.target; if (!t.closest) return;
     var g = t.closest('[data-pdlg]'); if (g) { e.stopPropagation(); var el = g.closest('.v2-pg'); range(el, false); return; }
-    var q = t.closest('[data-pdlq],[data-pdlk]'); if (q) {
+    var oc = t.closest('[data-pdlo]'); if (oc) { e.stopPropagation(); ouvre(oc.closest('.v2-pg'), oc.closest('.pdl-c')); return; }
+    var q = t.closest('[data-pdlq]'); if (q) {
       e.stopPropagation(); var pg = q.closest('.v2-pg'), inp = pg.querySelector('.pdl-in');
       if (q.getAttribute('data-pdlq') === '0') { Q = ''; if (inp) inp.value = ''; filtre(pg); var L0 = pg.querySelector('.pdl-list'); if (L0) L0.scrollTop = 0; return; }
       if (pg.classList.contains('pdl-rep')) range(pg, false); pg.classList.add('pdl-tape'); if (inp) inp.focus();
