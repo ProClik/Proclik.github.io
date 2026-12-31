@@ -136,7 +136,9 @@ function dessiner(){
   L.forEach(function(p,i){var el=PAGE[p[0]];if(!need[i]){if(el&&!el.hidden)el.hidden=true;return}
     el=page(p[0]);var o=wrap(i-POS);el.style.transform=VERT?"translate3d(0,"+(o*W).toFixed(2)+"px,0)":"translate3d("+(o*W).toFixed(2)+"px,0,0)";if(el.hidden){el.hidden=false;
       /* 31/12 vidéo Cyril : la page Devis arrive déjà complète (carte du lien comprise, sans fondu) au lieu de se compléter 0,5 s après l'arrivée */
-      if(p[0]==="devis"&&!el.querySelector(".v2-dvlk")){el._lkSa=1;dvAjuste(el)}}})}
+      if(p[0]==="devis"&&!el.querySelector(".v2-dvlk")){el._lkSa=1;dvAjuste(el)}
+      /* 31/12 Cyril : l'Accueil qui revient a ses tuiles à la bonne taille dès la première image (placées ici si elles attendaient) */
+      if(p[0]==="accueil"&&window.PCACCIMG&&PCACCIMG.placer){var ac=el.querySelector(".v2-acB")||(el.classList.contains("v2-acB")?el:null);if(ac&&ac._plAtt)PCACCIMG.placer(ac)}}})}
 
 /* ---------- les pages ---------- */
 var RENDU={};/* v → fonction(el) qui dessine la page avec les vraies données */
