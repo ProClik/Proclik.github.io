@@ -178,6 +178,11 @@ function ancien(v){var q=/[?&]v2seul=0\b/.test(location.search);if(v==="predevis
 function ancienF(v){DVU[v]=1;var b=$("#nb-"+v);if(b&&b.dataset.v&&b.getAttribute("aria-selected")!=="true"){try{b.click()}catch(e){}}}
 function aller(v){var i=idx(v),o=wrap(i-POS);if(Math.abs(o)<.01){arrive();return}vibre();va(POS+o,340)}
 
+/* 31/12 13h vidéo Cyril : une page voisine préparée juste après l'ouverture datait d'avant l'arrivée des vraies données (Devis à 0,00 €,
+   « Rien ici pour l'instant ») et n'était corrigée qu'en arrivant dessus. Les voisines sont donc refaites au repos pendant les 30 s
+   qui suivent l'ouverture ou le retour dans l'appli (le moment où les données arrivent), sans jamais gêner un geste */
+(function(){var n=0,t=0;function go(){clearInterval(t);n=0;t=setInterval(function(){if(++n>6){clearInterval(t);return}if(!ANIM&&!d.hidden)voisins()},5000)}
+  go();d.addEventListener("visibilitychange",function(){if(!d.hidden)go()})})();
 /* les pages voisines sont préparées au repos : jamais de page vide pendant un geste */
 var tV=0;function voisins(){clearTimeout(tV);tV=setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,40)})(function(){
   /* une voisine par moment libre : jamais une longue tâche qui retarde le geste suivant */
