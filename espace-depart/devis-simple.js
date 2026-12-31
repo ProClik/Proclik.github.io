@@ -84,6 +84,7 @@ function prixVente(a){return a.k==='prestation'?r2(a.pc):r2(a.pc*(1+marge()/100)
 var DEMO=/^(PLA-CLO|PLA-PORTE|PLA-BJ|FEN-POSE-RENO|MO-H|SOL-POSE|PRO-NET|EX-)/;
 function vosProduits(){var b=lsG('pc-base1');if(!Array.isArray(b))return [];
  return b.filter(function(p){return p&&p.d&&+p.p>0&&!p.ex&&!DEMO.test(p.c||'')}).map(function(p){return {c:'V-'+(p.c||p.d),d:p.d,cond:p.u||'u',u:p.u||'u',pc:+p.p,k:p.k||'prestation',f:p.f||p.t||'Vos produits',vos:1}})}
+function artVos(p){return {c:'V-'+(p.c||p.d),d:p.d,cond:p.u||'u',u:p.u||'u',pc:+p.p||0,k:p.k||'produit',f:p.f||'Vos produits',vos:1}}
 function tousArt(){return B.articles.concat(B.complements||[],vosProduits())}
 function trouveArt(c){return tousArt().filter(function(z){return z.c===c})[0]}
 var NOMS={castorama:'Castorama · prix publics',clim:'Clim'};
@@ -764,6 +765,12 @@ window.PCDS={ouvrir:ouvrirDevis,prix:ouvrirPrix,modifier:modifierDevis,plan:func
  anciens:anciens,modeles:modeles,
  /* Nouveau devis du nouvel Espace : repartir d'un ancien devis ou d'un modèle choisi dans sa feuille */
  depuis:function(D,quoi){if(!S||!D)return;var n=reprendre(D);S.feuille=null;S.ok=quoi+(n?' · '+n+' prix mis à jour':'');S.det=0;if(!large())S.etape=3;rendre()},
+ /* 1/1 page Produits (v2-produits.js) : prix de vente d'un de vos produits dans un devis (fournitures : + votre marge sur le matériel)
+    et « Ajouter à un devis » : ouvre le devis choisi (ou un nouveau) et y ajoute la ligne ; l'artisan relit puis met le devis à jour. */
+ vente:function(p){var a=artVos(p);return {pv:prixVente(a),m:a.k==='prestation'?0:marge()}},
+ ajoutProduit:function(id,numero,p,q){var go=function(){feuilleArt(artVos(p),null);F.q=q>0?r2(q):1;okF()};
+  if(id)return modifierDevis(id,numero,'').then(function(ok){if(ok)go();return ok});
+  ouvrirDevis();go();if(!S.contact){S.etape=1;rendre()}/* nouveau devis : d'abord le client */return Promise.resolve(true)},
  /* retirer un modèle (après confirmation dans le nouvel Espace) */
  retirerModele:function(id){lsS('pc-dv-mod',modeles().filter(function(m){return m.id!==id}))}};
 })();
