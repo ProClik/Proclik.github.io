@@ -1100,7 +1100,7 @@ function dvL2(on){var D=dvVrai();if(!D)return null;var g=DVG[on?on.l:"Tous"]||DV
     else if(x.statut==="created"){e="Brouillon";st="br";ic0="crayon"}else{e="Prêt à envoyer";st="pr";ic0="dvf"}
     var dj=x.statut==="sent"?x.envoye_le||x.sent_at:x.statut==="accepted"?x.accepte_le||x.accepted_at:x.date||x.cree_le||x.created_at||x.issue_date,
       l3=dvJ(dj)?(x.statut==="sent"?"Envoyé le ":x.statut==="accepted"?"Accepté le ":"Créé le ")+dvJ(dj):"";
-    return {t:x.client||"Devis",s:[x.numero?"N° "+x.numero:"",x.titre||x.objet||""].filter(Boolean).join(" · "),l3:l3,v:eur(+x.ht||0),e:e,st:st,ic:ic0,go:function(){var b=d.querySelector('#vd [data-vdoc="pdf"][data-id="'+x.id+'"]');if(b){b.click();[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}},ix:i,vv:"devis"}})}
+    return {t:x.client||"Devis",s:[x.numero?"N° "+x.numero:"",x.titre||x.objet||(x.lignes&&x.lignes[0])||""].filter(Boolean).join(" · "),l3:l3,v:eur(+x.ht||0),e:e,st:st,ic:ic0,dv:x,go:function(){var b=d.querySelector('#vd [data-vdoc="pdf"][data-id="'+x.id+'"]');if(b){b.click();[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}},ix:i,vv:"devis"}})}
 /* 30/12 14h27 MAQUETTE (pas en ligne) : Cyril n'aime pas le bloc des chiffres → 3 façons au style de l'Accueil, choisies par localStorage pc-v2-dvh
    a = comme « Aujourd'hui » (gros montant en attente + case grise du devis à suivre), b = comme « Décembre » (courbe des devis acceptés),
    c = comme « Demain » (capsule qui partage À envoyer / Envoyés / Acceptés). Le bloc grandit (dvAjuste) pour que les raccourcis arrivent au +. */
@@ -1325,7 +1325,25 @@ function hautK(v,L,T,mg,md){var S=L.map(function(o){return {o:o,st:stAuto(o)}}),
    le résumé, puis « Ouvrir … » qui fait ce que faisait l'appui avant. Tous les boutons sont branchés (Appeler = vrai numéro seulement). */
 var LDN={devis:"le devis",predevis:"le pré-devis",factures:"la facture",clients:"la fiche",chantiers:"le chantier",depenses:"la dépense",prix:"la commande",produits:"le produit",cotes:"la prise de cotes"};
 function ldDos(v,o){var D=X.DOS||{},c=v==="chantiers"?chPar(o.t):null,dv=v==="devis"||v==="predevis"?dvDe(o):null,k=c&&c.dos||dv&&dv.dos;if(k&&D[k])return D[k];var n=String(o.t||"").trim();for(var id in D)if(D[id]&&D[id].n===n)return D[id];return null}
-function ldHTML(v,o,ii){var dos=ldDos(v,o),c=v==="chantiers"?chPar(o.t):null,adr=(dos&&dos.adr?String(dos.adr):c&&c.v?String(c.v):"").replace(/^\[[^\]]*\],?\s*/,""),tl=dos?String(dos.tel||""):c?String(c.tel||""):"",tel=tl.replace(/\D/g,"").length>=10?tl.replace(/[^\d+]/g,""):"",L=[];
+/* 31/12 Cyril : la carte dépliée d'un VRAI devis montre plus sans ouvrir le devis (adresse + Appeler, postes, HT + acompte, Ouvrir / Envoyer) */
+function ldDvHTML(x,ii){var adr=String(x.adresse||"").trim(),tl=String(x.tel||""),tel=tl.replace(/\D/g,"").length>=10?tl.replace(/[^\d+]/g,""):"",L=[],N=(x.lignes||[]).map(function(t){return String(t).split(/[,(]/)[0].trim()}).filter(Boolean),vu={},N2=[];
+  N.forEach(function(t){if(!vu[t.toLowerCase()]){vu[t.toLowerCase()]=1;N2.push(t)}});
+  if(x.nb_lignes)L.push('<span class="v2-ldl">'+ic("Devis",1.5)+"<span><b>"+plu(+x.nb_lignes,"poste")+"</b>"+(N2.length?" · "+esc(N2.slice(0,3).join(", ")+(N2.length>3?" …":"")):"")+"</span></span>");
+  var RG=null;try{RG=window.PCDVREG?PCDVREG.lire():null}catch(_){}var ac=RG&&+RG.ac||0,mt=[];
+  if(x.ht!=null)mt.push(esc(eur(+x.ht))+" HT");
+  if(ac>0&&x.ttc!=null&&!/^(accepted|paid|rejected)$/.test(x.statut||""))mt.push("Acompte "+ac+"\u00a0% ("+esc(eur(+x.ttc*ac/100))+")");else if(x.ttc!=null)mt.push(esc(eur(+x.ttc))+" TTC");
+  if(mt.length)L.push("<span>"+mt.join(" · ")+"</span>");
+  var h='<span class="v2-ld v2-ldv">';
+  if(adr||tel)h+='<span class="v2-ldr"><span class="v2-lda">'+ic("Chantiers",1.6)+"<span>"+esc(adr||"Téléphone du client")+"</span></span>"+(tel?'<span class="v2-ldp" role="button" tabindex="0" data-v2tel="'+esc(tel)+'">'+ic("tel",1.7)+"Appeler</span>":adr?'<span class="v2-ldp" role="button" tabindex="0" data-v2ya="'+esc(adr)+'">'+ic("nav",1.7)+"Y aller</span>":"")+"</span>";
+  if(L.length)h+='<span class="v2-lds">'+L.join("")+"</span>";
+  var act=x.email===false?"":x.statut==="issued"||x.statut==="created"?"Envoyer":x.statut==="sent"?"Relancer":"";
+  h+='<span class="v2-ldb"><span class="v2-ldo'+(act?" v2-ldg":"")+'" role="button" tabindex="0" data-v2lo="'+ii+'">Ouvrir le devis →</span>'+(act?'<span class="v2-ldo" role="button" tabindex="0" data-v2lenv="'+esc(String(x.id))+'" data-a="'+act+'">'+act+" →</span>":"")+"</span></span>";return h}
+/* envoi depuis la carte : 1er appui = « Confirmer l'envoi », 2e appui = envoi par e-mail (même route que la fiche du devis) */
+function ldEnvoi(b){var id=b.dataset.v2lenv,a=b.dataset.a;if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent=a==="Relancer"?"Confirmer la relance":"Confirmer l'envoi";clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove("arm");b.textContent=a+" →"},4000);return}
+  clearTimeout(b._t);if(!window.PCV||!PCV.faAct||b.classList.contains("enc"))return;b.classList.add("enc");b.textContent="Envoi…";
+  PCV.faAct("send",id).then(function(){var D=dvVrai()||[],x=D.filter(function(y){return String(y.id)===String(id)})[0];if(x){x.statut="sent";x.envoye_le=new Date().toISOString()}if(X.toast)X.toast(a==="Relancer"?"Relance envoyée":"Devis envoyé","Le client le reçoit par e-mail.");remplir(courant())},
+    function(e){b.classList.remove("enc","arm");b.textContent=a+" →";if(X.toast)X.toast("Pas envoyé",String(e&&e.message||"Réessayez dans un instant."))})}
+function ldHTML(v,o,ii){if(v==="devis"&&o.dv)return ldDvHTML(o.dv,ii);var dos=ldDos(v,o),c=v==="chantiers"?chPar(o.t):null,adr=(dos&&dos.adr?String(dos.adr):c&&c.v?String(c.v):"").replace(/^\[[^\]]*\],?\s*/,""),tl=dos?String(dos.tel||""):c?String(c.tel||""):"",tel=tl.replace(/\D/g,"").length>=10?tl.replace(/[^\d+]/g,""):"",L=[];
   if(v==="devis"||v==="predevis"){var dv=dvDe(o),Lg=dv&&dv.L||[];if(Lg.length){var vu={},N=[];Lg.forEach(function(l){var t=String(l.d||l.t||"").split(/[,(]/)[0].trim();if(t&&!vu[t.toLowerCase()]){vu[t.toLowerCase()]=1;N.push(t)}});
     var ht=Lg.reduce(function(a,l){return a+(+l.q||0)*(+l.p||0)},0);L.push('<b>'+plu(Lg.length,"poste")+"</b> · "+esc(N.slice(0,3).join(", ")+(N.length>3?" …":"")));if(ht)L.push(esc(eur(ht))+" HT")}}
   if(v==="chantiers"&&c){if(c.t)L.push(esc(c.t));if(c.dates)L.push("Dates : "+esc(c.dates));var en=chEnsuite(chV2(c.id));if(en)L.push("Ensuite : <b>"+esc(en.t)+"</b>")}
@@ -1334,14 +1352,22 @@ function ldHTML(v,o,ii){var dos=ldDos(v,o),c=v==="chantiers"?chPar(o.t):null,adr
   if(adr||tel)h+='<span class="v2-ldr"><span class="v2-lda">'+ic("Chantiers",1.6)+"<span>"+esc(adr||"Téléphone")+"</span></span>"+(tel?'<span class="v2-ldp" role="button" tabindex="0" data-v2tel="'+esc(tel)+'">'+ic("tel",1.7)+"Appeler</span>":adr&&dos&&dos.adr&&!/\[/.test(adr)?'<span class="v2-ldp" role="button" tabindex="0" data-v2ya="'+esc(adr)+'">'+ic("nav",1.7)+"Y aller</span>":"")+"</span>";
   if(L.length)h+='<span class="v2-lds">'+L.map(function(x){return "<span>"+x+"</span>"}).join("")+"</span>";
   h+='<span class="v2-ldb"><span class="v2-ldo" role="button" tabindex="0" data-v2lo="'+ii+'">Ouvrir '+esc(LDN[v]||"la fiche")+" →</span></span></span>";return h}
+/* 31/12 Cyril « l'ouverture et la fermeture ne sont pas terribles » : la carte s'ouvre et se referme en glissant (hauteur animée), une seule ouverte à la fois */
+function ldAnim(el,de,a,fin){var t0=null,du=320,ez=function(p){return 1-Math.pow(1-p,3)};if(el._ldA)cancelAnimationFrame(el._ldA);el.style.setProperty("overflow","hidden","important");
+  (function pas(ts){if(t0==null)t0=ts;var p=Math.min(1,(ts-t0)/du),h=de+(a-de)*ez(p);el.style.setProperty("height",h+"px","important");el.style.setProperty("min-height",h+"px","important");
+    if(p<1)el._ldA=requestAnimationFrame(pas);else{el._ldA=0;el.style.removeProperty("overflow");fin&&fin()}})(performance.now())}
+function ldFerme(x){var h0=x.offsetHeight;x.classList.add("ldf");var cible=x._ldh&&/px$/.test(x._ldh)?parseFloat(x._ldh):(function(){x.classList.remove("ouv");x.style.setProperty("height","auto","important");x.style.setProperty("min-height","0","important");var hh=x.offsetHeight;x.classList.add("ouv");return hh})();
+  ldAnim(x,h0,cible,function(){x.classList.remove("ouv","ldf");if(x._ldh!=null&&x._ldh!==""){x.style.setProperty("height",x._ldh,"important");x.style.setProperty("min-height",x._ldh,"important")}else{x.style.removeProperty("height");x.style.removeProperty("min-height")}x.style.removeProperty("max-height")})}
 function ldBascule(card){var li=card.parentNode,pg=card.closest(".v2-pg"),on=!card.classList.contains("ouv");
-  [].forEach.call(li.querySelectorAll(".v2-l.ouv"),function(x){x.classList.remove("ouv");if(x._ldh!=null){x.style.setProperty("height",x._ldh,"important");x.style.setProperty("min-height",x._ldh,"important")}});
+  [].forEach.call(li.querySelectorAll(".v2-l.ouv"),function(x){ldFerme(x)});
   [].forEach.call(pg.querySelectorAll(".v2-dvx,.v2-dvlk"),function(x){x.classList.toggle("v2-ldc",on)});
-  if(on){card._ldh=card.style.height;card.classList.add("ouv");card.style.setProperty("height","auto","important");card.style.setProperty("max-height","none","important")}
-  var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top);
   if(li._ldS==null)li._ldS=li.classList.contains("v2-scr")?li.style.maxHeight:"";
-  if(on&&li.scrollHeight>dispo+1){li.style.setProperty("max-height",dispo+"px","important");li.classList.add("v2-scr")}else if(!on&&!li._ldS){li.style.removeProperty("max-height");li.classList.remove("v2-scr")}
-  if(on)setTimeout(function(){var r=card.getBoundingClientRect(),l=li.getBoundingClientRect();if(r.bottom>l.bottom)li.scrollBy({top:r.bottom-l.bottom+4,behavior:"smooth"});else if(r.top<l.top)li.scrollBy({top:r.top-l.top-4,behavior:"smooth"})},300)}
+  if(!on){if(!li._ldS)setTimeout(function(){if(!li.querySelector(".v2-l.ouv")){li.style.removeProperty("max-height");li.classList.remove("v2-scr")}},340);return}
+  var h0=card.offsetHeight;card._ldh=card.style.height;card.classList.add("ouv");card.style.setProperty("height","auto","important");card.style.setProperty("min-height","0","important");card.style.setProperty("max-height","none","important");var h1=card.offsetHeight;
+  var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top);
+  if(li.scrollHeight>dispo+1){li.style.setProperty("max-height",dispo+"px","important");li.classList.add("v2-scr")}
+  ldAnim(card,h0,h1,function(){card.style.setProperty("height","auto","important");card.style.setProperty("min-height","0","important");
+    var r=card.getBoundingClientRect(),l=li.getBoundingClientRect();if(r.height>l.height-8)li.scrollBy({top:r.top-l.top-4,behavior:"smooth"});else if(r.bottom>l.bottom)li.scrollBy({top:r.bottom-l.bottom+4,behavior:"smooth"});else if(r.top<l.top)li.scrollBy({top:r.top-l.top-4,behavior:"smooth"})})}
 function chV2(id){try{return window.PCCH&&PCCH.v2?PCCH.v2(id):null}catch(_){return null}}
 function chHeroG(){var C=X.CH||{},tot=0,enc=0;Object.keys(C).forEach(function(id){if(C[id].st==="done")return;enc++;var f=chV2(id);if(f&&f.rest>0)tot+=f.rest});
   var h=chHeroN(),E=eurE(tot);return {det:enc+" en cours",g:'<div><span class="v2-cap">À encaisser</span><span class="g">'+esc(eur(tot))+"</span></div>",d:h?'<div class="d"><span class="v2-cap">Prochain jour</span><b>'+esc(h)+"</b></div>":""}}
@@ -2224,6 +2250,7 @@ V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest(".v2-pg");i
   if((b=t.closest("[data-v2o]"))){var T=pg._T&&pg._T[+b.dataset.v2o];vibre();if(T&&T.go){T.go();remplir(v);return}if(v==="factures"&&FAREC){FAREC=0;ssS("pc-v2-farec","0")}if(T&&T.el&&!T.el.isConnected){var T2=lireTabs(v,vueOld(v))[+b.dataset.v2o];if(T2)T=T2}if(T&&T.el){T.el.click();[0,120,400].forEach(function(ms){setTimeout(function(){remplir(v)},ms)})}return}
   if(t.closest("[data-v2tel]")){vibre();location.href="tel:"+t.closest("[data-v2tel]").dataset.v2tel;return}
   if(t.closest(".v2-ld [data-v2ya]"))return;
+  if(t.closest("[data-v2lenv]")){vibre();ldEnvoi(t.closest("[data-v2lenv]"));return}
   if((b=t.closest("[data-v2l]"))&&b.querySelector(".v2-ld")&&!t.closest("[data-v2lo]")&&!R.classList.contains("v2-grand")){vibre();ldBascule(b);return}
   if((b=t.closest("[data-v2l]"))){var o=pg._L&&pg._L[+b.dataset.v2l];vibre();if(o&&o.go){o.go();return}var el=o&&ligneVive(o);if(el&&el.dataset.rfg&&el.dataset.rfg.indexOf("px:")===0){var k=el.dataset.rfg.slice(3),Vo=el.closest(".view")||d,px=$$("[data-rfpx]",Vo).filter(function(x){return x.dataset.rfpx===k})[0];if(px)el=px}if(el){el.click();[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}return}
   if((b=t.closest("[data-v2g]"))){vibre();R.classList.toggle("v2-grand",b.dataset.v2g==="1");remplir(v);pg.scrollTop=0;return}
