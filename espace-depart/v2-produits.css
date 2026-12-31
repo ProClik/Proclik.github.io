@@ -1,0 +1,50 @@
+/* 31/12 nouvelle page Produits (téléphone) : voir v2-produits.js. Préfixe renforcé : v2-accueil-copie.css pose des règles très fortes. */
+html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx .v2-tt{transition:max-height .3s cubic-bezier(.3,.7,.2,1),opacity .22s,margin .3s;overflow:hidden}
+html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx.pdl-rep .v2-tt{max-height:0!important;opacity:0;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;border-width:0!important;box-shadow:none!important}
+#v2 .v2-pdx .pdl-list{position:absolute;left:16px;right:16px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:y proximity;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent);scrollbar-width:none;transition:top .3s cubic-bezier(.3,.7,.2,1),height .3s cubic-bezier(.3,.7,.2,1);padding-bottom:10px;box-sizing:border-box}
+#v2 .v2-pdx .pdl-list::-webkit-scrollbar{display:none}
+#v2 .v2-pdx .pdl-s,#v2 .v2-pdx .pdl-s0{position:relative}
+#v2 .v2-pdx .pdl-ft{position:sticky;top:0;z-index:2;background:var(--cp-pg,var(--v-bg,#F4F5F8));font-size:13px;font-weight:600;line-height:1;color:var(--cp-mu2,#6E7075);padding:12px 6px 8px;display:flex;justify-content:space-between}
+#v2 .v2-pdx .pdl-s:first-child .pdl-ft,#v2 .v2-pdx .pdl-s0+.pdl-s .pdl-ft{padding-top:4px}
+#v2 .v2-pdx .pdl-ft em{font-style:normal;font-weight:500;color:var(--cp-mu,#9C9DA2)}
+#v2 .v2-pdx .pdl-r{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;height:78px;margin:0 0 10px;padding:0 14px 0 10px;border-radius:20px;
+  background:var(--cp-bloc,var(--v-cd,#fff));box-shadow:var(--cp-sh,0 1px 2px rgba(20,25,40,.06));border:1px solid var(--cp-bd,#E6E7EC);cursor:pointer;scroll-snap-align:start;scroll-margin-top:34px;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+#v2 .v2-pdx .pdl-s0 .pdl-r{scroll-margin-top:0}
+#v2 .v2-pdx .pdl-r:active{transform:scale(.99)}
+#v2 .v2-pdx .pdl-r[hidden],#v2 .v2-pdx .pdl-s[hidden],#v2 .v2-pdx .pdl-s0[hidden],#v2 .v2-pdx .pdl-rien[hidden]{display:none}
+#v2 .v2-pdx .pdl-r .ic{width:44px;height:44px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--cp-ac,#151B2A) 7%,var(--cp-bloc,#fff));color:var(--cp-ac,#151B2A)}
+#v2 .v2-pdx .pdl-r .ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#v2 .v2-pdx .pdl-r .x{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#v2 .v2-pdx .pdl-r .x b{font-size:14.5px;line-height:1.22;font-weight:600;color:var(--cp-tx,#26272B);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#v2 .v2-pdx .pdl-r .x em{font-style:normal;font-size:12px;line-height:1.25;color:var(--cp-mu2,#6E7075);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2 .v2-pdx .pdl-r .x em strong{font-weight:600;color:var(--cp-tx,#26272B)}
+#v2 .v2-pdx .pdl-r .p{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+#v2 .v2-pdx .pdl-pv{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05}
+#v2 .v2-pdx .pdl-pn{display:flex;align-items:baseline;white-space:nowrap;font-size:17px;font-weight:700;color:var(--cp-tx,#26272B);letter-spacing:-.01em}
+#v2 .v2-pdx .pdl-pn small{font-size:12px;font-weight:600}
+#v2 .v2-pdx .pdl-pv u{text-decoration:none;font-size:10px;font-weight:600;color:var(--cp-mu,#9C9DA2);margin-top:1px;white-space:nowrap}
+#v2 .v2-pdx .pdl-tag{font-style:normal;font-size:10.5px;font-weight:600;line-height:1;padding:3px 7px;border-radius:7px;margin-top:2px;color:var(--cp-mu2,#6E7075);background:color-mix(in srgb,var(--cp-tx,#26272B) 6%,transparent);white-space:nowrap}
+#v2 .v2-pdx .pdl-tag.po{color:#8A6A2C;background:color-mix(in srgb,#C9A15A 18%,transparent)}
+#v2 .v2-pdx .pdl-a .pdl-pt{width:8px;height:8px;border-radius:50%;background:var(--v-pastille,#E5484D);flex:none}
+#v2 .v2-pdx .pdl-rien{padding:30px 10px;text-align:center;font-size:14px;color:var(--cp-mu2,#6E7075)}
+#v2 .v2-pdx .pdl-grip{all:unset;position:absolute;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:color-mix(in srgb,var(--cp-tx,#26272B) 28%,transparent);z-index:7;opacity:0;pointer-events:none;transition:top .3s cubic-bezier(.3,.7,.2,1),opacity .2s;cursor:pointer}
+#v2 .v2-pdx .pdl-grip:after{content:"";position:absolute;inset:-14px -40px}
+#v2 .v2-pdx .pdl-grip.on{opacity:1;pointer-events:auto}
+/* loupe dans le titre ; en recherche, le champ prend la ligne du titre */
+#v2 .v2-pdx .pdl-lp{display:flex;align-items:center;gap:6px;margin-left:auto}
+#v2 .v2-pdx .pdl-lp button{all:unset;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--cp-cs,#F5F5F9);color:var(--cp-tx,#26272B);cursor:pointer;flex:none}
+#v2 .v2-pdx .pdl-lp button svg{width:16px;height:16px}
+#v2 .v2-pdx .pdl-in,#v2 .v2-pdx .pdl-x{display:none!important}
+#v2 .v2-pdx.pdl-q .v2-hd>b,#v2 .v2-pdx.pdl-q .v2-hd>span:not(.sp):not(.pdl-lp),#v2 .v2-pdx.pdl-q .pdl-lpb{display:none!important}
+#v2 .v2-pdx.pdl-q .pdl-lp{flex:1;margin-left:0}
+#v2 .v2-pdx.pdl-q .pdl-in{display:block!important;flex:1;min-width:0;height:34px;border:0;border-radius:17px;padding:0 14px;background:var(--cp-cs,#F5F5F9);color:var(--cp-tx,#26272B);font:inherit;font-size:16px;outline:none}
+#v2 .v2-pdx.pdl-q .pdl-x{display:flex!important}
+/* petits téléphones (iPhone SE) : le bloc des chiffres se resserre, rien n'est retiré */
+@media (max-height:700px){
+ html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx .v2-tt .v2-hd{padding-top:7px!important;padding-bottom:7px!important;min-height:0!important}
+ html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx .v2-tt .v2-hero{min-height:0!important;height:auto!important}
+ html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx .v2-tt .v2-hcc{padding:8px 12px 9px!important;gap:1px!important;min-height:0!important}
+ html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx .v2-tt .v2-hcc>b{font-size:19px!important;line-height:1.15!important;margin:2px 0 0!important}
+ html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx .v2-tt .v2-hcc .v2-cap,html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx .v2-tt .v2-hcc .v2-hsub{font-size:10.5px!important;margin:0!important}
+}
