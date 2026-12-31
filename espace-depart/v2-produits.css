@@ -35,11 +35,16 @@ html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx.pdl-rep .v2-tt{max-height:0!important;opa
 #v2 .v2-pdx .pdl-lp{display:flex;align-items:center;gap:6px;margin-left:auto}
 #v2 .v2-pdx .pdl-lp button{all:unset;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--cp-cs,#F5F5F9);color:var(--cp-tx,#26272B);cursor:pointer;flex:none}
 #v2 .v2-pdx .pdl-lp button svg{width:16px;height:16px}
-#v2 .v2-pdx .pdl-in,#v2 .v2-pdx .pdl-x{display:none!important}
-#v2 .v2-pdx.pdl-q .v2-hd>b,#v2 .v2-pdx.pdl-q .v2-hd>span:not(.sp):not(.pdl-lp),#v2 .v2-pdx.pdl-q .pdl-lpb{display:none!important}
-#v2 .v2-pdx.pdl-q .pdl-lp{flex:1;margin-left:0}
-#v2 .v2-pdx.pdl-q .pdl-in{display:block!important;flex:1;min-width:0;height:34px;border:0;border-radius:17px;padding:0 14px;background:var(--cp-cs,#F5F5F9);color:var(--cp-tx,#26272B);font:inherit;font-size:16px;outline:none}
-#v2 .v2-pdx.pdl-q .pdl-x{display:flex!important}
+/* une seule case pour écrire : celle du clavier de l'Espace ; la case de la page reste invisible (elle reçoit le texte) */
+#v2 .v2-pdx .pdl-in{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;border:0!important;padding:0!important;right:0;top:0}
+#v2 .v2-pdx .pdl-lp{position:relative}
+#v2 .v2-pdx .pdl-k{display:none!important;width:auto!important;max-width:160px;flex:none;height:30px!important;border-radius:15px!important;padding:0 6px 0 12px!important;gap:6px;background:var(--cp-ac,#151B2A)!important;color:var(--cp-acT,#fff)!important;font-size:13.5px;font-weight:600}
+#v2 .v2-pdx .pdl-k span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2 .v2-pdx .pdl-k i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,currentColor 22%,transparent);flex:none}
+#v2 .v2-pdx .pdl-k i svg{width:11px;height:11px}
+#v2 .v2-pdx.pdl-f:not(.pdl-tape) .pdl-k{display:flex!important}
+html:not(.zz) #v2#v2#v2 .v2-pg.v2-pdx .pdl-k span{color:var(--cp-acT,#fff)!important;-webkit-text-fill-color:var(--cp-acT,#fff)!important;opacity:1!important;font-size:13.5px!important;font-weight:600!important;overflow:visible;text-overflow:clip;margin:0 7px 0 0!important;padding:0!important}
+#v2 .v2-pdx.pdl-f .pdl-lpb{display:none!important}
 /* petits téléphones (iPhone SE) : le bloc des chiffres se resserre, rien n'est retiré */
 @media (max-height:700px){
  html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx .v2-tt .v2-hd{padding-top:7px!important;padding-bottom:7px!important;min-height:0!important}

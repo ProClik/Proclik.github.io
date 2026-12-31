@@ -42,15 +42,17 @@
   V.RENDU.produits = function (v, el) {
     var h = r0(v, el);
     var A = null; try { A = window.PCPROD && PCPROD.v2 && PCPROD.v2(); } catch (e) {}
-    if (!actif(el) || !A || A.seg !== 'produit' || h == null || h.indexOf('v2-cartes') < 0) { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-q'); return h; }
+    if (!actif(el) || !A || A.seg !== 'produit' || h == null || h.indexOf('v2-cartes') < 0) { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
     var Ls = el._L || [], P = A.L || [], t = d.createElement('template'); t.innerHTML = h;
     var li = t.content.querySelector('.v2-cartes'); if (!li || P.length !== Ls.length) { el.classList.remove('v2-pdx'); return h; }
     var hd = t.content.querySelector('.v2-tt .v2-hd'), ag = hd && hd.querySelector('.v2-ag');
     if (hd) {
       var lp = d.createElement('span'); lp.className = 'pdl-lp'; lp.innerHTML =
+        '<button type="button" class="pdl-k" data-pdlk="1" aria-label="Modifier la recherche"><span>' + esc(Q) + '</span><i data-pdlq="0" aria-label="Enlever la recherche">' + V.ic('croix', 2) + '</i></button>' +
         '<button type="button" class="pdl-lpb" data-pdlq="1" aria-label="Chercher un produit">' + V.ic('loupe', 1.8) + '</button>' +
-        '<input type="search" class="pdl-in" data-pdli="1" placeholder="Chercher un produit" enterkeyhint="search" autocomplete="off" value="' + esc(Q) + '">' +
-        '<button type="button" class="pdl-x" data-pdlq="0" aria-label="Fermer la recherche">' + V.ic('croix', 1.8) + '</button>';
+        '<input type="search" class="pdl-in" data-pdli="1" aria-label="Chercher un produit" placeholder="Chercher un produit" enterkeyhint="search" autocomplete="off" value="' + esc(Q) + '">';
+      /* 31/12 20h51 Cyril : une seule case pour écrire = celle du clavier de l'Espace (en bas) ; le titre dit combien de produits correspondent */
+      var dt = hd.querySelector(':scope>span:not(.sp)'); if (dt) { dt.classList.add('pdl-dt'); dt.setAttribute('data-pdl0', dt.textContent); }
       hd.insertBefore(lp, ag || null);
     }
     var tete = '', G = [], GI = {};
@@ -102,19 +104,21 @@
     });
     var s0 = el.querySelector('.pdl-s0'); if (s0) s0.hidden = !!q;
     var z = el.querySelector('.pdl-rien'); if (z) z.hidden = n > 0;
+    var dt = el.querySelector('.pdl-dt'); if (dt) dt.textContent = q ? '· ' + (n ? n + ' trouvé' + (n > 1 ? 's' : '') : 'aucun') : dt.getAttribute('data-pdl0');
+    var k = el.querySelector('.pdl-k span'); if (k) k.textContent = Q.trim();
+    el.classList.toggle('pdl-f', !!q);
   }
   function pose(el) {
     var L = el.querySelector('.pdl-list'); if (!L) return;
     var tt = el.querySelector('.v2-tt');
     if (el._pdlR) { el.classList.add('pdl-rep'); if (tt) tt.style.maxHeight = '0px'; }
-    el.classList.toggle('pdl-q', !!el._pdlQ);
     if (Q) filtre(el);
     place(el, false);
     if (el._pdlS) L.scrollTop = el._pdlS;
     var y0 = L.scrollTop;
     L.addEventListener('scroll', function () {
       var y = L.scrollTop; el._pdlS = y;
-      if (!el.classList.contains('pdl-rep') && y - y0 > 24 && y > 30 && !el._pdlQ) { range(el, true); y0 = y; }
+      if (!el.classList.contains('pdl-rep') && y - y0 > 24 && y > 30) { range(el, true); y0 = y; }
       else if (el.classList.contains('pdl-rep') && y <= 0) { range(el, false); y0 = 0; }
       else if (y < y0) y0 = y;
       if (!el.classList.contains('pdl-rep')) el.querySelector('.pdl-grip').classList.toggle('on', y > 2 && el.classList.contains('pdl-tire'));
@@ -128,11 +132,13 @@
   d.addEventListener('click', function (e) {
     var t = e.target; if (!t.closest) return;
     var g = t.closest('[data-pdlg]'); if (g) { e.stopPropagation(); var el = g.closest('.v2-pg'); range(el, false); return; }
-    var q = t.closest('[data-pdlq]'); if (q) {
-      e.stopPropagation(); var pg = q.closest('.v2-pg'), oui = q.getAttribute('data-pdlq') === '1'; pg._pdlQ = oui; pg.classList.toggle('pdl-q', oui);
-      var inp = pg.querySelector('.pdl-in'); if (oui) { if (pg.classList.contains('pdl-rep')) range(pg, false); if (inp) inp.focus(); } else { Q = ''; if (inp) inp.value = ''; filtre(pg); }
+    var q = t.closest('[data-pdlq],[data-pdlk]'); if (q) {
+      e.stopPropagation(); var pg = q.closest('.v2-pg'), inp = pg.querySelector('.pdl-in');
+      if (q.getAttribute('data-pdlq') === '0') { Q = ''; if (inp) inp.value = ''; filtre(pg); var L0 = pg.querySelector('.pdl-list'); if (L0) L0.scrollTop = 0; return; }
+      if (pg.classList.contains('pdl-rep')) range(pg, false); pg.classList.add('pdl-tape'); if (inp) inp.focus();
     }
   }, true);
+  d.addEventListener('pc-sxferme', function (e) { var i = e.target; if (i && i.matches && i.matches('[data-pdli]')) { Q = i.value || ''; var pg = i.closest('.v2-pg'); pg.classList.remove('pdl-tape'); filtre(pg); } }, true);
   d.addEventListener('input', function (e) { var i = e.target; if (!i.matches || !i.matches('[data-pdli]')) return; Q = i.value; var pg = i.closest('.v2-pg'); filtre(pg); var L = pg.querySelector('.pdl-list'); if (L) L.scrollTop = 0; });
   addEventListener('resize', function () { d.querySelectorAll('.v2-pg.v2-pdx').forEach(function (el) { place(el, false); }); });
 })();
