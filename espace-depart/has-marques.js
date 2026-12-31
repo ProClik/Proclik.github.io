@@ -163,7 +163,12 @@ function passe(){prevu=false;var M=AN;AN=new Map();var vu=new Map(),CA=cache();
     if(t[3])for(var p=a.previousElementSibling,k2=0;p&&k2<40;p=p.previousElementSibling,k2++)teste(p,t)})});AD=new Map()}
 window.PCHASM=tout;window.PCHASR=rattrape;window.PCHAST=T;
 var MO=window.PCMutationObserverOrig||window.MutationObserver;
+/* 31/12 nouvel Espace détaché : ce qui change DANS le nouvel Espace (#v2) n'est jamais marqué (bulle) ; seules les conditions
+   qui parlent du nouvel Espace (une seule : html:has(.v2-ndw), posée sur <html>) sont regardées, sur <html> : plus de travail de l'ancien à chaque geste */
+var V2R=T.filter(function(t){return t[4].some(function(k){return /v2/.test(k)})}),V2E=null;
+function dansV2(t){if(!V2E||!V2E.isConnected)V2E=d.getElementById("v2");return !!(V2E&&t&&V2E!==t&&V2E.contains(t))}
 var mo=new MO(function(R){if((DN.size||DA.size)&&!cache())rattrape();for(var i=0;i<R.length;i++){var r=R[i],t=r.target;
+  if(dansV2(t)){if(V2R.length&&(r.type==="childList"||(r.type==="attributes"&&r.attributeName==="class"))){for(var w=0;w<V2R.length;w++)K.add(V2R[w]);ici(H)}continue}
   if(r.type==="attributes"){var an=r.attributeName;if(an==="style")continue;
     if(an==="class"){var o=String(r.oldValue||"").split(/\s+/),c=t.classList,ch=false;o.forEach(function(x){if(x&&!/^pc[mh]-/.test(x)&&!c.contains(x)){veut("."+x);ch=true}});for(var q=0;q<c.length;q++)if(!/^pc[mh]-/.test(c[q])&&o.indexOf(c[q])<0){veut("."+c[q]);ch=true}if(!ch)continue;de(t);neuf(t,K)}
     else{veut("@"+an);de(t)}neuf(t,K);ici(t)}
