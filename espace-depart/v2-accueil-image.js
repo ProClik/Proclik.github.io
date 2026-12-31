@@ -135,8 +135,8 @@ function placer(el){if(MAT())return;
   if(document.documentElement.classList.contains("v2-cp")&&T.length){var a=el.querySelector(".v2-afB");if(a)a.style.height="";t.style.display="";
     var top=T[0].getBoundingClientRect().top,rm=Math.round(pl.getBoundingClientRect().top-12-top);
     /* 29/12 Cyril : les tuiles descendent jusqu'à 12 px du + sur toutes les tailles ; petite tuile (SE) = l'essentiel (cpse), grande = on montre plus (cpbig) */
-    if(rm<88)t.style.display="none";else{t.style.setProperty("height","auto","important");t.style.setProperty("max-height","none","important");
-      Array.prototype.forEach.call(T,function(e){e.style.setProperty("height",rm+"px","important");e.style.setProperty("max-height",rm+"px","important");e.classList.toggle("cpse",rm<150);e.classList.toggle("cpbig",rm>=225)})}
+    /* 31/12 vidéo de Cyril : près du seuil, la tuile Demain changeait de forme à l'arrivée (fantôme « Ensuite » puis non) → seuil avec une marge */if(el._cpb==null||rm>=233||rm<217)el._cpb=rm>=225;if(rm<88)t.style.display="none";else{t.style.setProperty("height","auto","important");t.style.setProperty("max-height","none","important");
+      Array.prototype.forEach.call(T,function(e){e.style.setProperty("height",rm+"px","important");e.style.setProperty("max-height",rm+"px","important");e.classList.toggle("cpse",rm<150);e.classList.toggle("cpbig",el._cpb)})}
     cpTaille(el);return}
   if(getComputedStyle(t).display==="none"||!T.length){cpTaille(el);return}
   var r=T[0].getBoundingClientRect(),h=Math.min(Math.round(pl.getBoundingClientRect().top-12-r.top),Math.round(r.width));if(h<=r.height+4){cpTaille(el);return}
