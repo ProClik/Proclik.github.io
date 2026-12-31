@@ -59,7 +59,7 @@ var EX=[{c:'EX-BA13',d:'Plaque BA13 standard 120 × 250',u:'u',p:7.9,i:'ba13',k:
  {c:'EX-BA13H',d:'Plaque BA13 hydro 120 × 250',u:'u',p:11.4,i:'ba13',k:'produit',f:'Plaques et cloisons',ex:1},
  {c:'EX-M48',d:'Montant M48 · 3 m',u:'u',p:4.2,i:'ossature',k:'produit',f:'Ossature',ex:1},
  {c:'EX-R48',d:'Rail R48 · 3 m',u:'u',p:3.6,i:'ossature',k:'produit',f:'Ossature',ex:1},
- {c:'EX-L45',d:'Laine minérale 45 mm',u:'m²',p:4.1,i:'laine',k:'produit',f:'Isolation',ex:1},
+ {c:'EX-L45',d:'Laine minérale 45 mm',u:'m²',cond:'rouleau de 7,2 m²',p:4.1,i:'laine',k:'produit',f:'Isolation',ex:1},
  {c:'EX-TTPC',d:'Vis TTPC 25 · boîte de 1 000',u:'boîte',p:14.9,i:'vis',k:'produit',f:'Visserie et fixations',ex:1},
  {c:'EX-BJ',d:'Bande à joint · rouleau 150 m',u:'rouleau',p:6.5,i:'bande',k:'produit',f:'Enduits et bandes',ex:1},
  {c:'EX-EJ',d:'Enduit à joint · sac de 25 kg',u:'sac',p:19.8,i:'enduit',k:'produit',f:'Enduits et bandes',ex:1},
@@ -542,7 +542,8 @@ window.PCPROD.v2=function(){if(seg==='cliky'&&enDirect()&&!BC.articles){chargerB
    L.push({t:'Prix changés par Cliky',s:[nV?nV+' à vérifier':'',nM?nM+' prix changé'+(nM>1?'s':''):'',nN?nN+' produit'+(nN>1?'s':'')+' ajouté'+(nN>1?'s':''):''].filter(Boolean).join(' · '),r:!!nV,a:['data-prmaj','']})}
   var P=chercher('').filter(function(p){var g=genre(p);return g==='produit'||g==='prestation'}),G={};P.forEach(function(p){var f=famille(p);(G[f]=G[f]||[]).push(p)});
   FAMS.concat(Object.keys(G).filter(function(f){return FAMS.indexOf(f)<0})).forEach(function(f){(G[f]||[]).forEach(function(p){
-   L.push({t:p.d,s:[p.x,f].filter(Boolean).join(' · ')+(p.ex?' · exemple':''),v:prix(p.p),a:['data-prod',p.c]})})})}
+   L.push({t:p.d,s:[p.x,f].filter(Boolean).join(' · ')+(p.ex?' · exemple':''),v:prix(p.p),a:['data-prod',p.c],
+    /* 31/12 nouvelle page Produits (v2-produits.js) : famille, icône, unité, emballage, pose ou fourniture */ pd:{f:f,i:icone(icoDe(p)),u:p.u||'',cond:p.cond||'',p:+p.p||0,g:genre(p),x:p.x||''}})})})}
  if(seg==='cliky'&&BC.articles)BC.articles.forEach(function(x){L.push({t:x.d,s:[x.cond,nomFourA(x),x.modifie?'votre prix':x.ajoute?'ajouté par vous':x.provisoire?'prix provisoire':''].filter(Boolean).join(' · '),v:prix(x.pc),a:['data-bc',x.c]})});
  return {seg:seg,n:nP+nS,nU:nU,L:L,tabs:[['produit','Mes produits',nP+nS],['prix','Mes prix',nU],['cliky','Base Cliky',enDirect()&&BC.articles?BC.articles.length:0]],
   seg2:function(k){seg=k;lsS('pc-prod-seg',seg);vue()}}};
