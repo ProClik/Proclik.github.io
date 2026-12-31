@@ -134,7 +134,9 @@ function dessiner(){
   /* les pages : celle du centre et ses voisines suivent la roue (1 cran de roue = 1 écran) */
   var i0=Math.floor(POS),f=POS-i0,need={};need[((i0%N)+N)%N]=1;if(f>0.001)need[(((i0+1)%N)+N)%N]=1;
   L.forEach(function(p,i){var el=PAGE[p[0]];if(!need[i]){if(el&&!el.hidden)el.hidden=true;return}
-    el=page(p[0]);var o=wrap(i-POS);el.style.transform=VERT?"translate3d(0,"+(o*W).toFixed(2)+"px,0)":"translate3d("+(o*W).toFixed(2)+"px,0,0)";if(el.hidden)el.hidden=false})}
+    el=page(p[0]);var o=wrap(i-POS);el.style.transform=VERT?"translate3d(0,"+(o*W).toFixed(2)+"px,0)":"translate3d("+(o*W).toFixed(2)+"px,0,0)";if(el.hidden){el.hidden=false;
+      /* 31/12 vidéo Cyril : la page Devis arrive déjà complète (carte du lien comprise, sans fondu) au lieu de se compléter 0,5 s après l'arrivée */
+      if(p[0]==="devis"&&!el.querySelector(".v2-dvlk")){el._lkSa=1;dvAjuste(el)}}})}
 
 /* ---------- les pages ---------- */
 var RENDU={};/* v → fonction(el) qui dessine la page avec les vraies données */
@@ -151,9 +153,12 @@ function bez(x1,y1,x2,y2){function a(a1,a2){return 1-3*a2+3*a1}function b(a1,a2)
   function cal(t,a1,a2){return((a(a1,a2)*t+b(a1,a2))*t+c(a1))*t}function sl(t,a1,a2){return 3*a(a1,a2)*t*t+2*b(a1,a2)*t+c(a1)}
   return function(x){if(x<=0)return 0;if(x>=1)return 1;var t=x;for(var i=0;i<8;i++){var s=sl(t,x1,x2);if(Math.abs(s)<1e-6)break;t-=(cal(t,x1,x2)-x)/s}return cal(t,y1,y2)}}
 var EASE=bez(.32,.72,0,1),RAF=0,ANIM=null;
-function va(cible,dur){cancelAnimationFrame(RAF);var p0=POS,t0=performance.now();dur=dur||340;ANIM={c:cible};
-  (function pas(ts){var k=Math.min(1,(ts-t0)/dur);POS=p0+(cible-p0)*EASE(k);dessiner();if(k<1){RAF=requestAnimationFrame(pas);return}
-    POS=cible;ANIM=null;arrive()})(t0)}
+/* 31/12 12h28 vidéo Cyril (« pas fluide », « les blocs sautent ») : sur un iPhone occupé, une image arrive parfois 0,1 à 0,4 s en retard ;
+   le temps d'une animation n'avance plus de plus de 34 ms d'une image à l'autre, sinon tout le mouvement passait en 1 ou 2 images (saut) */
+function horl(){var t=0,l=null;return function(ts){if(l!=null){var dt=ts-l;if(dt>0)t+=Math.min(dt,34)}l=ts;return t}}
+function va(cible,dur){cancelAnimationFrame(RAF);var p0=POS,H=horl();dur=dur||340;ANIM={c:cible};
+  (function pas(ts){var k=Math.min(1,H(ts)/dur);POS=p0+(cible-p0)*EASE(k);dessiner();if(k<1){RAF=requestAnimationFrame(pas);return}
+    POS=cible;ANIM=null;arrive()})(performance.now())}
 function arrive(){if(EVF)evFerme(true);if(FP)fpFerme(true);var vn=L[((Math.round(POS)%N)+N)%N][0];hpFerme(vn);if(R.classList.contains("v2-grand")&&courant()!==L[((Math.round(POS)%N)+N)%N][0])R.classList.remove("v2-grand");var n=((Math.round(POS)%N)+N)%N;POS=n;CUR=n;dessiner();nbPlus();var v=courant();ssS("pc-v2-v",v);plusMaj();
   /* 25/12 fluidité : la page est posée tout de suite ; l'ancienne page (données, boutons) s'ouvre dessous juste APRÈS l'image d'arrivée,
      sinon son dessin (0,1-0,4 s sur un téléphone lent) figeait la dernière image du glissé */
@@ -561,8 +566,8 @@ function plusMaj(){}
   function ouvre(){plus._long=true;vibre();ch=null;dx=0;
     G=d.createElement("div");G.className="v2-gt";G.innerHTML='<svg class="v2-gts" aria-hidden="true"><path/></svg>'+
       '<span class="v2-gtb v2-gtl">'+ic("mic",1.6)+'</span>'+(scanOk()?'<span class="v2-gtb v2-gtr">'+ic("scan",1.6)+"</span>":"");
-    R.appendChild(G);R.classList.toggle("v2-gto",true);k=0;var t0=performance.now();
-    (function an(ts){var p=Math.min(1,(ts-t0)/500);k=1-Math.pow(1-p,3);dessine();if(G&&p<1)raf=requestAnimationFrame(an)})(t0)}
+    R.appendChild(G);R.classList.toggle("v2-gto",true);k=0;var H=horl();
+    (function an(ts){var p=Math.min(1,H(ts)/500);k=1-Math.pow(1-p,3);dessine();if(G&&p<1)raf=requestAnimationFrame(an)})(performance.now())}
   function dessine(){if(!G)return;var r=plus.getBoundingClientRect(),o=G.getBoundingClientRect(),cx=r.left+r.width/2-o.left,cy=r.top+r.height/2-o.top,W=innerWidth,Hh=innerHeight;
     var sv=$(".v2-gts",G);sv.setAttribute("width",W);sv.setAttribute("height",Hh);sv.setAttribute("viewBox","0 0 "+W+" "+Hh);
     var path="",L=[[$(".v2-gtl",G),-1,"mic"],[$(".v2-gtr",G),1,"scan"]];
@@ -1148,7 +1153,7 @@ function dvLien(){try{return localStorage.getItem("pc-v2-lien")||""}catch(_){ret
 function dvLkLigne(){return '<div class="lkr" role="button" tabindex="0" data-v2dv="lk"><span class="li">'+DVSH+'</span><span class="lt"><b>Envie de plus de chantiers ?</b>Vos clients vous écrivent en 1 minute.</span><span class="lg">Partager ›</span></div>'}
 function dvLkCarte(){return '<div class="v2-dvvh"><i class="v2-dvvi" aria-hidden="true"></i><div><b>Envie de plus de chantiers ?</b><span>Partagez votre lien : vos clients vous envoient leur demande en 1 minute.</span></div></div>'+
   '<div class="v2-dvvb"><button type="button" class="go" data-v2dv="lk">'+DVSH+'Partager</button><button type="button" data-v2dv="lkc">Copier</button></div>'}
-function dvLkPose(el){if(!el||el.dataset.v!=="devis"||R.classList.contains("v2-grand")||!el.offsetParent)return;var pt=plus.getBoundingClientRect().top-12;
+function dvLkPose(el){if(!el||el.dataset.v!=="devis"||R.classList.contains("v2-grand")||!el.offsetParent)return;var pt=plus.getBoundingClientRect().top-12;var sa=el._lkSa||!!el.querySelector(".v2-dvlk:not(.v2-ldc)");el._lkSa=0;
   [].forEach.call(el.querySelectorAll(".v2-dvlk"),function(o){o.remove()});
   var setI=function(v,z){var I=v.querySelector(".v2-dvvi");if(!I)return;var w=Math.round(z*1.25);[["height",z],["min-height",z],["max-height",z],["flex-basis",z],["width",w],["min-width",w],["max-width",w]].forEach(function(q){I.style.setProperty(q[0],q[1]+"px","important")});I.style.setProperty("flex-grow","0","important")};
   var grow=function(v){v.classList.add("gv");v.style.setProperty("height",Math.floor(pt-v.getBoundingClientRect().top)+"px","important");
@@ -1160,7 +1165,7 @@ function dvLkPose(el){if(!el||el.dataset.v!=="devis"||R.classList.contains("v2-g
   var li=el.querySelector(".v2-cartes"),vide=!li&&el.querySelector(".v2-dvv");
   if(vide){reset(vide);if(!vide.querySelector(".lkr"))vide.insertAdjacentHTML("beforeend",dvLkLigne());if(pt-vide.getBoundingClientRect().top>=140)grow(vide);else{var l0=vide.querySelector(".lkr");if(l0&&vide.getBoundingClientRect().bottom>pt)l0.remove()}return}
   if(!li||li.classList.contains("v2-scr"))return;
-  var x=d.createElement("div");x.className="v2-dvx v2-dvxi v2-dvlk";x.innerHTML='<div class="v2-cd v2-dvv">'+dvLkCarte()+"</div>";li.after(x);var v=x.firstChild,free=pt-v.getBoundingClientRect().top,il=free>=140?grow(v):0;
+  var x=d.createElement("div");x.className="v2-dvx v2-dvxi v2-dvlk"+(sa?" v2-dvsa":"");x.innerHTML='<div class="v2-cd v2-dvv">'+dvLkCarte()+"</div>";li.after(x);var v=x.firstChild,free=pt-v.getBoundingClientRect().top,il=free>=140?grow(v):0;
   if(il>=90)return;reset(v);if(v.getBoundingClientRect().bottom<=pt)return;
   if(free>=70){v.innerHTML=dvLkLigne();v.classList.add("solo");return}x.remove()}
 function dvLkCopie(u){var fait=function(){if(X.toast)X.toast("Lien copié","Collez-le dans un message à votre client.")},vieux=function(){var t=d.createElement("textarea");t.value=u;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px;top:0";R.appendChild(t);t.select();try{d.execCommand("copy")}catch(_){}R.removeChild(t);fait()};
@@ -1191,7 +1196,7 @@ function dvRacGrow(el){/* 30/12 15h33 Cyril : tuiles des chiffres TOUJOURS la m�
 function hautFit(el){var B=[].slice.call(el.querySelectorAll(".v2-tt .v2-hcc>b"));if(!B.length)return;B.forEach(function(b){b.style.removeProperty("font-size");if(b.querySelector("em"))b.style.setProperty("white-space","normal","important")});B=B.filter(function(b){return !b.querySelector("em")});if(!B.length)return;
   var f=parseFloat(getComputedStyle(B[0]).fontSize)||22,k=0;while(k++<12&&f>13&&B.some(function(b){return b.scrollWidth>b.clientWidth+1})){f-=1;B.forEach(function(b){b.style.setProperty("font-size",f+"px","important")})}}
 function dvAjuste(el){var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
-  var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;/* 31/12 : jamais pendant qu'une carte s'ouvre ou se ferme (sinon elle saute) ; on refait après */if(C.some(function(c){return c._ldA||c.classList.contains("ldf")})){clearTimeout(li._ldR);li._ldR=setTimeout(function(){dvAjuste(el)},380);return}[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
+  var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;/* 31/12 : jamais pendant qu'une carte s'ouvre ou se ferme (sinon elle saute) ; on refait après */if(C.some(function(c){return c._ldA||c.classList.contains("ldf")})){clearTimeout(li._ldR);li._ldR=setTimeout(function(){dvAjuste(el)},380);return}if(el.querySelector(".v2-dvlk:not(.v2-ldc)"))el._lkSa=1;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
   li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){if(!c.classList.contains("ouv"))c.style.height=c.style.minHeight="";c.classList.remove("l3")});
   var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top),g=13;
   var h0=Math.round(Math.max(64,Math.min(78,innerHeight*.082))),k=h0/68;li.style.setProperty("--dvk",k.toFixed(3));
@@ -1353,17 +1358,23 @@ function ldHTML(v,o,ii){if(v==="devis"&&o.dv)return ldDvHTML(o.dv,ii);var dos=ld
   if(L.length)h+='<span class="v2-lds">'+L.map(function(x){return "<span>"+x+"</span>"}).join("")+"</span>";
   h+='<span class="v2-ldb"><span class="v2-ldo" role="button" tabindex="0" data-v2lo="'+ii+'">Ouvrir '+esc(LDN[v]||"la fiche")+" →</span></span></span>";return h}
 /* 31/12 Cyril « l'ouverture et la fermeture ne sont pas terribles » : la carte s'ouvre et se referme en glissant (hauteur animée), une seule ouverte à la fois */
-function ldAnim(el,de,a,fin){var t0=null,du=340,ez=function(p){return 1-Math.pow(1-p,3)};if(el._ldA)cancelAnimationFrame(el._ldA);el.style.setProperty("overflow","hidden","important");
-  el._ldA=-1;(function pas(ts){if(t0==null)t0=ts;if(ts<t0)ts=t0;var p=Math.min(1,(ts-t0)/du),h=de+(a-de)*ez(p);el.style.setProperty("height",h+"px","important");el.style.setProperty("min-height",h+"px","important");
+function ldAnim(el,de,a,fin){var H=horl(),du=340,ez=function(p){return 1-Math.pow(1-p,3)};if(el._ldA)cancelAnimationFrame(el._ldA);el.style.setProperty("overflow","hidden","important");
+  el._ldA=-1;(function pas(ts){var p=Math.min(1,H(ts)/du),h=de+(a-de)*ez(p);el.style.setProperty("height",h+"px","important");el.style.setProperty("min-height",h+"px","important");
     if(p<1)el._ldA=requestAnimationFrame(pas);else{el._ldA=0;el.style.removeProperty("overflow");fin&&fin()}})(performance.now())}
 function ldFerme(x){var h0=x.offsetHeight;x.classList.add("ldf");var cible=x._ldh&&/px$/.test(x._ldh)?parseFloat(x._ldh):(function(){x.classList.remove("ouv");x.style.setProperty("height","auto","important");x.style.setProperty("min-height","0","important");var hh=x.offsetHeight;x.classList.add("ouv");return hh})();
-  ldAnim(x,h0,cible,function(){x.classList.remove("ouv","ldf");if(x._ldh!=null&&x._ldh!==""){x.style.setProperty("height",x._ldh,"important");x.style.setProperty("min-height",x._ldh,"important")}else{x.style.removeProperty("height");x.style.removeProperty("min-height")}x.style.removeProperty("max-height");var lx=x.parentNode,pgx=x.closest(".v2-pg");if(lx&&pgx&&!lx.querySelector(".v2-l.ouv"))dvAjuste(pgx)})}
+  ldAnim(x,h0,cible,function(){x.classList.remove("ouv","ldf");x.style.removeProperty("padding-top");[].forEach.call(x.querySelectorAll(":scope>.ic,:scope>.r"),function(e){if(e._ldm){e._ldm=0;e.style.removeProperty("translate")}});if(x._ldh!=null&&x._ldh!==""){x.style.setProperty("height",x._ldh,"important");x.style.setProperty("min-height",x._ldh,"important")}else{x.style.removeProperty("height");x.style.removeProperty("min-height")}x.style.removeProperty("max-height");var lx=x.parentNode,pgx=x.closest(".v2-pg");if(lx&&pgx&&!lx.querySelector(".v2-l.ouv"))dvAjuste(pgx)})}
 function ldBascule(card){var li=card.parentNode,pg=card.closest(".v2-pg"),on=!card.classList.contains("ouv");
   [].forEach.call(li.querySelectorAll(".v2-l.ouv"),function(x){ldFerme(x)});
   [].forEach.call(pg.querySelectorAll(".v2-dvx,.v2-dvlk"),function(x){x.classList.toggle("v2-ldc",on)});
   if(li._ldS==null)li._ldS=li.classList.contains("v2-scr")?li.style.maxHeight:"";
   if(!on){if(!li._ldS)setTimeout(function(){if(!li.querySelector(".v2-l.ouv")){li.style.removeProperty("max-height");li.classList.remove("v2-scr")}},340);return}
-  var h0=card.offsetHeight;card._ldh=card.style.height;card.classList.add("ouv");card.style.setProperty("height","auto","important");card.style.setProperty("min-height","0","important");card.style.setProperty("max-height","none","important");var h1=card.offsetHeight;
+  var h0=card.offsetHeight,X=card.querySelector(":scope>.x"),y0=X?X.getBoundingClientRect().top:0,AU=[].slice.call(card.querySelectorAll(":scope>.ic,:scope>.r")),ya=AU.map(function(e){return e.getBoundingClientRect().top-y0});card._ldh=card.style.height;card.classList.add("ouv");card.style.setProperty("height","auto","important");card.style.setProperty("min-height","0","important");card.style.setProperty("max-height","none","important");
+  /* 31/12 12h46 Cyril « les textes font un saut » : fermée, l'en-tête est centré dans la carte ; ouverte, il remontait de ~7 px d'un coup.
+     Il garde exactement sa place (le haut de la carte s'ajuste), à l'ouverture comme à la fermeture */
+  if(X){var y1=X.getBoundingClientRect().top;if(Math.abs(y1-y0)>.5){var ptp=parseFloat(getComputedStyle(card).paddingTop)||0;card.style.setProperty("padding-top",Math.max(0,ptp+y0-y1)+"px","important")}
+    /* l'icône et le montant aussi (iPhone SE : le montant descendait de 7 px) */
+    var y2=X.getBoundingClientRect().top;AU.forEach(function(e,i){var dd=ya[i]-(e.getBoundingClientRect().top-y2);if(Math.abs(dd)>.5){e.style.setProperty("translate","0 "+dd.toFixed(1)+"px","important");e._ldm=1}})}
+  var h1=card.offsetHeight;
   var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top);
   if(li.scrollHeight>dispo+1){li.style.setProperty("max-height",dispo+"px","important");li.classList.add("v2-scr")}
   ldAnim(card,h0,h1,function(){card.style.setProperty("height","auto","important");card.style.setProperty("min-height","0","important");

@@ -241,6 +241,10 @@ d.addEventListener("click",function(e){
   if(t.closest(".rfa .rfwk"))return;
   /* 24/12 la roue a ses propres mouvements (menus qui glissent, fondu de la page) : pas de passage par-dessus */
   if(t.closest("#rx,#rx-plus,.rx-mc,.rx-oc,.rx-gt"))return;
+  /* 31/12 12h28 vidéo Cyril (« les blocs sautent », « changement de page pas fluide ») : le nouvel Espace a ses propres mouvements
+     (roue, pages qui glissent, cartes qui s'ouvrent, fenêtres qui montent). Ce passage gelait l'écran (photo) jusqu'à la fin du mouvement
+     puis montrait l'arrivée d'un coup en fondu : on ne passe plus par-dessus ce qui est à lui (#v2 et ses éléments v2-…) */
+  if(t.closest("#v2,#v2-plus,[class^='v2-'],[class*=' v2-']"))return;
   if(EN){return}
   e.preventDefault();e.stopImmediatePropagation();passe(e)},true);
 W.PCFluide={dernier:null,vt:null,vibre:vibre,en:function(){return EN},_etat:etat,_bloc:bloc,_barre:barre,_fen:fenetre};
