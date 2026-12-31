@@ -1057,10 +1057,12 @@ function ctData(){var A=window.PCCOTES&&PCCOTES.v2&&PCCOTES.v2();if(!A)return nu
     L:A.L.map(function(o){return {t:o.t,s:o.s,v:"",e:o.e||"",o:o.o,go:function(){o.fn();[60,300].forEach(function(ms){setTimeout(veille,ms)})}}})}}
 /* page dont le module donne son HTML (le même qu'avant) : lu hors de l'ancienne page ; toucher = copie cachée du vrai bouton, cliquée puis retirée */
 function clicE(el,v){var x=el.cloneNode(true);x.hidden=true;d.body.appendChild(x);try{x.click()}catch(e){}x.remove();[20,90,200,450].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v);veille()},ms)})}
-function horsV(v,h,vr){if(!h)return null;vr=vr||v;var D=d.createElement("div");D.innerHTML=h;var c=GEN[v];
+/* 31/12 : même HTML que la dernière fois = même lecture (avant : la liste d'avant était relue en entier à chaque remplissage, ~5 fois par arrivée) */
+var HVC={};
+function horsV(v,h,vr){if(!h)return null;vr=vr||v;var kc=v+"|"+vr,C0=HVC[kc];if(C0&&C0.h===h)return C0.z;var D=d.createElement("div");D.innerHTML=h;var c=GEN[v];
   var T=lireTabs(v,D).map(function(t){var el=t.el;t.go=function(){if(el)clicE(el,vr)};return t}),H=lireHero(v,D),L=lireLignes(v,D);
   L.forEach(function(o){var el=o.el;o.go=function(){clicE(el,vr)}});
-  return {T:T,H:H,L:L}}
+  var z={T:T,H:H,L:L};HVC[kc]={h:h,z:z};return z}
 /* Chantiers : la liste toute seule ; toucher un chantier ouvre l'ancienne page dessous puis la fiche, exactement comme avant (fiche et sous-pages y vivent) */
 function chData(){var P=window.PCCH;if(!P||!P.liste2)return null;var Z=horsV("chantiers",P.liste2());if(!Z)return null;
   Z.T.forEach(function(t){var k=t.el&&t.el.getAttribute("data-chv"),ii=t.el&&t.el.querySelector("i");if(!t.n&&ii)t.n=ii.textContent.trim();t.go=function(){P.vue2(k)}});
