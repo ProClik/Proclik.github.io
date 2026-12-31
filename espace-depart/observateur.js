@@ -15,7 +15,8 @@ var R=document.documentElement;
 var PASSE=/^(rx($|-)|v2($|-)|pcm-|pch-|rfp-|pc-fige$|rf-attente|pj-attend$|f2v$|fl-|f2nb$|f2fi$|f2pg$|rf-fen)/;
 var COQUE="#rx,#rx-plus,.rx-mc,.rx-gt,.rx-oc,.rx-red,#v2,.v2-mc";
 function roue(){return R.classList.contains("rx")||R.classList.contains("v2")}
-function dansCoque(n){var e=n&&(n.nodeType===1?n:n.parentElement);return !!(e&&e.closest&&e.closest(COQUE))}
+/* 31/12 : le nouvel Espace (#v2) change beaucoup à chaque geste ; un simple « est dedans » suffit pour lui (plus rapide que closest sur 8 sélecteurs, ×20 modules) */
+var V2E=null;function dansCoque(n){var e=n&&(n.nodeType===1?n:n.parentElement);if(!e)return false;if(!V2E||!V2E.isConnected)V2E=document.getElementById("v2");if(V2E&&V2E.contains(e))return true;return !!(e.closest&&e.closest(COQUE))}
 function jetons(s){return (s||"").split(/\s+/).filter(Boolean)}
 function seulPassage(a,b){var A=jetons(a),B=jetons(b),i;
   for(i=0;i<A.length;i++)if(B.indexOf(A[i])<0&&!PASSE.test(A[i]))return false;

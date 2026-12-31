@@ -127,6 +127,9 @@ function copie(el){
     t.innerHTML=h;t.classList.add("cp")})}
 /* mise en page qui dépend de la taille : bouton à droite (≥ 701 px de haut, bouton court), tuiles jusqu'au + (au plus carrées) */
 function placer(el){if(MAT())return;
+  /* 31/12 Cyril « les deux blocs de l'Accueil bougent quand on revient » : la page Accueil cachée (on est sur une autre page) n'a pas de taille ;
+     la mesurer donnait des tuiles de toute la hauteur, remises à leur taille seulement à l'arrivée. Cachée : on ne touche à rien, v2.js la place au moment où elle redevient visible */
+  var pg=el.closest&&el.closest(".v2-pg");if((pg&&pg.hidden)||!el.getClientRects().length){el._plAtt=1;return}el._plAtt=0;
   Array.prototype.forEach.call(el.querySelectorAll(".v2-hz"),function(z){var bt=z.querySelector(".hbt:not(.tl)"),ok=innerHeight>700&&bt&&bt.textContent.trim().length<=12;z.classList.toggle("v2-rgt",!!ok);
     var s=z.querySelector(".l1>span");if(s){if(!s.dataset.t0)s.dataset.t0=s.textContent;s.textContent=ok?s.dataset.t0.replace(/^\s*·\s*/,""):s.dataset.t0;s.classList.toggle("rt",ok&&/retard/i.test(s.textContent))}});
   var t=el.querySelector(".v2-tlsB"),pl=document.getElementById("v2-plus");if(!t||!pl)return;var T=t.querySelectorAll(".v2-tlB");
@@ -163,5 +166,6 @@ window.PCACCIMG=function(el){if(!el)return;couleurJour();var tel=el.classList.co
   try{remodeler(el)}catch(e){try{console.error(e)}catch(_){}}
   var cp=cpOn();document.documentElement.classList.toggle("v2-cp",cp);if(cp)try{copie(el)}catch(e){try{console.error(e)}catch(_){}}
   requestAnimationFrame(function(){requestAnimationFrame(function(){try{placer(el);bande()}catch(e){}})})};
+window.PCACCIMG.placer=function(el){if(el)try{placer(el)}catch(_){}};
 addEventListener("resize",function(){requestAnimationFrame(function(){if(document.documentElement.classList.contains("v2-aci"))bande();var el=document.querySelector("#v2 .v2-acB");if(el)try{placer(el)}catch(e){}})});
 })();

@@ -136,7 +136,9 @@ function dessiner(){
   L.forEach(function(p,i){var el=PAGE[p[0]];if(!need[i]){if(el&&!el.hidden)el.hidden=true;return}
     el=page(p[0]);var o=wrap(i-POS);el.style.transform=VERT?"translate3d(0,"+(o*W).toFixed(2)+"px,0)":"translate3d("+(o*W).toFixed(2)+"px,0,0)";if(el.hidden){el.hidden=false;
       /* 31/12 vidéo Cyril : la page Devis arrive déjà complète (carte du lien comprise, sans fondu) au lieu de se compléter 0,5 s après l'arrivée */
-      if(p[0]==="devis"&&!el.querySelector(".v2-dvlk")){el._lkSa=1;dvAjuste(el)}}})}
+      if(p[0]==="devis"&&!el.querySelector(".v2-dvlk")){el._lkSa=1;dvAjuste(el)}
+      /* 31/12 Cyril : l'Accueil qui revient a ses tuiles à la bonne taille dès la première image (placées ici si elles attendaient) */
+      if(p[0]==="accueil"&&window.PCACCIMG&&PCACCIMG.placer){var ac=el.querySelector(".v2-acB")||(el.classList.contains("v2-acB")?el:null);if(ac&&ac._plAtt)PCACCIMG.placer(ac)}}})}
 
 /* ---------- les pages ---------- */
 var RENDU={};/* v → fonction(el) qui dessine la page avec les vraies données */
@@ -172,6 +174,9 @@ var SEUL={accueil:1,planning:1};
 var DOUX1={devis:1,predevis:1,factures:1},DOUX={depenses:1,devis:1,produits:1,reseaux:1,clients:1,factures:1,predevis:1,cotes:1,prix:1,chantiers:1},DVU={};
 function ancien(v){var q=/[?&]v2seul=0\b/.test(location.search);if(v==="predevis"&&demo())v="devis";if(SEUL[v]&&!q)return;if(!q&&GEN[v]&&GEN[v].data&&seulD(v))return;if(!q&&v==="reseaux"&&rsSeul())return;
   /* 26/12 vrai compte : Devis, Pré-devis, Factures se redessinent dès la 1re visite sans ouvrir l'ancienne page (vrai.js écrit ses listes même cachées) */
+  /* 31/12 nouvel Espace détaché (choix Cyril) : sur le vrai compte, Devis, Pré-devis et Factures se lisent directement (PCV : vrai.js) ;
+     plus d'onglet caché qui redessine l'ancienne page dessous à chaque arrivée. Devis redemande seulement sa liste au service si elle a plus de 30 s. */
+  if(!q&&!demo()&&DOUX1[v]&&window.PCV&&PCV.frais&&!DVU[v]){if(v==="devis")try{PCV.frais()}catch(_){}return}
   if(DOUX[v]&&!q&&(DVU[v]||(!demo()&&DOUX1[v]))){var tb=d.createElement("button");tb.type="button";tb.hidden=true;tb.setAttribute("role","tab");tb.dataset.v=v;tb.className="v2-doux";d.body.appendChild(tb);try{tb.click()}catch(e){}tb.remove();return}
   DVU[v]=1;var b=$("#nb-"+v);if(b&&b.dataset.v&&b.getAttribute("aria-selected")!=="true"){try{b.click()}catch(e){}}}
 /* ouvre la vraie page d'avant dessous (cachée), au moment où une fiche en a besoin */
@@ -1200,7 +1205,10 @@ function dvRacGrow(el){/* 30/12 15h33 Cyril : tuiles des chiffres TOUJOURS la m�
   RR.forEach(function(x,k){x.classList.toggle("off",k>=n)});var th=r.height;T.forEach(function(t){if(t.offsetParent){t.style.setProperty("height",h+"px","important");t.classList.toggle("gr",h>th+16)}})}
 function hautFit(el){var B=[].slice.call(el.querySelectorAll(".v2-tt .v2-hcc>b"));if(!B.length)return;B.forEach(function(b){b.style.removeProperty("font-size");if(b.querySelector("em"))b.style.setProperty("white-space","normal","important")});B=B.filter(function(b){return !b.querySelector("em")});if(!B.length)return;
   var f=parseFloat(getComputedStyle(B[0]).fontSize)||22,k=0;while(k++<12&&f>13&&B.some(function(b){return b.scrollWidth>b.clientWidth+1})){f-=1;B.forEach(function(b){b.style.setProperty("font-size",f+"px","important")})}}
-function dvAjuste(el){var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
+/* 31/12 (Cyril : « comment font les grandes applis ») : une page qui se remplit à l'identique (même contenu, même écran) garde sa mise en forme ;
+   avant, chaque remplissage (6 à 8 par arrivée sur Devis) remesurait toutes les cartes et forçait le téléphone à tout recalculer */
+function memeMise(el,k){var s=(el._h||"")+"|"+innerWidth+"x"+innerHeight+"|"+R.classList.contains("v2-grand")+"|"+R.classList.contains("v2-tab")+"|"+el.hidden+"|"+(d.fonts&&d.fonts.status)+"|"+el.querySelectorAll(".v2-l.ouv,.v2-l.ldf").length;/* même texte mais page réécrite (ex. retour d'« en grand ») : les tailles posées sont perdues, on refait */var f=el.querySelector(".v2-cartes")||el.firstElementChild;if(el[k]===s&&el[k+"E"]===f)return true;el[k]=s;el[k+"E"]=f;return false}
+function dvAjuste(el){/* appelée d'ailleurs (carte ouverte/fermée, retour…) : le prochain remplissage refera la mise en forme */if(el&&!el._dvM)el._dvS=null;var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
   var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;/* 31/12 : jamais pendant qu'une carte s'ouvre ou se ferme (sinon elle saute) ; on refait après */if(C.some(function(c){return c._ldA||c.classList.contains("ldf")})){clearTimeout(li._ldR);li._ldR=setTimeout(function(){dvAjuste(el)},380);return}if(el.querySelector(".v2-dvlk:not(.v2-ldc)"))el._lkSa=1;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
   li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){if(!c.classList.contains("ouv"))c.style.height=c.style.minHeight="";c.classList.remove("l3")});
   var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top),g=13;
@@ -1287,9 +1295,9 @@ function genRendu(v,el){var c=GEN[v],Z0=null,V=c.data&&seulD(v)?null:vueOld(v),T
   /* maquette : ce qui ne tient pas = « +N autres › » qui ouvre la page en grand (toutes les lignes, on peut faire défiler) */
   /* 30/12 : cartes sur téléphone (le style commun est téléphone) ; sur iPad les autres pages gardent leurs lignes */ var CA=c.cartes&&(v==="devis"||!tabOn());
   var LH=CA&&!GR?76:54,par=Math.max(1,Math.floor(dispo/LH)),pages=GR||CA?n:n>par?Math.max(1,Math.floor((dispo-38)/LH)):n,np=1,pgS=pg;pg=0;PGN[k]=0;
-  if(CA&&!GR)setTimeout(function(){dvAjuste(el)},0);
+  if(CA&&!GR)setTimeout(function(){if(memeMise(el,"_dvS"))return;el._dvM=1;try{dvAjuste(el)}finally{el._dvM=0}},0);
   /* 30/12 20h05 Cyril « vérifie les textes » : les 2 chiffres du haut se réduisent ensemble (même taille) jusqu'à tenir dans leur case */
-  setTimeout(function(){hautFit(el)},0);
+  setTimeout(function(){if(memeMise(el,"_hfS"))return;hautFit(el)},0);
   /* 26/12 en grand : si les fiches dépliées ne tiennent pas (iPhone SE), pages ‹ 1 / 2 › au lieu de faire défiler (GRP mesuré dans remplir) */
   var gk=k+"|"+innerWidth+"x"+innerHeight;el._gk=gk;if(GR&&GRP[gk]&&GRP[gk]<n){pages=GRP[gk];np=Math.ceil(n/pages);pg=Math.min(Math.max(0,pgS),np-1);PGN[k]=pg}
   var M=Ls.slice(pg*pages,pg*pages+pages),lh=GR?58:CA?68:n>pages?54:Math.max(54,Math.min(70,Math.floor(dispo/M.length)));
