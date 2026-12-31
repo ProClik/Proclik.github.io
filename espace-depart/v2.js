@@ -1205,8 +1205,8 @@ function hautFit(el){var B=[].slice.call(el.querySelectorAll(".v2-tt .v2-hcc>b")
   var f=parseFloat(getComputedStyle(B[0]).fontSize)||22,k=0;while(k++<12&&f>13&&B.some(function(b){return b.scrollWidth>b.clientWidth+1})){f-=1;B.forEach(function(b){b.style.setProperty("font-size",f+"px","important")})}}
 /* 31/12 (Cyril : « comment font les grandes applis ») : une page qui se remplit à l'identique (même contenu, même écran) garde sa mise en forme ;
    avant, chaque remplissage (6 à 8 par arrivée sur Devis) remesurait toutes les cartes et forçait le téléphone à tout recalculer */
-function memeMise(el,k){var s=(el._h||"")+"|"+innerWidth+"x"+innerHeight+"|"+R.classList.contains("v2-grand")+"|"+R.classList.contains("v2-tab")+"|"+el.hidden+"|"+(d.fonts&&d.fonts.status);if(el[k]===s)return true;el[k]=s;return false}
-function dvAjuste(el){var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
+function memeMise(el,k){var s=(el._h||"")+"|"+innerWidth+"x"+innerHeight+"|"+R.classList.contains("v2-grand")+"|"+R.classList.contains("v2-tab")+"|"+el.hidden+"|"+(d.fonts&&d.fonts.status)+"|"+el.querySelectorAll(".v2-l.ouv,.v2-l.ldf").length;/* même texte mais page réécrite (ex. retour d'« en grand ») : les tailles posées sont perdues, on refait */var f=el.querySelector(".v2-cartes")||el.firstElementChild;if(el[k]===s&&el[k+"E"]===f)return true;el[k]=s;el[k+"E"]=f;return false}
+function dvAjuste(el){/* appelée d'ailleurs (carte ouverte/fermée, retour…) : le prochain remplissage refera la mise en forme */if(el&&!el._dvM)el._dvS=null;var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
   var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;/* 31/12 : jamais pendant qu'une carte s'ouvre ou se ferme (sinon elle saute) ; on refait après */if(C.some(function(c){return c._ldA||c.classList.contains("ldf")})){clearTimeout(li._ldR);li._ldR=setTimeout(function(){dvAjuste(el)},380);return}if(el.querySelector(".v2-dvlk:not(.v2-ldc)"))el._lkSa=1;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
   li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){if(!c.classList.contains("ouv"))c.style.height=c.style.minHeight="";c.classList.remove("l3")});
   var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top),g=13;
@@ -1293,7 +1293,7 @@ function genRendu(v,el){var c=GEN[v],Z0=null,V=c.data&&seulD(v)?null:vueOld(v),T
   /* maquette : ce qui ne tient pas = « +N autres › » qui ouvre la page en grand (toutes les lignes, on peut faire défiler) */
   /* 30/12 : cartes sur téléphone (le style commun est téléphone) ; sur iPad les autres pages gardent leurs lignes */ var CA=c.cartes&&(v==="devis"||!tabOn());
   var LH=CA&&!GR?76:54,par=Math.max(1,Math.floor(dispo/LH)),pages=GR||CA?n:n>par?Math.max(1,Math.floor((dispo-38)/LH)):n,np=1,pgS=pg;pg=0;PGN[k]=0;
-  if(CA&&!GR)setTimeout(function(){if(memeMise(el,"_dvS"))return;dvAjuste(el)},0);
+  if(CA&&!GR)setTimeout(function(){if(memeMise(el,"_dvS"))return;el._dvM=1;try{dvAjuste(el)}finally{el._dvM=0}},0);
   /* 30/12 20h05 Cyril « vérifie les textes » : les 2 chiffres du haut se réduisent ensemble (même taille) jusqu'à tenir dans leur case */
   setTimeout(function(){if(memeMise(el,"_hfS"))return;hautFit(el)},0);
   /* 26/12 en grand : si les fiches dépliées ne tiennent pas (iPhone SE), pages ‹ 1 / 2 › au lieu de faire défiler (GRP mesuré dans remplir) */
