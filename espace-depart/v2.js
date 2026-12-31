@@ -1191,11 +1191,11 @@ function dvRacGrow(el){/* 30/12 15h33 Cyril : tuiles des chiffres TOUJOURS la m�
 function hautFit(el){var B=[].slice.call(el.querySelectorAll(".v2-tt .v2-hcc>b"));if(!B.length)return;B.forEach(function(b){b.style.removeProperty("font-size");if(b.querySelector("em"))b.style.setProperty("white-space","normal","important")});B=B.filter(function(b){return !b.querySelector("em")});if(!B.length)return;
   var f=parseFloat(getComputedStyle(B[0]).fontSize)||22,k=0;while(k++<12&&f>13&&B.some(function(b){return b.scrollWidth>b.clientWidth+1})){f-=1;B.forEach(function(b){b.style.setProperty("font-size",f+"px","important")})}}
 function dvAjuste(el){var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
-  var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
+  var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;/* 31/12 : jamais pendant qu'une carte s'ouvre ou se ferme (sinon elle saute) ; on refait après */if(C.some(function(c){return c._ldA||c.classList.contains("ldf")})){clearTimeout(li._ldR);li._ldR=setTimeout(function(){dvAjuste(el)},380);return}[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
   li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){if(!c.classList.contains("ouv"))c.style.height=c.style.minHeight="";c.classList.remove("l3")});
   var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top),g=13;
   var h0=Math.round(Math.max(64,Math.min(78,innerHeight*.082))),k=h0/68;li.style.setProperty("--dvk",k.toFixed(3));
-  var set=function(h){C.forEach(function(c){if(c.classList.contains("ouv")){c._ldh=h+"px";c.style.setProperty("height","auto","important");c.style.setProperty("min-height",h+"px","important");return}c.style.setProperty("height",h+"px","important");c.style.setProperty("min-height",h+"px","important");c.classList.toggle("l3",h>=h0+18&&!!c.querySelector(".l3t"))})};
+  var set=function(h){C.forEach(function(c){if(c.classList.contains("ouv")){c._ldh=h+"px";return}c.style.setProperty("height",h+"px","important");c.style.setProperty("min-height",h+"px","important");c.classList.toggle("l3",h>=h0+18&&!!c.querySelector(".l3t"))})};
   if(true){var hf=Math.round(h0*1.32);set(hf);var tt=el.querySelector(".v2-tt");if(tt)tt.style.removeProperty("min-height");top=li.getBoundingClientRect().top;dispo=Math.floor(pb-12-top);
     if(n*(hf+g)-g>dispo){li.style.setProperty("max-height",dispo+"px","important");li.classList.add("v2-scr");return}
     /* 30/12 18h12 : la place libre jusqu'au + va à la carte du lien (voir dvLkPose) */
@@ -1353,11 +1353,11 @@ function ldHTML(v,o,ii){if(v==="devis"&&o.dv)return ldDvHTML(o.dv,ii);var dos=ld
   if(L.length)h+='<span class="v2-lds">'+L.map(function(x){return "<span>"+x+"</span>"}).join("")+"</span>";
   h+='<span class="v2-ldb"><span class="v2-ldo" role="button" tabindex="0" data-v2lo="'+ii+'">Ouvrir '+esc(LDN[v]||"la fiche")+" →</span></span></span>";return h}
 /* 31/12 Cyril « l'ouverture et la fermeture ne sont pas terribles » : la carte s'ouvre et se referme en glissant (hauteur animée), une seule ouverte à la fois */
-function ldAnim(el,de,a,fin){var t0=null,du=320,ez=function(p){return 1-Math.pow(1-p,3)};if(el._ldA)cancelAnimationFrame(el._ldA);el.style.setProperty("overflow","hidden","important");
-  (function pas(ts){if(t0==null)t0=ts;var p=Math.min(1,(ts-t0)/du),h=de+(a-de)*ez(p);el.style.setProperty("height",h+"px","important");el.style.setProperty("min-height",h+"px","important");
+function ldAnim(el,de,a,fin){var t0=null,du=340,ez=function(p){return 1-Math.pow(1-p,3)};if(el._ldA)cancelAnimationFrame(el._ldA);el.style.setProperty("overflow","hidden","important");
+  el._ldA=-1;(function pas(ts){if(t0==null)t0=ts;if(ts<t0)ts=t0;var p=Math.min(1,(ts-t0)/du),h=de+(a-de)*ez(p);el.style.setProperty("height",h+"px","important");el.style.setProperty("min-height",h+"px","important");
     if(p<1)el._ldA=requestAnimationFrame(pas);else{el._ldA=0;el.style.removeProperty("overflow");fin&&fin()}})(performance.now())}
 function ldFerme(x){var h0=x.offsetHeight;x.classList.add("ldf");var cible=x._ldh&&/px$/.test(x._ldh)?parseFloat(x._ldh):(function(){x.classList.remove("ouv");x.style.setProperty("height","auto","important");x.style.setProperty("min-height","0","important");var hh=x.offsetHeight;x.classList.add("ouv");return hh})();
-  ldAnim(x,h0,cible,function(){x.classList.remove("ouv","ldf");if(x._ldh!=null&&x._ldh!==""){x.style.setProperty("height",x._ldh,"important");x.style.setProperty("min-height",x._ldh,"important")}else{x.style.removeProperty("height");x.style.removeProperty("min-height")}x.style.removeProperty("max-height")})}
+  ldAnim(x,h0,cible,function(){x.classList.remove("ouv","ldf");if(x._ldh!=null&&x._ldh!==""){x.style.setProperty("height",x._ldh,"important");x.style.setProperty("min-height",x._ldh,"important")}else{x.style.removeProperty("height");x.style.removeProperty("min-height")}x.style.removeProperty("max-height");var lx=x.parentNode,pgx=x.closest(".v2-pg");if(lx&&pgx&&!lx.querySelector(".v2-l.ouv"))dvAjuste(pgx)})}
 function ldBascule(card){var li=card.parentNode,pg=card.closest(".v2-pg"),on=!card.classList.contains("ouv");
   [].forEach.call(li.querySelectorAll(".v2-l.ouv"),function(x){ldFerme(x)});
   [].forEach.call(pg.querySelectorAll(".v2-dvx,.v2-dvlk"),function(x){x.classList.toggle("v2-ldc",on)});
