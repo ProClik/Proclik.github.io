@@ -255,7 +255,7 @@ function okCl(){var x=lignesClient().filter(function(z){return z.k===F.cl})[0];i
 
 /* ---------- vos habituels, vos anciens devis, le devis commencé ---------- */
 function usage(){return lsG('pc-ds-usage')||{}}
-function compter(c){var u=usage();u[c]=(u[c]||0)+1;lsS('pc-ds-usage',u)}
+function compter(c){var u=usage();u[c]=(u[c]||0)+1;lsS('pc-ds-usage',u);var L=lsG('pc-use-le')||{};L[c]=new Date().toISOString();lsS('pc-use-le',L)}
 function habituels(){var u=usage();return Object.keys(u).sort(function(a,b){return u[b]-u[a]}).map(trouveArt).filter(Boolean).slice(0,6)}
 function anciens(){var L=lsG('pc-ds-devis');return Array.isArray(L)?L:[]}
 /* 26/12 CHOIX Cyril (carte) : « Un modèle » comme la maquette : un devis gardé comme modèle (travaux et lignes, sans le client),

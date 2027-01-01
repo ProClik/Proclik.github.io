@@ -67,6 +67,7 @@ var EX=[{c:'EX-BA13',d:'Plaque BA13 standard 120 × 250',u:'u',p:7.9,i:'ba13',k:
 function lire(){var b=lsG('pc-base1',null);if(Array.isArray(b))return b;try{if(X&&typeof X.base==='function'){var z=X.base();if(Array.isArray(z))return z}}catch(e){}return []}
 function liste(){var b=lire(),vu={};if(window.PCSANSDEMO)return b;b.forEach(function(p){vu[sansAcc(p.d)]=1});return b.concat(EX.filter(function(p){return !vu[sansAcc(p.d)]&&!lsG('pc-prod-ex-'+p.c,0)}))}
 function usages(){var u=lsG('pc-base-usage',{})||{};return typeof u==='object'?u:{}}
+function usagesLe(){var u=lsG('pc-use-le',{})||{};return typeof u==='object'?u:{}}
 function chercher(t){var q=sansAcc(t).trim(),U=usages(),L=liste();
  if(q)L=L.filter(function(p){return sansAcc(p.d+' '+(p.x||'')+' '+famille(p)+' '+(ICO[icoDe(p)]||[''])[0]+' '+(ICO[icoDe(p)]||['','','',''])[3]).indexOf(q)>=0});
  return L.sort(function(a,b){return (U[b.c]||0)-(U[a.c]||0)||(a.ex?1:0)-(b.ex?1:0)||a.d.localeCompare(b.d,'fr')})}
@@ -75,6 +76,12 @@ function enregistrer(p){var b=lire();if(!b.length&&!lsG('pc-base1',null)){try{if
 function ajouter(p){p=p||{};if(!p.c)p.c='P'+Date.now().toString(36);delete p.ex;
  if(X&&typeof X.ajoutBase==='function'&&!lire().some(function(x){return x.c===p.c})){try{X.ajoutBase(p);if(lire().some(function(x){return x.c===p.c}))return p}catch(e){}}
  return enregistrer(p)}
+/* 1/1 Cyril : supprimer = rangé dans « Supprimés » (jamais effacé tout seul), on peut le remettre ; dupliquer = copie à modifier */
+function supprimes(){var s=lsG('pc-base1-sup',[]);return Array.isArray(s)?s:[]}
+function mettreDeCote(c){var x=liste().filter(function(p){return p.c===c})[0];if(!x)return;var s=supprimes().filter(function(e){return e.p&&e.p.c!==c});s.unshift({p:JSON.parse(JSON.stringify(x)),le:new Date().toISOString()});lsS('pc-base1-sup',s);retirer(c)}
+function remettre(c){var s=supprimes(),e=s.filter(function(e){return e.p&&e.p.c===c})[0];if(!e)return;lsS('pc-base1-sup',s.filter(function(x){return x!==e}));
+ if(EX.some(function(p){return p.c===c})&&e.p.ex){try{localStorage.removeItem('pc-prod-ex-'+c)}catch(_){}return}var p=e.p;delete p.ex;enregistrer(p)}
+function dupliquer(c){var x=liste().filter(function(p){return p.c===c})[0];if(!x)return null;var p=JSON.parse(JSON.stringify(x));delete p.ex;p.c='P'+Date.now().toString(36);p.d=(x.d||'')+' (copie)';return ajouter(p)}
 function retirer(c){var x=EX.filter(function(p){return p.c===c})[0];if(x){lsS('pc-prod-ex-'+c,1)}lsS('pc-base1',lire().filter(function(p){return p.c!==c}))}
 function favoris(){var n={};liste().forEach(function(p){var i=icoDe(p);if(i)n[i]=(n[i]||0)+(p.ex?0.5:1)});
  var L=Object.keys(n).sort(function(a,b){return n[b]-n[a]});FAV0.forEach(function(i){if(L.indexOf(i)<0)L.push(i)});return L.slice(0,6)}
@@ -464,6 +471,7 @@ function corps(){var p=F,pr=p.k==='prestation';
   '<div class="dpw-mt prf-mt"><small>Prix HT, pour une unité</small><label class="dpw-mm"><input id="pr-p" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Prix HT" value="'+(p.p?(+p.p).toFixed(2).replace('.',','):'')+'"><span>€ HT</span></label>'+
    '<div class="pr-u prf-u" role="group" aria-label="Par">'+UNITES.map(function(u){return '<button type="button" data-pru="'+esc(u)+'" aria-pressed="'+(p.u===u)+'">'+(u==='u'?'l\'unité':esc(u))+'</button>'}).join('')+'</div></div>'+
   '<div class="dpw-g prf-g">'+cont+
+   (!pr?'<label class="dpw-r prf-r prf-fo"><span>Fournisseur</span><input id="pr-fo" autocomplete="off" placeholder="facultatif" value="'+esc(p.fo||'')+'"></label>':'')+
    (pr?'<label class="dpw-r prf-r prf-x"><span>Comprend</span><input id="pr-x" autocomplete="off" placeholder="facultatif" value="'+esc(p.x||'')+'"></label>':'')+
    '<button type="button" class="dpw-r prf-r prf-ir" data-propen aria-expanded="'+(!!F.ouvert)+'"><span>Icône</span><b>'+(p.i?'<i class="prf-im">'+icone(p.i)+'</i>'+esc(ICO[p.i][0]):'Choisir')+'</b><svg class="dpw-cc" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(F.ouvert?'M6 15l6-6 6 6':'M6 9l6 6 6-6')+'"/></svg></button>'+(F.ouvert?picker():'')+
    '<label class="dpw-r prf-r"><span>Famille</span><select id="pr-f">'+FAMS.map(function(f){return '<option'+(f===p.f?' selected':'')+'>'+esc(f)+'</option>'}).join('')+'</select></label></div>'+
@@ -475,18 +483,18 @@ function brancher(){var qi=$('#pr-qi');if(qi)qi.addEventListener('input',functio
  var d=$('#pr-d');if(d&&F.neuf)d.addEventListener('input',function(){if(F.imain)return;var m=devine(d.value);if(!m||m===F.i)return;F.i=m;F.f=ICO[m][2];var ii=$('.prf-ic .pr-ii');if(ii)ii.innerHTML=icone(m);var ir=$('.prf-ir b');if(ir)ir.innerHTML='<i class="prf-im">'+icone(m)+'</i>'+esc(ICO[m][0]);var bt=$('.prf-ic');if(bt)bt.classList.add('on');var f=$('#pr-f');if(f)f.value=F.f});
  var pp=$('#pr-p'),qq=$('#pr-qq');[pp,qq].forEach(function(e){if(e)e.addEventListener('change',function(){var a=document.activeElement&&document.activeElement.id;lireForm();rafraichir();var n=a&&$('#'+a);if(n&&n!==e)n.focus()})})}
 function form(c,nom){var x=c&&liste().filter(function(p){return p.c===c})[0];
- F=x?{c:x.c,d:x.d,x:x.x||'',p:x.p,u:x.u||'u',i:icoDe(x),k:genre(x),f:famille(x),ex:x.ex,q:x.q,qu:x.qu}:{neuf:1,d:nom||'',u:'u',i:'',k:seg==='prestation'?'prestation':'produit',f:'Divers',ouvert:false};
+ F=x?{c:x.c,d:x.d,x:x.x||'',fo:x.fo||'',p:x.p,u:x.u||'u',i:icoDe(x),k:genre(x),f:famille(x),ex:x.ex,q:x.q,qu:x.qu}:{neuf:1,d:nom||'',u:'u',i:'',k:seg==='prestation'?'prestation':'produit',f:'Divers',ouvert:false};
  if(F.neuf&&nom){var m=devine(nom);if(m){F.i=m;F.f=ICO[m][2]}}
  ouvrir(!!x)}
 function ouvrir(modif,garder){if(!X)return;var h=corps();
  X.xopen(modif?'Modifier':'Créer un produit',modif?(F.k==='prestation'?'Prestation':'Produit')+' de votre base':'Le nom, le prix, et c\'est rangé',h,(modif?'<button class="btn" data-prodsup="'+esc(F.c)+'">Supprimer</button>':'<button class="btn" data-xclose>Annuler</button>')+'<button class="btn go" data-prodok>Enregistrer</button>',brancher,garder);}
-function lireForm(){var g=function(id){var e=$(id);return e?e.value:null};var d=g('#pr-d');if(d!=null)F.d=d;var x=g('#pr-x');if(x!=null)F.x=x;var p=g('#pr-p');if(p!=null)F.p=num(p);var f=g('#pr-f');if(f!=null)F.f=f;var qq=g('#pr-qq');if(qq!=null)F.q=qq.trim()?num(qq):0}
+function lireForm(){var g=function(id){var e=$(id);return e?e.value:null};var d=g('#pr-d');if(d!=null)F.d=d;var x=g('#pr-x');if(x!=null)F.x=x;var fo=g('#pr-fo');if(fo!=null)F.fo=fo;var p=g('#pr-p');if(p!=null)F.p=num(p);var f=g('#pr-f');if(f!=null)F.f=f;var qq=g('#pr-qq');if(qq!=null)F.q=qq.trim()?num(qq):0}
 function rafraichir(){var z=$('.pr-form');if(z)z.outerHTML=corps();brancher()}
 function ok(){lireForm();var d=(F.d||'').trim();
  if(!d){var e=$('#pr-d');if(e)e.focus();X.toast('Il manque la désignation','Le nom tel qu\'il apparaîtra sur le devis.');return}
  if(!(F.p>0)){var e2=$('#pr-p');if(e2)e2.focus();X.toast('Il manque le prix','Le prix HT, pour une unité.');return}
  var neuf=!!F.neuf||!!F.ex,p={c:F.ex?'P'+Date.now().toString(36):(F.c||'P'+Date.now().toString(36)),d:d,u:F.u||'u',p:F.p,t:F.f,f:F.f,k:F.k};
- if(F.i)p.i=F.i;if(F.k!=='prestation'&&+F.q>0&&p.u!=='m²'&&p.u!=='ml'){p.q=+F.q;p.qu=F.qu||(contenance(F)||{}).u||'m²'}if(F.k==='prestation'&&(F.x||'').trim())p.x=F.x.trim();
+ if(F.i)p.i=F.i;if(F.k!=='prestation'&&+F.q>0&&p.u!=='m²'&&p.u!=='ml'){p.q=+F.q;p.qu=F.qu||(contenance(F)||{}).u||'m²'}if(F.k==='prestation'&&(F.x||'').trim())p.x=F.x.trim();if(F.k!=='prestation'&&(F.fo||'').trim())p.fo=F.fo.trim();
  if(F.ex)lsS('pc-prod-ex-'+F.c,1);
  if(neuf)ajouter(p);else enregistrer(p);
  X.xclose();seg=p.k;lsS('pc-prod-seg',seg);q='';vue();
@@ -501,7 +509,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  else if(b.hasAttribute('data-prodnew')){RAPPEL=null;form(null,a('data-prodnew')||'');}
  else if(b.hasAttribute('data-prod'))form(a('data-prod'));
  else if(b.hasAttribute('data-prodok'))ok();
- else if(b.hasAttribute('data-prodsup')){retirer(a('data-prodsup'));X.xclose();vue();X.toast('Supprimé de votre base','Les devis déjà faits ne changent pas.');}
+ else if(b.hasAttribute('data-prodsup')){mettreDeCote(a('data-prodsup'));X.xclose();vue();X.toast('Rangé dans « Supprimés »','Vous pouvez le remettre quand vous voulez. Les devis déjà faits ne changent pas.');}
  else if(b.hasAttribute('data-prodmes'))X.toast('Mise en service','Démo : votre demande partira chez ProClik, qui vous rappelle pour préparer votre base avec vous.');
  else if(b.hasAttribute('data-propen')){lireForm();F.ouvert=!F.ouvert;F.qi='';rafraichir();}
  else if(b.hasAttribute('data-prico')){lireForm();F.i=a('data-prico');F.imain=1;if(F.i)F.f=ICO[F.i][2];F.ouvert=false;F.qi='';rafraichir();}
@@ -535,15 +543,17 @@ window.PCPROD={majAuto:majAuto,aVerifier:mjAVerif,trier:function(lu){return enDi
  creer:function(nom,rappel){if(!X)return;RAPPEL=typeof rappel==='function'?rappel:null;form(null,nom||'')}};
 /* 26/12 nouvel Espace « tout seul » : la page Produits lue ici, sans ouvrir l'ancienne page dessous.
    Base Cliky en démo : pas de lignes (comme avant) ; vrai compte : les articles de Cliky, null tant qu'ils chargent. */
+window.PCPROD.supprimer=function(c){mettreDeCote(c);vue()};window.PCPROD.remettre=function(c){remettre(c);vue()};window.PCPROD.supprimes=function(){return supprimes().map(function(e){return {p:e.p,le:e.le,u:e.p.u||'u',prix:+e.p.p||0,g:genre(e.p)}})};
+window.PCPROD.dupliquer=function(c){var p=dupliquer(c);vue();return p};window.PCPROD.modifier=function(c){form(c)};
 window.PCPROD.v2=function(){if(seg==='cliky'&&enDirect()&&!BC.articles){chargerBC();return null}
  var nU=$$('#upd .upd:not(.done)').length,nP=liste().filter(function(p){return genre(p)==='produit'}).length,nS=liste().length-nP,L=[];
  if(seg==='produit'){var J=mjGet().filter(function(e){return Date.now()-Date.parse(e.le)<30*864e5}),nV=mjAVerif();
   if(J.length||nV){var nM=0,nN=0;J.forEach(function(e){(e.L||[]).forEach(function(l){if(l.k==='m'&&l.e!=='refuse')nM++;if(l.k==='n')nN++})});
    L.push({t:'Prix changés par Cliky',s:[nV?nV+' à vérifier':'',nM?nM+' prix changé'+(nM>1?'s':''):'',nN?nN+' produit'+(nN>1?'s':'')+' ajouté'+(nN>1?'s':''):''].filter(Boolean).join(' · '),r:!!nV,a:['data-prmaj','']})}
-  var U1=usages(),U2=lsG('pc-ds-usage',{})||{},P=chercher('').filter(function(p){var g=genre(p);return g==='produit'||g==='prestation'}),G={};P.forEach(function(p){var f=famille(p);(G[f]=G[f]||[]).push(p)});
+  var U1=usages(),ULE=usagesLe(),U2=lsG('pc-ds-usage',{})||{},P=chercher('').filter(function(p){var g=genre(p);return g==='produit'||g==='prestation'}),G={};P.forEach(function(p){var f=famille(p);(G[f]=G[f]||[]).push(p)});
   FAMS.concat(Object.keys(G).filter(function(f){return FAMS.indexOf(f)<0})).forEach(function(f){(G[f]||[]).forEach(function(p){
    L.push({t:p.d,s:[p.x,f].filter(Boolean).join(' · ')+(p.ex?' · exemple':''),v:prix(p.p),a:['data-prod',p.c],
-    /* 31/12 nouvelle page Produits (v2-produits.js) : famille, icône, unité, emballage, pose ou fourniture */ pd:{f:f,i:icone(icoDe(p)),u:p.u||'',cond:p.cond||'',p:+p.p||0,g:genre(p),x:p.x||'',c:p.c,d:p.d,n:+(U1[String(p.d||'').toLowerCase()]||U1[p.c]||0)+(+(U2['V-'+p.c])||0)}})})})}
+    /* 31/12 nouvelle page Produits (v2-produits.js) : famille, icône, unité, emballage, pose ou fourniture */ pd:{fo:p.fo||'',le:[ULE[String(p.d||'').toLowerCase()],ULE[p.c],ULE['V-'+p.c]].filter(Boolean).sort().pop()||'',f:f,i:icone(icoDe(p)),u:p.u||'',cond:p.cond||'',p:+p.p||0,g:genre(p),x:p.x||'',c:p.c,d:p.d,n:+(U1[String(p.d||'').toLowerCase()]||U1[p.c]||0)+(+(U2['V-'+p.c])||0)}})})})}
  if(seg==='cliky'&&BC.articles)BC.articles.forEach(function(x){L.push({t:x.d,s:[x.cond,nomFourA(x),x.modifie?'votre prix':x.ajoute?'ajouté par vous':x.provisoire?'prix provisoire':''].filter(Boolean).join(' · '),v:prix(x.pc),a:['data-bc',x.c]})});
  return {seg:seg,n:nP+nS,nU:nU,L:L,tabs:[['produit','Mes produits',nP+nS],['prix','Mes prix',nU],['cliky','Base Cliky',enDirect()&&BC.articles?BC.articles.length:0]],
   seg2:function(k){seg=k;lsS('pc-prod-seg',seg);vue()}}};

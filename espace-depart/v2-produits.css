@@ -114,3 +114,49 @@ html:not(.zz) #v2#v2 .pdl-aw .pdl-aft .vl-b{flex:none}
 html:not(.zz) #v2#v2 .pdl-aw .vl-b[disabled]{opacity:.4}
 html:not(.zz) #v2#v2#v2 .pdl-aw .pdl-aft .vl-b.go{background:var(--cp-ac,#151B2A)!important;color:var(--cp-acT,#fff)!important;border-color:transparent!important;padding:0 22px!important}
 html:not(.zz) #v2#v2 .pdl-aw .pdl-rd svg{fill:none!important;stroke:#fff!important}
+/* 1/1 Cyril (planches 300, 307-309) : blocs au style de la Base Cliky, tous de la même hauteur, toujours remplis :
+   nom en gras (2 lignes max), ligne grise, ligne d'état verte (tout va bien) / grise (neuf) / rouge (il manque quelque chose) */
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r{height:80px;padding:8px 14px 8px 16px;border-radius:18px;box-shadow:none;gap:10px}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r .ic{display:none}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-c{margin-bottom:6px;border-radius:18px}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-c.on{margin:-1px 0 5px}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r .x{gap:0}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r .x b{font-size:14.5px;line-height:1.18}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r .x em{display:block;font-size:12px;line-height:1.3;margin-top:1px;color:var(--cp-mu,#8A8D94)}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r .x em strong{font-weight:400;color:var(--cp-mu,#8A8D94)}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-et{display:block;font-style:normal;font-size:12px;line-height:1.3;font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-et.v{color:#2F7A4E}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-et.r{color:#C8282E}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-et.n{color:var(--cp-mu2,#5F636B);font-weight:500}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-pn{font-size:15.5px}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-pn small{font-size:15.5px;font-weight:700}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-pv u{font-size:11.5px;color:var(--cp-mu2,#6B6F76)}
+html.v2-a-nuit #v2#v2 .v2-pdx .pdl-et.v,html.v2-a-lis #v2#v2 .v2-pdx .pdl-et.v{color:#7CC79A}
+html.v2-a-nuit #v2#v2 .v2-pdx .pdl-et.r,html.v2-a-lis #v2#v2 .v2-pdx .pdl-et.r{color:#FF7A70}
+/* bloc ouvert : Modifier · Dupliquer · Supprimer en pastilles grises, puis « Ajouter à un devis » en noir */
+#v2 .v2-pdx .pdl-b3{display:flex;gap:8px;margin-top:3px}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-b3 button,html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-aj{all:unset;box-sizing:border-box;flex:1;min-width:0;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;font-size:13.5px;font-weight:600;white-space:nowrap;background:var(--cp-cs,#F0F1F4);color:var(--cp-tx,#26272B);cursor:pointer;-webkit-tap-highlight-color:transparent}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-b3 button svg,html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-aj svg{width:16px;height:16px;flex:none}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-aj{width:100%;height:44px;border-radius:22px;font-size:14.5px;background:var(--cp-ac,#151B2A);color:var(--cp-acT,#fff)}
+@media (max-width:359px){html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-b3 button svg{display:none}}
+/* Supprimés */
+#v2 .v2-pdx .pdl-sxc{color:var(--cp-mu,#8A8D94);transform:rotate(90deg);transition:transform .2s}
+#v2 .v2-pdx .pdl-sxc.on{transform:rotate(-90deg)}
+#v2 .v2-pdx .pdl-sxc svg{width:15px;height:15px}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-rs{cursor:default}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-rm{all:unset;box-sizing:border-box;flex:none;height:36px;padding:0 14px;border-radius:18px;display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;background:var(--cp-cs,#F0F1F4);color:var(--cp-tx,#26272B);cursor:pointer}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-rm svg{width:15px;height:15px}
+/* petite carte au centre */
+#v2 .pdl-dlw{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s}
+#v2 .pdl-dlw.on{opacity:1}
+#v2 .pdl-dlv{position:absolute;inset:0;background:rgba(20,20,24,.38)}
+#v2 .pdl-dl{position:relative;width:min(320px,calc(100% - 48px));box-sizing:border-box;background:var(--cp-bloc,#fff);border-radius:28px;padding:22px 18px 16px;text-align:center;transform:scale(.96);transition:transform .2s cubic-bezier(.3,.7,.2,1)}
+#v2 .pdl-dlw.on .pdl-dl{transform:none}
+#v2 .pdl-dl>b{display:block;font-size:18px;font-weight:700;color:var(--cp-tx,#17181C);margin-bottom:8px}
+#v2 .pdl-dl>p{margin:0 4px 18px;font-size:13.5px;line-height:1.45;color:var(--cp-mu2,#5F636B)}
+#v2 .pdl-dl>p strong{color:var(--cp-tx,#26272B);font-weight:600}
+#v2 .pdl-dlb{display:flex;gap:8px}
+html:not(.zz) #v2#v2 .pdl-dlb button{all:unset;box-sizing:border-box;flex:1;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;background:var(--cp-cs,#F0F1F4);color:var(--cp-tx,#26272B);cursor:pointer}
+html:not(.zz) #v2#v2 .pdl-dlb button.go{background:var(--cp-ac,#151B2A);color:var(--cp-acT,#fff)}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-aj{flex:none}
+#v2 .v2-pdx .pdl-chv+.pdl-b3{margin-top:30px}
