@@ -484,7 +484,7 @@ function brancher(){var qi=$('#pr-qi');if(qi)qi.addEventListener('input',functio
  var pp=$('#pr-p'),qq=$('#pr-qq');[pp,qq].forEach(function(e){if(e)e.addEventListener('change',function(){var a=document.activeElement&&document.activeElement.id;lireForm();rafraichir();var n=a&&$('#'+a);if(n&&n!==e)n.focus()})})}
 function form(c,nom){var x=c&&liste().filter(function(p){return p.c===c})[0];
  /* 1/1 Cyril (planches 316-328) : sur le téléphone du nouvel Espace, créer / modifier = la page pleine guidée (v2-fiche.js) */
- if(window.PCFICHE&&PCFICHE.actif()){var r0=RAPPEL;RAPPEL=null;PCFICHE.produit(x?JSON.parse(JSON.stringify(x)):null,nom||'',r0);return}
+ if(window.PCFICHE&&PCFICHE.actif()){var r0=RAPPEL;RAPPEL=null;var x2=null;if(x){x2=JSON.parse(JSON.stringify(x));x2.k=genre(x);x2.f=famille(x);x2.i=icoDe(x)}PCFICHE.produit(x2,nom||'',r0);return}
  F=x?{c:x.c,d:x.d,x:x.x||'',fo:x.fo||'',p:x.p,u:x.u||'u',i:icoDe(x),k:genre(x),f:famille(x),ex:x.ex,q:x.q,qu:x.qu}:{neuf:1,d:nom||'',u:'u',i:'',k:seg==='prestation'?'prestation':'produit',f:'Divers',ouvert:false};
  if(F.neuf&&nom){var m=devine(nom);if(m){F.i=m;F.f=ICO[m][2]}}
  ouvrir(!!x)}
@@ -554,6 +554,12 @@ window.PCPROD.sauver=function(o,rap){var neuf=!o.c||!!o.ex,p={c:neuf?'P'+Date.no
  if(X)X.toast(neuf?(p.k==='prestation'?'Pose créée':'Produit créé'):'Modifié',neuf?'Vous le retrouvez dans vos produits'+(CLIKY?' et Cliky le connaît.':'.'):'Les prochains devis prennent le nouveau prix. Les devis déjà faits ne changent pas.');
  try{if(window.PCV2&&PCV2.remplir)PCV2.remplir('produits')}catch(e){}
  if(typeof rap==='function'){try{rap(p)}catch(e){}}return p};
+/* 1/1 Base Cliky au style des blocs (v2-produits.js) : les articles, et s'ils sont déjà dans vos produits ; + = l'ajouter à vos produits */
+window.PCPROD.bcListe=function(){if(!BC.articles)return enDirect()?null:[];var vu={};liste().forEach(function(p){vu[sansAcc(p.d)]=1});
+ return BC.articles.map(function(a){return {c:a.c,d:a.d,f:a.f||'',cond:a.cond||'',four:nomFourA(a),pc:+a.pc||0,par:parCond(a),mes:mesBC(a),etat:a.modifie?'votre prix':a.ajoute?'ajouté par vous':a.provisoire?'prix provisoire':'',dans:!!vu[sansAcc(a.d)]}})};
+window.PCPROD.bcAjoute=function(c){var a=(BC.articles||[]).filter(function(x){return x.c===c})[0];if(!a)return null;var m=devine(a.d),f=m?ICO[m][2]:(FAMS.indexOf(a.f)>=0?a.f:'Divers');
+ var p={d:a.d,u:parCond(a),p:+a.pc||0,t:f,f:f,k:/main|pose/i.test(a.f||'')?'prestation':'produit'};if(m)p.i=m;var fo=nomFourA(a);if(fo&&p.k!=='prestation')p.fo=fo;if(a.cond)p.cond=a.cond;
+ var r=ajouter(p);vue();if(X)X.toast('Ajouté à vos produits',a.d);return r};
 window.PCPROD.dupliquer=function(c){var p=dupliquer(c);vue();return p};window.PCPROD.modifier=function(c){form(c)};
 window.PCPROD.v2=function(){if(seg==='cliky'&&enDirect()&&!BC.articles){chargerBC();return null}
  var nU=$$('#upd .upd:not(.done)').length,nP=liste().filter(function(p){return genre(p)==='produit'}).length,nS=liste().length-nP,L=[];

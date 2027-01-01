@@ -77,7 +77,9 @@
   V.RENDU.produits = function (v, el) {
     var h = r0(v, el);
     var A = null; try { A = window.PCPROD && PCPROD.v2 && PCPROD.v2(); } catch (e) {}
-    if (!actif(el) || !A || A.seg !== 'produit' || h == null || h.indexOf('v2-cartes') < 0) { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
+    if (actif(el) && A && h != null && (A.seg === 'prix' || A.seg === 'cliky') && /v2-cartes|v2-vd/.test(h)) return autres(A, h, el);
+    if (!actif(el) || !A || h == null || h.indexOf('v2-cartes') < 0) { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
+    if (A.seg !== 'produit') { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
     var Ls = el._L || [], P = A.L || [], t = d.createElement('template'); t.innerHTML = h;
     var li = t.content.querySelector('.v2-cartes'); if (!li || P.length !== Ls.length) { el.classList.remove('v2-pdx'); return h; }
     /* 1/1 Cyril (planches 284 à 287) : plus de titre ni de cases de chiffres ; en haut une barre « Chercher un produit », les onglets dessous.
@@ -122,6 +124,61 @@
     setTimeout(function () { pose(el); }, 0);
     return o.innerHTML;
   };
+
+  /* ---------- 1/1 Cyril (planche 326) : Mes prix et Base Cliky avec les mêmes blocs que Mes produits, sans les cases de chiffres du haut ---------- */
+  function barre(t, ph) {
+    t.classList.add('pdl-tt');
+    t.innerHTML = '<button type="button" class="pdl-sb" data-pdlq="1" aria-label="' + esc(ph) + '">' + V.ic('loupe', 1.8) + '<span class="pdl-sbt">' + esc(ph) + '</span><i class="pdl-sbx" data-pdlq="0" role="button" aria-label="Enlever la recherche">' + V.ic('croix', 2) + '</i></button>' +
+      '<input type="search" class="pdl-in" data-pdli="1" aria-label="' + esc(ph) + '" placeholder="' + esc(ph) + '" enterkeyhint="search" autocomplete="off" value="' + esc(Q) + '">';
+  }
+  function txt(e) { return e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  function blocP(i, t, gris, et, pv, u, av, ex, key) {
+    return '<div class="pdl-c' + (ex ? '' : ' pdl-nx') + '" data-pdlt="' + esc(sansAcc(key || t)) + '"><button type="button" class="pdl-r" data-pdlo="' + i + '" aria-expanded="false"><span class="x"><b>' + esc(t) + '</b><em>' + esc(gris) + '</em><i class="pdl-et ' + et[0] + '">' + esc(et[1]) + '</i></span>' +
+      '<span class="p">' + prixH(pv, u) + (av ? '<s class="pdl-av">' + esc(av) + '</s>' : '') + '</span></button>' + (ex ? '<div class="pdl-p"><div class="pdl-pi"><i class="pdl-chv" data-pdlo="' + i + '" role="button" aria-label="Refermer">' + V.ic('chev', 2) + '</i>' + ex + '</div></div>' : '') + '</div>';
+  }
+  function autres(A, h, el) {
+    var t = d.createElement('template'); t.innerHTML = h; var li = t.content.querySelector('.v2-cartes') || t.content.querySelector('.v2-vd'), tt = t.content.querySelector('.v2-tt'); if (!li) return h;
+    if (tt) barre(tt, A.seg === 'cliky' ? 'Chercher dans la Base Cliky' : 'Chercher un prix');
+    var L = '', n = 0;
+    if (A.seg === 'prix') {
+      var Wp = d.getElementById('pr-prix'); if (!Wp || !Wp.querySelector('.upd')) Wp = d.getElementById('a-prix');
+      var U = Wp ? [].slice.call(Wp.querySelectorAll('.upd')).filter(function (u) { return !u.closest('#v2') && !u.hidden; }) : [];
+      el._pdlU = U; var rest = U.filter(function (u) { return !u.classList.contains('done'); }).length;
+      L = U.map(function (u, i) {
+        var b = u.querySelector('div>b') || u.querySelector('b'), sm = u.querySelector('small'), ch = u.querySelector('.ch'), nv = ch && ch.querySelector('b'), av = ch && ch.querySelector('s'), up = ch && ch.querySelector('.up'), u2 = ch && ch.querySelector('small'),
+          ok = u.querySelector('[data-ok]'), no = u.querySelector('[data-no]'), fait = u.classList.contains('done'), pl = u.querySelector('.pill');
+        var nom = cap(txt(b).replace(/^nouvel article\s*:\s*/i, '')), nouv = /^nouvel article/i.test(txt(b)), gris = sm ? txt(sm).split(' · ').slice(0, 2).join(' · ').replace(/\s*⚠.*$/, '') : '';
+        if (nouv) gris = gris.replace(/référence absente de votre base/i, 'pas dans vos produits');
+        var pc = up ? txt(up) : '', baisse = /^[-−]/.test(pc);
+        var et = fait ? ['n', pl ? txt(pl) : 'Fait'] : nouv ? ['v', 'Nouvel article'] : pc ? (baisse ? ['v', 'Prix en baisse ' + pc] : ['r', 'Prix en hausse ' + pc + ' · à vérifier']) : ['n', 'Nouveau prix'];
+        var uu = u2 ? txt(u2).replace(/^le\s+/i, '').replace(/^mètre$/, 'ml') : 'u';
+        var ex = fait ? '' : '<div class="pdl-b3">' + (no ? '<button type="button" data-pdlu="no" data-k="' + i + '">' + esc(txt(no)) + '</button>' : '') + (ok ? '<button type="button" class="pdl-go" data-pdlu="ok" data-k="' + i + '">' + esc(/accepter/i.test(txt(ok)) && nv ? 'Prendre ' + txt(nv) : txt(ok)) + '</button>' : '') + '</div>';
+        n++; return blocP(i, nom, gris, et, nv ? txt(nv) : '', uu, av ? 'avant ' + txt(av) : '', ex, nom + ' ' + gris);
+      }).join('');
+      L = '<div class="pdl-list" data-pdll="1"><section class="pdl-s"><div class="pdl-ft"><span>Nouveaux prix de vos fournisseurs</span><em>' + rest + '</em>' + (rest > 1 ? '<button type="button" class="pdl-tout" data-pdlu="tout">Tout accepter</button>' : '') + '</div>' + (L || '<div class="pdl-rien">Tous vos prix sont à jour</div>') + '</section><div class="pdl-rien" hidden>Aucun prix ne correspond</div></div>';
+    } else {
+      var B = null; try { B = window.PCPROD && PCPROD.bcListe ? PCPROD.bcListe() : null; } catch (e) {}
+      el._pdlB = B || [];
+      var G = [], GI = {}, FO = {}; (B || []).forEach(function (a, i) {
+        if (a.four) FO[a.four] = 1; if (S4 && a.four !== S4) return;
+        var gris = [a.four, a.cond ? a.cond.charAt(0).toUpperCase() + a.cond.slice(1) : '', a.mes].filter(Boolean).join(' · ');
+        var et = a.dans ? ['v', 'Dans vos produits'] : a.etat ? ['n', cap(a.etat)] : ['n', 'Ajouter à mes produits'];
+        var row = blocP(i, a.d, gris || 'Base Cliky', et, eu(a.pc), a.par, '', '', a.d + ' ' + gris).replace('</button>', '</button>').replace('<span class="p">', '<span class="p pdl-bcp">').replace(/<\/span><\/button>/, '</span><i class="pdl-bca' + (a.dans ? ' ok' : '') + '" role="button" ' + (a.dans ? 'aria-label="Déjà dans vos produits"' : 'data-pdlb="' + i + '" aria-label="Ajouter à mes produits"') + '>' + (a.dans ? '' : '+') + '</i></button>');
+        var f = a.f || 'Autres'; if (!GI[f]) { GI[f] = { f: f, r: [] }; G.push(GI[f]); } GI[f].r.push(row); n++;
+      });
+      var fos = Object.keys(FO);
+      L = '<div class="pdl-list" data-pdll="1">' + (fos.length > 1 ? '<div class="vb-ch pdl-fo">' + ['Tous'].concat(fos).map(function (f) { var on = f === 'Tous' ? !S4 : S4 === f; return '<button type="button" data-pdlf="' + esc(f) + '"' + (on ? ' class="on"' : '') + '>' + esc(f) + '</button>'; }).join('') + '</div>' : '') +
+        (B == null ? '<div class="pdl-rien">La Base Cliky se charge…</div>' : !B.length ? '<div class="vb-cd pdl-vide"><div class="vb-t"><b>Base Cliky</b></div><p>Les prix de vos fournisseurs que Cliky utilise pour vos pré-devis s’afficheront ici. Avec + vous les ajoutez à vos produits.</p></div>' :
+          G.map(function (g) { return '<section class="pdl-s"><div class="pdl-ft"><span>' + esc(g.f) + '</span><em>' + g.r.length + '</em></div>' + g.r.join('') + '</section>'; }).join('')) +
+        '<div class="pdl-rien" hidden>Aucun article ne correspond</div></div>';
+    }
+    li.outerHTML = L + '<button type="button" class="pdl-grip" data-pdlg="1" aria-label="Afficher le haut de la page"></button>';
+    el.classList.add('v2-pdx'); el._pdlP = [];
+    var o = d.createElement('div'); o.appendChild(t.content.cloneNode(true));
+    setTimeout(function () { pose(el); }, 0);
+    return o.innerHTML;
+  }
+  var S4 = ''; /* fournisseur choisi dans la Base Cliky */
 
   /* ---------- mise en place après le dessin : place de la liste, défilement, haut rangé ---------- */
   function plusTop() { var p = d.getElementById('v2-plus'); var r = p && p.getBoundingClientRect(); return r && r.height ? r.top : innerHeight - 90; }
@@ -199,6 +256,12 @@
       else if (k === 'rem' && window.PCPROD && PCPROD.remettre) { PCPROD.remettre(ps.getAttribute('data-c')); refait(); }
       return;
     }
+    var pu = t.closest('[data-pdlu]'); if (pu) { e.stopPropagation(); var pgu = pu.closest('.v2-pg'), ku = pu.getAttribute('data-pdlu');
+      if (ku === 'tout') { var ta = d.getElementById('okall'); if (ta) ta.click(); } else { var uu = pgu && pgu._pdlU && pgu._pdlU[+pu.getAttribute('data-k')], bb = uu && uu.querySelector(ku === 'ok' ? '[data-ok]' : '[data-no]'); if (bb) bb.click(); }
+      if (pgu) pgu._pdlO = null; refait(); setTimeout(refait, 300); return; }
+    var pb = t.closest('[data-pdlb]'); if (pb) { e.stopPropagation(); var pgb = pb.closest('.v2-pg'), ab = pgb && pgb._pdlB && pgb._pdlB[+pb.getAttribute('data-pdlb')]; if (ab && window.PCPROD && PCPROD.bcAjoute) PCPROD.bcAjoute(ab.c); refait(); return; }
+    var pf = t.closest('[data-pdlf]'); if (pf) { e.stopPropagation(); S4 = pf.getAttribute('data-pdlf') === 'Tous' ? '' : pf.getAttribute('data-pdlf'); refait(); return; }
+    var pn = t.closest('.pdl-nx [data-pdlo]'); if (pn) { e.stopPropagation(); var pgn = pn.closest('.v2-pg'), an = pgn && pgn._pdlB && pgn._pdlB[+pn.getAttribute('data-pdlo')]; if (an) { var x = d.createElement('button'); x.hidden = true; x.setAttribute('data-bc', an.c); d.body.appendChild(x); try { x.click(); } catch (_) {} x.remove(); } return; }
     var oc = t.closest('[data-pdlo]'); if (oc) { e.stopPropagation(); ouvre(oc.closest('.v2-pg'), oc.closest('.pdl-c')); return; }
     var q = t.closest('[data-pdlq]'); if (q) {
       e.stopPropagation(); var pg = q.closest('.v2-pg'), inp = pg.querySelector('.pdl-in');

@@ -166,3 +166,19 @@ html.v2-a-nuit #v2#v2#v2 .v2-pdx .pdl-b3 button[data-pdls="sup"],html.v2-a-lis #
 /* 1/1 10h43 Cyril (planche 312 A) : mini-icône grise juste avant le nom, sur la même ligne (le bloc ne change pas) */
 html:not(.zz) #v2#v2 .v2-pdx .pdl-r .x b .pdl-mi{display:inline-flex;vertical-align:-3px;width:17px;height:17px;margin-right:6px;font-style:normal;color:var(--cp-mu2,#5F636B)}
 html:not(.zz) #v2#v2 .v2-pdx .pdl-r .x b .pdl-mi svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* 1/1 Cyril (planche 326) : Mes prix et Base Cliky aux mêmes blocs */
+#v2 .v2-pdx .pdl-av{display:block;text-align:right;font-size:11px;color:var(--cp-mu,#9C9DA2);margin-top:1px;text-decoration:line-through}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-b3 button.pdl-go{background:var(--cp-ac,#151B2A);color:var(--cp-acT,#fff)}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-tout{all:unset;margin-left:auto;font-size:12.5px;font-weight:600;color:var(--cp-tx,#26272B);cursor:pointer}
+#v2 .v2-pdx .pdl-ft:has(.pdl-tout) em{margin-right:0}
+#v2 .v2-pdx .pdl-bcp{flex-direction:row!important;align-items:center!important;gap:10px!important}
+#v2 .v2-pdx .pdl-bca{width:34px;height:34px;border-radius:17px;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;font-weight:500;background:var(--cp-cs,#F0F1F4);color:var(--cp-tx,#111113)}
+#v2 .v2-pdx .pdl-bca.ok{background:#E6F3EA;color:#2F7A4E}
+#v2 .v2-pdx .pdl-bca.ok::after{content:"";width:11px;height:6px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(-45deg)}
+html.v2-a-nuit #v2 .v2-pdx .pdl-bca.ok,html.v2-a-lis #v2 .v2-pdx .pdl-bca.ok{background:rgba(124,199,154,.16);color:#7CC79A}
+#v2 .v2-pdx .pdl-fo{margin:0 0 10px}
+#v2 .v2-pdx .pdl-vide p{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--cp-mu2,#5F636B)}
+/* les fenêtres pleine page (v2-fiche.js) reprennent les blocs de la liste : pas de marge sous le bloc d'aperçu */
+#v2 .vf .v2-pdx .pdl-r{margin:0;cursor:default}
+#v2 .vf .vf-ty .pdl-r{margin:0 0 8px;cursor:pointer}
+#v2 .v2-pdx .pdl-ft em{margin-left:6px}
