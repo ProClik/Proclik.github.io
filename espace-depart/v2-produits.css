@@ -160,3 +160,6 @@ html:not(.zz) #v2#v2 .pdl-dlb button{all:unset;box-sizing:border-box;flex:1;heig
 html:not(.zz) #v2#v2 .pdl-dlb button.go{background:var(--cp-ac,#151B2A);color:var(--cp-acT,#fff)}
 html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-aj{flex:none}
 #v2 .v2-pdx .pdl-chv+.pdl-b3{margin-top:30px}
+/* 1/1 10h40 Cyril : Supprimer en rouge (texte + icône) sur sa pastille grise, comme les grandes applis */
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-b3 button[data-pdls="sup"]{color:#C8282E}
+html.v2-a-nuit #v2#v2#v2 .v2-pdx .pdl-b3 button[data-pdls="sup"],html.v2-a-lis #v2#v2#v2 .v2-pdx .pdl-b3 button[data-pdls="sup"]{color:#FF7A70}
