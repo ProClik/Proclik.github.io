@@ -483,6 +483,8 @@ function brancher(){var qi=$('#pr-qi');if(qi)qi.addEventListener('input',functio
  var d=$('#pr-d');if(d&&F.neuf)d.addEventListener('input',function(){if(F.imain)return;var m=devine(d.value);if(!m||m===F.i)return;F.i=m;F.f=ICO[m][2];var ii=$('.prf-ic .pr-ii');if(ii)ii.innerHTML=icone(m);var ir=$('.prf-ir b');if(ir)ir.innerHTML='<i class="prf-im">'+icone(m)+'</i>'+esc(ICO[m][0]);var bt=$('.prf-ic');if(bt)bt.classList.add('on');var f=$('#pr-f');if(f)f.value=F.f});
  var pp=$('#pr-p'),qq=$('#pr-qq');[pp,qq].forEach(function(e){if(e)e.addEventListener('change',function(){var a=document.activeElement&&document.activeElement.id;lireForm();rafraichir();var n=a&&$('#'+a);if(n&&n!==e)n.focus()})})}
 function form(c,nom){var x=c&&liste().filter(function(p){return p.c===c})[0];
+ /* 1/1 Cyril (planches 316-328) : sur le téléphone du nouvel Espace, créer / modifier = la page pleine guidée (v2-fiche.js) */
+ if(window.PCFICHE&&PCFICHE.actif()){var r0=RAPPEL;RAPPEL=null;PCFICHE.produit(x?JSON.parse(JSON.stringify(x)):null,nom||'',r0);return}
  F=x?{c:x.c,d:x.d,x:x.x||'',fo:x.fo||'',p:x.p,u:x.u||'u',i:icoDe(x),k:genre(x),f:famille(x),ex:x.ex,q:x.q,qu:x.qu}:{neuf:1,d:nom||'',u:'u',i:'',k:seg==='prestation'?'prestation':'produit',f:'Divers',ouvert:false};
  if(F.neuf&&nom){var m=devine(nom);if(m){F.i=m;F.f=ICO[m][2]}}
  ouvrir(!!x)}
@@ -544,6 +546,14 @@ window.PCPROD={majAuto:majAuto,aVerifier:mjAVerif,trier:function(lu){return enDi
 /* 26/12 nouvel Espace « tout seul » : la page Produits lue ici, sans ouvrir l'ancienne page dessous.
    Base Cliky en démo : pas de lignes (comme avant) ; vrai compte : les articles de Cliky, null tant qu'ils chargent. */
 window.PCPROD.supprimer=function(c){mettreDeCote(c);vue()};window.PCPROD.remettre=function(c){remettre(c);vue()};window.PCPROD.supprimes=function(){return supprimes().map(function(e){return {p:e.p,le:e.le,u:e.p.u||'u',prix:+e.p.p||0,g:genre(e.p)}})};
+/* enregistré depuis la page guidée (v2-fiche.js) : mêmes règles que ok() ; le type et les choix sont gardés pour « Modifier » */
+window.PCPROD.sauver=function(o,rap){var neuf=!o.c||!!o.ex,p={c:neuf?'P'+Date.now().toString(36):o.c,d:o.d,u:o.u||'u',p:o.p,t:o.f,f:o.f,k:o.k==='prestation'?'prestation':'produit'};
+ if(o.i)p.i=o.i;if(p.k==='prestation'&&(o.x||'').trim())p.x=o.x.trim();if(p.k!=='prestation'&&(o.fo||'').trim())p.fo=o.fo.trim();if(o.cond)p.cond=o.cond;if(o.ty){p.ty=o.ty;p.o=o.o;if(o.a&&Object.keys(o.a).length)p.a=o.a}
+ if(o.ex&&o.c)lsS('pc-prod-ex-'+o.c,1);
+ if(neuf)ajouter(p);else enregistrer(p);seg='produit';lsS('pc-prod-seg',seg);q='';vue();
+ if(X)X.toast(neuf?(p.k==='prestation'?'Pose créée':'Produit créé'):'Modifié',neuf?'Vous le retrouvez dans vos produits'+(CLIKY?' et Cliky le connaît.':'.'):'Les prochains devis prennent le nouveau prix. Les devis déjà faits ne changent pas.');
+ try{if(window.PCV2&&PCV2.remplir)PCV2.remplir('produits')}catch(e){}
+ if(typeof rap==='function'){try{rap(p)}catch(e){}}return p};
 window.PCPROD.dupliquer=function(c){var p=dupliquer(c);vue();return p};window.PCPROD.modifier=function(c){form(c)};
 window.PCPROD.v2=function(){if(seg==='cliky'&&enDirect()&&!BC.articles){chargerBC();return null}
  var nU=$$('#upd .upd:not(.done)').length,nP=liste().filter(function(p){return genre(p)==='produit'}).length,nS=liste().length-nP,L=[];
