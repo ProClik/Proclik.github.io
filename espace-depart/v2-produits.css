@@ -163,3 +163,6 @@ html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-aj{flex:none}
 /* 1/1 10h40 Cyril : Supprimer en rouge (texte + icône) sur sa pastille grise, comme les grandes applis */
 html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-b3 button[data-pdls="sup"]{color:#C8282E}
 html.v2-a-nuit #v2#v2#v2 .v2-pdx .pdl-b3 button[data-pdls="sup"],html.v2-a-lis #v2#v2#v2 .v2-pdx .pdl-b3 button[data-pdls="sup"]{color:#FF7A70}
+/* 1/1 10h43 Cyril (planche 312 A) : mini-icône grise juste avant le nom, sur la même ligne (le bloc ne change pas) */
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r .x b .pdl-mi{display:inline-flex;vertical-align:-3px;width:17px;height:17px;margin-right:6px;font-style:normal;color:var(--cp-mu2,#5F636B)}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r .x b .pdl-mi svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

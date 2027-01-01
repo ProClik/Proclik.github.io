@@ -104,7 +104,7 @@
       var vt = vente(p); if (vt && vt.m > 0 && vt.pv > 0) li2.push(['eur', 'Vendu <b>' + esc(eu(vt.pv)) + ' HT</b> dans vos devis <em class="pdl-mg">Marge ' + nb(vt.m, vt.m % 1 ? 1 : 0) + ' %</em>']);
       row = '<div class="pdl-c' + (el._pdlO === i ? ' on' : '') + '" data-pdlt="' + esc(sansAcc(o.t + ' ' + p.f + ' ' + p.x + ' ' + (p.fo || ''))) + '">' +
         '<button type="button" class="pdl-r" data-pdlo="' + i + '" aria-expanded="' + (el._pdlO === i) + '">' +
-        '<span class="x"><b>' + esc(o.t) + '</b><em>' + gris + '</em><i class="pdl-et ' + et[0] + '">' + esc(et[1]) + '</i></span>' +
+        '<span class="x"><b>' + (p.i ? '<i class="pdl-mi">' + p.i + '</i>' : '') + esc(o.t) + '</b><em>' + gris + '</em><i class="pdl-et ' + et[0] + '">' + esc(et[1]) + '</i></span>' +
         '<span class="p">' + prixH(o.v, p.u) + '</span></button>' +
         '<div class="pdl-p"><div class="pdl-pi"><i class="pdl-chv" data-pdlo="' + i + '" role="button" aria-label="Refermer">' + V.ic('chev', 2) + '</i>' + det + li2.map(function (l) { return '<div class="pdl-l"><i>' + V.ic(l[0], 1.6) + '</i><span>' + l[1] + '</span></div>'; }).join('') +
         '<div class="pdl-b3"><button type="button" data-v2l="' + i + '">' + V.ic('crayon', 1.7) + 'Modifier</button>' +
