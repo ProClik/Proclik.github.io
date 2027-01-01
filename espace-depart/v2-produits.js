@@ -42,7 +42,7 @@
     return '<span class="pdl-pv"><span class="pdl-pn">' + pv + '</span><u>HT' + (u ? ' / ' + esc(u) : '') + '</u></span>';
   }
   function vente(p) { try { return window.PCDS && PCDS.vente ? PCDS.vente(prod(p)) : null; } catch (e) { return null; } }
-  function prod(p) { return { c: p.c, d: p.d, u: p.u, p: p.p, k: p.g === 'prestation' ? 'prestation' : 'produit', f: p.f }; }
+  function prod(p) { return { c: p.c, d: p.d, u: p.u, p: p.p, pv: p.pv, k: p.g === 'prestation' ? 'prestation' : 'produit', f: p.f }; }
   /* « aujourd'hui », « hier », « le 12/12 » */
   function quand(iso) {
     var t = Date.parse(iso || ''); if (!t) return ''; var j = new Date(t), n = new Date(), d0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
@@ -100,6 +100,10 @@
          ou ce que comprend la pose), puis une ligne d'état : verte quand tout va bien, grise pour un produit neuf, rouge s'il manque quelque chose */
       var gris = po ? (p.x ? esc(p.x) : 'Main-d’œuvre') : ([p.fo ? esc(p.fo) : '', emb].filter(Boolean).join(' · ') || 'Fourniture');
       var et = !(p.p > 0) ? ['r', 'Pas de prix · à compléter'] : p.n > 0 ? ['v', 'Dans ' + p.n + ' devis' + (quand(p.le) ? ' · ' + (p.n > 1 ? 'le dernier ' : '') + quand(p.le) : '')] : ['n', 'Pas encore utilisé'];
+      /* 1/1 (planche 331) : une pose composée suit les prix de ses produits ; rouge si elle fait perdre de l'argent ou si sa marge a baissé */
+      var mq = po && window.PCFICHE && PCFICHE.marge ? PCFICHE.marge({ cm: p.cm, h: p.h, th: p.th, p: p.p, mg: p.mg }) : null;
+      if (mq && mq.m < 0) et = ['r', 'Vendu à perte · revient ' + eu(mq.rv)];
+      else if (mq && mq.m0 != null && mq.m < mq.m0 - 1) et = ['r', 'Marge en baisse · ' + nb(mq.m, 0) + ' % au lieu de ' + nb(mq.m0, 0) + ' %'];
       var det = [o.t.length > 34 ? '<p class="pdl-det">' + esc(o.t) + '</p>' : '', p.x ? '<p class="pdl-det">' + esc(p.x) + '</p>' : ''].join('');
       var li2 = [];
       /* fournitures : dans un devis, le prix reçoit votre marge sur le matériel (devis-simple.js) */

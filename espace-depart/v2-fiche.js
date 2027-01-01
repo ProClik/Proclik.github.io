@@ -29,7 +29,9 @@
     nm: '<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/>',
     fa: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     ma: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>',
-    co: '<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'
+    co: '<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    cf: '<path d="M4 20h16M6 20V10M10 20V6M14 20v-8M18 20V4"/>',
+    ho: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
   };
   /* ---------- les types guidés : les pastilles à toucher, et le nom qui s'en écrit tout seul ---------- */
   function fmtM2(s) { var m = /(\d{2,3})\s*[×x]\s*(\d{2,3})/.exec(s || ''); return m ? Math.round(m[1] * m[2] / 100) / 100 : 0; }
@@ -106,18 +108,47 @@
   function nomAuto(s) { var t = T[s.ty]; return t.nom ? t.nom(vals(s)).replace(/\s+/g, ' ').replace(/ ·\s*$/, '').trim() : ''; }
   function nomDe(s) { return s.nm ? s.d : nomAuto(s); }
   function condDe(s) { var t = T[s.ty]; return t.cond ? t.cond(vals(s)) : (s.cond || ''); }
-  function xDe(s) { var t = T[s.ty]; return t.x ? t.x(vals(s)) : (s.x || ''); }
+  function xDe(s) { if (s.k === 'prestation' && (s.cm || []).length) return nomsCm(s.cm) + (s.h > 0 ? ' + ' + nb(s.h, s.h % 1 ? 2 : 0).replace(/0$/, '') + ' h de pose' : ''); var t = T[s.ty]; return t.x ? t.x(vals(s)) : (s.x || ''); }
   function parUtile(s) { /* « soit 3,80 €/m² » quand l'emballage le permet */
-    if (!(s.p > 0)) return ''; var c = condDe(s), m = /(\d+(?:[.,]\d+)?)\s*(m²|kg|m)(?![a-zà-ÿ²0-9])/.exec(c); if (m) { var q = +m[1].replace(',', '.'); if (q > 0 && q !== 1) return 'soit ' + eu(s.p / q) + '/' + (m[2] === 'm' ? 'ml' : m[2]); }
+    if (!(s.p > 0)) return ''; var c = condDe(s), m = /(\d+(?:[.,]\d+)?)\s*(m²|kg|m)(?![a-zà-ÿ²0-9])/.exec(c); if (m) { var q = +m[1].replace(',', '.'); if (q > 0 && q !== 1) return 'soit ' + eu(s.p / q) + '/' + (m[2] === 'm' ? 'ml' : m[2]) + (s.k !== 'prestation' ? ' à l’achat' : ''); }
     var b = /de (\d+)/.exec(c); if (b && +b[1] > 1) return 'soit ' + eu(s.p / +b[1]) + ' pièce'; return '';
   }
 
+  /* ---------- 1/1 17h20 (planche 331, « ok pour tous ») : prix de vente à soi, poses composées ----------
+     Fournitures : le prix tapé reste le prix d'ACHAT (c'est lui que les devis et la Base Cliky utilisent) ; dans un devis,
+     la vente = ce prix + la marge du compte, sauf si on choisit un prix de vente à soi (coefficient ou prix tapé : champ pv).
+     Poses : on dit ce qu'elles contiennent (produits de la liste + heures × taux) ; le prix de revient se calcule avec les
+     prix DU MOMENT, donc il suit les fournisseurs ; mg = la marge au moment où on l'a enregistrée (pour prévenir si elle baisse).
+     Marge = comme celle du compte : ce qu'on ajoute au prix de revient (× 1,5 = 50 %). */
+  function r2(n) { return Math.round(n * 100) / 100; }
+  function margeCompte() { try { var v = PCDS.vente({ c: 'x', d: 'x', p: 100, k: 'produit' }); return v && v.m > 0 ? v.m : 0; } catch (e) { return 0; } }
+  var COEF = ['1.3', '1.5', '1.8'];
+  function venteDe(s) { return s.pv > 0 ? s.pv : s.p > 0 ? r2(s.p * (1 + margeCompte() / 100)) : 0; }
+  function coefDe(s) { if (!(s.pv > 0 && s.p > 0)) return 'm'; var k = COEF.filter(function (c) { return Math.abs(r2(s.p * c) - s.pv) < 0.011; })[0]; return k || ''; }
+  function utile(x) { /* le prix d'un produit de la liste dans son unité utile : plaque 3 m² → € / m², boîte de 1000 → € la pièce */
+    var c = String(x.cond || ''), p = +x.p || 0, m = /(\d+(?:[.,]\d+)?)\s*(m²|kg|m)(?![a-zà-ÿ²0-9])/.exec(c);
+    if (m) { var q = +m[1].replace(',', '.'); if (q > 0) return { u: m[2] === 'm' ? 'ml' : m[2], pu: p / q }; }
+    var b = /de (\d+)/.exec(c); if (b && +b[1] > 1) return { u: 'u', pu: p / +b[1] };
+    return { u: x.u || 'u', pu: p };
+  }
+  function prodDe(c) { try { return (PCPROD.liste() || []).filter(function (x) { return x.c === c; })[0] || null; } catch (e) { return null; } }
+  function revient(cm, h, th) { var t = 0; (cm || []).forEach(function (l) { var x = prodDe(l.c); if (x) t += utile(x).pu * (+l.q || 0); }); return r2(t + (+h || 0) * (+th || 0)); }
+  function tauxH() { try { var t = 0; (PCPROD.liste() || []).forEach(function (x) { if (!t && +x.th > 0) t = +x.th; }); return t; } catch (e) { return 0; } }
+  function coutDe(s) { return s.k === 'prestation' ? ((s.cm || []).length || s.h > 0 ? revient(s.cm, s.h, s.th) : 0) : s.p; }
+  function prixV(s) { return s.k === 'prestation' ? s.p : venteDe(s); }
+  function boite(s) { var v = prixV(s), c = coutDe(s); if (!(v > 0 && c > 0)) return ''; var e = r2(v - c), pc = e / c * 100;
+    if (Math.abs(e) < 0.005) return '<div class="vb-mg n"><span>Vendu au prix ' + (s.k === 'prestation' ? 'de revient' : 'd’achat') + '</span><b>0 %</b></div>';
+    return '<div class="vb-mg' + (e < 0 ? ' r' : '') + '"><span>' + (e < 0 ? (s.k === 'prestation' ? 'Vendu moins cher que ce qu’il coûte' : 'Vendu moins cher qu’acheté') : 'Marge ' + (s.k === 'prestation' ? 'sur 1 ' + s.u : s.pv > 0 ? 'par ' + (s.u === 'u' ? 'pièce' : s.u) : 'du compte, par ' + (s.u === 'u' ? 'pièce' : s.u))) + '</span><b>' + (e < 0 ? '−' : '+') + eu(Math.abs(e)) + ' · ' + (e < 0 ? '−' : '') + nb(Math.abs(pc), Math.abs(pc) < 10 && pc % 1 ? 1 : 0) + ' %</b></div>'; }
+  function nomsCm(cm) { return (cm || []).map(function (l) { var x = prodDe(l.c); return x ? x.d : ''; }).filter(Boolean).map(function (n, k) { return k ? low(n) : n; }).join(' + '); }
+
   /* ---------- dessin ---------- */
-  function nav(g, t, e) { return '<div class="vf-nv"><button type="button" data-vf="' + g[0] + '">' + (g[0] === 'type' ? svg('<path d="M15 5l-7 7 7 7"/>') : '') + esc(g[1]) + '</button><b>' + esc(t) + '</b><i>' + esc(e || '') + '</i></div>'; }
+  function nav(g, t, e) { return '<div class="vf-nv"><button type="button" data-vf="' + g[0] + '">' + (g[0] === 'type' || g[0] === 'back' ? svg('<path d="M15 5l-7 7 7 7"/>') : '') + esc(g[1]) + '</button><b>' + esc(t) + '</b><i>' + esc(e || '') + '</i></div>'; }
   function apercu(s) {
     var nom = nomDe(s), po = s.k === 'prestation', c = condDe(s), x = xDe(s);
     var gris = po ? (x || 'Main-d’œuvre') : ([s.fo, c ? c.charAt(0).toUpperCase() + c.slice(1) + (parUtile(s) ? ' · ' + parUtile(s).replace(/^soit /, '') : '') : ''].filter(Boolean).join(' · ') || 'Fourniture');
-    var et = !nom ? ['r', 'Il manque le nom'] : !(s.p > 0) ? ['r', 'Il manque le prix'] : ['v', 'Prêt à enregistrer'];
+    var v0 = prixV(s), c0 = coutDe(s), mg = v0 > 0 && c0 > 0 ? (v0 - c0) / c0 * 100 : null;
+    var et = !nom ? ['r', 'Il manque le nom'] : !(s.p > 0) ? ['r', 'Il manque le prix'] : mg != null && mg < -0.05 ? ['r', 'Vendu à perte · à vérifier'] :
+      ['v', [mg != null && Math.abs(mg) >= 0.05 ? 'Marge ' + nb(mg, 0) + ' %' : '', po && (s.cm || []).length ? 'le prix suit vos fournisseurs' : ''].filter(Boolean).join(' · ') || 'Prêt à enregistrer'];
     var pv = s.p > 0 ? eu(s.p) : '—', m = /^(.*?)(,\d+)\s?€$/.exec(pv);
     return '<div class="vb-sec"><span>' + (s.ajout ? 'Le produit' : 'Dans votre liste') + '</span></div><div class="v2-pdx vf-ap"><div class="pdl-c"><div class="pdl-r"><span class="x"><b>' + (T[s.ty].i || s.i ? '<i class="pdl-mi">' + ico(s.i || T[s.ty].i) + '</i>' : '') + esc(nom || 'Nouveau produit') + '</b><em>' + esc(gris) + '</em><i class="pdl-et ' + et[0] + '">' + esc(et[1]) + '</i></span>' +
       '<span class="p"><span class="pdl-pv"><span class="pdl-pn">' + (m ? esc(m[1]) + '<small>' + esc(m[2]) + ' €</small>' : esc(pv)) + '</span><u>HT / ' + esc(s.u) + '</u></span></span></div></div></div>';
@@ -126,12 +157,13 @@
   function pastilles(nom, L, on, lab) { return '<div class="vb-ch">' + L.map(function (x) { var o = Array.isArray(on) ? on.indexOf(x) >= 0 : on === x; return '<button type="button" data-vfc="' + esc(nom) + '" data-v="' + esc(x) + '"' + (o ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(lab ? lab(x) : x) + '</button>'; }).join('') + '</div>'; }
   function etape1() {
     return nav(['x', 'Annuler'], 'Nouveau produit', '1 / 2') + '<div class="vf-bd"><div class="vb-sec"><span>Qu’est-ce que c’est ? On vous guide pour le reste.</span></div><div class="v2-pdx vf-ty">' +
-      ORD.map(function (k) { var t = T[k]; return '<div class="pdl-c"><button type="button" class="pdl-r" data-vft="' + k + '"><span class="x"><b>' + (t.i ? '<i class="pdl-mi">' + ico(t.i) + '</i>' : '<i class="pdl-mi">' + ico('colis') + '</i>') + esc(t.n) + '</b><em>' + esc(t.ex) + '</em><i class="pdl-et n">' + esc(t.dem) + '</i></span><span class="p">' + CHEV + '</span></button></div>'; }).join('') + '</div></div>';
+      ORD.map(function (k) { var t = T[k]; return '<div class="pdl-c"><button type="button" class="pdl-r" data-vft="' + k + '"><span class="x"><b>' + (t.i ? '<i class="pdl-mi">' + ico(t.i) + '</i>' : '<i class="pdl-mi">' + ico('colis') + '</i>') + esc(t.n) + '</b><em>' + esc(t.ex) + '</em><i class="pdl-et n">' + esc(t.dem) + '</i></span><span class="p">' + CHEV + '</span></button></div>'; }).join('') + '</div>' +
+      (window.PCIMPORT ? '<div class="vb-sec" style="margin-top:6px"><span>Vous avez déjà vos prix ?</span></div><div class="v2-pdx vf-ty"><div class="pdl-c"><button type="button" class="pdl-r vb-imp" data-vf="imp"><span class="x"><b><i class="pdl-mi">' + svg('<path d="M6 3h8l4 4v14H6z"/><path d="M9 13l3 3 3-3M12 9v7"/>') + '</i>Importer une liste Excel</b><em>Tarif d’un fournisseur, autre logiciel…</em><i class="pdl-et n">Fichier .xlsx ou .csv · sans Cliky</i></span><span class="p">' + CHEV + '</span></button></div></div>' : '') + '</div>';
   }
   function etape2(s) {
     var t = T[s.ty], h = '', po = s.k === 'prestation';
     if (t.c.length) h += '<div class="vb-cd"><div class="vb-t"><b>' + esc(t.n) + '</b>' + (s.neuf ? '<button type="button" data-vf="type">Changer</button>' : '') + '</div>' +
-      t.c.filter(function (c) { return visible(s, c); }).map(function (c) {
+      t.c.filter(function (c) { return visible(s, c) && !(c.id === 'cp' && (s.cm || []).length); }).map(function (c) {
         return champ(c.id, c.l, pastilles(c.id, c.o, s.o[c.id]) + (s.o[c.id] === 'Autre' ? '<input class="vb-in" style="margin-top:8px" data-vfa="' + c.id + '" placeholder="Écrivez-le" value="' + esc(s.a[c.id] || '') + '" autocomplete="off">' : ''));
       }).join('') + '</div>';
     var nomC = '<div class="vb-cd"><div class="vb-t"><b>Nom sur vos devis</b>' + (s.nm && t.nom ? '<button type="button" data-vf="auto">Nom automatique</button>' : '') + '</div>' +
@@ -140,31 +172,73 @@
     if (s.ty === 'autre') h += '<div class="vb-cd"><div class="vb-t"><b>C’est…</b></div>' + champ('ty', 'Genre', pastilles('k', ['produit', 'prestation'], s.k, function (x) { return x === 'produit' ? 'Une fourniture' : 'Une pose, main-d’œuvre'; })) +
       champ('fa', 'Rangé dans', pastilles('f', FAMS, s.f)) + '</div>';
     var par = parUtile(s), fo = fournisseurs(); if (s.fo && fo.indexOf(s.fo) < 0) fo.unshift(s.fo);
-    h += '<div class="vb-cd"><div class="vb-t"><b>' + (po ? 'Prix' : 'Prix et fournisseur') + '</b></div>' +
-      champ('px', t.pl + (t.un ? '' : ' (HT / ' + s.u + ')'), '<div class="vb-pr"><input class="vb-in" data-vfp="1" inputmode="decimal" enterkeyhint="done" placeholder="0,00" value="' + (s.p > 0 ? nb(s.p, 2) : '') + '" autocomplete="off"><span>€ HT</span><span class="v" data-vfs>' + esc(par) + '</span></div>') +
-      (t.un ? champ('un', 'Par', pastilles('u', t.un, s.u, function (u) { return u === 'u' ? 'l’unité' : u; })) : '') +
-      (!po ? champ('fo', 'Fournisseur (facultatif)', (fo.length ? pastilles('fo', fo.concat(['Autre']), s.foA ? 'Autre' : s.fo) : '') + (s.foA || !fo.length ? '<input class="vb-in" style="margin-top:8px" data-vff="1" placeholder="Ex. : Point P Grenoble" value="' + esc(s.foA ? s.fo : '') + '" autocomplete="off">' : '')) : '') +
-      (po && s.ty === 'autre' ? champ('cp', 'Comprend (facultatif)', '<input class="vb-in" data-vfx="1" value="' + esc(s.x || '') + '" placeholder="Ex. : plaque + rail + laine 45 mm" autocomplete="off">') : '') + '</div>';
+    var foC = !po ? champ('fo', 'Fournisseur (facultatif)', (fo.length ? pastilles('fo', fo.concat(['Autre']), s.foA ? 'Autre' : s.fo) : '') + (s.foA || !fo.length ? '<input class="vb-in" style="margin-top:8px" data-vff="1" placeholder="Ex. : Point P Grenoble" value="' + esc(s.foA ? s.fo : '') + '" autocomplete="off">' : '')) : '';
+    var unC = t.un ? champ('un', 'Par', pastilles('u', t.un, s.u, function (u) { return u === 'u' ? 'l’unité' : u; })) : '';
+    if (!po) {
+      var mC = margeCompte(), co = s.co != null ? s.co : coefDe(s), vv = venteDe(s);
+      h += '<div class="vb-cd"><div class="vb-t"><b>Prix et fournisseur</b></div>' + foC +
+        '<div class="vb-2">' + champ('px', 'Vous l’achetez' + (t.un ? '' : ' (HT / ' + s.u + ')'), '<div class="vb-pr"><input class="vb-in" data-vfp="1" inputmode="decimal" enterkeyhint="done" placeholder="0,00" value="' + (s.p > 0 ? nb(s.p, 2) : '') + '" autocomplete="off"></div>') +
+        champ('px', 'Vous le vendez', '<div class="vb-pr"><input class="vb-in" data-vfv="1" inputmode="decimal" enterkeyhint="done" placeholder="0,00" value="' + (vv > 0 ? nb(vv, 2) : '') + '" autocomplete="off"></div>') + '</div>' +
+        '<div class="vb-so" data-vfs>' + esc(par) + '</div>' + unC +
+        champ('cf', 'Prix de vente', pastilles('co', ['m'].concat(COEF), co, function (c) { return c === 'm' ? (mC > 0 ? 'Ma marge · ' + nb(mC, mC % 1 ? 1 : 0) + ' %' : 'Au prix d’achat') : '× ' + c.replace('.', ','); })) +
+        '<div data-vfm>' + boite(s) + '</div></div>';
+    } else {
+      var cm = s.cm || [], th = s.th > 0 ? s.th : 0, U = s.u === 'forfait' ? 'forfait' : s.u === 'u' ? 'unité' : s.u;
+      h += '<div class="vb-cd"><div class="vb-t"><b>Ce que comprend la pose</b><small>pour 1 ' + esc(U) + '</small></div>' +
+        cm.map(function (l, i) { var x = prodDe(l.c);
+          if (!x) return '<div class="vb-cl"><span class="x"><b>Produit retiré de votre liste</b><small>Il ne compte plus dans le prix</small></span><button type="button" class="rm" data-vf="rm" data-i="' + i + '" aria-label="Retirer">×</button></div>';
+          var uu = utile(x), ik = window.PCPROD && PCPROD.icoDe ? PCPROD.icoDe(x) : '';
+          return '<div class="vb-cl"><i class="pdl-mi">' + (ik ? ico(ik) : ico('colis')) + '</i><span class="x"><b>' + esc(x.d) + '</b><small>' + esc([x.fo, eu(uu.pu) + ' / ' + uu.u].filter(Boolean).join(' · ')) + '</small></span>' +
+            '<label class="q"><input data-vfq="' + i + '" inputmode="decimal" enterkeyhint="done" value="' + (l.q > 0 ? nb(l.q, l.q % 1 ? (l.q * 10 % 1 ? 2 : 1) : 0) : '') + '" placeholder="0" autocomplete="off"><span>' + esc(uu.u) + '</span></label>' +
+            '<span class="e" data-vfe="' + i + '">' + eu(uu.pu * (+l.q || 0)) + '</span><button type="button" class="rm" data-vf="rm" data-i="' + i + '" aria-label="Retirer">×</button></div>';
+        }).join('') +
+        '<button type="button" class="vb-add" data-vf="pick"><i>+</i>Ajouter un produit de ma liste</button>' +
+        champ('ho', 'Main-d’œuvre pour 1 ' + U, '<div class="vb-2"><div class="vb-pr"><input class="vb-in" data-vfh="1" inputmode="decimal" enterkeyhint="done" placeholder="0" value="' + (s.h > 0 ? nb(s.h, 2).replace(/,?0+$/, '') : '') + '" autocomplete="off"><span>h</span></div>' +
+          '<div class="vb-pr"><input class="vb-in" data-vfth="1" inputmode="decimal" enterkeyhint="done" placeholder="' + (tauxH() ? nb(tauxH(), 0) : '45') + '" value="' + (th > 0 ? nb(th, th % 1 ? 2 : 0) : '') + '" autocomplete="off"><span>€ / h</span></div></div>') +
+        '<div class="vb-tot"><span>Revient pour 1 ' + esc(U) + '</span><b data-vfrv>' + eu(revient(cm, s.h, th)) + ' HT</b></div></div>';
+      h += '<div class="vb-cd"><div class="vb-t"><b>Prix de vente</b></div>' +
+        champ('px', t.pl + (t.un ? '' : ' (HT / ' + s.u + ')'), '<div class="vb-pr"><input class="vb-in" data-vfp="1" inputmode="decimal" enterkeyhint="done" placeholder="0,00" value="' + (s.p > 0 ? nb(s.p, 2) : '') + '" autocomplete="off"><span>€ HT</span></div>') + unC +
+        '<div data-vfm>' + boite(s) + '</div>' +
+        (cm.length ? '<div class="vb-nt">' + svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>') + '<span>Si le prix d’un de ces produits change, le prix de revient suit, et la page Produits vous prévient si votre marge baisse.</span></div>' : '') +
+        (s.ty === 'autre' && !cm.length ? champ('cp', 'Comprend (facultatif)', '<input class="vb-in" data-vfx="1" value="' + esc(s.x || '') + '" placeholder="Ex. : plaque + rail + laine 45 mm" autocomplete="off">') : '') + '</div>';
+    }
     if (t.nom) h += nomC;
     return nav(s.neuf && s.ty !== 'autre' || s.neuf && s.etape ? ['type', 'Type'] : ['x', 'Annuler'], s.neuf ? 'Nouveau produit' : 'Modifier', s.neuf ? '2 / 2' : '') +
       '<div class="vf-bd">' + apercu(s) + h + '</div><div class="vf-ft"><button type="button" class="vb-b go" data-vf="ok">' + CK + 'Enregistrer</button></div>';
   }
+  function choix() { /* « Ajouter un produit de ma liste » dans une pose : les fournitures de la liste */
+    var L = []; try { L = (PCPROD.liste() || []).filter(function (x) { return (PCPROD.genre ? PCPROD.genre(x) : x.k) !== 'prestation' && +x.p > 0 && !x.ex; }); } catch (e) {}
+    L.sort(function (a, b) { return String(a.f || '').localeCompare(String(b.f || '')) || String(a.d).localeCompare(String(b.d)); });
+    var dans = {}; (S.cm || []).forEach(function (l) { dans[l.c] = 1; });
+    return nav(['back', 'Retour'], 'Ajouter un produit', '') + '<div class="vf-bd"><input class="vb-in" type="search" data-vfr2="1" placeholder="Chercher dans vos fournitures" enterkeyhint="search" autocomplete="off">' +
+      (L.length ? '<div class="v2-pdx vf-ty">' + L.map(function (x) { var uu = utile(x), ik = PCPROD.icoDe ? PCPROD.icoDe(x) : '';
+        return '<div class="pdl-c" data-t="' + esc(sa(x.d + ' ' + (x.fo || '') + ' ' + (x.f || ''))) + '"><button type="button" class="pdl-r" data-vfk="' + esc(x.c) + '"><span class="x"><b><i class="pdl-mi">' + (ik ? ico(ik) : ico('colis')) + '</i>' + esc(x.d) + '</b><em>' + esc([x.fo, eu(uu.pu) + ' / ' + uu.u].filter(Boolean).join(' · ')) + '</em><i class="pdl-et n">' + esc(dans[x.c] ? 'Déjà dans la pose' : x.f || 'Divers') + '</i></span><span class="p"><i class="vb-pl">+</i></span></button></div>'; }).join('') + '</div>'
+        : '<div class="vb-cd"><div class="vb-t"><b>Pas encore de fournitures</b></div><div class="vb-nt"><span>Créez d’abord vos produits (plaque, rail…), ils apparaîtront ici.</span></div></div>') + '</div>';
+  }
+  function majChiffres() { /* pendant la frappe : les € de chaque ligne, le revient et la marge, sans redessiner (le champ garde la main) */
+    if (!W || !S) return; (S.cm || []).forEach(function (l, i) { var e = W.querySelector('[data-vfe="' + i + '"]'), x = prodDe(l.c); if (e && x) e.textContent = eu(utile(x).pu * (+l.q || 0)); });
+    var rv = W.querySelector('[data-vfrv]'); if (rv) rv.textContent = eu(revient(S.cm, S.h, S.th)) + ' HT';
+    var m = W.querySelector('[data-vfm]'); if (m) m.innerHTML = boite(S);
+    var v = W.querySelector('[data-vfv]'); if (v && d.activeElement !== v) { var vv = venteDe(S); v.value = vv > 0 ? nb(vv, 2) : ''; }
+  }
   function dessine(garde) {
     if (!W || !S) return; var b = W.querySelector('.vf-bd'), y = garde && b ? b.scrollTop : 0;
-    W.innerHTML = S.etape === 1 ? etape1() : etape2(S);
+    W.innerHTML = S.pick ? choix() : S.etape === 1 ? etape1() : etape2(S);
     if (y) { var b2 = W.querySelector('.vf-bd'); if (b2) b2.scrollTop = y; }
   }
   function majApercu() { var a = W && W.querySelector('.vf-ap'); if (!a || !S) return; var t = d.createElement('div'); t.innerHTML = apercu(S); a.replaceWith(t.querySelector('.vf-ap'));
-    var sp = W.querySelector('[data-vfs]'); if (sp) sp.textContent = parUtile(S); var n = W.querySelector('[data-vfn]'); if (n && !S.nm && d.activeElement !== n) n.value = nomAuto(S); }
+    var sp = W.querySelector('[data-vfs]'); if (sp) sp.textContent = parUtile(S); majChiffres(); var n = W.querySelector('[data-vfn]'); if (n && !S.nm && d.activeElement !== n) n.value = nomAuto(S); }
 
   /* ---------- gestes ---------- */
   function clic(e) {
-    var b = e.target.closest('[data-vf],[data-vft],[data-vfc]'); if (!b || !S) return;
+    var b = e.target.closest('[data-vf],[data-vft],[data-vfc],[data-vfk]'); if (!b || !S) return;
+    if (b.hasAttribute('data-vfk')) { var kc = b.getAttribute('data-vfk'); S.cm = S.cm || []; if (!S.cm.some(function (l) { return l.c === kc; })) S.cm.push({ c: kc, q: 1 }); S.pick = 0; dessine(true); return; }
     if (b.hasAttribute('data-vft')) { var ty = b.getAttribute('data-vft'), t = T[ty]; S.ty = ty; S.etape = 2; S.o = choixDe(ty); S.a = {}; S.k = t.k; S.u = t.u; S.f = t.f; S.i = t.i; if (ty !== 'autre') S.nm = 0; dessine(); return; }
     if (b.hasAttribute('data-vfc')) {
       var k = b.getAttribute('data-vfc'), v = b.getAttribute('data-v'), c = T[S.ty].c.filter(function (x) { return x.id === k; })[0];
       if (c) { if (c.multi) { var L = S.o[k] || []; S.o[k] = L.indexOf(v) >= 0 ? L.filter(function (x) { return x !== v; }) : L.concat([v]); } else S.o[k] = v; }
       else if (k === 'u') S.u = v; else if (k === 'k') { S.k = v; if (v === 'prestation' && S.f === 'Divers') S.f = 'Main-d\'œuvre'; } else if (k === 'f') S.f = v;
+      else if (k === 'co') { S.co = v; S.pv = v === 'm' ? 0 : S.p > 0 ? r2(S.p * +v) : 0; }
       else if (k === 'fo') { if (v === 'Autre') { S.foA = 1; S.fo = ''; } else { S.foA = 0; S.fo = S.fo === v ? '' : v; } }
       dessine(true); return;
     }
@@ -173,10 +247,19 @@
     else if (a === 'type') { S.etape = 1; dessine(); }
     else if (a === 'auto') { S.nm = 0; dessine(true); }
     else if (a === 'ok') enregistre();
+    else if (a === 'imp') { if (window.PCIMPORT) PCIMPORT.choisir(); }
+    else if (a === 'pick') { S.y0 = (W.querySelector('.vf-bd') || {}).scrollTop || 0; S.pick = 1; dessine(); }
+    else if (a === 'back') { S.pick = 0; dessine(); var bd = W.querySelector('.vf-bd'); if (bd && S.y0) bd.scrollTop = S.y0; }
+    else if (a === 'rm') { S.cm.splice(+b.getAttribute('data-i'), 1); dessine(true); }
   }
   function saisie(e) {
     var i = e.target; if (!S || !i.matches) return;
-    if (i.matches('[data-vfp]')) S.p = num(i.value);
+    if (i.matches('[data-vfr2]')) { var q = sa(i.value); W.querySelectorAll('.pdl-c[data-t]').forEach(function (c) { c.hidden = !!q && c.getAttribute('data-t').indexOf(q) < 0; }); return; }
+    if (i.matches('[data-vfp]')) { S.p = num(i.value); if (S.co && S.co !== 'm' && S.k !== 'prestation') S.pv = r2(S.p * +S.co); }
+    else if (i.matches('[data-vfv]')) { S.pv = num(i.value); S.co = coefDe(S); if (e.type !== 'input') dessine(true); }
+    else if (i.matches('[data-vfq]')) { var l = S.cm[+i.getAttribute('data-vfq')]; if (l) l.q = num(i.value); }
+    else if (i.matches('[data-vfh]')) S.h = num(i.value);
+    else if (i.matches('[data-vfth]')) S.th = num(i.value);
     else if (i.matches('[data-vfn]')) { S.d = i.value; S.nm = T[S.ty].nom ? (i.value.trim() !== nomAuto(S)) : 1; }
     else if (i.matches('[data-vff]')) S.fo = i.value.trim();
     else if (i.matches('[data-vfx]')) S.x = i.value;
@@ -189,6 +272,9 @@
     if (!(S.p > 0)) { var p = W.querySelector('[data-vfp]'); if (p) p.focus(); secoue(); return; }
     var o = { c: S.c, ex: S.ex, d: nom, u: S.u, p: S.p, f: S.f, k: S.k, i: S.i || '', x: xDe(S), fo: S.k === 'prestation' ? '' : S.fo, cond: condDe(S) };
     if (S.ty !== 'autre') { o.ty = S.ty; o.o = S.o; o.a = S.a; }
+    if (S.k !== 'prestation') { var co = S.co != null ? S.co : coefDe(S); o.pv = co !== 'm' && S.pv > 0 ? S.pv : 0; }
+    else { o.cm = (S.cm || []).filter(function (l) { return l.q > 0; }); o.h = S.h > 0 ? S.h : 0; o.th = S.h > 0 ? (S.th > 0 ? S.th : tauxH()) : 0;
+      var rv = revient(o.cm, o.h, o.th); o.mg = rv > 0 ? Math.round((S.p - rv) / rv * 1000) / 10 : null; }
     var rap = S.rap; ferme();
     if (window.PCPROD && PCPROD.sauver) PCPROD.sauver(o, rap);
   }
@@ -215,16 +301,18 @@
       coque();
       if (x) {
         var ty = x.ty && T[x.ty] ? x.ty : devineType(x), t = T[ty];
-        S = { c: x.c, ex: x.ex, neuf: 0, etape: 2, ty: ty, o: choixDe(ty, x.o), a: x.a || {}, k: x.k || t.k, u: x.u || t.u, f: x.f || t.f, i: x.i || t.i, p: +x.p || 0, fo: x.fo || '', x: x.x || '', cond: x.cond || '', d: x.d || '', rap: rap };
+        S = { c: x.c, ex: x.ex, neuf: 0, etape: 2, ty: ty, o: choixDe(ty, x.o), a: x.a || {}, k: x.k || t.k, u: x.u || t.u, f: x.f || t.f, i: x.i || t.i, p: +x.p || 0, fo: x.fo || '', x: x.x || '', cond: x.cond || '', d: x.d || '', rap: rap, pv: +x.pv || 0, cm: JSON.parse(JSON.stringify(x.cm || [])), h: +x.h || 0, th: +x.th || 0 };
         S.nm = ty === 'autre' ? 1 : (String(x.d || '').trim() !== nomAuto(S) ? 1 : 0);
         S.foA = 0;
       } else {
-        S = { neuf: 1, etape: 1, ty: 'autre', o: {}, a: {}, k: 'produit', u: 'u', f: 'Divers', i: '', p: 0, fo: '', x: '', d: nom || '', nm: nom ? 1 : 0, rap: rap };
+        S = { neuf: 1, etape: 1, ty: 'autre', o: {}, a: {}, k: 'produit', u: 'u', f: 'Divers', i: '', p: 0, fo: '', x: '', d: nom || '', nm: nom ? 1 : 0, rap: rap, pv: 0, cm: [], h: 0, th: 0 };
         if (nom) { S.etape = 2; S.nm = 1; }
       }
       dessine(); montre();
     },
     ferme: ferme,
+    /* la marge d'une pose composée aux prix du moment (page Produits : « Marge en baisse ») */
+    marge: function (x) { if (!x || !(x.cm || []).length || !(+x.p > 0)) return null; var rv = revient(x.cm, x.h, x.th); return rv > 0 ? { rv: rv, m: (x.p - rv) / rv * 100, m0: x.mg } : null; },
     /* la coquille pour les autres fenêtres (Ajouter au devis…) */
     nav: nav
   };

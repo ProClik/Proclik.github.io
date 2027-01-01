@@ -497,6 +497,8 @@ function ok(){lireForm();var d=(F.d||'').trim();
  if(!(F.p>0)){var e2=$('#pr-p');if(e2)e2.focus();X.toast('Il manque le prix','Le prix HT, pour une unité.');return}
  var neuf=!!F.neuf||!!F.ex,p={c:F.ex?'P'+Date.now().toString(36):(F.c||'P'+Date.now().toString(36)),d:d,u:F.u||'u',p:F.p,t:F.f,f:F.f,k:F.k};
  if(F.i)p.i=F.i;if(F.k!=='prestation'&&+F.q>0&&p.u!=='m²'&&p.u!=='ml'){p.q=+F.q;p.qu=F.qu||(contenance(F)||{}).u||'m²'}if(F.k==='prestation'&&(F.x||'').trim())p.x=F.x.trim();if(F.k!=='prestation'&&(F.fo||'').trim())p.fo=F.fo.trim();
+ /* 1/1 : l'ancienne fiche (iPad) ne connaît pas tout : ce qu'elle n'affiche pas reste comme avant */
+ var old=F.ex?null:lire().filter(function(x){return x.c===p.c})[0];if(old)['pv','cm','h','th','mg','ty','o','a','cond'].forEach(function(k){if(old[k]!=null&&p[k]==null&&(k==='pv'?p.k!=='prestation':k==='cm'||k==='h'||k==='th'||k==='mg'?p.k==='prestation':1))p[k]=old[k]});
  if(F.ex)lsS('pc-prod-ex-'+F.c,1);
  if(neuf)ajouter(p);else enregistrer(p);
  X.xclose();seg=p.k;lsS('pc-prod-seg',seg);q='';vue();
@@ -547,8 +549,19 @@ window.PCPROD={majAuto:majAuto,aVerifier:mjAVerif,trier:function(lu){return enDi
    Base Cliky en démo : pas de lignes (comme avant) ; vrai compte : les articles de Cliky, null tant qu'ils chargent. */
 window.PCPROD.supprimer=function(c){mettreDeCote(c);vue()};window.PCPROD.remettre=function(c){remettre(c);vue()};window.PCPROD.supprimes=function(){return supprimes().map(function(e){return {p:e.p,le:e.le,u:e.p.u||'u',prix:+e.p.p||0,g:genre(e.p)}})};
 /* enregistré depuis la page guidée (v2-fiche.js) : mêmes règles que ok() ; le type et les choix sont gardés pour « Modifier » */
+window.PCPROD.icoDe=icoDe;window.PCPROD.genre=genre;
+/* 1/1 (planche 331) : import d'une liste Excel / CSV (v2-import.js). L = nouveaux produits ; M = [{c, p}] prix à mettre à jour
+   (seulement si l'artisan a choisi « Prendre les nouveaux prix » : rien n'est remplacé tout seul). */
+window.PCPROD.importer=function(L,M){var b=lire();if(!b.length&&!lsG('pc-base1',null)){try{if(X&&typeof X.base==='function')b=(X.base()||[]).slice()}catch(e){}}b=b.slice();
+ var n=0,m=0,t=Date.now().toString(36),FA={};Object.keys(ICO).forEach(function(k){FA[sansAcc(ICO[k][2])]=ICO[k][2]});
+ (M||[]).forEach(function(z){b.forEach(function(x,i){if(x.c===z.c&&+z.p>0){b[i]=Object.assign({},x,{p:+z.p});m++}})});
+ (L||[]).forEach(function(o){var ik=devine(o.d),po=o.k==='prestation',f=o.fa&&FA[sansAcc(o.fa)]||(po?'Main-d\'œuvre':ik?ICO[ik][2]:'')||o.fa||'Divers';
+  var p={c:'P'+t+'i'+(n++).toString(36),d:o.d,u:o.u||'u',p:+o.p,t:f,f:f,k:po?'prestation':'produit'};if(ik&&!po)p.i=ik;if(o.ref)p.ref=o.ref;if(!po&&o.fo)p.fo=o.fo;if(!po&&+o.pv>0)p.pv=+o.pv;b.push(p)});
+ lsS('pc-base1',b);try{vue()}catch(e){}try{if(window.PCV2&&PCV2.remplir)PCV2.remplir('produits')}catch(e){}return {n:n,m:m}};
 window.PCPROD.sauver=function(o,rap){var neuf=!o.c||!!o.ex,p={c:neuf?'P'+Date.now().toString(36):o.c,d:o.d,u:o.u||'u',p:o.p,t:o.f,f:o.f,k:o.k==='prestation'?'prestation':'produit'};
  if(o.i)p.i=o.i;if(p.k==='prestation'&&(o.x||'').trim())p.x=o.x.trim();if(p.k!=='prestation'&&(o.fo||'').trim())p.fo=o.fo.trim();if(o.cond)p.cond=o.cond;if(o.ty){p.ty=o.ty;p.o=o.o;if(o.a&&Object.keys(o.a).length)p.a=o.a}
+ /* 1/1 planche 331 : prix de vente à soi (fourniture), contenu d'une pose (cm = [{c, q}], h heures, th taux, mg marge à l'enregistrement) */
+ if(p.k!=='prestation'&&+o.pv>0)p.pv=+o.pv;if(p.k==='prestation'&&(o.cm||[]).length){p.cm=o.cm;p.mg=o.mg}if(p.k==='prestation'&&+o.h>0){p.h=+o.h;p.th=+o.th||0}
  if(o.ex&&o.c)lsS('pc-prod-ex-'+o.c,1);
  if(neuf)ajouter(p);else enregistrer(p);seg='produit';lsS('pc-prod-seg',seg);q='';vue();
  if(X)X.toast(neuf?(p.k==='prestation'?'Pose créée':'Produit créé'):'Modifié',neuf?'Vous le retrouvez dans vos produits'+(CLIKY?' et Cliky le connaît.':'.'):'Les prochains devis prennent le nouveau prix. Les devis déjà faits ne changent pas.');
@@ -569,7 +582,7 @@ window.PCPROD.v2=function(){if(seg==='cliky'&&enDirect()&&!BC.articles){chargerB
   var U1=usages(),ULE=usagesLe(),U2=lsG('pc-ds-usage',{})||{},P=chercher('').filter(function(p){var g=genre(p);return g==='produit'||g==='prestation'}),G={};P.forEach(function(p){var f=famille(p);(G[f]=G[f]||[]).push(p)});
   FAMS.concat(Object.keys(G).filter(function(f){return FAMS.indexOf(f)<0})).forEach(function(f){(G[f]||[]).forEach(function(p){
    L.push({t:p.d,s:[p.x,f].filter(Boolean).join(' · ')+(p.ex?' · exemple':''),v:prix(p.p),a:['data-prod',p.c],
-    /* 31/12 nouvelle page Produits (v2-produits.js) : famille, icône, unité, emballage, pose ou fourniture */ pd:{fo:p.fo||'',le:[ULE[String(p.d||'').toLowerCase()],ULE[p.c],ULE['V-'+p.c]].filter(Boolean).sort().pop()||'',f:f,i:icone(icoDe(p)),u:p.u||'',cond:p.cond||'',p:+p.p||0,g:genre(p),x:p.x||'',c:p.c,d:p.d,n:+(U1[String(p.d||'').toLowerCase()]||U1[p.c]||0)+(+(U2['V-'+p.c])||0)}})})})}
+    /* 31/12 nouvelle page Produits (v2-produits.js) : famille, icône, unité, emballage, pose ou fourniture */ pd:{fo:p.fo||'',le:[ULE[String(p.d||'').toLowerCase()],ULE[p.c],ULE['V-'+p.c]].filter(Boolean).sort().pop()||'',f:f,i:icone(icoDe(p)),u:p.u||'',cond:p.cond||'',p:+p.p||0,g:genre(p),x:p.x||'',c:p.c,d:p.d,pv:+p.pv||0,cm:p.cm||null,h:+p.h||0,th:+p.th||0,mg:p.mg,n:+(U1[String(p.d||'').toLowerCase()]||U1[p.c]||0)+(+(U2['V-'+p.c])||0)}})})})}
  if(seg==='cliky'&&BC.articles)BC.articles.forEach(function(x){L.push({t:x.d,s:[x.cond,nomFourA(x),x.modifie?'votre prix':x.ajoute?'ajouté par vous':x.provisoire?'prix provisoire':''].filter(Boolean).join(' · '),v:prix(x.pc),a:['data-bc',x.c]})});
  return {seg:seg,n:nP+nS,nU:nU,L:L,tabs:[['produit','Mes produits',nP+nS],['prix','Mes prix',nU],['cliky','Base Cliky',enDirect()&&BC.articles?BC.articles.length:0]],
   seg2:function(k){seg=k;lsS('pc-prod-seg',seg);vue()}}};
