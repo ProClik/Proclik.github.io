@@ -574,7 +574,9 @@ window.PCPROD.bcAjoute=function(c){var a=(BC.articles||[]).filter(function(x){re
  var p={d:a.d,u:parCond(a),p:+a.pc||0,t:f,f:f,k:/main|pose/i.test(a.f||'')?'prestation':'produit'};if(m)p.i=m;var fo=nomFourA(a);if(fo&&p.k!=='prestation')p.fo=fo;if(a.cond)p.cond=a.cond;
  var r=ajouter(p);vue();if(X)X.toast('Ajouté à vos produits',a.d);return r};
 window.PCPROD.dupliquer=function(c){var p=dupliquer(c);vue();return p};window.PCPROD.modifier=function(c){form(c)};
-window.PCPROD.v2=function(){if(seg==='cliky'&&enDirect()&&!BC.articles){chargerBC();return null}
+/* 2/1 Cyril (choix A, planche 18) : onglets Fournitures · Poses, et Base Cliky seulement avec l'option Cliky ; Mes prix = ligne en tête de Fournitures */
+var ONG=lsG('pc-prod-ong','produit')==='pose'?'pose':'produit';function avecCliky(){return !!(window.PCOPT&&PCOPT.cliky)}
+window.PCPROD.v2=function(){if(seg==='cliky'&&!avecCliky()){seg='produit'}if(seg==='cliky'&&enDirect()&&!BC.articles){chargerBC();return null}
  var nU=$$('#upd .upd:not(.done)').length,nP=liste().filter(function(p){return genre(p)==='produit'}).length,nS=liste().length-nP,L=[];
  if(seg==='produit'){var J=mjGet().filter(function(e){return Date.now()-Date.parse(e.le)<30*864e5}),nV=mjAVerif();
   if(J.length||nV){var nM=0,nN=0;J.forEach(function(e){(e.L||[]).forEach(function(l){if(l.k==='m'&&l.e!=='refuse')nM++;if(l.k==='n')nN++})});
@@ -584,7 +586,7 @@ window.PCPROD.v2=function(){if(seg==='cliky'&&enDirect()&&!BC.articles){chargerB
    L.push({t:p.d,s:[p.x,f].filter(Boolean).join(' · ')+(p.ex?' · exemple':''),v:prix(p.p),a:['data-prod',p.c],
     /* 31/12 nouvelle page Produits (v2-produits.js) : famille, icône, unité, emballage, pose ou fourniture */ pd:{fo:p.fo||'',le:[ULE[String(p.d||'').toLowerCase()],ULE[p.c],ULE['V-'+p.c]].filter(Boolean).sort().pop()||'',f:f,i:icone(icoDe(p)),u:p.u||'',cond:p.cond||'',p:+p.p||0,g:genre(p),x:p.x||'',c:p.c,d:p.d,pv:+p.pv||0,cm:p.cm||null,h:+p.h||0,th:+p.th||0,mg:p.mg,n:+(U1[String(p.d||'').toLowerCase()]||U1[p.c]||0)+(+(U2['V-'+p.c])||0)}})})})}
  if(seg==='cliky'&&BC.articles)BC.articles.forEach(function(x){L.push({t:x.d,s:[x.cond,nomFourA(x),x.modifie?'votre prix':x.ajoute?'ajouté par vous':x.provisoire?'prix provisoire':''].filter(Boolean).join(' · '),v:prix(x.pc),a:['data-bc',x.c]})});
- return {seg:seg,n:nP+nS,nU:nU,L:L,tabs:[['produit','Mes produits',nP+nS],['prix','Mes prix',nU],['cliky','Base Cliky',enDirect()&&BC.articles?BC.articles.length:0]],
-  seg2:function(k){seg=k;lsS('pc-prod-seg',seg);vue()}}};
+ return {seg:seg==='produit'?ONG:seg,n:nP+nS,nF:nP,nS:nS,nU:nU,L:L,tabs:[['produit','Fournitures',nP],['pose','Poses',nS]].concat(avecCliky()?[['cliky','Base Cliky',0]]:[]),
+  seg2:function(k){if(k==='produit'||k==='pose'){ONG=k;lsS('pc-prod-ong',k);k='produit'}seg=k;lsS('pc-prod-seg',seg);vue()}}};
 vue();
 })();

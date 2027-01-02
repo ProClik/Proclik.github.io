@@ -84,7 +84,7 @@
     if (x === h && !el.classList.contains('v2-pdx')) repli(el, h, null);
     return x;
   };
-  V.RENDU.produits._pdx = 1; window.PCV2PDX = 17;
+  V.RENDU.produits._pdx = 1; window.PCV2PDX = 19;
   /* 2/1 Cyril (14h20 : toujours l'ancien rendu sur son téléphone, pas reproduit ici) : si la page retombe sur l'ancien rendu,
      on envoie POURQUOI avec les bugs anonymes (bugs.js : copie, appareil) : l'erreur, l'onglet, la taille des listes. Jamais de nom ni de prix. */
   function repli(el, h, e) {
@@ -106,6 +106,7 @@
     [20, 90, 200, 450].forEach(function (ms) { setTimeout(function () { if (V.courant && V.courant() === 'produits') V.remplir('produits'); }, ms); });
   }
   function rendu(v, el, h) {
+    el._pdlRay = 0; el.classList.remove('pdl-ry0', 'pdl-ry1');
     var A = null; try { A = window.PCPROD && PCPROD.v2 && PCPROD.v2(); } catch (e) {}
     /* 2/1 Cyril : jamais l'ancien style, même quand la liste n'est pas prête (Base Cliky qui charge sur un vrai compte) : on garde la dernière */
     if (A) el._pA = A; else A = el._pA || null;
@@ -113,7 +114,7 @@
     /* Base Cliky encore en chargement (PCPROD.v2 rend null) : le nouveau style avec « La Base Cliky se charge… », plus l'ancienne page */
     if (actif(el) && !A && h != null && /v2-cartes|v2-vd/.test(h)) return autres({ seg: 'cliky' }, h, el);
     if (!actif(el) || !A || h == null || h.indexOf('v2-cartes') < 0) { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
-    if (A.seg !== 'produit') { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
+    if (A.seg !== 'produit' && A.seg !== 'pose') { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
     var Ls = el._L || [], P = A.L || [], t = d.createElement('template'); t.innerHTML = h;
     var li = t.content.querySelector('.v2-cartes'); if (!li) { el.classList.remove('v2-pdx'); return h; }
     /* 2/1 Cyril (capture 11h11) : sur un vrai compte, la liste lue dans l'ancienne page n'a pas toujours autant de lignes que la liste
@@ -129,10 +130,14 @@
         '<span class="pdl-sbt">Chercher un produit</span><i class="pdl-sbx" data-pdlq="0" role="button" aria-label="Enlever la recherche">' + V.ic('croix', 2) + '</i></button>' +
         '<input type="search" class="pdl-in" data-pdli="1" aria-label="Chercher un produit" placeholder="Chercher un produit" enterkeyhint="search" autocomplete="off" value="' + esc(Q) + '">';
     }
-    var tete = '', G = [], GI = {};
+    /* 2/1 Cyril (choix A, planche 18) : onglet Fournitures = les fournitures, onglet Poses = les poses ; en tête de Fournitures,
+       « N nouveaux prix à vérifier › » (point rouge) seulement s'il y en a : elle ouvre les nouveaux prix des fournisseurs (ancien onglet Mes prix) */
+    var SP = A.seg === 'pose', tete = '', G = [], GI = {}, nP = 0, HB = [];
+    if (!SP && A.nU > 0) tete += '<button type="button" class="pdl-r pdl-a" data-pdlpx="prix"><span class="ic">' + V.ic('eclair', 1.5) + '</span><span class="x"><b>' + A.nU + ' nouveau' + (A.nU > 1 ? 'x' : '') + ' prix à vérifier</b><em>Vos fournisseurs ont changé des prix</em></span><i class="pdl-pt"></i></button>';
     P.forEach(function (o, i) { try {
       o.t = S(o.t) || 'Sans nom';
       var p = o.pd, row;
+      if (p ? (p.g === 'prestation') !== SP : SP) return;
       if (p) { p.f = S(p.f) || 'Autres'; p.x = S(p.x); p.fo = S(p.fo); p.u = S(p.u); p.cond = S(p.cond); p.p = typeof p.p === 'number' ? p.p : parseFloat(S(p.p).replace(',', '.')) || 0; }
       if (!p) { tete += '<button type="button" class="pdl-r pdl-a" data-v2l="' + i + '"><span class="ic">' + V.ic('eclair', 1.5) + '</span><span class="x"><b>' + esc(o.t) + '</b><em>' + esc(o.s || '') + '</em></span>' + (o.r ? '<i class="pdl-pt"></i>' : '') + '</button>'; return; }
       var po = p.g === 'prestation', emb = emballage(o.t, p);
@@ -157,16 +162,18 @@
         '<button type="button" data-pdls="dup" data-pdli2="' + i + '">' + SV.du + 'Dupliquer</button>' +
         '<button type="button" data-pdls="sup" data-pdli2="' + i + '">' + SV.tr + 'Supprimer</button></div>' +
         (window.PCDS && PCDS.ajoutProduit ? '<button type="button" class="pdl-aj" data-pdla="ouvre" data-pdli2="' + i + '">' + V.ic('Devis', 1.7) + 'Ajouter à un devis</button>' : '') + '</div></div></div>';
-      if (!GI[p.f]) { GI[p.f] = { f: p.f, r: [] }; G.push(GI[p.f]); } GI[p.f].r.push(row);
+      if (!GI[p.f]) { GI[p.f] = { f: p.f, r: [], mi: p.i ? '<i class="pdl-mi">' + p.i + '</i>' : miniIc(o.t, p.g === 'prestation' ? "Main-d'œuvre" : p.f) }; G.push(GI[p.f]); } GI[p.f].r.push(row); nP++; if (p.n > 0) HB.push({ n: p.n, r: row });
     } catch (e) {
       /* un produit illisible ne fait plus revenir l'ancienne page : il reste dans la liste, en bloc simple */
       try { console.error(e); } catch (_) {}
       if (!GI.Autres) { GI.Autres = { f: 'Autres', r: [] }; G.push(GI.Autres); }
       GI.Autres.r.push('<div class="pdl-c" data-pdlt="' + esc(sansAcc(S(o.t))) + '"><button type="button" class="pdl-r" data-v2l="' + i + '"><span class="x"><b>' + esc(S(o.t) || 'Sans nom') + '</b><em>À vérifier</em><i class="pdl-et r">Fiche incomplète · à compléter</i></span><span class="p"></span></button></div>');
     } });
+    var RY = rayons(el, A.seg, G, nP, HB.sort(function (x, y) { return y.n - x.n; }).slice(0, 5).map(function (o) { return o.r; }));
     var L = '<div class="pdl-list" data-pdll="1">' + (tete ? '<section class="pdl-s0">' + tete + '</section>' : '') +
-      G.map(function (g) { return '<section class="pdl-s"><div class="pdl-ft"><span>' + esc(g.f) + '</span><em>' + g.r.length + '</em></div>' + g.r.join('') + '</section>'; }).join('') +
-      supHTML(el) + '<div class="pdl-rien" hidden>Aucun produit ne correspond</div></div><button type="button" class="pdl-grip" data-pdlg="1" aria-label="Afficher le haut de la page"></button>';
+      RY.h + secs(G, RY.on) +
+      (nP ? '' : '<div class="pdl-rien">' + (SP ? 'Pas encore de pose. Avec + vous créez votre première pose.' : 'Pas encore de fourniture. Avec + vous créez votre premier produit.') + '</div>') +
+      supHTML(el) + '<div class="pdl-rien" hidden>' + (SP ? 'Aucune pose ne correspond' : 'Aucun produit ne correspond') + '</div></div>';
     remplace(li, L);
     el.classList.add('v2-pdx'); el._pdlP = P;
     var o = d.createElement('div'); o.appendChild(t.content.cloneNode(true));
@@ -201,7 +208,7 @@
     if (A.seg === 'prix') {
       var Wp = d.getElementById('pr-prix'); if (!Wp || !Wp.querySelector('.upd')) Wp = d.getElementById('a-prix');
       var U = Wp ? [].slice.call(Wp.querySelectorAll('.upd')).filter(function (u) { return !u.closest('#v2') && !u.hidden; }) : [];
-      el._pdlU = U; var rest = U.filter(function (u) { return !u.classList.contains('done'); }).length;
+      var RP = []; el._pdlU = U; var rest = U.filter(function (u) { return !u.classList.contains('done'); }).length;
       L = U.map(function (u, i) { try {
         var b = u.querySelector('div>b') || u.querySelector('b'), sm = u.querySelector('small'), ch = u.querySelector('.ch'), nv = ch && ch.querySelector('b'), av = ch && ch.querySelector('s'), up = ch && ch.querySelector('.up'), u2 = ch && ch.querySelector('small'),
           ok = u.querySelector('[data-ok]'), no = u.querySelector('[data-no]'), fait = u.classList.contains('done'), pl = u.querySelector('.pill');
@@ -211,16 +218,21 @@
         var et = fait ? ['n', pl ? txt(pl) : 'Fait'] : nouv ? ['v', 'Nouvel article'] : pc ? (baisse ? ['v', 'Prix en baisse ' + pc] : ['r', 'Prix en hausse ' + pc + ' · à vérifier']) : ['n', 'Nouveau prix'];
         var uu = u2 ? txt(u2).replace(/^le\s+/i, '').replace(/^mètre$/, 'ml') : 'u';
         var ex = fait ? '' : '<div class="pdl-b3">' + (no ? '<button type="button" data-pdlu="no" data-k="' + i + '">' + esc(txt(no)) + '</button>' : '') + (ok ? '<button type="button" class="pdl-go" data-pdlu="ok" data-k="' + i + '">' + esc(/accepter/i.test(txt(ok)) && nv ? 'Prendre ' + txt(nv) : txt(ok)) + '</button>' : '') + '</div>';
-        n++; return blocP(i, nom, gris, et, nv ? txt(nv) : '', uu, av ? 'avant ' + txt(av) : '', ex, nom + ' ' + gris, miniIc(nom, ''));
+        n++; var rw = blocP(i, nom, gris, et, nv ? txt(nv) : '', uu, av ? 'avant ' + txt(av) : '', ex, nom + ' ' + gris, miniIc(nom, '')); RP.push({ f: metier('', nom), r: rw, mi: miniIc(nom, '') }); return rw;
       } catch (e) { try { console.error(e); } catch (_) {} return ''; } }).join('');
-      L = '<div class="pdl-list" data-pdll="1"><section class="pdl-s"><div class="pdl-ft"><span>Nouveaux prix de vos fournisseurs</span><em>' + rest + '</em>' + (rest > 1 ? '<button type="button" class="pdl-tout" data-pdlu="tout">Tout accepter</button>' : '') + '</div>' + (L || '<div class="pdl-rien">Tous vos prix sont à jour</div>') + '</section><div class="pdl-rien" hidden>Aucun prix ne correspond</div></div>';
+      var tout = rest > 1 ? '<button type="button" class="pdl-tout" data-pdlu="tout">Tout accepter</button>' : '';
+      var GP = [], GPI = {}; RP.forEach(function (o) { if (!GPI[o.f]) { GPI[o.f] = { f: o.f, r: [], mi: o.mi }; GP.push(GPI[o.f]); } GPI[o.f].r.push(o.r); });
+      GP.sort(function (x, y) { return ordreM(x.f) - ordreM(y.f); });
+      var RY = rayons(el, 'prix', GP, RP.length, null);
+      L = '<div class="pdl-list" data-pdll="1"><button type="button" class="pdl-rb pdl-rbx" data-pdlpx="produit">' + V.ic('chev', 2) + 'Fournitures</button>' + (el._pdlRay ? '<div class="pdl-s0"><div class="pdl-ft"><span>Nouveaux prix de vos fournisseurs</span><em>' + rest + '</em>' + tout + '</div></div>' + RY.h + secs(GP, RY.on) :
+        '<section class="pdl-s"><div class="pdl-ft"><span>Nouveaux prix de vos fournisseurs</span><em>' + rest + '</em>' + tout + '</div>' + (L || '<div class="pdl-rien">Tous vos prix sont à jour</div>') + '</section>') + '<div class="pdl-rien" hidden>Aucun prix ne correspond</div></div>';
     } else {
       var B = null; try { B = window.PCPROD && PCPROD.bcListe ? PCPROD.bcListe() : null; } catch (e) {}
       if (B) B = B.filter(function (a) { return a && typeof a === 'object'; }).map(function (a) {
-        return { c: a.c, d: S(a.d) || 'Sans nom', f: S(a.f), cond: S(a.cond), four: S(a.four), pc: typeof a.pc === 'number' ? a.pc : parseFloat(S(a.pc).replace(',', '.')) || 0, par: S(a.par), mes: S(a.mes), etat: S(a.etat), dans: !!a.dans };
+        return { c: a.c, d: S(a.d) || 'Sans nom', f: metier(S(a.f), S(a.d)), cond: S(a.cond), four: S(a.four), pc: typeof a.pc === 'number' ? a.pc : parseFloat(S(a.pc).replace(',', '.')) || 0, par: S(a.par), mes: S(a.mes), etat: S(a.etat), dans: !!a.dans };
       });
       el._pdlB = B || [];
-      var G = [], GI = {}, FO = {}; (B || []).forEach(function (a, i) {
+      var G = [], GI = {}, FO = {}, ROWS = {}; (B || []).forEach(function (a, i) {
         if (a.four) FO[a.four] = 1; if (S4 && a.four !== S4) return;
         /* 326 : « ERAL · Plaque 3 m² · 2,63 €/m² » (fournisseur, emballage, prix utile) */
         var emb = a.cond ? cap(a.cond.replace(/\s*\(([^)]*)\)/, ' $1')) : '';
@@ -229,43 +241,65 @@
         var et = a.dans ? ['v', 'Dans vos produits'] : a.etat ? ['n', cap(a.etat)] : ['n', 'Ajouter à mes produits'];
         if (!(a.pc > 0)) et = ['r', 'Pas de prix · à vérifier'];
         var row = blocP(i, a.d, gris || 'Base Cliky', et, a.pc > 0 ? eu(a.pc) : '—', a.par, '', '', a.d + ' ' + gris, miniIc(a.d, a.f)).replace('</button>', '</button>').replace('<span class="p">', '<span class="p pdl-bcp">').replace(/<\/span><\/button>/, '</span><i class="pdl-bca' + (a.dans ? ' ok' : '') + '" role="button" ' + (a.dans ? 'aria-label="Déjà dans vos produits"' : 'data-pdlb="' + i + '" aria-label="Ajouter à mes produits"') + '>' + (a.dans ? '' : '+') + '</i></button>');
-        var f = a.f || 'Autres'; if (!GI[f]) { GI[f] = { f: f, r: [] }; G.push(GI[f]); } GI[f].r.push(row); n++;
+        var f = a.f || 'Autres'; if (!GI[f]) { GI[f] = { f: f, r: [], mi: miniIc(a.d, a.f) }; G.push(GI[f]); } GI[f].r.push(row); ROWS[i] = row; n++;
       });
       var fos = Object.keys(FO);
+      /* 2/1 Cyril (planche 17, « 1 et 3 ») : les familles dans l'ordre d'un chantier, la liste des rayons d'abord, un appui ouvre le rayon ;
+         « Vos habituels » en haut = les articles les plus mis en devis (compteurs de l'appareil). La recherche cherche toujours partout. */
+      G.sort(function (x, y) { return ordreM(x.f) - ordreM(y.f); });
+      var hab = [];
+      if (B && B.length) { var U1 = lsJ('pc-base-usage'), U2 = lsJ('pc-ds-usage');
+        hab = B.map(function (a, i) { return { i: i, n: (+U1[a.d.toLowerCase()] || 0) + (+U2[a.c] || 0) + (+U2['V-' + a.c] || 0) }; })
+          .filter(function (o) { return o.n > 0 && ROWS[o.i]; }).sort(function (x, y) { return y.n - x.n; }).slice(0, 5).map(function (o) { return ROWS[o.i]; }); }
+      var RY = rayons(el, 'cliky', B && B.length ? G : [], n, hab);
       L = '<div class="pdl-list" data-pdll="1">' + (fos.length > 1 ? '<div class="vb-ch pdl-fo">' + ['Tous'].concat(fos).map(function (f) { var on = f === 'Tous' ? !S4 : S4 === f; return '<button type="button" data-pdlf="' + esc(f) + '"' + (on ? ' class="on"' : '') + '>' + esc(f) + '</button>'; }).join('') + '</div>' : '') +
         (B == null ? '<div class="pdl-rien">La Base Cliky se charge…</div>' : !B.length ? '<div class="vb-cd pdl-vide"><div class="vb-t"><b>Base Cliky</b></div><p>Les prix de vos fournisseurs que Cliky utilise pour vos pré-devis s’afficheront ici. Avec + vous les ajoutez à vos produits.</p></div>' :
-          G.map(function (g) { return '<section class="pdl-s"><div class="pdl-ft"><span>' + esc(g.f) + '</span><em>' + g.r.length + '</em></div>' + g.r.join('') + '</section>'; }).join('')) +
+          RY.h + secs(G, RY.on)) +
         '<div class="pdl-rien" hidden>Aucun article ne correspond</div></div>';
     }
-    remplace(li, L + '<button type="button" class="pdl-grip" data-pdlg="1" aria-label="Afficher le haut de la page"></button>');
+    remplace(li, L);
     el.classList.add('v2-pdx'); el._pdlP = [];
     var o = d.createElement('div'); o.appendChild(t.content.cloneNode(true));
     setTimeout(function () { pose(el); }, 0);
     return o.innerHTML;
   }
   var S4 = ''; /* fournisseur choisi dans la Base Cliky */
+  var RAYS = {}; /* rayon ouvert par onglet ('' = la liste des rayons) */
+  /* 2/1 Cyril (planche 17 « 1 et 3 », puis « dans Mes produits et Mes prix aussi ») : dès qu'une liste est longue (12 articles et 3 familles),
+     la liste des rayons d'abord, un appui ouvre le rayon, « ‹ Rayons » pour revenir ; « Vos habituels » au-dessus. La recherche cherche partout. */
+  function rayons(el, seg, G, n, hab) {
+    el._pdlRay = 0; el._pdlSeg = seg; el.classList.remove('pdl-ry0', 'pdl-ry1');
+    if (n < 12 || G.length < 3) return { h: '', on: '' };
+    var R0 = RAYS[seg] || ''; if (R0 && !G.some(function (g) { return g.f === R0; })) R0 = RAYS[seg] = '';
+    el._pdlRay = 1; var q = !!Q.trim(); el.classList.toggle('pdl-ry0', !q && !R0); el.classList.toggle('pdl-ry1', !q && !!R0);
+    return { on: R0, h: (hab && hab.length ? '<div class="pdl-s0 pdl-hab"><div class="pdl-ft"><span>Vos habituels</span><em>' + hab.length + '</em></div>' + hab.join('') + '</div>' : '') +
+      '<div class="pdl-ray"><div class="pdl-ft"><span>Rayons</span><em>' + n + ' article' + (n > 1 ? 's' : '') + '</em></div><div class="pdl-rc">' +
+      G.map(function (g) { return '<button type="button" class="pdl-rr" data-pdlry="' + esc(g.f) + '"><span class="ic">' + (g.mi || '') + '</span><b>' + esc(g.f) + '</b><em>' + g.r.length + '</em><s>' + V.ic('chev', 2) + '</s></button>'; }).join('') + '</div></div>' +
+      '<button type="button" class="pdl-rb" data-pdlry="">' + V.ic('chev', 2) + 'Rayons</button>' };
+  }
+  function secs(G, on) { return G.map(function (g) { return '<section class="pdl-s' + (on && g.f === on ? ' on' : '') + '"><div class="pdl-ft"><span>' + esc(g.f) + '</span><em>' + g.r.length + '</em></div>' + g.r.join('') + '</section>'; }).join(''); }
+  function lsJ(k) { try { var x = JSON.parse(localStorage.getItem(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } }
+  /* 2/1 Cyril (« vraiment brouillon », planche 15) : 79 rubriques brutes (« Plaques de plâtre — prix remisé ERAL »…) → 11 familles par métier */
+  var METIERS = [[/clim/, 'Clim'], [/plomberie|etancheite . sel/, 'Plomberie'], [/sanitaire/, 'Sanitaire'], [/electricit/, 'Électricité'],
+    [/main.d.oeuvre|^pose|prestation/, 'Main-d’œuvre'], [/plaque|complexe|trappe|cloison/, 'Plaques et cloisons'], [/ossature|suspente|appuis|rail|montant|fourrure/, 'Ossature'],
+    [/laine|isol|soufflage|pare.vapeur/, 'Isolation'], [/mousse|mastic|\bvis\b|bande|enduit|colle|fixation|protection|outillage|cloueur|consommable/, 'Fixations et consommables'],
+    [/porte|chassis|menuiserie|quincaillerie|plinthe|escalier|fenetre/, 'Menuiserie'], [/\bsols?\b|plancher|carrelage|faience|parquet|ragreage|joints et/, 'Sols et carrelage']];
+  var ORDRE = ['Plaques et cloisons', 'Ossature', 'Isolation', 'Menuiserie', 'Fixations et consommables', 'Sols et carrelage', 'Électricité', 'Plomberie', 'Sanitaire', 'Clim', 'Main-d’œuvre', 'Autres'];
+  function metier(f, nom) { var x = sansAcc(f.split(' — ')[0] || f).toLowerCase(); for (var i = 0; i < METIERS.length; i++) if (METIERS[i][0].test(x)) return METIERS[i][1];
+    var y = sansAcc(nom).toLowerCase(); for (var j = 0; j < METIERS.length; j++) if (METIERS[j][0].test(y)) return METIERS[j][1]; return 'Autres'; }
+  function ordreM(f) { var k = ORDRE.indexOf(f); return k < 0 ? 99 : k; }
 
   /* ---------- mise en place après le dessin : place de la liste, défilement, haut rangé ---------- */
   function plusTop() { var p = d.getElementById('v2-plus'); var r = p && p.getBoundingClientRect(); return r && r.height ? r.top : innerHeight - 90; }
   function place(el, anim) {
-    var L = el.querySelector('.pdl-list'), on = el.querySelector('.v2-ong'), g = el.querySelector('.pdl-grip'); if (!L || !on) return;
+    var L = el.querySelector('.pdl-list'), on = el.querySelector('.v2-ong'); if (!L || !on) return;
     var pr = el.getBoundingClientRect(), ob = on.getBoundingClientRect().bottom - pr.top, tt = el.querySelector('.v2-tt'), tr = tt && tt.getBoundingClientRect();
-    var voitG = el.classList.contains('pdl-rep') || (L.scrollTop > 2 && el.classList.contains('pdl-tire'));
-    /* 2/1 Cyril : le trait sous les onglets ne sert plus (retiré) : la liste reste collée aux onglets, remonter tout en haut rend le haut */
+    /* 2/1 Cyril : le haut et les onglets restent toujours en place (plus de trait ni de haut qui se range) */
     var top = ob + 12, bas = plusTop() - pr.top - 12;
-    L.style.transition = anim ? '' : 'none'; g.style.transition = anim ? '' : 'none';
+    L.style.transition = anim ? '' : 'none';
     if (tr && tr.width) { L.style.left = (tr.left - pr.left) + 'px'; L.style.right = (pr.right - tr.right) + 'px'; }
     L.style.top = top + 'px'; L.style.height = Math.max(80, bas - top) + 'px';
-    g.style.top = (ob + 8) + 'px'; g.classList.toggle('on', voitG);
-    if (!anim) { void L.offsetHeight; L.style.transition = ''; g.style.transition = ''; }
-  }
-  function range(el, oui) {
-    if (el.classList.contains('pdl-rep') === oui) return;
-    var tt = el.querySelector('.v2-tt'); if (!tt) return;
-    if (oui) { tt.style.maxHeight = tt.scrollHeight + 'px'; void tt.offsetHeight; el.classList.add('pdl-rep'); el.classList.remove('pdl-tire'); }
-    else { el.classList.remove('pdl-rep'); tt.style.maxHeight = tt.scrollHeight + 'px'; el.classList.add('pdl-tire'); }
-    el._pdlR = oui; var t0 = performance.now();
-    (function suit() { place(el, true); if (performance.now() - t0 < 360) requestAnimationFrame(suit); else { if (!oui) tt.style.maxHeight = ''; place(el, false); } })();
+    if (!anim) { void L.offsetHeight; L.style.transition = ''; }
   }
   function filtre(el) {
     var q = sansAcc(Q).trim(), n = 0;
@@ -274,25 +308,20 @@
       s.hidden = !k; n += k; var e = s.querySelector('.pdl-ft em'); if (e) e.textContent = k;
     });
     var s0 = el.querySelector('.pdl-s0'); if (s0) s0.hidden = !!q;
+    if (el._pdlRay) { var r0 = RAYS[el._pdlSeg] || ''; el.classList.toggle('pdl-ry0', !q && !r0); el.classList.toggle('pdl-ry1', !q && !!r0); }
     var z = el.querySelector('.pdl-rien'); if (z) z.hidden = n > 0;
     var sb = el.querySelector('.pdl-sbt'); if (sb) sb.innerHTML = q ? '<b>' + esc(Q.trim()) + '</b> · ' + (n ? n + ' trouvé' + (n > 1 ? 's' : '') : 'aucun') : 'Chercher un produit';
     el.classList.toggle('pdl-f', !!q);
   }
   function pose(el) {
     var L = el.querySelector('.pdl-list'); if (!L) return;
-    var tt = el.querySelector('.v2-tt');
-    if (el._pdlR) { el.classList.add('pdl-rep'); if (tt) tt.style.maxHeight = '0px'; }
     if (Q) filtre(el);
     place(el, false);
-    if (el._pdlS) L.scrollTop = el._pdlS;
-    var y0 = L.scrollTop;
-    L.addEventListener('scroll', function () {
-      var y = L.scrollTop; el._pdlS = y;
-      if (!el.classList.contains('pdl-rep') && y - y0 > 24 && y > 30) { range(el, true); y0 = y; }
-      else if (el.classList.contains('pdl-rep') && y <= 0) { range(el, false); y0 = 0; }
-      else if (y < y0) y0 = y;
-      if (!el.classList.contains('pdl-rep')) el.querySelector('.pdl-grip').classList.toggle('on', y > 2 && el.classList.contains('pdl-tire'));
-    }, { passive: true });
+    /* 2/1 : chaque onglet garde sa propre position (changer d'onglet ne reprend plus la position de l'autre, rayon coupé en haut) */
+    var SS = el._pdlSS = el._pdlSS || {}, k = (el._pdlRay ? el._pdlSeg + ':' + (RAYS[el._pdlSeg] || '') : el._pdlSeg) || 'x';
+    if (el._pdlS === 0) SS[k] = 0; el._pdlS = null;
+    if (SS[k]) L.scrollTop = SS[k];
+    L.addEventListener('scroll', function () { SS[k] = L.scrollTop; }, { passive: true });
   }
 
   /* bloc qui s'ouvre (un seul à la fois), retenu au retour sur la page */
@@ -304,13 +333,9 @@
     if (on && L) setTimeout(function () { var r = c.getBoundingClientRect(), lr = L.getBoundingClientRect(); if (r.bottom > lr.bottom - 14) L.scrollBy({ top: Math.min(r.bottom - lr.bottom + 14, r.top - lr.top - 34), behavior: 'smooth' }); }, 320);
   }
 
-  /* trait : toucher ou tirer vers le bas = le haut revient (et pousse la liste) */
-  var g0 = null;
-  d.addEventListener('touchstart', function (e) { var g = e.target.closest && e.target.closest('.pdl-grip'); g0 = g ? { y: e.touches[0].clientY, el: g.closest('.v2-pg') } : null; }, { passive: true });
-  d.addEventListener('touchmove', function (e) { if (g0 && e.touches[0].clientY - g0.y > 18) { range(g0.el, false); g0 = null; } }, { passive: true });
   d.addEventListener('click', function (e) {
     var t = e.target; if (!t.closest) return;
-    var g = t.closest('[data-pdlg]'); if (g) { e.stopPropagation(); var el = g.closest('.v2-pg'); range(el, false); return; }
+    var px = t.closest('[data-pdlpx]'); if (px) { e.stopPropagation(); var pgx = px.closest('.v2-pg'), Ax = pgx && pgx._pA; if (pgx) { pgx._pdlS = 0; pgx._pdlO = null; } if (Ax && Ax.seg2) Ax.seg2(px.getAttribute('data-pdlpx')); refait(); return; }
     var aj = t.closest('[data-pdla="ouvre"]'); if (aj) { e.stopPropagation(); var pg0 = aj.closest('.v2-pg'), o0 = pg0 && pg0._pdlP && pg0._pdlP[+aj.getAttribute('data-pdli2')]; if (o0 && o0.pd) AJ.ouvre(o0, +aj.getAttribute('data-pdli2')); return; }
     var ps = t.closest('[data-pdls]'); if (ps) {
       e.stopPropagation(); var k = ps.getAttribute('data-pdls'), w = ps.closest('.pdl-dlw'), pg1 = ps.closest('.v2-pg') || (w && w._el), o1 = pg1 && pg1._pdlP && pg1._pdlP[+ps.getAttribute('data-pdli2')];
@@ -326,13 +351,14 @@
       if (ku === 'tout') { var ta = d.getElementById('okall'); if (ta) ta.click(); } else { var uu = pgu && pgu._pdlU && pgu._pdlU[+pu.getAttribute('data-k')], bb = uu && uu.querySelector(ku === 'ok' ? '[data-ok]' : '[data-no]'); if (bb) bb.click(); }
       if (pgu) pgu._pdlO = null; refait(); setTimeout(refait, 300); return; }
     var pb = t.closest('[data-pdlb]'); if (pb) { e.stopPropagation(); var pgb = pb.closest('.v2-pg'), ab = pgb && pgb._pdlB && pgb._pdlB[+pb.getAttribute('data-pdlb')]; if (ab && window.PCPROD && PCPROD.bcAjoute) PCPROD.bcAjoute(ab.c); refait(); return; }
+    var pr = t.closest('[data-pdlry]'); if (pr) { e.stopPropagation(); var pgr = pr.closest('.v2-pg'); RAYS[(pgr && pgr._pdlSeg) || 'cliky'] = pr.getAttribute('data-pdlry') || ''; if (pgr) pgr._pdlS = 0; refait(); return; }
     var pf = t.closest('[data-pdlf]'); if (pf) { e.stopPropagation(); S4 = pf.getAttribute('data-pdlf') === 'Tous' ? '' : pf.getAttribute('data-pdlf'); refait(); return; }
     var pn = t.closest('.pdl-nx [data-pdlo]'); if (pn) { e.stopPropagation(); var pgn = pn.closest('.v2-pg'), an = pgn && pgn._pdlB && pgn._pdlB[+pn.getAttribute('data-pdlo')]; if (an) { var x = d.createElement('button'); x.hidden = true; x.setAttribute('data-bc', an.c); d.body.appendChild(x); try { x.click(); } catch (_) {} x.remove(); } return; }
     var oc = t.closest('[data-pdlo]'); if (oc) { e.stopPropagation(); ouvre(oc.closest('.v2-pg'), oc.closest('.pdl-c')); return; }
     var q = t.closest('[data-pdlq]'); if (q) {
       e.stopPropagation(); var pg = q.closest('.v2-pg'), inp = pg.querySelector('.pdl-in');
       if (q.getAttribute('data-pdlq') === '0') { Q = ''; if (inp) inp.value = ''; filtre(pg); var L0 = pg.querySelector('.pdl-list'); if (L0) L0.scrollTop = 0; return; }
-      if (pg.classList.contains('pdl-rep')) range(pg, false); pg.classList.add('pdl-tape'); if (inp) inp.focus();
+      pg.classList.add('pdl-tape'); if (inp) inp.focus();
     }
   }, true);
   d.addEventListener('pc-sxferme', function (e) { var i = e.target; if (i && i.matches && i.matches('[data-pdli]')) { Q = i.value || ''; var pg = i.closest('.v2-pg'); pg.classList.remove('pdl-tape'); filtre(pg); } }, true);
