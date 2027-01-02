@@ -1293,7 +1293,8 @@ var SEULP={devis:1,predevis:1,produits:1,chantiers:1,clients:1,factures:1,depens
 function skCle(v){return "pc-v2-sk-"+v}
 function skGarde(v,Z){try{var o={T:(Z.T||[]).map(function(t){return {l:t.l,on:!!t.on}}),H:Z.H||null,L:(Z.L||[]).slice(0,8).map(function(l){return {t:l.t,s:l.s,v:l.v,e:l.e}})},j=JSON.stringify(o);if(SKG[v]!==j){SKG[v]=j;localStorage.setItem(skCle(v),j)}}catch(_){}}
 var SKG={};
-function skD(v,el){var o=null;try{o=JSON.parse(localStorage.getItem(skCle(v))||"null")}catch(_){}
+function skD(v,el){/* jamais gris sans fin : sans réponse au bout de 7 s (pas de réseau, service en panne), on revient à la page vide d'avant */
+  if(!el._sk0)el._sk0=Date.now();if(Date.now()-el._sk0>7000){el._sk=0;return {T:[],H:null,L:[]}}if(!el._skTo)el._skTo=setTimeout(function(){el._skTo=0;if(el._sk)remplir(v)},7100-(Date.now()-el._sk0));var o=null;try{o=JSON.parse(localStorage.getItem(skCle(v))||"null")}catch(_){}
   if(!o||!o.L||!o.L.length)o={T:(o&&o.T)||[],H:o&&o.H||null,L:[0,1,2,3,4].map(function(){return {t:"Chargement en cours",s:"Un instant",v:"0,00 €"}})};
   el._sk=1;return {T:(o.T||[]).map(function(t){return {l:t.l,n:"",on:t.on,go:function(){}}}),H:o.H,L:o.L.map(function(l){return {t:l.t,s:l.s,v:l.v,e:l.e,go:function(){}}})}}
 function skBlanc(c,nu){var m=/rgba?\(([^)]+)\)/.exec(c);if(!m)return false;var x=m[1].split(",").map(parseFloat);if(x[3]!=null&&x[3]<.5)return false;return nu?(x[0]+x[1]+x[2])/3>26:Math.min(x[0],x[1],x[2])>=250}
@@ -1307,7 +1308,7 @@ function skPose(el){var sk=!!el._sk;el.classList.toggle("v2-sk",sk);if(sk){skVei
 window.PCV2SK=function(el){skPose(el)};
 function seulP(v){return SEULP[v]&&GEN[v]&&GEN[v].data&&!/[?&]v2seul=0\b/.test(location.search)}
 function genRendu(v,el,XV){var c=GEN[v],Z0=null,V=c.data||XV?null:vueOld(v),T,H,on,Ls,ZP=null;
-  if(seulP(v)&&!XV){ZP=seulD(v);el._sk=0;if(ZP){el._ZP=ZP;el._ZPn=0;skGarde(v,ZP)}else{ZP=el._ZP||skD(v,el);if((el._ZPn=(el._ZPn||0)+1)<12)setTimeout(function(){if(courant()===v||!el.hidden)remplir(v)},el._ZPn<4?250:900)}}
+  if(seulP(v)&&!XV){ZP=seulD(v);el._sk=0;if(ZP){el._ZP=ZP;el._ZPn=0;el._sk0=0;skGarde(v,ZP)}else{ZP=el._ZP||skD(v,el);if((el._ZPn=(el._ZPn||0)+1)<12)setTimeout(function(){if(courant()===v||!el.hidden)remplir(v)},el._ZPn<4?250:900)}}
   else if(c.data&&!XV&&!seulD(v))V=vueOld(v);
   /* 31/12 page vide connue d'avance (XV) : même écran que la fenêtre d'avant, sans l'ouvrir cachée dessous */
   if(c.src==="x"){var X0=XV||lireX(v);if(X0)el._X0=X0;else if(xOn()&&!Object.keys(PAGEF).some(function(k){return PAGEF[k]===xTitre()})&&el._X0)X0=el._X0;if(!X0){hpOuvre(v);[250,700].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});X0={H:null,T:[],L:[]}}T=X0.T;H=X0.H;Ls=X0.L;on=T.filter(function(t){return t.on})[0]}
