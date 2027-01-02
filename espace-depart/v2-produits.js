@@ -132,7 +132,7 @@
       var vt = vente(p); if (vt && vt.m > 0 && vt.pv > 0) li2.push(['eur', 'Vendu <b>' + esc(eu(vt.pv)) + ' HT</b> dans vos devis <em class="pdl-mg">Marge ' + nb(vt.m, vt.m % 1 ? 1 : 0) + ' %</em>']);
       row = '<div class="pdl-c' + (el._pdlO === i ? ' on' : '') + '" data-pdlt="' + esc(sansAcc(o.t + ' ' + p.f + ' ' + p.x + ' ' + (p.fo || ''))) + '">' +
         '<button type="button" class="pdl-r" data-pdlo="' + i + '" aria-expanded="' + (el._pdlO === i) + '">' +
-        '<span class="x"><b>' + (p.i ? '<i class="pdl-mi">' + p.i + '</i>' : '') + esc(o.t) + '</b><em>' + gris + '</em><i class="pdl-et ' + et[0] + '">' + esc(et[1]) + '</i></span>' +
+        '<span class="x"><b>' + (p.i ? '<i class="pdl-mi">' + p.i + '</i>' : miniIc(o.t, p.g === 'prestation' ? "Main-d'œuvre" : p.f)) + esc(o.t) + '</b><em>' + gris + '</em><i class="pdl-et ' + et[0] + '">' + esc(et[1]) + '</i></span>' +
         '<span class="p">' + prixH(o.v, p.u) + '</span></button>' +
         '<div class="pdl-p"><div class="pdl-pi"><i class="pdl-chv" data-pdlo="' + i + '" role="button" aria-label="Refermer">' + V.ic('chev', 2) + '</i>' + det + li2.map(function (l) { return '<div class="pdl-l"><i>' + V.ic(l[0], 1.6) + '</i><span>' + l[1] + '</span></div>'; }).join('') +
         '<div class="pdl-b3"><button type="button" data-v2l="' + i + '">' + V.ic('crayon', 1.7) + 'Modifier</button>' +
@@ -163,8 +163,17 @@
       '<input type="search" class="pdl-in" data-pdli="1" aria-label="' + esc(ph) + '" placeholder="' + esc(ph) + '" enterkeyhint="search" autocomplete="off" value="' + esc(Q) + '">';
   }
   function txt(e) { return e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
-  function blocP(i, t, gris, et, pv, u, av, ex, key) {
-    return '<div class="pdl-c' + (ex ? '' : ' pdl-nx') + '" data-pdlt="' + esc(sansAcc(key || t)) + '"><button type="button" class="pdl-r" data-pdlo="' + i + '" aria-expanded="false"><span class="x"><b>' + esc(t) + '</b><em>' + esc(gris) + '</em><i class="pdl-et ' + et[0] + '">' + esc(et[1]) + '</i></span>' +
+  /* 2/1 Cyril (planches 313 et 326) : la mini-icône grise devant le nom, aussi dans Mes prix et la Base Cliky */
+  function miniIc(nom, fam) {
+    var P = window.PCPROD, k = '';
+    try { if (S(fam) && P && P.icones) P.icones().some(function (o) { if (o.famille === fam) { k = o.i; return true; } return false; }); } catch (e) {}
+    var n = sansAcc(nom + ' ' + fam);
+    if (!k) k = /fenetre|porte|menuis|volet/.test(n) ? 'fenetre' : /parquet|sol|carrel/.test(n) ? 'parquet' : /rail|montant|ossature|fourrure/.test(n) ? 'ossature' : /pose|main.d.oeuvre|deplacement|heure/.test(n) ? 'casque' : /plaque|ba1[0358]|placo|cloison/.test(n) ? 'ba13' : /enduit|bande/.test(n) ? 'enduit' : /laine|isol/.test(n) ? 'laine' : /vis\b|cheville/.test(n) ? 'vis' : 'colis';
+    var h = ''; try { h = k && P && P.icone ? P.icone(k) : ''; } catch (e) {}
+    return h ? '<i class="pdl-mi">' + h + '</i>' : '';
+  }
+  function blocP(i, t, gris, et, pv, u, av, ex, key, mi) {
+    return '<div class="pdl-c' + (ex ? '' : ' pdl-nx') + '" data-pdlt="' + esc(sansAcc(key || t)) + '"><button type="button" class="pdl-r" data-pdlo="' + i + '" aria-expanded="false"><span class="x"><b>' + (mi || '') + esc(t) + '</b><em>' + esc(gris) + '</em><i class="pdl-et ' + et[0] + '">' + esc(et[1]) + '</i></span>' +
       '<span class="p">' + prixH(pv, u) + (av ? '<s class="pdl-av">' + esc(av) + '</s>' : '') + '</span></button>' + (ex ? '<div class="pdl-p"><div class="pdl-pi"><i class="pdl-chv" data-pdlo="' + i + '" role="button" aria-label="Refermer">' + V.ic('chev', 2) + '</i>' + ex + '</div></div>' : '') + '</div>';
   }
   function autres(A, h, el) {
@@ -184,7 +193,7 @@
         var et = fait ? ['n', pl ? txt(pl) : 'Fait'] : nouv ? ['v', 'Nouvel article'] : pc ? (baisse ? ['v', 'Prix en baisse ' + pc] : ['r', 'Prix en hausse ' + pc + ' · à vérifier']) : ['n', 'Nouveau prix'];
         var uu = u2 ? txt(u2).replace(/^le\s+/i, '').replace(/^mètre$/, 'ml') : 'u';
         var ex = fait ? '' : '<div class="pdl-b3">' + (no ? '<button type="button" data-pdlu="no" data-k="' + i + '">' + esc(txt(no)) + '</button>' : '') + (ok ? '<button type="button" class="pdl-go" data-pdlu="ok" data-k="' + i + '">' + esc(/accepter/i.test(txt(ok)) && nv ? 'Prendre ' + txt(nv) : txt(ok)) + '</button>' : '') + '</div>';
-        n++; return blocP(i, nom, gris, et, nv ? txt(nv) : '', uu, av ? 'avant ' + txt(av) : '', ex, nom + ' ' + gris);
+        n++; return blocP(i, nom, gris, et, nv ? txt(nv) : '', uu, av ? 'avant ' + txt(av) : '', ex, nom + ' ' + gris, miniIc(nom, ''));
       } catch (e) { try { console.error(e); } catch (_) {} return ''; } }).join('');
       L = '<div class="pdl-list" data-pdll="1"><section class="pdl-s"><div class="pdl-ft"><span>Nouveaux prix de vos fournisseurs</span><em>' + rest + '</em>' + (rest > 1 ? '<button type="button" class="pdl-tout" data-pdlu="tout">Tout accepter</button>' : '') + '</div>' + (L || '<div class="pdl-rien">Tous vos prix sont à jour</div>') + '</section><div class="pdl-rien" hidden>Aucun prix ne correspond</div></div>';
     } else {
@@ -195,10 +204,13 @@
       el._pdlB = B || [];
       var G = [], GI = {}, FO = {}; (B || []).forEach(function (a, i) {
         if (a.four) FO[a.four] = 1; if (S4 && a.four !== S4) return;
-        var gris = [a.four, a.cond ? a.cond.charAt(0).toUpperCase() + a.cond.slice(1) : '', a.mes].filter(Boolean).join(' · ');
+        /* 326 : « ERAL · Plaque 3 m² · 2,63 €/m² » (fournisseur, emballage, prix utile) */
+        var emb = a.cond ? cap(a.cond.replace(/\s*\(([^)]*)\)/, ' $1')) : '';
+        var utile = a.mes.replace(/^soit\s+/i, '').replace(/(\d+),(\d{3})/, function (m, e, c) { return nb(parseFloat(e + '.' + c), 2); }).replace(/\s*€\s*\/\s*/, ' €/');
+        var gris = [a.four, emb, utile].filter(Boolean).join(' · ');
         var et = a.dans ? ['v', 'Dans vos produits'] : a.etat ? ['n', cap(a.etat)] : ['n', 'Ajouter à mes produits'];
         if (!(a.pc > 0)) et = ['r', 'Pas de prix · à vérifier'];
-        var row = blocP(i, a.d, gris || 'Base Cliky', et, a.pc > 0 ? eu(a.pc) : '—', a.par, '', '', a.d + ' ' + gris).replace('</button>', '</button>').replace('<span class="p">', '<span class="p pdl-bcp">').replace(/<\/span><\/button>/, '</span><i class="pdl-bca' + (a.dans ? ' ok' : '') + '" role="button" ' + (a.dans ? 'aria-label="Déjà dans vos produits"' : 'data-pdlb="' + i + '" aria-label="Ajouter à mes produits"') + '>' + (a.dans ? '' : '+') + '</i></button>');
+        var row = blocP(i, a.d, gris || 'Base Cliky', et, a.pc > 0 ? eu(a.pc) : '—', a.par, '', '', a.d + ' ' + gris, miniIc(a.d, a.f)).replace('</button>', '</button>').replace('<span class="p">', '<span class="p pdl-bcp">').replace(/<\/span><\/button>/, '</span><i class="pdl-bca' + (a.dans ? ' ok' : '') + '" role="button" ' + (a.dans ? 'aria-label="Déjà dans vos produits"' : 'data-pdlb="' + i + '" aria-label="Ajouter à mes produits"') + '>' + (a.dans ? '' : '+') + '</i></button>');
         var f = a.f || 'Autres'; if (!GI[f]) { GI[f] = { f: f, r: [] }; G.push(GI[f]); } GI[f].r.push(row); n++;
       });
       var fos = Object.keys(FO);
