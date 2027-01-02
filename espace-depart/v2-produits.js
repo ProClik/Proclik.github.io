@@ -84,7 +84,7 @@
     if (x === h && !el.classList.contains('v2-pdx')) repli(el, h, null);
     return x;
   };
-  V.RENDU.produits._pdx = 1; window.PCV2PDX = 19;
+  V.RENDU.produits._pdx = 1; window.PCV2PDX = 20;
   /* 2/1 Cyril (14h20 : toujours l'ancien rendu sur son téléphone, pas reproduit ici) : si la page retombe sur l'ancien rendu,
      on envoie POURQUOI avec les bugs anonymes (bugs.js : copie, appareil) : l'erreur, l'onglet, la taille des listes. Jamais de nom ni de prix. */
   function repli(el, h, e) {
@@ -109,7 +109,7 @@
     el._pdlRay = 0; el.classList.remove('pdl-ry0', 'pdl-ry1');
     var A = null; try { A = window.PCPROD && PCPROD.v2 && PCPROD.v2(); } catch (e) {}
     /* 2/1 Cyril : jamais l'ancien style, même quand la liste n'est pas prête (Base Cliky qui charge sur un vrai compte) : on garde la dernière */
-    if (A) el._pA = A; else A = el._pA || null;
+    if (A) { el._pA = A; el._sk = 0; } else A = el._pA || null;
     if (actif(el) && A && h != null && (A.seg === 'prix' || A.seg === 'cliky') && /v2-cartes|v2-vd/.test(h)) return autres(A, h, el);
     /* Base Cliky encore en chargement (PCPROD.v2 rend null) : le nouveau style avec « La Base Cliky se charge… », plus l'ancienne page */
     if (actif(el) && !A && h != null && /v2-cartes|v2-vd/.test(h)) return autres({ seg: 'cliky' }, h, el);
@@ -202,6 +202,7 @@
       '<span class="p">' + prixH(pv, u) + (av ? '<s class="pdl-av">' + esc(av) + '</s>' : '') + '</span></button>' + (ex ? '<div class="pdl-p"><div class="pdl-pi"><i class="pdl-chv" data-pdlo="' + i + '" role="button" aria-label="Refermer">' + V.ic('chev', 2) + '</i>' + ex + '</div></div>' : '') + '</div>';
   }
   function autres(A, h, el) {
+    el._sk = 0;
     var t = d.createElement('template'); t.innerHTML = h; var li = t.content.querySelector('.v2-cartes') || t.content.querySelector('.v2-vd'), tt = t.content.querySelector('.v2-tt'); if (!li) return h;
     if (tt) barre(tt, A.seg === 'cliky' ? 'Chercher dans la Base Cliky' : 'Chercher un prix');
     var L = '', n = 0;
@@ -253,7 +254,7 @@
           .filter(function (o) { return o.n > 0 && ROWS[o.i]; }).sort(function (x, y) { return y.n - x.n; }).slice(0, 5).map(function (o) { return ROWS[o.i]; }); }
       var RY = rayons(el, 'cliky', B && B.length ? G : [], n, hab);
       L = '<div class="pdl-list" data-pdll="1">' + (fos.length > 1 ? '<div class="vb-ch pdl-fo">' + ['Tous'].concat(fos).map(function (f) { var on = f === 'Tous' ? !S4 : S4 === f; return '<button type="button" data-pdlf="' + esc(f) + '"' + (on ? ' class="on"' : '') + '>' + esc(f) + '</button>'; }).join('') + '</div>' : '') +
-        (B == null ? '<div class="pdl-rien">La Base Cliky se charge…</div>' : !B.length ? '<div class="vb-cd pdl-vide"><div class="vb-t"><b>Base Cliky</b></div><p>Les prix de vos fournisseurs que Cliky utilise pour vos pré-devis s’afficheront ici. Avec + vous les ajoutez à vos produits.</p></div>' :
+        (B == null ? (el._sk = 1, [0, 1, 2, 3, 4, 5].map(function (k) { return blocP(k, 'Chargement en cours', 'Base Cliky', ['n', 'Un instant'], '0,00 €', 'u', '', '', ''); }).join('')) : !B.length ? '<div class="vb-cd pdl-vide"><div class="vb-t"><b>Base Cliky</b></div><p>Les prix de vos fournisseurs que Cliky utilise pour vos pré-devis s’afficheront ici. Avec + vous les ajoutez à vos produits.</p></div>' :
           RY.h + secs(G, RY.on)) +
         '<div class="pdl-rien" hidden>Aucun article ne correspond</div></div>';
     }

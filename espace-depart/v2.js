@@ -148,7 +148,7 @@ function page(v){var el=PAGE[v];if(el)return el;el=d.createElement("div");el.cla
 function pdxVu(el){try{if(!window.PCBUG||!R.classList.contains("v2")||R.classList.contains("v2-tab")||courant()!=="produits"||el.classList.contains("v2-pdx")||el.hidden)return;
   var e=el._rErr,w=RENDU.produits,why=e?"erreur "+(e.message||e):!window.PCV2PDX?"v2-produits pas chargé":!(w&&w._pdx)?"habillage pas posé":"";if(!why)return;
   PCBUG(("Produits sans nouveau style · "+why+" · grand "+R.classList.contains("v2-grand")+" · v2.js 169").slice(0,300),"v2.js")}catch(_){}}
-function remplir(v){var el=PAGE[v];if(!el)return;nbPlus();if(v==="accueil"&&tabOn())requestAnimationFrame(courbe);var h="";el._rErr=null;try{h=(RENDU[v]||pasFaite)(v,el)}catch(e){el._rErr=e;h=pasFaite(v);try{console.error(e)}catch(_){}}if(v==="produits")setTimeout(function(){pdxVu(el)},0);if(h!=null&&el._h!==h){el._h=h;if(MAPE&&el.contains(MAPE))carteRend();el.innerHTML=h;var mz=el.querySelector(".v2-mapz");if(mz)carteDans(mz);
+function remplir(v){var el=PAGE[v];if(!el)return;nbPlus();if(v==="accueil"&&tabOn())requestAnimationFrame(courbe);var h="";el._rErr=null;try{h=(RENDU[v]||pasFaite)(v,el)}catch(e){el._rErr=e;h=pasFaite(v);try{console.error(e)}catch(_){}}if(v==="produits")setTimeout(function(){pdxVu(el)},0);if(h!=null&&el._h!==h){el._h=h;if(MAPE&&el.contains(MAPE))carteRend();el.innerHTML=h;try{skPose(el)}catch(_){}var mz=el.querySelector(".v2-mapz");if(mz)carteDans(mz);
   /* en grand, rien ne défile : une fiche de moins par page tant que ça dépasse (voir GRP) */
   if(el._gk&&R.classList.contains("v2-grand")&&el.scrollHeight>el.clientHeight+2){var nl=el.querySelectorAll(".v2-li>*").length;if(nl>1){GRP[el._gk]=nl-1;remplir(v)}}}}
 function pasFaite(v){return '<div class="v2-bt"><b>'+esc(nom(v))+"</b>Cette page est en train d’être refaite d’après la maquette.</div>"}
@@ -1287,9 +1287,27 @@ var TABL={"Attente fournisseur":"Fournisseur"};
 /* 2/1 Cyril : « chaque page passée au nouveau style perd l'ancien ». Ces pages ne lisent plus jamais l'ancienne page cachée :
    si leurs données ne sont pas encore prêtes (vrai compte : Base Cliky qui charge…), on garde les dernières (ou une page vide) et on réessaie. */
 var SEULP={devis:1,predevis:1,produits:1,chantiers:1,clients:1,factures:1,depenses:1,prix:1,cotes:1};
+/* 2/1 Cyril (maquette 22, « digne d'Uber Eats ») : écran d'attente. Tant que les vraies données d'une page ne sont pas arrivées,
+   on dessine la page avec la forme de la dernière fois (ou 5 lignes), et chaque bloc blanc devient une forme grise de SA taille,
+   avec un reflet qui traverse tout l'écran. Le haut, les onglets (sans leurs nombres) et la barre du bas restent normaux. */
+function skCle(v){return "pc-v2-sk-"+v}
+function skGarde(v,Z){try{var o={T:(Z.T||[]).map(function(t){return {l:t.l,on:!!t.on}}),H:Z.H||null,L:(Z.L||[]).slice(0,8).map(function(l){return {t:l.t,s:l.s,v:l.v,e:l.e}})},j=JSON.stringify(o);if(SKG[v]!==j){SKG[v]=j;localStorage.setItem(skCle(v),j)}}catch(_){}}
+var SKG={};
+function skD(v,el){var o=null;try{o=JSON.parse(localStorage.getItem(skCle(v))||"null")}catch(_){}
+  if(!o||!o.L||!o.L.length)o={T:(o&&o.T)||[],H:o&&o.H||null,L:[0,1,2,3,4].map(function(){return {t:"Chargement en cours",s:"Un instant",v:"0,00 €"}})};
+  el._sk=1;return {T:(o.T||[]).map(function(t){return {l:t.l,n:"",on:t.on,go:function(){}}}),H:o.H,L:o.L.map(function(l){return {t:l.t,s:l.s,v:l.v,e:l.e,go:function(){}}})}}
+function skBlanc(c,nu){var m=/rgba?\(([^)]+)\)/.exec(c);if(!m)return false;var x=m[1].split(",").map(parseFloat);if(x[3]!=null&&x[3]<.5)return false;return nu?(x[0]+x[1]+x[2])/3>26:Math.min(x[0],x[1],x[2])>=250}
+function skVeille(el){if(el._skV)return;el._skV=setInterval(function(){if(!el._sk||!el.isConnected){clearInterval(el._skV);el._skV=0;return}if(el.getClientRects().length&&!el.querySelector(".v2-skb"))skPose(el)},250)}
+function skPose(el){var sk=!!el._sk;el.classList.toggle("v2-sk",sk);if(sk){skVeille(el);if(!el.getClientRects().length)return}
+  if(!sk){if(el._skW){el._skW=0;el.classList.remove("v2-skin");void el.offsetWidth;el.classList.add("v2-skin");setTimeout(function(){el.classList.remove("v2-skin")},420)}return}
+  el._skW=1;var NU=document.documentElement.classList.contains("v2-a-nuit"),W=innerWidth,E=[].slice.call(el.querySelectorAll("*")).filter(function(e){if(e.closest(".v2-ong,#v2Hd,.v2-o"))return false;var r=e.getBoundingClientRect();if(r.height<28||r.width<60)return false;var c=getComputedStyle(e);return skBlanc(c.backgroundColor,NU)&&parseFloat(c.borderTopLeftRadius)>=8});
+  E.filter(function(e){return !E.some(function(o){return o!==e&&o.contains(e)})}).forEach(function(e){e.classList.add("v2-skb");e.style.setProperty("--skx",Math.round(e.getBoundingClientRect().left)+"px");e.style.setProperty("--skw",W+"px");
+    [["background-color",NU?"#2A2B30":"#ECEDF0"],["background-image","linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,"+(NU?".07":".55")+") 50%,rgba(255,255,255,0) 70%)"],["background-size",(W*2)+"px 100%"],["background-repeat","no-repeat"],["border-color","transparent"],["box-shadow","none"]].forEach(function(p){e.style.setProperty(p[0],p[1],"important")})});
+  [].slice.call(el.querySelectorAll(".pdl-ft>span,.pdl-ft>em,.v2-sec>b,.v2-sec>span")).forEach(function(e){if(!e.closest(".v2-skb")&&e.textContent.trim())e.classList.add("v2-skt")})}
+window.PCV2SK=function(el){skPose(el)};
 function seulP(v){return SEULP[v]&&GEN[v]&&GEN[v].data&&!/[?&]v2seul=0\b/.test(location.search)}
 function genRendu(v,el,XV){var c=GEN[v],Z0=null,V=c.data||XV?null:vueOld(v),T,H,on,Ls,ZP=null;
-  if(seulP(v)&&!XV){ZP=seulD(v);if(ZP){el._ZP=ZP;el._ZPn=0}else{ZP=el._ZP||{T:[],H:null,L:[]};if((el._ZPn=(el._ZPn||0)+1)<12)setTimeout(function(){if(courant()===v||!el.hidden)remplir(v)},el._ZPn<4?250:900)}}
+  if(seulP(v)&&!XV){ZP=seulD(v);el._sk=0;if(ZP){el._ZP=ZP;el._ZPn=0;skGarde(v,ZP)}else{ZP=el._ZP||skD(v,el);if((el._ZPn=(el._ZPn||0)+1)<12)setTimeout(function(){if(courant()===v||!el.hidden)remplir(v)},el._ZPn<4?250:900)}}
   else if(c.data&&!XV&&!seulD(v))V=vueOld(v);
   /* 31/12 page vide connue d'avance (XV) : même écran que la fenêtre d'avant, sans l'ouvrir cachée dessous */
   if(c.src==="x"){var X0=XV||lireX(v);if(X0)el._X0=X0;else if(xOn()&&!Object.keys(PAGEF).some(function(k){return PAGEF[k]===xTitre()})&&el._X0)X0=el._X0;if(!X0){hpOuvre(v);[250,700].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});X0={H:null,T:[],L:[]}}T=X0.T;H=X0.H;Ls=X0.L;on=T.filter(function(t){return t.on})[0]}
