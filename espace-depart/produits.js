@@ -64,7 +64,7 @@ var EX=[{c:'EX-BA13',d:'Plaque BA13 standard 120 × 250',u:'u',p:7.9,i:'ba13',k:
  {c:'EX-BJ',d:'Bande à joint · rouleau 150 m',u:'rouleau',p:6.5,i:'bande',k:'produit',f:'Enduits et bandes',ex:1},
  {c:'EX-EJ',d:'Enduit à joint · sac de 25 kg',u:'sac',p:19.8,i:'enduit',k:'produit',f:'Enduits et bandes',ex:1},
  {c:'EX-CLO',d:'Pose cloison simple peau',x:'Laine 45 mm, montant 48 accolé, hauteur 2,50 m',u:'m²',p:50,i:'casque',k:'prestation',f:'Plaques et cloisons',ex:1}];
-function lire(){var b=lsG('pc-base1',null);if(Array.isArray(b))return b;try{if(X&&typeof X.base==='function'){var z=X.base();if(Array.isArray(z))return z}}catch(e){}return []}
+function lire(){var b=lsG('pc-base1',null);if(Array.isArray(b))return b.filter(function(p){return p&&typeof p==='object'});try{if(X&&typeof X.base==='function'){var z=X.base();if(Array.isArray(z))return z}}catch(e){}return []}
 function liste(){var b=lire(),vu={};if(window.PCSANSDEMO)return b;b.forEach(function(p){vu[sansAcc(p.d)]=1});return b.concat(EX.filter(function(p){return !vu[sansAcc(p.d)]&&!lsG('pc-prod-ex-'+p.c,0)}))}
 function usages(){var u=lsG('pc-base-usage',{})||{};return typeof u==='object'?u:{}}
 function usagesLe(){var u=lsG('pc-use-le',{})||{};return typeof u==='object'?u:{}}
@@ -104,7 +104,7 @@ function enDirect(){return document.documentElement.classList.contains('pcvrai')
 function majBC(x){BC.articles=x.articles||[];BC.source=x.source||'';BC.n=x.nb_modifies||0;lsS('pc-cliky-base',{articles:BC.articles,source:BC.source,n:BC.n})}
 function chargerBC(force){if(!enDirect()||BC.etat==='charge'||(BC.etat==='ok'&&!force))return;BC.etat='charge';
  PCV.api('/espace/base').then(function(x){majBC(x);BC.etat='ok';if(seg==='cliky')vue()},function(e){BC.etat='err';BC.err=e.message;if(seg==='cliky')vue()})}
-function parCond(a){var c=String(a.cond||'').split(/ de | \(/)[0].trim();return c||a.u||'u'}
+function parCond(a){var c=(typeof a.cond==='string'?a.cond:'').split(/ de | \(/)[0].trim();return c||(typeof a.u==='string'&&a.u)||'u'}
 function prixU(n){return (+n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:4})+' €'}
 function sourceBC(){var s=BC.source||'',m=/—\s*([^(,]+)/.exec(s),d=/relevé du ([\d/]+)/.exec(s),t=m?m[1].trim().toLowerCase():'';
  return t?'Prix de votre fournisseur ('+t.charAt(0).toUpperCase()+t.slice(1)+(d?', relevés le '+d[1]:'')+').':''}
