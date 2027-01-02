@@ -87,6 +87,8 @@
   }
   function rendu(v, el, h) {
     var A = null; try { A = window.PCPROD && PCPROD.v2 && PCPROD.v2(); } catch (e) {}
+    /* 2/1 Cyril : jamais l'ancien style, même quand la liste n'est pas prête (Base Cliky qui charge sur un vrai compte) : on garde la dernière */
+    if (A) el._pA = A; else A = el._pA || null;
     if (actif(el) && A && h != null && (A.seg === 'prix' || A.seg === 'cliky') && /v2-cartes|v2-vd/.test(h)) return autres(A, h, el);
     if (!actif(el) || !A || h == null || h.indexOf('v2-cartes') < 0) { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
     if (A.seg !== 'produit') { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
