@@ -733,6 +733,8 @@ var VDT=1,VNN=0;try{new MutationObserver(function(){VDT=1}).observe(d.body,{chil
 ["click","pointerup","keyup","transitionend","animationend"].forEach(function(k){d.addEventListener(k,function(){VDT=1},true)});
 setInterval(function(){if(d.hidden)return;if(!VDT&&++VNN<4)return;VNN=0;VDT=0;veille()},250);
 /* 2/1/2027 Accueil B (v2-b.js) : la roue est descendue dans la barre du bas, les fenêtres qui se posaient sous la roue se posent sous le haut */
+/* le bas utile des pages (hors Accueil) : le haut du +, ou, avec la barre du bas de l'Accueil B, le haut de cette barre */
+function basUtile(){if(R.classList.contains("v2B")){var dk=d.getElementById("v2Dock");if(dk&&dk.getClientRects().length)return dk.getBoundingClientRect().top}return plus.getBoundingClientRect().top}
 function hautBas(d0){if(R.classList.contains("v2B")){var sb=$("#v2 .v2-stb");if(sb)return sb.getBoundingClientRect().bottom+10}var ro=$("#v2 .v2-roue");return ro?ro.getBoundingClientRect().bottom+10:d0}
 function majHaut(){var ini=initiales();if(JU.textContent!==ini)JU.textContent=ini;var cl=$(".v2-cl",V),n=0;try{n=choses().length}catch(e){}cl.classList.toggle("on",n>0);
   /* 30/12 : la cloche porte le nombre de choses à faire (même pastille que la roue) au lieu du point rouge */
@@ -1165,7 +1167,7 @@ function dvLien(){try{return localStorage.getItem("pc-v2-lien")||""}catch(_){ret
 function dvLkLigne(){return '<div class="lkr" role="button" tabindex="0" data-v2dv="lk"><span class="li">'+DVSH+'</span><span class="lt"><b>Envie de plus de chantiers ?</b>Vos clients vous écrivent en 1 minute.</span><span class="lg">Partager ›</span></div>'}
 function dvLkCarte(){return '<div class="v2-dvvh"><i class="v2-dvvi" aria-hidden="true"></i><div><b>Envie de plus de chantiers ?</b><span>Partagez votre lien : vos clients vous envoient leur demande en 1 minute.</span></div></div>'+
   '<div class="v2-dvvb"><button type="button" class="go" data-v2dv="lk">'+DVSH+'Partager</button><button type="button" data-v2dv="lkc">Copier</button></div>'}
-function dvLkPose(el){if(!el||el.dataset.v!=="devis"||R.classList.contains("v2-grand")||!el.offsetParent)return;var pt=plus.getBoundingClientRect().top-12;var sa=el._lkSa||!!el.querySelector(".v2-dvlk:not(.v2-ldc)");el._lkSa=0;
+function dvLkPose(el){if(!el||el.dataset.v!=="devis"||R.classList.contains("v2-grand")||!el.offsetParent)return;var pt=basUtile()-12;var sa=el._lkSa||!!el.querySelector(".v2-dvlk:not(.v2-ldc)");el._lkSa=0;
   [].forEach.call(el.querySelectorAll(".v2-dvlk"),function(o){o.remove()});
   var setI=function(v,z){var I=v.querySelector(".v2-dvvi");if(!I)return;var w=Math.round(z*1.25);[["height",z],["min-height",z],["max-height",z],["flex-basis",z],["width",w],["min-width",w],["max-width",w]].forEach(function(q){I.style.setProperty(q[0],q[1]+"px","important")});I.style.setProperty("flex-grow","0","important")};
   var grow=function(v){v.classList.add("gv");v.style.setProperty("height",Math.floor(pt-v.getBoundingClientRect().top)+"px","important");
@@ -1202,7 +1204,7 @@ function dvRacGrow(el){/* 30/12 15h33 Cyril : tuiles des chiffres TOUJOURS la m�
   T.forEach(function(t){t.style.removeProperty("height");t.classList.remove("gr")});RR.forEach(function(r,k){r.classList.toggle("off",k>0)});if(HD)HD.classList.remove("off");
   var li=el.querySelector(".v2-cartes");if(li&&li.classList.contains("v2-scr"))return;
   if(!(Date.now()-(el.__dvRG||0)<1000)){el.__dvRG=Date.now();[].forEach.call(el.querySelectorAll("img"),function(m){if(!m.complete)m.addEventListener("load",function(){dvRacGrow(el)},{once:true})});setTimeout(function(){dvRacGrow(el)},350)}
-  var A=T[0];if(!A.offsetParent)return;var pt=plus.getBoundingClientRect().top-12,r=A.getBoundingClientRect(),av=Math.floor(pt-r.top),wd=Math.floor(r.width),MIN=72,h,n=1;
+  var A=T[0];if(!A.offsetParent)return;var pt=basUtile()-12,r=A.getBoundingClientRect(),av=Math.floor(pt-r.top),wd=Math.floor(r.width),MIN=72,h,n=1;
   if(RR.length>1&&(av-13)/2>=MIN){n=2;h=Math.min(wd,Math.floor((av-13)/2))}else if(av>=MIN)h=Math.min(wd,av);else{RR.forEach(function(x){x.classList.add("off")});if(HD)HD.classList.add("off");return}
   RR.forEach(function(x,k){x.classList.toggle("off",k>=n)});var th=r.height;T.forEach(function(t){if(t.offsetParent){t.style.setProperty("height",h+"px","important");t.classList.toggle("gr",h>th+16)}})}
 function hautFit(el){var B=[].slice.call(el.querySelectorAll(".v2-tt .v2-hcc>b"));if(!B.length)return;B.forEach(function(b){b.style.removeProperty("font-size");if(b.querySelector("em"))b.style.setProperty("white-space","normal","important")});B=B.filter(function(b){return !b.querySelector("em")});if(!B.length)return;
@@ -1213,7 +1215,7 @@ function memeMise(el,k){var s=(el._h||"")+"|"+innerWidth+"x"+innerHeight+"|"+R.c
 function dvAjuste(el){/* appelée d'ailleurs (carte ouverte/fermée, retour…) : le prochain remplissage refera la mise en forme */if(el&&!el._dvM)el._dvS=null;var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
   var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;/* 31/12 : jamais pendant qu'une carte s'ouvre ou se ferme (sinon elle saute) ; on refait après */if(C.some(function(c){return c._ldA||c.classList.contains("ldf")})){clearTimeout(li._ldR);li._ldR=setTimeout(function(){dvAjuste(el)},380);return}if(el.querySelector(".v2-dvlk:not(.v2-ldc)"))el._lkSa=1;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
   li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){if(!c.classList.contains("ouv"))c.style.height=c.style.minHeight="";c.classList.remove("l3")});
-  var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top),g=13;
+  var pb=basUtile(),top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top),g=13;
   var h0=Math.round(Math.max(64,Math.min(78,innerHeight*.082))),k=h0/68;li.style.setProperty("--dvk",k.toFixed(3));
   var set=function(h){C.forEach(function(c){if(c.classList.contains("ouv")){c._ldh=h+"px";return}c.style.setProperty("height",h+"px","important");c.style.setProperty("min-height",h+"px","important");c.classList.toggle("l3",h>=h0+18&&!!c.querySelector(".l3t"))})};
   if(true){var hf=Math.round(h0*1.32);set(hf);var tt=el.querySelector(".v2-tt");if(tt)tt.style.removeProperty("min-height");top=li.getBoundingClientRect().top;dispo=Math.floor(pb-12-top);
@@ -1390,7 +1392,7 @@ function ldBascule(card){var li=card.parentNode,pg=card.closest(".v2-pg"),on=!ca
     /* l'icône et le montant aussi (iPhone SE : le montant descendait de 7 px) */
     var y2=X.getBoundingClientRect().top;AU.forEach(function(e,i){var dd=ya[i]-(e.getBoundingClientRect().top-y2);if(Math.abs(dd)>.5){e.style.setProperty("translate","0 "+dd.toFixed(1)+"px","important");e._ldm=1}})}
   var h1=card.offsetHeight;
-  var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top);
+  var pb=basUtile(),top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top);
   if(li.scrollHeight>dispo+1){li.style.setProperty("max-height",dispo+"px","important");li.classList.add("v2-scr")}
   ldAnim(card,h0,h1,function(){card.style.setProperty("height","auto","important");card.style.setProperty("min-height","0","important");
     var r=card.getBoundingClientRect(),l=li.getBoundingClientRect();if(r.height>l.height-8)li.scrollBy({top:r.top-l.top-4,behavior:"smooth"});else if(r.bottom>l.bottom)li.scrollBy({top:r.bottom-l.bottom+4,behavior:"smooth"});else if(r.top<l.top)li.scrollBy({top:r.top-l.top-4,behavior:"smooth"})})}
@@ -1430,7 +1432,7 @@ function chHero(){if(R.classList.contains("v2-grand"))return chHeroG();var t=auj
   return {det:enc+" en cours",g:'<div><span class="v2-cap">Prochain jour de chantier</span><span class="g v2-gs">'+esc(jcourt(pj)+" · "+hh(pe.s))+"</span></div>",d:f?'<div class="d"><span class="v2-cap">Fin prévue</span><b>'+esc(jcourt(f)+" "+MO3[f.getMonth()])+"</b></div>":""}}
 var UN={devis:["devis","devis"],factures:["facture","factures"],clients:["client","clients"],chantiers:["chantier","chantiers"],depenses:["dépense","dépenses"],prix:["article","articles"],predevis:["pré-devis","pré-devis"],produits:["produit","produits"],cotes:["prise","prises"]};
 function unite(v,n){var u=UN[v]||["",""];return n>1?u[1]:u[0]}
-function plusHaut(){var a=plus.getBoundingClientRect().top-PGS.getBoundingClientRect().top;return a>0?a:(PGS.clientHeight||innerHeight-236)-90}
+function plusHaut(){var a=basUtile()-PGS.getBoundingClientRect().top;return a>0?a:(PGS.clientHeight||innerHeight-236)-90}
 
 /* ============================== MES PLANS · ÉQUIPE · VÉHICULES · RÉSEAUX ==============================
    Dans l'Espace actuel, Mes plans, Mon équipe et Mes véhicules sont des fenêtres : elles restent ouvertes, invisibles, sous la
