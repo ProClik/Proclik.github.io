@@ -136,7 +136,7 @@ function dessiner(){
   L.forEach(function(p,i){var el=PAGE[p[0]];if(!need[i]){if(el&&!el.hidden)el.hidden=true;return}
     el=page(p[0]);var o=wrap(i-POS);el.style.transform=VERT?"translate3d(0,"+(o*W).toFixed(2)+"px,0)":"translate3d("+(o*W).toFixed(2)+"px,0,0)";if(el.hidden){el.hidden=false;
       /* 31/12 vidéo Cyril : la page Devis arrive déjà complète (carte du lien comprise, sans fondu) au lieu de se compléter 0,5 s après l'arrivée */
-      if(p[0]==="devis"&&!el.querySelector(".v2-dvlk")){el._lkSa=1;dvAjuste(el)}
+      if(p[0]==="devis"&&!el.querySelector(".v2-dvlk")&&!memeMise(el,"_dvS")){el._lkSa=1;el._dvM=1;try{dvAjuste(el)}finally{el._dvM=0}}
       /* 31/12 Cyril : l'Accueil qui revient a ses tuiles à la bonne taille dès la première image (placées ici si elles attendaient) */
       if(p[0]==="accueil"&&window.PCACCIMG&&PCACCIMG.placer){var ac=el.querySelector(".v2-acB")||(el.classList.contains("v2-acB")?el:null);if(ac&&ac._plAtt)PCACCIMG.placer(ac)}}})}
 
@@ -1061,10 +1061,12 @@ function ctData(){var A=window.PCCOTES&&PCCOTES.v2&&PCCOTES.v2();if(!A)return nu
     L:A.L.map(function(o){return {t:o.t,s:o.s,v:"",e:o.e||"",o:o.o,go:function(){o.fn();[60,300].forEach(function(ms){setTimeout(veille,ms)})}}})}}
 /* page dont le module donne son HTML (le même qu'avant) : lu hors de l'ancienne page ; toucher = copie cachée du vrai bouton, cliquée puis retirée */
 function clicE(el,v){var x=el.cloneNode(true);x.hidden=true;d.body.appendChild(x);try{x.click()}catch(e){}x.remove();[20,90,200,450].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v);veille()},ms)})}
-function horsV(v,h,vr){if(!h)return null;vr=vr||v;var D=d.createElement("div");D.innerHTML=h;var c=GEN[v];
+/* 31/12 : même HTML que la dernière fois = même lecture (avant : la liste d'avant était relue en entier à chaque remplissage, ~5 fois par arrivée) */
+var HVC={};
+function horsV(v,h,vr){if(!h)return null;vr=vr||v;var kc=v+"|"+vr,C0=HVC[kc];if(C0&&C0.h===h)return C0.z;var D=d.createElement("div");D.innerHTML=h;var c=GEN[v];
   var T=lireTabs(v,D).map(function(t){var el=t.el;t.go=function(){if(el)clicE(el,vr)};return t}),H=lireHero(v,D),L=lireLignes(v,D);
   L.forEach(function(o){var el=o.el;o.go=function(){clicE(el,vr)}});
-  return {T:T,H:H,L:L}}
+  var z={T:T,H:H,L:L};HVC[kc]={h:h,z:z};return z}
 /* Chantiers : la liste toute seule ; toucher un chantier ouvre l'ancienne page dessous puis la fiche, exactement comme avant (fiche et sous-pages y vivent) */
 function chData(){var P=window.PCCH;if(!P||!P.liste2)return null;var Z=horsV("chantiers",P.liste2());if(!Z)return null;
   Z.T.forEach(function(t){var k=t.el&&t.el.getAttribute("data-chv"),ii=t.el&&t.el.querySelector("i");if(!t.n&&ii)t.n=ii.textContent.trim();t.go=function(){P.vue2(k)}});
@@ -1211,7 +1213,7 @@ function hautFit(el){var B=[].slice.call(el.querySelectorAll(".v2-tt .v2-hcc>b")
   var f=parseFloat(getComputedStyle(B[0]).fontSize)||22,k=0;while(k++<12&&f>13&&B.some(function(b){return b.scrollWidth>b.clientWidth+1})){f-=1;B.forEach(function(b){b.style.setProperty("font-size",f+"px","important")})}}
 /* 31/12 (Cyril : « comment font les grandes applis ») : une page qui se remplit à l'identique (même contenu, même écran) garde sa mise en forme ;
    avant, chaque remplissage (6 à 8 par arrivée sur Devis) remesurait toutes les cartes et forçait le téléphone à tout recalculer */
-function memeMise(el,k){var s=(el._h||"")+"|"+innerWidth+"x"+innerHeight+"|"+R.classList.contains("v2-grand")+"|"+R.classList.contains("v2-tab")+"|"+el.hidden+"|"+(d.fonts&&d.fonts.status)+"|"+el.querySelectorAll(".v2-l.ouv,.v2-l.ldf").length;/* même texte mais page réécrite (ex. retour d'« en grand ») : les tailles posées sont perdues, on refait */var f=el.querySelector(".v2-cartes")||el.firstElementChild;if(el[k]===s&&el[k+"E"]===f)return true;el[k]=s;el[k+"E"]=f;return false}
+function memeMise(el,k){var s=(el._h||"")+"|"+innerWidth+"x"+innerHeight+"|"+R.classList.contains("v2-grand")+"|"+R.classList.contains("v2-tab")+"|"+el.hidden+"|"+(el.getClientRects().length?1:0)/* 31/12 : page cachée (iPad) = mesures fausses, à refaire une fois visible */+"|"+(d.fonts&&d.fonts.status)+"|"+el.querySelectorAll(".v2-l.ouv,.v2-l.ldf").length;/* même texte mais page réécrite (ex. retour d'« en grand ») : les tailles posées sont perdues, on refait */var f=el.querySelector(".v2-cartes")||el.firstElementChild;if(el[k]===s&&el[k+"E"]===f)return true;el[k]=s;el[k+"E"]=f;return false}
 function dvAjuste(el){/* appelée d'ailleurs (carte ouverte/fermée, retour…) : le prochain remplissage refera la mise en forme */if(el&&!el._dvM)el._dvS=null;var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
   var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;/* 31/12 : jamais pendant qu'une carte s'ouvre ou se ferme (sinon elle saute) ; on refait après */if(C.some(function(c){return c._ldA||c.classList.contains("ldf")})){clearTimeout(li._ldR);li._ldR=setTimeout(function(){dvAjuste(el)},380);return}if(el.querySelector(".v2-dvlk:not(.v2-ldc)"))el._lkSa=1;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
   li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){if(!c.classList.contains("ouv"))c.style.height=c.style.minHeight="";c.classList.remove("l3")});
@@ -1265,8 +1267,9 @@ function faRecL(){var C=X.CH||{};return faRec().map(function(x,i){var c=x.ch&&C[
   return {t:x.ou||"Facture fournisseur",s:[x.doc?"Facture scannée":"Achat",c?c.n:"Frais généraux"].join(" · "),v:eur(Math.round(ht*100)/100),e:x.j?"Reçue le "+dvJ(x.j):"Reçue",ic:"Factures",ix:i,vv:"factures",
     go:function(){var b=d.createElement("button");b.type="button";b.hidden=true;b.setAttribute("data-dep",x.id);d.body.appendChild(b);b.click();b.parentNode&&b.parentNode.removeChild(b);[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}}})}
 var TABL={"Attente fournisseur":"Fournisseur"};
-function genRendu(v,el){var c=GEN[v],Z0=null,V=c.data&&seulD(v)?null:vueOld(v),T,H,on,Ls;
-  if(c.src==="x"){var X0=lireX(v);if(X0)el._X0=X0;else if(xOn()&&!Object.keys(PAGEF).some(function(k){return PAGEF[k]===xTitre()})&&el._X0)X0=el._X0;if(!X0){hpOuvre(v);[250,700].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});X0={H:null,T:[],L:[]}}T=X0.T;H=X0.H;Ls=X0.L;on=T.filter(function(t){return t.on})[0]}
+function genRendu(v,el,XV){var c=GEN[v],Z0=null,V=c.data||XV?null:vueOld(v),T,H,on,Ls;if(c.data&&!XV&&!seulD(v))V=vueOld(v);
+  /* 31/12 page vide connue d'avance (XV) : même écran que la fenêtre d'avant, sans l'ouvrir cachée dessous */
+  if(c.src==="x"){var X0=XV||lireX(v);if(X0)el._X0=X0;else if(xOn()&&!Object.keys(PAGEF).some(function(k){return PAGEF[k]===xTitre()})&&el._X0)X0=el._X0;if(!X0){hpOuvre(v);[250,700].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});X0={H:null,T:[],L:[]}}T=X0.T;H=X0.H;Ls=X0.L;on=T.filter(function(t){return t.on})[0]}
   else if(c.data&&(Z0=seulD(v))){T=Z0.T;H=Z0.H;Ls=Z0.L;on=T.filter(function(t){return t.on})[0]}
   else{T=lireTabs(v,V);if(c.tabs2)try{T=c.tabs2(T)||T}catch(_){}H=lireHero(v,V);on=T.filter(function(t){return t.on})[0];Ls=(c.lignes&&c.lignes(V,on))||lireLignes(v,V)}
   if(c.fix)try{c.fix(Ls,on)}catch(_){}
@@ -1486,7 +1489,7 @@ V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[dat
 /* Véhicules comme la maquette : onglets Véhicules / Échéances, carte « Véhicules N · Prochaine échéance », lignes = vrais véhicules
    (journee.js, PCJR.vehs) ; toucher = la vraie tuile du véhicule (sa fiche). Sans véhicule : la page d'origine (Ajouter un véhicule). */
 var VHT=ssG("pc-v2-vht")||"v";
-function vhRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var J=window.PCJR;if(!J||!J.vehs)return genRendu(v,el);var Vs=J.vehs()||[];if(!Vs.length)return genRendu(v,el);
+function vhRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var J=window.PCJR;if(!J||!J.vehs)return genRendu(v,el);var Vs=J.vehs()||[];/* 31/12 aucun véhicule : écran vide d'avant, sans ouvrir la fenêtre d'avant cachée (elle figeait l'arrivée sur Dépenses, sa voisine) */if(!Vs.length)return genRendu(v,el,{H:{k:"Vos véhicules",n:"Aucun véhicule",u:"",s:"Ajoutez celui qui va sur vos chantiers"},T:[],L:[]});
   var E=[];Vs.forEach(function(x){(J.echeances(x)||[]).forEach(function(e){E.push({v:x,e:e})})});E.sort(function(a,b){return a.e.n-b.e.n});
   var pro=E.filter(function(o){return o.e.n>=0})[0]||E[0],dj=function(e){var x=new Date(e.d+"T12:00:00");return x.getDate()+" "+MO3[x.getMonth()]},GR=R.classList.contains("v2-grand"),nv=Vs.length+" véhicule"+(Vs.length>1?"s":"");
   var h='<div class="v2-cd v2-tt"><div class="v2-hd">'+(GR?'<button type="button" class="v2-rtg" data-v2g="0" aria-label="Réduire">'+ic("ret",1.8)+"</button>":"")+"<b>Véhicules</b><span>· "+nv+'</span><span class="sp"></span>'+(GR?"":'<button type="button" class="v2-ag" data-v2g="1" aria-label="Ouvrir en grand">'+agVert()+"</button>")+"</div>"+
@@ -1510,7 +1513,7 @@ V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[dat
    (plans.js, PCPLANS.lire) + ceux dessinés par les clients ; toucher = le vrai plan. Sans plan : la page d'origine. */
 var PLT=ssG("pc-v2-plt")||"r";
 function relJ(t){var x=new Date(t);if(isNaN(x))return "";var a=iso(auj()),k=iso(x),hier=iso(plusJ(auj(),-1));return k===a?"aujourd’hui":k===hier?"hier":x.getDate()+" "+MO3[x.getMonth()]}
-function plRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var Pp=window.PCPLANS;if(!Pp||!Pp.lire)return genRendu(v,el);var L0=Pp.lire()||[],DC=[];try{DC=Pp.deClients()||[]}catch(_){}if(!L0.length&&!DC.length)return genRendu(v,el);
+function plRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var Pp=window.PCPLANS;if(!Pp||!Pp.lire)return genRendu(v,el);var L0=Pp.lire()||[],DC=[];try{DC=Pp.deClients()||[]}catch(_){}if(!L0.length&&!DC.length)return genRendu(v,el,{H:{k:"Vos plans",n:"Aucun plan",u:"",s:"Dessinez pendant une visite, ou prenez un plan papier en photo"},T:[],L:[]});
   var A=L0.map(function(p){var c=null;try{c=Pp.client(p.cli)}catch(_){}var M=[];try{M=Pp.manque(p)}catch(_){}var np=0;try{(p.plan&&p.plan.floors||[]).forEach(function(f){np+=(f.pieces||[]).length})}catch(_){}
       var t=p.maj||p.cree||0;return {id:p.id,t:c?c.n:(p.nom||"Plan sans client"),s:[c&&c.v,np?np+" pièce"+(np>1?"s":""):""].filter(Boolean).join(" · ")||(c?"":"sans client · à ranger"),v:"",e:M.length?"manque "+M[0]:t?"modifié "+relJ(t):"",o:M.length>0,q:+new Date(t)||0}})
     .concat(DC.map(function(x){return {cl:x.contact,t:x.client||"Client",s:[x.ville,x.resume||x.titre].filter(Boolean).join(" · "),v:"",e:"dessiné par le client",q:0}}));
