@@ -15,7 +15,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 function no(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 function tx(e){return e?String(e.textContent||"").replace(/\s+/g," ").trim():""}
 function imp(e,k,v){e.style.setProperty(k,v,"important")}
-function actif(){return !R.classList.contains("v2-tab")&&!R.classList.contains("v2-co")&&R.classList.contains("v2-a-alb")}
+function actif(){return !R.classList.contains("v2-tab")&&!R.classList.contains("v2-co")&&!R.classList.contains("v2-grand")&&R.classList.contains("v2-a-alb")}
 
 /* ---------- 1 la barre du bas ---------- */
 var dock=null,sep=null,LY=0;
@@ -169,6 +169,8 @@ function ensuite(ts){$$(".v2-tlB.cpnx",ts).forEach(function(t){var nx=$(".cp-nx"
 /* ---------- mise en route ---------- */
 function on(){if(!R.classList.contains("v2B"))R.classList.add("v2B");monte();placerSiBesoin()}
 function off(){if(!R.classList.contains("v2B"))return;R.classList.remove("v2B","v2Bg","v2Bse");vider();var ro=roue();if(ro)ro.style.removeProperty("transform")}
+/* « en grand » : on rend la main tout de suite à la présentation d'avant (ni haut ni roue) */
+try{new MutationObserver(function(){var g=R.classList.contains("v2-grand");if(g&&R.classList.contains("v2B"))off();else if(!g&&!R.classList.contains("v2B")&&actif())setTimeout(tour,0)}).observe(R,{attributes:true,attributeFilter:["class"]})}catch(_){}
 function tour(){if(!actif()){off();return}on();var c="";try{c=PCV2.courant()}catch(_){}
   if(c!==CUR){var avant=CUR;CUR=c;if(GARDE==null&&avant!=null)vider();majHaut();var pg=pageEl();if(pg&&!pg._v2bmo){pg._v2bmo=1;MO.observe(pg,{childList:true,subtree:true})}}
   majHaut();if(CUR==="accueil"){var a=pageEl("accueil");if(a){retouches(a);fit()}}}
