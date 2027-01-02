@@ -12,7 +12,9 @@
   function sansAcc(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function nb(n, k) { return n.toLocaleString('fr-FR', { minimumFractionDigits: k, maximumFractionDigits: k }); }
   function eu(n) { return nb(n, n < 0.1 ? 3 : 2) + ' €'; }
-  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function cap(t) { t = S(t); return t.charAt(0).toUpperCase() + t.slice(1); }
+  /* 2/1 : les données d'un vrai compte (Base Cliky du service, produits importés) ne sont pas toujours du texte : on les lit toujours en texte */
+  function S(x) { return typeof x === 'string' ? x : typeof x === 'number' && isFinite(x) ? String(x) : ''; }
   var MOTS = ['rouleau', 'sac', 'boîte', 'seau', 'pot', 'bidon', 'carton', 'paquet', 'couronne', 'plaque', 'panneau', 'barre', 'lot', 'sachet', 'cartouche', 'dalle', 'botte', 'palette'];
   /* « Rouleau 7,2 m² · 29,52 € » ou « Barre 3 m · 1,40 €/ml » : d'après l'emballage enregistré, sinon le nom du produit */
   function emballage(n, p) {
@@ -90,6 +92,8 @@
     /* 2/1 Cyril : jamais l'ancien style, même quand la liste n'est pas prête (Base Cliky qui charge sur un vrai compte) : on garde la dernière */
     if (A) el._pA = A; else A = el._pA || null;
     if (actif(el) && A && h != null && (A.seg === 'prix' || A.seg === 'cliky') && /v2-cartes|v2-vd/.test(h)) return autres(A, h, el);
+    /* Base Cliky encore en chargement (PCPROD.v2 rend null) : le nouveau style avec « La Base Cliky se charge… », plus l'ancienne page */
+    if (actif(el) && !A && h != null && /v2-cartes|v2-vd/.test(h)) return autres({ seg: 'cliky' }, h, el);
     if (!actif(el) || !A || h == null || h.indexOf('v2-cartes') < 0) { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
     if (A.seg !== 'produit') { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
     var Ls = el._L || [], P = A.L || [], t = d.createElement('template'); t.innerHTML = h;
@@ -108,9 +112,10 @@
         '<input type="search" class="pdl-in" data-pdli="1" aria-label="Chercher un produit" placeholder="Chercher un produit" enterkeyhint="search" autocomplete="off" value="' + esc(Q) + '">';
     }
     var tete = '', G = [], GI = {};
-    P.forEach(function (o, i) {
-      if (o.t == null || o.t === '') o.t = 'Sans nom'; else o.t = String(o.t);
+    P.forEach(function (o, i) { try {
+      o.t = S(o.t) || 'Sans nom';
       var p = o.pd, row;
+      if (p) { p.f = S(p.f) || 'Autres'; p.x = S(p.x); p.fo = S(p.fo); p.u = S(p.u); p.cond = S(p.cond); p.p = typeof p.p === 'number' ? p.p : parseFloat(S(p.p).replace(',', '.')) || 0; }
       if (!p) { tete += '<button type="button" class="pdl-r pdl-a" data-v2l="' + i + '"><span class="ic">' + V.ic('eclair', 1.5) + '</span><span class="x"><b>' + esc(o.t) + '</b><em>' + esc(o.s || '') + '</em></span>' + (o.r ? '<i class="pdl-pt"></i>' : '') + '</button>'; return; }
       var po = p.g === 'prestation', emb = emballage(o.t, p);
       /* 1/1 Cyril (planches 300, 308, 309) : chaque bloc toujours rempli, même hauteur : nom en gras, ligne grise (fournisseur · emballage,
@@ -135,7 +140,12 @@
         '<button type="button" data-pdls="sup" data-pdli2="' + i + '">' + SV.tr + 'Supprimer</button></div>' +
         (window.PCDS && PCDS.ajoutProduit ? '<button type="button" class="pdl-aj" data-pdla="ouvre" data-pdli2="' + i + '">' + V.ic('Devis', 1.7) + 'Ajouter à un devis</button>' : '') + '</div></div></div>';
       if (!GI[p.f]) { GI[p.f] = { f: p.f, r: [] }; G.push(GI[p.f]); } GI[p.f].r.push(row);
-    });
+    } catch (e) {
+      /* un produit illisible ne fait plus revenir l'ancienne page : il reste dans la liste, en bloc simple */
+      try { console.error(e); } catch (_) {}
+      if (!GI.Autres) { GI.Autres = { f: 'Autres', r: [] }; G.push(GI.Autres); }
+      GI.Autres.r.push('<div class="pdl-c" data-pdlt="' + esc(sansAcc(S(o.t))) + '"><button type="button" class="pdl-r" data-v2l="' + i + '"><span class="x"><b>' + esc(S(o.t) || 'Sans nom') + '</b><em>À vérifier</em><i class="pdl-et r">Fiche incomplète · à compléter</i></span><span class="p"></span></button></div>');
+    } });
     var L = '<div class="pdl-list" data-pdll="1">' + (tete ? '<section class="pdl-s0">' + tete + '</section>' : '') +
       G.map(function (g) { return '<section class="pdl-s"><div class="pdl-ft"><span>' + esc(g.f) + '</span><em>' + g.r.length + '</em></div>' + g.r.join('') + '</section>'; }).join('') +
       supHTML(el) + '<div class="pdl-rien" hidden>Aucun produit ne correspond</div></div><button type="button" class="pdl-grip" data-pdlg="1" aria-label="Afficher le haut de la page"></button>';
@@ -165,7 +175,7 @@
       var Wp = d.getElementById('pr-prix'); if (!Wp || !Wp.querySelector('.upd')) Wp = d.getElementById('a-prix');
       var U = Wp ? [].slice.call(Wp.querySelectorAll('.upd')).filter(function (u) { return !u.closest('#v2') && !u.hidden; }) : [];
       el._pdlU = U; var rest = U.filter(function (u) { return !u.classList.contains('done'); }).length;
-      L = U.map(function (u, i) {
+      L = U.map(function (u, i) { try {
         var b = u.querySelector('div>b') || u.querySelector('b'), sm = u.querySelector('small'), ch = u.querySelector('.ch'), nv = ch && ch.querySelector('b'), av = ch && ch.querySelector('s'), up = ch && ch.querySelector('.up'), u2 = ch && ch.querySelector('small'),
           ok = u.querySelector('[data-ok]'), no = u.querySelector('[data-no]'), fait = u.classList.contains('done'), pl = u.querySelector('.pill');
         var nom = cap(txt(b).replace(/^nouvel article\s*:\s*/i, '')), nouv = /^nouvel article/i.test(txt(b)), gris = sm ? txt(sm).split(' · ').slice(0, 2).join(' · ').replace(/\s*⚠.*$/, '') : '';
@@ -175,16 +185,20 @@
         var uu = u2 ? txt(u2).replace(/^le\s+/i, '').replace(/^mètre$/, 'ml') : 'u';
         var ex = fait ? '' : '<div class="pdl-b3">' + (no ? '<button type="button" data-pdlu="no" data-k="' + i + '">' + esc(txt(no)) + '</button>' : '') + (ok ? '<button type="button" class="pdl-go" data-pdlu="ok" data-k="' + i + '">' + esc(/accepter/i.test(txt(ok)) && nv ? 'Prendre ' + txt(nv) : txt(ok)) + '</button>' : '') + '</div>';
         n++; return blocP(i, nom, gris, et, nv ? txt(nv) : '', uu, av ? 'avant ' + txt(av) : '', ex, nom + ' ' + gris);
-      }).join('');
+      } catch (e) { try { console.error(e); } catch (_) {} return ''; } }).join('');
       L = '<div class="pdl-list" data-pdll="1"><section class="pdl-s"><div class="pdl-ft"><span>Nouveaux prix de vos fournisseurs</span><em>' + rest + '</em>' + (rest > 1 ? '<button type="button" class="pdl-tout" data-pdlu="tout">Tout accepter</button>' : '') + '</div>' + (L || '<div class="pdl-rien">Tous vos prix sont à jour</div>') + '</section><div class="pdl-rien" hidden>Aucun prix ne correspond</div></div>';
     } else {
       var B = null; try { B = window.PCPROD && PCPROD.bcListe ? PCPROD.bcListe() : null; } catch (e) {}
+      if (B) B = B.filter(function (a) { return a && typeof a === 'object'; }).map(function (a) {
+        return { c: a.c, d: S(a.d) || 'Sans nom', f: S(a.f), cond: S(a.cond), four: S(a.four), pc: typeof a.pc === 'number' ? a.pc : parseFloat(S(a.pc).replace(',', '.')) || 0, par: S(a.par), mes: S(a.mes), etat: S(a.etat), dans: !!a.dans };
+      });
       el._pdlB = B || [];
       var G = [], GI = {}, FO = {}; (B || []).forEach(function (a, i) {
         if (a.four) FO[a.four] = 1; if (S4 && a.four !== S4) return;
         var gris = [a.four, a.cond ? a.cond.charAt(0).toUpperCase() + a.cond.slice(1) : '', a.mes].filter(Boolean).join(' · ');
         var et = a.dans ? ['v', 'Dans vos produits'] : a.etat ? ['n', cap(a.etat)] : ['n', 'Ajouter à mes produits'];
-        var row = blocP(i, a.d, gris || 'Base Cliky', et, eu(a.pc), a.par, '', '', a.d + ' ' + gris).replace('</button>', '</button>').replace('<span class="p">', '<span class="p pdl-bcp">').replace(/<\/span><\/button>/, '</span><i class="pdl-bca' + (a.dans ? ' ok' : '') + '" role="button" ' + (a.dans ? 'aria-label="Déjà dans vos produits"' : 'data-pdlb="' + i + '" aria-label="Ajouter à mes produits"') + '>' + (a.dans ? '' : '+') + '</i></button>');
+        if (!(a.pc > 0)) et = ['r', 'Pas de prix · à vérifier'];
+        var row = blocP(i, a.d, gris || 'Base Cliky', et, a.pc > 0 ? eu(a.pc) : '—', a.par, '', '', a.d + ' ' + gris).replace('</button>', '</button>').replace('<span class="p">', '<span class="p pdl-bcp">').replace(/<\/span><\/button>/, '</span><i class="pdl-bca' + (a.dans ? ' ok' : '') + '" role="button" ' + (a.dans ? 'aria-label="Déjà dans vos produits"' : 'data-pdlb="' + i + '" aria-label="Ajouter à mes produits"') + '>' + (a.dans ? '' : '+') + '</i></button>');
         var f = a.f || 'Autres'; if (!GI[f]) { GI[f] = { f: f, r: [] }; G.push(GI[f]); } GI[f].r.push(row); n++;
       });
       var fos = Object.keys(FO);
