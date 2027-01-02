@@ -80,10 +80,12 @@ function charger(){if(etatB==='charge')return;etatB='charge';
  PCV.api('/espace/base').then(function(x){prendreBase(x);etatB='ok';rendre()},function(e){etatB='err:'+e.message;rendre()});
  PCV.api('/espace/fournisseurs').then(function(x){FO=x.fournisseurs||[];lsS('pc-cliky-four',FO);rendre()},function(){})}
 function marge(){return B.marge_pct!=null&&B.marge_pct>=0?B.marge_pct:0}
-function prixVente(a){return a.k==='prestation'?r2(a.pc):r2(a.pc*(1+marge()/100))}
+/* 1/1 (planche 331) : un produit à soi peut avoir son prix de vente (pv), qui passe avant la marge du compte */
+function prixVente(a){return a.k==='prestation'?r2(a.pc):a.pv>0?r2(a.pv):r2(a.pc*(1+marge()/100))}
 var DEMO=/^(PLA-CLO|PLA-PORTE|PLA-BJ|FEN-POSE-RENO|MO-H|SOL-POSE|PRO-NET|EX-)/;
 function vosProduits(){var b=lsG('pc-base1');if(!Array.isArray(b))return [];
- return b.filter(function(p){return p&&p.d&&+p.p>0&&!p.ex&&!DEMO.test(p.c||'')}).map(function(p){return {c:'V-'+(p.c||p.d),d:p.d,cond:p.u||'u',u:p.u||'u',pc:+p.p,k:p.k||'prestation',f:p.f||p.t||'Vos produits',vos:1}})}
+ return b.filter(function(p){return p&&p.d&&+p.p>0&&!p.ex&&!DEMO.test(p.c||'')}).map(function(p){return {c:'V-'+(p.c||p.d),d:p.d,cond:p.u||'u',u:p.u||'u',pc:+p.p,pv:p.k!=='prestation'&&+p.pv>0?+p.pv:0,k:p.k||'prestation',f:p.f||p.t||'Vos produits',vos:1}})}
+function artVos(p){return {c:'V-'+(p.c||p.d),d:p.d,cond:p.u||'u',u:p.u||'u',pc:+p.p||0,pv:p.k!=='prestation'&&+p.pv>0?+p.pv:0,k:p.k||'produit',f:p.f||'Vos produits',vos:1}}
 function tousArt(){return B.articles.concat(B.complements||[],vosProduits())}
 function trouveArt(c){return tousArt().filter(function(z){return z.c===c})[0]}
 var NOMS={castorama:'Castorama · prix publics',clim:'Clim'};
@@ -213,6 +215,13 @@ function phraseBk(k,O,plaque){if(k==='chantier')return 'Protection des sols et d
  if(O.length)p+=k==='peinture'?' Fourniture et application.':' Fourniture et pose.';return p.trim()}
 function uidL(l){if(!l.uid)l.uid='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);return l.uid}
 /* Les lignes du devis du client, dans l'ordre d'un chantier. Le total est exactement celui du devis détaillé. */
+/* 1/1/2027 (choix Cyril) : TVA PAR LIGNE du devis. Le taux vient du travail (Réglages › Ma TVA : isolation 5,5 %, le reste 10 %),
+   l'artisan peut le changer ligne par ligne (S.cl[k].tv). Auto-entrepreneur (pc-form-tva = non) : pas de TVA, rien n'est envoyé. */
+var TVAS=[5.5,10,20];
+function sansTva(){return lsG('pc-form-tva')==='non'}
+function tvaAuto(t){if(sansTva())return 0;var F=window.PCTVA_FAM||[],T=lsG('pc-tva-taux')||{};for(var i=0;i<F.length;i++){if(F[i][3].test(t||''))return T[F[i][0]]!=null&&TVAS.indexOf(+T[F[i][0]])>=0?+T[F[i][0]]:F[i][2]}return 10}
+function tvaL(e,t){return sansTva()?0:e&&TVAS.indexOf(+e.tv)>=0?+e.tv:tvaAuto(t)}
+function frT(t){return String(t).replace('.',',')+' %'}
 function lignesClient(){var B={},ordre=[],sansT=[],c=S.calc&&!S.calcEtat?S.calc:null,plq=0;
  function bk(k){if(!B[k]){B[k]={k:k,O:[],total:0,pl:0,L:[]};ordre.push(k)}return B[k]}
  S.ouvrages.forEach(function(o){if(pret(o))bk(bkO(o)).O.push(o)});
@@ -227,21 +236,25 @@ function lignesClient(){var B={},ordre=[],sansT=[],c=S.calc&&!S.calcEtat?S.calc:
  var rg=function(k){var i=RANGS.indexOf(k);return i<0?(k==='chantier'?90:k==='dep'?95:80):i};
  ordre.sort(function(a,b){return rg(a)-rg(b)});
  var R=ordre.map(function(k){var x=B[k],auto=k.indexOf('g:')===0||k==='*plaque'?{t:x.nom,p:''}:{t:titreBk(k,x.O),p:phraseBk(k,x.O,x.pl)},e=(S.cl||{})[k]||{};
-  return {k:k,titre:e.t||auto.t,phrase:e.p!=null?e.p:auto.p,auto:auto,perso:e.p!=null,vieux:e.p!=null&&e.pb!==auto.p,total:r2(x.total),quantite:1,unite:'forfait',L:x.L}}).filter(function(x){return x.total>0||x.L.length});
- sansT.forEach(function(l){var e=(S.cl||{})[l.uid]||{};R.push({k:l.uid,seule:1,titre:e.t||l.libelle,phrase:e.p||'',auto:{t:l.libelle,p:''},perso:e.p!=null,total:l.total,quantite:l.quantite,unite:l.unite})});
+  return {k:k,titre:e.t||auto.t,phrase:e.p!=null?e.p:auto.p,auto:auto,perso:e.p!=null,vieux:e.p!=null&&e.pb!==auto.p,total:r2(x.total),quantite:1,unite:'forfait',L:x.L,tv:tvaL(e,auto.t),tva0:tvaAuto(auto.t)}}).filter(function(x){return x.total>0||x.L.length});
+ sansT.forEach(function(l){var e=(S.cl||{})[l.uid]||{};R.push({k:l.uid,seule:1,titre:e.t||l.libelle,phrase:e.p||'',auto:{t:l.libelle,p:''},perso:e.p!=null,total:l.total,quantite:l.quantite,unite:l.unite,tv:tvaL(e,l.libelle+' '+(l.gr||'')),tva0:tvaAuto(l.libelle+' '+(l.gr||''))})});
  return R}
 function bkPresents(){var K=[];lignesClient().forEach(function(x){if(!x.seule&&x.k.indexOf('g:')<0&&x.k!=='*plaque'&&x.k!=='chantier'&&x.k!=='dep')K.push(x)});return K}
 function vueClient(){var R=lignesClient(),t=total(),vieux=R.filter(function(x){return x.vieux}).length,h='';
  h+='<p class="ds-note c">C’est ce devis-là que '+esc(S.nom||'le client')+' recevra. Le détail reste dans votre Espace.</p>';
  if(vieux)h+='<div class="ds-ver ds-sp"><b>'+vieux+' phrase'+(vieux>1?'s':'')+' à revoir</b><small>Vous avez changé un réglage après avoir écrit la phrase vous-même. Touchez la ligne marquée pour la mettre à jour.</small></div>';
- h+='<div class="ds-pap">'+(S.titre?'<div class="ds-pt">'+esc(S.titre)+'</div>':'')+R.map(function(x){return '<button type="button" class="ds-pl" data-ds="cll" data-id="'+esc(x.k)+'"><span><b>'+esc(x.titre)+(x.vieux?' <em class="ds-tag r">à revoir</em>':'')+'</b>'+(x.phrase?'<small>'+esc(x.phrase)+'</small>':'')+(x.seule?'<small class="ds-pq">'+qf(x.quantite)+' '+esc(pluriel(x.unite||'u',x.quantite))+' · ligne seule, <u>la ranger dans un travail</u></small>':'')+'</span><b class="ds-pr">'+eur(x.total)+'</b></button>'}).join('')+
-  '<div class="ds-ptot"><span>Total HT</span><b>'+eur(t)+'</b></div></div>';
+ h+='<div class="ds-pap">'+(S.titre?'<div class="ds-pt">'+esc(S.titre)+'</div>':'')+R.map(function(x){return '<button type="button" class="ds-pl" data-ds="cll" data-id="'+esc(x.k)+'"><span><b>'+esc(x.titre)+(x.vieux?' <em class="ds-tag r">à revoir</em>':'')+'</b>'+(x.phrase?'<small>'+esc(x.phrase)+'</small>':'')+(x.seule?'<small class="ds-pq">'+qf(x.quantite)+' '+esc(pluriel(x.unite||'u',x.quantite))+' · ligne seule, <u>la ranger dans un travail</u></small>':'')+'</span><b class="ds-pr">'+eur(x.total)+(sansTva()?'':'<small'+(x.tv!==x.tva0?' class="ds-tvp"':'')+'>TVA '+frT(x.tv)+'</small>')+'</b></button>'}).join('')+
+  '<div class="ds-ptot"><span>Total HT</span><b>'+eur(t)+'</b></div>'+totTva(R,t)+'</div>';
  h+='<p class="ds-note">Touchez une ligne pour changer son titre ou sa phrase.</p>';return h}
-function feuilleCl(k){var x=lignesClient().filter(function(z){return z.k===k})[0];if(!x)return;F={cl:k,t:x.titre,p:x.phrase,seule:x.seule};
+function totTva(R,t){if(sansTva())return '<div class="ds-ptv"><span>TVA non applicable</span><span></span></div>';var M={},K=[];R.forEach(function(x){if(!(x.total>0))return;if(M[x.tv]==null){M[x.tv]=0;K.push(x.tv)}M[x.tv]+=x.total});K.sort(function(a,b){return a-b});
+ var tv=0,h=K.map(function(k){var v=r2(M[k]*k/100);tv+=v;return '<div class="ds-ptv"><span>TVA '+frT(k)+'</span><span>'+eur(v)+'</span></div>'}).join('');
+ return h+'<div class="ds-ptot"><span>Total TTC</span><b>'+eur(r2(t+tv))+'</b></div>'}
+function feuilleCl(k){var x=lignesClient().filter(function(z){return z.k===k})[0];if(!x)return;F={cl:k,t:x.titre,p:x.phrase,seule:x.seule,tv:x.tv,tv0:x.tva0};
  var P=x.seule?bkPresents():[];
  S.feuille='<div class="ds-grab"></div><div class="ds-fq">Sur le devis du client</div>'+
   '<label class="ds-titre">Le titre<input data-dsc="t" value="'+esc(x.titre)+'" autocomplete="off"></label>'+
   '<label class="ds-titre">La phrase qui explique<textarea data-dsc="p" rows="5" placeholder="Ce qui est fait, en mots simples">'+esc(x.phrase)+'</textarea></label>'+
+  (sansTva()?'':'<div class="ds-sec" style="margin:12px 0 6px">TVA SUR CETTE LIGNE</div><div class="ds-chips">'+TVAS.map(function(v){return '<button type="button" class="ds-chip ds-tvc" data-ds="cltv" data-id="'+v+'" aria-pressed="'+(v===x.tv)+'">'+frT(v)+(v===x.tva0?' · mon réglage':'')+'</button>'}).join('')+'</div><p class="ds-note c">Votre réglage vient de Réglages › Ma TVA. Isolation : souvent 5,5 %. Logement de plus de 2 ans : 10 %. Sinon 20 %.</p>')+
   (x.vieux?'<div class="ds-ver ds-sp"><b>Cliky écrirait maintenant :</b><small>'+esc(x.auto.p)+'</small></div>':'')+
   (x.perso||x.titre!==x.auto.t?'<button type="button" class="ds-btn cl" data-ds="clrem">'+IC.hist+' Reprendre le texte de Cliky</button>':'')+
   (P.length?'<div class="ds-sec" style="margin:12px 0 6px">FONDRE CETTE LIGNE DANS UN TRAVAIL</div><div class="ds-chips">'+P.map(function(b){return '<button type="button" class="ds-chip" data-ds="clrg" data-id="'+esc(b.k)+'">'+esc(b.titre)+'</button>'}).join('')+'</div><p class="ds-note c">Le client ne la voit plus : son prix s’ajoute à ce travail.</p>':'')+
@@ -250,11 +263,11 @@ function feuilleCl(k){var x=lignesClient().filter(function(z){return z.k===k})[0
 function okCl(){var x=lignesClient().filter(function(z){return z.k===F.cl})[0];if(!x){S.feuille=null;F=null;rendre();return}
  S.cl=S.cl||{};var e={},t=String(F.t||'').trim(),p=String(F.p||'').trim();
  if(t&&t!==x.auto.t)e.t=t.slice(0,200);if(p!==x.auto.p){e.p=p.slice(0,2000);e.pb=x.auto.p}
- if(e.t||e.p!=null)S.cl[F.cl]=e;else delete S.cl[F.cl];S.feuille=null;F=null;S.ok='Devis du client modifié';rendre()}
+ if(F.tv!=null&&F.tv!==F.tv0)e.tv=F.tv;if(e.t||e.p!=null||e.tv!=null)S.cl[F.cl]=e;else delete S.cl[F.cl];S.feuille=null;F=null;S.ok='Devis du client modifié';rendre()}
 
 /* ---------- vos habituels, vos anciens devis, le devis commencé ---------- */
 function usage(){return lsG('pc-ds-usage')||{}}
-function compter(c){var u=usage();u[c]=(u[c]||0)+1;lsS('pc-ds-usage',u)}
+function compter(c){var u=usage();u[c]=(u[c]||0)+1;lsS('pc-ds-usage',u);var L=lsG('pc-use-le')||{};L[c]=new Date().toISOString();lsS('pc-use-le',L)}
 function habituels(){var u=usage();return Object.keys(u).sort(function(a,b){return u[b]-u[a]}).map(trouveArt).filter(Boolean).slice(0,6)}
 function anciens(){var L=lsG('pc-ds-devis');return Array.isArray(L)?L:[]}
 /* 26/12 CHOIX Cyril (carte) : « Un modèle » comme la maquette : un devis gardé comme modèle (travaux et lignes, sans le client),
@@ -610,7 +623,8 @@ function clic(e){var b=e.target.closest('[data-ds]');if(!b||!S)return;var a=b.ge
  else if(a==='vue'){S.vue=id;rendre();var lv=ov.querySelector('.ds-liste');if(lv)lv.scrollTop=0}
  else if(a==='cll')feuilleCl(id);
  else if(a==='clok'&&F&&F.cl!=null)okCl();
- else if(a==='clrem'&&F&&F.cl!=null){if(S.cl)delete S.cl[F.cl];var kk=F.cl;feuilleCl(kk)}
+ else if(a==='cltv'&&F){F.tv=+id;b.parentNode.querySelectorAll('[data-ds=cltv]').forEach(function(c){c.setAttribute('aria-pressed',String(c===b))})}
+ else if(a==='clrem'&&F&&F.cl!=null){if(S.cl){var tk=S.cl[F.cl]&&S.cl[F.cl].tv;delete S.cl[F.cl];if(tk!=null)S.cl[F.cl]={tv:tk}}var kk=F.cl;feuilleCl(kk)}
  else if(a==='clrg'&&F&&F.cl!=null){var lr=S.lignes.filter(function(l){return l.uid===F.cl})[0];if(lr){lr.rg=id;if(S.cl)delete S.cl[F.cl]}S.feuille=null;F=null;S.ok='Ligne fondue dans le travail';rendre()}
  else if(a==='clsort'&&F&&F.cl!=null){var kc=F.cl;S.lignes.forEach(function(l){if(l.rg===kc)l.rg='seule'});S.feuille=null;F=null;rendre()}
  else if(a==='ach'){var x=S.calc&&S.calc.a_chiffrer&&S.calc.a_chiffrer[+id];if(!x)return;feuilleArt(null,null);F.gr=x.groupe||'';F.lib=x.libelle;F.q=x.fournisseur?1:x.quantite;F.u=x.unite||'u';F.pu=0;F.pu0=0;dessinerF();setTimeout(function(){var z=ov&&ov.querySelector('[data-dsf="pu"]');if(z)z.focus()},250)}}
@@ -633,7 +647,7 @@ function creer(b){if(!S.contact){S.etape=1;rendre();toast('Pour qui ?','Choisiss
  if(!S.arme){S.arme=1;rendre();return}
  b.disabled=true;b.textContent='En cours…';var nom=S.nom,ach=achatDevis(),copie={contact:S.contact,achat:ach,nom:S.nom,titre:S.titre,lignes:S.lignes,ouvrages:S.ouvrages,cl:S.cl||{},total:total(),le:Date.now()};
  /* Le client reçoit une ligne par travail (titre + phrase + prix) ; le détail part seulement dans le coffre de l'Espace. */
- var L=lignesClient().map(function(x){return {libelle:x.titre,description:x.phrase||undefined,quantite:x.quantite,unite:x.unite,total:x.total}});
+ var L=lignesClient().map(function(x){return {libelle:x.titre,description:x.phrase||undefined,quantite:x.quantite,unite:x.unite,total:x.total,tva:sansTva()?undefined:x.tv}});
  var det={v:1,achat:ach,contact:S.contact,nom:S.nom,titre:S.titre,lignes:S.lignes,ouvrages:S.ouvrages,cl:S.cl||{},le:Date.now()};
  if(S.maj){var mj=S.maj;PCV.api('/espace/devis/maj',{method:'POST',body:{id:mj.id,contact:S.contact,titre:S.titre,lignes:{materiaux:[],main_oeuvre:L},detail:det,mentions:window.PCDVREG?PCDVREG.texte():undefined}}).then(function(){
    copie.numero=mj.numero||'';lsS('pc-ds-devis',[copie].concat(anciens().filter(function(z){return !(z.numero&&z.numero===copie.numero)})).slice(0,15));
@@ -674,7 +688,7 @@ var css=document.createElement('style');css.textContent=[
 '#dsv .ds-fh{display:flex;width:100%;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--n1-line,rgba(14,19,34,.09));font-weight:700}#dsv .ds-card>.ds-fh:first-child{border-top:0}#dsv .ds-fh.op{background:color-mix(in srgb,var(--n1-nuit,#262628) 6%,transparent)}#dsv .ds-n{font-size:13px;color:var(--n1-muted,#565E73);font-weight:600}',
 '#dsv .ds-sub .ds-row{padding-left:22px}#dsv .ds-voir{display:block;width:100%;padding:11px 14px 13px 22px;font-size:14px;font-weight:700;color:var(--n1-nuit,#262628);border-top:1px solid var(--n1-line,rgba(14,19,34,.09))}',
 '#dsv .ds-lien{display:block;width:100%;text-align:center!important;color:var(--n1-nuit,#262628);font-weight:700;font-size:15px;padding:14px 0;text-decoration:underline;text-underline-offset:3px}#dsv .ds-lien.rouge{color:var(--n1-alert,#B9577A)}',
-'#dsv .ds-note{font-size:13px;color:var(--n1-muted,#565E73);padding:0 18px 10px;margin:0}#dsv .ds-note.c{text-align:center;padding:8px 0 0}',
+'#dsv .ds-note{font-size:13px;color:var(--n1-muted,#565E73);padding:0 18px 10px;margin:0}#dsv .ds-note.c{text-align:center;padding:8px 0 0}#dsv .ds-feuille .ds-note.c{padding:6px 16px 8px}',
 '#dsv .ds-sec{font-size:12.5px;font-weight:800;color:var(--n1-muted,#565E73);letter-spacing:.02em;padding:4px 18px 8px}',
 '#dsv .ds-btn{display:flex;width:calc(100% - 32px);align-items:center;justify-content:center;margin:0 16px;min-height:58px;border-radius:18px;background:var(--n1-nuit,#262628);color:var(--n1-nuit-fg,#fff);font-weight:800;font-size:18px;text-align:center!important;box-shadow:var(--n1-go-sh)}#dsv .ds-btn.cl{min-height:52px;font-size:16px;background:var(--n1-calme,#F6F7F9);color:var(--n1-fg,#0E1322);box-shadow:var(--n1-pk)}#dsv .ds-btn[disabled]{opacity:.45}#dsv .ds-btn.arme{background:var(--n1-ok,#3E8E6A);color:#fff}',
 '#dsv .ds-bas{position:absolute;left:0;right:0;bottom:0;padding:12px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--n1-bg,#ECEEF2) 20%)}#dsv .ds-in>.ds-bas{max-width:640px;margin:0 auto}',
@@ -696,7 +710,7 @@ var css=document.createElement('style');css.textContent=[
 '#dsv .ds-pl>span{flex:1;min-width:0}#dsv .ds-pl b{display:block;font-size:14.5px;line-height:1.25}',
 '#dsv .ds-pl small{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:#4A5266}#dsv .ds-pl small.ds-pq{color:#8A6A2E}',
 '#dsv .ds-pl .ds-pr{flex:none;font-variant-numeric:tabular-nums}',
-'#dsv .ds-ptot{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 2px;font-weight:800}#dsv .ds-ptot b{font-size:17px;font-variant-numeric:tabular-nums}',
+'#dsv .ds-ptot{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 2px;font-weight:800}.ds-ptv{display:flex;justify-content:space-between;padding:4px 0 0;font-size:13px;color:var(--n1-muted,#565E73);font-variant-numeric:tabular-nums}.ds-pr small.ds-tvp{color:#141A2E;font-weight:700}.ds-tvc[aria-pressed=true]{background:#151B2A!important;color:#fff!important;box-shadow:none!important}#dsv .ds-ptot b{font-size:17px;font-variant-numeric:tabular-nums}',
 '#dsv .ds-feuille .ds-titre{margin:10px 16px 0}#dsv .ds-feuille .ds-chips{padding:0 16px 6px;flex-wrap:wrap}#dsv .ds-feuille>.ds-btn.cl{margin:10px 16px 0;width:calc(100% - 32px)}',
 '#dsv .ds-feuille{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:var(--n1-calme,#F6F7F9);border-radius:26px 26px 0 0;padding:10px 0 calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.2);animation:dsup .22s ease-out}',
 '@media (min-width:700px){#dsv .ds-feuille{left:50%;right:auto;width:480px;margin-left:-240px;bottom:auto;top:50%;transform:translateY(-50%);border-radius:24px;animation:none}}',
@@ -764,6 +778,12 @@ window.PCDS={ouvrir:ouvrirDevis,prix:ouvrirPrix,modifier:modifierDevis,plan:func
  anciens:anciens,modeles:modeles,
  /* Nouveau devis du nouvel Espace : repartir d'un ancien devis ou d'un modèle choisi dans sa feuille */
  depuis:function(D,quoi){if(!S||!D)return;var n=reprendre(D);S.feuille=null;S.ok=quoi+(n?' · '+n+' prix mis à jour':'');S.det=0;if(!large())S.etape=3;rendre()},
+ /* 1/1 page Produits (v2-produits.js) : prix de vente d'un de vos produits dans un devis (fournitures : + votre marge sur le matériel)
+    et « Ajouter à un devis » : ouvre le devis choisi (ou un nouveau) et y ajoute la ligne ; l'artisan relit puis met le devis à jour. */
+ vente:function(p){var a=artVos(p);return {pv:prixVente(a),m:a.k==='prestation'?0:a.pv>0&&a.pc>0?Math.round((a.pv/a.pc-1)*1000)/10:marge()}},
+ ajoutProduit:function(id,numero,p,q){var go=function(){feuilleArt(artVos(p),null);F.q=q>0?r2(q):1;okF()};
+  if(id)return modifierDevis(id,numero,'').then(function(ok){if(ok)go();return ok});
+  ouvrirDevis();go();if(!S.contact){S.etape=1;rendre()}/* nouveau devis : d'abord le client */return Promise.resolve(true)},
  /* retirer un modèle (après confirmation dans le nouvel Espace) */
  retirerModele:function(id){lsS('pc-dv-mod',modeles().filter(function(m){return m.id!==id}))}};
 })();

@@ -17,7 +17,7 @@ html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx.pdl-rep .v2-tt{max-height:0!important;opa
 #v2 .v2-pdx .pdl-r .ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #v2 .v2-pdx .pdl-r .x{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 #v2 .v2-pdx .pdl-r .x b{font-size:14.5px;line-height:1.22;font-weight:600;color:var(--cp-tx,#26272B);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#v2 .v2-pdx .pdl-r .x em{font-style:normal;font-size:12px;line-height:1.25;color:var(--cp-mu2,#6E7075);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2 .v2-pdx .pdl-r .x em{font-style:normal;font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #v2 .v2-pdx .pdl-r .x em strong{font-weight:600;color:var(--cp-tx,#26272B)}
 #v2 .v2-pdx .pdl-r .p{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 #v2 .v2-pdx .pdl-pv{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05}
@@ -35,11 +35,16 @@ html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx.pdl-rep .v2-tt{max-height:0!important;opa
 #v2 .v2-pdx .pdl-lp{display:flex;align-items:center;gap:6px;margin-left:auto}
 #v2 .v2-pdx .pdl-lp button{all:unset;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--cp-cs,#F5F5F9);color:var(--cp-tx,#26272B);cursor:pointer;flex:none}
 #v2 .v2-pdx .pdl-lp button svg{width:16px;height:16px}
-#v2 .v2-pdx .pdl-in,#v2 .v2-pdx .pdl-x{display:none!important}
-#v2 .v2-pdx.pdl-q .v2-hd>b,#v2 .v2-pdx.pdl-q .v2-hd>span:not(.sp):not(.pdl-lp),#v2 .v2-pdx.pdl-q .pdl-lpb{display:none!important}
-#v2 .v2-pdx.pdl-q .pdl-lp{flex:1;margin-left:0}
-#v2 .v2-pdx.pdl-q .pdl-in{display:block!important;flex:1;min-width:0;height:34px;border:0;border-radius:17px;padding:0 14px;background:var(--cp-cs,#F5F5F9);color:var(--cp-tx,#26272B);font:inherit;font-size:16px;outline:none}
-#v2 .v2-pdx.pdl-q .pdl-x{display:flex!important}
+/* une seule case pour écrire : celle du clavier de l'Espace ; la case de la page reste invisible (elle reçoit le texte) */
+#v2 .v2-pdx .pdl-in{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;border:0!important;padding:0!important;right:0;top:0}
+#v2 .v2-pdx .pdl-lp{position:relative}
+#v2 .v2-pdx .pdl-k{display:none!important;width:auto!important;max-width:160px;flex:none;height:30px!important;border-radius:15px!important;padding:0 6px 0 12px!important;gap:6px;background:var(--cp-ac,#151B2A)!important;color:var(--cp-acT,#fff)!important;font-size:13.5px;font-weight:600}
+#v2 .v2-pdx .pdl-k span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2 .v2-pdx .pdl-k i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,currentColor 22%,transparent);flex:none}
+#v2 .v2-pdx .pdl-k i svg{width:11px;height:11px}
+#v2 .v2-pdx.pdl-f:not(.pdl-tape) .pdl-k{display:flex!important}
+html:not(.zz) #v2#v2#v2 .v2-pg.v2-pdx .pdl-k span{color:var(--cp-acT,#fff)!important;-webkit-text-fill-color:var(--cp-acT,#fff)!important;opacity:1!important;font-size:13.5px!important;font-weight:600!important;overflow:visible;text-overflow:clip;margin:0 7px 0 0!important;padding:0!important}
+#v2 .v2-pdx.pdl-f .pdl-lpb{display:none!important}
 /* petits téléphones (iPhone SE) : le bloc des chiffres se resserre, rien n'est retiré */
 @media (max-height:700px){
  html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx .v2-tt .v2-hd{padding-top:7px!important;padding-bottom:7px!important;min-height:0!important}
@@ -48,3 +53,132 @@ html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx.pdl-rep .v2-tt{max-height:0!important;opa
  html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx .v2-tt .v2-hcc>b{font-size:19px!important;line-height:1.15!important;margin:2px 0 0!important}
  html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx .v2-tt .v2-hcc .v2-cap,html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx .v2-tt .v2-hcc .v2-hsub{font-size:10.5px!important;margin:0!important}
 }
+/* 1/1 Cyril (planches 284-292) : barre de recherche en haut (plus de titre ni de cases de chiffres), onglets dessous */
+html:not(.v2-tab):not(.zz):not(.zy) #v2#v2#v2 .v2-pg.v2-pdx .v2-tt.pdl-tt{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;height:auto!important;min-height:0!important;margin-bottom:10px!important;overflow:visible;position:relative}
+html:not(.v2-tab):not(.zz):not(.zy) #v2#v2#v2 .v2-pg.v2-pdx.pdl-rep .v2-tt.pdl-tt{margin-bottom:0!important;overflow:hidden}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-sb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 8px 0 16px;border-radius:23px;background:var(--cp-bloc,var(--v-cd,#fff));border:1px solid var(--cp-bd,#E6E7EC);box-shadow:0 1px 3px rgba(20,25,40,.06);cursor:text;-webkit-tap-highlight-color:transparent}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-sb>svg{width:19px;height:19px;flex:none;color:var(--cp-tx,#26272B)}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-sbt{flex:1;min-width:0;font-size:16px;font-weight:400;color:var(--cp-mu,#8A8D94);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-sbt b{color:var(--cp-tx,#26272B);font-weight:600}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-sbx{display:none;width:30px;height:30px;border-radius:50%;flex:none;align-items:center;justify-content:center;background:var(--cp-cs,#F0F1F4);color:var(--cp-tx,#26272B)}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-sbx svg{width:12px;height:12px}
+html:not(.zz) #v2#v2#v2 .v2-pdx.pdl-f:not(.pdl-tape) .pdl-sbx{display:flex}
+/* étiquette seulement pour la Pose ; deux niveaux de gris nets */
+#v2 .v2-pdx .pdl-ft,#v2 .v2-pdx .pdl-ft em{color:var(--cp-mu,#8A8D94)}
+#v2 .v2-pdx .pdl-r .x em,#v2 .v2-pdx .pdl-pv u{color:var(--cp-mu,#8A8D94)}
+#v2 .v2-pdx .pdl-pn small{color:var(--cp-tx,#26272B)}
+/* bloc qui s'ouvre */
+#v2 .v2-pdx .pdl-c{margin:0 0 10px;border-radius:20px;scroll-snap-align:start;scroll-margin-top:34px;transition:box-shadow .25s,background .25s}
+#v2 .v2-pdx .pdl-c[hidden]{display:none}
+#v2 .v2-pdx .pdl-c .pdl-r{margin:0;scroll-snap-align:none;position:relative}
+#v2 .v2-pdx .pdl-c.on{background:var(--cp-bloc,var(--v-cd,#fff));border:1px solid var(--cp-bd,#E6E7EC);box-shadow:0 6px 18px rgba(20,25,40,.08);margin:-1px 0 9px}
+#v2 .v2-pdx .pdl-c.on .pdl-r{border-color:transparent;box-shadow:none;background:transparent}
+#v2 .v2-pdx .pdl-chv{position:absolute;right:10px;top:0;width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:var(--cp-mu,#8A8D94);transform:rotate(-90deg);cursor:pointer}
+#v2 .v2-pdx .pdl-chv svg{width:15px;height:15px}
+#v2 .v2-pdx .pdl-c.on .pdl-emx{display:none}
+#v2 .v2-pdx .pdl-det{padding-right:34px}
+#v2 .v2-pdx .pdl-p{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.3,.7,.2,1)}
+#v2 .v2-pdx .pdl-c.on .pdl-p{grid-template-rows:1fr}
+#v2 .v2-pdx .pdl-pi{overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:9px;padding:0 14px;position:relative}
+#v2 .v2-pdx .pdl-c.on .pdl-pi{padding:2px 14px 14px}
+#v2 .v2-pdx .pdl-det{margin:0;font-size:13.5px;line-height:1.35;color:var(--cp-tx,#26272B)}
+#v2 .v2-pdx .pdl-l{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.3;color:var(--cp-mu,#8A8D94)}
+#v2 .v2-pdx .pdl-l>i{width:30px;height:30px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--cp-cs,#F2F3F6);color:var(--cp-tx,#26272B)}
+#v2 .v2-pdx .pdl-l>i svg{width:16px;height:16px}
+#v2 .v2-pdx .pdl-l b,#v2 .v2-pdx .pdl-l strong{color:var(--cp-tx,#26272B);font-weight:600}
+#v2 .v2-pdx .pdl-b{display:flex;gap:8px;margin-top:3px}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-b button{all:unset;box-sizing:border-box;flex:1;height:38px;border-radius:19px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:600;background:var(--cp-ac,#151B2A);color:var(--cp-acT,#fff);cursor:pointer;-webkit-tap-highlight-color:transparent}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-b button svg{width:16px;height:16px}
+/* plus de loupe en haut à côté de la cloche (1/1 Cyril) : la roue et Tout l'Espace y mènent déjà */
+#v2 .v2-haut .v2-lp{display:none!important}
+/* 1/1 bloc ouvert : marge (fournitures) et « Ajouter à un devis » */
+#v2 .v2-pdx .pdl-mg{font-style:normal;display:inline-block;margin-left:4px;padding:2px 7px;border-radius:7px;font-size:11px;font-weight:700;color:#2F7A4E;background:color-mix(in srgb,#3F9D63 15%,transparent);white-space:nowrap}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-b button.pdl-b2{background:var(--cp-cs,#F0F1F4);color:var(--cp-tx,#26272B)}
+/* fenêtre « Ajouter au devis » : style des fenêtres de l'Espace (vl-*) + ronds à cocher, quantité en case, total en bas */
+html:not(.zz) #v2#v2 .pdl-aw .pdl-ad{gap:12px}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-rd{width:24px;height:24px;border-radius:50%;border:1.6px solid var(--cp-bd2,#C9CBD1);flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;font-style:normal;order:-1}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-rd svg{width:13px;height:13px;opacity:0;color:#fff;stroke:#fff}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-ad.on .pdl-rd{background:#2F7A4E;border-color:#2F7A4E}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-ad.on .pdl-rd svg{opacity:1}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-ad .vl-k{flex:1;text-align:left}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-aq{justify-content:space-between;gap:12px}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-qb{display:flex;align-items:stretch;height:40px;border:1px solid var(--cp-bd,#E1E3E8);border-radius:14px;overflow:hidden;background:var(--cp-bloc,#fff);flex:none}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-qb button{all:unset;width:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--cp-tx,#26272B)}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-qb button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-qb input{all:unset;box-sizing:border-box;width:82px;text-align:center;font-size:17px;font-weight:700;color:var(--cp-tx,#26272B);border-left:1px solid var(--cp-bd,#E1E3E8);border-right:1px solid var(--cp-bd,#E1E3E8)}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-aft{align-items:center;gap:12px}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-tot{flex:1;min-width:0;display:flex;flex-direction:column}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-tot b{font-size:17px;font-weight:700;color:var(--cp-tx,#26272B);white-space:nowrap}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-tot small{font-size:12.5px;color:var(--cp-mu,#8A8D94);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-aft .vl-b{flex:none}
+html:not(.zz) #v2#v2 .pdl-aw .vl-b[disabled]{opacity:.4}
+html:not(.zz) #v2#v2#v2 .pdl-aw .pdl-aft .vl-b.go{background:var(--cp-ac,#151B2A)!important;color:var(--cp-acT,#fff)!important;border-color:transparent!important;padding:0 22px!important}
+html:not(.zz) #v2#v2 .pdl-aw .pdl-rd svg{fill:none!important;stroke:#fff!important}
+/* 1/1 Cyril (planches 300, 307-309) : blocs au style de la Base Cliky, tous de la même hauteur, toujours remplis :
+   nom en gras (2 lignes max), ligne grise, ligne d'état verte (tout va bien) / grise (neuf) / rouge (il manque quelque chose) */
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r{height:80px;padding:8px 14px 8px 16px;border-radius:18px;box-shadow:none;gap:10px}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r .ic{display:none}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-c{margin-bottom:6px;border-radius:18px}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-c.on{margin:-1px 0 5px}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r .x{gap:0}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r .x b{font-size:14.5px;line-height:1.18}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r .x em{display:block;font-size:12px;line-height:1.3;margin-top:1px;color:var(--cp-mu,#8A8D94)}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r .x em strong{font-weight:400;color:var(--cp-mu,#8A8D94)}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-et{display:block;font-style:normal;font-size:12px;line-height:1.3;font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-et.v{color:#2F7A4E}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-et.r{color:#C8282E}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-et.n{color:var(--cp-mu2,#5F636B);font-weight:500}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-pn{font-size:15.5px}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-pn small{font-size:15.5px;font-weight:700}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-pv u{font-size:11.5px;color:var(--cp-mu2,#6B6F76)}
+html.v2-a-nuit #v2#v2 .v2-pdx .pdl-et.v,html.v2-a-lis #v2#v2 .v2-pdx .pdl-et.v{color:#7CC79A}
+html.v2-a-nuit #v2#v2 .v2-pdx .pdl-et.r,html.v2-a-lis #v2#v2 .v2-pdx .pdl-et.r{color:#FF7A70}
+/* bloc ouvert : Modifier · Dupliquer · Supprimer en pastilles grises, puis « Ajouter à un devis » en noir */
+#v2 .v2-pdx .pdl-b3{display:flex;gap:8px;margin-top:3px}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-b3 button,html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-aj{all:unset;box-sizing:border-box;flex:1;min-width:0;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;font-size:13.5px;font-weight:600;white-space:nowrap;background:var(--cp-cs,#F0F1F4);color:var(--cp-tx,#26272B);cursor:pointer;-webkit-tap-highlight-color:transparent}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-b3 button svg,html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-aj svg{width:16px;height:16px;flex:none}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-aj{width:100%;height:44px;border-radius:22px;font-size:14.5px;background:var(--cp-ac,#151B2A);color:var(--cp-acT,#fff)}
+@media (max-width:359px){html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-b3 button svg{display:none}}
+/* Supprimés */
+#v2 .v2-pdx .pdl-sxc{color:var(--cp-mu,#8A8D94);transform:rotate(90deg);transition:transform .2s}
+#v2 .v2-pdx .pdl-sxc.on{transform:rotate(-90deg)}
+#v2 .v2-pdx .pdl-sxc svg{width:15px;height:15px}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-rs{cursor:default}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-rm{all:unset;box-sizing:border-box;flex:none;height:36px;padding:0 14px;border-radius:18px;display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;background:var(--cp-cs,#F0F1F4);color:var(--cp-tx,#26272B);cursor:pointer}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-rm svg{width:15px;height:15px}
+/* petite carte au centre */
+#v2 .pdl-dlw{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s}
+#v2 .pdl-dlw.on{opacity:1}
+#v2 .pdl-dlv{position:absolute;inset:0;background:rgba(20,20,24,.38)}
+#v2 .pdl-dl{position:relative;width:min(320px,calc(100% - 48px));box-sizing:border-box;background:var(--cp-bloc,#fff);border-radius:28px;padding:22px 18px 16px;text-align:center;transform:scale(.96);transition:transform .2s cubic-bezier(.3,.7,.2,1)}
+#v2 .pdl-dlw.on .pdl-dl{transform:none}
+#v2 .pdl-dl>b{display:block;font-size:18px;font-weight:700;color:var(--cp-tx,#17181C);margin-bottom:8px}
+#v2 .pdl-dl>p{margin:0 4px 18px;font-size:13.5px;line-height:1.45;color:var(--cp-mu2,#5F636B)}
+#v2 .pdl-dl>p strong{color:var(--cp-tx,#26272B);font-weight:600}
+#v2 .pdl-dlb{display:flex;gap:8px}
+html:not(.zz) #v2#v2 .pdl-dlb button{all:unset;box-sizing:border-box;flex:1;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;background:var(--cp-cs,#F0F1F4);color:var(--cp-tx,#26272B);cursor:pointer}
+html:not(.zz) #v2#v2 .pdl-dlb button.go{background:var(--cp-ac,#151B2A);color:var(--cp-acT,#fff)}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-aj{flex:none}
+#v2 .v2-pdx .pdl-chv+.pdl-b3{margin-top:30px}
+/* 1/1 10h40 Cyril : Supprimer en rouge (texte + icône) sur sa pastille grise, comme les grandes applis */
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-b3 button[data-pdls="sup"]{color:#C8282E}
+html.v2-a-nuit #v2#v2#v2 .v2-pdx .pdl-b3 button[data-pdls="sup"],html.v2-a-lis #v2#v2#v2 .v2-pdx .pdl-b3 button[data-pdls="sup"]{color:#FF7A70}
+/* 1/1 10h43 Cyril (planche 312 A) : mini-icône grise juste avant le nom, sur la même ligne (le bloc ne change pas) */
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r .x b .pdl-mi{display:inline-flex;vertical-align:-3px;width:17px;height:17px;margin-right:6px;font-style:normal;color:var(--cp-mu2,#5F636B)}
+html:not(.zz) #v2#v2 .v2-pdx .pdl-r .x b .pdl-mi svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* 1/1 Cyril (planche 326) : Mes prix et Base Cliky aux mêmes blocs */
+#v2 .v2-pdx .pdl-av{display:block;text-align:right;font-size:11px;color:var(--cp-mu,#9C9DA2);margin-top:1px;text-decoration:line-through}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-b3 button.pdl-go{background:var(--cp-ac,#151B2A);color:var(--cp-acT,#fff)}
+html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-tout{all:unset;margin-left:auto;font-size:12.5px;font-weight:600;color:var(--cp-tx,#26272B);cursor:pointer}
+#v2 .v2-pdx .pdl-ft:has(.pdl-tout) em{margin-right:0}
+#v2 .v2-pdx .pdl-bcp{flex-direction:row!important;align-items:center!important;gap:10px!important}
+#v2 .v2-pdx .pdl-bca{width:34px;height:34px;border-radius:17px;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;font-weight:500;background:var(--cp-cs,#F0F1F4);color:var(--cp-tx,#111113)}
+#v2 .v2-pdx .pdl-bca.ok{background:#E6F3EA;color:#2F7A4E}
+#v2 .v2-pdx .pdl-bca.ok::after{content:"";width:11px;height:6px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(-45deg)}
+html.v2-a-nuit #v2 .v2-pdx .pdl-bca.ok,html.v2-a-lis #v2 .v2-pdx .pdl-bca.ok{background:rgba(124,199,154,.16);color:#7CC79A}
+#v2 .v2-pdx .pdl-fo{margin:0 0 10px}
+#v2 .v2-pdx .pdl-vide p{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--cp-mu2,#5F636B)}
+/* les fenêtres pleine page (v2-fiche.js) reprennent les blocs de la liste : pas de marge sous le bloc d'aperçu */
+#v2 .vf .v2-pdx .pdl-r{margin:0;cursor:default}
+#v2 .vf .vf-ty .pdl-r{margin:0 0 8px;cursor:pointer}
+#v2 .v2-pdx .pdl-ft em{margin-left:6px}

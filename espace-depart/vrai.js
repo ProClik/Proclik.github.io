@@ -1095,7 +1095,7 @@ function ligneVok(ref){var lib=$('#vl-l').value.trim(),q=nb($('#vl-q').value),pu
  if(/^f\|/.test(ref)){var fo=+ref.slice(2);l.four=fo;if(!l.groupe){var g0=grpAtt(fo);if(g0)l.groupe=g0}ED.four[fo]=1;ED.materiaux.push(l)}
  else if(ref.charAt(0)==='+')T()[ref.slice(1)==='materiaux'?'materiaux':'main_oeuvre'].push(l);
  else{var c=ref.split('|')[0],i=+ref.split('|')[1],av=T()[c][i];if(av&&av.four!=null)l.four=av.four;T()[c][i]=l}
- var U=usage(),kk=lib.toLowerCase();U[kk]=(U[kk]||0)+1;lsS('pc-base-usage',U);
+ var U=usage(),kk=lib.toLowerCase();U[kk]=(U[kk]||0)+1;lsS('pc-base-usage',U);var UL=lsG('pc-use-le')||{};UL[kk]=new Date().toISOString();lsS('pc-use-le',UL);
  if(NOUVP)try{var np={d:lib,u:l.unite||'u',p:pu,t:'Ajouté par vous',k:c==='materiaux'?'produit':'prestation'};if(c==='materiaux')np.ach=pu;if(window.PCPROD&&window.PCPROD.ajouter)window.PCPROD.ajouter(np);else if(window.PCX&&window.PCX.ajoutBase)window.PCX.ajoutBase(np)}catch(e){}
  if(MODE!=='nd')garderEd();var m=MODE==='nd'?0:manque().length;retour();
  toastV(/^f\|/.test(ref)?(m?'Prix reçu, il en manque '+m:'Tous les prix du fournisseur sont là'):ref.charAt(0)==='+'?'Ligne ajoutée':'Ligne modifiée',/^f\|/.test(ref)&&!m?'Vous pouvez valider le pré-devis.':lib+(NOUVP?' · rangé dans vos produits':''));
