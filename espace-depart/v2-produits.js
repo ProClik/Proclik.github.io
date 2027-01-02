@@ -84,6 +84,7 @@
     if (x === h && !el.classList.contains('v2-pdx')) repli(el, h, null);
     return x;
   };
+  V.RENDU.produits._pdx = 1; window.PCV2PDX = 15;
   /* 2/1 Cyril (14h20 : toujours l'ancien rendu sur son téléphone, pas reproduit ici) : si la page retombe sur l'ancien rendu,
      on envoie POURQUOI avec les bugs anonymes (bugs.js : copie, appareil) : l'erreur, l'onglet, la taille des listes. Jamais de nom ni de prix. */
   function repli(el, h, e) {

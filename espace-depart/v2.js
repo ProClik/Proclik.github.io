@@ -143,7 +143,12 @@ function dessiner(){
 /* ---------- les pages ---------- */
 var RENDU={};/* v → fonction(el) qui dessine la page avec les vraies données */
 function page(v){var el=PAGE[v];if(el)return el;el=d.createElement("div");el.className="v2-pg";el.dataset.v=v;el.hidden=true;PGS.appendChild(el);PAGE[v]=el;remplir(v);return el}
-function remplir(v){var el=PAGE[v];if(!el)return;nbPlus();if(v==="accueil"&&tabOn())requestAnimationFrame(courbe);var h="";try{h=(RENDU[v]||pasFaite)(v,el)}catch(e){h=pasFaite(v);try{console.error(e)}catch(_){}}if(h!=null&&el._h!==h){el._h=h;if(MAPE&&el.contains(MAPE))carteRend();el.innerHTML=h;var mz=el.querySelector(".v2-mapz");if(mz)carteDans(mz);
+/* 2/1 Cyril (Produits toujours à l'ancien rendu sur son iPhone) : si Produits s'affiche sans le nouveau style, on envoie pourquoi
+   avec les bugs anonymes : v2-produits pas chargé, habillage pas posé, ou l'erreur. Jamais de nom ni de prix. */
+function pdxVu(el){try{if(!window.PCBUG||!R.classList.contains("v2")||R.classList.contains("v2-tab")||courant()!=="produits"||el.classList.contains("v2-pdx")||el.hidden)return;
+  var e=el._rErr,w=RENDU.produits,why=e?"erreur "+(e.message||e):!window.PCV2PDX?"v2-produits pas chargé":!(w&&w._pdx)?"habillage pas posé":"";if(!why)return;
+  PCBUG(("Produits sans nouveau style · "+why+" · grand "+R.classList.contains("v2-grand")+" · v2.js 169").slice(0,300),"v2.js")}catch(_){}}
+function remplir(v){var el=PAGE[v];if(!el)return;nbPlus();if(v==="accueil"&&tabOn())requestAnimationFrame(courbe);var h="";el._rErr=null;try{h=(RENDU[v]||pasFaite)(v,el)}catch(e){el._rErr=e;h=pasFaite(v);try{console.error(e)}catch(_){}}if(v==="produits")setTimeout(function(){pdxVu(el)},0);if(h!=null&&el._h!==h){el._h=h;if(MAPE&&el.contains(MAPE))carteRend();el.innerHTML=h;var mz=el.querySelector(".v2-mapz");if(mz)carteDans(mz);
   /* en grand, rien ne défile : une fiche de moins par page tant que ça dépasse (voir GRP) */
   if(el._gk&&R.classList.contains("v2-grand")&&el.scrollHeight>el.clientHeight+2){var nl=el.querySelectorAll(".v2-li>*").length;if(nl>1){GRP[el._gk]=nl-1;remplir(v)}}}}
 function pasFaite(v){return '<div class="v2-bt"><b>'+esc(nom(v))+"</b>Cette page est en train d’être refaite d’après la maquette.</div>"}
