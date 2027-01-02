@@ -40,7 +40,7 @@ function relire(){var b=X.lsGet('pc-base1',null);if(b&&b.length)BASE=b;return BA
 X.base=function(){return relire()};
 X.ajoutBase=function(p){relire();if(!p||!p.d)return;if(BASE.some(function(b){return b.d.toLowerCase()===String(p.d).toLowerCase()}))return;var n={c:p.c||'M'+Date.now().toString(36),d:p.d,u:p.u||'u',p:+p.p||0,t:p.t||'Ajouté par vous'};Object.keys(p).forEach(function(k){if(!(k in n))n[k]=p[k]});BASE.push(n);X.lsSet('pc-base1',BASE)};
 var usage=function(){return X.lsGet('pc-base-usage',{})||{}};
-function compter(d){var U=usage(),k=String(d||'').toLowerCase();if(!k)return;U[k]=(U[k]||0)+1;X.lsSet('pc-base-usage',U)}
+function compter(d){var U=usage(),k=String(d||'').toLowerCase();if(!k)return;U[k]=(U[k]||0)+1;X.lsSet('pc-base-usage',U);var L=X.lsGet('pc-use-le',{})||{};L[k]=new Date().toISOString();X.lsSet('pc-use-le',L)}
 var CLIKY=!!(window.PCOPT&&PCOPT.cliky); /* Option Cliky prise (PCOPT) ; sans elle, le produit tapé reste dans ce devis seulement */
 
 /* ---------- les pré-devis de la démo : pièces, plan, et un dossier en attente du fournisseur ---------- */
