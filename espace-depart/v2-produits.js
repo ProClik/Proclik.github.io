@@ -84,7 +84,7 @@
     if (x === h && !el.classList.contains('v2-pdx')) repli(el, h, null);
     return x;
   };
-  V.RENDU.produits._pdx = 1; window.PCV2PDX = 15;
+  V.RENDU.produits._pdx = 1; window.PCV2PDX = 16;
   /* 2/1 Cyril (14h20 : toujours l'ancien rendu sur son téléphone, pas reproduit ici) : si la page retombe sur l'ancien rendu,
      on envoie POURQUOI avec les bugs anonymes (bugs.js : copie, appareil) : l'erreur, l'onglet, la taille des listes. Jamais de nom ni de prix. */
   function repli(el, h, e) {
@@ -97,6 +97,9 @@
       PCBUG(info.slice(0, 300), 'v2-produits.js');
     } catch (_) {}
   }
+  /* 2/1 (rapport du téléphone de Cyril, proclik-cliky#201) : sur son compte la liste est tout en haut du rendu (sans parent),
+     et « outerHTML = » refuse alors de la remplacer (« its parent is not an Element ») : page retombée sur l'ancien rendu. */
+  function remplace(li, html) { var z = d.createElement('template'); z.innerHTML = html; li.parentNode.replaceChild(z.content, li); }
   function ouvreA(a) {
     if (!a) return; var x = d.createElement('button'); x.type = 'button'; x.hidden = true; x.setAttribute(a[0], a[1] == null ? '' : a[1]);
     d.body.appendChild(x); try { x.click(); } catch (e) {} x.remove();
@@ -164,7 +167,7 @@
     var L = '<div class="pdl-list" data-pdll="1">' + (tete ? '<section class="pdl-s0">' + tete + '</section>' : '') +
       G.map(function (g) { return '<section class="pdl-s"><div class="pdl-ft"><span>' + esc(g.f) + '</span><em>' + g.r.length + '</em></div>' + g.r.join('') + '</section>'; }).join('') +
       supHTML(el) + '<div class="pdl-rien" hidden>Aucun produit ne correspond</div></div><button type="button" class="pdl-grip" data-pdlg="1" aria-label="Afficher le haut de la page"></button>';
-    li.outerHTML = L;
+    remplace(li, L);
     el.classList.add('v2-pdx'); el._pdlP = P;
     var o = d.createElement('div'); o.appendChild(t.content.cloneNode(true));
     setTimeout(function () { pose(el); }, 0);
@@ -234,7 +237,7 @@
           G.map(function (g) { return '<section class="pdl-s"><div class="pdl-ft"><span>' + esc(g.f) + '</span><em>' + g.r.length + '</em></div>' + g.r.join('') + '</section>'; }).join('')) +
         '<div class="pdl-rien" hidden>Aucun article ne correspond</div></div>';
     }
-    li.outerHTML = L + '<button type="button" class="pdl-grip" data-pdlg="1" aria-label="Afficher le haut de la page"></button>';
+    remplace(li, L + '<button type="button" class="pdl-grip" data-pdlg="1" aria-label="Afficher le haut de la page"></button>');
     el.classList.add('v2-pdx'); el._pdlP = [];
     var o = d.createElement('div'); o.appendChild(t.content.cloneNode(true));
     setTimeout(function () { pose(el); }, 0);
