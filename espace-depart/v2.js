@@ -136,7 +136,7 @@ function dessiner(){
   L.forEach(function(p,i){var el=PAGE[p[0]];if(!need[i]){if(el&&!el.hidden)el.hidden=true;return}
     el=page(p[0]);var o=wrap(i-POS);el.style.transform=VERT?"translate3d(0,"+(o*W).toFixed(2)+"px,0)":"translate3d("+(o*W).toFixed(2)+"px,0,0)";if(el.hidden){el.hidden=false;
       /* 31/12 vidéo Cyril : la page Devis arrive déjà complète (carte du lien comprise, sans fondu) au lieu de se compléter 0,5 s après l'arrivée */
-      if(p[0]==="devis"&&!el.querySelector(".v2-dvlk")){el._lkSa=1;dvAjuste(el)}
+      if(p[0]==="devis"&&!el.querySelector(".v2-dvlk")&&!memeMise(el,"_dvS")){el._lkSa=1;el._dvM=1;try{dvAjuste(el)}finally{el._dvM=0}}
       /* 31/12 Cyril : l'Accueil qui revient a ses tuiles à la bonne taille dès la première image (placées ici si elles attendaient) */
       if(p[0]==="accueil"&&window.PCACCIMG&&PCACCIMG.placer){var ac=el.querySelector(".v2-acB")||(el.classList.contains("v2-acB")?el:null);if(ac&&ac._plAtt)PCACCIMG.placer(ac)}}})}
 
@@ -716,7 +716,7 @@ function sousRendu(){var V=vueOld("chantiers"),H=$("#rfpgh",V);if(!H)return;var 
   var h='<div class="v2-cd v2-chh"><div class="v2-hd"><b>'+esc(nom)+'</b>&nbsp;<span class="mu">· '+esc(k||"Chantier")+'</span><span class="sp"></span>'+(sc?'<button type="button" class="v2-rt" data-v2sb="px:hscan" aria-label="Scanner">'+ic("photo",1.6)+"</button>":"")+'<button type="button" class="v2-rt" data-v2sb="px:hback" aria-label="Retour à la fiche">'+ic("ret",1.7)+"</button></div>"+
     (n||sl?'<button type="button" class="v2-shb"'+(go?' data-v2sb="hero"':"")+'><span class="x"><span class="v2-cap">'+esc(k)+'</span><span class="n">'+esc(n)+(em?" <em>"+esc(em)+"</em>":"")+'</span><span class="s">'+esc(sl)+"</span></span>"+(go?'<span class="go">'+ic("chev",1.6)+"</span>":"")+"</button>":"")+"</div>";
   if(h!==SHh){SHh=h;SH.innerHTML=h}
-  var ro=$("#v2 .v2-roue"),top=ro?ro.getBoundingClientRect().bottom+10:120;if(SH._t!==top){SH._t=top;SH.style.top=top+"px"}
+  var top=hautBas(120);if(SH._t!==top){SH._t=top;SH.style.top=top+"px"}
   var bt=Math.round(SH.getBoundingClientRect().bottom+10);if(R._shb!==bt){R._shb=bt;R.style.setProperty("--v-shb",bt+"px")}slRendu(V)}
 
 /* 24/12 nuit : les fenêtres de l'ancien Espace (réglages, saisie, Boîte à clé…) s'ouvrent SOUS le haut et la roue du nouvel Espace,
@@ -727,11 +727,15 @@ var IFH={"cotes.html":"v2-cotes.css?v=4","plan.html":"v2-planphoto.css?v=3"};
 function ifVeille(){$$("iframe").forEach(function(f){var u=f.getAttribute("src")||"",k=Object.keys(IFH).filter(function(n){return u.indexOf(n)>=0})[0];if(!k)return;
   if(!f._v2l){f._v2l=1;f.addEventListener("load",function(){setTimeout(ifVeille,30)})}
   var dd;try{dd=f.contentDocument}catch(_){return}if(!dd||!dd.head)return;var cs=getComputedStyle(R),vs=["--v-bg","--v-cd","--v-tx","--v-mu","--v-pa","--v-pl","--v-g2"].map(function(n){return n+":"+cs.getPropertyValue(n).trim()}).join(";")+(function(){var pb=d.getElementById("v2-plus");if(!pb)return "";var q=getComputedStyle(pb);return ";--v-plb:"+q.backgroundColor+";--v-plc:"+q.color})();if(dd.documentElement.getAttribute("data-v2v")!==vs){dd.documentElement.setAttribute("data-v2v",vs);vs.split(";").forEach(function(p){var i=p.indexOf(":");if(p.slice(i+1))dd.documentElement.style.setProperty(p.slice(0,i),p.slice(i+1))})}if(dd.getElementById("v2-hab"))return;var lr=dd.createElement("link");lr.id="v2-reg";lr.rel="stylesheet";lr.href=new URL("v2-reglages.css?v=1",location.href).href;dd.head.appendChild(lr);var l=dd.createElement("link");l.id="v2-hab";l.rel="stylesheet";l.href=new URL(IFH[k],location.href).href;dd.head.appendChild(l)})}
-var FEN=false,CHK=null;function veille(){try{ifVeille()}catch(_){}try{dvfVeille()}catch(_){}try{cfVeille()}catch(e){try{console.error(e)}catch(_){}}try{pdVeille()}catch(e){try{console.error(e)}catch(_){}}try{fmVeille()}catch(e){try{console.error(e)}catch(_){}}var ck=courant()==="chantiers"?chVue():null;if(ck!==CHK){CHK=ck;remplir("chantiers")}if(typeof xOn==="function"&&xOn()){var tt=xTitre(),cv=courant();if(tt!==PAGEF[cv]&&Object.keys(PAGEF).some(function(k){return PAGEF[k]===tt})){try{X.xclose()}catch(e){}if(PAGEF[cv])setTimeout(function(){remplir(cv)},200)}}var hq=typeof hpOk==="function"&&hpOk();if(R.classList.contains("v2-hp")!==hq&&!(R.classList.contains("v2-hp")&&!xOn()&&PAGEF[courant()]))R.classList.toggle("v2-hp",hq);if(FXV&&(!xOn()||FXV!==fxCle())){FXV=null;fxVue(false)}var fx=fxOk();R.classList.toggle("v2-xo",fx);fxMaj(fx);var f=(fenOuverte()||autreFen())&&!hq&&!fx&&!R.classList.contains("v2-mcl");var xq=f&&!fx&&xsOk();if(xq){var ro2=$("#v2 .v2-roue"),xt=ro2?Math.round(ro2.getBoundingClientRect().bottom+10):130;if(R._xst!==xt){R._xst=xt;R.style.setProperty("--v-xst",xt+"px")}}if(R.classList.contains("v2-xs")!==xq)R.classList.toggle("v2-xs",xq);var sq=f&&sousOk();if(sq)sousRendu();if(R.classList.contains("v2-sous")!==sq)R.classList.toggle("v2-sous",sq);if(!sq&&R.classList.contains("v2-sl")){R.classList.remove("v2-sl");if(SL){SL.hidden=true;SLh=""}}var pz=f||!!$("#xsheet.on");if(pz!==!!PEAUmo)peauVeille(pz);if(f!==FEN){FEN=f;R.classList.toggle("v2-fen",f);if(f)setTimeout(function(){var o=d.getElementById("pc-ouv");if(FEN&&!(o&&o.isConnected&&getComputedStyle(o).display!=="none"&&getComputedStyle(o).visibility!=="hidden"))difTout()},400);if(!f){remplir(courant());majHaut()}}}
+var FEN=false,CHK=null;function veille(){try{ifVeille()}catch(_){}try{dvfVeille()}catch(_){}try{cfVeille()}catch(e){try{console.error(e)}catch(_){}}try{pdVeille()}catch(e){try{console.error(e)}catch(_){}}try{fmVeille()}catch(e){try{console.error(e)}catch(_){}}var ck=courant()==="chantiers"?chVue():null;if(ck!==CHK){CHK=ck;remplir("chantiers")}if(typeof xOn==="function"&&xOn()){var tt=xTitre(),cv=courant();if(tt!==PAGEF[cv]&&Object.keys(PAGEF).some(function(k){return PAGEF[k]===tt})){try{X.xclose()}catch(e){}if(PAGEF[cv])setTimeout(function(){remplir(cv)},200)}}var hq=typeof hpOk==="function"&&hpOk();if(R.classList.contains("v2-hp")!==hq&&!(R.classList.contains("v2-hp")&&!xOn()&&PAGEF[courant()]))R.classList.toggle("v2-hp",hq);if(FXV&&(!xOn()||FXV!==fxCle())){FXV=null;fxVue(false)}var fx=fxOk();R.classList.toggle("v2-xo",fx);fxMaj(fx);var f=(fenOuverte()||autreFen())&&!hq&&!fx&&!R.classList.contains("v2-mcl");var xq=f&&!fx&&xsOk();if(xq){var xt=Math.round(hautBas(130));if(R._xst!==xt){R._xst=xt;R.style.setProperty("--v-xst",xt+"px")}}if(R.classList.contains("v2-xs")!==xq)R.classList.toggle("v2-xs",xq);var sq=f&&sousOk();if(sq)sousRendu();if(R.classList.contains("v2-sous")!==sq)R.classList.toggle("v2-sous",sq);if(!sq&&R.classList.contains("v2-sl")){R.classList.remove("v2-sl");if(SL){SL.hidden=true;SLh=""}}var pz=f||!!$("#xsheet.on");if(pz!==!!PEAUmo)peauVeille(pz);if(f!==FEN){FEN=f;R.classList.toggle("v2-fen",f);if(f)setTimeout(function(){var o=d.getElementById("pc-ouv");if(FEN&&!(o&&o.isConnected&&getComputedStyle(o).display!=="none"&&getComputedStyle(o).visibility!=="hidden"))difTout()},400);if(!f){remplir(courant());majHaut()}}}
 /* veille au repos : seulement quand quelque chose a bougé dans l'ancien Espace (ou toutes les secondes, filet), au lieu de tout relire 4 fois par seconde */
 var VDT=1,VNN=0;try{new MutationObserver(function(){VDT=1}).observe(d.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden","style","open","aria-hidden"]})}catch(_){}
 ["click","pointerup","keyup","transitionend","animationend"].forEach(function(k){d.addEventListener(k,function(){VDT=1},true)});
 setInterval(function(){if(d.hidden)return;if(!VDT&&++VNN<4)return;VNN=0;VDT=0;veille()},250);
+/* 2/1/2027 Accueil B (v2-b.js) : la roue est descendue dans la barre du bas, les fenêtres qui se posaient sous la roue se posent sous le haut */
+/* le bas utile des pages (hors Accueil) : le haut du +, ou, avec la barre du bas de l'Accueil B, le haut de cette barre */
+function basUtile(){if(R.classList.contains("v2B")){var dk=d.getElementById("v2Dock");if(dk&&dk.getClientRects().length)return dk.getBoundingClientRect().top}return plus.getBoundingClientRect().top}
+function hautBas(d0){if(R.classList.contains("v2B")){var sb=$("#v2 .v2-stb");if(sb)return sb.getBoundingClientRect().bottom+10}var ro=$("#v2 .v2-roue");return ro?ro.getBoundingClientRect().bottom+10:d0}
 function majHaut(){var ini=initiales();if(JU.textContent!==ini)JU.textContent=ini;var cl=$(".v2-cl",V),n=0;try{n=choses().length}catch(e){}cl.classList.toggle("on",n>0);
   /* 30/12 : la cloche porte le nombre de choses à faire (même pastille que la roue) au lieu du point rouge */
   var sv=$("svg",cl),gb=sv&&$(".v2-nb",sv),nn=n>0?(n>99?"99+":String(n)):"";if(sv&&(gb?gb.textContent:"")!==nn){if(gb)gb.parentNode.removeChild(gb);sv.classList.toggle("v2-nbi",n>0);if(n>0)sv.insertAdjacentHTML("beforeend",nbG(n))}nbPlus()}
@@ -1057,10 +1061,12 @@ function ctData(){var A=window.PCCOTES&&PCCOTES.v2&&PCCOTES.v2();if(!A)return nu
     L:A.L.map(function(o){return {t:o.t,s:o.s,v:"",e:o.e||"",o:o.o,go:function(){o.fn();[60,300].forEach(function(ms){setTimeout(veille,ms)})}}})}}
 /* page dont le module donne son HTML (le même qu'avant) : lu hors de l'ancienne page ; toucher = copie cachée du vrai bouton, cliquée puis retirée */
 function clicE(el,v){var x=el.cloneNode(true);x.hidden=true;d.body.appendChild(x);try{x.click()}catch(e){}x.remove();[20,90,200,450].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v);veille()},ms)})}
-function horsV(v,h,vr){if(!h)return null;vr=vr||v;var D=d.createElement("div");D.innerHTML=h;var c=GEN[v];
+/* 31/12 : même HTML que la dernière fois = même lecture (avant : la liste d'avant était relue en entier à chaque remplissage, ~5 fois par arrivée) */
+var HVC={};
+function horsV(v,h,vr){if(!h)return null;vr=vr||v;var kc=v+"|"+vr,C0=HVC[kc];if(C0&&C0.h===h)return C0.z;var D=d.createElement("div");D.innerHTML=h;var c=GEN[v];
   var T=lireTabs(v,D).map(function(t){var el=t.el;t.go=function(){if(el)clicE(el,vr)};return t}),H=lireHero(v,D),L=lireLignes(v,D);
   L.forEach(function(o){var el=o.el;o.go=function(){clicE(el,vr)}});
-  return {T:T,H:H,L:L}}
+  var z={T:T,H:H,L:L};HVC[kc]={h:h,z:z};return z}
 /* Chantiers : la liste toute seule ; toucher un chantier ouvre l'ancienne page dessous puis la fiche, exactement comme avant (fiche et sous-pages y vivent) */
 function chData(){var P=window.PCCH;if(!P||!P.liste2)return null;var Z=horsV("chantiers",P.liste2());if(!Z)return null;
   Z.T.forEach(function(t){var k=t.el&&t.el.getAttribute("data-chv"),ii=t.el&&t.el.querySelector("i");if(!t.n&&ii)t.n=ii.textContent.trim();t.go=function(){P.vue2(k)}});
@@ -1163,7 +1169,7 @@ function dvLien(){try{return localStorage.getItem("pc-v2-lien")||""}catch(_){ret
 function dvLkLigne(){return '<div class="lkr" role="button" tabindex="0" data-v2dv="lk"><span class="li">'+DVSH+'</span><span class="lt"><b>Envie de plus de chantiers ?</b>Vos clients vous écrivent en 1 minute.</span><span class="lg">Partager ›</span></div>'}
 function dvLkCarte(){return '<div class="v2-dvvh"><i class="v2-dvvi" aria-hidden="true"></i><div><b>Envie de plus de chantiers ?</b><span>Partagez votre lien : vos clients vous envoient leur demande en 1 minute.</span></div></div>'+
   '<div class="v2-dvvb"><button type="button" class="go" data-v2dv="lk">'+DVSH+'Partager</button><button type="button" data-v2dv="lkc">Copier</button></div>'}
-function dvLkPose(el){if(!el||el.dataset.v!=="devis"||R.classList.contains("v2-grand")||!el.offsetParent)return;var pt=plus.getBoundingClientRect().top-12;var sa=el._lkSa||!!el.querySelector(".v2-dvlk:not(.v2-ldc)");el._lkSa=0;
+function dvLkPose(el){if(!el||el.dataset.v!=="devis"||R.classList.contains("v2-grand")||!el.offsetParent)return;var pt=basUtile()-12;var sa=el._lkSa||!!el.querySelector(".v2-dvlk:not(.v2-ldc)");el._lkSa=0;
   [].forEach.call(el.querySelectorAll(".v2-dvlk"),function(o){o.remove()});
   var setI=function(v,z){var I=v.querySelector(".v2-dvvi");if(!I)return;var w=Math.round(z*1.25);[["height",z],["min-height",z],["max-height",z],["flex-basis",z],["width",w],["min-width",w],["max-width",w]].forEach(function(q){I.style.setProperty(q[0],q[1]+"px","important")});I.style.setProperty("flex-grow","0","important")};
   var grow=function(v){v.classList.add("gv");v.style.setProperty("height",Math.floor(pt-v.getBoundingClientRect().top)+"px","important");
@@ -1200,18 +1206,18 @@ function dvRacGrow(el){/* 30/12 15h33 Cyril : tuiles des chiffres TOUJOURS la m�
   T.forEach(function(t){t.style.removeProperty("height");t.classList.remove("gr")});RR.forEach(function(r,k){r.classList.toggle("off",k>0)});if(HD)HD.classList.remove("off");
   var li=el.querySelector(".v2-cartes");if(li&&li.classList.contains("v2-scr"))return;
   if(!(Date.now()-(el.__dvRG||0)<1000)){el.__dvRG=Date.now();[].forEach.call(el.querySelectorAll("img"),function(m){if(!m.complete)m.addEventListener("load",function(){dvRacGrow(el)},{once:true})});setTimeout(function(){dvRacGrow(el)},350)}
-  var A=T[0];if(!A.offsetParent)return;var pt=plus.getBoundingClientRect().top-12,r=A.getBoundingClientRect(),av=Math.floor(pt-r.top),wd=Math.floor(r.width),MIN=72,h,n=1;
+  var A=T[0];if(!A.offsetParent)return;var pt=basUtile()-12,r=A.getBoundingClientRect(),av=Math.floor(pt-r.top),wd=Math.floor(r.width),MIN=72,h,n=1;
   if(RR.length>1&&(av-13)/2>=MIN){n=2;h=Math.min(wd,Math.floor((av-13)/2))}else if(av>=MIN)h=Math.min(wd,av);else{RR.forEach(function(x){x.classList.add("off")});if(HD)HD.classList.add("off");return}
   RR.forEach(function(x,k){x.classList.toggle("off",k>=n)});var th=r.height;T.forEach(function(t){if(t.offsetParent){t.style.setProperty("height",h+"px","important");t.classList.toggle("gr",h>th+16)}})}
 function hautFit(el){var B=[].slice.call(el.querySelectorAll(".v2-tt .v2-hcc>b"));if(!B.length)return;B.forEach(function(b){b.style.removeProperty("font-size");if(b.querySelector("em"))b.style.setProperty("white-space","normal","important")});B=B.filter(function(b){return !b.querySelector("em")});if(!B.length)return;
   var f=parseFloat(getComputedStyle(B[0]).fontSize)||22,k=0;while(k++<12&&f>13&&B.some(function(b){return b.scrollWidth>b.clientWidth+1})){f-=1;B.forEach(function(b){b.style.setProperty("font-size",f+"px","important")})}}
 /* 31/12 (Cyril : « comment font les grandes applis ») : une page qui se remplit à l'identique (même contenu, même écran) garde sa mise en forme ;
    avant, chaque remplissage (6 à 8 par arrivée sur Devis) remesurait toutes les cartes et forçait le téléphone à tout recalculer */
-function memeMise(el,k){var s=(el._h||"")+"|"+innerWidth+"x"+innerHeight+"|"+R.classList.contains("v2-grand")+"|"+R.classList.contains("v2-tab")+"|"+el.hidden+"|"+(d.fonts&&d.fonts.status)+"|"+el.querySelectorAll(".v2-l.ouv,.v2-l.ldf").length;/* même texte mais page réécrite (ex. retour d'« en grand ») : les tailles posées sont perdues, on refait */var f=el.querySelector(".v2-cartes")||el.firstElementChild;if(el[k]===s&&el[k+"E"]===f)return true;el[k]=s;el[k+"E"]=f;return false}
+function memeMise(el,k){var s=(el._h||"")+"|"+innerWidth+"x"+innerHeight+"|"+R.classList.contains("v2-grand")+"|"+R.classList.contains("v2-tab")+"|"+el.hidden+"|"+(el.getClientRects().length?1:0)/* 31/12 : page cachée (iPad) = mesures fausses, à refaire une fois visible */+"|"+(d.fonts&&d.fonts.status)+"|"+el.querySelectorAll(".v2-l.ouv,.v2-l.ldf").length;/* même texte mais page réécrite (ex. retour d'« en grand ») : les tailles posées sont perdues, on refait */var f=el.querySelector(".v2-cartes")||el.firstElementChild;if(el[k]===s&&el[k+"E"]===f)return true;el[k]=s;el[k+"E"]=f;return false}
 function dvAjuste(el){/* appelée d'ailleurs (carte ouverte/fermée, retour…) : le prochain remplissage refera la mise en forme */if(el&&!el._dvM)el._dvS=null;var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
   var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;/* 31/12 : jamais pendant qu'une carte s'ouvre ou se ferme (sinon elle saute) ; on refait après */if(C.some(function(c){return c._ldA||c.classList.contains("ldf")})){clearTimeout(li._ldR);li._ldR=setTimeout(function(){dvAjuste(el)},380);return}if(el.querySelector(".v2-dvlk:not(.v2-ldc)"))el._lkSa=1;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
   li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){if(!c.classList.contains("ouv"))c.style.height=c.style.minHeight="";c.classList.remove("l3")});
-  var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top),g=13;
+  var pb=basUtile(),top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top),g=13;
   var h0=Math.round(Math.max(64,Math.min(78,innerHeight*.082))),k=h0/68;li.style.setProperty("--dvk",k.toFixed(3));
   var set=function(h){C.forEach(function(c){if(c.classList.contains("ouv")){c._ldh=h+"px";return}c.style.setProperty("height",h+"px","important");c.style.setProperty("min-height",h+"px","important");c.classList.toggle("l3",h>=h0+18&&!!c.querySelector(".l3t"))})};
   if(true){var hf=Math.round(h0*1.32);set(hf);var tt=el.querySelector(".v2-tt");if(tt)tt.style.removeProperty("min-height");top=li.getBoundingClientRect().top;dispo=Math.floor(pb-12-top);
@@ -1261,8 +1267,9 @@ function faRecL(){var C=X.CH||{};return faRec().map(function(x,i){var c=x.ch&&C[
   return {t:x.ou||"Facture fournisseur",s:[x.doc?"Facture scannée":"Achat",c?c.n:"Frais généraux"].join(" · "),v:eur(Math.round(ht*100)/100),e:x.j?"Reçue le "+dvJ(x.j):"Reçue",ic:"Factures",ix:i,vv:"factures",
     go:function(){var b=d.createElement("button");b.type="button";b.hidden=true;b.setAttribute("data-dep",x.id);d.body.appendChild(b);b.click();b.parentNode&&b.parentNode.removeChild(b);[20,90,200].forEach(function(ms){setTimeout(veille,ms)})}}})}
 var TABL={"Attente fournisseur":"Fournisseur"};
-function genRendu(v,el){var c=GEN[v],Z0=null,V=c.data&&seulD(v)?null:vueOld(v),T,H,on,Ls;
-  if(c.src==="x"){var X0=lireX(v);if(X0)el._X0=X0;else if(xOn()&&!Object.keys(PAGEF).some(function(k){return PAGEF[k]===xTitre()})&&el._X0)X0=el._X0;if(!X0){hpOuvre(v);[250,700].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});X0={H:null,T:[],L:[]}}T=X0.T;H=X0.H;Ls=X0.L;on=T.filter(function(t){return t.on})[0]}
+function genRendu(v,el,XV){var c=GEN[v],Z0=null,V=c.data||XV?null:vueOld(v),T,H,on,Ls;if(c.data&&!XV&&!seulD(v))V=vueOld(v);
+  /* 31/12 page vide connue d'avance (XV) : même écran que la fenêtre d'avant, sans l'ouvrir cachée dessous */
+  if(c.src==="x"){var X0=XV||lireX(v);if(X0)el._X0=X0;else if(xOn()&&!Object.keys(PAGEF).some(function(k){return PAGEF[k]===xTitre()})&&el._X0)X0=el._X0;if(!X0){hpOuvre(v);[250,700].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});X0={H:null,T:[],L:[]}}T=X0.T;H=X0.H;Ls=X0.L;on=T.filter(function(t){return t.on})[0]}
   else if(c.data&&(Z0=seulD(v))){T=Z0.T;H=Z0.H;Ls=Z0.L;on=T.filter(function(t){return t.on})[0]}
   else{T=lireTabs(v,V);if(c.tabs2)try{T=c.tabs2(T)||T}catch(_){}H=lireHero(v,V);on=T.filter(function(t){return t.on})[0];Ls=(c.lignes&&c.lignes(V,on))||lireLignes(v,V)}
   if(c.fix)try{c.fix(Ls,on)}catch(_){}
@@ -1388,7 +1395,7 @@ function ldBascule(card){var li=card.parentNode,pg=card.closest(".v2-pg"),on=!ca
     /* l'icône et le montant aussi (iPhone SE : le montant descendait de 7 px) */
     var y2=X.getBoundingClientRect().top;AU.forEach(function(e,i){var dd=ya[i]-(e.getBoundingClientRect().top-y2);if(Math.abs(dd)>.5){e.style.setProperty("translate","0 "+dd.toFixed(1)+"px","important");e._ldm=1}})}
   var h1=card.offsetHeight;
-  var pb=plus.getBoundingClientRect().top,top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top);
+  var pb=basUtile(),top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top);
   if(li.scrollHeight>dispo+1){li.style.setProperty("max-height",dispo+"px","important");li.classList.add("v2-scr")}
   ldAnim(card,h0,h1,function(){card.style.setProperty("height","auto","important");card.style.setProperty("min-height","0","important");
     var r=card.getBoundingClientRect(),l=li.getBoundingClientRect();if(r.height>l.height-8)li.scrollBy({top:r.top-l.top-4,behavior:"smooth"});else if(r.bottom>l.bottom)li.scrollBy({top:r.bottom-l.bottom+4,behavior:"smooth"});else if(r.top<l.top)li.scrollBy({top:r.top-l.top-4,behavior:"smooth"})})}
@@ -1428,7 +1435,7 @@ function chHero(){if(R.classList.contains("v2-grand"))return chHeroG();var t=auj
   return {det:enc+" en cours",g:'<div><span class="v2-cap">Prochain jour de chantier</span><span class="g v2-gs">'+esc(jcourt(pj)+" · "+hh(pe.s))+"</span></div>",d:f?'<div class="d"><span class="v2-cap">Fin prévue</span><b>'+esc(jcourt(f)+" "+MO3[f.getMonth()])+"</b></div>":""}}
 var UN={devis:["devis","devis"],factures:["facture","factures"],clients:["client","clients"],chantiers:["chantier","chantiers"],depenses:["dépense","dépenses"],prix:["article","articles"],predevis:["pré-devis","pré-devis"],produits:["produit","produits"],cotes:["prise","prises"]};
 function unite(v,n){var u=UN[v]||["",""];return n>1?u[1]:u[0]}
-function plusHaut(){var a=plus.getBoundingClientRect().top-PGS.getBoundingClientRect().top;return a>0?a:(PGS.clientHeight||innerHeight-236)-90}
+function plusHaut(){var a=basUtile()-PGS.getBoundingClientRect().top;return a>0?a:(PGS.clientHeight||innerHeight-236)-90}
 
 /* ============================== MES PLANS · ÉQUIPE · VÉHICULES · RÉSEAUX ==============================
    Dans l'Espace actuel, Mes plans, Mon équipe et Mes véhicules sont des fenêtres : elles restent ouvertes, invisibles, sous la
@@ -1482,7 +1489,7 @@ V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[dat
 /* Véhicules comme la maquette : onglets Véhicules / Échéances, carte « Véhicules N · Prochaine échéance », lignes = vrais véhicules
    (journee.js, PCJR.vehs) ; toucher = la vraie tuile du véhicule (sa fiche). Sans véhicule : la page d'origine (Ajouter un véhicule). */
 var VHT=ssG("pc-v2-vht")||"v";
-function vhRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var J=window.PCJR;if(!J||!J.vehs)return genRendu(v,el);var Vs=J.vehs()||[];if(!Vs.length)return genRendu(v,el);
+function vhRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var J=window.PCJR;if(!J||!J.vehs)return genRendu(v,el);var Vs=J.vehs()||[];/* 31/12 aucun véhicule : écran vide d'avant, sans ouvrir la fenêtre d'avant cachée (elle figeait l'arrivée sur Dépenses, sa voisine) */if(!Vs.length)return genRendu(v,el,{H:{k:"Vos véhicules",n:"Aucun véhicule",u:"",s:"Ajoutez celui qui va sur vos chantiers"},T:[],L:[]});
   var E=[];Vs.forEach(function(x){(J.echeances(x)||[]).forEach(function(e){E.push({v:x,e:e})})});E.sort(function(a,b){return a.e.n-b.e.n});
   var pro=E.filter(function(o){return o.e.n>=0})[0]||E[0],dj=function(e){var x=new Date(e.d+"T12:00:00");return x.getDate()+" "+MO3[x.getMonth()]},GR=R.classList.contains("v2-grand"),nv=Vs.length+" véhicule"+(Vs.length>1?"s":"");
   var h='<div class="v2-cd v2-tt"><div class="v2-hd">'+(GR?'<button type="button" class="v2-rtg" data-v2g="0" aria-label="Réduire">'+ic("ret",1.8)+"</button>":"")+"<b>Véhicules</b><span>· "+nv+'</span><span class="sp"></span>'+(GR?"":'<button type="button" class="v2-ag" data-v2g="1" aria-label="Ouvrir en grand">'+agVert()+"</button>")+"</div>"+
@@ -1506,7 +1513,7 @@ V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[dat
    (plans.js, PCPLANS.lire) + ceux dessinés par les clients ; toucher = le vrai plan. Sans plan : la page d'origine. */
 var PLT=ssG("pc-v2-plt")||"r";
 function relJ(t){var x=new Date(t);if(isNaN(x))return "";var a=iso(auj()),k=iso(x),hier=iso(plusJ(auj(),-1));return k===a?"aujourd’hui":k===hier?"hier":x.getDate()+" "+MO3[x.getMonth()]}
-function plRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var Pp=window.PCPLANS;if(!Pp||!Pp.lire)return genRendu(v,el);var L0=Pp.lire()||[],DC=[];try{DC=Pp.deClients()||[]}catch(_){}if(!L0.length&&!DC.length)return genRendu(v,el);
+function plRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var Pp=window.PCPLANS;if(!Pp||!Pp.lire)return genRendu(v,el);var L0=Pp.lire()||[],DC=[];try{DC=Pp.deClients()||[]}catch(_){}if(!L0.length&&!DC.length)return genRendu(v,el,{H:{k:"Vos plans",n:"Aucun plan",u:"",s:"Dessinez pendant une visite, ou prenez un plan papier en photo"},T:[],L:[]});
   var A=L0.map(function(p){var c=null;try{c=Pp.client(p.cli)}catch(_){}var M=[];try{M=Pp.manque(p)}catch(_){}var np=0;try{(p.plan&&p.plan.floors||[]).forEach(function(f){np+=(f.pieces||[]).length})}catch(_){}
       var t=p.maj||p.cree||0;return {id:p.id,t:c?c.n:(p.nom||"Plan sans client"),s:[c&&c.v,np?np+" pièce"+(np>1?"s":""):""].filter(Boolean).join(" · ")||(c?"":"sans client · à ranger"),v:"",e:M.length?"manque "+M[0]:t?"modifié "+relJ(t):"",o:M.length>0,q:+new Date(t)||0}})
     .concat(DC.map(function(x){return {cl:x.contact,t:x.client||"Client",s:[x.ville,x.resume||x.titre].filter(Boolean).join(" · "),v:"",e:"dessiné par le client",q:0}}));
