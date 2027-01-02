@@ -91,7 +91,7 @@
   var W = null, S = null;
   function coque() {
     W = d.querySelector('#v2>.vf.vf-pr'); if (W) return W;
-    W = d.createElement('div'); W.className = 'vf vf-pr'; W.hidden = true; d.getElementById('v2').appendChild(W);
+    W = d.createElement('div'); W.className = 'vf vf-pr'; W.hidden = true; W._ferme = function () { ferme(); }; d.getElementById('v2').appendChild(W);
     W.addEventListener('click', clic); W.addEventListener('input', saisie); W.addEventListener('change', saisie);
     d.addEventListener('pc-sxferme', function (e) { if (S && e.target && W.contains(e.target)) saisie(e); }, true);
     return W;
@@ -316,4 +316,73 @@
     /* la coquille pour les autres fenêtres (Ajouter au devis…) */
     nav: nav
   };
+})();
+
+/* 2/1/2027 CHOIX Cyril (maquette 334, « Oui la fenêtre qui monte du bas remplace la page pleine ») :
+   toutes les fenêtres .vf (créer, modifier, ajouter) montent du bas jusque sous l'heure, coins arrondis,
+   la page d'avant reste derrière, assombrie (sans reculer). Comme les autres feuilles de l'Espace :
+   - toucher le voile ou glisser la fenêtre vers le bas = la fermer ;
+   - si quelque chose a été tapé ou choisi, on demande avant (« Rien ne se perd, jamais en silence »). */
+(function () {
+  var d = document, V = null;
+  function haut() { var L = V ? V.querySelectorAll(':scope>.vf.on') : []; return L.length ? L[L.length - 1] : null; }
+  function voile() {
+    var v = V.querySelector(':scope>.vf-veil'); if (v) return v;
+    v = d.createElement('i'); v.className = 'vf-veil'; v.setAttribute('aria-hidden', 'true'); V.appendChild(v);
+    v.addEventListener('click', function () { var w = haut(); if (w) quitte(w); });
+    return v;
+  }
+  /* fermer pour de vrai (la fenêtre garde sa propre fonction de fermeture) */
+  function ferme(w) { w._sale = false; if (w._ferme) w._ferme(); else { var x = w.querySelector('[data-vf="x"]'); if (x) x.click(); } }
+  function quitte(w) {
+    if (!w._sale) { ferme(w); return; }
+    var c = d.createElement('div'); c.className = 'pdl-dlw';
+    c.innerHTML = '<i class="pdl-dlv" data-vfq="non"></i><div class="pdl-dl" role="dialog" aria-modal="true"><b>Fermer sans enregistrer ?</b><p>Ce que vous venez de remplir dans cette fenêtre sera perdu.</p>' +
+      '<div class="pdl-dlb"><button type="button" data-vfq="non">Continuer</button><button type="button" class="go" data-vfq="oui">Fermer</button></div></div>';
+    V.appendChild(c); void c.offsetHeight; c.classList.add('on');
+    c.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-vfq]'); if (!b) return; e.stopPropagation();
+      c.classList.remove('on'); setTimeout(function () { c.remove(); }, 200);
+      if (b.getAttribute('data-vfq') === 'oui') ferme(w);
+    });
+  }
+  function sale(e) { var w = e.target.closest && e.target.closest('#v2>.vf'); if (w && !e.target.matches('[type=search],[data-vfr2],[data-pdlqs]')) w._sale = true; }
+  function branche() {
+    V = d.getElementById('v2'); if (!V) { setTimeout(branche, 200); return; }
+    voile();
+    V.addEventListener('input', sale, true); V.addEventListener('change', sale, true);
+    /* un choix touché (pastille, type, client…) compte aussi comme une saisie */
+    V.addEventListener('click', function (e) {
+      var w = e.target.closest && e.target.closest('#v2>.vf'); if (!w) return;
+      var x = e.target.closest('[data-vf="x"]');
+      if (x && w._sale) { e.stopPropagation(); e.preventDefault(); quitte(w); return; }
+      if (e.target.closest('.vb-ch>button,.vb-rl,[data-vft],[data-pdlq],[data-vfo]')) w._sale = true;
+    }, true);
+    /* une fenêtre qui s'ouvre repart « propre » */
+    new MutationObserver(function (L) { L.forEach(function (m) { var w = m.target; if (w.classList && w.classList.contains('vf')) { var on = w.classList.contains('on'); if (on && !w._on) w._sale = false; w._on = on; } }); })
+      .observe(V, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    /* glisser vers le bas pour fermer (depuis la barre du haut, ou n'importe où quand la liste est tout en haut) */
+    var G = null;
+    d.addEventListener('touchstart', function (e) {
+      G = null; if (e.touches.length !== 1) return; var t = e.target, w = t.closest && t.closest('#v2>.vf.on'); if (!w || w !== haut()) return;
+      if (t.closest('input,textarea,select,[contenteditable]')) return;
+      var bd = w.querySelector('.vf-bd'); if (!t.closest('.vf-nv') && bd && bd.contains(t)) { for (var el = t; el && el !== w; el = el.parentNode) if (el.scrollTop > 0) return; }
+      var p = e.touches[0]; G = { w: w, x0: p.clientX, y0: p.clientY, dy: 0, on: false, h: w.getBoundingClientRect().height, H: [[p.clientY, e.timeStamp]] };
+    }, { passive: true, capture: true });
+    d.addEventListener('touchmove', function (e) {
+      if (!G) return; var p = e.touches[0], dx = p.clientX - G.x0, dy = p.clientY - G.y0;
+      if (!G.on) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if (dy > 0 && dy > Math.abs(dx) * 1.2) { G.on = true; G.y0 = p.clientY; dy = 0; G.w.style.transition = 'none'; voile().style.transition = 'none'; } else { G = null; return; } }
+      e.preventDefault(); var y = dy < 0 ? -Math.sqrt(-dy) * 2 : dy; G.dy = y; G.w.style.transform = 'translateY(' + y + 'px)';
+      voile().style.opacity = String(Math.max(0, 1 - Math.max(0, y) / G.h));
+      G.H.push([p.clientY, e.timeStamp]); if (G.H.length > 6) G.H.shift();
+    }, { passive: false, capture: true });
+    function lache() {
+      var g = G; G = null; if (!g || !g.on) return; var a = g.H[0], b = g.H[g.H.length - 1], vit = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0, v = voile();
+      g.w.style.transition = ''; v.style.transition = '';
+      var loin = g.dy > Math.min(140, g.h * .28) || (vit > .55 && g.dy > 24);
+      requestAnimationFrame(function () { g.w.style.transform = ''; v.style.opacity = ''; if (loin) quitte(g.w); });
+    }
+    d.addEventListener('touchend', lache, { capture: true }); d.addEventListener('touchcancel', lache, { capture: true });
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', branche); else branche();
 })();

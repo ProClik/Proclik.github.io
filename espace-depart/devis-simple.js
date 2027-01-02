@@ -303,10 +303,14 @@ function ouvrirPrix(){if(!S){S=etat0();S.solo=1;charger();monter()}S.mode='prix'
 function clients(){try{return (PCV.clients&&PCV.clients())||[]}catch(e){return []}}
 function nomDos(k){try{var d=window.PCX&&PCX.DOS&&PCX.DOS[k];return d&&d.n||''}catch(e){return ''}}
 var ov=null;
-function monter(){if(ov){ov.hidden=false;document.body.style.overflow='hidden';return}
+/* 2/1/2027 CHOIX Cyril (maquette 334) : dans le nouvel Espace, l'éditeur de devis est une fenêtre qui MONTE DU BAS jusque sous l'heure
+   (coins arrondis, page d'avant assombrie derrière) et qui redescend en se fermant, au lieu d'une page pleine */
+function v2f(){return document.documentElement.classList.contains('v2')&&!!document.getElementById('v2')&&!!ov.animate}
+var ovA=null;function ovMonte(){if(!v2f())return;if(ovA)ovA.cancel();ovA=ov.animate([{transform:'translate3d(0,100%,0)'},{transform:'none'}],{duration:460,easing:'cubic-bezier(.32,.72,0,1)'});ovA.onfinish=function(){ovA=null}}
+function monter(){if(ov){var re=ov.hidden||!!ovA;ov.hidden=false;document.body.style.overflow='hidden';if(re)ovMonte();return}
  ov=document.createElement('div');ov.id='dsv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Nouveau devis');document.body.appendChild(ov);document.body.style.overflow='hidden';
- ov.addEventListener('click',clic);ov.addEventListener('input',saisie)}
-function fermer(){if(ov)ov.hidden=true;document.body.style.overflow='';S=null;F=null}
+ ov.addEventListener('click',clic);ov.addEventListener('input',saisie);ovMonte()}
+function fermer(){if(ov){if(v2f()&&!ov.hidden){if(ovA)ovA.cancel();var o=ov,h=o.getBoundingClientRect().height;ovA=o.animate([{transform:'none'},{transform:'translate3d(0,'+(h+30)+'px,0)'}],{duration:320,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});ovA.onfinish=function(){if(ovA&&!S){o.hidden=true;ovA.cancel()}ovA=null}}else ov.hidden=true}document.body.style.overflow='';S=null;F=null}
 function totalCalc(){return S.calc&&!S.calcEtat?r2(S.calc.total_ht):0}
 function total(){return r2(S.lignes.reduce(function(s,l){return s+l.total},0)+totalCalc())}
 function vide(){return !S.lignes.length&&!S.ouvrages.length}
@@ -663,6 +667,7 @@ var lw=large();window.addEventListener('resize',function(){if(S&&large()!==lw){l
 /* ---------- le style (N1 : bleu nuit pour agir, laiton seulement en touche) ---------- */
 var css=document.createElement('style');css.textContent=[
 '#dsv{position:fixed;inset:0;z-index:2147482000;background:var(--n1-bg,#ECEEF2);color:var(--n1-fg,#0E1322);font:15px/1.35 var(--f,Manrope,system-ui,sans-serif);-webkit-font-smoothing:antialiased}',
+'html.v2 #dsv{top:max(env(safe-area-inset-top),20px);border-radius:22px 22px 0 0;overflow:hidden;box-shadow:0 0 0 100vmax rgba(20,22,26,.28),0 -6px 30px rgba(0,0,0,.12)}html.v2 #dsv .ds-in{padding-top:10px}html.v2 #dsv::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(0,0,0,.14);z-index:3;pointer-events:none}',
 '#dsv[hidden]{display:none}#dsv *{box-sizing:border-box}#dsv button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}',
 '#dsv svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
 '#dsv .ds-in{position:relative;height:100%;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding-top:env(safe-area-inset-top)}',

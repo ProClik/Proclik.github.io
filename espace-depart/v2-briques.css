@@ -130,3 +130,14 @@ html:not(.zz) #v2#v2#v2 .vb-col select{all:unset;min-width:0;max-width:100%;text
 #v2 .v2-pdx .pdl-r.vb-imp{border-style:dashed}
 #v2 .vb-imp .pdl-mi svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 html:not(.zz) #v2#v2#v2 .vf-bd>.vb-in[type=search]{background:var(--cp-bloc,#FEFEFF);border:1px solid var(--cp-bd,#E6E7EC);height:44px;border-radius:22px;padding:0 16px}
+/* ---------- 2/1/2027 CHOIX Cyril (maquette 334) : la fenêtre MONTE DU BAS jusque sous l'heure ----------
+   coins arrondis comme les autres feuilles, petite poignée, page d'avant assombrie derrière (sans reculer),
+   voile ou glisser vers le bas = fermer (v2-fiche.js). Remplace la page pleine à bords droits. */
+#v2 .vf{top:max(env(safe-area-inset-top),20px);border-radius:var(--v-a22,22px) var(--v-a22,22px) 0 0;overflow:hidden;box-shadow:var(--v-om-feuille,0 -6px 30px rgba(0,0,0,.12));
+  transition:transform .46s cubic-bezier(.32,.72,0,1)}
+#v2 .vf::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--v-ln,rgba(0,0,0,.14));z-index:2;pointer-events:none}
+#v2 .vf-nv{padding-top:12px;height:58px}
+#v2 .vf-veil{position:fixed;inset:0;z-index:79;background:rgba(20,22,26,.28);opacity:0;pointer-events:none;transition:opacity .46s cubic-bezier(.32,.72,0,1);font-style:normal}
+#v2:has(>.vf.on)>.vf-veil{opacity:1;pointer-events:auto}
+/* tablette / ordinateur : la même fenêtre, centrée, pas plus large qu'un formulaire */
+@media (min-width:740px){#v2 .vf{left:50%;right:auto;width:min(640px,100%);translate:-50% 0}}
