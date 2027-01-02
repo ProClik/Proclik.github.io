@@ -70,7 +70,7 @@ function usages(){var u=lsG('pc-base-usage',{})||{};return typeof u==='object'?u
 function usagesLe(){var u=lsG('pc-use-le',{})||{};return typeof u==='object'?u:{}}
 function chercher(t){var q=sansAcc(t).trim(),U=usages(),L=liste();
  if(q)L=L.filter(function(p){return sansAcc(p.d+' '+(p.x||'')+' '+famille(p)+' '+(ICO[icoDe(p)]||[''])[0]+' '+(ICO[icoDe(p)]||['','','',''])[3]).indexOf(q)>=0});
- return L.sort(function(a,b){return (U[b.c]||0)-(U[a.c]||0)||(a.ex?1:0)-(b.ex?1:0)||a.d.localeCompare(b.d,'fr')})}
+ return L.sort(function(a,b){return (U[b.c]||0)-(U[a.c]||0)||(a.ex?1:0)-(b.ex?1:0)||String(a.d||'').localeCompare(String(b.d||''),'fr')})}
 function enregistrer(p){var b=lire();if(!b.length&&!lsG('pc-base1',null)){try{if(X&&typeof X.base==='function')b=(X.base()||[]).slice()}catch(e){}}
  var i=-1;b.forEach(function(x,k){if(x.c===p.c)i=k});if(i>=0)b[i]=p;else b.push(p);lsS('pc-base1',b);return p}
 function ajouter(p){p=p||{};if(!p.c)p.c='P'+Date.now().toString(36);delete p.ex;
