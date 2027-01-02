@@ -176,7 +176,7 @@ html:not(.zz) #v2#v2#v2 .v2-pdx .pdl-tout{all:unset;margin-left:auto;font-size:1
 #v2 .v2-pdx .pdl-bca.ok{background:#E6F3EA;color:#2F7A4E}
 #v2 .v2-pdx .pdl-bca.ok::after{content:"";width:11px;height:6px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(-45deg)}
 html.v2-a-nuit #v2 .v2-pdx .pdl-bca.ok,html.v2-a-lis #v2 .v2-pdx .pdl-bca.ok{background:rgba(124,199,154,.16);color:#7CC79A}
-#v2 .v2-pdx .pdl-fo{margin:0 0 10px}
+#v2 .v2-pdx .pdl-fo{margin:0 0 10px;scroll-snap-align:start}
 #v2 .v2-pdx .pdl-vide p{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--cp-mu2,#5F636B)}
 /* les fenêtres pleine page (v2-fiche.js) reprennent les blocs de la liste : pas de marge sous le bloc d'aperçu */
 #v2 .vf .v2-pdx .pdl-r{margin:0;cursor:default}
