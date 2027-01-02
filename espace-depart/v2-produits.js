@@ -329,7 +329,7 @@
     }
     return {
       ouvre: function (o, i) {
-        W = d.querySelector('#v2>.pdl-aw'); if (!W) { W = d.createElement('div'); W.className = 'vf pdl-aw'; W.hidden = true; d.getElementById('v2').appendChild(W); W.addEventListener('click', clic);
+        W = d.querySelector('#v2>.pdl-aw'); if (!W) { W = d.createElement('div'); W.className = 'vf pdl-aw'; W.hidden = true; W._ferme = function () { ferme(); }; d.getElementById('v2').appendChild(W); W.addEventListener('click', clic);
           W.addEventListener('input', function (e) { if (e.target.matches('[data-pdlqs]') && S) { S.qs = e.target.value; S.focQ = 1; rendu(); } });
           W.addEventListener('change', function (e) { if (e.target.matches('[data-pdlq2]') && S) { S.q = nbq(e.target.value); rendu(); } });
           d.addEventListener('pc-sxferme', function (e) { if (e.target && e.target.matches && e.target.matches('[data-pdlq2]') && S) { S.q = nbq(e.target.value); rendu(); } }, true); }

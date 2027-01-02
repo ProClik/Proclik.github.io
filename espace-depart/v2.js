@@ -2569,11 +2569,11 @@ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",depart);else d
 /* 27/12 Cyril : quand une fenêtre s'ouvre, l'iPhone (iOS 26) garde la couleur claire de la page dans la bande de l'heure.
    Il ne relit cette couleur que quand un calque apparaît tout en haut (comme au changement d'ambiance) :
    à l'ouverture d'une fenêtre, on pose 0,15 s une fine bande de la couleur assombrie (page + voile), à la fermeture une bande de la couleur de la page. */
-(function(){var d=document,R=d.documentElement,SEL=".v2-ev,.v2-oc,.v2-lgw,.v2-rsw",VO={"v2-ev":.22,"v2-oc":.18,"v2-lgw":.28,"v2-rsw":.28},der=null;
+(function(){var d=document,R=d.documentElement,SEL=".v2-ev,.v2-oc,.v2-lgw,.v2-rsw,#v2>.vf,#dsv",VO={"v2-ev":.22,"v2-oc":.18,"v2-lgw":.28,"v2-rsw":.28,"vf":.28},der=null;
 function hx(c){c=(c||"").trim();var m=c.match(/^#([0-9a-f]{6})$/i);if(m)return [0,2,4].map(function(i){return parseInt(m[1].substr(i,2),16)});m=c.match(/rgba?\(([^)]+)\)/);return m?m[1].split(",").slice(0,3).map(Number):null}
 function base(){var m=d.querySelector('meta[name="theme-color"]');return (m&&m.content)||getComputedStyle(R).getPropertyValue("--v-bg").trim()}
 function bande(c){if(!d.body||!c)return;var sb=d.createElement("div");sb.setAttribute("aria-hidden","true");sb.style.cssText="position:fixed;left:0;right:0;top:0;height:max(env(safe-area-inset-top,0px),12px);background:"+c+";z-index:2147483101;pointer-events:none";d.body.appendChild(sb);requestAnimationFrame(function(){setTimeout(function(){sb.remove()},500)})}/* 27/12 vidéo Cyril : à 0,15 s l'iPhone la ratait parfois (1 s de retard) */
-function ouverte(){var L=d.querySelectorAll(SEL);for(var i=L.length-1;i>=0;i--){var e=L[i];if(e.isConnected&&!e.hidden&&!e.classList.contains("v2-fant")&&getComputedStyle(e).display!=="none"&&!((e.classList.contains("v2-ev")||e.classList.contains("v2-oc"))&&!e.classList.contains("on")))return e}return null}
+function ouverte(){var L=d.querySelectorAll(SEL);for(var i=L.length-1;i>=0;i--){var e=L[i];if(e.isConnected&&!e.hidden&&!e.classList.contains("v2-fant")&&getComputedStyle(e).display!=="none"&&!((e.classList.contains("v2-ev")||e.classList.contains("v2-oc")||e.classList.contains("vf"))&&!e.classList.contains("on"))/* 2/1 : la fenêtre qui monte (.vf) assombrit aussi la bande de l'heure */)return e}return null}
 function verifie(){if(!R.classList.contains("v2"))return;var f=ouverte(),c;
   if(f){var t=.22;for(var k in VO)if(f.classList.contains(k)){t=VO[k];break}var a=hx(base());if(!a)return;c="rgb("+a.map(function(v,i){return Math.round(v*(1-t)+[20,21,24][i]*t)}).join(",")+")"}
   else c=base();
