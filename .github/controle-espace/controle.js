@@ -50,6 +50,9 @@ function regles(){
     const bloc=e.parentElement&&e.parentElement.closest('.v2-cd,.v2-l,.v2-o,.vl-r,.fm-r,.fm-c,.fm-f,.vl-b,.vl-card,.fm-card,.vl-seg>button,.v2-hd');
     if(!bloc||bloc===e)return;let clip=false;for(let a=e.parentElement;a&&a!==bloc.parentElement;a=a.parentElement){const s=getComputedStyle(a);if(a!==bloc&&/(hidden|clip)/.test(s.overflowX+s.overflowY)){clip=true;break}}
     if(clip)return;const B=bloc.getBoundingClientRect();
+    /* 2/1/2027 : une ligne d'une liste qui défile dans son bloc (overflow auto/scroll) n'en « dépasse » pas en hauteur : elle est juste plus bas dans le défilement, cachée par le bloc.
+       On continue de signaler ce qui sort sur les côtés, et tout débordement d'un bloc qui ne défile pas. */
+    const sb=getComputedStyle(bloc);if(/(auto|scroll)/.test(sb.overflowY)&&r.left>=B.left-1.5&&r.right<=B.right+1.5)return;
     if(r.left<B.left-1.5||r.right>B.right+1.5||r.top<B.top-1.5||r.bottom>B.bottom+1.5)add('deborde-bloc',e,'sort de '+nom(bloc)+' de '+Math.round(Math.max(B.left-r.left,r.right-B.right,B.top-r.top,r.bottom-B.bottom))+' px')}));
   /* 4. deux textes d'une même ligne ne se chevauchent pas */
   const boite=n=>{const g=document.createRange();g.selectNodeContents(n);const L=[...g.getClientRects()].filter(r=>r.width>0&&r.height>0);if(!L.length)return null;
