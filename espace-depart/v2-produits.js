@@ -79,9 +79,23 @@
   /* 2/1 Cyril (capture 10h49) : un produit sans nom (ex. ligne importée vide) faisait planter toute la page, qui tombait sur
      « Cette page est en train d'être refaite ». Maintenant un nom vide devient « Sans nom », et si une erreur reste, on garde la liste simple. */
   V.RENDU.produits = function (v, el) {
-    var h = r0(v, el);
-    try { return rendu(v, el, h); } catch (e) { try { console.error(e); } catch (_) {} el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
+    var h = r0(v, el), x;
+    try { x = rendu(v, el, h); } catch (e) { try { console.error(e); } catch (_) {} el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); repli(el, h, e); return h; }
+    if (x === h && !el.classList.contains('v2-pdx')) repli(el, h, null);
+    return x;
   };
+  /* 2/1 Cyril (14h20 : toujours l'ancien rendu sur son téléphone, pas reproduit ici) : si la page retombe sur l'ancien rendu,
+     on envoie POURQUOI avec les bugs anonymes (bugs.js : copie, appareil) : l'erreur, l'onglet, la taille des listes. Jamais de nom ni de prix. */
+  function repli(el, h, e) {
+    try {
+      if (!window.PCBUG || R.classList.contains('v2-tab') || h == null) return; var A = null; try { A = window.PCPROD && PCPROD.v2 && PCPROD.v2(); } catch (_) {}
+      var L = A && A.L, st = e && e.stack ? String(e.stack).split('\n').slice(0, 3).join(' < ').replace(/https?:\/\/[^\s)]*\//g, '') : '';
+      var info = 'Produits ancien rendu · ' + (e ? 'erreur ' + (e.message || e) : 'sans erreur') + ' · onglet ' + (A ? A.seg : 'liste pas prête') +
+        ' · tab ' + R.classList.contains('v2-tab') + ' grand ' + R.classList.contains('v2-grand') + ' · h ' + (h == null ? 'vide' : (/v2-cartes/.test(h) ? 'cartes' : /v2-vd/.test(h) ? 'vd' : 'autre')) +
+        ' · ' + (L ? L.length : '?') + ' lignes / ' + ((el._L || []).length) + (st ? ' · ' + st : '');
+      PCBUG(info.slice(0, 300), 'v2-produits.js');
+    } catch (_) {}
+  }
   function ouvreA(a) {
     if (!a) return; var x = d.createElement('button'); x.type = 'button'; x.hidden = true; x.setAttribute(a[0], a[1] == null ? '' : a[1]);
     d.body.appendChild(x); try { x.click(); } catch (e) {} x.remove();
