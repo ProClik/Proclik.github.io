@@ -74,8 +74,13 @@
   function refait() { setTimeout(function () { try { V.remplir('produits'); } catch (e) {} }, 30); }
   function actif(el) { return !R.classList.contains('v2-tab') && !R.classList.contains('v2-grand'); }
 
+  /* 2/1 Cyril (capture 10h49) : un produit sans nom (ex. ligne importée vide) faisait planter toute la page, qui tombait sur
+     « Cette page est en train d'être refaite ». Maintenant un nom vide devient « Sans nom », et si une erreur reste, on garde la liste simple. */
   V.RENDU.produits = function (v, el) {
     var h = r0(v, el);
+    try { return rendu(v, el, h); } catch (e) { try { console.error(e); } catch (_) {} el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
+  };
+  function rendu(v, el, h) {
     var A = null; try { A = window.PCPROD && PCPROD.v2 && PCPROD.v2(); } catch (e) {}
     if (actif(el) && A && h != null && (A.seg === 'prix' || A.seg === 'cliky') && /v2-cartes|v2-vd/.test(h)) return autres(A, h, el);
     if (!actif(el) || !A || h == null || h.indexOf('v2-cartes') < 0) { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
@@ -93,6 +98,7 @@
     }
     var tete = '', G = [], GI = {};
     P.forEach(function (o, i) {
+      if (o.t == null || o.t === '') o.t = 'Sans nom'; else o.t = String(o.t);
       var p = o.pd, row;
       if (!p) { tete += '<button type="button" class="pdl-r pdl-a" data-v2l="' + i + '"><span class="ic">' + V.ic('eclair', 1.5) + '</span><span class="x"><b>' + esc(o.t) + '</b><em>' + esc(o.s || '') + '</em></span>' + (o.r ? '<i class="pdl-pt"></i>' : '') + '</button>'; return; }
       var po = p.g === 'prestation', emb = emballage(o.t, p);
@@ -127,7 +133,7 @@
     var o = d.createElement('div'); o.appendChild(t.content.cloneNode(true));
     setTimeout(function () { pose(el); }, 0);
     return o.innerHTML;
-  };
+  }
 
   /* ---------- 1/1 Cyril (planche 326) : Mes prix et Base Cliky avec les mêmes blocs que Mes produits, sans les cases de chiffres du haut ---------- */
   function barre(t, ph) {
