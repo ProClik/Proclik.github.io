@@ -147,7 +147,7 @@ function page(v){var el=PAGE[v];if(el)return el;el=d.createElement("div");el.cla
    avec les bugs anonymes : v2-produits pas chargé, habillage pas posé, ou l'erreur. Jamais de nom ni de prix. */
 function pdxVu(el){try{if(!window.PCBUG||!R.classList.contains("v2")||R.classList.contains("v2-tab")||courant()!=="produits"||el.classList.contains("v2-pdx")||el.hidden)return;
   var e=el._rErr,w=RENDU.produits,why=e?"erreur "+(e.message||e):!window.PCV2PDX?"v2-produits pas chargé":!(w&&w._pdx)?"habillage pas posé":"";if(!why)return;
-  PCBUG(("Produits sans nouveau style · "+why+" · grand "+R.classList.contains("v2-grand")+" · v2.js 169").slice(0,300),"v2.js")}catch(_){}}
+  PCBUG(("Produits sans nouveau style · "+why+" · grand "+R.classList.contains("v2-grand")+" · v2.js 173").slice(0,300),"v2.js")}catch(_){}}
 function remplir(v){var el=PAGE[v];if(!el)return;nbPlus();if(v==="accueil"&&tabOn())requestAnimationFrame(courbe);var h="";el._rErr=null;try{h=(RENDU[v]||pasFaite)(v,el)}catch(e){el._rErr=e;h=pasFaite(v);try{console.error(e)}catch(_){}}if(v==="produits")setTimeout(function(){pdxVu(el)},0);if(h!=null&&el._h!==h){el._h=h;if(MAPE&&el.contains(MAPE))carteRend();el.innerHTML=h;try{skPose(el)}catch(_){}var mz=el.querySelector(".v2-mapz");if(mz)carteDans(mz);
   /* en grand, rien ne défile : une fiche de moins par page tant que ça dépasse (voir GRP) */
   if(el._gk&&R.classList.contains("v2-grand")&&el.scrollHeight>el.clientHeight+2){var nl=el.querySelectorAll(".v2-li>*").length;if(nl>1){GRP[el._gk]=nl-1;remplir(v)}}}}
@@ -859,7 +859,7 @@ function tuilesB(t){TBT=t;var j=plusJ(t,1),E=evs(iso(j)),S=caData();
     '<i class="pt" style="left:'+(L[0]/W*100).toFixed(2)+"%;top:"+(L[1]/Hh*100).toFixed(2)+'%"></i></span><span class="crl"><span>'+esc(lab[0])+"</span><b>"+esc(lab[1])+"</b></span></button></div>";
   return h}
 /* À faire prend la place libre jusqu'au + (tuiles comprises), identique pleine ou vide ; pastilles cachées si ça ne tient pas */
-function accTaille(el){if(!el||tabOn()||!el.classList.contains("v2-acB"))return;var a=$(".v2-afB",el),tl=$(".v2-tlsB",el);if(!a||!tl)return;
+function accTaille(el){if(!el||tabOn()||!el.classList.contains("v2-acB"))return;/* 2/1 : Accueil à barre du bas (v2-b.js) = ses tailles viennent de fit() (en !important) ; les effacer ici laissait À faire trop haute, rétrécie par la page, et ses points sortaient de la carte */if(d.documentElement.classList.contains("v2B")){var a0=$(".v2-afB",el);if(a0)a0.classList.add("sansp");return}var a=$(".v2-afB",el),tl=$(".v2-tlsB",el);if(!a||!tl)return;
   a.style.height="";tl.style.display="";var pt=plus.getBoundingClientRect().top-12,ra=a.getBoundingClientRect(),gap=tl.getBoundingClientRect().top-ra.bottom,th=tl.getBoundingClientRect().height;
   var H=Math.floor(pt-th-gap-ra.top);
   /* très petit écran (320×568) : si les tuiles passeraient sous le +, on les retire et À faire garde la place */
@@ -1221,7 +1221,11 @@ function hautFit(el){var B=[].slice.call(el.querySelectorAll(".v2-tt .v2-hcc>b")
 /* 31/12 (Cyril : « comment font les grandes applis ») : une page qui se remplit à l'identique (même contenu, même écran) garde sa mise en forme ;
    avant, chaque remplissage (6 à 8 par arrivée sur Devis) remesurait toutes les cartes et forçait le téléphone à tout recalculer */
 function memeMise(el,k){var s=(el._h||"")+"|"+innerWidth+"x"+innerHeight+"|"+R.classList.contains("v2-grand")+"|"+R.classList.contains("v2-tab")+"|"+el.hidden+"|"+(el.getClientRects().length?1:0)/* 31/12 : page cachée (iPad) = mesures fausses, à refaire une fois visible */+"|"+(d.fonts&&d.fonts.status)+"|"+el.querySelectorAll(".v2-l.ouv,.v2-l.ldf").length;/* même texte mais page réécrite (ex. retour d'« en grand ») : les tailles posées sont perdues, on refait */var f=el.querySelector(".v2-cartes")||el.firstElementChild;if(el[k]===s&&el[k+"E"]===f)return true;el[k]=s;el[k+"E"]=f;return false}
-function dvAjuste(el){/* appelée d'ailleurs (carte ouverte/fermée, retour…) : le prochain remplissage refera la mise en forme */if(el&&!el._dvM)el._dvS=null;var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
+/* 2/1 iPad (pages qui glissent de haut en bas) : la page Devis mesurée pendant qu'elle arrive était encore décalée vers le bas
+   (translate de la roue) : la liste se croyait sans place et restait écrasée à quelques pixels. On mesure la page à sa place. */
+function sansGlisse(el,fn){var tf=el&&el.style&&el.style.transform;if(!tf||!/translate/.test(tf))return fn();el.style.transform="none";try{return fn()}finally{el.style.transform=tf}}
+function dvAjuste(el){return sansGlisse(el,function(){return dvAjuste0(el)})}
+function dvAjuste0(el){/* appelée d'ailleurs (carte ouverte/fermée, retour…) : le prochain remplissage refera la mise en forme */if(el&&!el._dvM)el._dvS=null;var li=el&&el.querySelector(".v2-cartes");if(!li||R.classList.contains("v2-grand"))return;
   var C=[].slice.call(li.querySelectorAll(".v2-l")),n=C.length;if(!n)return;/* 31/12 : jamais pendant qu'une carte s'ouvre ou se ferme (sinon elle saute) ; on refait après */if(C.some(function(c){return c._ldA||c.classList.contains("ldf")})){clearTimeout(li._ldR);li._ldR=setTimeout(function(){dvAjuste(el)},380);return}if(el.querySelector(".v2-dvlk:not(.v2-ldc)"))el._lkSa=1;[].forEach.call(el.querySelectorAll(".v2-dvx"),function(o){o.remove()});
   li.style.maxHeight="";li.classList.remove("v2-scr");C.forEach(function(c){if(!c.classList.contains("ouv"))c.style.height=c.style.minHeight="";c.classList.remove("l3")});
   var pb=basUtile(),top=li.getBoundingClientRect().top,dispo=Math.floor(pb-12-top),g=13;
@@ -2609,7 +2613,7 @@ function depart(){difRepos();try{ambAppliquer();setInterval(function(){if(ambLit
       if(L0>0){try{ln.animate([{strokeDasharray:L0+" "+L0,strokeDashoffset:L0},{strokeDasharray:L0+" "+L0,strokeDashoffset:0}],{duration:700,delay:120,easing:"cubic-bezier(.3,.6,.2,1)",fill:"backwards"})}catch(_){}}}
     tl.querySelectorAll(".crb path:not(.ln)").forEach(function(a){try{a.animate([{opacity:0},{opacity:1}],{duration:500,delay:420,easing:"ease-out",fill:"backwards"})}catch(_){}});
     var pt=tl.querySelector(".crb .pt");if(pt){try{pt.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"none"}],{duration:300,delay:760,easing:"cubic-bezier(.3,1.4,.5,1)",fill:"backwards"})}catch(_){}}}
-  var R0=remplir;remplir=function(v){R0(v);if(v==="accueil"){var el=PAGE.accueil;/* nouvel Accueil d'après l'image de Cyril (v2-accueil-image.js) */if(el&&window.PCACCIMG)try{PCACCIMG(el.querySelector(".v2-acB")||(el.classList.contains("v2-acB")?el:null)||el)}catch(_){}if(el)requestAnimationFrame(function(){kpi(el.querySelector(".v2-acB")||(el.classList.contains("v2-acB")?el:null))})}};
+  var R0=remplir;remplir=function(v){R0(v);if(v==="accueil"){var el=PAGE.accueil;/* nouvel Accueil d'après l'image de Cyril (v2-accueil-image.js) */if(el&&window.PCACCIMG)try{PCACCIMG(el.querySelector(".v2-acB")||(el.classList.contains("v2-acB")?el:null)||el)}catch(_){}if(el)requestAnimationFrame(function(){kpi(el.querySelector(".v2-acB")||(el.classList.contains("v2-acB")?el:null))});}};
 })();
 window.PCV2={caData:caData,mesOptions:moFen,monMat:mmFen,tour:tour,aller:aller,courant:courant,remplir:remplir,RENDU:RENDU,PLUS:PLUS,ic:ic,esc:esc,choses:choses};
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",depart);else depart();

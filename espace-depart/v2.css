@@ -1498,3 +1498,5 @@ html.v2 #sg-b{display:none!important}
 /* 30/12 Cyril : chiffre de notification façon iPhone (pastille rouge qui rogne l'icône, cercle de la couleur du fond, v2.js nbG) : le svg laisse dépasser la pastille, la cloche n'a plus le point rouge */
 #v2 svg.v2-nbi{overflow:visible}
 #v2 .v2-cl i{display:none!important}
+/* 2/1 Accueil à barre du bas (v2-b) : À faire a toujours sa taille fixe (136 / SE 110), donc jamais les pastilles du dessous ; avant, quand la carte avait été mesurée avant l’arrivée de la barre du bas, elles restaient affichées et poussaient les points hors de la carte */
+html.v2B #v2 .v2-afB .v2-afp{display:none}
