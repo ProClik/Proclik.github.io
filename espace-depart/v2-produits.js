@@ -80,13 +80,24 @@
     var h = r0(v, el);
     try { return rendu(v, el, h); } catch (e) { try { console.error(e); } catch (_) {} el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
   };
+  function ouvreA(a) {
+    if (!a) return; var x = d.createElement('button'); x.type = 'button'; x.hidden = true; x.setAttribute(a[0], a[1] == null ? '' : a[1]);
+    d.body.appendChild(x); try { x.click(); } catch (e) {} x.remove();
+    [20, 90, 200, 450].forEach(function (ms) { setTimeout(function () { if (V.courant && V.courant() === 'produits') V.remplir('produits'); }, ms); });
+  }
   function rendu(v, el, h) {
     var A = null; try { A = window.PCPROD && PCPROD.v2 && PCPROD.v2(); } catch (e) {}
+    /* 2/1 Cyril : jamais l'ancien style, même quand la liste n'est pas prête (Base Cliky qui charge sur un vrai compte) : on garde la dernière */
+    if (A) el._pA = A; else A = el._pA || null;
     if (actif(el) && A && h != null && (A.seg === 'prix' || A.seg === 'cliky') && /v2-cartes|v2-vd/.test(h)) return autres(A, h, el);
     if (!actif(el) || !A || h == null || h.indexOf('v2-cartes') < 0) { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
     if (A.seg !== 'produit') { el.classList.remove('v2-pdx', 'pdl-rep', 'pdl-f'); return h; }
     var Ls = el._L || [], P = A.L || [], t = d.createElement('template'); t.innerHTML = h;
-    var li = t.content.querySelector('.v2-cartes'); if (!li || P.length !== Ls.length) { el.classList.remove('v2-pdx'); return h; }
+    var li = t.content.querySelector('.v2-cartes'); if (!li) { el.classList.remove('v2-pdx'); return h; }
+    /* 2/1 Cyril (capture 11h11) : sur un vrai compte, la liste lue dans l'ancienne page n'a pas toujours autant de lignes que la liste
+       des produits (ligne « Prix changés par Cliky », produit ajouté depuis la Base Cliky…) : la page restait à l'ancien style.
+       Maintenant on refait les lignes d'après la liste des produits, pour que Modifier ouvre toujours le bon. */
+    if (P.length !== Ls.length) el._L = P.map(function (o) { return { t: o.t, s: o.s, v: o.v, go: function () { ouvreA(o.a); } }; });
     /* 1/1 Cyril (planches 284 à 287) : plus de titre ni de cases de chiffres ; en haut une barre « Chercher un produit », les onglets dessous.
        La barre est la seule entrée de la recherche : on écrit dans la case du clavier de l'Espace, la barre montre ensuite « mot · N trouvés × ». */
     var tt = t.content.querySelector('.v2-tt');
