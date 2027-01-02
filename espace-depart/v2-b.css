@@ -1,0 +1,119 @@
+/* 2/1/2027 ACCUEIL B (go Cyril 2/1 01h13, maquettes 338 à 372 du fil « Finir l'Accueil avec la barre en bas ») — téléphone, ambiance Jour (alb) seulement.
+   Classe html.v2B posée par v2-b.js. Rien n'est changé sur iPad, ni dans les autres ambiances.
+   - barre du bas façon image de Cyril : la roue en bas, 84 px, même gris que le haut (#F6F6F8) avec un trait, + à droite ;
+   - haut B : logo, recherche de la page, cloche 24 px, JU en contour (cloche et loupe sans remplissage) ;
+   - Accueil : espaces de 15 px, bloc du jour agrandi, icônes dans le fil, 4 pastilles d'heure, pastille « Facture en retard »,
+     À faire de la même hauteur que le jour avec des points, Ensuite sur une ligne. */
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-stb{height:calc(var(--v-top,0px) + 60px)!important;background:#F6F6F8!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #E3E3E6!important;box-sizing:border-box!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-roue{top:0!important;bottom:auto!important;transform-origin:0 0!important;height:140px!important;max-height:none!important;clip-path:inset(-40px 0 -90px 0)!important;
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 var(--v2bm0,80%),rgba(0,0,0,.28) var(--v2bm1,100%));mask-image:linear-gradient(90deg,#000 0,#000 var(--v2bm0,80%),rgba(0,0,0,.28) var(--v2bm1,100%))}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-roue .v2-m svg{width:var(--v2bi)!important;height:var(--v2bi)!important;translate:none!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-roue .v2-m .l{font-size:var(--v2bl)!important;line-height:1!important;color:#52525B!important;font-weight:500!important;letter-spacing:0!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-roue .v2-m:not(.c) svg,html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-roue .v2-m:not(.c) svg *{color:#45474F!important;stroke:#45474F!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-roue .v2-mw .v2-m .l,html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-roue .v2-m.c .l{color:#09090B!important;font-weight:700!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-roue .v2-m.c::after{top:var(--v2bd)!important;width:var(--v2bds)!important;height:var(--v2bds)!important;margin-left:calc(var(--v2bds) / -2)!important;border-radius:50%!important;background:#09090B!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-roue .v2-band,html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-roue .v2-tuile{display:none!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-pages{top:calc(var(--v-top,0px) + 67px)!important;bottom:84px!important;height:auto!important}
+html.v2B #v2 .v2-roue .v2-m .v2-nb{transform:translate(18.7px,3.84px) scale(1.5) translate(-19.3px,-4.6px)!important}
+html.v2B.v2B.v2B.v2B{--cp-sel:#09090B!important}
+#v2Dock{display:none}
+html.v2B #v2Dock{display:block;position:absolute;left:0;right:0;bottom:0;height:max(84px,calc(50px + env(safe-area-inset-bottom)));background:#F6F6F8;border-top:1px solid #E3E3E6;z-index:2;pointer-events:none;box-sizing:border-box}
+html.v2B #v2Sep{display:block;position:absolute;z-index:3;pointer-events:none;top:calc(100% - 84px + 14.3px);left:82.05%;height:36px;width:1px;background:#E0E0E4}
+#v2Sep{display:none}
+html.v2B #v2-plus#v2-plus#v2-plus{width:36px!important;height:36px!important;left:calc(90.5% - 18px)!important;margin:0!important;right:auto!important;top:calc(100% - 84px + 15px)!important;bottom:auto!important;background:#111113!important}
+html.v2B #v2-plus#v2-plus#v2-plus svg{width:17px!important;height:17px!important}
+
+/* ---------- le haut B ---------- */
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-haut{left:0!important;right:0!important;top:calc(var(--v-top,0px) + 4px)!important;height:52px!important;gap:0!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-haut>*:not(#v2Hd){visibility:hidden!important;pointer-events:none!important}
+#v2Hd{display:none}
+html.v2B #v2Hd{position:absolute;left:0;right:0;top:0;height:52px;padding:0 16px;display:flex;align-items:center;box-sizing:border-box;visibility:visible}
+#v2Hd .lg{width:32px;height:32px;flex:none;display:block;padding:0;border:0;background:none}
+#v2Hd .lg svg{width:32px;height:32px;display:block}
+#v2Hd .pil{flex:1;margin:0 12px;height:32px;border-radius:9999px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);display:flex;align-items:center;gap:7px;padding:0 6px 0 12px;box-sizing:border-box;min-width:0;position:relative}
+#v2Hd .pil.f{box-shadow:inset 0 0 0 1px #3B4D63}
+#v2Hd .pil>svg{width:16px;height:16px;flex:none;color:#6E7076}
+#v2Hd .pil input{flex:1;min-width:0;border:0;background:transparent;outline:0;padding:0;margin:0;height:30px;font:400 14.5px/1 -apple-system,"SF Pro Text",system-ui,sans-serif;color:#111113;-webkit-appearance:none;appearance:none}
+#v2Hd .pil input::placeholder{color:#7C7E84;opacity:1}
+#v2Hd .pil input::-webkit-search-cancel-button{display:none}
+#v2Hd .pil .x{width:18px;height:18px;border-radius:50%;background:#C7C7CC;color:#fff;display:none;align-items:center;justify-content:center;flex:none;border:0;padding:0;font:600 12px/1 system-ui}
+#v2Hd .pil.q .x{display:flex}
+#v2Hd .cl{position:relative;width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:none;color:#111113;border:0;background:none;padding:0}
+#v2Hd .cl svg{width:24px;height:24px}
+#v2Hd .cl b{position:absolute;top:-5px;right:-6px;min-width:16px;height:16px;border-radius:8px;line-height:16px;background:#E5484D;color:#fff;font:700 9.5px/16px system-ui;text-align:center;padding:0 3px;box-sizing:border-box}
+#v2Hd .cl b:empty{display:none}
+#v2Hd .av{width:32px;height:32px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px #C9CBD1;border:0;display:flex;align-items:center;justify-content:center;font:600 13px/1 -apple-system,system-ui,sans-serif;color:#111113;margin-left:20px;flex:none;box-sizing:border-box;padding:0}
+html.v2B #v2Hd .v2-inf{fill:none!important}
+
+/* ---------- la recherche de la page ---------- */
+html.v2B #v2 .v2Bx{display:none!important}
+#v2 .v2Bvide{background:#fff;border-radius:14px;box-shadow:inset 0 0 0 1px #E6E7EC;padding:26px 18px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:0 12px 12px}
+#v2 .v2Bvide .i{width:44px;height:44px;border-radius:50%;background:#F3F4F6;display:flex;align-items:center;justify-content:center;color:#8E8E93;margin-bottom:6px}
+#v2 .v2Bvide .i svg{width:20px;height:20px}
+#v2 .v2Bvide b{font:600 16px/1.25 -apple-system,system-ui,sans-serif;color:#111113}
+#v2 .v2Bvide span{font:400 13.5px/1.3 -apple-system,system-ui,sans-serif;color:#8E8E93}
+#v2 .v2Bvide button{margin-top:12px;min-height:38px;padding:8px 16px;border-radius:19px;border:0;background:#EEEEF0;color:#111113;font:600 13.5px/1.2 -apple-system,system-ui,sans-serif}
+#v2Glob{display:none}
+html.v2B.v2Bg #v2Glob{display:block;position:absolute;left:0;right:0;top:calc(var(--v-top,0px) + 67px);bottom:84px;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:4;background:#F4F5F8;padding:12px 0 24px;box-sizing:border-box}
+html.v2B.v2Bg #v2 .v2-pages{visibility:hidden}
+#v2Glob .gt{display:flex;align-items:center;justify-content:space-between;margin:10px 24px 8px;font:700 13px/1 -apple-system,system-ui,sans-serif;color:#111113}
+#v2Glob .gt span{font-weight:500;color:#8E8E93}
+#v2Glob .gl{margin:0 12px 10px;background:#fff;border-radius:14px;box-shadow:inset 0 0 0 1px #E6E7EC;overflow:hidden}
+#v2Glob .gl button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 14px;border:0;background:none;text-align:left;box-sizing:border-box;border-top:1px solid #EEEEF1;color:#111113}
+#v2Glob .gl button:first-child{border-top:0}
+#v2Glob .gl .ic{width:32px;height:32px;border-radius:50%;background:#F3F4F6;display:flex;align-items:center;justify-content:center;flex:none;color:#45474F}
+#v2Glob .gl .ic svg{width:17px;height:17px}
+#v2Glob .gl .x{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#v2Glob .gl .x b{font:600 14px/1.25 -apple-system,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2Glob .gl .x span{font:400 12.5px/1.25 -apple-system,system-ui,sans-serif;color:#8E8E93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v2Glob .gl .tv{min-height:44px;font:600 13.5px/1 -apple-system,system-ui,sans-serif;color:#3B4D63;justify-content:space-between}
+#v2Glob .gl .tv svg{width:15px;height:15px}
+
+/* ---------- Accueil : retouches 346 à 350 ---------- */
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-afB .l1 span.rt,html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-afB .l1>span[data-t0*="retard"]{display:inline-flex!important;align-items:center;gap:5px;width:max-content;max-width:100%;background:#FCEBEA!important;color:#C23B34!important;border-radius:999px;padding:2px 9px 2px 8px!important;margin-top:3px;font-size:11.5px!important;font-weight:500;line-height:16px;box-sizing:border-box}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-afB .l1 span.rt::before,html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-afB .l1>span[data-t0*="retard"]::before{content:""!important;width:6px;height:6px;border-radius:50%;background:#D9473F;flex:none;margin:0!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-hrs{border-top:1px solid #ECECEF!important;padding-top:14px!important;margin-top:6px!important;height:auto!important;box-sizing:content-box!important;gap:8px!important;flex-wrap:nowrap!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-mom{margin-top:12px!important;min-height:74px!important;padding-top:12px!important;padding-bottom:12px!important;box-sizing:border-box!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-mom .l1 b{font-size:15px!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-mom .l1 span{font-size:13px!important}
+html.v2B.v2Bse:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18):not(.q19) #v2#v2#v2 .v2-jr .v2-mom{min-height:56px!important;padding-top:9px!important;padding-bottom:9px!important;margin-top:10px!important}
+html.v2B.v2Bse:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18):not(.q19) #v2#v2#v2 .v2-jr .v2-hrs{padding-top:12px!important;margin-top:4px!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .cp-t{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .cp-hd b .v2Bi{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:6px}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .cp-hd b .v2Bi svg{width:15px;height:15px}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-hrs .v2-hr{display:inline-flex!important;align-items:center!important;gap:6px!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-hrs .v2-hr svg{display:block!important;width:15px!important;height:15px!important;flex:0 0 15px!important;stroke:currentColor!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-hrs .v2-hr svg *{fill:none!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-hrs .v2-hr.v2Blib{background:transparent!important;border:1.2px dashed #C9CBD1!important;color:#8A8D94!important;box-shadow:none!important;font-weight:500!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-hrs .v2-hr.v2Blib svg{width:13px!important;height:13px!important;flex-basis:13px!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-afB .v2-hz{min-height:74px!important;height:74px!important;box-sizing:border-box!important}
+html.v2B.v2Bse:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18):not(.q19) #v2#v2#v2 .v2-afB .v2-hz{min-height:56px!important;height:56px!important}
+/* À faire : les points (une chose par point), la carte glisse au doigt */
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2Bcar{position:relative;overflow:hidden;margin-top:12px!important;touch-action:pan-y}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2Bcar>.v2-hz{margin:0!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2Bdots{display:flex;justify-content:center;gap:5px;margin-top:8px}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2Bdots i{width:5px;height:5px;border-radius:50%;background:#D5D6DA;transition:width .2s,background .2s}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2Bdots i.on{background:#151B2A;width:14px;border-radius:3px}
+/* Demain : Ensuite sur une ligne */
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-tlB.cpnx .cp-nx{display:flex!important;flex-direction:column;gap:4px;margin-top:10px;padding-top:8px}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-tlB.cpnx .cp-nx>b{display:none}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-tlB.cpnx .cp-nx>span{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-tlB.cpnx .cp-nx>span em{display:inline!important;margin-right:5px}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-tlB.cpnx .cp-nx>span:first-of-type::before{content:"Ensuite · ";font-weight:600;color:#8A8D94}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-tlB.cpnx.v2Bn1 .cp-nx>span:nth-of-type(n+2){display:none!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-tlB.cpnx.v2Bn0 .cp-nx{display:none!important}
+
+/* journée vide : les 4 heures en pointillés + « Journée dégagée » réduite (350) */
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-hrs.v2-hrv{display:flex!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-hrs.v2-hrv .v2-hr{background:transparent!important;border:1.2px dashed #C9CBD1!important;color:#8A8D94!important;box-shadow:none!important;font-weight:500!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-mom .cpdg-i{width:46px!important;height:46px!important;flex:0 0 46px!important;background-size:contain!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-mom .cpdg-b{display:none!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-mom:has(.cpdg-x){min-height:74px!important;height:74px!important;padding:10px 14px!important;align-items:center!important;display:flex!important;gap:12px!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-mom .cpdg-x b{font-size:15px!important}
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-jr .v2-mom .cpdg-x i{font-size:13px!important}
+/* les libellés de la roue descendent à leur place dans la barre (mesuré par v2-b.js) */
+html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-roue .v2-m .l{translate:0 var(--v2bly,0px)!important}
+/* Produits : sa propre case de recherche est remplacée par celle du haut */
+html.v2B #v2 .pdl-lp,html.v2B #v2 .pdl-sb{display:none!important}
+/* petits écrans (320-359 px) : les 4 heures tiennent sans être coupées */
+@media (max-width:359px){html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18):not(.q19):not(.q20) #v2#v2#v2 .v2-jr .v2-hrs{gap:5px!important}html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18):not(.q19):not(.q20) #v2#v2#v2 .v2-jr .v2-hrs .v2-hr{flex:1 1 0!important;min-width:0!important;padding-left:0!important;padding-right:0!important;justify-content:center!important;gap:3px!important;font-size:12.5px!important}html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18):not(.q19):not(.q20) #v2#v2#v2 .v2-jr .v2-hrs .v2-hr svg{width:12px!important;height:12px!important;flex-basis:12px!important}}
