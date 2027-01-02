@@ -27,7 +27,7 @@ html.v2B #v2-plus#v2-plus#v2-plus svg{width:17px!important;height:17px!important
 html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-haut{left:0!important;right:0!important;top:calc(var(--v-top,0px) + 4px)!important;height:52px!important;gap:0!important}
 html.v2B:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5):not(.q6):not(.q7):not(.q8):not(.q9):not(.q10):not(.q11):not(.q12):not(.q13):not(.q14):not(.q15):not(.q16):not(.q17):not(.q18) #v2#v2#v2 .v2-haut>*:not(#v2Hd){visibility:hidden!important;pointer-events:none!important}
 #v2Hd{display:none}
-html.v2B #v2Hd{position:absolute;left:0;right:0;top:0;height:52px;padding:0 16px;display:flex;align-items:center;box-sizing:border-box;visibility:visible}
+html.v2B #v2Hd{position:absolute;left:0;right:0;top:0;height:52px;padding:0 16px;display:flex;align-items:center;box-sizing:border-box}
 #v2Hd .lg{width:32px;height:32px;flex:none;display:block;padding:0;border:0;background:none}
 #v2Hd .lg svg{width:32px;height:32px;display:block}
 #v2Hd .pil{flex:1;margin:0 12px;height:32px;border-radius:9999px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);display:flex;align-items:center;gap:7px;padding:0 6px 0 12px;box-sizing:border-box;min-width:0;position:relative}
