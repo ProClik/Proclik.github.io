@@ -25,6 +25,8 @@ function envoyer(msg,ou){msg=String(msg||'').slice(0,300);if(!msg||/^Script erro
  var k=new Date().toISOString().slice(0,10)+'|'+msg.slice(0,120),vu=lsG('pc-bug-vu',[]);if(!Array.isArray(vu))vu=[];if(vu.indexOf(k)>=0)return;
  vu=vu.filter(function(x){return x.slice(0,10)===k.slice(0,10)});vu.push(k);lsS('pc-bug-vu',vu.slice(-30));
  setTimeout(function(){if(actif())PCV.api('/espace/bug',{method:'POST',body:{msg:msg,ou:ou||'',ecran:ecran(),appareil:appareil(),version:version()}}).catch(function(){})},1500)}
+/* 2/1 : une page qui rattrape sa propre erreur peut quand même l'envoyer (ex. Produits qui retombe sur l'ancien rendu) */
+window.PCBUG=function(m,o){envoyer(m,o)};
 window.addEventListener('error',function(e){envoyer(e.message,(e.filename||'').split('/').pop().split('?')[0]+':'+(e.lineno||'?'))});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;envoyer(r&&(r.message||String(r))||'Promesse refusée','')});
 })();
