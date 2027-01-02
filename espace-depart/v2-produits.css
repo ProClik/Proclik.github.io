@@ -31,6 +31,8 @@ html:not(.v2-tab) #v2#v2 .v2-pg.v2-pdx.pdl-rep .v2-tt{max-height:0!important;opa
 #v2 .v2-pdx .pdl-grip{all:unset;position:absolute;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:color-mix(in srgb,var(--cp-tx,#26272B) 28%,transparent);z-index:7;opacity:0;pointer-events:none;transition:top .3s cubic-bezier(.3,.7,.2,1),opacity .2s;cursor:pointer}
 #v2 .v2-pdx .pdl-grip:after{content:"";position:absolute;inset:-14px -40px}
 #v2 .v2-pdx .pdl-grip.on{opacity:1;pointer-events:auto}
+/* 2/1 Cyril : « la barre sous les menus ne sert plus » → retirée */
+#v2 .v2-pdx .pdl-grip,#v2 .v2-pdx .pdl-grip.on{display:none}
 /* loupe dans le titre ; en recherche, le champ prend la ligne du titre */
 #v2 .v2-pdx .pdl-lp{display:flex;align-items:center;gap:6px;margin-left:auto}
 #v2 .v2-pdx .pdl-lp button{all:unset;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--cp-cs,#F5F5F9);color:var(--cp-tx,#26272B);cursor:pointer;flex:none}

@@ -84,7 +84,7 @@
     if (x === h && !el.classList.contains('v2-pdx')) repli(el, h, null);
     return x;
   };
-  V.RENDU.produits._pdx = 1; window.PCV2PDX = 16;
+  V.RENDU.produits._pdx = 1; window.PCV2PDX = 17;
   /* 2/1 Cyril (14h20 : toujours l'ancien rendu sur son téléphone, pas reproduit ici) : si la page retombe sur l'ancien rendu,
      on envoie POURQUOI avec les bugs anonymes (bugs.js : copie, appareil) : l'erreur, l'onglet, la taille des listes. Jamais de nom ni de prix. */
   function repli(el, h, e) {
@@ -251,7 +251,8 @@
     var L = el.querySelector('.pdl-list'), on = el.querySelector('.v2-ong'), g = el.querySelector('.pdl-grip'); if (!L || !on) return;
     var pr = el.getBoundingClientRect(), ob = on.getBoundingClientRect().bottom - pr.top, tt = el.querySelector('.v2-tt'), tr = tt && tt.getBoundingClientRect();
     var voitG = el.classList.contains('pdl-rep') || (L.scrollTop > 2 && el.classList.contains('pdl-tire'));
-    var top = ob + (voitG ? 22 : 12), bas = plusTop() - pr.top - 12;
+    /* 2/1 Cyril : le trait sous les onglets ne sert plus (retiré) : la liste reste collée aux onglets, remonter tout en haut rend le haut */
+    var top = ob + 12, bas = plusTop() - pr.top - 12;
     L.style.transition = anim ? '' : 'none'; g.style.transition = anim ? '' : 'none';
     if (tr && tr.width) { L.style.left = (tr.left - pr.left) + 'px'; L.style.right = (pr.right - tr.right) + 'px'; }
     L.style.top = top + 'px'; L.style.height = Math.max(80, bas - top) + 'px';
