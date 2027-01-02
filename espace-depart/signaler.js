@@ -45,6 +45,8 @@ function erreur(msg,ou){msg=String(msg||'').slice(0,300);if(!msg||/^Script error
  setTimeout(function(){if(actif())PCV.api('/espace/signalement',{method:'POST',body:{auto:true,ecran:ecran(),infos:infos()}}).catch(function(){})},1500)}
 window.addEventListener('error',function(e){erreur(e.message,(e.filename||'').split('/').pop()+':'+(e.lineno||'?'))});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;erreur(r&&(r.message||String(r))||'Promesse refusée','')});
+/* 2/1 : une page qui rattrape sa propre erreur (Produits qui retombe sur l'ancien rendu) l'envoie aussi, pour le compte d'essai (bugs.js ne tourne pas ici) */
+window.PCBUG=function(m,o){erreur(m,o)};
 
 /* la copie que photographie html2canvas rejoue les animations d'apparition depuis le début (tout pâle, icônes absentes,
    signalement n°82 du 27/11) : chaque élément animé de la copie reçoit l'état exact affiché à l'écran, animation arrêtée */
