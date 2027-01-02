@@ -167,7 +167,7 @@ function arrive(){if(EVF)evFerme(true);if(FP)fpFerme(true);var vn=L[((Math.round
   requestAnimationFrame(function(){setTimeout(function(){if(courant()!==v||ANIM)return;ancien(v);remplir(v);[150,600].forEach(function(ms){setTimeout(function(){if(courant()===v)remplir(v)},ms)});voisins()},0)})}
 /* la page de l'Espace actuel est ouverte dessous (ses données, ses boutons) */
 /* 25/12 « tout seul » : l'Accueil du nouvel Espace lit ses données lui-même (PCF2) : l'Accueil d'avant n'est plus ouvert dessous */
-var SEUL={accueil:1,planning:1};
+var SEUL={accueil:1,planning:1,vehicules:1,monequipe:1,plans:1};/* 2/1 : Véhicules, Équipe, Mes plans se lisent dans leur module ; l’ancienne fenêtre ne s’ouvre plus qu’au toucher d’une ligne ou du + */
 /* 25/12 « tout seul » (suite) : ces pages d'avant se redessinent d'elles-mêmes quand on touche leur onglet (devis.js, depenses.js…) :
    un onglet caché suffit pour remettre leurs lignes à jour, sans faire changer de page tout l'Espace d'avant (~0,1-0,3 s de moins) ;
    la toute première fois, la vraie page est ouverte comme avant */
@@ -1508,7 +1508,9 @@ V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[dat
 /* Véhicules comme la maquette : onglets Véhicules / Échéances, carte « Véhicules N · Prochaine échéance », lignes = vrais véhicules
    (journee.js, PCJR.vehs) ; toucher = la vraie tuile du véhicule (sa fiche). Sans véhicule : la page d'origine (Ajouter un véhicule). */
 var VHT=ssG("pc-v2-vht")||"v";
-function vhRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var J=window.PCJR;if(!J||!J.vehs)return genRendu(v,el);var Vs=J.vehs()||[];/* 31/12 aucun véhicule : écran vide d'avant, sans ouvrir la fenêtre d'avant cachée (elle figeait l'arrivée sur Dépenses, sa voisine) */if(!Vs.length)return genRendu(v,el,{H:{k:"Vos véhicules",n:"Aucun véhicule",u:"",s:"Ajoutez celui qui va sur vos chantiers"},T:[],L:[]});
+/* 2/1 Cyril : plus jamais l'ancienne fenêtre derrière Véhicules, Équipe, Mes plans. Module pas encore chargé : on garde l'écran d'avant et on réessaie */
+function xAtt(v,el){if((el._xAt=(el._xAt||0)+1)<20)setTimeout(function(){remplir(v)},300);return el._h||""}
+function vhRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var J=window.PCJR;if(!J||!J.vehs)return /[?&]v2seul=0\b/.test(location.search)?genRendu(v,el):xAtt(v,el);var Vs=J.vehs()||[];/* 31/12 aucun véhicule : écran vide d'avant, sans ouvrir la fenêtre d'avant cachée (elle figeait l'arrivée sur Dépenses, sa voisine) */if(!Vs.length)return genRendu(v,el,{H:{k:"Vos véhicules",n:"Aucun véhicule",u:"",s:"Ajoutez celui qui va sur vos chantiers"},T:[],L:[]});
   var E=[];Vs.forEach(function(x){(J.echeances(x)||[]).forEach(function(e){E.push({v:x,e:e})})});E.sort(function(a,b){return a.e.n-b.e.n});
   var pro=E.filter(function(o){return o.e.n>=0})[0]||E[0],dj=function(e){var x=new Date(e.d+"T12:00:00");return x.getDate()+" "+MO3[x.getMonth()]},GR=R.classList.contains("v2-grand"),nv=Vs.length+" véhicule"+(Vs.length>1?"s":"");
   var h='<div class="v2-cd v2-tt"><div class="v2-hd">'+(GR?'<button type="button" class="v2-rtg" data-v2g="0" aria-label="Réduire">'+ic("ret",1.8)+"</button>":"")+"<b>Véhicules</b><span>· "+nv+'</span><span class="sp"></span>'+(GR?"":'<button type="button" class="v2-ag" data-v2g="1" aria-label="Ouvrir en grand">'+agVert()+"</button>")+"</div>"+
@@ -1532,7 +1534,7 @@ V.addEventListener("click",function(e){var t=e.target,b,pg=t.closest('.v2-pg[dat
    (plans.js, PCPLANS.lire) + ceux dessinés par les clients ; toucher = le vrai plan. Sans plan : la page d'origine. */
 var PLT=ssG("pc-v2-plt")||"r";
 function relJ(t){var x=new Date(t);if(isNaN(x))return "";var a=iso(auj()),k=iso(x),hier=iso(plusJ(auj(),-1));return k===a?"aujourd’hui":k===hier?"hier":x.getDate()+" "+MO3[x.getMonth()]}
-function plRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var Pp=window.PCPLANS;if(!Pp||!Pp.lire)return genRendu(v,el);var L0=Pp.lire()||[],DC=[];try{DC=Pp.deClients()||[]}catch(_){}if(!L0.length&&!DC.length)return genRendu(v,el,{H:{k:"Vos plans",n:"Aucun plan",u:"",s:"Dessinez pendant une visite, ou prenez un plan papier en photo"},T:[],L:[]});
+function plRendu(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var Pp=window.PCPLANS;if(!Pp||!Pp.lire)return /[?&]v2seul=0\b/.test(location.search)?genRendu(v,el):xAtt(v,el);var L0=Pp.lire()||[],DC=[];try{DC=Pp.deClients()||[]}catch(_){}if(!L0.length&&!DC.length)return genRendu(v,el,{H:{k:"Vos plans",n:"Aucun plan",u:"",s:"Dessinez pendant une visite, ou prenez un plan papier en photo"},T:[],L:[]});
   var A=L0.map(function(p){var c=null;try{c=Pp.client(p.cli)}catch(_){}var M=[];try{M=Pp.manque(p)}catch(_){}var np=0;try{(p.plan&&p.plan.floors||[]).forEach(function(f){np+=(f.pieces||[]).length})}catch(_){}
       var t=p.maj||p.cree||0;return {id:p.id,t:c?c.n:(p.nom||"Plan sans client"),s:[c&&c.v,np?np+" pièce"+(np>1?"s":""):""].filter(Boolean).join(" · ")||(c?"":"sans client · à ranger"),v:"",e:M.length?"manque "+M[0]:t?"modifié "+relJ(t):"",o:M.length>0,q:+new Date(t)||0}})
     .concat(DC.map(function(x){return {cl:x.contact,t:x.client||"Client",s:[x.ville,x.resume||x.titre].filter(Boolean).join(" · "),v:"",e:"dessiné par le client",q:0}}));
@@ -2494,7 +2496,10 @@ function eqLignes(){var Q=window.PCEQ,k0=iso(auj()),C=X.CH||{},A=(Q.absences?Q.a
     else if(w&&C[w])L.push({t:p.n,s:C[w].n+(C[w].v?" · "+C[w].v:""),v:hm2(Q.heures?Q.heures(w,k0):"").replace(/\b0(\d):/g,"$1:").replace(" – ","\u2009–\u2009"),e:"Sur chantier",p:p.n});
     else if(w)L.push({t:p.n,s:Q.nomCase?Q.nomCase(w):w,v:"",e:"",p:p.n});
     else L.push({t:p.n,s:"Rien de prévu",v:"",e:"Libre",o:1,p:p.n})});return L}
-RENDU.monequipe=function(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var Q=window.PCEQ;if(!Q||!Q.EQ||!Q.EQ.length)return genRendu(v,el);
+RENDU.monequipe=function(v,el){if(/[?&]v2seul=0\b/.test(location.search))genRendu(v,el);var Q=window.PCEQ;if(/[?&]v2seul=0\b/.test(location.search)&&(!Q||!Q.EQ||!Q.EQ.length))return genRendu(v,el);if(!Q||!Q.EQ)return xAtt(v,el);
+  /* 2/1 personne dans l'équipe : l'écran vide d'avant (textes de journee.js), sans ouvrir la fenêtre d'avant cachée */
+  if(!Q.EQ.length&&window.PCSANSDEMO)try{(JSON.parse(localStorage.getItem("pc-eq")||"null")||[]).forEach(function(x){if(x&&x.p&&!Q.EQ.some(function(y){return y.n===x.p}))Q.EQ.push({n:x.p,r:x.r||"Équipe"})})}catch(_){}/* salarié ajouté ailleurs depuis l'ouverture (même lecture qu'equipe.js) */
+  if(!Q.EQ.length)return genRendu(v,el,{H:{k:"Votre équipe",n:"Personne",u:"",s:"Les personnes payées au mois"},T:[],L:[]});
   var k0=iso(auj()),C=X.CH||{},sur=Q.EQ.filter(function(p){return C[Q.get(k0,p.n)]}).length,A=(Q.absences?Q.absences():[]),att=A.filter(function(a){return a.st==="att"}).length;
   var T=[["auj","Aujourd’hui",""],["tous","Tous",String(Q.EQ.length)],["conges","Congés",att?String(att):""]],GR=R.classList.contains("v2-grand");
   var h='<div class="v2-cd v2-tt"><div class="v2-hd">'+(GR?'<button type="button" class="v2-rtg" data-v2g="0" aria-label="Réduire">'+ic("ret",1.8)+"</button>":"")+"<b>Équipe</b><span>· "+sur+' sur chantier</span><span class="sp"></span>'+(GR?"":'<button type="button" class="v2-ag" data-v2g="1" aria-label="Ouvrir en grand">'+agVert()+"</button>")+"</div>"+
