@@ -118,7 +118,7 @@
   var W = null, I = null;
   function page() {
     W = d.querySelector('#v2>.vf.vf-im'); if (W) return W;
-    W = d.createElement('div'); W.className = 'vf vf-im'; W.hidden = true; d.getElementById('v2').appendChild(W);
+    W = d.createElement('div'); W.className = 'vf vf-im'; W.hidden = true; W._ferme = function () { ferme(); }; d.getElementById('v2').appendChild(W);
     W.addEventListener('click', clic); W.addEventListener('change', change);
     return W;
   }

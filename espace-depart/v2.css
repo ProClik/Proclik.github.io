@@ -802,7 +802,7 @@ html.v2-vla #v2 .v2-lgw:not([hidden]){visibility:visible!important}
 #v2 .v2-lgw,#v2 .v2-rsw{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;justify-content:flex-end}
 #v2 .v2-lgw[hidden],#v2 .v2-rsw[hidden]{display:none}
 #v2 .v2-lgw .vl-veil,#v2 .v2-rsw .vl-veil{position:absolute;inset:0;background:rgba(20,22,26,.28)}
-#v2 .v2-lgw .vl-sh,#v2 .v2-rsw .vl-sh{position:relative;display:flex;flex-direction:column;gap:0;max-height:calc(100% - max(env(safe-area-inset-top),20px) - 34px);height:calc(100% - max(env(safe-area-inset-top),20px) - 34px);background:var(--v-bg);border-radius:var(--v-a22) var(--v-a22) 0 0;padding:8px 16px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box;color:var(--v-tx);box-shadow:var(--v-om-feuille)}
+#v2 .v2-lgw .vl-sh,#v2 .v2-rsw .vl-sh{position:relative;display:flex;flex-direction:column;gap:0;max-height:calc(100% - max(env(safe-area-inset-top),20px));height:calc(100% - max(env(safe-area-inset-top),20px));background:var(--v-bg);border-radius:var(--v-a22) var(--v-a22) 0 0;padding:8px 16px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box;color:var(--v-tx);box-shadow:var(--v-om-feuille)}
 #v2 .v2-lgw .vl-grab,#v2 .v2-rsw .vl-grab{display:block;width:36px;height:4px;border-radius:var(--v-a3);background:var(--v-ln,rgba(0,0,0,.14));margin:0 auto 10px;flex:none}
 #v2 .v2-lgw .vl-x,#v2 .v2-rsw .vl-x{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:var(--v-rond);border:1px solid var(--v-ln,rgba(0,0,0,.12));background:var(--v-cd);color:var(--v-tx);display:grid;place-items:center;padding:0}
 #v2 .v2-lgw .vl-x svg,#v2 .v2-rsw .vl-x svg{width:14px;height:14px}
@@ -956,7 +956,7 @@ html.v2-sl #v-chantiers .vexemple{visibility:hidden!important}
 html.v2-pdo #v2 .v2-pdw:not([hidden]){visibility:visible!important;pointer-events:auto}
 html.v2-pdo body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) .pdw-ov,html.v2-pdo body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) .pdw-ov *{visibility:hidden!important}
 #v2 .v2-pdw[hidden]{display:none}
-#v2 .v2-pdw .vl-sh{max-height:calc(100% - env(safe-area-inset-top,0px) - 16px)}
+#v2 .v2-pdw .vl-sh{max-height:calc(100% - max(env(safe-area-inset-top),20px))}
 #v2 .v2-pdw .pd-bk{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;border:0;background:none;padding:0 0 6px;color:var(--v-mu);font:inherit;font-size:var(--v-t13)}
 #v2 .v2-pdw .pd-bk svg{width:15px;height:15px}
 #v2 .v2-pdw .pd-mu .vl-k,#v2 .v2-pdw .pd-mu b{color:var(--v-mu)}
@@ -1240,7 +1240,7 @@ html.v2-plo body:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):
 @media (max-width:360px){#v2 :is(.v2-lgw,.v2-rsw) .vl-ft .vl-b{font-size:var(--v-t13-5);padding-left:8px;padding-right:8px}}
 /* 27/12 Mon matériel (nouvel Espace) : mêmes tuiles que Mes options ; machines = marque en petit, trait et cercle de sa couleur, rond d'état ;
    seule la liste défile (fondu en haut et en bas), la recherche, le réglage de l'outil choisi et les boutons restent */
-#v2 .v2-mmw:not(.v2-mmf) .vl-sh{height:calc(100% - max(env(safe-area-inset-top),20px) - 34px)}
+#v2 .v2-mmw:not(.v2-mmf) .vl-sh{height:calc(100% - max(env(safe-area-inset-top),20px))}
 #v2 .v2-mmw .fm-z{flex:1 1 auto;gap:8px}
 #v2 .v2-mmw .vl-fill{flex:0 0 12px}
 #v2 .v2-mmw .vl-card{margin-top:0}
